@@ -123,7 +123,6 @@ test('BYOK works on its own: key, test, sync, chat default, one ledger row', asy
     })
     .toBe(chat.id);
   await openProviders();
-  await page.getByRole('button', { name: 'All providers' }).click();
   await page.getByRole('tab', { name: /^Models/ }).click();
   await expect(page.getByRole('combobox', { name: 'Model for Chat' })).toContainText(chat.name);
   await page.getByRole('tab', { name: /^Providers/ }).click();
@@ -162,7 +161,6 @@ test('BYOK works on its own: key, test, sync, chat default, one ledger row', asy
 
   // The endpoint loses `/models`: "Test connection" then spends one token (§5.5), the only M2
   // path that does, and it writes exactly one ledger row.
-  await page.getByRole('button', { name: 'Address and limits', exact: true }).click();
   const baseUrl = page.getByLabel('Base URL');
   await baseUrl.fill(`${server.url}/nolist/v1`);
   await baseUrl.blur();

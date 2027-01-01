@@ -253,6 +253,8 @@ test('L15 AC 4: immediately reopening a cleared directory accepts it and still d
   const cleared = await get();
   expect(cleared.config.cwd).toBeUndefined();
   await menu(page, 'Edit server');
+  // Nothing is set there any more, so the part is closed.
+  await button(page, 'Advanced').click();
   await expect(input).toHaveValue('');
   await input.fill('in progress');
   await rpc(app, 'mcp.consent', { id, configHash: cleared.configHash });

@@ -42,7 +42,8 @@ test.describe('Settings → Tasks → Sources', () => {
   test('a list that fails says why and offers another try', async ({ page }) => {
     await open(page, '?fail=taskSources.list');
     const alert = page.getByRole('main').getByRole('alert');
-    await expect(alert.getByRole('button', { name: 'Retry' })).toBeVisible();
+    // The query tries again by itself first, for some four seconds.
+    await expect(alert.getByRole('button', { name: 'Retry' })).toBeVisible({ timeout: 15_000 });
   });
 });
 
