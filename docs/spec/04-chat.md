@@ -41,7 +41,7 @@ another message after a tap on it.
 Three text levels per message: **author** (`text-sm font-medium text-fg`), **meta** (`text-xs
 text-fg-muted`: role · time), **body** (`text-base`). One accent per row; no boxes around text.
 
-- **Your messages**: right-aligned bubble, `bg-raised`, `rounded-bubble`, no shadow, max 80% width.
+- **Your messages**: right-aligned bubble, `bg-control`, `rounded-bubble`, no shadow, max 80% width.
   Attachments sit **above** the text: images as real thumbnails (one image large, up to 320px
   tall; 2–4 as a grid of square tiles, 3 in a row of three; more than four end in a `+N` tile),
   then files as compact chips. Images open the lightbox; document chips open the artifact viewer.
@@ -164,7 +164,7 @@ there answers the block in the transcript. Up-arrow in an empty composer
 focuses the row, and number keys `1…n` choose a decision's option without opening it.
 
 **On a phone a request is asked once** (ADR 0204). "Answer" leads to the request in the transcript, and
-the row is gone while its answers are in sight. There the recommended answer has the whole line and the
+the row is gone while its answers, or the answer that can still be taken back, are in sight. There the recommended answer has the whole line and the
 others share the next one, each 48px tall. When the transcript does not have the request, the row
 opens it in place as on the desktop.
 

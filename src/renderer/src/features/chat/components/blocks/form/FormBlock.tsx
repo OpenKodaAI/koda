@@ -11,7 +11,7 @@ import {
   undoHeldAnswer,
   useAnswerEntry,
 } from '@/shared/lib/deferred-answers';
-import { useSaysOnScreen } from '../../pending/on-screen';
+import { keepInSight, useSaysOnScreen } from '../../pending/on-screen';
 import { BlockCard } from '../BlockCard';
 import type { FormBlockData } from '../types';
 import { useBlocksT } from '../use-blocks-t';
@@ -104,8 +104,9 @@ export function FormBlock({
   const answer = useAnswerEntry<{ values: FormValues }>(deferred ? block.id : '');
   const held = answer?.phase === 'held';
   const form = useRef<HTMLFormElement>(null);
-  const watched = compact || block.submitted || sent || answer || !onSubmit ? undefined : block.id;
-  useSaysOnScreen(form, watched);
+  const summary = useRef<HTMLDivElement>(null);
+  const watched = compact || block.submitted || !onSubmit ? undefined : block.id;
+  useSaysOnScreen(sent || answer ? summary : form, watched);
   const fieldId = (id: string) => `${block.id}-${id}`;
 
   // The Core resolved the request while ours waited (another window, an expiry): show that and
@@ -146,6 +147,7 @@ export function FormBlock({
           expiresAt: expiresAt?.() ?? block.expiresAt,
         },
       );
+      if (!compact) keepInSight(summary);
       return;
     }
     setSending(true);
@@ -170,13 +172,15 @@ export function FormBlock({
 
   if (block.submitted || sent || answer) {
     return (
-      <FormSummary
-        title={block.title}
-        fields={elicitation ? [] : block.fields}
-        values={answer ? { ...values, ...answer.value.values } : values}
-        compact={compact}
-        onEdit={onSubmit ? (held ? edit : undefined) : edit}
-      />
+      <div ref={summary} className="scroll-my-3">
+        <FormSummary
+          title={block.title}
+          fields={elicitation ? [] : block.fields}
+          values={answer ? { ...values, ...answer.value.values } : values}
+          compact={compact}
+          onEdit={onSubmit ? (held ? edit : undefined) : edit}
+        />
+      </div>
     );
   }
 

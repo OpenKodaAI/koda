@@ -3,7 +3,7 @@ import { ComingSoon, ScrollArea } from '@/design-system/primitives';
 import type { Message } from '@/domain';
 import { cn } from '@/shared/lib/cn';
 import { useChatColumn } from '../../lib/use-chat-column';
-import { refreshTranscript, useChatStore } from '../model';
+import { isLeading, refreshTranscript, useChatStore } from '../model';
 import { useChat } from '../chat-context';
 import { EmptyConversation } from '../EmptyConversation';
 import { PreviousSessions } from './PreviousSessions';
@@ -63,7 +63,7 @@ export function Transcript({ empty }: { empty?: boolean }) {
     const inner = content.current;
     if (!element || !inner) return;
     const observer = new ResizeObserver(() => {
-      if (stick.current) element.scrollTop = element.scrollHeight;
+      if (stick.current && !isLeading()) element.scrollTop = element.scrollHeight;
     });
     observer.observe(inner);
     return () => observer.disconnect();

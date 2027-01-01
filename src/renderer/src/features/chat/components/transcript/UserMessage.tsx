@@ -63,7 +63,7 @@ export const UserMessage = memo(function UserMessage({ message }: UserMessagePro
           <div className="flex min-w-0 flex-col items-end gap-1.5">
             {segments(message.blocks).map((segment, index) =>
               segment.bubble ? (
-                <div key={index} className="min-w-0 rounded-bubble bg-raised px-4 py-2.5 text-fg">
+                <div key={index} className="min-w-0 rounded-bubble bg-control px-4 py-2.5 text-fg">
                   {segment.blocks.map((block, blockIndex) => (
                     <BlockRenderer key={blockIndex} block={block} context={context} />
                   ))}

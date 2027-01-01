@@ -40,6 +40,9 @@ export function useRowWindow(
   const observer = useRef<ResizeObserver | null>(null);
   const look = useRef<() => void>(() => undefined);
   const latest = useRef({ keys, keyOf, far });
+  // What was asked for last. It can be ahead of what is drawn, and the next look has to compare with it:
+  // else a late answer to an old place takes away the rows of the new one.
+  const asked = useRef(NONE);
   useEffect(() => {
     latest.current = { keys, keyOf, far };
   });
@@ -74,7 +77,9 @@ export function useRowWindow(
           return element !== undefined && inUse(element);
         },
       );
-      if (!same(next, now.far)) setFar(next);
+      if (same(next, asked.current)) return;
+      asked.current = next;
+      setFar(next);
     };
     look.current = see;
     const sizes = new ResizeObserver((entries) => {

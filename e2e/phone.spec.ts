@@ -8,14 +8,20 @@ const TEXT = {
     ...{ nav: 'Workspace', more: 'More', back: /^Back/, tasks: 'Tasks' },
     ...{ settings: 'Settings', general: 'General', reports: 'Reports', newTask: 'New task' },
     ...{ answer: /^Answer/, asks: /needs a decision/, list: 'Chats' },
-    ...{ account: /^Account/, reply: 'Reply', unread: 'Mark as unread', snoozed: /^Snoozed until/ },
+    ...{
+      account: /^Account/,
+      undo: 'Undo',
+      reply: 'Reply',
+      unread: 'Mark as unread',
+      snoozed: /^Snoozed until/,
+    },
   },
   'pt-BR': {
     ...{ nav: 'Espaço de trabalho', more: 'Mais' },
     ...{ back: /^Voltar/, tasks: 'Tarefas', settings: 'Configurações', general: 'Geral' },
     ...{ reports: 'Relatórios', newTask: 'Nova tarefa', answer: /^Responder à/ },
     ...{ asks: /precisa de uma decisão/, list: 'Conversas' },
-    ...{ account: /^Conta/, reply: 'Responder' },
+    ...{ account: /^Conta/, undo: 'Desfazer', reply: 'Responder' },
     ...{ unread: 'Marcar como não lido', snoozed: /^Adiado até/ },
   },
 };
@@ -196,6 +202,13 @@ for (const [theme, lang] of [
       for (const button of await request.getByRole('button').all())
         expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);
       expect(await blockingViolations(page)).toEqual([]);
+      // The answer can be taken back in one place too: there, and not in the card again.
+      await request.getByRole('button').first().tap();
+      const undo = page.getByRole('button', { name: text.undo });
+      await expect(undo.first()).toBeVisible();
+      await page.waitForTimeout(600);
+      // Now, and not in a while: the time to take it back is short.
+      expect(await undo.count()).toBe(1);
     });
 
     test('a field does not make the browser zoom, and a form fits', async ({ page }) => {

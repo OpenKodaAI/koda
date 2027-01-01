@@ -13,7 +13,7 @@ import {
   undoHeldAnswer,
   useAnswerEntry,
 } from '@/shared/lib/deferred-answers';
-import { useSaysOnScreen } from '../../pending/on-screen';
+import { keepInSight, useSaysOnScreen } from '../../pending/on-screen';
 import { BlockCard } from '../BlockCard';
 import type { DecisionBlockData } from '../types';
 import { useBlocksT } from '../use-blocks-t';
@@ -86,8 +86,10 @@ export function DecisionBlock({
   );
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
-  const watched = compact || resolved || !onAnswer ? undefined : block.id;
-  useSaysOnScreen(answers, watched);
+  // Until the Core has the answer the card over the composer has it too, so its line counts as well.
+  const watched =
+    compact || !onAnswer || block.resolvedOptionId !== undefined ? undefined : block.id;
+  useSaysOnScreen(resolved ? root : answers, watched);
 
   // The Core resolved the request while ours waited (another window, an expiry): show that and
   // say the answer was not sent. Once it is resolved after our answer, the block shows the choice.
@@ -107,6 +109,7 @@ export function DecisionBlock({
       holdAnswer(block.id, { optionId }, send, {
         expiresAt: expiresAt?.() ?? block.expiresAt,
       });
+      if (!compact) keepInSight(root);
       return;
     }
     update({ ...block, resolvedOptionId: optionId });
@@ -148,7 +151,7 @@ export function DecisionBlock({
 
   if (resolved) {
     return (
-      <div ref={root}>
+      <div ref={root} className="scroll-my-3">
         {warning}
         <DecisionResolved
           id={block.id}
