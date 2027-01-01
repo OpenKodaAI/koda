@@ -45,7 +45,8 @@ Left to right:
      last tab cannot be closed. Tabs reorder by drag.
    - Clicking a sidebar item navigates the active tab; `mod+click` opens a new tab.
    - Tabs shrink evenly down to 96px, then the strip scrolls horizontally with fade edges.
-4. **Right side** — toggle right panel (`mod+.`), shown only when the page provides panel content.
+4. **Right side** — toggle right panel (`mod+.`), shown only when the page provides panel content. While
+   the panel is closed, a small count on it says how many files the agents made in the open conversation.
 
 Everything interactive is `no-drag`.
 

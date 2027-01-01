@@ -779,7 +779,8 @@
         "image": "Image"
       },
       "title": "What should {{name}} make?"
-    }
+    },
+    "madeHere": "Made here"
   },
   "permissions": {
     "mode": "Mode",

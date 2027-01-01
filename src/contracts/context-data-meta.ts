@@ -170,6 +170,7 @@ export const contextDataMeta = {
   'voice.transcribe': { ...chat, timeoutMs: 120_000 },
   'voice.speak': { ...chat, timeoutMs: 120_000 },
   'artifacts.list': { ...read, topics: collection('artifacts') },
+  'artifacts.ofConversation': { ...read, since: '0.12', topics: () => ['artifacts'] },
   'artifacts.get': { ...read, topics: () => ['artifacts'] },
   'artifacts.content': { ...read, ...privateCall, topics: () => ['artifacts'] },
   'artifacts.frameUrl': {

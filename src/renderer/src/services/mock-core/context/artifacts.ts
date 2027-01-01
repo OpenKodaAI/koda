@@ -38,6 +38,13 @@ function list(state: MockState, input: InputOf<'artifacts.list'>) {
   });
   return { ...paginate(items, input, 100, 200), liveUpdates: false };
 }
+function ofConversation(state: MockState, input: InputOf<'artifacts.ofConversation'>) {
+  const items = [...state.artifacts.values()]
+    .map(({ item }) => item)
+    .filter(({ state: at, origin }) => at === 'present' && origin?.id === input.conversationId)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  return { items: items.slice(0, input.limit ?? 50), total: items.length };
+}
 function rename(state: MockState, row: ArtifactRow, title: string) {
   const kind = classify(title);
   if (!safeName(title) || !kind) fail('artifact.name_invalid');
@@ -152,6 +159,7 @@ function token() {
 }
 export const artifactHandlers = {
   'artifacts.list': (input, { state }) => list(state, input),
+  'artifacts.ofConversation': (input, { state }) => ofConversation(state, input),
   'artifacts.get': ({ id }, { state }) => view(lookup(state, id)),
   'artifacts.content': ({ id, version }, { state }) => content(lookup(state, id), version),
   'artifacts.frameUrl': ({ id, version }, { state }) => {

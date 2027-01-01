@@ -11,6 +11,8 @@ export {
   RightPanelSlot,
   RightPanelContent,
   useHasRightPanel,
+  useRightPanelBadge,
+  useSetRightPanelBadge,
 } from './right-panel';
 export { useTabs, type WorkspaceTab } from './tabs-store';
 export { usePageTab } from './use-page-tab';

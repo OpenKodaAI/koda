@@ -137,6 +137,8 @@
       "needs-you": "Esperando você",
       "done": "Concluído",
       "failed": "Falhou"
-    }
+    },
+    "panelFiles_one": "{{count}} arquivo criado aqui",
+    "panelFiles_other": "{{count}} arquivos criados aqui"
   }
 }

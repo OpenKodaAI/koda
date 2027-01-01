@@ -35,9 +35,9 @@ describe('M3 entities (m3-work-breakdown §2.1)', () => {
     }
   });
 
-  it('declares the 28 message block types of views/chat.ts', () => {
-    expect(MESSAGE_BLOCK_TYPES).toHaveLength(28);
-    expect(new Set(MESSAGE_BLOCK_TYPES).size).toBe(28);
+  it('declares the 30 message block types of views/chat.ts', () => {
+    expect(MESSAGE_BLOCK_TYPES).toHaveLength(30);
+    expect(new Set(MESSAGE_BLOCK_TYPES).size).toBe(30);
   });
 
   it('accepts data: and koda-blob:// image sources and refuses a remote URL', () => {

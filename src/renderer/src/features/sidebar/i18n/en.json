@@ -137,6 +137,8 @@
       "needs-you": "Needs you",
       "done": "Done",
       "failed": "Failed"
-    }
+    },
+    "panelFiles_one": "{{count}} file made here",
+    "panelFiles_other": "{{count}} files made here"
   }
 }

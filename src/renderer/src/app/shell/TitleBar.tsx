@@ -1,10 +1,11 @@
-import { ChevronLeft, ChevronRight, PanelLeft, PanelRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, PanelLeft } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { IconButton, Tooltip } from '@/design-system/primitives';
 import { spring } from '@/design-system/tokens';
-import { isPanelOpen, useHasRightPanel, useLayout } from '@/shared/layout';
+import { useHasRightPanel, useLayout } from '@/shared/layout';
 import { useReducedMotion } from '@/shared/preferences';
+import { PanelToggle } from './PanelToggle';
 import { TabStrip } from './TabStrip';
 import { useHistoryNav } from './use-history-nav';
 import { WindowControls } from './WindowControls';
@@ -19,8 +20,7 @@ export function TitleBar() {
   const reduced = useReducedMotion();
   const collapsed = useLayout((state) => state.sidebarCollapsed);
   const sidebarWidth = useLayout((state) => state.sidebarWidth);
-  const rightPanelOpen = useLayout(isPanelOpen);
-  const { toggleSidebar, toggleRightPanel } = useLayout.getState();
+  const { toggleSidebar } = useLayout.getState();
   const hasRightPanel = useHasRightPanel();
   const { canBack, canForward, back, forward } = useHistoryNav();
 
@@ -57,19 +57,7 @@ export function TitleBar() {
       </motion.div>
       <div className="flex h-full min-w-0 flex-1 items-center gap-1 pr-2 pl-1">
         <TabStrip />
-        {hasRightPanel ? (
-          <Tooltip content={t('shell.toggleRightPanel')} kbd={['mod', '.']} side="bottom">
-            <IconButton
-              label={t('shell.toggleRightPanel')}
-              active={rightPanelOpen}
-              aria-expanded={rightPanelOpen}
-              className="no-drag"
-              onClick={toggleRightPanel}
-            >
-              <PanelRight strokeWidth={1.75} />
-            </IconButton>
-          </Tooltip>
-        ) : null}
+        {hasRightPanel ? <PanelToggle /> : null}
       </div>
       <WindowControls side="right" />
     </header>

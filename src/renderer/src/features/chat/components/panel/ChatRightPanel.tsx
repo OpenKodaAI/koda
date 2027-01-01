@@ -1,4 +1,4 @@
-import { AgentHomePanel } from '@/features/agents';
+import { AgentHomePanel, ConversationFiles } from '@/features/agents';
 import { RightPanelContent } from '@/shared/layout';
 import { useChat } from '../chat-context';
 import { ConversationContextPanel } from '../context/ConversationContextPanel';
@@ -17,6 +17,7 @@ export function ChatRightPanel() {
           contextUsage={
             <ConversationContextPanel heading={false} variant="summary" className="px-2" />
           }
+          madeHere={<ConversationFiles conversationId={conversation.id} />}
           sharedFiles={<SharedFiles hideWhenEmpty />}
         />
       ) : null}

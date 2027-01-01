@@ -1,8 +1,9 @@
-import { ChevronLeft, PanelLeft, PanelRight, Search } from 'lucide-react';
+import { ChevronLeft, PanelLeft, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import { IconButton } from '@/design-system/primitives';
-import { isPanelOpen, useHasRightPanel, useLayout, useTabs } from '@/shared/layout';
+import { useHasRightPanel, useLayout, useTabs } from '@/shared/layout';
+import { PanelToggle } from './PanelToggle';
 import { tabFallback } from './tab-title';
 import { useHistoryNav } from './use-history-nav';
 
@@ -12,8 +13,7 @@ export function NarrowTitleBar() {
   const { pathname } = useLocation();
   const { canBack, back } = useHistoryNav();
   const sheet = useLayout((state) => state.sidebarSheet);
-  const panelOpen = useLayout(isPanelOpen);
-  const { setSidebarSheet, setSearchOpen, toggleRightPanel } = useLayout.getState();
+  const { setSidebarSheet, setSearchOpen } = useLayout.getState();
   const hasPanel = useHasRightPanel();
   const tab = useTabs((state) => state.tabs.find((one) => one.id === state.activeId));
   const { navKey } = tabFallback(pathname);
@@ -36,17 +36,7 @@ export function NarrowTitleBar() {
       <IconButton size="lg" label={t('search')} onClick={() => setSearchOpen(true)}>
         <Search strokeWidth={1.75} />
       </IconButton>
-      {hasPanel ? (
-        <IconButton
-          size="lg"
-          label={t('shell.toggleRightPanel')}
-          active={panelOpen}
-          aria-expanded={panelOpen}
-          onClick={toggleRightPanel}
-        >
-          <PanelRight strokeWidth={1.75} />
-        </IconButton>
-      ) : null}
+      {hasPanel ? <PanelToggle narrow /> : null}
     </header>
   );
 }

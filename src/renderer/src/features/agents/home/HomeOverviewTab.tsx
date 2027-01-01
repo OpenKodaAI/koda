@@ -21,9 +21,11 @@ export interface HomeOverviewTabProps {
   tasks: AgentTasks;
   /** Context usage of the open conversation, rendered by the host. */
   contextUsage?: ReactNode;
+  /** What was made in the open conversation, rendered by the host. */
+  madeHere?: ReactNode;
 }
 
-export function HomeOverviewTab({ agent, tasks, contextUsage }: HomeOverviewTabProps) {
+export function HomeOverviewTab({ agent, tasks, contextUsage, madeHere }: HomeOverviewTabProps) {
   const { t, i18n } = useTranslation('agents');
   const groups = groupTasks([...tasks.open, ...tasks.closed]);
   const all = useQuery('routines.list', { agentId: coreEntityId('agt', agent.id) });
@@ -34,6 +36,8 @@ export function HomeOverviewTab({ agent, tasks, contextUsage }: HomeOverviewTabP
   return (
     <div className="flex flex-col gap-7">
       <AgentIdentityHeader agent={agent} />
+
+      {madeHere}
 
       <PanelSection title={t('home.work')}>
         <AgentTasksState tasks={tasks}>

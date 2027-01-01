@@ -46,6 +46,7 @@ export const m4 = new Set([
   'artifacts.frameUrl',
   'artifacts.get',
   'artifacts.list',
+  'artifacts.ofConversation',
   'artifacts.open',
   'artifacts.rename',
   'artifacts.rescan',

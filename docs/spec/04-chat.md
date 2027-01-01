@@ -19,7 +19,10 @@ with several agents, and a coding session. Owner: `features/chat`.
   scrolled to the end. A "Jump to latest" pill appears when scrolled up and new content arrives.
 - **Composer**: docked at the bottom of the column, floating above the transcript with a soft fade
   mask behind it.
-- **Right panel**: the agent's Home (see 05) for a dm; members + shared files for a channel (add an
+- **Right panel**: **Made here** first, in every kind of conversation: miniatures of the files that the
+  agents made in it, newest first, two per row and four until "View all"; a press opens the viewer, and
+  in a channel each one shows who made it. Nothing is there until something was made. Then
+  the agent's Home (see 05) for a dm; members + shared files for a channel (add an
   agent, "Make lead", "Remove from channel"; an archived member keeps its row and says so); changed
   files under the branch and its base, shared files (once anything is shared) and a folded "Context" summary for a session.
   **Shared files** rows are minimal: a 36px tile (the real image for images, the format mark for

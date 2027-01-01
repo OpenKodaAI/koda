@@ -9,5 +9,6 @@ export {
   type OpenArtifactOptions,
 } from './artifacts/viewer/viewer-store';
 export { ArtifactThumbnail } from './artifacts/ArtifactThumbnail';
+export { ConversationFiles } from './artifacts/ConversationFiles';
 export { SkillApprovalReview } from './imports/SourceReview';
 export { KnowledgeCitation } from './common/KnowledgeCitation';

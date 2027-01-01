@@ -1230,7 +1230,7 @@ reopens one (§4.3). A deleted or imported conversation refuses the delivery, an
 maintenance (`conversation.busy`, which the caller retries). The port keeps no key: the caller sets
 its own delivered mark in the same transaction and calls only while that mark is missing.
 
-### 5.11 Messages and the 28 block types
+### 5.11 Messages and the 30 block types
 
 A block produced by a durable side effect joins the owner's write transaction (R293).
 Close any open text before assigning the first index. Advance the live cursor and cancel

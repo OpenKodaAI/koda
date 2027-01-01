@@ -2,6 +2,7 @@ import { GitBranch } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ComingSoon, SectionHeader } from '@/design-system/primitives';
+import { ConversationFiles } from '@/features/agents';
 import type { FileChange } from '@/domain';
 import { cn } from '@/shared/lib/cn';
 import { useChat } from '../chat-context';
@@ -50,7 +51,7 @@ function ChangesStatus() {
 /** Session side panel: the worktree, its changed files (each opens the changes page) and the context. */
 export function SessionPanel() {
   const { t } = useTranslation('chat');
-  const { worktree, sourceControl, repo } = useChat();
+  const { conversation, worktree, sourceControl, repo } = useChat();
   const changes = sourceControl?.changes;
   const truncated = sourceControl?.truncated;
   const changesUrl = worktree ? `/code/${worktree.repoId}/changes/${worktree.id}` : undefined;
@@ -121,6 +122,7 @@ export function SessionPanel() {
           })
         )}
       </section>
+      <ConversationFiles conversationId={conversation.id} />
       <SharedFiles hideWhenEmpty />
       <section className="flex flex-col gap-1">
         <SectionHeader title={t('context.title')} />

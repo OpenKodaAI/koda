@@ -16,6 +16,8 @@ export interface AgentHomePanelProps {
    * (chat) renders it, so this feature does not depend on the chat feature.
    */
   contextUsage?: ReactNode;
+  /** What the agents made in the conversation the panel sits next to: first on the Home tab. */
+  madeHere?: ReactNode;
   /** Files shared in the conversation the panel sits next to, shown first on the Files tab. */
   sharedFiles?: ReactNode;
 }
@@ -26,7 +28,12 @@ type PanelTab = 'home' | 'tasks' | 'files' | 'settings';
  * Right-panel content beside a direct chat: the agent's home, tasks, files and quick settings.
  * Self-sufficient (loads its own data) and designed for a 280–640px wide panel.
  */
-export function AgentHomePanel({ agentId, contextUsage, sharedFiles }: AgentHomePanelProps) {
+export function AgentHomePanel({
+  agentId,
+  contextUsage,
+  madeHere,
+  sharedFiles,
+}: AgentHomePanelProps) {
   const { t } = useTranslation('agents');
   const [tab, setTab] = useState<PanelTab>('home');
   const agent = useAgent(agentId);
@@ -71,7 +78,12 @@ export function AgentHomePanel({ agentId, contextUsage, sharedFiles }: AgentHome
       <ScrollArea className="min-h-0 flex-1">
         <div className="p-4">
           {tab === 'home' ? (
-            <HomeOverviewTab agent={agent.data} tasks={tasks} contextUsage={contextUsage} />
+            <HomeOverviewTab
+              agent={agent.data}
+              tasks={tasks}
+              contextUsage={contextUsage}
+              madeHere={madeHere}
+            />
           ) : null}
           {tab === 'tasks' ? <HomeTasksTab agent={agent.data} tasks={tasks} /> : null}
           {tab === 'files' ? <HomeFilesTab agent={agent.data} sharedFiles={sharedFiles} /> : null}
