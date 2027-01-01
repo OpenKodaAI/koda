@@ -13,6 +13,7 @@ import {
 } from '@/shared/lib/deferred-answers';
 import { keepInSight, useSaysOnScreen } from '../../pending/on-screen';
 import { BlockCard } from '../BlockCard';
+import { RequestHead } from '../RequestHead';
 import type { FormBlockData } from '../types';
 import { useBlocksT } from '../use-blocks-t';
 import { useControlledBlock } from '../use-controlled-block';
@@ -196,7 +197,7 @@ export function FormBlock({
   const errorCount = Object.keys(errors).length;
 
   return (
-    <BlockCard tone={compact ? 'plain' : 'request'} narrow={!compact}>
+    <BlockCard tone={compact ? 'plain' : 'request'} narrow={!compact} data-request-card>
       <form
         ref={form}
         data-request={watched}
@@ -205,24 +206,34 @@ export function FormBlock({
         aria-label={block.title}
         className="flex flex-col"
       >
-        <div className={cn('flex flex-col gap-1', compact ? 'px-2.5 pt-1' : 'px-4 pt-4')}>
-          {compact ? null : (
-            <>
-              <p className="flex items-center gap-1.5 text-2xs font-medium text-fg-muted">
-                <ClipboardList strokeWidth={1.75} className="size-3.5 text-warning" aria-hidden />
-                {t('form.needed')}
-              </p>
-              <h3 className="text-base font-medium text-fg">{block.title}</h3>
-            </>
+        <div
+          className={cn(
+            'flex flex-col gap-1',
+            compact ? 'px-2.5 pt-1' : 'px-4 pt-4 max-md:px-3 max-md:pt-3',
           )}
-          {block.description ? (
-            <p className="text-sm text-fg-secondary">{block.description}</p>
-          ) : null}
+        >
+          {compact ? (
+            block.description ? (
+              <p className="text-sm text-fg-secondary">{block.description}</p>
+            ) : null
+          ) : (
+            <RequestHead
+              icon={<ClipboardList strokeWidth={1.75} />}
+              kind={t('form.needed')}
+              title={block.title}
+              description={block.description}
+            />
+          )}
           {block.targetOrigin ? (
             <SecureOrigin origin={block.targetOrigin} agentId={block.requestingAgentId} />
           ) : null}
         </div>
-        <div className={cn('flex flex-col', compact ? 'gap-3 px-2.5 py-2' : 'gap-4 p-4')}>
+        <div
+          className={cn(
+            'flex flex-col',
+            compact ? 'gap-3 px-2.5 py-2' : 'gap-4 p-4 max-md:gap-3 max-md:p-3',
+          )}
+        >
           {elsewhere ? (
             <p className="text-sm text-fg">{t('form.onComputer')}</p>
           ) : (
@@ -240,8 +251,8 @@ export function FormBlock({
         </div>
         <div
           className={cn(
-            'flex items-center justify-end gap-3',
-            compact ? 'px-2.5 pb-2' : 'px-4 pb-4',
+            'flex flex-wrap items-center justify-end gap-2 phone:[&>button]:h-control-lg phone:[&>button]:flex-1 [&>p]:w-full',
+            compact ? 'px-2.5 pb-2' : 'px-4 pb-4 max-md:px-3 max-md:pb-3',
           )}
         >
           {errorCount > 0 ? (

@@ -52,7 +52,7 @@ export function RadioGroup<V extends string = string>({
       className={cn(
         'flex',
         orientation === 'vertical' ? 'flex-col' : 'flex-row flex-wrap',
-        card ? 'gap-2' : orientation === 'vertical' ? 'gap-2' : 'gap-4',
+        card ? 'gap-2 max-md:gap-1.5' : orientation === 'vertical' ? 'gap-2' : 'gap-4',
         card && orientation === 'horizontal' && '[&>*]:flex-1',
         className,
       )}
@@ -66,7 +66,7 @@ export function RadioGroup<V extends string = string>({
             className={cn(
               'group/radio flex items-start gap-2.5',
               card &&
-                'rounded-xl bg-surface p-3.5 ring-1 ring-inset ring-transparent transition-[background-color,box-shadow] duration-(--duration-fast) ease-out hover:bg-raised has-[[data-state=checked]]:bg-raised has-[[data-state=checked]]:ring-fg/70',
+                'rounded-xl bg-surface p-3.5 ring-1 ring-inset ring-transparent transition-[background-color,box-shadow] duration-(--duration-fast) ease-out hover:bg-raised has-[[data-state=checked]]:bg-raised has-[[data-state=checked]]:ring-fg/70 max-md:px-3 max-md:py-2.5',
               option.disabled && 'opacity-50',
             )}
           >

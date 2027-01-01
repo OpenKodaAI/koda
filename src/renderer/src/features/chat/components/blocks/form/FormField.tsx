@@ -8,6 +8,7 @@ import {
   Switch,
   Textarea,
 } from '@/design-system/primitives';
+import { useNarrowWindow } from '@/shared/hooks/use-window-width';
 import { cn } from '@/shared/lib/cn';
 import { useBlocksT } from '../use-blocks-t';
 import type { FieldValue } from './form-values';
@@ -24,6 +25,7 @@ export interface FormFieldProps {
 /** One form field of any kind, with label, help and validation message. */
 export function FormField({ field, id, value, error, onChange }: FormFieldProps) {
   const { t } = useBlocksT();
+  const narrow = useNarrowWindow();
   const options = field.options ?? [];
   const optional = !field.required && field.kind !== 'toggle';
 
@@ -58,7 +60,7 @@ export function FormField({ field, id, value, error, onChange }: FormFieldProps)
         {field.kind === 'radio' ? (
           <RadioGroup
             variant="card"
-            orientation={options.length <= 3 ? 'horizontal' : 'vertical'}
+            orientation={options.length <= 3 && !narrow ? 'horizontal' : 'vertical'}
             aria-label={field.label}
             value={typeof value === 'string' ? value : undefined}
             onValueChange={(next) => onChange(next)}
@@ -109,7 +111,7 @@ export function FormField({ field, id, value, error, onChange }: FormFieldProps)
         <Textarea
           id={id}
           autoGrow
-          minRows={3}
+          minRows={narrow ? 2 : 3}
           maxRows={8}
           placeholder={field.placeholder}
           value={typeof value === 'string' ? value : ''}

@@ -56,3 +56,31 @@ it('says when the transcript does not have it', () => {
   expect(missing).toHaveBeenCalledOnce();
   expect(isLeading()).toBe(false);
 });
+
+describe('the card of a request', () => {
+  const place = (cardHeight: number) => {
+    document.body.innerHTML =
+      '<div data-radix-scroll-area-viewport><div data-request-card><div data-request="dec_1"></div></div></div>';
+    const at = (selector: string) => document.querySelector<HTMLElement>(selector)!;
+    const size = (element: HTMLElement, value: number) =>
+      Object.defineProperty(element, 'clientHeight', { value });
+    size(at('[data-radix-scroll-area-viewport]'), 500);
+    size(at('[data-request-card]'), cardHeight);
+    const led: Element[] = [];
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
+      led.push(this);
+    });
+    revealRequest(undefined, 'dec_1', () => undefined, true);
+    return { led, card: at('[data-request-card]'), answers: at('[data-request]') };
+  };
+
+  it('is led to whole when it fits, so the question shows with its answers', () => {
+    const { led, card } = place(400);
+    expect(led[0]).toBe(card);
+  });
+
+  it('gives its answers the view when it is higher', () => {
+    const { led, answers } = place(900);
+    expect(led[0]).toBe(answers);
+  });
+});

@@ -306,6 +306,39 @@ test.describe('chat on the Core (sessions.send, runs, approvals)', () => {
     await expect(main(page).getByText('Queued', { exact: true })).toBeHidden();
   });
 
+  test('what floats over the composer takes no room in the conversation', async ({ page }) => {
+    await page.goto('/#/chat/dm-sage');
+    const view = page
+      .getByRole('log')
+      .locator('xpath=ancestor::*[@data-radix-scroll-area-viewport]');
+    const places = async () => [
+      await view.boundingBox(),
+      await page.getByText('Perfect, thanks.').boundingBox(),
+      await box(page).boundingBox(),
+    ];
+    await box(page).fill('fixture:writeNeedsApproval');
+    await box(page).press('Enter');
+    const message = page.getByRole('article').last();
+    await expect(message.getByText('I will write the file.')).toBeVisible();
+    const before = await places();
+    const card = page.getByRole('region', { name: /needs a decision/ });
+    await expect(card).toBeVisible();
+    await card.getByRole('button', { name: 'Answer' }).click();
+    await expect(card.getByRole('button', { name: 'Allow once' })).toBeVisible();
+    await page.waitForTimeout(400);
+    expect(await places()).toEqual(before);
+    // The last words lie under the open card, and a scroll still brings them out.
+    const words = message.getByText('I will write the file.');
+    await page.getByText('Perfect, thanks.').hover();
+    await page.mouse.wheel(0, 2_000);
+    await expect
+      .poll(async () => {
+        const [line, over] = [await words.boundingBox(), await card.boundingBox()];
+        return (line?.y ?? 0) + (line?.height ?? 0) <= (over?.y ?? 0);
+      })
+      .toBe(true);
+  });
+
   test('an approval waits in the pending card; Allow once lets the run finish', async ({
     page,
   }) => {

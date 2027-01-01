@@ -19,7 +19,7 @@ const TEXT = {
   'pt-BR': {
     ...{ nav: 'Espaço de trabalho', more: 'Mais' },
     ...{ back: /^Voltar/, tasks: 'Tarefas', settings: 'Configurações', general: 'Geral' },
-    ...{ reports: 'Relatórios', newTask: 'Nova tarefa', answer: /^Responder à/ },
+    ...{ reports: 'Relatórios', newTask: 'Nova tarefa', answer: /^Responder/ },
     ...{ asks: /precisa de uma decisão/, list: 'Conversas' },
     ...{ account: /^Conta/, undo: 'Desfazer', reply: 'Responder' },
     ...{ unread: 'Marcar como não lido', snoozed: /^Adiado até/ },
@@ -195,10 +195,17 @@ for (const [theme, lang] of [
       await page.goto(at('/chat/dm-rune'));
       const card = page.getByRole('region', { name: text.asks });
       await expect(card).toBeVisible();
+      // One line over the composer, whatever it asks.
+      expect((await card.boundingBox())?.height).toBeLessThanOrEqual(56);
       await card.getByRole('button', { name: text.answer }).tap();
       await expect(card).toBeHidden();
       const request = page.locator('[data-request]').filter({ visible: true }).first();
       await expect(request).toBeInViewport({ ratio: 0.9 });
+      // The question shows with its answers.
+      const question = request
+        .locator('xpath=ancestor::*[@data-request-card]')
+        .getByRole('heading');
+      await expect(question).toBeInViewport({ ratio: 1 });
       for (const button of await request.getByRole('button').all())
         expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);
       expect(await blockingViolations(page)).toEqual([]);

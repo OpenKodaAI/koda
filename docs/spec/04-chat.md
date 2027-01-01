@@ -158,23 +158,36 @@ An expired or cancelled MCP question leaves the pinned row. Retain a single
 read-only line with the question title and its status in the transcript.
 Do not show a submitted choice, a filled form or a control that could retry it.
 
-Unanswered `decision` and `form` blocks also appear as **one row pinned above the composer**: the
-request's title, "Nova needs a decision · 1 of 2", previous/next, "Show in conversation" and a
-primary "Answer" (or "Fill in N fields") button. The row stays a single line so it never crowds the
-transcript, where the full request already lives; "Answer" opens the request in place and "Hide"
-folds it back. A sign-in that is filled in and the start of a session of the screen show their
+**What is above the composer floats.** The request that waits, the banner of a run and the messages
+in the queue lie over the end of the transcript, like a toast. They take no room in it: the
+transcript keeps its height, and nothing in it moves when one comes, opens or goes. Their height is
+known to the transcript, so a person who scrolls to the end still sees the last words above them,
+and "Jump to latest" stands above them too.
+
+Unanswered `decision` and `form` blocks also appear as **one row over the composer**, 48px high: the
+request's title, "Nova needs a decision", "1/2" with previous/next, "Show in conversation" and a
+primary "Answer" (or "Fill in N fields") button. "Answer" opens the request in place, up to 40% of
+the window high, and "Hide" folds it back. A sign-in that is filled in and the start of a session of the screen show their
 details in that place too, because they say which host and which site get it (L23 §5.11). Answering
 there answers the block in the transcript. Up-arrow in an empty composer
 focuses the row, and number keys `1…n` choose a decision's option without opening it.
 
 **On a phone a request is asked once** (ADR 0204). "Answer" leads to the request in the transcript, and
-the row is gone while its answers, or the answer that can still be taken back, are in sight. There the recommended answer has the whole line and the
-others share the next one, each 48px tall. When the transcript does not have the request, the row
-opens it in place as on the desktop.
+the row is gone while its answers, or the answer that can still be taken back, are in sight. The
+card is led to whole when it fits, so that the question shows with its answers. The row says "Needs
+you", because the header has the name already. When the transcript does not have the request, the
+row opens it in place as on the desktop.
+
+**The card of a request** has an amber mark beside its question, its facts on an inset ground, and
+then the answers (`AnswerBar`). On a phone two answers share a line, 44px high, with the recommended
+one under the right thumb; of more than two, the recommended one has a line of its own. The answers
+to an approval that last ("Allow for this session", "Always allow") are behind "More options", with
+the sentence that says which rule they save. Nothing of what is approved is left out or cut. The same
+bar answers in the inbox and where a phone confirms with its own lock (L24 §5.9).
 
 ## Composer
 
-A `rounded-2xl bg-surface border` box, min 2 rows, grows to 10. Every toolbar control is `md`
+A `rounded-2xl bg-surface border` box, min 2 rows (1 on a phone), grows to 10. Every toolbar control is `md`
 (32px), including Send.
 
 - Placeholder: "Message Nova…" / "Message #launch — @ to mention an agent" / "Ask anything, @ to
@@ -207,7 +220,8 @@ A `rounded-2xl bg-surface border` box, min 2 rows, grows to 10. Every toolbar co
   recording state with live waveform and timer, click again to stop), Send (primary circular
   button; becomes **Stop** square while the agent is working).
 - Enter sends, Shift+Enter newline (or per the `sendWith` preference). While the agent works,
-  Enter queues the message: queued messages show as small cards above the composer with remove.
+  Enter queues the message: the next queued message shows as one line over the composer with
+  remove, and "+2" opens the others.
 - A sent message is in the chat at once, then the agent thinks and its answer arrives piece by piece
   (L06). In the browser preview the answer comes from the sample data.
 

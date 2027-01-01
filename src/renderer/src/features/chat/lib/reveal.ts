@@ -51,11 +51,19 @@ function bringBack(id: string): boolean {
   return fold !== null;
 }
 
+/** The whole card of a request, so that the question shows with its answers, when the view has room. */
+function cardOf(answers: Element): Element {
+  const card = answers.closest('[data-request-card]');
+  const view = answers.closest('[data-radix-scroll-area-viewport]');
+  return card && view && card.clientHeight <= view.clientHeight ? card : answers;
+}
+
 /** Frames until the message is drawn and its request with it. */
 const FRAMES = 12;
 
 /**
- * Leads to the request itself, so that its answers are in the middle of the view. `missing` is
+ * Leads to the request itself, so that it is in the middle of the view: the whole card, or its
+ * answers when the card is higher than the view. `missing` is
  * called when the transcript shows none, such as a message of an earlier page.
  */
 export function revealRequest(
@@ -67,12 +75,12 @@ export function revealRequest(
   const find = () => document.querySelector(`[data-request="${CSS.escape(requestId)}"]`);
   const look = (frames: number) => {
     const element = find();
-    if (element) leadTo(element, 'auto');
+    if (element) leadTo(cardOf(element), 'auto');
     else if (frames > 0) requestAnimationFrame(() => look(frames - 1));
     else missing();
   };
   const drawn = find();
-  if (drawn) leadTo(drawn, reducedMotion ? 'auto' : 'smooth');
+  if (drawn) leadTo(cardOf(drawn), reducedMotion ? 'auto' : 'smooth');
   // The message is not drawn, so there is no way to show between here and there: it jumps.
   else if (messageId !== undefined && (messageOf(messageId) || bringBack(messageId))) look(FRAMES);
   else missing();

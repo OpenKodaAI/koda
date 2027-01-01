@@ -2,6 +2,7 @@ import { AlarmClock, KeyRound, MailOpen, Mic, Plus, ShieldCheck } from 'lucide-r
 import { useState } from 'react';
 import { Collapse, Reveal } from '@/design-system/motion';
 import {
+  AnswerBar,
   Button,
   Combobox,
   ControlRow,
@@ -178,6 +179,34 @@ function Patterns() {
         <Button compact size="sm" variant="primary" icon={<Plus {...icon} />}>
           New task
         </Button>
+      </Specimen>
+      <Specimen
+        title="AnswerBar"
+        description="On a phone two answers share a line and the lasting ones are one press away."
+      >
+        <AnswerBar
+          note={<p className="text-sm text-fg-secondary">“Always allow” saves a rule.</p>}
+          answers={[
+            {
+              id: 'once',
+              lead: true,
+              button: (
+                <Button key="once" variant="primary">
+                  Allow once
+                </Button>
+              ),
+            },
+            { id: 'always', lasting: true, button: <Button key="always">Always allow</Button> },
+            {
+              id: 'deny',
+              button: (
+                <Button key="deny" variant="danger">
+                  Deny
+                </Button>
+              ),
+            },
+          ]}
+        />
       </Specimen>
       <Specimen title="SwipeRow" description="Under a finger, pull it aside: read, or later.">
         <SwipeDemo />

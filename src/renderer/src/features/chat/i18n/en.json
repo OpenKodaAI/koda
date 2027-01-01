@@ -165,6 +165,8 @@
     "cancelRecording": "Discard recording",
     "queue": "Queue message",
     "queued": "Queued",
+    "queuedMore_one": "{{count}} more in the queue",
+    "queuedMore_other": "{{count}} more in the queue",
     "sendNow": "Send now",
     "attachmentsOnly_one": "{{count}} attachment",
     "attachmentsOnly_other": "{{count}} attachments",
@@ -184,6 +186,7 @@
     "cancelPlan": "Cancel plan mode"
   },
   "pending": {
+    "needsYou": "Needs you",
     "decision": "{{name}} needs a decision",
     "form": "{{name}} needs a few details",
     "position": "{{index}} of {{total}}",

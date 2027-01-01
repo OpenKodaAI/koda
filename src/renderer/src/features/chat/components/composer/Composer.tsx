@@ -3,6 +3,7 @@ import { useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEve
 import { useTranslation } from 'react-i18next';
 import { Presence } from '@/design-system/motion';
 import { Textarea, toast } from '@/design-system/primitives';
+import { useNarrowWindow } from '@/shared/hooks/use-window-width';
 import { cn } from '@/shared/lib/cn';
 import { platform } from '@/shared/lib/platform';
 import { usePreferences } from '@/shared/preferences';
@@ -154,6 +155,7 @@ export function Composer({ onFocusPending }: ComposerProps) {
         ? t('composer.placeholderSession')
         : t('composer.placeholderDm', { name: lead?.name ?? conversation.title });
 
+  const narrow = useNarrowWindow();
   const menuId = `${composerInputId(id)}-menu`;
 
   return (
@@ -205,7 +207,7 @@ export function Composer({ onFocusPending }: ComposerProps) {
               ref={input}
               id={composerInputId(id)}
               autoGrow
-              minRows={2}
+              minRows={narrow ? 1 : 2}
               maxRows={10}
               value={draft}
               placeholder={placeholder}

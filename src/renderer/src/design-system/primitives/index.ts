@@ -1,3 +1,4 @@
+export { AnswerBar, type Answer, type AnswerBarProps } from './AnswerBar';
 /**
  * Public surface of the primitives. One component per file; keep this list alphabetical per group.
  */

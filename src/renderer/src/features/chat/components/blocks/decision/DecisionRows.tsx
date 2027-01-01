@@ -16,8 +16,10 @@ export function DecisionRows({
   return (
     <dl
       className={cn(
-        'grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5',
-        compact ? 'pt-2.5 text-xs' : 'pt-3 text-sm',
+        'grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 max-md:gap-x-3 max-md:gap-y-1',
+        compact
+          ? 'pt-2.5 text-xs'
+          : 'rounded-xl bg-inset px-3.5 py-3 text-sm max-md:px-3 max-md:py-2 max-md:text-xs',
       )}
     >
       {rows.map(({ label, value }, index) => (
