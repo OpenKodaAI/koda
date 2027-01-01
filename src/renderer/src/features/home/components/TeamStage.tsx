@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Button } from '@/design-system/primitives';
 import { capRows, type AgentsSummary } from '../lib/summary';
-import { SectionHeading } from './SectionHeading';
 import { Teammate } from './Teammate';
 
 export interface TeamStageProps {
@@ -19,10 +18,9 @@ export function TeamStage({ summary, max, still }: TeamStageProps) {
   const { shown, more } = capRows(summary.team, max);
 
   return (
-    <section aria-labelledby="home-agents" className="flex min-w-0 flex-col gap-2">
-      <SectionHeading id="home-agents" title={t('agents.title')} to="/agents" />
+    <section aria-label={t('agents.label')} className="min-w-0">
       {summary.team.length === 0 ? (
-        <Button asChild size="sm" className="self-start" icon={<Plus strokeWidth={1.75} />}>
+        <Button asChild icon={<Plus strokeWidth={1.75} />}>
           <Link to="/agents/new">{t('agents.create')}</Link>
         </Button>
       ) : (

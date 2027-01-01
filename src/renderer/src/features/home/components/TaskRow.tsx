@@ -5,7 +5,7 @@ import { AgentAvatar } from '@/design-system/mascots';
 import { cn } from '@/shared/lib/cn';
 import { StateGlyph } from '@/features/tasks';
 import { taskState } from '../lib/summary';
-import { rowLink } from '../lib/styles';
+import { rowKey, rowLink } from '../lib/styles';
 
 export interface TaskRowProps {
   task: Task;
@@ -30,18 +30,16 @@ export function TaskRow({ task, agent, workflow }: TaskRowProps) {
       >
         {task.title}
       </span>
-      <span className="shrink-0 font-mono text-[11px] text-fg-muted">{task.key}</span>
+      <span className={rowKey}>{task.key}</span>
       {agent ? (
         <AgentAvatar
           agent={agent}
-          size="xs"
+          size={22}
           showStatus={false}
           animated={false}
           label={t('tasks.assignee', { name: agent.name })}
         />
-      ) : (
-        <span aria-hidden className="size-[18px] shrink-0" />
-      )}
+      ) : null}
     </Link>
   );
 }

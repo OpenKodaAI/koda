@@ -168,8 +168,8 @@ export function Composer({ onFocusPending }: ComposerProps) {
       }}
       onDrop={onDrop}
       className={cn(
-        'relative rounded-2xl bg-surface shadow-md transition-[border-color,box-shadow] duration-(--duration-fast)',
-        'focus-within:border-ring',
+        'rounded-3xl relative bg-surface transition-colors duration-(--duration-fast)',
+        'focus-within:bg-raised',
       )}
     >
       <Presence>

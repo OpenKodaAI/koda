@@ -4,7 +4,7 @@ import type { HomePull as PullRequest } from '../lib/summary';
 import { StatusGlyph, type AgentStatus } from '@/design-system/primitives';
 import { cn } from '@/shared/lib/cn';
 import { checksState, pullStatus, type ChecksState, type PullStatus } from '../lib/summary';
-import { rowLink } from '../lib/styles';
+import { rowKey, rowLink } from '../lib/styles';
 
 export interface PullRowProps {
   pull: PullRequest;
@@ -44,8 +44,8 @@ export function PullRow({ pull, repo }: PullRowProps) {
         label={checks === 'none' ? undefined : t(`git.checks.${checks}`)}
       />
       <span className="min-w-0 flex-1 truncate text-fg">{pull.title}</span>
-      <span className={cn('shrink-0 text-xs', statusText[status])}>{t(`git.pull.${status}`)}</span>
-      <span className="shrink-0 font-mono text-[11px] text-fg-muted">#{pull.number}</span>
+      <span className={rowKey}>#{pull.number}</span>
+      <span className={cn('shrink-0 text-sm', statusText[status])}>{t(`git.pull.${status}`)}</span>
     </Link>
   );
 }

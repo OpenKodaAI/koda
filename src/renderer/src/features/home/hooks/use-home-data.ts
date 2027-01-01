@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { Agent, Provider, Repo, SourceControlState, Task, TaskWorkflow, User } from '@/domain';
+import type { Agent, Repo, SourceControlState, Task, TaskWorkflow, User } from '@/domain';
 import {
   useAgentViews,
   useProfile,
-  useProviderViews,
   useQuery,
   useTaskCounts,
   useTaskLists,
@@ -34,7 +33,6 @@ export interface HomeData {
   /** The team's workflow states, for each task's glyph and state name. */
   workflow?: TaskWorkflow;
   agents: Agent[];
-  providers: Provider[];
   /** Where the user is working, if a repository is open. */
   current?: CurrentWorktree;
   sourceControl?: Pick<SourceControlState, 'branch' | 'changes'> & { truncated?: boolean };
@@ -49,7 +47,7 @@ export type HomeQuery =
   | { status: 'loading' | 'error' | 'unavailable'; data?: undefined; retry: () => void }
   | { status: 'ready'; data: HomeData; retry: () => void };
 
-/** A workspace with nothing in it yet: the same user and team, no work, no spend, no repository. */
+/** A workspace with nothing in it yet: the same user and team, no work, no repository. */
 export function freshWorkspace(data: HomeData): HomeData {
   return {
     ...data,
@@ -57,7 +55,6 @@ export function freshWorkspace(data: HomeData): HomeData {
     tasks: [],
     counts: countKinds({}, []),
     agents: data.agents.map((agent) => ({ ...agent, mood: 'idle', activity: undefined })),
-    providers: data.providers.map((provider) => ({ ...provider, usage: [] })),
     current: undefined,
     sourceControl: undefined,
     partialActivity: false,
@@ -87,7 +84,7 @@ function useActiveTasks(workflow: TaskWorkflow | undefined): PagedPart<TaskView>
 
 /**
  * Everything the home screen reads. It paints once all of it is there, then follows the change
- * feed. Code activity and usage windows never hold the page back for good: what fails is said
+ * feed. Code activity never holds the page back for good: what fails is said
  * beside the rest.
  */
 export function useHomeData(): HomeQuery {
@@ -97,7 +94,6 @@ export function useHomeData(): HomeQuery {
   const tasks = useActiveTasks(workflow.data);
   const counts = useTaskCounts();
   const agents = useAgentViews();
-  const providers = useProviderViews();
   const repos = useProjects();
   const projects = repos.data ?? NO_PROJECTS;
   const branch = status.data?.branch;
@@ -125,7 +121,7 @@ export function useHomeData(): HomeQuery {
     !counts.data ||
     !tasks ||
     tasks.status === 'loading' ||
-    (!painted && (providers.status === 'loading' || repos.status === 'loading' || waiting))
+    (!painted && (repos.status === 'loading' || waiting))
   )
     return { status: 'loading', retry };
   if (!painted) setPainted(true);
@@ -139,7 +135,6 @@ export function useHomeData(): HomeQuery {
       counts: countKinds(counts.data.byState, workflow.data.states),
       workflow: workflow.data,
       agents: agents.data,
-      providers: providers.data ?? [],
       current,
       ...activity,
       repos: projects,

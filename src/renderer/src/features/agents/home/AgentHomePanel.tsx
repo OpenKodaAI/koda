@@ -54,7 +54,7 @@ export function AgentHomePanel({ agentId, contextUsage, sharedFiles }: AgentHome
 
   return (
     <div className="@container flex h-full min-h-0 flex-col">
-      <div className="shrink-0 px-3">
+      <div className="shrink-0 px-4 pt-4 pb-1">
         <Tabs
           size="sm"
           value={tab}
@@ -69,7 +69,7 @@ export function AgentHomePanel({ agentId, contextUsage, sharedFiles }: AgentHome
         />
       </div>
       <ScrollArea className="min-h-0 flex-1">
-        <div className="p-3">
+        <div className="p-4">
           {tab === 'home' ? (
             <HomeOverviewTab agent={agent.data} tasks={tasks} contextUsage={contextUsage} />
           ) : null}

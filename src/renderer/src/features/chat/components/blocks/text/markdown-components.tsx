@@ -106,7 +106,7 @@ export const markdownComponents: Components = {
   ),
   pre: Pre,
   table: ({ children }) => (
-    <div className="my-3 overflow-x-auto rounded-lg border border-line">
+    <div className="my-3 overflow-x-auto rounded-xl bg-surface">
       <table className="w-full border-collapse text-sm">{children}</table>
     </div>
   ),

@@ -36,10 +36,7 @@ export function PipelineRow({ pipeline, now }: PipelineRowProps) {
         label={t(`git.ci.${pipeline.status}`)}
       />
       <span className="min-w-0 flex-1 truncate text-fg">{pipeline.commitMessage}</span>
-      <span className="hidden max-w-44 shrink truncate font-mono text-[11px] text-fg-muted @lg/work:inline">
-        {pipeline.branch}
-      </span>
-      <span className="shrink-0 text-xs text-fg-muted tabular">
+      <span className="shrink-0 text-sm text-fg-muted tabular">
         {dates.relative(pipeline.startedAt, now)}
       </span>
     </Link>

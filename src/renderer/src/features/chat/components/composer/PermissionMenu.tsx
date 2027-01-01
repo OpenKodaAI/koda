@@ -56,9 +56,11 @@ function TargetMenu({
             size="md"
             aria-label={t('composer.permission', { mode: t(`common:permission.${value}`) })}
             className={cn('shrink-0 px-2', full && 'text-warning hover:text-warning')}
-            icon={<Icon strokeWidth={1.75} className="size-3.5" />}
+            icon={<Icon strokeWidth={1.75} className="size-4" />}
             iconRight={
-              <ChevronDown strokeWidth={1.75} className="hidden size-3 opacity-60 @sm:block" />
+              value === 'ask' ? undefined : (
+                <ChevronDown strokeWidth={1.75} className="hidden size-3 opacity-60 @sm:block" />
+              )
             }
           >
             {value === 'ask' ? null : (

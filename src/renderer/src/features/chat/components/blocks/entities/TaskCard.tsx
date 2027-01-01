@@ -25,7 +25,7 @@ export function TaskCard({ taskId }: TaskCardProps) {
   return (
     <BlockCard
       narrow
-      className="group flex items-start gap-2.5 p-3.5 transition-colors duration-(--duration-fast) hover:border-line-strong hover:bg-raised"
+      className="group flex items-start gap-2.5 p-3.5 transition-colors duration-(--duration-fast) hover:bg-raised"
     >
       <StatusGlyph
         status={taskGlyph[task.status]}

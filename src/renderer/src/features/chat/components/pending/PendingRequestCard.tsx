@@ -1,7 +1,7 @@
 import { ApprovalWarning } from '@/features/providers';
 import { useAnswerGate } from '@/features/computer';
 import { translateMessage } from '@/shared/i18n/translate-message';
-import { ChevronLeft, ChevronRight, LocateFixed } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -132,20 +132,29 @@ export function PendingRequestCard({ ref }: PendingRequestCardProps) {
       exit="exit"
       role="region"
       aria-label={label}
-      className="flex flex-col rounded-xl bg-raised shadow-float outline-none focus-visible:ring-3 focus-visible:ring-hover"
+      className="flex flex-col rounded-2xl bg-raised shadow-float outline-none focus-visible:ring-3 focus-visible:ring-hover"
     >
-      <div className="flex min-h-11 flex-wrap items-center gap-x-2.5 gap-y-1 py-1.5 pr-1.5 pl-2.5">
+      <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 py-2 pr-2.5 pl-3">
         {agent ? (
-          <AgentAvatar agent={agent} mood="waiting" size="sm" label={null} animated={false} />
+          <AgentAvatar agent={agent} mood="waiting" size="md" label={null} animated={false} />
         ) : null}
         <div className="flex min-w-0 flex-1 basis-48 flex-col">
-          <span
-            className={cn('text-sm font-medium text-fg', expanded ? 'wrap-anywhere' : 'truncate')}
+          {/* The question is the way to where it was asked. */}
+          <button
+            type="button"
+            title={current.messageId ? t('pending.show') : undefined}
+            disabled={!current.messageId}
+            onClick={() => current.messageId && revealMessage(current.messageId, reduced)}
+            className={cn(
+              'max-w-full self-start rounded-sm text-left text-base font-medium text-fg outline-none',
+              'focus-visible:ring-2 focus-visible:ring-ring enabled:hover:underline enabled:hover:underline-offset-4',
+              expanded ? 'wrap-anywhere' : 'truncate',
+            )}
           >
             {current.block.id.startsWith('eli_')
               ? translateMessage({ key: current.block.title })
               : current.block.title}
-          </span>
+          </button>
           <ApprovalWarning approval={current.approval?.source} />
           <span className="truncate text-xs text-fg-muted">
             {label}
@@ -158,7 +167,7 @@ export function PendingRequestCard({ ref }: PendingRequestCardProps) {
             ) : null}
           </span>
         </div>
-        <div className="ml-auto flex items-center gap-2.5">
+        <div className="ml-auto flex items-center gap-1">
           {pending.length > 1 ? (
             <>
               <IconButton
@@ -177,18 +186,9 @@ export function PendingRequestCard({ ref }: PendingRequestCardProps) {
               </IconButton>
             </>
           ) : null}
-          <IconButton
-            label={t('pending.show')}
-            title={t('pending.show')}
-            size="sm"
-            disabled={!current.messageId}
-            onClick={() => current.messageId && revealMessage(current.messageId, reduced)}
-          >
-            <LocateFixed strokeWidth={1.75} />
-          </IconButton>
           <Button
             variant={expanded ? 'secondary' : 'primary'}
-            size="sm"
+            className="ml-1.5"
             aria-expanded={expanded}
             onClick={() => setOpen(expanded ? null : current.key)}
           >

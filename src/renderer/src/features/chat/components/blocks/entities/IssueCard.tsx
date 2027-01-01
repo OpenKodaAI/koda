@@ -26,7 +26,7 @@ export function IssueCard({ repoId, number }: IssueCardProps) {
   return (
     <BlockCard
       narrow
-      className="flex items-start gap-2.5 p-3.5 transition-colors duration-(--duration-fast) hover:border-line-strong hover:bg-raised"
+      className="flex items-start gap-2.5 p-3.5 transition-colors duration-(--duration-fast) hover:bg-raised"
     >
       <span className="relative mt-0.5 shrink-0">
         <CircleDot

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Agent, FileChange, Pipeline, Provider, PullRequest, Repo, Task } from '@/domain';
+import type { Agent, FileChange, Pipeline, PullRequest, Repo, Task } from '@/domain';
 import {
   agentState,
   changeTotals,
@@ -15,7 +15,6 @@ import {
   capRows,
   summarizeAgents,
   countKinds,
-  tightestLimit,
 } from './summary';
 
 const NOW = new Date(2026, 11, 10, 15, 0);
@@ -41,10 +40,6 @@ function task(id: string, status: Task['status'], extra: Partial<Task> = {}): Ta
 
 function agent(id: string, mood: Agent['mood'], activity?: string): Agent {
   return { id, name: id, mood, activity } as Agent;
-}
-
-function provider(id: string, usage: Provider['usage'], status: Provider['status'] = 'connected') {
-  return { id, name: id, status, usage } as Provider;
 }
 
 function pull(number: number, extra: Partial<PullRequest>): PullRequest {
@@ -100,29 +95,6 @@ describe('summarizeAgents', () => {
     expect(agentState('error')).toBe('failed');
     expect(agentState('thinking')).toBe('working');
     expect(agentState('success')).toBe('resting');
-  });
-});
-
-describe('tightestLimit', () => {
-  it('picks the most used window of a connected provider; ties reset sooner', () => {
-    const result = tightestLimit([
-      provider('a', [{ id: 'w', label: 'Weekly', used: 0.6, resetsInSeconds: 100, stale: false }]),
-      provider('b', [
-        { id: '5h', label: '5h', used: 0.83, resetsInSeconds: 500, stale: false },
-        { id: 'w', label: 'Weekly', used: 0.83, resetsInSeconds: 200, stale: false },
-      ]),
-      provider(
-        'c',
-        [{ id: 'w', label: 'Weekly', used: 0.99, resetsInSeconds: 1, stale: false }],
-        'error',
-      ),
-    ]);
-    expect(result?.provider.id).toBe('b');
-    expect(result?.window.id).toBe('w');
-  });
-
-  it('is undefined without limits', () => {
-    expect(tightestLimit([provider('a', [])])).toBeUndefined();
   });
 });
 

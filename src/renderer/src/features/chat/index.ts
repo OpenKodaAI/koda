@@ -12,3 +12,4 @@ export {
 } from './lib/context-usage';
 export { ExternalMarkdownLink } from './components/blocks/text/MarkdownLink';
 export { splitMentions, type MentionSegment, type MentionTarget } from './lib/mentions';
+export { askAgent } from './lib/ask-agent';

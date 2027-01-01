@@ -56,10 +56,10 @@ export function SessionPanel() {
   const changesUrl = worktree ? `/code/${worktree.repoId}/changes/${worktree.id}` : undefined;
 
   return (
-    <div className="flex flex-col gap-4 p-3">
+    <div className="flex flex-col gap-7 p-4 pt-5">
       {worktree ? (
         <div className="flex flex-col gap-0.5 px-2">
-          <span className="flex items-start gap-1.5 font-mono text-xs text-fg">
+          <span className="flex items-start gap-2 font-mono text-sm text-fg">
             <GitBranch
               aria-hidden
               strokeWidth={1.75}
@@ -67,7 +67,7 @@ export function SessionPanel() {
             />
             <span className="min-w-0 wrap-anywhere">{worktree.branch}</span>
           </span>
-          <span className="pl-5 text-xs text-fg-muted">
+          <span className="pl-5.5 text-xs text-fg-muted">
             {[
               repo ? `${repo.owner}/${repo.name}` : null,
               t('panel.vsBase', { base: worktree.baseBranch }),
