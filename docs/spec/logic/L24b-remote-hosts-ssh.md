@@ -2090,7 +2090,8 @@ its own. The switch is local, off by default, needs `autonomy = 'on'` and shows
   the kill switch of the host with `approve` and cannot release it. The host has its own list of
   procedures for its room and does not use the scopes of the desktop (R5013). Every other procedure
   answers `rpc.forbidden`, and nothing of this computer is reachable there.
-- **An end.** A device of a host lives at most as long as the lease of its installs (§5.33.8), and
+- **An end.** The person chooses it as for a device of this computer (L24 §4.3), Never by default. At the
+  host a device lives at most as long as the lease of its installs (§5.33.8), and
   30 days when the lease has no end. It is renewed at the desktop every 6 hours while linked. The host refuses an
   expired one by its own clock.
 - **Afterwards.** The answer is an event of the host with the device as principal. The desktop

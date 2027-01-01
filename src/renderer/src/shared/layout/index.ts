@@ -11,7 +11,10 @@ export {
   RightPanelSlot,
   RightPanelContent,
   useHasRightPanel,
+  useRightPanelBadge,
+  useSetRightPanelBadge,
 } from './right-panel';
+export { InPageBar, PageBarProvider, usePageBar, type PageBarSlots } from './page-bar';
 export { useTabs, type WorkspaceTab } from './tabs-store';
 export { usePageTab } from './use-page-tab';
 export { useRecordPlace, useWayBack } from './way-back';

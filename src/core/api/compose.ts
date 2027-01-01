@@ -56,6 +56,7 @@ import { buildCoreObject } from './compose/core-object';
 import { buildConversations, buildSearch } from './compose/engine';
 import { buildEngineRuns } from './compose/engine-runs';
 import { buildChannels, channelDeps } from './compose/m7-channels';
+import { listeningOf } from './compose/channel-listening';
 import { consentHolds, createCoveredSigning, verifiedModelRefs } from './compose/covered';
 import { killJobsOnArchive } from './compose/tools';
 import { buildLive } from './compose/live';
@@ -67,6 +68,7 @@ import { issueAssignments } from './compose/m7-task-issues';
 import { withAgentStats } from './compose/m7-agent-stats';
 import { registerRoutineTools } from './compose/m7-routines';
 import { buildTasks, type Tasks } from './compose/m7-tasks';
+import { registerTeamTools } from './compose/m7-team';
 import { buildTaskSync, withTaskSync } from './compose/m7-task-sync';
 import { heldPushes } from '../work/sources';
 import { searchServices } from './compose/m7-search';
@@ -471,6 +473,7 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
     db: k.db,
     activeTerminals: () => (codeLate.isSet() ? codeLate.get().terminals.activeCount() : 0),
     activeComputerUse: () => computerLate.isSet() && computerLate.get().sessions.live().length > 0,
+    keepAwake: () => k.settings.get('keepAwake') !== false,
     linked: (hostId) =>
       hostLinksLate.isSet() && hostLinksLate.get().cores.current(hostId) !== undefined,
   });
@@ -698,7 +701,12 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
       ...{ policy: modelPolicy.policy, redactor },
       ...(served
         ? { installed: (...who) => aloneLate.get().autonomy.delegates.place(...who) }
-        : {}),
+        : {
+            listen: listeningOf(k, {
+              roleCalls: () => cliLate.get().roles,
+              policy: modelPolicy.policy,
+            }),
+          }),
     }),
   });
   engineRunsLate.set(engineRuns.runs);
@@ -723,6 +731,12 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
   if (alone) aloneLate.set(alone);
   // M7 (C1): channels and workers (L19) over the engine's module.
   const channels = buildChannels(k, { runs: engineRuns.runs, tools: m3.tools });
+  registerTeamTools(k, {
+    agents,
+    members: engineRuns.runs.channels.members,
+    policy: m3.guardrails.policy,
+    tools: m3.tools,
+  });
   recoverAgents(k, agents);
   m3.toolInputs.sessionLog.set(sessionLogSink(engineRunsLate));
   // --- M3 step 9 (N): the native runtime and the run driver over S, X, T, U, G and A. ---

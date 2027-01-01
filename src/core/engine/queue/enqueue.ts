@@ -78,6 +78,7 @@ export function insertRun(
         queueOrd: ord,
         ...command.payload,
         ...(input.inputMessageId ? { inputMessageId: input.inputMessageId } : {}),
+        ...(input.listening ? { listening: true } : {}),
       },
     });
   ctx.record(

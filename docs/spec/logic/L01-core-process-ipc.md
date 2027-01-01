@@ -609,11 +609,18 @@ wait 100 ms so what the drain queued on the ports (stream `end` frames, the
 
 ### 5.6 Power, sleep and background
 
-- `powerSaveBlocker.start('prevent-app-suspension')` while `Activity.keepAwake` is true, where
-  `keepAwake = runningRuns > 0 || activeComputerUse || (a host link is streaming a run) ||
-(setting `remote.keepAwake`is on and the remote server is`listening`, L24, L26)`; stopped 30 s
-  after it becomes false (debounce). Never `prevent-display-sleep`. Runs waiting on approval, held
-  or queued do not keep the machine awake. While the computer sleeps the Core is suspended and
+- **The computer stays awake while Koda is open.** The setting `keepAwake` (General → Keep the
+  computer awake, default **on**, L26) is part of `Activity.keepAwake`, so main holds
+  `powerSaveBlocker.start('prevent-app-suspension')` from the first activity of the Core until Koda
+  quits, also with no window. Agents, automations and paired phones go on, and the person need not
+  think of it. It keeps the computer from going to sleep or into hibernation _by itself_. Never
+  `prevent-display-sleep`: the screen turns off as it always does. It cannot hold what a person or the system
+  decides: a closed lid, Sleep or Shut down in a menu, an empty battery, or the limits that Windows
+  puts on a laptop with modern standby that runs on its battery.
+- With `keepAwake` off the blocker follows the work: `runningRuns > 0 || activeComputerUse || (a host
+link is streaming a run) ||` (setting `remote.keepAwake` is on and the remote server is
+  `listening`, L24, L26). It stops 30 s after that becomes false (debounce). Runs waiting on
+  approval, held or queued do not keep the machine awake then. While the computer sleeps the Core is suspended and
   paired devices see it as unreachable (L24 §6).
 - `powerMonitor` `suspend` → `suspend`: the Core pauses scheduler timers, marks provider streams as
   at-risk and emits `power.suspended`; `resume` → `resume`: emits `power.resumed`, the scheduler
@@ -1030,7 +1037,8 @@ Every criterion runs on `linux-ci` unless tagged otherwise (core#42).
    (core6#15).
 8. With an active run, a downloaded update is not installed on quit until the run ends (signed
    track); on the unsigned track a newer version only produces the "Download" toast.
-9. `powerSaveBlocker` is started when the first run enters `running` and stopped 30 s after the last
+9. With the default `keepAwake`, `powerSaveBlocker` runs for as long as Koda is open, without a run.
+   With it off, it is started when the first run enters `running` and stopped 30 s after the last
    run leaves it; a run in `waiting_approval` does not start it.
 10. Every procedure in the contract has `kind` and `access`, and every non-`local-only` one has a
     `scope` (static test over the router).

@@ -190,3 +190,17 @@ it('names with spaces win over shorter ones, and an address or a longer word is 
   expect(parseMentions('hi @Everyone!', find).everyone).toBe(true);
   expect(parseMentions('@everyones', find).everyone).toBe(false);
 });
+
+it('L19 AC 40: a member that fails does not silence the others who answer the same message', () => {
+  const team = h.team(ada, bob, cleo);
+  h.send(team, 'Hello @everyone');
+  h.send(team, '@Bob: and another thing');
+  const running = () => h.runsOf(team).find((r) => r['status'] === 'running');
+  h.fail(String(running()?.['id']), 'provider.server_error');
+  expect(running()).toMatchObject({ agent_id: bob });
+  h.end(String(running()?.['id']), 'Hi');
+  // The last answer to that message failed: now a person decides about what waits.
+  h.fail(String(running()?.['id']), 'provider.server_error');
+  expect(running()).toBeUndefined();
+  expect(h.runsOf(team).filter((r) => r['status'] === 'queued')).toHaveLength(1);
+});

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { MascotSpec, MessageBlock, MessageBlockType } from '@/domain';
+import type { MessageBlock, MessageBlockType } from '@/domain';
 
 /** Where a block is rendered: lets cards link back to their conversation and agent. */
 export interface BlockContext {
@@ -8,8 +8,6 @@ export interface BlockContext {
   /** A durable owner for local preview images when this block belongs to a transcript. */
   messageId?: string;
   agentId?: string;
-  /** The author's mascot: live rows (running tools, active plan steps) wait with its eyes. */
-  mascot?: MascotSpec;
   /** Runs this message again; only for the last answer of a chat where nothing works. */
   retry?: () => Promise<boolean>;
   /** What frees the context of a conversation that is too long for its model (L07 §6). */

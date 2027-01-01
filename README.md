@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/home-dark.png" alt="Koda home: the team on the left with what each agent is doing, tasks, pull requests and pipelines on the right" />
+  <img src="docs/screenshots/home-dark.png" alt="Koda home: one line to ask anything, the team with what each agent is doing, then tasks and code" />
 </p>
 
 > **No release yet.** The desktop app works from a build of your own: everything below runs on
@@ -42,29 +42,31 @@ box. Each agent has a name, a face, a role, a model, tools and memory. You talk 
 messages and channels, give them tasks on a board, let them run on a schedule, and review what
 they did — code, pull requests, pipelines and spend — without leaving the window.
 
-It is designed to stay calm when a lot is happening: one neutral palette, colour only for state,
-and agents whose mascots show at a glance who is thinking, working, waiting on you or done.
+It is designed to stay calm when a lot is happening: one surface, no boxes in boxes, colour only for
+state, and agents whose mascots show at a glance who is thinking, working, waiting on you or done. The
+design system follows [Nocthly](https://github.com/ryan-mf-eloy/nocthly) (MIT).
 
 ## The first two minutes
 
-1. Pick the language and the theme.
-2. Connect a model. Paste a key and Koda tests it at once, or pick Ollama and it looks for it on this computer.
-3. Choose the first teammates, and say hello.
+1. Meet your team: tap who starts with you.
+2. Connect a model. What Koda finds on this computer (a signed-in CLI, Ollama) takes one press. Else paste a
+   key or an address: Koda knows whose it is and tries it at once.
+3. Open Koda and say hello.
 
-Everything else can wait: other providers, integrations, phones and hosts are in the settings, in four
-groups, and what few people change is folded away.
+Language and theme come from your system. Everything else can wait: other providers, integrations,
+phones and hosts are in the settings, and what few people change is folded away.
 
 <p align="center">
-  <img src="docs/screenshots/welcome-dark.png" alt="The first screen: the team, the language and the theme" width="49%" />
-  <img src="docs/screenshots/settings-appearance-dark.png" alt="Settings in four groups" width="49%" />
+  <img src="docs/screenshots/welcome-dark.png" alt="The first screen: choose the team that starts with you" width="49%" />
+  <img src="docs/screenshots/settings-appearance-dark.png" alt="Settings: twelve pages, one surface" width="49%" />
 </p>
 
 ## Features
 
 ### A home that reads in ten seconds
 
-Who needs you, who is working on what, which tasks are waiting, which pull requests and pipelines
-are red — in two columns, no cards. Today's cost and the tightest provider limit sit in the header.
+One line asks the team anything. Under it: who needs you, who is working, which tasks are waiting and
+which pull requests are red — no cards. Today's cost and the tightest provider limit sit in the status bar.
 
 <p align="center">
   <img src="docs/screenshots/home-light.png" alt="Home in the light theme" width="49%" />
@@ -98,18 +100,18 @@ decision boxes, forms, task and pull request cards, sources and plans.
 
 ### Build an agent in a minute
 
-A short guided flow: identity (colour, shape, accessory), brain (model, reasoning effort,
-instructions), abilities (tools, skills, knowledge) and review. The preview reacts as you go.
-Knowledge can be files, a page or a repository (one field knows which), or sources such as Google Drive, Dropbox, Notion, Confluence,
-GitHub, OneDrive and SharePoint.
+Say in a sentence what it does. Koda gives it a face and a name, writes its instructions and picks the
+model, the tools and the skills; each is one line on the same page, to open only if you want to change it.
+What it should know can be files, a page or a repository (one field knows which), or sources such as
+Google Drive, Dropbox, Notion, Confluence, GitHub, OneDrive and SharePoint.
 
 <p align="center">
-  <img src="docs/media/agent.gif" alt="Creating an agent: name, model, maximum effort, knowledge and review" />
+  <img src="docs/media/agent.gif" alt="Creating an agent: a face, one sentence, the model, done" />
 </p>
 
 <p align="center">
   <img src="docs/screenshots/model-select-dark.png" alt="Model picker grouped by provider" width="49%" />
-  <img src="docs/screenshots/agent-new-knowledge-dark.png" alt="Knowledge: files, links and connected sources" width="49%" />
+  <img src="docs/screenshots/agent-knowledge-dark.png" alt="Knowledge: files, links and connected sources" width="49%" />
 </p>
 
 Every agent then has its own page: instructions, model, memory, knowledge, tools, skills,

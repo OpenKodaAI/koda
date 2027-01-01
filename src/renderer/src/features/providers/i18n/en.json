@@ -1,11 +1,9 @@
 {
   "title": "Models",
-  "addProvider": "Add provider",
   "free": "Free",
   "tabs": {
     "providers": "Providers",
-    "models": "Models",
-    "defaults": "Defaults"
+    "models": "Models"
   },
   "tier": {
     "flagship": "Flagship",
@@ -23,7 +21,7 @@
   },
   "list": {
     "active": "Connected",
-    "available": "Available",
+    "available": "Add",
     "modelsOn_one": "{{count}} model on",
     "modelsOn_other": "{{count}} models on"
   },
@@ -71,16 +69,15 @@
       "provider": "Provider",
       "allProviders": "All providers",
       "capability": "Capability",
-      "anyCapability": "Any capability"
+      "anyCapability": "Any capability",
+      "label": "Filter"
     },
     "sort": {
-      "label": "Sort by",
-      "name": "Sort: Name",
-      "input": "Sort: Input price",
-      "output": "Sort: Output price",
-      "context": "Sort: Context",
-      "asc": "Ascending",
-      "desc": "Descending"
+      "label": "Order",
+      "name": "Name",
+      "input": "Cheapest input",
+      "output": "Cheapest output",
+      "context": "Longest context"
     },
     "meta": "{{context}} context",
     "unusable": "Connect {{name}} to turn its models on.",
@@ -88,7 +85,8 @@
     "groupStatus": {
       "error": "key rejected",
       "disconnected": "not connected"
-    }
+    },
+    "all": "All models"
   },
   "notConnected": {
     "title": "Connect {{name}}",
@@ -112,7 +110,8 @@
     "remove": "Remove provider",
     "removeTitle": "Remove {{name}}?",
     "removeDescription": "Its models turn off and agents using them switch to the fallback model. You can connect it again any time.",
-    "back": "All providers"
+    "back": "All providers",
+    "addressAndLimits": "Address and limits"
   },
   "drawer": {
     "enabled": "Enabled",
@@ -166,8 +165,7 @@
     }
   },
   "defaults": {
-    "title": "Defaults",
-    "description": "The model each kind of work uses unless an agent picks its own.",
+    "title": "What each model does",
     "roles": {
       "chat": {
         "title": "Chat",
@@ -196,30 +194,26 @@
     "behaviour": "When something goes wrong",
     "fallbackModel": "Fallback model",
     "allowCrossing": "Fall back to another provider",
-    "allowCrossingHint": "When a limit is reached, the conversation is sent to the fallback model's provider.",
-    "none": "No model"
+    "allowCrossingHint": "When a limit is reached, the conversation is sent to the fallback model's provider."
   },
-  "add": {
-    "title": "Add provider",
-    "description": "Connect a model provider, any OpenAI-compatible endpoint or a local server.",
-    "added": "Added",
-    "compatible": "OpenAI-compatible endpoint",
-    "local": "Local (Ollama / LM Studio)",
-    "name": "Name",
-    "keyHint": "Stored in your system keychain.",
-    "connectTitle": "Connect {{name}}",
-    "doneTitle": "{{name}} is ready",
-    "doneHint": "Its models are on. Pick them as defaults or give them to an agent.",
-    "doneHintEmpty": "Refresh its models to see what it serves, then pick defaults.",
-    "chooseDefaults": "Choose defaults",
-    "testAndAdd": "Test and add",
-    "testing": "Testing the connection…"
+  "quick": {
+    "field": "Key or address",
+    "placeholder": "Paste a key or an address",
+    "ownKey": "API key, if it needs one",
+    "connect": "Connect",
+    "whose": "Whose key is it?",
+    "invalid": "That key was refused. Check it and try again.",
+    "error": "No answer. Check your connection and try again.",
+    "not_running": "Nothing answers at this address.",
+    "kept": "Kept in your system keychain",
+    "found": "Found on this computer",
+    "yourPlan": "Uses your plan",
+    "modelsHere_one": "{{count}} model, runs here",
+    "modelsHere_other": "{{count}} models, run here",
+    "use": "Use",
+    "server": "Model server"
   },
   "panel": {
-    "enabled": "Models on",
-    "ofModels": "of {{total}} available",
-    "providers": "Providers",
-    "ofProviders": "of {{total}} connected",
     "limits": "Usage limits",
     "defaults": "Defaults"
   },
@@ -282,7 +276,8 @@
   "credentials": {
     "title": "Credentials",
     "default": "Default credential",
-    "rotate": "Use {{label}} when at limit"
+    "rotate": "Use {{label}} when at limit",
+    "atLimit": "When at limit"
   },
   "runtime": {
     "name": {
@@ -371,8 +366,6 @@
     "failure": "Couldn’t check agent CLIs.",
     "retry": "Retry",
     "loading": "Checking agent CLIs…",
-    "subscription": "Use my subscription",
-    "selectAccount": "Choose a signed-in account",
     "editPlan": "Plan for {{name}}",
     "planHint": "Choose a suggestion or enter a plan. Only the price you save counts toward your subscription costs.",
     "suggestions": "Suggested plans",

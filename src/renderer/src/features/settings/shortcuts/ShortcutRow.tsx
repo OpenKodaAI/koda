@@ -79,10 +79,8 @@ export function ShortcutRow({
             onRecord(!recording);
           }}
           className={cn(
-            'flex h-control-md min-w-24 items-center justify-end rounded-md border px-2 transition-colors duration-(--duration-fast)',
-            recording
-              ? 'animate-pulse-soft border-info-line bg-info-soft text-info'
-              : 'border-transparent hover:border-line hover:bg-hover',
+            'flex h-control-md min-w-24 items-center justify-end rounded-full px-3 transition-colors duration-(--duration-fast)',
+            recording ? 'animate-pulse-soft bg-ai-soft text-ai' : 'hover:bg-hover',
           )}
         >
           <span className="sr-only">{t('shortcuts.rebind', { action: label })}: </span>
@@ -91,18 +89,18 @@ export function ShortcutRow({
           ) : shortcut.keys.length ? (
             <Kbd keys={shortcut.keys} />
           ) : (
-            <span className="text-xs text-fg-faint">{t('shortcuts.unassigned')}</span>
+            <span className="text-xs text-fg-muted">{t('shortcuts.unassigned')}</span>
           )}
         </button>
       </div>
       {shortcut.problem === 'taken' && !pending ? (
-        <p className="mb-1 flex items-center gap-2 rounded-md bg-warning-soft px-2.5 py-1.5 text-xs text-warning">
+        <p className="mb-1 flex items-center gap-2 rounded-xl bg-warning-soft px-3 py-2 text-xs text-warning">
           <TriangleAlert strokeWidth={1.75} className="size-3.5 shrink-0" />
           {t('shortcuts.taken')}
         </p>
       ) : null}
       {pending ? (
-        <div className="mb-1 flex items-center gap-2 rounded-md bg-warning-soft px-2.5 py-1.5 text-xs text-warning">
+        <div className="mb-1 flex items-center gap-2 rounded-xl bg-warning-soft px-3 py-2 text-xs text-warning">
           <TriangleAlert strokeWidth={1.75} className="size-3.5 shrink-0" />
           <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
             <Kbd keys={pending.keys} />

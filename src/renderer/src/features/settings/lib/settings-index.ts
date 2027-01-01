@@ -22,20 +22,51 @@ export type SettingsSectionId =
   | 'privacy'
   | 'about';
 
-/** The list of sections, in the groups that people look for them in. */
-export const settingsNavGroups = [
-  {
-    id: 'you',
-    sections: ['general', 'appearance', 'language', 'notifications', 'shortcuts', 'profile'],
-  },
-  { id: 'team', sections: ['agents', 'safety', 'computer', 'memory', 'tasks', 'automations'] },
-  { id: 'connections', sections: ['providers', 'labs', 'integrations', 'git', 'hosts', 'remote'] },
-  { id: 'koda', sections: ['privacy', 'about'] },
+/**
+ * The pages of the settings, as the words of the list on the left. A page has one or more sections
+ * under each other, so a person looks in twelve places and not in twenty. Links go to a section.
+ */
+export const settingsPages = [
+  { id: 'general', sections: ['profile', 'general', 'language'] },
+  { id: 'appearance', sections: ['appearance'] },
+  { id: 'notifications', sections: ['notifications'] },
+  { id: 'shortcuts', sections: ['shortcuts'] },
+  { id: 'agents', sections: ['agents', 'memory', 'automations'] },
+  { id: 'safety', sections: ['safety'] },
+  { id: 'computer', sections: ['computer'] },
+  { id: 'providers', sections: ['providers', 'labs'] },
+  { id: 'integrations', sections: ['integrations', 'git', 'tasks'] },
+  { id: 'devices', sections: ['hosts', 'remote'] },
+  { id: 'privacy', sections: ['privacy'] },
+  { id: 'about', sections: ['about'] },
 ] as const satisfies readonly { id: string; sections: readonly SettingsSectionId[] }[];
 
-export const settingsSections: SettingsSectionId[] = settingsNavGroups.flatMap(
-  (group): readonly SettingsSectionId[] => group.sections,
+export type SettingsPageEntry = (typeof settingsPages)[number];
+export type SettingsPageId = SettingsPageEntry['id'];
+
+/** A little room before these pages: you, your agents, what they use, and Koda itself. */
+export const settingsBreaks: ReadonlySet<SettingsPageId> = new Set([
+  'agents',
+  'providers',
+  'privacy',
+]);
+
+export const settingsSections: SettingsSectionId[] = settingsPages.flatMap(
+  (page): readonly SettingsSectionId[] => page.sections,
 );
+
+const sectionsOf = (page: (typeof settingsPages)[number]): readonly SettingsSectionId[] =>
+  page.sections;
+
+/** The page that a section stands on. */
+export const pageOf = (section: SettingsSectionId) =>
+  settingsPages.find((page) => sectionsOf(page).includes(section)) ?? settingsPages[0];
+
+/** The section to go to on its page, unless the link means the page itself. */
+export function linkedSection(section: SettingsSectionId): SettingsSectionId | undefined {
+  const page = pageOf(section);
+  return section === page.id || section === page.sections[0] ? undefined : section;
+}
 
 export function isSectionId(value: string | undefined): value is SettingsSectionId {
   return settingsSections.includes(value as SettingsSectionId);
@@ -55,7 +86,7 @@ const rows = (section: SettingsSectionId, group: string, ids: string[]): Setting
 export const settingsIndex: SettingEntry[] = [
   ...rows('profile', 'localProfile', ['displayName', 'localEmail', 'profilePhoto']),
   ...rows('general', 'earlier', ['previousSettings']),
-  ...rows('general', 'startup', ['launchAtLogin', 'landingPage']),
+  ...rows('general', 'startup', ['launchAtLogin', 'keepAwake', 'landingPage']),
   ...rows('general', 'conversations', ['sendWith', 'confirmClose', 'permissionMode']),
   ...rows('general', 'workspace', ['workspaceFolder']),
   ...rows('computer', 'computerBrowser', ['browserEnabled', 'browserEngine', 'browserHeadless']),
@@ -79,9 +110,14 @@ export const settingsIndex: SettingEntry[] = [
   ...rows('computer', 'browserProfiles', ['browserProfiles']),
   ...rows('computer', 'signIns', ['signIns']),
   ...rows('appearance', 'theme', ['theme']),
-  ...rows('appearance', 'layout', ['density', 'fontSize', 'chatWidth']),
+  ...rows('appearance', 'layout', [
+    'activityDetail',
+    'density',
+    'fontSize',
+    'chatWidth',
+    'usageDisplay',
+  ]),
   ...rows('appearance', 'motion', ['animateMascots', 'reduceMotion']),
-  ...rows('appearance', 'statusBar', ['usageDisplay', 'statusBarDetail']),
   ...rows('language', 'language', ['language', 'dateFormat', 'timeFormat', 'timezone']),
   ...rows('notifications', 'events', ['needsYou', 'finished', 'failed', 'mentions']),
   ...rows('notifications', 'delivery', ['sounds', 'doNotDisturb', 'badge']),
@@ -94,7 +130,7 @@ export const settingsIndex: SettingEntry[] = [
   ]),
   ...rows('integrations', 'integrations', ['integrationsList', 'mcpApps']),
   ...rows('integrations', 'mcpRuntimes', ['mcpRuntimes']),
-  ...rows('agents', 'runs', ['workspaceLead', 'globalLimit', 'autoResume']),
+  ...rows('agents', 'runs', ['workspaceLead', 'everyoneListens', 'globalLimit', 'autoResume']),
   ...rows('agents', 'agentTools', ['deferThresholdTokens', 'trashRetentionDays']),
   ...rows('agents', 'channelLimits', [
     'assignmentsPerRequest',
@@ -218,6 +254,23 @@ export function normalize(text: string): string {
  * Ids of the rows whose label, description, group or section title contain every word of the
  * query. `translate` maps an i18n key to text in the current language.
  */
+/**
+ * What concerns the keyboard, the windows and the folders of the computer, and what only it may
+ * decide. A paired phone does not list these rows.
+ */
+const COMPUTER_ROWS: ReadonlySet<string> = new Set([
+  'previousSettings',
+  'launchAtLogin',
+  'keepAwake',
+  'sendWith',
+  'confirmClose',
+  'workspaceFolder',
+]);
+const NO_ROWS: ReadonlySet<string> = new Set();
+
+export const rowsAbsentOn = (target: 'desktop' | 'web' | 'pwa'): ReadonlySet<string> =>
+  target === 'pwa' ? COMPUTER_ROWS : NO_ROWS;
+
 export function filterSettings(
   entries: SettingEntry[],
   query: string,

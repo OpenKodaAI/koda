@@ -24,6 +24,7 @@ import { useChat } from '../chat-context';
 import { ClearConversationDialog } from '../context/ClearConversationDialog';
 import { deleteConversation, finishConversation, reopenConversation, useChatStore } from '../model';
 import { ExportConversationDialog } from '../ExportConversationDialog';
+import { ActivityItem } from './ActivityItem';
 import { PinItem } from './PinItem';
 import { usePinned } from './use-pinned';
 
@@ -87,6 +88,7 @@ export function ConversationMenu() {
             {t('header.export')}
           </MenuItem>
         ) : null}
+        <ActivityItem />
         <MenuSeparator />
         {finishes ? (
           <MenuItem

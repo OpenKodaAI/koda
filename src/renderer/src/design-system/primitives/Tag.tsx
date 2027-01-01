@@ -37,7 +37,7 @@ export function Tag({
         size === 'sm' ? 'text-2xs' : 'text-xs',
         chip
           ? cn(
-              'gap-1 rounded-sm bg-hover px-1.5 font-medium text-fg-secondary',
+              'gap-1 rounded-full bg-control px-2 font-medium text-fg-secondary',
               size === 'sm' ? 'h-4.5' : 'h-5',
             )
           : 'text-fg-muted',
@@ -60,7 +60,7 @@ export function Tag({
           aria-label={removeLabel}
           title={removeLabel}
           onClick={onRemove}
-          className="flex size-4 items-center justify-center rounded-xs text-fg-muted transition-colors duration-(--duration-fast) hover:bg-active hover:text-fg"
+          className="flex size-4 items-center justify-center rounded-full text-fg-muted transition-colors duration-(--duration-fast) hover:bg-active hover:text-fg"
         >
           <X strokeWidth={1.75} className="size-3" />
         </button>

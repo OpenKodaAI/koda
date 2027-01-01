@@ -5,7 +5,7 @@ import { wrapClient } from '@/services/data/test-harness';
 import { usePreferences } from '@/shared/preferences';
 import { AutomationsSection } from './AutomationsSection';
 import { NotificationsSection } from './NotificationsSection';
-import { setupSection } from './settings-test';
+import { setupSection, unfold } from './settings-test';
 
 const saved = (h: Awaited<ReturnType<typeof setupSection>>) =>
   h.callsTo('settings.set').map(({ input }) => {
@@ -22,6 +22,7 @@ async function preview(kind: string) {
 it('shows the limits of the registry and refuses a number out of range before it is sent', async () => {
   const h = await setupSection();
   h.show(<AutomationsSection />);
+  await unfold('Automation limits');
   const field = await screen.findByRole('textbox', { name: 'Runs per hour' });
   expect(field).toHaveValue('100');
   fireEvent.change(field, { target: { value: '5' } });
@@ -46,6 +47,7 @@ it('R5660: says that the system refused the wake timer, while the setting is on'
       ),
   });
   h.show(<AutomationsSection />);
+  await unfold('Automation limits');
   const toggle = await screen.findByRole('switch', { name: /^Wake/ });
   expect(screen.queryByText(/did not let Koda set the timer/)).toBeNull();
   fireEvent.click(toggle);
@@ -55,6 +57,7 @@ it('R5660: says that the system refused the wake timer, while the setting is on'
 it('takes a public https address only, and an empty one takes it away', async () => {
   const h = await setupSection();
   h.show(<AutomationsSection />);
+  await unfold('Webhooks');
   const field = await screen.findByRole('textbox', { name: 'Webhook address' });
   expect(screen.getByText(/only programs on this computer/)).toBeVisible();
   for (const wrong of ['http://hooks.example.com', 'https://hooks.example.com/path', 'hooks']) {
@@ -78,6 +81,8 @@ it('takes a public https address only, and an empty one takes it away', async ()
 it('keeps the relay off until remote access goes over one, and notes what wake to run cannot do', async () => {
   const h = await setupSection();
   h.show(<AutomationsSection />);
+  await unfold('Automation limits');
+  await unfold('Webhooks');
   const relay = await screen.findByRole('switch', { name: 'Receive webhooks through the relay' });
   expect(relay).toBeDisabled();
   expect(screen.getByText(/Turn on remote access over a relay/)).toBeVisible();
@@ -92,6 +97,7 @@ it('receives webhooks through the relay of remote access, and names who still ne
   await runCommand('remote.configure', { reach: 'relay', relayUrl: 'https://relay.example.com' });
   await runCommand('remote.enable', {});
   h.show(<AutomationsSection />);
+  await unfold('Webhooks');
   const relay = await screen.findByRole('switch', { name: 'Receive webhooks through the relay' });
   await waitFor(() => expect(relay).toBeEnabled());
   expect(screen.queryByText(/Turn on remote access over a relay/)).toBeNull();
@@ -136,6 +142,7 @@ it.each(['en', 'pt-BR'] as const)(
     usePreferences.setState({ locale });
     h.show(<NotificationsSection />);
     const en = locale === 'en';
+    await unfold(en ? 'When you are away' : 'Quando você estiver longe');
     const box = await screen.findByRole('combobox', {
       name: en ? 'Tell my devices after' : 'Avisar meus dispositivos após',
     });

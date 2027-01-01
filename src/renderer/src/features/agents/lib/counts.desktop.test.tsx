@@ -78,7 +78,7 @@ function overview(agent: AgentView) {
     <MemoryRouter>
       <TooltipProvider>
         <DraftProvider store={createDraftStore(agent)}>
-          <OverviewSection onSelectSection={() => undefined} />
+          <OverviewSection />
         </DraftProvider>
       </TooltipProvider>
     </MemoryRouter>
@@ -91,12 +91,10 @@ vi.mock('../store/use-agents', async (importOriginal) => ({
 }));
 
 describe('L10 §5.6.3: agent reports on desktop', () => {
-  it('keeps four unknown figures, without a fabricated flat trend or active routine count', () => {
+  it('keeps four unknown figures, without a fabricated flat trend', () => {
     render(overview(view));
     expect(screen.getAllByText('—')).toHaveLength(4);
     expect(screen.queryByLabelText(en.overview.tokensTrend)).toBeNull();
-    expect(screen.queryByText('0 active routines')).toBeNull();
-    expect(screen.getByRole('button', { name: en.sections.routines })).toBeEnabled();
   });
   it('has no figure for the team before the Core answers', () => {
     render(

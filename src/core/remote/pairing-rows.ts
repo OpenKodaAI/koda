@@ -74,7 +74,7 @@ export function createPairingRows(db: Db) {
         id: string;
         tokenHash: Uint8Array;
         scopes: readonly DeviceScope[];
-        days: number;
+        days: number | null;
         hostId: string | null;
         now: number;
         expiresAt: number;

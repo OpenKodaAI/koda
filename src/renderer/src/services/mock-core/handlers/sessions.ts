@@ -9,7 +9,7 @@ import { inspectAttachments, sendBody } from '../context/voice';
 import { fail, optionalKey, record, result, str } from '../kernel';
 import { sessionEvents } from '../simulator/events-stream';
 import { directiveFor, slashCommands } from '../simulator/directives';
-import { replyFor } from '../simulator/replies';
+import { repliesFor } from '../simulator/replies';
 import { isTerminal, QUEUE_MAX } from '../simulator/runs';
 import type { ConversationLog } from '../simulator/sessions';
 import { draftSession } from './conversations';
@@ -37,8 +37,10 @@ function bringIn(ctx: MockContext, log: ConversationLog, ids: unknown): void {
 
 function checkedReply(ctx: MockContext, current: Conversation, text: string) {
   const members = ctx.state.agents.filter((agent) => agent.state !== 'archived');
-  const reply = replyFor(current, members, text);
-  if (!reply) fail('agent.no_lead', current.id);
+  const listens = ctx.state.setting('channels.everyoneListens') !== false;
+  const answers = repliesFor(current, members, text, listens);
+  if (!answers) fail('agent.no_lead', current.id);
+  const reply = answers.replies[0];
   if (current.modelId === null && ctx.state.agent(reply.agentId).modelId === null)
     fail('agent.no_model', reply.agentId);
   if (!ctx.sim.mirrors.hostFor(current))
@@ -48,7 +50,7 @@ function checkedReply(ctx: MockContext, current: Conversation, text: string) {
       current,
       current.permissionMode ?? ctx.state.agent(reply.agentId).permissions.mode,
     );
-  return reply;
+  return answers;
 }
 function checkQueue(log: ConversationLog) {
   if (log.runs.filter((run) => run.state === 'queued').length >= QUEUE_MAX) fail('queue.full');
@@ -72,14 +74,16 @@ function prepareSend(input: Record<string, unknown>, ctx: MockContext) {
   const log = ctx.sim.sessions.log(conversation.id);
   bringIn(ctx, log, input.bringIn);
   const current = ctx.state.conversation(conversation.id);
-  const reply = checkedReply(ctx, current, text);
+  const answers = checkedReply(ctx, current, text);
+  const reply = answers.replies[0];
   checkQueue(log);
   const replyToId = typeof input.replyToId === 'string' ? input.replyToId : undefined;
   if (replyToId) ctx.sim.sessions.find(replyToId);
-  return { log, text, refs, conversation, reply, replyToId, waveforms };
+  return { log, text, refs, conversation, reply, answers, replyToId, waveforms };
 }
 export function send(input: Record<string, unknown>, ctx: MockContext, rewindTo?: string) {
-  const { log, text, refs, conversation, reply, replyToId, waveforms } = prepareSend(input, ctx);
+  const prepared = prepareSend(input, ctx);
+  const { log, text, refs, conversation, reply, answers, replyToId, waveforms } = prepared;
   // An earlier retry must pass all send checks before changing the visible branch.
   if (!rewindTo) {
     const directive = directiveFor(ctx.state, conversation.id, reply.agentId, text);
@@ -93,7 +97,7 @@ export function send(input: Record<string, unknown>, ctx: MockContext, rewindTo?
     return sendToHost(ctx, { log, text, reply, refs, blocks, extra, steer });
   const message = ctx.sim.sessions.addMessage(log, { kind: 'user' }, blocks, extra);
   for (const file of refs) ctx.state.files.claim(file.uploadId, message.id);
-  return enqueue(ctx, { log, text, reply }, message, steer);
+  return enqueue(ctx, { log, text, answers }, message, steer);
 }
 
 type Sendable = ReturnType<typeof prepareSend>;
@@ -156,17 +160,21 @@ function shown(ctx: MockContext, log: ConversationLog, text: string, message: Me
 
 function enqueue(
   ctx: MockContext,
-  { log, text, reply }: Pick<ReturnType<typeof prepareSend>, 'log' | 'text' | 'reply'>,
+  { log, text, answers }: Pick<ReturnType<typeof prepareSend>, 'log' | 'text' | 'answers'>,
   message: MessageEntity,
   steer = false,
 ) {
   shown(ctx, log, text, message);
   const busy = log.runs.some((run) => !isTerminal(run));
-  const run = ctx.sim.runs.enqueue(
-    log,
-    { ...reply, clientId: ctx.clientId },
-    { inputMessageId: message.id },
-  );
+  const { clientId } = ctx;
+  const inputMessageId = message.id;
+  const [reply, ...others] = answers.replies.map((each) => ({ ...each, clientId }));
+  const { runs } = ctx.sim;
+  const listening = answers.heardBy !== undefined;
+  const run = runs.enqueue(log, reply ?? answers.replies[0], { inputMessageId, listening });
+  for (const each of others) runs.enqueue(log, each, { inputMessageId });
+  const heardBy = answers.heardBy?.map((each) => ({ ...each, clientId }));
+  if (heardBy) runs.heard(log, run.id, heardBy);
   const disposition =
     run.state !== 'queued' || !busy ? 'started' : steer ? 'queued_no_steer' : 'queued';
   return result({ messageId: message.id, runId: run.id, disposition }, ctx.kernel.head);
@@ -184,7 +192,7 @@ export function sendReview(ctx: MockContext, text: string, target: ReviewSession
   if (blocks.length > 200) fail('context.message_too_large');
   const conversation = 'checkout' in target ? draftSession(ctx, target.agentId) : target;
   // Only the lead may answer. Quoted data cannot name another agent or a command.
-  const reply = checkedReply(ctx, conversation, '');
+  const answers = checkedReply(ctx, conversation, '');
   if ('checkout' in target) {
     conversation.worktreeId = target.checkout();
     ctx.state.putConversation(conversation, true);
@@ -193,7 +201,7 @@ export function sendReview(ctx: MockContext, text: string, target: ReviewSession
   checkQueue(log);
   log.tainted.add(log.sessionId);
   const message = ctx.sim.sessions.addMessage(log, { kind: 'user' }, blocks);
-  enqueue(ctx, { log, text, reply }, message);
+  enqueue(ctx, { log, text, answers }, message);
   return { sessionId: log.sessionId, worktreeId: conversation.worktreeId };
 }
 

@@ -8,6 +8,8 @@ export interface SettingsValues {
   launchAtLogin: boolean;
   landingPage: 'last' | 'inbox' | 'chat' | 'tasks' | 'agents';
   confirmClose: boolean;
+  /** The computer does not go to sleep by itself while Koda is open. */
+  keepAwake: boolean;
   permissionMode: PermissionMode;
   workspaceFolder: string;
   doNotDisturb: boolean;
@@ -35,6 +37,7 @@ export const settingsDefaults: SettingsValues = {
   launchAtLogin: false,
   landingPage: 'last',
   confirmClose: true,
+  keepAwake: true,
   permissionMode: 'ask',
   workspaceFolder: '',
   doNotDisturb: false,

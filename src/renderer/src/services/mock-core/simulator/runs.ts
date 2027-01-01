@@ -9,6 +9,7 @@ import { CredentialHolds } from './credential-holds';
 import { settleCompact } from '../context/usage';
 import { dispatch } from '../runtimes/policy';
 import { restrictedMode } from './directives';
+import { LISTENING_MS } from './listening';
 import { RunPlayer } from './player';
 import type { SimReply } from './replies';
 import type { ConversationLog, MockSessions } from './sessions';
@@ -41,6 +42,7 @@ export class MockRuns {
   private readonly players = new Map<string, RunPlayer>();
   private readonly replies = new Map<string, SimReply>();
   private readonly unenforced = new Map<string, string[]>();
+  private readonly listening = new Set<string>();
   private readonly watchers: ((run: RunView) => void)[] = [];
   killSwitch = false;
   killSwitchAt: string | null = null;
@@ -87,6 +89,8 @@ export class MockRuns {
       inputMessageId: RunView['inputMessageId'];
       retryOf?: RunView['id'];
       id?: RunView['id'];
+      /** The run waits for `heard` (L19 §5.1.1). */
+      listening?: boolean;
     },
   ): RunView {
     const queued = log.runs.filter((run) => run.state === 'queued').length;
@@ -138,9 +142,11 @@ export class MockRuns {
       endedAt: null,
       updatedAt: at,
       sessionTaint: log.tainted.has(log.sessionId) ? 'tainted' : 'clean',
+      ...(options.listening ? { listening: true } : {}),
     };
     this.deps.sessions.putRun(log, run);
     this.replies.set(id, reply);
+    if (options.listening) this.listening.add(id);
     this.deps.sessions.append(
       log,
       'run.queued',
@@ -150,12 +156,28 @@ export class MockRuns {
         queueOrd: run.queueOrd,
         ...(reply.directive ? { directive: reply.directive } : {}),
         ...(run.inputMessageId ? { inputMessageId: run.inputMessageId } : {}),
+        ...(options.listening ? { listening: true } : {}),
       },
       id,
     );
     this.deps.sessions.touch(log);
     this.dispatch(log);
     return this.deps.sessions.run(id).run;
+  }
+
+  /** The members have read the message: the first of `answers` gets the run, or the lead keeps it. */
+  heard(log: ConversationLog, runId: RunView['id'], answers: readonly SimReply[]): void {
+    this.deps.kernel.timers.setTimeout(() => {
+      if (!this.listening.delete(runId)) return;
+      const { run } = this.deps.sessions.run(runId);
+      const [first, ...rest] = answers;
+      const { listening: _, ...known } = run;
+      this.deps.sessions.putRun(log, { ...known, agentId: first?.agentId ?? run.agentId });
+      if (first && first.agentId !== run.agentId) this.replies.set(runId, first);
+      for (const reply of rest) this.enqueue(log, reply, { inputMessageId: run.inputMessageId });
+      this.deps.sessions.touch(log);
+      this.dispatch(log);
+    }, LISTENING_MS);
   }
 
   capRuntime(runtime: string) {
@@ -185,7 +207,7 @@ export class MockRuns {
     const next = log.runs.find((run) => run.state === 'queued');
     if (!next) return;
     const reply = this.replies.get(next.id);
-    if (!reply) return;
+    if (!reply || this.listening.has(next.id)) return;
     this.deps.sessions.setEnforcement(log, this.unenforced.get(next.id) ?? []);
     this.transition(log, next, 'running', { startedAt: next.startedAt ?? this.deps.kernel.iso() });
     const parked = this.players.get(next.id);
@@ -221,6 +243,7 @@ export class MockRuns {
     this.deps.sessions.touch(log);
     this.deps.kernel.change('status', null);
     if (TERMINAL.has(to)) {
+      this.listening.delete(run.id);
       this.deps.state.computer.runEnded(run.id);
       this.players.get(run.id)?.close();
       this.credentials.clear(run.id);

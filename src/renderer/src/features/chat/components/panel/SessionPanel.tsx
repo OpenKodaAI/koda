@@ -2,6 +2,7 @@ import { GitBranch } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ComingSoon, SectionHeader } from '@/design-system/primitives';
+import { ConversationFiles } from '@/features/agents';
 import type { FileChange } from '@/domain';
 import { cn } from '@/shared/lib/cn';
 import { useChat } from '../chat-context';
@@ -50,16 +51,16 @@ function ChangesStatus() {
 /** Session side panel: the worktree, its changed files (each opens the changes page) and the context. */
 export function SessionPanel() {
   const { t } = useTranslation('chat');
-  const { worktree, sourceControl, repo } = useChat();
+  const { conversation, worktree, sourceControl, repo } = useChat();
   const changes = sourceControl?.changes;
   const truncated = sourceControl?.truncated;
   const changesUrl = worktree ? `/code/${worktree.repoId}/changes/${worktree.id}` : undefined;
 
   return (
-    <div className="flex flex-col gap-4 p-3">
+    <div className="flex flex-col gap-7 p-4 pt-5">
       {worktree ? (
         <div className="flex flex-col gap-0.5 px-2">
-          <span className="flex items-start gap-1.5 font-mono text-xs text-fg">
+          <span className="flex items-start gap-2 font-mono text-sm text-fg">
             <GitBranch
               aria-hidden
               strokeWidth={1.75}
@@ -67,7 +68,7 @@ export function SessionPanel() {
             />
             <span className="min-w-0 wrap-anywhere">{worktree.branch}</span>
           </span>
-          <span className="pl-5 text-xs text-fg-muted">
+          <span className="pl-5.5 text-xs text-fg-muted">
             {[
               repo ? `${repo.owner}/${repo.name}` : null,
               t('panel.vsBase', { base: worktree.baseBranch }),
@@ -121,6 +122,7 @@ export function SessionPanel() {
           })
         )}
       </section>
+      <ConversationFiles conversationId={conversation.id} />
       <SharedFiles hideWhenEmpty />
       <section className="flex flex-col gap-1">
         <SectionHeader title={t('context.title')} />

@@ -69,7 +69,7 @@ export function WipeHosts({ onReady }: { onReady: (ready: boolean) => void }) {
       {left.length > 0 ? (
         <section
           aria-label={t(silent ? 'wipe.title' : 'wipe.unknownTitle')}
-          className="flex flex-col gap-3 rounded-md border border-line p-3"
+          className="flex flex-col gap-3 rounded-xl bg-surface p-4"
         >
           <p className="text-sm text-fg">{t(silent ? 'wipe.text' : 'wipe.unknownText')}</p>
           <ul className="flex flex-col gap-3">

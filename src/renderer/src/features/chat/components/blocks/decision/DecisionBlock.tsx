@@ -13,11 +13,14 @@ import {
   undoHeldAnswer,
   useAnswerEntry,
 } from '@/shared/lib/deferred-answers';
+import { keepInSight, useSaysOnScreen } from '../../pending/on-screen';
 import { BlockCard } from '../BlockCard';
+import { RequestHead } from '../RequestHead';
 import type { DecisionBlockData } from '../types';
 import { useBlocksT } from '../use-blocks-t';
 import { useControlledBlock } from '../use-controlled-block';
 import { DecisionOptions } from './DecisionOptions';
+import { DecisionRows } from './DecisionRows';
 import { DecisionResolved } from './DecisionResolved';
 import { localizeDecision } from './localize-decision';
 
@@ -76,6 +79,7 @@ export function DecisionBlock({
   const held = answer?.phase === 'held';
   const timer = useRef<number | undefined>(undefined);
   const root = useRef<HTMLDivElement>(null);
+  const answers = useRef<HTMLDivElement>(null);
   // A block that answers nothing in the Core (gallery, previews) has no rule to follow.
   const gate = useAnswerGate(block.id, Boolean(onAnswer) && block.resolvedOptionId === undefined);
   const resolved = block.options.find(
@@ -83,6 +87,10 @@ export function DecisionBlock({
   );
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
+  // Until the Core has the answer the card over the composer has it too, so its line counts as well.
+  const watched =
+    compact || !onAnswer || block.resolvedOptionId !== undefined ? undefined : block.id;
+  useSaysOnScreen(resolved ? root : answers, watched);
 
   // The Core resolved the request while ours waited (another window, an expiry): show that and
   // say the answer was not sent. Once it is resolved after our answer, the block shows the choice.
@@ -102,6 +110,7 @@ export function DecisionBlock({
       holdAnswer(block.id, { optionId }, send, {
         expiresAt: expiresAt?.() ?? block.expiresAt,
       });
+      if (!compact) keepInSight(root);
       return;
     }
     update({ ...block, resolvedOptionId: optionId });
@@ -143,7 +152,7 @@ export function DecisionBlock({
 
   if (resolved) {
     return (
-      <div ref={root}>
+      <div ref={root} className="scroll-my-3">
         {warning}
         <DecisionResolved
           id={block.id}
@@ -160,6 +169,9 @@ export function DecisionBlock({
   const rule = block.id.startsWith('apr_')
     ? block.options.find((option) => option.id === 'always-allow')?.description
     : undefined;
+  const note = rule ? (
+    <p className={cn('wrap-anywhere text-fg-secondary', compact ? 'text-xs' : 'text-sm')}>{rule}</p>
+  ) : undefined;
   const sandboxNotice =
     compact && block.id.startsWith('apr_')
       ? block.details?.find((row) => row.label === tChat('pending.noSandbox'))
@@ -171,26 +183,30 @@ export function DecisionBlock({
       tone={compact ? 'plain' : 'request'}
       narrow={!compact}
       role="group"
+      data-request-card
       aria-label={block.title}
-      className={cn('flex flex-col', compact ? 'gap-2.5 px-2.5 pt-1 pb-2' : 'gap-3.5 p-4')}
+      className={cn(
+        'flex flex-col',
+        compact ? 'gap-2.5 px-2.5 pt-1 pb-2' : 'gap-3.5 p-4 max-md:gap-3 max-md:p-3',
+      )}
     >
-      <div className="flex flex-col gap-1">
-        {compact ? null : (
-          <>
-            <p className="flex items-center gap-1.5 text-2xs font-medium text-fg-muted">
-              <CircleHelp strokeWidth={1.75} className="size-3.5 text-warning" aria-hidden />
-              {t('decision.needed')}
-            </p>
-            <h3 className="text-base font-medium text-fg">{block.title}</h3>
-          </>
-        )}
-        {warning}
-        {block.description ? (
-          <p className={cn('text-sm text-fg-secondary', compact && 'line-clamp-2 text-xs')}>
-            {block.description}
-          </p>
-        ) : null}
-      </div>
+      {compact ? (
+        <div className="flex flex-col gap-1">
+          {warning}
+          {block.description ? (
+            <p className="line-clamp-2 text-xs text-fg-secondary">{block.description}</p>
+          ) : null}
+        </div>
+      ) : (
+        <RequestHead
+          icon={<CircleHelp strokeWidth={1.75} />}
+          kind={t('decision.needed')}
+          title={block.title}
+          description={block.description}
+        >
+          {warning}
+        </RequestHead>
+      )}
       {nonAtomicHead ? (
         <p className="flex min-w-0 flex-col gap-1 text-sm">
           <span className="font-medium text-warning">{warningLabel}</span>
@@ -202,44 +218,30 @@ export function DecisionBlock({
           {label}
         </p>
       ))}
-      {rows.length ? (
-        <dl
-          className={cn(
-            'grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 border-t border-line',
-            compact ? 'pt-2.5 text-xs' : 'pt-3 text-sm',
-          )}
-        >
-          {rows.map((detail) => (
-            <div key={detail.label} className="contents">
-              <dt className="text-fg-muted">{detail.label}</dt>
-              <dd className="min-w-0 wrap-anywhere text-fg-secondary">{detail.value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
+      <DecisionRows rows={rows} compact={compact} />
       {sandboxNotice ? (
         <p className="flex flex-col gap-1 text-xs">
           <span className="font-medium text-warning">{sandboxNotice.label}</span>
           <span className="text-fg-secondary">{sandboxNotice.value}</span>
         </p>
       ) : null}
-      {rule ? (
-        <p className={cn('wrap-anywhere text-fg-secondary', compact ? 'text-xs' : 'text-sm')}>
-          {rule}
-        </p>
-      ) : null}
-      <PhoneAnswer
-        approvalId={block.id}
-        label={(id) => block.options.find((option) => option.id === id)?.label ?? id}
-      >
-        <PointerOnlyNotice gate={gate} />
-        <DecisionOptions
-          options={block.options}
-          onChoose={choose}
-          pointerOnly={gate.screen && tChat('computer:approval.short')}
-          compact={compact}
-        />
-      </PhoneAnswer>
+      <div ref={answers} data-request={watched} className="flex flex-col gap-2">
+        <PhoneAnswer
+          approvalId={block.id}
+          label={(id) => block.options.find((option) => option.id === id)?.label ?? id}
+          note={note}
+        >
+          <PointerOnlyNotice gate={gate} />
+          <DecisionOptions
+            options={block.options}
+            onChoose={choose}
+            pointerOnly={gate.screen && tChat('computer:approval.short')}
+            compact={compact}
+            approval={block.id.startsWith('apr_')}
+            note={note}
+          />
+        </PhoneAnswer>
+      </div>
     </BlockCard>
   );
 }

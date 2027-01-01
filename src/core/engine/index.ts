@@ -13,7 +13,7 @@ export { CHANNEL_TURN } from './prompts/channel';
 export { joinConversation, type JoinInput } from './channels/join';
 export type { AskedCall, AskedCalls, Channels, HowItRuns } from './channels';
 export { handoffOf } from './channels/handoff';
-export type { ChannelLimits, ChannelsDeps } from './channels/ports';
+export type { ChannelLimits, ChannelsDeps, ListeningCall } from './channels/ports';
 export { createCliEngine, type CliEngine } from './cli';
 export type * from './cli/ports';
 export { bridgeThread } from './sessions/delivery-input';

@@ -22,7 +22,7 @@ async function change(name: string, value: string) {
 it('L26 §5.1: the time limits of the hosts are saved, and one out of range is not sent', async () => {
   const h = await setupSection();
   h.show(<HostsSection />);
-  await unfold('Time limits');
+  await unfold('Time limits of hosts');
   expect(await screen.findByRole('textbox', { name: 'Pause runs on a host after' })).toHaveValue(
     '24',
   );
@@ -36,7 +36,7 @@ it('L26 §5.1: the time limits of the hosts are saved, and one out of range is n
 it('L26 §5.1: the retries can be turned off and the test limit can be raised', async () => {
   const h = await setupSection();
   h.show(<ProviderRequests />);
-  await unfold('Requests');
+  await unfold('Requests to providers');
   await change('Retries', '0');
   await waitFor(() => expect(saved(h)).toEqual([['providers.maxRetries', 0]]));
   await change('Connection test limit', '60');

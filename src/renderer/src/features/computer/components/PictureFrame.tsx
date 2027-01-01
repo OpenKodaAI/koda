@@ -17,7 +17,7 @@ export function PictureFrame({
   const ratio = picture ? `${picture.widthPx} / ${picture.heightPx}` : '16 / 10';
   return (
     <div
-      className="relative w-full overflow-hidden rounded-md border border-line bg-inset"
+      className="relative w-full overflow-hidden rounded-md bg-inset"
       style={{ aspectRatio: ratio }}
     >
       {picture?.jpeg ? (

@@ -2,10 +2,10 @@
  * Shared class recipes for floating surfaces (menus, popovers, tooltips, hover cards).
  * Internal to the primitives — not exported from the barrel.
  *
- * Enter: fade + scale from 0.96 out of the trigger (`origin-*` per component).
+ * Enter: fade + a spring from 0.94 out of the trigger (`origin-*` per component).
  * Exit: a faster fade, played as the reverse of `fade-in` so Radix waits for it before unmounting.
  */
-export const floatingSurface = 'z-50 bg-overlay text-fg rounded-lg shadow-md outline-none';
+export const floatingSurface = 'z-50 bg-overlay text-fg rounded-xl shadow-md outline-none';
 
 export const floatingMotion =
   'animate-scale-in data-[state=closed]:animate-[fade-in_var(--duration-fast)_ease-in_reverse_both]';

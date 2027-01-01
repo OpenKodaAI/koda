@@ -45,6 +45,8 @@ export interface RuntimeDeps {
   describe: () => ReturnType<typeof describeDevice>;
   /** `koda.*` in the storage of the page, and the notifications of this browser. */
   clearPage: () => Promise<void>;
+  /** Asks the browser not to clean away the key of a phone that stays paired (L24 §5.8). */
+  persist?: () => void;
 }
 
 /** A mark in what the phone keeps: the computer still has a device that signed out here. */
@@ -99,6 +101,7 @@ export function createPhoneRuntime(deps: RuntimeDeps): PhoneRuntime {
           store.set({ view: { at: 'pairing', pairing: view } });
       },
       paired() {
+        deps.persist?.();
         keep.remove(LISTED).catch(() => undefined);
         store.set({ view: { at: 'app' } });
         transport?.reconnect();
@@ -142,6 +145,7 @@ export function createPhoneRuntime(deps: RuntimeDeps): PhoneRuntime {
       const code = readPairingCode(fragment);
       if (device?.state === 'paired') {
         next = code === 'unreadable' ? undefined : code;
+        deps.persist?.();
         return store.set({ view: { at: 'app' } });
       }
       if (code === 'unreadable') store.set({ view: { at: 'unpaired', why: 'unreadable' } });
@@ -196,6 +200,8 @@ export function phoneRuntime(): PhoneRuntime {
     }),
     describe: () => describeDevice(navigator.userAgent, navigator.maxTouchPoints),
     clearPage: () => clearPage(place),
+    // Not every browser has it, and a no changes nothing that the person could do.
+    persist: () => void navigator.storage?.persist?.().catch(() => undefined),
   });
   return runtime;
 }

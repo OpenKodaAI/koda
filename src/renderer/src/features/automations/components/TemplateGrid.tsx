@@ -23,35 +23,32 @@ export function TemplateGrid({ onPick }: TemplateGridProps) {
   const parent = useVariants(stagger());
   const item = useVariants(listItem);
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-sm text-fg-muted">{t('templates.hint')}</p>
-      <motion.ul
-        variants={parent}
-        initial="hidden"
-        animate="visible"
-        className="grid grid-cols-2 gap-2"
-      >
-        {templateIds.map((id) => {
-          const Icon = icons[id];
-          return (
-            <motion.li key={id} variants={item}>
-              <button
-                type="button"
-                onClick={() => onPick(id)}
-                className="flex h-full w-full items-start gap-3 rounded-lg border border-line bg-surface p-3 text-left transition-colors duration-(--duration-fast) outline-none hover:border-line-strong hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-hover text-fg-secondary">
-                  <Icon strokeWidth={1.75} className="size-4" />
-                </span>
-                <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="text-sm font-medium text-fg">{t(`templates.${id}.name`)}</span>
-                  <span className="text-xs text-fg-muted">{t(`templates.${id}.description`)}</span>
-                </span>
-              </button>
-            </motion.li>
-          );
-        })}
-      </motion.ul>
-    </div>
+    <motion.ul
+      variants={parent}
+      initial="hidden"
+      animate="visible"
+      className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+    >
+      {templateIds.map((id) => {
+        const Icon = icons[id];
+        return (
+          <motion.li key={id} variants={item}>
+            <button
+              type="button"
+              onClick={() => onPick(id)}
+              className="group flex h-full w-full items-center gap-3.5 rounded-2xl bg-control p-3.5 text-left transition-colors duration-(--duration-fast) hover:bg-control-hover"
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-hover text-fg-muted transition-colors duration-(--duration-fast) group-hover:text-fg">
+                <Icon strokeWidth={1.75} className="size-4.5" />
+              </span>
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-base text-fg">{t(`templates.${id}.name`)}</span>
+                <span className="text-sm text-fg-muted">{t(`templates.${id}.description`)}</span>
+              </span>
+            </button>
+          </motion.li>
+        );
+      })}
+    </motion.ul>
   );
 }

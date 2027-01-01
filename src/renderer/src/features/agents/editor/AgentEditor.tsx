@@ -1,22 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import type { AgentView } from '@/services';
 import { ScrollArea } from '@/design-system/primitives';
+import { useNarrow } from '@/shared/hooks/use-narrow';
 import { RightPanelContent } from '@/shared/layout';
-import { editorLocation, type EditorSection } from '../lib/sections';
+import { cn } from '@/shared/lib/cn';
+import { editorLocation, pageOf, type EditorSection } from '../lib/sections';
 import { DraftProvider } from '../store/draft-context';
 import { createDraftStore, isDirty } from '../store/draft-store';
 import { EditorHeader } from './EditorHeader';
+import { EditorNav } from './EditorNav';
+import { EditorPageView } from './EditorPageView';
 import { EditorPreviewPanel } from './EditorPreviewPanel';
 import { SaveBar } from './SaveBar';
-import { SectionContent } from './SectionContent';
-import { SectionNav } from './SectionNav';
+
+/** Below this width the list of pages is one line over the page. */
+const NARROW_WIDTH = 720;
 
 export interface AgentEditorProps {
   agent: AgentView;
 }
 
-/** The full agent editor: header, sticky section nav, one section at a time, save bar. */
+/** One agent: who it is in the header, its pages as words on the left, one page, the save bar. */
 export function AgentEditor({ agent }: AgentEditorProps) {
   const [store] = useState(() => createDraftStore(agent));
   // A newer copy from the Core (a save answered, a change on another device) becomes the saved
@@ -27,6 +32,9 @@ export function AgentEditor({ agent }: AgentEditorProps) {
   }, [agent, store]);
   const [params, setParams] = useSearchParams();
   const { section, audience } = editorLocation(params);
+  const frame = useRef<HTMLDivElement>(null);
+  const narrow = useNarrow(frame, NARROW_WIDTH);
+  const page = pageOf(section);
   const select = (next: EditorSection) =>
     setParams(next === 'overview' ? {} : { section: next }, { replace: true });
 
@@ -34,21 +42,22 @@ export function AgentEditor({ agent }: AgentEditorProps) {
     <DraftProvider store={store}>
       <div className="relative flex h-full min-h-0 flex-col">
         <EditorHeader onSelectSection={select} />
-        <ScrollArea className="min-h-0 flex-1">
-          <div className="@container mx-auto flex w-full max-w-[1040px] flex-col gap-6 px-6 pt-6 pb-28 md:flex-row @3xl:gap-8">
-            <SectionNav value={section} onChange={select} />
-            <section
-              className="w-full max-w-[720px] min-w-0 flex-1"
-              aria-labelledby={`section-${section}`}
-            >
-              <SectionContent
+        <div ref={frame} className={cn('flex min-h-0 flex-1', narrow && 'flex-col')}>
+          <EditorNav
+            value={page.id}
+            onSelect={({ sections }) => select(sections[0])}
+            compact={narrow}
+          />
+          {/* Another page starts at its top. */}
+          <ScrollArea key={page.id} className="min-h-0 min-w-0 flex-1">
+            <div className="@container flex w-full max-w-[760px] flex-col px-6 pt-2 pb-28">
+              <EditorPageView
                 section={section}
-                onSelectSection={select}
                 onCloseAudience={audience ? () => select('permissions') : undefined}
               />
-            </section>
-          </div>
-        </ScrollArea>
+            </div>
+          </ScrollArea>
+        </div>
         <SaveBar />
       </div>
       <RightPanelContent kind="overview">

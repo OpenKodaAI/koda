@@ -110,13 +110,14 @@ function ConnectionForm({ integration, mode, start, pending, methods, target }: 
     integration.id === 'postgres' ? initialPostgres(target?.postgres?.timeoutSeconds) : undefined,
   );
   const { selection, method } = selectedMethod(methods, target, choice);
+  const single = methods.length === 1 && method && !method.reason;
   const ready = method && !pending && (!draft || postgresOptions(draft));
   function clearConsent() {
     if (draft?.confirmed) setDraft({ ...draft, confirmed: false });
   }
   return (
     <form
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-6"
       autoComplete="off"
       onInput={(e) => {
         if (e.target instanceof HTMLInputElement && e.target.type === 'password') clearConsent();
@@ -136,20 +137,25 @@ function ConnectionForm({ integration, mode, start, pending, methods, target }: 
       {integration.id === 'github' ? <GithubNotice /> : null}
       <ConnectScopesStep integration={integration} account={target} />
       <fieldset className="flex min-w-0 flex-col gap-2" disabled={pending}>
-        <legend className="mb-2 text-sm font-medium">{t('core.method')}</legend>
-        {methods.map(({ option, enabled }, index) => (
-          <MethodOption
-            key={index}
-            option={option}
-            index={index}
-            enabled={enabled}
-            checked={method === option}
-            onSelect={() => {
-              setChoice(index);
-              clearConsent();
-            }}
-          />
-        ))}
+        {/* One way in that works needs no choice. */}
+        <legend className={single ? 'sr-only' : 'mb-2 text-sm text-fg-muted'}>
+          {t('core.method')}
+        </legend>
+        {single
+          ? null
+          : methods.map(({ option, enabled }, index) => (
+              <MethodOption
+                key={index}
+                option={option}
+                index={index}
+                enabled={enabled}
+                checked={method === option}
+                onSelect={() => {
+                  setChoice(index);
+                  clearConsent();
+                }}
+              />
+            ))}
         {method ? (
           <ConnectionFields
             key={selection}
@@ -160,7 +166,7 @@ function ConnectionForm({ integration, mode, start, pending, methods, target }: 
         ) : null}
         {method && draft ? <PostgresFields draft={draft} onChange={setDraft} /> : null}
       </fieldset>
-      <Button type="submit" variant="primary" loading={pending} disabled={!ready}>
+      <Button type="submit" variant="primary" size="lg" loading={pending} disabled={!ready}>
         {mode.kind === 'reconnect'
           ? t('attention.reconnect')
           : t('connect.continueWith', { name: integration.name })}

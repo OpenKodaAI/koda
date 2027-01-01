@@ -47,7 +47,7 @@ describe('L10 §4.2: private creation drafts through the data layer', () => {
     await vi.advanceTimersByTimeAsync(0);
     await save('Yesterday');
     const resume = vi.fn(() => true);
-    const page = renderHook(({ value }) => useCreateAgent(value, 'start', resume), {
+    const page = renderHook(({ value }) => useCreateAgent(value, undefined, resume), {
       wrapper,
       initialProps: { value: form },
     });
@@ -55,9 +55,9 @@ describe('L10 §4.2: private creation drafts through the data layer', () => {
     await act(async () => vi.advanceTimersByTimeAsync(1));
     expect(page.result.current.hasDraft).toBe(true);
 
-    const next = { form: { ...form, name: '' }, step: 'start' as const };
+    const next = { ...form, name: '' };
     await act(async () => expect(await page.result.current.discard(next)).toBe(true));
-    page.rerender({ value: next.form });
+    page.rerender({ value: next });
     await act(async () => vi.advanceTimersByTimeAsync(DRAFT_IDLE_MS + 1));
     expect(page.result.current.hasDraft).toBe(false);
     expect(await read()).toBeNull();
@@ -89,7 +89,7 @@ describe('L10 §4.2: private creation drafts through the data layer', () => {
       modelId: 'claude-sonnet-5-5',
       instructions: 'Keep replies short and clear for the team.',
     };
-    const page = renderHook(({ value }) => useCreateAgent(value, 'review'), {
+    const page = renderHook(({ value }) => useCreateAgent(value), {
       wrapper,
       initialProps: { value: form },
     });
@@ -108,7 +108,7 @@ describe('L10 §4.2: private creation drafts through the data layer', () => {
     expect(await read()).toBeNull();
   });
   it('does not replace a draft just because the initial effect runs twice', async () => {
-    renderHook(() => useCreateAgent(form, 'start'), { wrapper });
+    renderHook(() => useCreateAgent(form), { wrapper });
     await act(async () => vi.advanceTimersByTimeAsync(DRAFT_IDLE_MS + 1));
     expect(h.callsTo('agents.saveDraft')).toHaveLength(0);
   });

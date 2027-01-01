@@ -94,7 +94,11 @@ export function remoteApi(
         return done(remote.view(change.id, principal));
       },
       renew({ id, days }, { principal }) {
-        remote.devices.renew(id, days ?? remote.status().deviceLifetimeDays, principal);
+        remote.devices.renew(
+          id,
+          days === undefined ? remote.status().deviceLifetimeDays : days,
+          principal,
+        );
         remote.connections.checkExpiry();
         return done(remote.view(id, principal));
       },

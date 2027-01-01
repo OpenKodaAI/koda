@@ -37,7 +37,10 @@ export function HomePage() {
 
   return (
     <Page className="@container/home">
-      <PageBody maxWidth="lg" className="px-8 py-6 [@media(min-height:860px)]:py-10">
+      <PageBody
+        maxWidth="lg"
+        className="px-8 py-6 max-md:px-5 max-md:pt-2 [@media(min-height:860px)]:py-10"
+      >
         {body()}
       </PageBody>
     </Page>

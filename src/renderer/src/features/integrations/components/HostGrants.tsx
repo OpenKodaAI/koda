@@ -35,16 +35,14 @@ export function HostGrants({ id, account, owed }: Props) {
   if (!offer && !grants.length) return null;
   return (
     <div className="flex flex-col gap-2">
-      <h4 className="text-xs font-medium">{t('core.hosts')}</h4>
+      {offer ? null : <h4>{t('core.hosts')}</h4>}
       {offer && account ? (
         <label className="flex items-center justify-between gap-3">
           <span className="flex flex-col gap-1">
             {t('core.allow')}
-            {localOnly ? (
-              <span className="text-xs text-fg-muted">{t('database.local')}</span>
-            ) : null}
+            {localOnly ? <span className="text-fg-muted">{t('database.local')}</span> : null}
             {account.expiresAt ? (
-              <span className="text-xs text-fg-muted">{t('core.onlyEvents')}</span>
+              <span className="text-fg-muted">{t('core.onlyEvents')}</span>
             ) : null}
           </span>
           <Switch

@@ -42,9 +42,9 @@ export function AgentPicker({ agents, value, onChange }: AgentPickerProps) {
               event.preventDefault();
             }}
             className={cn(
-              'flex w-16 min-w-0 flex-col items-center gap-1 rounded-lg px-1 pt-2 pb-1.5 outline-none',
-              'transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-ring',
-              selected ? 'bg-selected text-fg' : 'text-fg-secondary hover:bg-hover hover:text-fg',
+              'flex w-16 min-w-0 flex-col items-center gap-1 rounded-2xl px-1 pt-2 pb-1.5',
+              'transition-colors duration-(--duration-fast)',
+              selected ? 'bg-selected text-fg' : 'text-fg-muted hover:bg-hover hover:text-fg',
             )}
           >
             <AgentAvatar

@@ -29,7 +29,7 @@ export function HostRoom({ host, room }: HostRoomProps) {
       {room ? <RelaySetup roomId={room.id} /> : null}
       <PairButton
         host={{ id: id as `hst_${string}`, name }}
-        days={host.maxOfflineDays ?? 30}
+        days={remote.data?.deviceLifetimeDays ?? null}
         disabled={!room?.attached}
       />
     </div>

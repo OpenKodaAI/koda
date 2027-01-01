@@ -2,12 +2,13 @@ import { X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Dialog as RDialog } from 'radix-ui';
 import { useState, type ReactElement, type ReactNode } from 'react';
-import { duration, ease } from '@/design-system/tokens';
+import { duration, spring } from '@/design-system/tokens';
 import { useHold } from '@/shared/hooks/use-hold';
 import { cn } from '@/shared/lib/cn';
 import { useReducedMotion } from '@/shared/preferences';
 import { IconButton } from './IconButton';
 import { handleOpenAutoFocus, type InitialFocus } from './initial-focus';
+import { SheetHandle, useSheet } from './sheet';
 
 const widths = {
   sm: 'max-w-sm',
@@ -48,7 +49,7 @@ export interface DialogProps {
   onCloseAutoFocus?: (event: Event) => void;
 }
 
-/** Modal window for focused tasks. Fades in with an 8px rise; exits with a quick fade. */
+/** Modal window for focused tasks. It opens with a spring and leaves with a quick fade. */
 export function Dialog({
   open,
   defaultOpen = false,
@@ -77,6 +78,7 @@ export function Dialog({
     setInnerOpen(next);
     onOpenChange?.(next);
   };
+  const sheet = useSheet(() => setOpen(false));
 
   return (
     <RDialog.Root open={isOpen} onOpenChange={setOpen}>
@@ -101,21 +103,38 @@ export function Dialog({
             >
               <motion.div
                 className={cn(
-                  'fixed inset-0 z-50 m-auto flex h-fit max-h-[85vh] w-[calc(100%-2rem)] flex-col rounded-xl bg-overlay text-fg shadow-lg outline-none',
+                  'fixed inset-0 z-50 m-auto flex h-fit max-h-[85vh] w-[calc(100%-2rem)] flex-col rounded-2xl bg-overlay text-fg shadow-lg outline-none',
                   widths[size],
                   className,
+                  sheet?.className,
                 )}
-                initial={{ opacity: 0, y: reduced ? 0 : 8 }}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 10 }}
                 animate={{
                   opacity: 1,
+                  scale: 1,
                   y: 0,
-                  transition: { duration: reduced ? 0 : duration.slow, ease: ease.out },
+                  transition: reduced
+                    ? { duration: 0 }
+                    : { ...spring.open, opacity: { duration: duration.base } },
                 }}
-                exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.fast } }}
+                exit={{
+                  opacity: 0,
+                  scale: reduced ? 1 : 0.97,
+                  transition: { duration: reduced ? 0 : duration.fast },
+                }}
+                {...sheet?.motion}
               >
-                <header className="flex items-start gap-3 px-5 pt-4 pb-3">
+                {sheet ? (
+                  <div {...sheet.grip} className="-mb-3 flex h-5 shrink-0 touch-none">
+                    <SheetHandle />
+                  </div>
+                ) : null}
+                <header
+                  {...sheet?.grip}
+                  className={cn('flex items-start gap-3 px-6 pt-5 pb-3', sheet?.grip.className)}
+                >
                   <div className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5">
-                    <RDialog.Title className="text-lg font-medium">{title}</RDialog.Title>
+                    <RDialog.Title className="text-xl">{title}</RDialog.Title>
                     {description ? (
                       <RDialog.Description className="text-sm text-fg-muted">
                         {description}
@@ -134,7 +153,7 @@ export function Dialog({
                   <div
                     ref={body}
                     className={cn(
-                      'min-h-0 flex-1 overflow-y-auto px-5 pb-4 text-sm',
+                      'min-h-0 flex-1 overflow-y-auto px-6 pb-5 text-sm',
                       bodyClassName,
                     )}
                   >
@@ -144,8 +163,9 @@ export function Dialog({
                 {footer ? (
                   <footer
                     className={cn(
-                      'flex items-center justify-end gap-2 px-5',
-                      children ? 'border-t border-line py-3' : 'pt-1 pb-4',
+                      'flex items-center justify-end gap-2 px-6 pb-5',
+                      children ? 'pt-2' : 'pt-1',
+                      sheet && '*:flex-1',
                     )}
                   >
                     {footer}

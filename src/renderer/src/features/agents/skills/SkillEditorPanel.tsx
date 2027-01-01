@@ -129,11 +129,11 @@ function SkillEdit({
         closeLabel={t('common:actions.close')}
         bodyClassName="px-6 py-5"
         header={
-          <header className="flex items-center gap-3.5 border-b border-line px-6 pt-5 pb-4">
+          <header className="flex items-center gap-3.5 px-6 pt-5 pb-4">
             <SkillTile skill={skill ?? undefined} />
             <div className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-lg font-medium">{title}</span>
-              <span className="truncate text-sm text-fg-secondary">{subtitle}</span>
+              <span className="truncate text-lg">{title}</span>
+              <span className="truncate text-sm text-fg-muted">{subtitle}</span>
             </div>
             <DrawerClose asChild>
               <IconButton label={t('common:actions.close')} size="sm" className="-mr-1 self-start">
@@ -197,12 +197,12 @@ function SkillEdit({
             reload={reload}
           />
         )}
-        {skill && <SkillHistory id={skill.id} dirty={state.dirty} />}
         {builtIn && skill ? (
           <SkillReadView skill={skill} />
         ) : (
           <SkillFormFields state={state} agents={agents} />
         )}
+        {skill && <SkillHistory id={skill.id} dirty={state.dirty} />}
       </Drawer>
       <ConfirmDialog
         open={discarding}

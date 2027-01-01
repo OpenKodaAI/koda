@@ -82,7 +82,7 @@ export function TerminalSessions({ worktree }: { worktree: Checkout }) {
   return (
     <>
       <div
-        className="flex h-10 shrink-0 items-center gap-1 border-b border-line px-3"
+        className="flex h-10 shrink-0 items-center gap-1 px-3"
         role="group"
         aria-label={t('terminal.sessions')}
       >
@@ -108,14 +108,14 @@ export function TerminalSessions({ worktree }: { worktree: Checkout }) {
                 {session.state === 'running' && (
                   <span
                     aria-hidden
-                    className="size-1.5 animate-pulse-soft rounded-full bg-warning"
+                    className="size-1.5 animate-pulse-soft rounded-full bg-warning-mark"
                   />
                 )}
               </button>
               <IconButton
                 size="sm"
                 label={t('terminal.close', { name: session.title })}
-                className="size-5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                className="size-5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 touch:opacity-100"
                 disabled={close.pending}
                 onClick={() =>
                   close.request(session, () => {

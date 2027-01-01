@@ -1,77 +1,32 @@
-import {
-  ArrowLeft,
-  BookmarkPlus,
-  Copy,
-  MessageSquare,
-  Ellipsis,
-  Pause,
-  Play,
-  Share,
-  Trash2,
-} from 'lucide-react';
-import { ExportAgent } from '../imports/AgentTransfer';
-import { useState } from 'react';
+import { ChevronLeft, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import {
-  Button,
-  IconButton,
-  Menu,
-  MenuItem,
-  MenuSeparator,
-  StatusDot,
-  toast,
-  Tooltip,
-} from '@/design-system/primitives';
+import { Button, IconButton, Tooltip } from '@/design-system/primitives';
 import { Mascot } from '@/design-system/mascots';
+import { legacyEntityId, runCommand } from '@/services';
+import { InPageBar, usePageBar } from '@/shared/layout';
 import { useAgentLive } from '@/shared/agents';
-import { moodTone } from '../lib/moods';
-import { ownSkills } from '../lib/skills';
-import { TemplateNameDialog } from '../list/TemplateNameDialog';
-import { useSaveTemplate } from '../list/use-save-template';
-import type { EditorSection } from '../lib/sections';
-import { legacyEntityId, runCommand, type FormLike } from '@/services';
-import { useDraft } from '../store/draft-context';
-import type { AgentDraft } from '../store/draft-store';
-import { DeleteAgentDialog } from '../sections/DeleteAgentDialog';
-import { useSkillLibrary } from '../skills/use-skill-library';
-import { InlineName } from './InlineName';
 import { roleLabel } from '@/shared/lib/role-label';
+import type { EditorSection } from '../lib/sections';
+import { useDraft } from '../store/draft-context';
+import { AgentMenu } from './AgentMenu';
+import { AgentStatusLine } from './AgentStatusLine';
+import { InlineName } from './InlineName';
 
 export interface EditorHeaderProps {
   onSelectSection: (section: EditorSection) => void;
 }
 
+/** The agent itself: its character, its name, what it does now, and the way to talk to it. */
 export function EditorHeader({ onSelectSection }: EditorHeaderProps) {
   const { t } = useTranslation('agents');
   const navigate = useNavigate();
   const draft = useDraft((state) => state.draft);
   const original = useDraft((state) => state.original);
   const setField = useDraft((state) => state.set);
-  const apply = useDraft((state) => state.apply);
-  const paused = original.state === 'paused';
   // What the agent is doing now (by its saved id), with the draft's record as the fallback.
-  const live = useAgentLive({ ...draft, id: original.id });
-  const [exporting, setExporting] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const [savingTemplate, setSavingTemplate] = useState(false);
-  const library = useSkillLibrary();
-  const saveTemplate = useSaveTemplate();
-
-  // Saves what is on screen, unsaved edits included: the user is looking at it.
-  const saveAsTemplate = (name: string) => {
-    void saveTemplate({ form: draftForm(draft, ownSkills(library.skills, original.id)) }, name);
-  };
-
-  // `agents.duplicate` (L10 §5.3) copies the saved agent; the Core picks the "copy" name.
-  const duplicate = async () => {
-    const copy = await runCommand('agents.duplicate', { id: original.coreId }).catch(
-      () => undefined,
-    );
-    if (!copy) return;
-    toast({ tone: 'success', title: t('editor.duplicated', { name: copy.name }) });
-    void navigate(`/agents/${legacyEntityId(copy.id)}?section=identity`);
-  };
+  const now = { ...draft, id: original.id, state: original.state };
+  const live = useAgentLive(now);
 
   // The agent's DM by its real id: `conversations.create` of a DM opens the existing one (L06 §4.1).
   const openChat = async () => {
@@ -82,136 +37,84 @@ export function EditorHeader({ onSelectSection }: EditorHeaderProps) {
     if (dm) void navigate(`/chat/${legacyEntityId(dm.id)}`);
   };
 
-  // Pause and resume apply at once: the new state and `rev` join the saved copy, edits are kept.
-  const togglePaused = async () => {
-    const path = paused ? 'agents.resume' : 'agents.pause';
-    const next = await runCommand(path, { id: original.coreId }).catch(() => undefined);
-    if (!next) return;
-    apply((agent) => ({ ...agent, state: next.state, rev: next.rev }));
-    toast({
-      title: t(paused ? 'editor.resumed' : 'editor.pausedToast', { name: draft.name }),
-    });
-  };
+  const bar = usePageBar();
+
+  const look = (
+    <button
+      type="button"
+      onClick={() => onSelectSection('identity')}
+      aria-label={t('editor.editLook')}
+      className="rounded-2xl transition-transform duration-(--duration-press) ease-press active:scale-95"
+    >
+      <Mascot
+        spec={draft.mascot}
+        mood={original.state === 'paused' ? 'sleeping' : live.mood}
+        size={bar ? 88 : 64}
+      />
+    </button>
+  );
+  const name = <InlineName value={draft.name} onChange={(next) => setField('name', next)} />;
+  const actions = (
+    <>
+      <Button
+        size="sm"
+        variant="primary"
+        icon={<MessageSquare strokeWidth={1.75} />}
+        onClick={() => void openChat()}
+        aria-label={t('actions.chat')}
+      >
+        {t('actions.chat')}
+      </Button>
+      <AgentMenu />
+    </>
+  );
+
+  if (bar)
+    return (
+      <>
+        <InPageBar
+          lead={
+            <IconButton
+              size="lg"
+              label={t('editor.backToAgents')}
+              onClick={() => void navigate('/agents')}
+            >
+              <ChevronLeft strokeWidth={1.75} className="size-5.5" />
+            </IconButton>
+          }
+          title={name}
+          actions={actions}
+        />
+        <div className="flex shrink-0 flex-col items-center gap-1 px-6 pt-2 pb-4">
+          {look}
+          <span className="max-w-full truncate text-base text-fg-muted">
+            {roleLabel(draft.role)}
+          </span>
+          <AgentStatusLine agent={now} />
+        </div>
+      </>
+    );
 
   return (
-    <header className="flex shrink-0 items-center gap-4 border-b border-line px-6 py-4 max-sm:gap-3">
+    <header className="flex shrink-0 items-center gap-4 px-6 pt-4 pb-5">
       <Tooltip content={t('editor.backToAgents')} side="bottom">
         <IconButton
           label={t('editor.backToAgents')}
           onClick={() => void navigate('/agents')}
           className="-mr-2 -ml-2"
         >
-          <ArrowLeft strokeWidth={1.75} />
+          <ChevronLeft strokeWidth={1.75} />
         </IconButton>
       </Tooltip>
-      <button
-        type="button"
-        onClick={() => onSelectSection('identity')}
-        aria-label={t('editor.editLook')}
-        className="rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-ring"
-      >
-        <Mascot spec={draft.mascot} mood={paused ? 'sleeping' : live.mood} size={56} />
-      </button>
+      {look}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex min-w-0 items-baseline gap-2">
-          <InlineName value={draft.name} onChange={(name) => setField('name', name)} />
-          <span className="min-w-0 truncate text-sm text-fg-muted">{roleLabel(draft.role)}</span>
+          {name}
+          <span className="min-w-0 truncate text-base text-fg-muted">{roleLabel(draft.role)}</span>
         </div>
-        <p className="flex min-w-0 items-center gap-1.5 text-sm text-fg-secondary">
-          <StatusDot
-            tone={paused ? 'neutral' : moodTone[live.mood]}
-            label={paused ? t('list.paused') : t(`common:mood.${live.mood}`)}
-            className="shrink-0"
-          />
-          <span className="truncate">
-            {paused ? t('list.paused') : (live.activity ?? t(`common:mood.${live.mood}`))}
-          </span>
-        </p>
+        <AgentStatusLine agent={now} />
       </div>
-      <div className="flex shrink-0 items-center gap-1.5">
-        <Button
-          size="sm"
-          variant="secondary"
-          icon={<MessageSquare strokeWidth={1.75} />}
-          onClick={() => void openChat()}
-          aria-label={t('actions.chat')}
-        >
-          {/* On a phone the state of the agent needs the room more than the word. */}
-          <span className="max-sm:hidden">{t('actions.chat')}</span>
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={<Copy strokeWidth={1.75} />}
-          onClick={() => void duplicate()}
-          aria-label={t('common:actions.duplicate')}
-        >
-          {/* Icon only when the window is narrow, so the name keeps its room. */}
-          <span className="hidden xl:inline">{t('common:actions.duplicate')}</span>
-        </Button>
-        <Menu
-          align="end"
-          trigger={
-            <IconButton label={t('common:actions.more')} size="md">
-              <Ellipsis strokeWidth={1.75} />
-            </IconButton>
-          }
-        >
-          <MenuItem
-            icon={<BookmarkPlus strokeWidth={1.75} />}
-            onSelect={() => setSavingTemplate(true)}
-          >
-            {t('editor.saveTemplate')}
-          </MenuItem>
-          <MenuItem
-            icon={paused ? <Play strokeWidth={1.75} /> : <Pause strokeWidth={1.75} />}
-            onSelect={() => void togglePaused()}
-          >
-            {paused ? t('common:actions.resume') : t('common:actions.pause')}
-          </MenuItem>
-          <MenuItem icon={<Share strokeWidth={1.75} />} onSelect={() => setExporting(true)}>
-            {t('transfer.export')}
-          </MenuItem>
-          <MenuSeparator />
-          <MenuItem
-            tone="danger"
-            icon={<Trash2 strokeWidth={1.75} />}
-            onSelect={() => setDeleting(true)}
-          >
-            {t('common:actions.delete')}
-          </MenuItem>
-        </Menu>
-      </div>
-      {exporting && <ExportAgent id={original.coreId} close={() => setExporting(false)} />}
-      <DeleteAgentDialog open={deleting} onOpenChange={setDeleting} />
-      <TemplateNameDialog
-        open={savingTemplate}
-        onOpenChange={setSavingTemplate}
-        title={t('templates.saveTitle')}
-        description={t('templates.saveDescription', { name: draft.name })}
-        initialName={draft.name}
-        confirmLabel={t('templates.saveAction')}
-        onSubmit={saveAsTemplate}
-      />
+      <div className="flex shrink-0 items-center gap-1.5">{actions}</div>
     </header>
   );
-}
-
-/** The editor's draft as a creation form, for "Save as template" (what is on screen). */
-function draftForm(draft: AgentDraft, skills: FormLike['skills']): FormLike {
-  return {
-    templateId: null,
-    name: draft.name,
-    role: draft.role,
-    description: draft.description,
-    mascot: draft.mascot,
-    providerId: draft.providerId,
-    modelId: draft.modelId,
-    effort: draft.effort,
-    instructions: draft.instructions,
-    tools: draft.tools,
-    skills,
-    disabledSkills: draft.disabledSkills,
-    knowledge: draft.knowledge,
-  };
 }

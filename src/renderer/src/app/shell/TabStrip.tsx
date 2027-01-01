@@ -10,7 +10,10 @@ import { TabItem } from './TabItem';
 
 const FADE = 24;
 
-/** The open pages as tabs: click to switch, drag to reorder, scrolls with fading edges. */
+/**
+ * The open pages as tabs: click to switch, drag to reorder, scrolls with fading edges. One page
+ * needs no tab: its header already says where you are.
+ */
 export function TabStrip() {
   const { t } = useTranslation('sidebar');
   const navigate = useNavigate();
@@ -70,14 +73,13 @@ export function TabStrip() {
     <div className="flex min-w-0 flex-1 items-center gap-1">
       <div
         ref={scroller}
-        role="tablist"
-        aria-label={t('shell.tabs')}
+        {...(tabs.length > 1 ? { role: 'tablist', 'aria-label': t('shell.tabs') } : {})}
         onScroll={updateEdges}
         className="flex min-w-0 [scrollbar-width:none] items-center gap-0.5 overflow-x-auto [&::-webkit-scrollbar]:hidden"
         style={{ maskImage: mask, WebkitMaskImage: mask }}
       >
         <AnimatePresence initial={false}>
-          {tabs.map((tab, index) => (
+          {(tabs.length > 1 ? tabs : []).map((tab, index) => (
             <TabItem
               key={tab.id}
               tab={tab}

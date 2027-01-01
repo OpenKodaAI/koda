@@ -372,3 +372,27 @@ it('L24b §2.8: an install record is kept when its table is built again, and out
   run("delete from automations where id='aut_1'");
   expect(t.db.conn.prepare('select state from host_installs').all()).toHaveLength(1);
 });
+
+it('L24 §2.2: a pairing can have no lifetime, and the ones that are there stay as they are', () => {
+  const t = migratedTestDb({
+    migrations: MIGRATIONS.filter(({ id }) => id < '20270101000100'),
+  });
+  onTestFinished(() => t.close());
+  const exec = (sql: string) => t.db.write(({ conn }) => void conn.exec(sql));
+  exec(pairing('pai_1', { expires_in_days: '7' }));
+  exec("update remote_pairings set state='expired' where id='pai_1'");
+  const without = { expires_in_days: 'null' };
+  expect(() => exec(pairing('pai_2', without))).toThrow(/not null/i);
+  runMigrations(t.db, {
+    ...{ migrations: [...MIGRATIONS], appVersion: 'test', clock: t.clock, logger: t.logger },
+    ...{ backupDir: t.dir, dbFile: t.file },
+  });
+  exec(pairing('pai_2', without));
+  expect(() => exec(pairing('pai_3'))).toThrow(/unique/i);
+  expect(
+    t.db.conn.prepare('select id, expires_in_days as days, state from remote_pairings').all(),
+  ).toEqual([
+    { id: 'pai_1', days: 7, state: 'expired' },
+    { id: 'pai_2', days: null, state: 'open' },
+  ]);
+});

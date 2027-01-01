@@ -48,6 +48,14 @@ export function dayKind(
   return day === dayBefore(today) ? 'yesterday' : 'earlier';
 }
 
+/** Whether what the agent writes now goes under the header of `message`. */
+export function joinsMessage(message: Message, agentId: string, now: number): boolean {
+  return (
+    authorKey(message.author) === authorKey({ kind: 'agent', agentId }) &&
+    now - new Date(message.createdAt).getTime() <= GROUP_WINDOW_MS
+  );
+}
+
 function joinsGroup(group: MessageGroupItem, message: Message, created: Date): boolean {
   const previous = group.messages.at(-1);
   return (

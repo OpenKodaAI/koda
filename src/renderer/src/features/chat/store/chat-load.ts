@@ -27,6 +27,7 @@ function openRuns(runs: readonly RunView[]): Transcript['runs'] {
       ...(run.holdReason ? { holdReason: run.holdReason } : {}),
       ...(run.holdUntil ? { holdUntil: run.holdUntil } : {}),
       ...(run.inputMessageId ? { inputMessageId: run.inputMessageId } : {}),
+      ...(run.listening ? { listening: true } : {}),
     };
   }
   return tracked;

@@ -16,7 +16,13 @@ export function SandboxGroup() {
   const state = useQuery('guardrails.state', {});
   const settings = useSettingValues();
   return (
-    <SettingGroup id="sandbox">
+    <SettingGroup
+      advanced
+      id="sandbox"
+      attention={state.data?.sandbox.some(
+        ({ status }) => status === 'unavailable' || status === 'unsandboxed',
+      )}
+    >
       <GroupNotice query={state}>
         <SettingRow
           id="sandboxState"

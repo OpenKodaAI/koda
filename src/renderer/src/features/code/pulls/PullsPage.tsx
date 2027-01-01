@@ -45,7 +45,6 @@ export function PullsPage() {
       <PageToolbar>
         <div className="shrink-0">
           <Tabs
-            variant="pill"
             size="sm"
             label={t('pulls.filter')}
             value={filter}

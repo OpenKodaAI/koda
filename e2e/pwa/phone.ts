@@ -56,12 +56,22 @@ export async function pair(page: Page, desktop: KodaClient, options: PairOptions
   return device;
 }
 
+/** The conversations, in the navigation at the thumb. A conversation itself has an arrow instead. */
 export const sidebarButton = (page: Page) =>
-  page.getByRole('button', { name: /^(Toggle sidebar|Mostrar ou esconder a barra lateral)$/ });
+  page.getByRole('button', { name: /^(Chats|Conversas)$/ });
+
+/** The menu of the person: to sign out, notifications, the face or the finger. */
+export async function openAccount(page: Page): Promise<void> {
+  await goTo(page, '/home');
+  await page.getByRole('button', { name: /^(More|Mais)$/ }).click();
+  await page.getByRole('button', { name: /^(Account|Conta)/ }).click();
+}
 
 /** The app is there and talks to the Core. */
 export async function ready(page: Page): Promise<void> {
-  await expect(sidebarButton(page)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('main', { name: /^(Page|Página)$/ })).toBeVisible({
+    timeout: 15_000,
+  });
   await expect(page.getByText('Reconnecting to Koda')).toHaveCount(0);
 }
 

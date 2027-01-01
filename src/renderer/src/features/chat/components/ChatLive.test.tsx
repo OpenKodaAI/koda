@@ -66,6 +66,19 @@ describe('chat on the Core (L06 §9, L30 §5.9 row 13)', { timeout: 60_000 }, ()
     expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument();
   });
 
+  it('a thinking agent shows once, in a row that its message takes over', async () => {
+    const box = await open();
+    const before = screen.queryAllByRole('article').length;
+    await type(box, 'fixture:longReply');
+    await advance(300);
+    // The message is there, empty: it says that the agent thinks, and no row stands under it.
+    expect(screen.getAllByText('Thinking…')).toHaveLength(1);
+    expect(screen.getByText('Thinking…').closest('article')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getAllByRole('article')).toHaveLength(before + 2);
+    await advance(20_000);
+    expect(screen.queryByText('Thinking…')).not.toBeInTheDocument();
+  });
+
   it('while a reply runs the send button is Stop; Stop ends the run', async () => {
     const box = await open();
     await type(box, 'fixture:longReply');

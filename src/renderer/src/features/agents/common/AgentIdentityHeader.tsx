@@ -19,7 +19,7 @@ export function AgentIdentityHeader({ agent }: AgentIdentityHeaderProps) {
   return (
     <div className="flex items-center gap-4 px-1">
       <div
-        className="rounded-3xl flex size-24 shrink-0 items-center justify-center"
+        className="flex size-24 shrink-0 items-center justify-center rounded-3xl"
         style={{
           background: `radial-gradient(circle at 50% 50%, ${palette.soft}, transparent 72%)`,
         }}
@@ -28,8 +28,9 @@ export function AgentIdentityHeader({ agent }: AgentIdentityHeaderProps) {
       </div>
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex min-w-0 items-baseline gap-2">
-          <h2 className="truncate text-lg font-medium">{agent.name}</h2>
-          <span className="truncate text-sm text-fg-muted">{roleLabel(agent.role)}</span>
+          {/* A long role gives way, not the name. */}
+          <h2 className="max-w-full shrink-0 truncate text-lg font-medium">{agent.name}</h2>
+          <span className="min-w-0 truncate text-sm text-fg-muted">{roleLabel(agent.role)}</span>
         </div>
         <p className="flex min-w-0 items-start gap-1.5 text-sm text-fg-secondary">
           <StatusDot tone={tone} label={t(`common:mood.${mood}`)} className="mt-1.5 shrink-0" />

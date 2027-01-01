@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Dialog, Field, Input, Skeleton, Textarea } from '@/design-system/primitives';
+import { Button, Dialog, Field, Fold, Input, Skeleton, Textarea } from '@/design-system/primitives';
 import {
+  MissedFields,
   RoutineHost,
   WhenFields,
   blankDraft,
@@ -175,6 +176,14 @@ function RoutineForm({ agentId, routine, onClose, onCreated }: RoutineFormProps)
             onChange={(change) => set({ prompt: change.target.value })}
           />
         </Field>
+        {draft.triggerKind === 'schedule' ? (
+          <Fold title={t('automations:form.advanced')} level={3} className="gap-1 pl-0">
+            <MissedFields
+              value={draft.schedule}
+              onChange={(patch) => set({ schedule: { ...draft.schedule, ...patch } })}
+            />
+          </Fold>
+        ) : null}
         {routine ? <RoutineHost routine={routine} /> : null}
       </div>
       {replaced ? (
@@ -182,7 +191,7 @@ function RoutineForm({ agentId, routine, onClose, onCreated }: RoutineFormProps)
           {t('automations:form.triggerReplaced')}
         </p>
       ) : null}
-      <div className="-mx-5 flex justify-end gap-2 border-t border-line px-5 pt-3">
+      <div className="-mx-5 flex justify-end gap-2 px-5 pt-3">
         <Button variant="ghost" onClick={onClose}>
           {t('common:actions.cancel')}
         </Button>

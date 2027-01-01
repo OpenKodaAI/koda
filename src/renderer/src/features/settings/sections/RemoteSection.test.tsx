@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { wrapClient } from '@/services/data/test-harness';
+import { useSettingsStore } from '../lib/settings-store';
 import { RemoteSection } from './RemoteSection';
 import { setupSection } from './settings-test';
 
@@ -21,11 +22,21 @@ const via = (name: RegExp) => fireEvent.click(screen.getByRole('radio', { name }
 it('shows no address while it is off, and the ones of the Core once it listens', async () => {
   await show();
   expect(screen.getByText('Off. No device can connect.')).toBeVisible();
-  expect(screen.getByText(/only while this computer is awake/)).toBeVisible();
   expect(screen.getByRole('button', { name: 'Pair a device' })).toBeDisabled();
   allow();
   expect(await screen.findByText('http://localhost:7319')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Pair a device' })).toBeEnabled();
+});
+
+it('L24 §5.11: asks about sleep only when Koda does not keep the computer awake anyway', async () => {
+  await show();
+  const own = () => screen.queryByRole('switch', { name: 'Keep this computer awake' });
+  expect(own()).toBeNull();
+  act(() => useSettingsStore.setState({ keepAwake: false }));
+  expect(own()).not.toBeChecked();
+  expect(screen.getByText(/only while this computer is awake/)).toBeVisible();
+  act(() => useSettingsStore.setState({ keepAwake: true }));
+  expect(own()).toBeNull();
 });
 
 it('asks for the address of a tunnel first and sends both together, with the risk', async () => {
@@ -98,7 +109,7 @@ it('pairs a device: code, digits, scopes and lifetime, then Allow', async () => 
   expect(h.callsTo('remote.pairing.approve')[0]?.input).toMatchObject({
     sasConfirmed: true,
     scopes: ['read', 'chat', 'approve'],
-    expiresInDays: 30,
+    expiresInDays: null,
   });
 }, 60_000);
 

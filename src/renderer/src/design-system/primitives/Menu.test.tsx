@@ -1,6 +1,14 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Menu, MenuCheckboxItem, MenuItem, MenuLabel, MenuRadioGroup, MenuRadioItem } from './Menu';
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuItem,
+  MenuLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSub,
+} from './Menu';
 
 describe('Menu', () => {
   it('opens from its trigger and selects an item', async () => {
@@ -79,5 +87,33 @@ describe('Menu modality', () => {
     expect(await screen.findByRole('menu')).toBeInTheDocument();
     expect(document.querySelector('[aria-hidden="true"] a, a[aria-hidden="true"]')).toBeNull();
     expect(screen.getByRole('link', { name: 'Elsewhere' })).toBeInTheDocument();
+  });
+});
+
+describe('MenuSub', () => {
+  const wide = window.innerWidth;
+  const resize = (innerWidth: number) =>
+    Object.defineProperty(window, 'innerWidth', { value: innerWidth, configurable: true });
+  afterEach(() => resize(wide));
+
+  it('opens its items in the menu itself in a narrow window', async () => {
+    resize(390);
+    const user = userEvent.setup();
+    const onPick = vi.fn();
+    render(
+      <Menu trigger={<button type="button">More</button>}>
+        <MenuSub label="Detail">
+          <MenuItem onSelect={onPick}>Compact</MenuItem>
+        </MenuSub>
+      </Menu>,
+    );
+    await user.click(screen.getByRole('button', { name: 'More' }));
+    const row = screen.getByRole('menuitem', { name: 'Detail' });
+    expect(row).toHaveAttribute('aria-expanded', 'false');
+    await user.click(row);
+    expect(row).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getAllByRole('menu')).toHaveLength(1);
+    await user.click(screen.getByRole('menuitem', { name: 'Compact' }));
+    expect(onPick).toHaveBeenCalledOnce();
   });
 });

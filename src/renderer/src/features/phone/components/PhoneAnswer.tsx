@@ -1,14 +1,17 @@
 import { Fingerprint, Monitor } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/design-system/primitives';
+import { AnswerBar, Button } from '@/design-system/primitives';
 import { phone, useAnswerAccess, useDataLayer, useQuery } from '@/services';
+import { lasts } from '@/shared/lib/lasting-answer';
 
 export interface PhoneAnswerProps {
   approvalId: string;
   label: (option: string) => string;
   /** The answers of the card. A phone sees them only when it may give them. */
   children: ReactNode;
+  /** What the answers that last mean for later. */
+  note?: ReactNode;
 }
 
 /**
@@ -28,6 +31,7 @@ function Answer({
   approvalId,
   label,
   children,
+  note,
 }: PhoneAnswerProps & { approvalId: `apr_${string}` }) {
   const { t } = useTranslation();
   const { data: approval, refetch } = useQuery('approvals.get', { approvalId });
@@ -55,19 +59,25 @@ function Answer({
   };
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2">
-        {approval.options.map((option, index) => (
-          <Button
-            key={option}
-            variant={index === 0 ? 'primary' : 'secondary'}
-            icon={<Fingerprint strokeWidth={1.75} />}
-            disabled={state === 'asking'}
-            onClick={() => void confirm(option)}
-          >
-            {label(option)}
-          </Button>
-        ))}
-      </div>
+      <AnswerBar
+        note={note}
+        answers={approval.options.map((option, index) => ({
+          id: option,
+          lead: index === 0,
+          lasting: lasts(option),
+          button: (
+            <Button
+              key={option}
+              variant={index === 0 ? 'primary' : 'secondary'}
+              icon={index === 0 ? <Fingerprint strokeWidth={1.75} /> : undefined}
+              disabled={state === 'asking'}
+              onClick={() => void confirm(option)}
+            >
+              {label(option)}
+            </Button>
+          ),
+        }))}
+      />
       <p role="status" className="text-xs text-fg-muted">
         {t(state === 'failed' ? 'pwa.answer.failed' : 'pwa.answer.biometric')}
       </p>

@@ -201,7 +201,7 @@ export function McpRuntimes({ untitled = false }: McpRuntimesProps) {
     <section aria-label={t('mcpManage.runtime')} className="flex flex-col text-sm">
       {untitled ? null : <h3 className="pb-1 font-medium">{t('mcpManage.runtime')}</h3>}
       {!runtimes.data.length && <p className="py-3 text-fg-muted">{t('mcpManage.unavailable')}</p>}
-      <div className="flex flex-col divide-y divide-line">
+      <div className="flex flex-col">
         {runtimes.data.map((item) => (
           <RuntimeRow key={item.kind} item={item} refresh={runtimes.refetch} />
         ))}

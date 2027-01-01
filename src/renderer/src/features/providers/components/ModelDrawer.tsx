@@ -61,12 +61,12 @@ export function ModelDrawer() {
               ) : null}
             </div>
           </div>
-          <div className="flex min-h-13 items-center justify-between gap-3 rounded-lg border border-line px-3 py-2.5">
+          <div className="flex min-h-13 items-center justify-between gap-3">
             <span className="flex flex-col">
-              <label htmlFor="model-drawer-enabled" className="text-sm font-medium">
+              <label htmlFor="model-drawer-enabled" className="text-base">
                 {t('drawer.enabled')}
               </label>
-              <span className="text-xs text-fg-muted">
+              <span className="text-sm text-fg-muted">
                 {usable
                   ? t('drawer.enabledHint')
                   : t('drawer.providerOff', { name: provider.name })}
@@ -80,7 +80,6 @@ export function ModelDrawer() {
             />
           </div>
           <KeyValue
-            divided
             items={[
               {
                 label: t('drawer.context'),

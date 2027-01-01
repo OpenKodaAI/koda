@@ -13,9 +13,9 @@ export interface ProgressProps {
 
 const fills = {
   accent: 'bg-accent',
-  success: 'bg-success',
-  warning: 'bg-warning',
-  danger: 'bg-danger',
+  success: 'bg-success-mark',
+  warning: 'bg-warning-mark',
+  danger: 'bg-danger-mark',
   info: 'bg-info',
 } as const;
 

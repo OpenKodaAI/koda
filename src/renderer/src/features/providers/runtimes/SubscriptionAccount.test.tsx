@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { it, expect, vi } from 'vitest';
 import { readQuery, toProviderView } from '@/services';
-import { ConnectionCard } from '../components/ConnectionCard';
+import { ConnectionSection } from '../components/ConnectionSection';
 import { installed, login, result, runtimeScreen } from './runtime-test';
 
 it('L04 §9.5: an accepted flag enables the account tab, changing tabs never changes credentials', async () => {
@@ -11,7 +11,7 @@ it('L04 §9.5: an accepted flag enables the account tab, changing tabs never cha
     (item) => item.brand === 'openai' && !item.removable,
   );
   if (!row) throw new Error('No OpenAI seed');
-  h.show(<ConnectionCard provider={toProviderView(row)} />);
+  h.show(<ConnectionSection provider={toProviderView(row)} />);
   const subscription = () => screen.getByRole('radio', { name: /Subscription/ });
   await waitFor(() => expect(subscription()).toBeEnabled());
   const user = userEvent.setup();
@@ -40,7 +40,7 @@ const setup = async (
   if (!data) throw new Error('Missing provider');
   const row = toProviderView(data);
   h.show(
-    <ConnectionCard
+    <ConnectionSection
       provider={{
         ...row,
         auth: 'subscription',

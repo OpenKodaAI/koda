@@ -1,4 +1,5 @@
 import type * as z from 'zod';
+import type { ApprovalDetails } from '@koda/contracts/entities/approval';
 import type { ToolClass, ToolGroup } from '@koda/contracts/entities/tool';
 import {
   DEFAULT_MAX_RESULT_TOKENS,
@@ -12,8 +13,8 @@ import {
 import { workToolInputs, type WorkToolInputs, type WorkToolName } from './inputs';
 
 /**
- * The 16 tools with which an agent handles tasks, routines, channels and other agents (L08 §5.10,
- * L17 §3.4, L18 §5.15, L19 §3.3). This file owns name, input, class and description. The module
+ * The 20 tools with which an agent handles tasks, routines, channels and other agents (L08 §5.10,
+ * L17 §3.4, L18 §5.15, L19 §3.3, §3.5). This file owns name, input, class and description. The module
  * that owns the effect passes a `WorkTool`; until then the tool is not registered, so no model sees
  * it and no definition row exists.
  */
@@ -22,6 +23,8 @@ import { workToolInputs, type WorkToolInputs, type WorkToolName } from './inputs
 export interface WorkTool<N extends WorkToolName> {
   /** Such as "only the lead" or "only a worker" (L19 §3.3). Absent: every run. */
   available?(ctx: AvailabilityCtx): boolean;
+  /** Everything that the call would write, as rows of the card of its question (L19 §3.5). */
+  about?(input: z.output<WorkToolInputs[N]>, agentId: string | null): ApprovalDetails['rows'];
   execute(input: z.output<WorkToolInputs[N]>, ctx: ToolCtx): Promise<ToolResult>;
 }
 export type WorkTools = { [N in WorkToolName]?: WorkTool<N> };
@@ -29,7 +32,7 @@ export type WorkTools = { [N in WorkToolName]?: WorkTool<N> };
 interface Declaration {
   group: ToolGroup;
   classes: readonly ToolClass[];
-  persistence?: 'routine';
+  persistence?: 'routine' | 'instructions';
   view: 'tool' | 'block';
   /** Waits for another run, so it has no limit of its own: that run's limits end it. */
   waits?: true;
@@ -42,6 +45,8 @@ const WAITING_MS = 25 * 3_600_000;
 const task = { group: 'tasks', view: 'tool' } as const;
 const routine = { group: 'routines', view: 'tool' } as const;
 const savedRoutine = { ...routine, classes: ['write'], persistence: 'routine' } as const;
+/** Asks in every mode: what it makes stays, and acts later. */
+const team = { group: 'delegation', view: 'block', persistence: 'instructions' } as const;
 /** Inert: each call of the worker it starts is judged on its own. */
 const channel = { group: 'channel', view: 'block', classes: [] } as const;
 
@@ -125,6 +130,31 @@ export const WORK_TOOL_DECLARATIONS: Readonly<Record<WorkToolName, Declaration>>
     description:
       'Give a self-contained part of the work to another agent, or to a helper without a name, and wait for its result. The other side sees only the instruction, so include everything it needs.',
   },
+  team_list: {
+    group: 'delegation',
+    view: 'tool',
+    classes: ['read'],
+    description:
+      'List the agents of the user and your channels, with their ids. Use it before you create one, so you do not make it twice.',
+  },
+  agent_create: {
+    ...team,
+    classes: ['write'],
+    description:
+      'Create new agents, only when the user asks for it. Put all agents of one request in one call: the user answers once. Write the instructions as you would want to be briefed: what the agent does, how, and when to ask. An agent starts with your model and no connected apps.',
+  },
+  channel_create: {
+    ...team,
+    classes: ['write'],
+    description:
+      'Create a channel, a conversation with several agents, only when the user asks for it. You are always a member, and the lead unless lead_agent_id names another. The lead answers what concerns no other member.',
+  },
+  channel_invite: {
+    ...team,
+    classes: ['write'],
+    description:
+      'Add agents to a channel you are in, only when the user asks for it. Get the ids from team_list.',
+  },
 };
 
 export const WORK_TOOL_NAMES = Object.keys(WORK_TOOL_DECLARATIONS) as WorkToolName[];
@@ -149,6 +179,9 @@ function specOf<N extends WorkToolName>(name: N, owner: WorkTool<N>): AnyToolSpe
     input,
     classes,
     ...(persistence ? { persistence } : {}),
+    ...(owner.about
+      ? { about: (value: unknown, agentId: string | null) => aboutOf(name, owner, value, agentId) }
+      : {}),
     taints: false,
     timeout: waits ? { defaultMs: WAITING_MS, maxMs: WAITING_MS } : GROUP_TIMEOUTS.meta,
     maxResultTokens: DEFAULT_MAX_RESULT_TOKENS,
@@ -158,4 +191,16 @@ function specOf<N extends WorkToolName>(name: N, owner: WorkTool<N>): AnyToolSpe
     available: (ctx) => owner.available?.(ctx) ?? true,
     execute: (value, ctx) => owner.execute(value, ctx),
   });
+}
+
+/** Stored arguments can be cut or redacted: then the card names the tool, as for any other. */
+function aboutOf<N extends WorkToolName>(
+  name: N,
+  owner: WorkTool<N>,
+  value: unknown,
+  agentId: string | null,
+): ApprovalDetails['rows'] {
+  const parsed = workToolInputs[name].safeParse(value);
+  if (!parsed.success) return [];
+  return owner.about?.(parsed.data as z.output<WorkToolInputs[N]>, agentId) ?? [];
 }

@@ -30,11 +30,7 @@ export function ProjectsPage() {
   );
   return (
     <Page>
-      <PageHeader
-        title={t('projects.title')}
-        icon={icon}
-        actions={projects.data?.length === 0 ? null : add}
-      />
+      <PageHeader title={t('projects.title')} actions={projects.data?.length === 0 ? null : add} />
       <div className="min-h-0 flex-1 overflow-auto p-6 max-md:p-4">
         <CodeQueryState query={projects} />
         {projects.data?.length === 0 ? (

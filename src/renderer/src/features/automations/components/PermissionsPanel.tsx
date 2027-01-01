@@ -39,8 +39,8 @@ export function PermissionsPanel({ automationId, agent }: PermissionsPanelProps)
 
   return (
     <section aria-labelledby="automation-permissions" className="flex flex-col gap-2">
-      <div className="flex min-h-7 items-center gap-1.5">
-        <h2 id="automation-permissions" className="text-sm font-medium">
+      <div data-tip-host className="group/tip flex min-h-9 items-center gap-1.5">
+        <h2 id="automation-permissions" className="text-base">
           {t('permissions.title')}
         </h2>
         {ON_THIS_COMPUTER ? <InfoTip>{t('permissions.hint')}</InfoTip> : null}
@@ -64,7 +64,7 @@ export function PermissionsPanel({ automationId, agent }: PermissionsPanelProps)
       ) : own.status === 'ready' && mine.length === 0 && inherited.length === 0 ? (
         <p className="text-sm text-fg-muted">{t('permissions.none')}</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
+        <ul className="-mx-3 flex flex-col">
           {mine.map((rule) => (
             <li key={rule.id} className="flex items-center gap-2 px-3 py-1.5 text-sm">
               <span className="min-w-0 flex-1 truncate">{translateMessage(rule.preview)}</span>

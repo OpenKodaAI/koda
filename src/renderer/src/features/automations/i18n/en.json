@@ -212,7 +212,6 @@
     "precheck": "Check before running",
     "precheckHint": "A command that decides whether to run. Exit code 0 runs the agent; its output is {{output}} in the instructions.",
     "precheckCwd": "Folder of the command",
-    "skipNeedsCheck": "Needs a check before running to compare.",
     "agentMissing": "No agent",
     "problem": {
       "name": "Give it a name to save",
@@ -307,7 +306,6 @@
   },
   "templates": {
     "title": "Start from a template",
-    "hint": "Pick one and adjust it, or start blank.",
     "digest": {
       "name": "Morning digest",
       "description": "What changed overnight and what needs you today.",
@@ -367,7 +365,6 @@
   },
   "loading": "Gathering automations…",
   "mentions": {
-    "hint": "Type @ to mention an agent or add a skill.",
     "menu": "Agents and skills",
     "agents": "Agents",
     "skills": "Skills",

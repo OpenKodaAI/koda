@@ -4,7 +4,7 @@ import { Button, Dialog, Field, Input } from '@/design-system/primitives';
 import { useCommand, useQuery, type DeviceView } from '@/services';
 import { changedList } from '@/shared/lib/edits';
 import { translateMessage } from '@/shared/i18n/translate-message';
-import { HOST_SCOPES, type DeviceScope } from '../lib/text';
+import { HOST_SCOPES, type DeviceScope, type Lifetime } from '../lib/text';
 import { LifetimeSelect } from './LifetimeSelect';
 import { ScopeFields } from './ScopeFields';
 
@@ -24,8 +24,8 @@ export function DeviceEditDialog({ what, device, onClose }: DeviceEditDialogProp
   const [name, setName] = useState(device.name);
   const [opened] = useState<DeviceScope[]>(device.scopes);
   const [scopes, setScopes] = useState(opened);
-  const [days, setDays] = useState<number>();
-  const lifetime = days ?? status.data?.deviceLifetimeDays ?? 30;
+  const [days, setDays] = useState<Lifetime>();
+  const lifetime = days === undefined ? (status.data?.deviceLifetimeDays ?? null) : days;
   const command = what === 'renew' ? renew : update;
   const id = device.id as `dev_${string}`;
   const submit = async (event: FormEvent) => {
@@ -89,7 +89,7 @@ export function DeviceEditDialog({ what, device, onClose }: DeviceEditDialogProp
           />
         ) : null}
         {what === 'renew' ? (
-          <LifetimeSelect label={t('edit.from')} value={lifetime} onChange={setDays} />
+          <LifetimeSelect label={t('lifetime.label')} value={lifetime} onChange={setDays} />
         ) : null}
         {command.error ? (
           <p role="alert" className="text-xs text-danger">

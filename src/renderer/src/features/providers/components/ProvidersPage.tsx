@@ -1,22 +1,20 @@
-import { Cpu, Plus } from 'lucide-react';
+import { Cpu } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
-import { Button, EmptyState, Page, PageHeader, Tabs } from '@/design-system/primitives';
+import { EmptyState, Page, PageHeader, Tabs } from '@/design-system/primitives';
 import { errorCode } from '@/services';
 import { RightPanelContent, usePageTab, useWayBack } from '@/shared/layout';
 import { useProvidersData } from '../lib/data';
 import { PROVIDER_PARAM } from '../lib/deep-link';
-import { allModels, useProviders, type ProvidersTab as Tab } from '../store';
-import { AddProviderDialog } from './AddProviderDialog';
-import { DefaultsTab } from './DefaultsTab';
+import { useProviders, type ProvidersTab as Tab } from '../store';
 import { ModelDrawer } from './ModelDrawer';
 import { ModelsTab } from './ModelsTab';
 import { ProvidersSidePanel } from './ProvidersSidePanel';
 import { ProvidersSkeleton } from './ProvidersSkeleton';
 import { ProvidersTab } from './ProvidersTab';
 
-/** `/providers` ("Models"): providers, every model, and defaults per kind of work. */
+/** `/providers`: what the team thinks with, and which model does what. */
 export function ProvidersPage() {
   const { t } = useTranslation('providers');
   const back = useWayBack(['/providers'], '/settings/providers');
@@ -26,9 +24,10 @@ export function ProvidersPage() {
   const code = errorCode(error);
   const tab = useProviders((state) => state.tab);
   const setTab = useProviders((state) => state.setTab);
-  const setAddOpen = useProviders((state) => state.setAddOpen);
+  const selected = useProviders((state) => state.selectedId);
+  const select = useProviders((state) => state.select);
   const ready = status === 'ready';
-  const modelCount = allModels(providers).length;
+  const detail = ready && tab === 'providers' && providers.some(({ id }) => id === selected);
 
   // `?provider=…` (from Settings) opens that provider once; then the parameter goes away.
   const [params, setParams] = useSearchParams();
@@ -45,33 +44,23 @@ export function ProvidersPage() {
     <Page>
       <PageHeader
         title={t('title')}
-        back={{ label: t('common:actions.back'), onClick: back }}
-        // Long enough to squeeze the title in a narrow window; only shown when there is room.
-        actions={
-          <Button
-            size="sm"
-            variant="primary"
-            icon={<Plus strokeWidth={1.75} />}
-            onClick={() => setAddOpen(true)}
-          >
-            {t('addProvider')}
-          </Button>
+        back={
+          detail
+            ? { label: t('detail.back'), onClick: () => select(null) }
+            : { label: t('common:actions.back'), onClick: back }
         }
         tabs={
-          <Tabs
-            value={tab}
-            onValueChange={(value) => setTab(value as Tab)}
-            label={t('title')}
-            items={[
-              {
-                value: 'providers',
-                label: t('tabs.providers'),
-                count: ready ? providers.length : undefined,
-              },
-              { value: 'models', label: t('tabs.models'), count: ready ? modelCount : undefined },
-              { value: 'defaults', label: t('tabs.defaults') },
-            ]}
-          />
+          detail ? undefined : (
+            <Tabs
+              value={tab}
+              onValueChange={(value) => setTab(value as Tab)}
+              label={t('title')}
+              items={[
+                { value: 'providers', label: t('tabs.providers') },
+                { value: 'models', label: t('tabs.models') },
+              ]}
+            />
+          )
         }
       />
       {status === 'error' ? (
@@ -86,13 +75,10 @@ export function ProvidersPage() {
         <ProvidersSkeleton />
       ) : tab === 'providers' ? (
         <ProvidersTab />
-      ) : tab === 'models' ? (
-        <ModelsTab />
       ) : (
-        <DefaultsTab />
+        <ModelsTab />
       )}
       <ModelDrawer />
-      <AddProviderDialog />
       {ready ? (
         <RightPanelContent kind="overview">
           <ProvidersSidePanel />

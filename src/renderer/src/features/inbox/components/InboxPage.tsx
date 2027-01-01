@@ -107,7 +107,6 @@ export function InboxPage() {
     <Page>
       <PageHeader
         title={t('title')}
-        icon={<Inbox strokeWidth={1.75} />}
         count={counts?.all}
         actions={
           <Button
@@ -139,7 +138,6 @@ export function InboxPage() {
         ) : list.status === 'error' && !loaded ? (
           <EmptyState
             className="flex-1"
-            icon={<Inbox strokeWidth={1.75} />}
             title={list.error ? translateMessage(list.error.messageRef) : t('loadFailed')}
             action={
               <Button variant="secondary" size="sm" onClick={() => void list.refetch()}>
@@ -158,11 +156,7 @@ export function InboxPage() {
         ) : (
           <>
             <div
-              className={
-                wide
-                  ? 'flex w-[420px] shrink-0 flex-col border-r border-line'
-                  : 'flex min-w-0 flex-1 flex-col'
-              }
+              className={wide ? 'flex w-[420px] shrink-0 flex-col' : 'flex min-w-0 flex-1 flex-col'}
             >
               <InboxList
                 items={rows}

@@ -1,4 +1,13 @@
 {
+  "activity": {
+    "label": "Agent activity",
+    "compact": "Compact",
+    "compactHint": "One line for the whole answer",
+    "normal": "Normal",
+    "normalHint": "One line for each stretch of work",
+    "verbose": "Verbose",
+    "verboseHint": "Every step, with reasoning and output"
+  },
   "title": "Chat",
   "link_mismatch": "Check the destination",
   "cancelLink": "Cancel",
@@ -19,6 +28,8 @@
     "messageFromYou": "You at {{time}}",
     "attachment": "Attachment",
     "isThinking": "{{name}} is thinking",
+    "listening": "The team is reading…",
+    "next": "Up next: {{names}}",
     "rewound_one": "Rewound · {{count}} message",
     "rewound_other": "Rewound · {{count}} messages",
     "rewoundPartial": "Rewound · {{count}}+ messages",
@@ -135,9 +146,9 @@
     "more": "Show more resources"
   },
   "composer": {
-    "readOnlyPhone": "This phone may only read. On your computer, Settings → Remote access decides whether it may write.",
+    "readOnlyPhone": "This phone may only read. On your computer, Settings → Devices decides whether it may write.",
     "placeholderDm": "Message {{name}}…",
-    "placeholderChannel": "Message #{{name}} — @ to mention an agent",
+    "placeholderChannel": "Message #{{name}}, or @ an agent",
     "placeholderSession": "Ask anything, @ to mention files, / for commands",
     "add": "Add files and more",
     "uploadFile": "Upload file",
@@ -165,6 +176,8 @@
     "cancelRecording": "Discard recording",
     "queue": "Queue message",
     "queued": "Queued",
+    "queuedMore_one": "{{count}} more in the queue",
+    "queuedMore_other": "{{count}} more in the queue",
     "sendNow": "Send now",
     "attachmentsOnly_one": "{{count}} attachment",
     "attachmentsOnly_other": "{{count}} attachments",
@@ -184,6 +197,7 @@
     "cancelPlan": "Cancel plan mode"
   },
   "pending": {
+    "needsYou": "Needs you",
     "decision": "{{name}} needs a decision",
     "form": "{{name}} needs a few details",
     "position": "{{index}} of {{total}}",
@@ -215,6 +229,9 @@
       "tool": "Allow {{tool}}?",
       "fill": "Fill in a saved sign-in?",
       "screen": "Take control of the screen?",
+      "agents": "Add to your team?",
+      "channel": "Create this channel?",
+      "invite": "Add to this channel?",
       "instructions.write": "Change its instructions?",
       "egress": "Allow network access?",
       "limit": "Go past a limit?",
@@ -246,6 +263,7 @@
     }
   },
   "status": {
+    "listening": "The team is reading",
     "thinking": "{{name}} is thinking…",
     "working": "Working…",
     "replying": "{{name}} is replying…",
@@ -298,22 +316,19 @@
     "descriptionSession": "{{name}} works in this worktree. Describe the change and it will plan, edit and test it.",
     "suggestions": {
       "dm": {
-        "a": "What should I focus on today?",
-        "b": "Summarize what changed since yesterday",
-        "c": "Draft a status update for the launch",
-        "d": "What are you working on right now?"
+        "a": "What can you help me with?",
+        "b": "What should I focus on today?",
+        "c": "Summarize what changed since yesterday"
       },
       "channel": {
-        "a": "Where are we on the Friday launch?",
+        "a": "Where do things stand?",
         "b": "@everyone post a one-line status",
-        "c": "What is blocking us right now?",
-        "d": "Plan the rest of the week"
+        "c": "What is blocking us right now?"
       },
       "session": {
         "a": "Explain how this part of the code works",
         "b": "Find and fix the failing test",
-        "c": "/plan the change before editing",
-        "d": "Review my uncommitted changes"
+        "c": "Review my uncommitted changes"
       }
     }
   },

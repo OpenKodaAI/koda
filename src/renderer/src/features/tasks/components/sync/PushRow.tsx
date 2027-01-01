@@ -46,7 +46,7 @@ export function PushRow({ taskId, push, value, source, held }: PushRowProps) {
 
   const waits = push.state === 'awaiting-user';
   return (
-    <li className="flex flex-col gap-1.5 rounded-lg border border-line bg-surface p-2.5">
+    <li className="flex flex-col gap-1.5 rounded-lg bg-surface p-2.5">
       <div className="flex items-baseline gap-2 text-xs">
         <span className="font-medium text-fg">{t(`sync.field.${push.field}`)}</span>
         <span className="text-fg-muted">

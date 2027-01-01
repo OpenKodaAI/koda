@@ -145,7 +145,7 @@ export function TaskProperties({ task, agents }: TaskPropertiesProps) {
               {task.labels.length > 0 ? (
                 <LabelTags labels={task.labels} max={6} size="md" />
               ) : (
-                <span className="text-fg-faint">{t('fields.addLabel')}</span>
+                <span className="text-fg-muted">{t('fields.addLabel')}</span>
               )}
             </PropertyButton>
           }

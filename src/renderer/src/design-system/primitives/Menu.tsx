@@ -11,14 +11,13 @@ export {
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
-  MenuSub,
   type MenuCheckboxItemProps,
   type MenuItemProps,
   type MenuLabelProps,
   type MenuRadioGroupProps,
   type MenuRadioItemProps,
-  type MenuSubProps,
 } from './menu-parts';
+export { MenuSub, type MenuSubProps } from './MenuSub';
 
 export interface MenuProps {
   /** The element that opens the menu (rendered with `asChild`). */

@@ -41,7 +41,7 @@ export function SectionHeader({
             'size-3 shrink-0 transition-[transform,opacity] duration-(--duration-base) ease-out',
             collapsed
               ? '-rotate-90 opacity-100'
-              : 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100',
+              : 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100',
           )}
         />
       ) : null}
@@ -55,18 +55,18 @@ export function SectionHeader({
           type="button"
           onClick={onToggle}
           aria-expanded={!collapsed}
-          className="-mx-1 flex min-w-0 items-center gap-1.5 rounded-xs px-1 text-2xs font-medium text-fg-muted transition-colors hover:text-fg-secondary"
+          className="-mx-1 flex min-w-0 items-center gap-1.5 rounded-sm px-1 text-2xs text-fg-muted transition-colors hover:text-fg-secondary"
         >
           {label}
         </button>
       ) : (
-        <Heading className="flex min-w-0 items-center gap-1.5 text-2xs font-medium text-fg-muted">
+        <Heading className="flex min-w-0 items-center gap-1.5 text-2xs text-fg-muted">
           {label}
         </Heading>
       )}
       <span className="flex-1" />
       {actions ? (
-        <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity duration-(--duration-fast) group-focus-within:opacity-100 group-hover:opacity-100">
+        <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity duration-(--duration-fast) group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100">
           {actions}
         </div>
       ) : null}

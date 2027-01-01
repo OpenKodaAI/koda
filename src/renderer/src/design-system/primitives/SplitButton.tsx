@@ -75,7 +75,6 @@ export function SplitButton({
                 md: 'w-control-md',
                 lg: 'w-control-lg',
               }[size],
-              variant === 'primary' && 'border-l border-accent-fg/15',
             )}
           >
             <ChevronDown strokeWidth={1.75} className="size-3.5" />
@@ -85,13 +84,13 @@ export function SplitButton({
           <DropdownMenu.Content
             align="end"
             sideOffset={4}
-            className="z-50 min-w-48 animate-scale-in rounded-lg bg-overlay p-1 shadow-md"
+            className="z-50 min-w-48 origin-(--radix-dropdown-menu-content-transform-origin) animate-scale-in rounded-xl bg-overlay p-1 shadow-md"
           >
             {options.map((option) => (
               <DropdownMenu.Item
                 key={option.value}
                 onSelect={() => onSelect(option.value)}
-                className="flex min-h-control-sm cursor-default items-start gap-2 rounded-sm px-2 py-1 text-sm text-fg outline-none select-none data-[disabled]:opacity-50 data-[highlighted]:bg-hover [&_svg]:shrink-0 [&_svg:not(.km)]:size-4"
+                className="flex min-h-control-sm cursor-default items-start gap-2 rounded-md px-2.5 py-1.5 text-sm text-fg outline-none select-none data-[disabled]:opacity-50 data-[highlighted]:bg-hover [&_svg]:shrink-0 [&_svg:not(.km)]:size-4"
               >
                 {option.icon ? <span className="mt-0.5 text-fg-muted">{option.icon}</span> : null}
                 <span className="flex min-w-0 flex-1 flex-col">

@@ -42,25 +42,31 @@ export function PendingMemoryRow({
     }
   };
   return (
-    <li className="p-3">
-      <strong>{entry.title}</strong>
-      <p className="whitespace-pre-wrap">{entry.content}</p>
+    <li className="flex flex-col gap-2 py-3">
+      <div className="flex flex-col">
+        <span className="text-base">{entry.title}</span>
+        <p className="text-sm whitespace-pre-wrap text-fg-secondary">{entry.content}</p>
+      </div>
       <PointerOnlyNotice gate={gate} />
-      <Button
-        size="sm"
-        disabled={!actionable || saving}
-        onClick={(event) => void review('accept', event.nativeEvent)}
-      >
-        {t('recall.accept')}
-      </Button>
-      <Button
-        size="sm"
-        disabled={!actionable || saving}
-        onClick={(event) => void review('reject', event.nativeEvent)}
-      >
-        {t('recall.reject')}
-      </Button>
-      {(!actionable || failed) && <Retry retry={refresh} />}
+      <div className="flex items-center gap-2">
+        <Button
+          size="sm"
+          variant="secondary"
+          disabled={!actionable || saving}
+          onClick={(event) => void review('accept', event.nativeEvent)}
+        >
+          {t('recall.accept')}
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={!actionable || saving}
+          onClick={(event) => void review('reject', event.nativeEvent)}
+        >
+          {t('recall.reject')}
+        </Button>
+      </div>
+      {!actionable || failed ? <Retry retry={refresh} /> : null}
     </li>
   );
 }

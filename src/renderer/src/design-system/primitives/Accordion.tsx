@@ -2,7 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Accordion as RAccordion } from 'radix-ui';
 import { createContext, use, useState, type ReactNode } from 'react';
-import { duration, ease } from '@/design-system/tokens';
+import { spring } from '@/design-system/tokens';
 import { cn } from '@/shared/lib/cn';
 import { useReducedMotion } from '@/shared/preferences';
 
@@ -104,12 +104,12 @@ export function AccordionItem({
               animate={{
                 height: 'auto',
                 opacity: 1,
-                transition: { duration: reduced ? 0 : 0.2, ease: ease.out },
+                transition: reduced ? { duration: 0 } : spring.control,
               }}
               exit={{
                 height: 0,
                 opacity: 0,
-                transition: { duration: reduced ? 0 : duration.base, ease: ease.out },
+                transition: reduced ? { duration: 0 } : spring.control,
               }}
             >
               <div className="px-2 pb-3 pl-7.5 text-sm text-fg-secondary">{children}</div>

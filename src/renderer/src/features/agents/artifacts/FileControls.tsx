@@ -6,11 +6,11 @@ import {
   Dialog,
   Field,
   IconButton,
-  InfoTip,
   Input,
   Menu,
   MenuItem,
   toast,
+  Tooltip,
 } from '@/design-system/primitives';
 import { runCommand } from '@/services';
 
@@ -42,13 +42,11 @@ export function FileControls({ agentId, manual }: FileControlsProps) {
     <>
       {/* Without live updates the list is only as new as the last look at the folder. */}
       {manual ? (
-        <span className="flex items-center gap-1.5 text-xs text-fg-muted">
-          {t('files.manual')}
-          <InfoTip>{t('files.off')}</InfoTip>
+        <Tooltip content={t('files.off')} side="bottom">
           <IconButton size="sm" label={t('files.rescan')} onClick={rescan}>
             <RefreshCw strokeWidth={1.75} />
           </IconButton>
-        </span>
+        </Tooltip>
       ) : null}
       <Menu
         align="end"

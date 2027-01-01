@@ -3,6 +3,7 @@ import { settingsIndex } from '../lib/settings-index';
 /** The row in Settings of each key that an import does not take from the archive (L02 §5.10). */
 export const SETTING_ROWS: Readonly<Record<string, string>> = {
   launchAtLogin: 'launchAtLogin',
+  keepAwake: 'keepAwake',
   permissionMode: 'permissionMode',
   workspaceFolder: 'workspaceFolder',
   'git.worktreePath': 'worktreePath',

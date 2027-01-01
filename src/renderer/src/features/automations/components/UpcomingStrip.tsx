@@ -31,8 +31,8 @@ export function UpcomingStrip({ automations, agents }: UpcomingStripProps) {
   const item = useVariants(listItem);
 
   return (
-    <section aria-labelledby="automations-upcoming" className="flex flex-col gap-2">
-      <h2 id="automations-upcoming" className="text-xs font-medium text-fg-muted">
+    <section aria-labelledby="automations-upcoming" className="flex flex-col gap-3">
+      <h2 id="automations-upcoming" className="text-sm text-fg-muted">
         {t('upcoming.title')}
       </h2>
       {!data ? null : runs.length === 0 ? (
@@ -59,20 +59,18 @@ export function UpcomingStrip({ automations, agents }: UpcomingStripProps) {
               >
                 <Link
                   to={`/automations/${automation.id}`}
-                  className="group flex min-w-0 flex-col items-center gap-1.5 rounded-lg px-2 pb-2 text-center outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
+                  className="group flex min-w-0 flex-col items-center gap-1.5 rounded-2xl px-2 pb-2 text-center transition-colors duration-(--duration-fast) hover:bg-hover"
                 >
                   {agent ? (
                     <AgentAvatar agent={agent} size="md" showStatus={false} animated={false} />
                   ) : (
                     <span aria-hidden className="size-[34px]" />
                   )}
-                  <span className="text-sm font-medium text-fg tabular">
+                  <span className="text-base text-fg tabular">
                     {formatNextRun(at.toISOString(), t, now)}
                   </span>
-                  <span className="w-full truncate text-xs text-fg-secondary">
-                    {automation.name}
-                  </span>
-                  <span className="text-2xs text-fg-muted tabular">
+                  <span className="w-full truncate text-sm text-fg-muted">{automation.name}</span>
+                  <span className="text-xs text-fg-muted tabular">
                     {dates.words(at, { weekday: 'short' })} {dates.time(at)}
                   </span>
                 </Link>

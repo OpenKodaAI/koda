@@ -16,7 +16,7 @@ export function ImportRow(props: ImportRowProps) {
   const { issueKey, title, taskId, busy, onImport, onOpenTask } = props;
   const { t } = useTranslation('tasks');
   return (
-    <li className="flex min-h-9 items-center gap-2 border-b border-line px-1 last:border-0">
+    <li className="flex min-h-9 items-center gap-2 px-1 last:border-0">
       <span className="shrink-0 font-mono text-xs text-fg-muted">{issueKey}</span>
       <span className="min-w-0 flex-1 truncate text-sm text-fg">{title}</span>
       {taskId ? (

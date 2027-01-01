@@ -25,7 +25,7 @@ export interface RemoteValues {
   tunnelClientHeader: string | null;
   relayUrl: string | null;
   keepAwake: boolean;
-  deviceLifetimeDays: number;
+  deviceLifetimeDays: number | null;
 }
 export const SETTING_OF = {
   reach: 'remote.reach',
@@ -85,7 +85,7 @@ export class MockRemote {
       webauthnRegistered: true,
       lastSeenAt: at(-6 * MINUTE),
       lastSource: '100.84.12.9',
-      expiresAt: at(18 * DAY),
+      expiresAt: null,
       origin: 'https://this-mac.tail-demo.ts.net',
     });
     add('tablet', {

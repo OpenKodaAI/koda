@@ -24,7 +24,7 @@ export function PullRow({ pr }: PullRowProps) {
   return (
     <Link
       to={`/code/${legacyEntityId(pr.repoId)}/pulls/${pr.number}`}
-      className="group flex items-start gap-3 border-b border-line px-6 py-2.5 transition-colors duration-(--duration-fast) last:border-b-0 hover:bg-hover max-md:px-4"
+      className="group flex items-start gap-3 px-6 py-2.5 transition-colors duration-(--duration-fast) last:border-b-0 hover:bg-hover max-md:px-4"
     >
       <PullStateIcon state={pr.state} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">

@@ -32,6 +32,8 @@ export const DeviceScopesSchema = z
   /** Every device reads: a device that could answer and not see what it answers would be a trap. */
   .refine((scopes) => scopes.includes('read'));
 export const DeviceDaysSchema = z.int().min(1).max(365);
+/** How long a device can come back. Null: until somebody removes it (ADR 0203). */
+export const DeviceLifetimeSchema = DeviceDaysSchema.nullable();
 /** base64url without padding of exactly `bytes` bytes. */
 export const base64Url = (bytes: number) =>
   z
@@ -58,7 +60,7 @@ export const RemoteStatusSchema = z.strictObject({
   publicOrigin: z.string().max(2_048).optional(),
   tunnelClientHeader: z.string().max(128).optional(),
   keepAwake: z.boolean(),
-  deviceLifetimeDays: DeviceDaysSchema,
+  deviceLifetimeDays: DeviceLifetimeSchema,
   tls: z.strictObject({ fingerprint: z.string().max(200), expiresAt: IsoTime }).optional(),
   relay: z
     .strictObject({
@@ -81,7 +83,7 @@ export const RemoteConfigSchema = z
     tunnelClientHeader: z.string().max(128).nullable(),
     relayUrl: z.string().max(2_048).nullable(),
     keepAwake: z.boolean(),
-    deviceLifetimeDays: DeviceDaysSchema,
+    deviceLifetimeDays: DeviceLifetimeSchema,
   })
   .partial();
 
@@ -97,7 +99,7 @@ export const DeviceViewSchema = z.strictObject({
   pairedAt: IsoTime,
   lastSeenAt: IsoTime.nullable(),
   lastSource: z.string().max(256).nullable(),
-  expiresAt: IsoTime,
+  expiresAt: IsoTime.nullable(),
   current: z.boolean(),
   stranded: z.boolean().optional(),
   hostId: idSchema('hst').optional(),

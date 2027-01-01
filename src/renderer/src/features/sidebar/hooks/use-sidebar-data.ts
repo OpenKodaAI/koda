@@ -6,7 +6,6 @@ import {
   legacyEntityId,
   useAgentViews,
   useConversationViews,
-  useTaskCounts,
 } from '@/services';
 import { useProjects } from '@/services/code';
 import { useQuery } from '@/services';
@@ -22,9 +21,6 @@ export interface SidebarData {
   hosts: Map<string, Host>;
   /** What the conversations with an open run do. Unknown until the Core answers. */
   statuses?: Map<string, AgentStatus>;
-  /** Unread inbox items, and tasks that wait for the user. Unknown until the Core answers. */
-  unread?: number;
-  needsYou?: number;
 }
 
 const byId = <T extends { id: string }>(items: T[] | undefined) =>
@@ -47,7 +43,6 @@ function placements(conversations: Conversation[], repos: Repo[]): Placement[] {
 /**
  * Everything the sidebar renders. The layout is the device's (`koda.sidebar`, seeded from the
  * renderer's default); the rows come from `agents.list` and `conversations.list` (L30 §5.10).
- * The two numbers are the Core's counts (L25 §5.7): never a count of what a list happens to hold.
  */
 export function useSidebarData(): SidebarData {
   const agents = useAgentViews();
@@ -55,8 +50,6 @@ export function useSidebarData(): SidebarData {
   const repos = useProjects();
   const hosts = useQuery('code.listHosts', {});
   const runs = useQuery('runs.listActive', {});
-  const inbox = useQuery('inbox.counts', {});
-  const tasks = useTaskCounts();
   const seed = useSidebarStore((state) => state.seed);
   const place = useSidebarStore((state) => state.place);
 
@@ -77,18 +70,7 @@ export function useSidebarData(): SidebarData {
       repos: byId(repos.data),
       hosts: byId(hosts.data),
       statuses: runs.data ? sessionStatuses(runs.data.items, legacyEntityId) : undefined,
-      unread: inbox.data?.all,
-      needsYou: tasks.data?.needsYou,
     }),
-    [
-      ready,
-      agents.data,
-      conversations.data,
-      repos.data,
-      hosts.data,
-      runs.data,
-      inbox.data,
-      tasks.data,
-    ],
+    [ready, agents.data, conversations.data, repos.data, hosts.data, runs.data],
   );
 }

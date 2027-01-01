@@ -13,6 +13,7 @@ export interface InfoTipProps {
 
 /**
  * The explanation of a label, one step away: a quiet mark that opens on hover, focus or a tap.
+ * In a row (`group/tip` with `data-tip-host`) the mark shows with the pointer or the keyboard on it.
  * The text stays in the page for a screen reader. Never put a warning, an error or the only
  * description of a risk in it: those stay in sight.
  */
@@ -44,7 +45,9 @@ export function InfoTip({ children, side = 'top', className }: InfoTipProps) {
             setOpen(true);
           }}
           className={cn(
-            'relative inline-flex size-4 shrink-0 items-center justify-center rounded-full text-fg-muted opacity-60 transition-opacity duration-(--duration-fast)',
+            'touch-target relative inline-flex size-4 shrink-0 items-center justify-center rounded-full text-fg-muted opacity-70 transition-opacity duration-(--duration-fast)',
+            // In a row it waits for the pointer or the keyboard, so a list of rows is only its words.
+            'group-focus-within/tip:opacity-70! group-hover/tip:opacity-70! in-data-tip-host:opacity-0 [@media(hover:none)]:opacity-70!',
             'before:absolute before:-inset-1 before:content-[""] hover:opacity-100 focus-visible:opacity-100',
             className,
           )}

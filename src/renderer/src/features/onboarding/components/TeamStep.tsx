@@ -3,6 +3,7 @@ import { MascotLoader } from '@/design-system/mascots';
 import type { StarterAgent } from '@/domain';
 import { StarterCard } from './StarterCard';
 import { StepFrame } from './StepFrame';
+import { WipeLeft } from './WipeLeft';
 
 export interface TeamStepProps {
   starters: readonly StarterAgent[] | undefined;
@@ -13,19 +14,20 @@ export interface TeamStepProps {
 
 const SHOWN = 6;
 
-/** Step 3: choose the first teammates (three preselected). */
+/** Step 1: the team is the welcome. Three are awake; a press wakes one or lets it sleep. */
 export function TeamStep({ starters, selected, onToggle, onNext }: TeamStepProps) {
   const { t } = useTranslation('onboarding');
   return (
     <StepFrame
       title={t('team.title')}
+      line={t('team.line')}
       primaryLabel={
         selected.length ? t('team.continue', { count: selected.length }) : t('team.skip')
       }
       onPrimary={onNext}
     >
       {starters ? (
-        <div className="grid w-full grid-cols-3 gap-x-2 gap-y-3">
+        <div className="grid w-full max-w-lg grid-cols-3 gap-x-2 gap-y-1">
           {starters.slice(0, SHOWN).map((starter) => (
             <StarterCard
               key={starter.id}
@@ -38,6 +40,7 @@ export function TeamStep({ starters, selected, onToggle, onNext }: TeamStepProps
       ) : (
         <MascotLoader variant="inline" className="py-8" />
       )}
+      <WipeLeft />
     </StepFrame>
   );
 }

@@ -223,7 +223,7 @@ windows fire independently.
 | `chat`                 | each step of an agent run in a conversation, task or channel (L06, L17, L19)                          | agent, conversation, session, run tree, step, task, project                          |
 | `sub-agent`            | `channel_assign` and `delegate` worker runs (L19 §5.8; a `mention` worker answering a user is `chat`) | the worker agent and run; `parent_run_id`, `root_run_id`; root's task and automation |
 | `automation`           | automation and routine runs (L18)                                                                     | as `chat`, plus `automation_id`, `automation_run_id`                                 |
-| `routing`              | the workspace lead's routing run for "Let {lead} decide" (L17)                                        | lead agent, run, task                                                                |
+| `routing`              | the workspace lead's routing run for "Let {lead} decide" (L17); who of a channel answers (L19 §5.1.1) | lead agent, run, task; conversation, session and the run that waited                 |
 | `review`               | reviewer runs (L20)                                                                                   | as `chat`                                                                            |
 | `explain-failure`      | CI failure explanation (L20)                                                                          | as `chat`; project                                                                   |
 | `title`                | conversation and session titles (L06)                                                                 | as `chat`, without a step; agent if any (R4672)                                      |

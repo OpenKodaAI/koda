@@ -2,7 +2,6 @@
   "title": "Sidebar",
   "label": "Workspace",
   "search": "Search",
-  "searchHint": "Search…",
   "create": "Create",
   "filter": "Filter",
   "unreadOnly": "Unread only",
@@ -24,7 +23,10 @@
     "agents": "Agents",
     "reports": "Reports",
     "unread": "{{count}} unread",
-    "needsYou": "{{count}} need you"
+    "needsYou": "{{count}} need you",
+    "inboxShort": "Inbox",
+    "chats": "Chats",
+    "more": "More"
   },
   "section": {
     "toggle": "Toggle {{name}}",
@@ -138,6 +140,8 @@
       "needs-you": "Needs you",
       "done": "Done",
       "failed": "Failed"
-    }
+    },
+    "panelFiles_one": "{{count}} file made here",
+    "panelFiles_other": "{{count}} files made here"
   }
 }

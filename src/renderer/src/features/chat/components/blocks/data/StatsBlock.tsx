@@ -19,21 +19,21 @@ export interface StatsBlockProps {
   block: BlockOf<'stats'>;
 }
 
-/** A KPI row: label, big value, delta and a filled sparkline per stat, split by hairlines. */
+/** A KPI row: label, big value, delta and a filled sparkline per stat. */
 export function StatsBlock({ block }: StatsBlockProps) {
   const { t } = useBlocksT();
   return (
     <BlockCard>
       {block.title ? <BlockCardHeader title={block.title} /> : null}
       <dl
-        // As many columns as fit; the left border of the first one falls outside the card.
-        className="-ml-px grid grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-y-4 py-3"
+        // As many columns as fit.
+        className="grid grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-y-4 py-3"
       >
         {block.items.map((item) => {
           const tone = item.delta ? deltaTone(item.delta) : 'neutral';
           const Arrow = item.delta ? arrows[item.delta.direction] : undefined;
           return (
-            <div key={item.label} className="flex min-w-0 flex-col gap-1 border-l border-line px-4">
+            <div key={item.label} className="flex min-w-0 flex-col gap-1 px-4">
               <dt className="truncate text-xs text-fg-muted">{item.label}</dt>
               <dd className="flex min-w-0 flex-col gap-1">
                 <span className="flex flex-wrap items-baseline gap-x-2">

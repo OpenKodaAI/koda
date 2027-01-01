@@ -2,6 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { expect, it, vi } from 'vitest';
 import { fixtureId } from '@/services/data/test-harness';
+import { SettingsPageView } from '../components/SettingsPageView';
 import { HostsSection } from './HostsSection';
 import { setupSection } from './settings-test';
 
@@ -34,4 +35,17 @@ it('R5428: a phone shows a port that is open on the computer without a link to i
   // The row of the computer that runs Koda, and what a host without a trusted key says.
   expect(screen.getByText('Your computer')).toBeVisible();
   expect(screen.queryByText(/this computer/i)).toBeNull();
+});
+
+it('says once on a page that the settings belong to the computer', async () => {
+  Element.prototype.scrollIntoView ??= vi.fn();
+  const h = await setupSection({ target: 'pwa' }, 'en');
+  h.show(
+    <MemoryRouter>
+      <SettingsPageView section="hosts" />
+    </MemoryRouter>,
+  );
+  const allow = await screen.findByRole('switch', { name: /Allow remote access/ });
+  expect(allow).toBeDisabled();
+  expect(screen.getAllByText('Change these on the computer that runs Koda.')).toHaveLength(1);
 });

@@ -7,26 +7,28 @@ import { Spinner } from './Spinner';
 
 export const buttonVariants = cva(
   [
-    'relative inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap select-none',
-    'transition-[background-color,color,border-color,box-shadow,transform,opacity] duration-(--duration-fast) ease-out',
-    'active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
+    'touch-target relative inline-flex shrink-0 items-center justify-center rounded-full font-medium whitespace-nowrap select-none',
+    'transition-[background-color,color,transform,opacity] duration-(--duration-press) ease-press',
+    'active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40',
     "[&_svg]:shrink-0 [&_svg:not([class*='size-']):not(.km)]:size-4",
   ],
   {
     variants: {
       variant: {
-        primary: 'bg-accent text-accent-fg shadow-sm hover:bg-accent-hover',
-        secondary: 'border border-line bg-hover text-fg hover:bg-active',
-        ghost: 'text-fg-secondary hover:bg-hover hover:text-fg',
-        outline: 'border border-line-strong text-fg hover:bg-hover',
-        danger: 'border border-danger-line bg-danger-soft text-danger hover:bg-danger/16',
+        /** The inverse of the page. One in sight: the step that most people will take. */
+        primary: 'bg-accent text-accent-fg hover:bg-accent-hover',
+        secondary: 'bg-control text-fg hover:bg-control-hover active:bg-control-press',
+        ghost: 'text-fg-muted hover:bg-hover hover:text-fg',
+        outline: 'bg-control text-fg hover:bg-control-hover active:bg-control-press',
+        /** The words are red, the button is not: it must not call for the click. */
+        danger: 'bg-control text-danger hover:bg-control-hover active:bg-control-press',
       },
-      // Same heights and radii as the field controls (see `controlSize` in Input).
+      // Same heights as the field controls (see `controlSize` in Input).
       size: {
-        xs: "h-control-xs gap-1 rounded-sm px-2 text-xs [&_svg:not([class*='size-'])]:size-3.5",
-        sm: 'h-control-sm gap-1.5 rounded-md px-2.5 text-sm',
-        md: 'h-control-md gap-1.5 rounded-md px-3 text-sm',
-        lg: 'h-control-lg gap-2 rounded-lg px-4 text-base',
+        xs: "h-control-xs gap-1 px-2.5 text-xs [&_svg:not([class*='size-'])]:size-3.5",
+        sm: "h-control-sm gap-1.5 px-3 text-sm [&_svg:not([class*='size-']):not(.km)]:size-3.5",
+        md: 'h-control-md gap-1.5 px-3.5 text-sm',
+        lg: 'h-control-lg gap-2 px-5 text-base',
       },
     },
     defaultVariants: { variant: 'secondary', size: 'md' },
@@ -47,12 +49,14 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean;
   /** Shortcut hint shown at the end, e.g. `['mod', 'enter']`. */
   kbd?: string[];
+  /** On a phone only the icon shows; the words stay its accessible name. Needs an `icon`. */
+  compact?: boolean;
   /** Render the single child element (e.g. a router link) with button styling. */
   asChild?: boolean;
   ref?: Ref<HTMLButtonElement>;
 }
 
-/** The standard text button. */
+/** The standard text button: a capsule. */
 export function Button({
   variant,
   size,
@@ -60,6 +64,7 @@ export function Button({
   iconRight,
   loading = false,
   kbd,
+  compact = false,
   asChild = false,
   disabled,
   className,
@@ -72,7 +77,11 @@ export function Button({
 
   return (
     <Component
-      className={cn(buttonVariants({ variant, size }), className)}
+      className={cn(
+        buttonVariants({ variant, size }),
+        compact && 'max-md:aspect-square max-md:gap-0 max-md:px-0 max-md:[font-size:0]',
+        className,
+      )}
       disabled={asChild ? undefined : disabled || loading}
       aria-disabled={asChild && (disabled || loading) ? true : undefined}
       aria-busy={loading || undefined}
@@ -86,7 +95,10 @@ export function Button({
         <Kbd
           keys={kbd}
           bare
-          className={cn('ml-0.5 text-current opacity-60', size === 'xs' && 'text-2xs')}
+          className={cn(
+            'ml-0.5 text-current opacity-60 max-md:hidden',
+            size === 'xs' && 'text-2xs',
+          )}
         />
       ) : null}
     </Component>

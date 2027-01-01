@@ -6,14 +6,14 @@ The screen the app opens on: the day at a glance, everything above the fold. Own
 
 - `/home`. The router's index route and unknown paths redirect here (`app/router.tsx`); deep links
   (`/#/tasks/…`, `/#/chat/…`) open where they point.
-- First row of the sidebar's main navigation ("Home", `House`), the rail, and ⌘K "Go to Home".
+- First place of the navigation ("Home", `House`), and ⌘K "Go to Home".
 - No right panel: the summary owns the width (the panel hides when a page mounts no
   `RightPanelContent`).
 
 ## Layout
 
 A centred column (`PageBody maxWidth="lg"`, 1152px), **no cards**: a header line, the team side by
-side, then two equal columns split by a hairline, tasks on the left and code on the right. The
+side, then two equal columns, tasks on the left and code on the right. The
 picture says it before the words do: faces, a bar, glyphs. Below a 768px container the columns
 stack. At 1440×900 and at 1280×720 with the sidebar open and the status bar visible, nothing
 scrolls: windows up to 800px tall show fewer rows (`use-short-window.ts`) and each capped list ends
@@ -23,11 +23,10 @@ A section heading is the link to its page, with a chevron. There is no "Open …
 
 ### Header
 
-- `h1` greeting by part of the day and first name ("Good afternoon, Maya"), the date under it.
-- On the right: the tightest usage window across connected providers as a ring around the
-  provider's logo, with used/left (it follows the usage-display preference; the time to reset is in
-  the tooltip; opens Providers), today's cost (opens Reports), and one primary action, **New task**
-  (`/tasks?new=1`). On a narrow window the two facts go under the greeting.
+- `h1` greeting by part of the day and first name ("Good afternoon, Maya"), the date at the right end.
+- Under it one line to write on, with the mascot of the lead: "Ask Nova anything". Enter sends it to the
+  lead's chat and goes there; the button at the end adds it as a task instead. Without a lead it only
+  adds a task. What is used and what the day costs is in the strip under the page.
 
 ### Agents
 
@@ -43,9 +42,8 @@ jump as live states change. A face opens the agent's direct chat
 
 ### Tasks
 
-- One bar (`TaskBalance`): what needs you, what is in review and what is in progress, each part as
-  long as its number, in the colours of the team's own states. The line under it has the numbers
-  and is the key to the marks of the rows.
+- Beside the heading, what needs you, what is in review and what is in progress as their glyphs with a
+  number (`TaskCounts`), in the colours of the team's own states.
 - Rows in that order, most urgent first: state glyph (its name is read by a screen reader), title
   (medium weight when it needs you), key and the assignee's mascot. Nine rows (six on short
   windows). Each opens the task drawer (`/tasks/:id`).

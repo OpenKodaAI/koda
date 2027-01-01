@@ -27,7 +27,7 @@ export function McpTestResultView({ result }: McpTestResultViewProps) {
           aria-live="polite"
         >
           {result.ok ? (
-            <div className="rounded-lg border border-success-line bg-success-soft p-3">
+            <div className="rounded-2xl bg-success-soft p-4">
               <p className="flex items-center gap-1.5 text-sm font-medium text-success">
                 <CircleCheck strokeWidth={1.75} className="size-4" />
                 {t('mcpDialog.testOk', { ms: result.latencyMs, count: result.tools.length })}
@@ -43,7 +43,7 @@ export function McpTestResultView({ result }: McpTestResultViewProps) {
               </ul>
             </div>
           ) : (
-            <div className="flex items-start gap-2 rounded-lg border border-danger-line bg-danger-soft p-3 text-sm">
+            <div className="flex items-start gap-2 rounded-2xl bg-danger-soft p-4 text-sm">
               <CircleX strokeWidth={1.75} className="mt-0.5 size-4 shrink-0 text-danger" />
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="font-medium text-danger">{t('mcpDialog.testFailed')}</span>

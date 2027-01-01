@@ -12,12 +12,12 @@ export interface SectionHeadingProps {
   actions?: ReactNode;
 }
 
-/** Quiet heading above a card of rows: muted title, what it means in an info tip, actions on the right. */
+/** Quiet heading above its rows: muted title, what it means in an info tip, actions on the right. */
 export function SectionHeading({ id, title, hint, icon, actions }: SectionHeadingProps) {
   return (
-    <div className="flex min-h-7 items-center gap-3 px-1">
+    <div data-tip-host className="group/tip flex min-h-9 items-center gap-3">
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
-        <h2 id={id} className="flex items-center gap-1.5 text-xs font-medium text-fg-secondary">
+        <h2 id={id} className="flex items-center gap-1.5 text-sm text-fg-muted">
           {icon}
           {title}
         </h2>

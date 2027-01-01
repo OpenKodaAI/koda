@@ -2,7 +2,6 @@
   "title": "Barra lateral",
   "label": "Espaço de trabalho",
   "search": "Buscar",
-  "searchHint": "Buscar…",
   "create": "Criar",
   "filter": "Filtrar",
   "unreadOnly": "Só não lidas",
@@ -24,7 +23,10 @@
     "agents": "Agentes",
     "reports": "Relatórios",
     "unread": "{{count}} não lidas",
-    "needsYou": "{{count}} esperando você"
+    "needsYou": "{{count}} esperando você",
+    "inboxShort": "Entrada",
+    "chats": "Conversas",
+    "more": "Mais"
   },
   "section": {
     "toggle": "Abrir ou fechar {{name}}",
@@ -138,6 +140,8 @@
       "needs-you": "Esperando você",
       "done": "Concluído",
       "failed": "Falhou"
-    }
+    },
+    "panelFiles_one": "{{count}} arquivo criado aqui",
+    "panelFiles_other": "{{count}} arquivos criados aqui"
   }
 }

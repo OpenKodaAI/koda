@@ -1,6 +1,8 @@
-import { Button, Kbd, Tooltip } from '@/design-system/primitives';
+import type { ReactNode } from 'react';
+import { AnswerBar, Button, Kbd, Tooltip } from '@/design-system/primitives';
 import type { PointerPress } from '@/features/computer';
 import { cn } from '@/shared/lib/cn';
+import { lasts } from '@/shared/lib/lasting-answer';
 import type { DecisionBlockData } from '../types';
 import { useBlocksT } from '../use-blocks-t';
 
@@ -10,14 +12,26 @@ export interface DecisionOptionsProps {
   /** Only the pointer answers now: the text that says why. No key is offered. */
   pointerOnly?: string;
   compact?: boolean;
+  /** The options are those of an approval, which the Core named. */
+  approval?: boolean;
+  /** What the answers that last mean for later. */
+  note?: ReactNode;
 }
 
 /** Answer buttons: recommended is primary, danger tone is destructive; number keys shown. */
-export function DecisionOptions({ options, onChoose, pointerOnly, compact }: DecisionOptionsProps) {
+export function DecisionOptions({
+  options,
+  onChoose,
+  pointerOnly,
+  compact,
+  approval,
+  note,
+}: DecisionOptionsProps) {
   const { t } = useBlocksT();
   return (
-    <div className={cn('flex flex-wrap items-center gap-1.5', compact && 'gap-1')}>
-      {options.map((option, index) => {
+    <AnswerBar
+      note={note}
+      answers={options.map((option, index) => {
         const variant =
           option.tone === 'danger' ? 'danger' : option.recommended ? 'primary' : 'secondary';
         const button = (
@@ -30,7 +44,7 @@ export function DecisionOptions({ options, onChoose, pointerOnly, compact }: Dec
             aria-description={
               pointerOnly ?? (option.recommended ? t('decision.recommended') : option.description)
             }
-            className={cn('group/opt', !pointerOnly && 'pr-1.5')}
+            className={cn('group/opt', !pointerOnly && 'pr-1.5 touch:pr-3.5')}
           >
             {option.label}
             {index < 9 && !pointerOnly ? (
@@ -44,14 +58,19 @@ export function DecisionOptions({ options, onChoose, pointerOnly, compact }: Dec
             ) : null}
           </Button>
         );
-        return option.description ? (
-          <Tooltip key={option.id} content={option.description}>
-            {button}
-          </Tooltip>
-        ) : (
-          button
-        );
+        return {
+          id: option.id,
+          lead: option.recommended,
+          lasting: approval && lasts(option.id),
+          button: option.description ? (
+            <Tooltip key={option.id} content={option.description}>
+              {button}
+            </Tooltip>
+          ) : (
+            button
+          ),
+        };
       })}
-    </div>
+    />
   );
 }

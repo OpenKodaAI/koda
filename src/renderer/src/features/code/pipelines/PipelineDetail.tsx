@@ -57,7 +57,7 @@ export function PipelineDetail({ pipeline, repo }: PipelineDetailProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <div className="flex flex-col gap-2 border-b border-line px-6 pt-4 pb-4">
+      <div className="flex flex-col gap-2 px-6 pt-4 pb-4">
         <Link
           to={`/code/${repo.id}/pipelines`}
           className="inline-flex w-fit items-center gap-1 text-xs text-fg-muted hover:text-fg"

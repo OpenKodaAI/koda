@@ -26,7 +26,8 @@ export interface PairingView {
 export interface OwnDevice {
   id: string;
   name: string;
-  expiresAt: string;
+  /** Null: the connection has no end. */
+  expiresAt: string | null;
   confirmOnDevice: boolean;
   webauthnRegistered: boolean;
   canApprove: boolean;

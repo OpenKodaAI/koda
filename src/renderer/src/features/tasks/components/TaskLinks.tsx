@@ -80,7 +80,7 @@ export function TaskLinks({ taskId, links }: TaskLinksProps) {
           </li>
         ))}
         {links.length === 0 && !adding ? (
-          <li className="text-sm text-fg-faint">{t('drawer.noLinks')}</li>
+          <li className="text-sm text-fg-muted">{t('drawer.noLinks')}</li>
         ) : null}
       </ul>
       {adding ? (

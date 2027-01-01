@@ -110,7 +110,7 @@ function Selection({
           )
         }
       />
-      <ul className="divide-y divide-line">
+      <ul className="flex flex-col">
         {rows.map((agent) => (
           <ConfirmName key={agent.id} agent={agent} names={names} update={update} />
         ))}

@@ -1,5 +1,9 @@
 import { useCallback, useState, type ChangeEvent } from 'react';
+import { readPasted } from './key-owner';
 import { looksLikeKey } from './mask';
+
+/** The key itself, without what came with it (quotes, the name of its variable). */
+const keyIn = (input: HTMLInputElement | null): string => readPasted(input?.value ?? '').text;
 
 /** Empties the DOM field: the only place the typed key ever lived. */
 function emptyField(input: HTMLInputElement | null): void {
@@ -18,13 +22,13 @@ export function useKeyInput() {
   const [filled, setFilled] = useState(false);
 
   const onChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
-    setValid(looksLikeKey(event.target.value));
+    setValid(looksLikeKey(readPasted(event.target.value).text));
     setFilled(event.target.value.trim().length > 0);
   }, []);
 
-  /** The typed key, trimmed; the field is cleared. */
+  /** The typed key, without what came with it; the field is cleared. */
   const take = useCallback((): string => {
-    const value = input?.value.trim() ?? '';
+    const value = keyIn(input);
     emptyField(input);
     setValid(false);
     setFilled(false);
@@ -32,7 +36,7 @@ export function useKeyInput() {
   }, [input]);
 
   /** The typed key, trimmed, left in the field (cleared by `clear` once it is stored). */
-  const read = useCallback((): string => input?.value.trim() ?? '', [input]);
+  const read = useCallback((): string => keyIn(input), [input]);
 
   const clear = useCallback(() => {
     emptyField(input);
@@ -40,5 +44,7 @@ export function useKeyInput() {
     setFilled(false);
   }, [input]);
 
-  return { attach, onChange, valid, filled, take, read, clear };
+  const focus = useCallback(() => input?.focus(), [input]);
+
+  return { attach, onChange, valid, filled, take, read, clear, focus };
 }

@@ -13,7 +13,7 @@ export interface OwedListProps {
 export function OwedList({ hosts, onAbandon }: OwedListProps) {
   const { t } = useTranslation('hosts');
   return (
-    <ul className="flex flex-col divide-y divide-line">
+    <ul className="flex flex-col">
       {hosts.map((owed) => (
         <li
           key={owed.hostId}

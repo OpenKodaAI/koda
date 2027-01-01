@@ -163,6 +163,8 @@ export const RunViewSchema = z.object({
   sessionTaint: z.enum(['clean', 'exposed', 'tainted']).optional(),
   /** The host still has to hear of the stop (L24b §5.24). Additive at 0.11.0. */
   stopping: z.literal(true).optional(),
+  /** In the open runs of a conversation: its members read the message first (L19 §5.1.1). */
+  listening: z.literal(true).optional(),
 });
 
 /**

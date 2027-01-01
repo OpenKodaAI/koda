@@ -14,8 +14,8 @@ export interface RunSparklineProps {
 
 const tone: Record<CoreAutomationRun['status'], string> = {
   success: 'bg-fg-muted',
-  failed: 'bg-danger',
-  running: 'bg-warning animate-pulse-soft',
+  failed: 'bg-danger-mark',
+  running: 'bg-warning-mark animate-pulse-soft',
   skipped: 'bg-fg-faint opacity-50',
   queued: 'bg-fg-faint',
   cancelled: 'bg-fg-faint opacity-50',

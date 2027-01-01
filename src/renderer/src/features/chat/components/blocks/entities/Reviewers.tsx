@@ -5,8 +5,8 @@ import { cn } from '@/shared/lib/cn';
 import { useBlocksT } from '../use-blocks-t';
 
 const stateIcon = {
-  approved: { icon: Check, className: 'bg-success text-canvas' },
-  'changes-requested': { icon: X, className: 'bg-warning text-canvas' },
+  approved: { icon: Check, className: 'bg-success-mark text-canvas' },
+  'changes-requested': { icon: X, className: 'bg-warning-mark text-canvas' },
   commented: { icon: MessageSquare, className: 'bg-info text-canvas' },
   pending: { icon: Circle, className: 'bg-raised text-fg-muted' },
 } as const;

@@ -29,7 +29,7 @@ export interface SegmentedControlProps<V extends string = string> {
   className?: string;
 }
 
-/** A row of mutually exclusive options with a sliding thumb. */
+/** A row of mutually exclusive options with a capsule that slides under the chosen one. */
 export function SegmentedControl<V extends string = string>({
   value,
   onValueChange,
@@ -65,8 +65,12 @@ export function SegmentedControl<V extends string = string>({
       role="radiogroup"
       aria-label={ariaLabel}
       className={cn(
-        'inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-md bg-hover p-0.5',
-        { sm: 'h-control-sm', md: 'h-control-md', lg: 'h-control-lg rounded-lg' }[size],
+        'inline-flex max-w-full items-center overflow-x-auto rounded-full bg-hover p-0.5',
+        {
+          sm: 'h-control-sm touch:h-control-lg',
+          md: 'h-control-md touch:h-control-lg',
+          lg: 'h-control-lg',
+        }[size],
         fullWidth && 'flex w-full',
         className,
       )}
@@ -88,7 +92,7 @@ export function SegmentedControl<V extends string = string>({
             onClick={() => onValueChange(option.value)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
-              'relative flex h-full items-center justify-center gap-1.5 rounded-sm font-medium whitespace-nowrap select-none',
+              'relative flex h-full items-center justify-center gap-1.5 rounded-full font-medium whitespace-nowrap select-none',
               'transition-colors duration-(--duration-fast) ease-out disabled:opacity-50',
               "[&_svg:not([class*='size-'])]:size-3.5",
               size === 'sm'
@@ -99,14 +103,14 @@ export function SegmentedControl<V extends string = string>({
               fullWidth && 'flex-1',
               // The wrapper takes the hover so the tooltip shows on a disabled option.
               hint && 'pointer-events-none',
-              selected ? 'text-fg' : 'text-fg-muted hover:text-fg-secondary',
+              selected ? 'text-fg' : 'text-fg-muted hover:text-fg',
             )}
           >
             {selected ? (
               <motion.span
                 layoutId={layoutId}
-                transition={reduced ? { duration: 0 } : spring.snappy}
-                className="absolute inset-0 rounded-sm bg-active shadow-sm light:bg-surface light:ring-1 light:ring-line"
+                transition={reduced ? { duration: 0 } : spring.control}
+                className="absolute inset-0 rounded-full bg-thumb light:shadow-sm"
               />
             ) : null}
             <span className="relative flex items-center gap-1.5">

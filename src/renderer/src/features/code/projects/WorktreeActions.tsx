@@ -40,7 +40,7 @@ export function WorktreeActions({ repo, worktree, onClose }: Props) {
     );
   }
   return (
-    <section className="space-y-2 border-t border-line pt-3 text-sm">
+    <section className="space-y-2 pt-3 text-sm">
       <h4 className="font-medium break-all">
         {worktree.name} · {worktree.branch}{' '}
         <span className="text-fg-muted">{t(`trees.${worktree.state}`)}</span>

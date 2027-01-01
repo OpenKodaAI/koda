@@ -32,7 +32,7 @@ export function ReactionBar({ message, align = 'start' }: ReactionBarProps) {
           initial={reduced ? false : { scale: 0.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           whileTap={reduced ? undefined : { scale: 0.88 }}
-          transition={spring.snappy}
+          transition={spring.control}
           className={cn(
             'flex h-6 items-center gap-1 rounded-full px-2 text-xs tabular transition-colors duration-(--duration-fast)',
             reaction.mine
@@ -45,7 +45,7 @@ export function ReactionBar({ message, align = 'start' }: ReactionBarProps) {
             key={reaction.count}
             initial={reduced ? false : { y: -4, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={spring.snappy}
+            transition={spring.control}
           >
             {reaction.count}
           </motion.span>

@@ -39,6 +39,7 @@ export function HostsGroup() {
   return (
     <>
       <SettingGroup
+        advanced
         id="egressHosts"
         description={t('safety.hosts.intro')}
         action={

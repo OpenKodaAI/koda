@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Field, Input, Button, toast, Select } from '@/design-system/primitives';
+import { Field, Input, Button, Link, toast, Select } from '@/design-system/primitives';
 import { translateMessage } from '@/shared/i18n/translate-message';
 import type { AccountView, ConnectMethod, CatalogueItem } from '@/services/integrations';
 import { httpsLink } from '../lib/connection';
@@ -101,7 +101,7 @@ export function ConnectionFields({ method, integration, previous }: Props) {
   const guide = httpsLink(method.guideUrl);
   const fields = method.fields ?? [];
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4 pt-2 empty:hidden">
       {method.detected ? <p>{method.detected}</p> : null}
       {method.scopes?.length ? (
         <p className="text-sm text-fg-muted">{method.scopes.join(', ')}</p>
@@ -118,11 +118,9 @@ export function ConnectionFields({ method, integration, previous }: Props) {
       ) : null}
       <Region integration={integration} method={method} previous={previous} />
       {guide ? (
-        <Button asChild size="sm" variant="secondary">
-          <a href={guide.href} target="_blank" rel="noreferrer">
-            {t('core.guide')}
-          </a>
-        </Button>
+        <Link href={guide.href} external variant="muted" className="self-start text-sm">
+          {t('core.guide')}
+        </Link>
       ) : null}
       {method.manifest ? (
         <Button

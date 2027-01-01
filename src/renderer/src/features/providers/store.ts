@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { ID, Model, ModelDefaults, Provider, Role } from '@/domain';
 import { allModels } from '@/services';
 
-export type ProvidersTab = 'providers' | 'models' | 'defaults';
+export type ProvidersTab = 'providers' | 'models';
 export type DefaultRole = Role;
 
 /**
@@ -14,7 +14,8 @@ interface ProvidersUiState {
   tab: ProvidersTab;
   /** Provider whose detail is open in the Providers tab; `null` shows the list. */
   selectedId: ID | null;
-  addOpen: boolean;
+  /** Asked to add one (the command): the field takes the keyboard, once. */
+  adding: boolean;
   /** Model shown in the Models tab drawer. */
   drawerModelId: ID | null;
   /** Selected tab only. Provider defaults come from the Core. */
@@ -23,7 +24,7 @@ interface ProvidersUiState {
   setTab: (tab: ProvidersTab) => void;
   /** Opens a provider's detail; `null` goes back to the list. */
   select: (id: ID | null) => void;
-  setAddOpen: (open: boolean) => void;
+  setAdding: (adding: boolean) => void;
   openModel: (id: ID | null) => void;
   setAuthView: (providerId: ID, auth: Provider['auth']) => void;
 }
@@ -33,7 +34,7 @@ export { allModels };
 /**
  * The initial suggestion for an unset fallback: a flagship from a different provider than the chat
  * default, so a limit there doesn't stop work. Never saved on its own (L04 §5.8: the Core owns the
- * fallback); the Defaults tab shows it until the user picks one.
+ * fallback); the Models tab shows it until the user picks one.
  */
 export function pickFallback(providers: readonly Provider[], defaults: ModelDefaults): ID | null {
   const chatProvider = allModels(providers).find((model) => model.id === defaults.chat)?.providerId;
@@ -50,13 +51,13 @@ export function pickFallback(providers: readonly Provider[], defaults: ModelDefa
 export const useProviders = create<ProvidersUiState>((set) => ({
   tab: 'providers',
   selectedId: null,
-  addOpen: false,
+  adding: false,
   drawerModelId: null,
   authView: {},
 
   setTab: (tab) => set({ tab }),
   select: (selectedId) => set({ selectedId }),
-  setAddOpen: (addOpen) => set({ addOpen }),
+  setAdding: (adding) => set({ adding }),
   openModel: (drawerModelId) => set({ drawerModelId }),
   setAuthView: (providerId, auth) =>
     set((state) => ({ authView: { ...state.authView, [providerId]: auth } })),

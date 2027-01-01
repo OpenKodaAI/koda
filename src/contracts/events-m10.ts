@@ -50,7 +50,9 @@ export const M10_EVENT_CATALOGUE = {
   'remote.device_paired': audit(
     remote(true, device.extend({ scopes: z.array(label).max(8), hostId: hostId.optional() })),
   ),
-  'remote.device_renewed': audit(remote(true, device.extend({ expiresAt: z.iso.datetime() }))),
+  'remote.device_renewed': audit(
+    remote(true, device.extend({ expiresAt: z.iso.datetime().nullable() })),
+  ),
   'remote.device_expired': audit(remote(true, device)),
   'remote.device_revoked': audit(
     remote(true, device.extend({ reason: z.enum(['user', 'self', 'restore']) })),

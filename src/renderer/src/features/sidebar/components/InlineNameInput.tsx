@@ -37,7 +37,7 @@ export function InlineNameInput({ initial, label, onCommit, onCancel }: InlineNa
         if (event.key === 'Escape') onCancel();
         event.stopPropagation();
       }}
-      className="h-6 min-w-0 flex-1 rounded-sm border border-line-strong bg-surface px-1.5 text-xs font-medium text-fg outline-none focus:ring-2 focus:ring-ring"
+      className="h-6 min-w-0 flex-1 rounded-sm bg-surface px-1.5 text-xs font-medium text-fg outline-none focus:ring-2 focus:ring-ring"
     />
   );
 }

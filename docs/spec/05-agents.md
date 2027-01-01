@@ -4,15 +4,15 @@ Create, configure and understand the agents. Owner: `features/agents`.
 
 ## Agents page (`/agents`)
 
-- Header: title, count, a quiet "Skills" button (to the skill library), the "New agent" primary
-  button and a `⋯` menu with Import agent and Import folder. Tabs: **Your agents** · **Templates**.
-- **Your agents**: responsive grid of cards (min 340px). Card: large mascot (76px, live mood) on a
-  soft halo of its colour with its state (dot + mood, never cut) under it, then name + role as plain
-  text, description (2 lines) and the model (`ModelIcon` + name). The whole card opens the editor; a
-  chat button appears on hover. Hover lifts the border to `line-strong`; calm mascots wake up and
-  look at the pointer. Agents created in this session appear in the grid.
+- Header: title, a quiet "Skills" button (to the skill library), the "New agent" primary button and a
+  `⋯` menu with Import agent and Import folder. Tabs: **Your agents** · **Templates**, once there is a
+  template.
+- **Your agents**: the team as characters, two to four in a row without boxes: the mascot large with its
+  live mood on a soft light of its colour, its name with the dot of its state, and one quiet line — what
+  it does now, else its role. The whole of it opens the agent; a chat button appears on hover and with
+  the keyboard. Calm mascots wake up and look at the pointer.
 - **Templates**: only the templates the user saved (there are no ready-made ones), newest first,
-  in a grid of calm cards (min 400px): still mascot on a soft halo, name + role, one-line
+  in a grid of calm cards: still mascot, name + role, one-line
   description, one meta line ("Saved 3 days ago" · `ModelIcon` + model name when the template saved
   one, followed by its effort as an `EffortPill`). One action, **Use** (→ `/agents/new?template=<id>`), and a `⋯` menu with **Rename** (dialog
   with the name; names are unique) and **Delete** (confirm, then a toast with Undo). No filters,
@@ -24,67 +24,51 @@ Create, configure and understand the agents. Owner: `features/agents`.
 
 ## Create (`/agents/new`)
 
-Two-column page: form left (max 560px), live preview right (sticky card). The preview shows the
-agent being built as facts, nothing decorative: the big mascot on a backdrop tinted with its
-colour, name, role, a model line (real family/provider mark + model name + the effort as an
-`EffortPill`, uppercase, stronger per level), a greeting bubble ("Hi, I'm Nova…"), then connected
-tools (brand icons), skill count and knowledge (the logo of each connected source + the count).
+One page with one column (560px): who the agent is, then what it does. Nothing else has to be filled in.
 
-The preview is alive, with no mood picker. The mascot is idle (follows the pointer) and
-`speaking` while its greeting retypes. It reacts to what the user does with
-one short gesture (`Mascot` `reaction`), at most one at a time, latest wins, ≥ 900ms apart, so
-typing never makes it twitch (logic: `lib/reactions.ts`, `create/use-creation-reactions.ts`):
+1. **The character** — large, in the middle, with "Change look" (the `MascotPicker`) and a button that
+   draws another one. It is idle and follows the pointer.
+2. **Name, role and "What it does"** — the name is there already, a free one of Koda's list. "What it
+   does" is the one thing that only the person knows, and it has the keyboard first. Under it are
+   starting points that fill it: the saved templates, then four ideas (Review code, Triage bugs, Write
+   docs, Research). They leave once there is text.
+3. **The rest** — model with effort, instructions, tools, skills, knowledge: one line each, with its
+   value, that opens in place. Koda fills them in: the model is the one of the team, the role and the
+   instructions are written from "What it does" ("Written for you") until the person writes their own.
 
-| Change                                      | Reaction                                                     |
-| ------------------------------------------- | ------------------------------------------------------------ |
-| Model or provider changed                   | nod; the model line cross-fades to the new mark and name     |
-| Integration switched from Off to Read/Write | happy; its icon pops into "Connected tools" (fades when off) |
-| Name, role or description edited            | after a short pause the greeting retypes; mascot speaks      |
-| Colour, shape or accessory changed          | curious; the backdrop eases to the new hue                   |
-| Skill or knowledge added                    | the count ticks; no gesture                                  |
-| Saved template applied                      | happy                                                        |
-| Next pressed with errors                    | oops                                                         |
+"Create agent" (`mod+Enter`) is in the header. With something missing it opens the line of the first
+error, scrolls to it and the mascot says oops. What is typed is kept as a draft ("Draft saved"); "Start
+over" empties it after a question. After creating, the mascot has its moment (~1.2s) and the conversation
+with the new agent opens: what a person wants then is to ask it something. There is no describe-and-generate entry: agents are the only place with AI.
 
-A template replaces many fields at once; that counts as one change, not a volley. Steps slide
-12px in the direction of travel (back slides the other way), lists animate items in and out, and
-after a template is applied (picked on Start or opened from `?template=`) the identity fields
-are written in one after the other. UI motion
-≤ 240ms, gestures ≤ 900ms. Reduced motion: no movement, every state changes instantly. The preview
-never takes focus and announces nothing (the greeting is read whole, never mid-typing).
-
-Steps (Stepper at the top, Back / Next, can jump to any visited step):
-
-1. **Start** — "How do you want to start?" over one grid of equal tiles: **Blank** (a dashed outline
-   with a plus) and every template that the user saved (its mascot, name and role). The chosen tile
-   has a check; picking a template fills the form and moves on to Identity. With no templates, one line
-   says that saved agents show up here. There is no describe-and-generate entry: agents are the only
-   place with AI, and they are built by hand here. The step is always valid. The steps have a title and
-   no sentence under it.
-2. **Identity** — name, role, description and a simple character picker: colour (fur), shape and
-   accessory (`MascotPicker` with `preview={false}`) plus "Surprise me". The preview column on
-   the right is the hero.
-3. **Brain** — the model as the shared rich `ModelSelect` (field variant, full width: searchable,
-   grouped by provider with logos; each option shows model icon, tier, context window and price),
-   reasoning effort as `EffortSlider` with the levels of that model and a quiet one-line
-   description of the level under it, then the instructions editor.
-4. **Abilities** — tools (integrations with access level), skills (the skills the template brings
-   as the agent's own, removable, then every library skill with a switch, on by default),
-   knowledge (the shared Knowledge block, see the editor's Knowledge section).
-5. **Review** — summary of everything (Brain shows the model with its mark and the effort as an
-   `EffortPill`) and an unobtrusive "Also save as a template" checkbox;
-   "Create agent" (check icon) → short success state (mascot in its success mood, toast; ~1.2s) → navigates to
-   the new agent's editor. When the box is checked the form is also saved to the user's templates.
+The character reacts to what the user does with one short gesture (`Mascot` `reaction`), at most one at
+a time, latest wins, ≥ 900ms apart, so typing never makes it twitch (logic: `lib/reactions.ts`,
+`create/use-creation-reactions.ts`): nod for a model, happy for a tool switched on and for a template or
+an idea, curious for a new look, oops for errors. Reduced motion: no movement.
 
 ## Agent editor (`/agents/:agentId`)
 
-Header: mascot, name (inline editable), role as muted text, a status line (dot + current
-activity), and actions: "Chat",
-"Duplicate", `⋯` (Save as template, Pause, Delete). A "Saved"/"Unsaved changes" indicator with
-The sections stand in four groups: Agent, How it thinks, What it does, Control. On a phone
-the sections are one list that opens. An arrow leads back
-to Agents. Save / Discard appears when the form is dirty. The right panel is a live preview of the draft:
-mascot, name, role, then model (mark + name), reasoning effort as an `EffortPill`, memory,
-storage and context usage.
+Header: an arrow back to Agents, the mascot (press it to change the look), name (inline editable) with
+the role, a status line (dot + current activity), "Chat", and `⋯` with Duplicate, Save as template,
+Pause, Archive and Delete. Save / Discard appears in a bar at the bottom when something changed, and a
+dot marks the pages with changes.
+
+The pages stand on the left as plain words (`PageNav`), each a question about the agent. On a narrow
+page they are one line to swipe.
+
+| Page            | Sections, one under another |
+| --------------- | --------------------------- |
+| **Overview**    | Overview                    |
+| **Profile**     | Identity, Instructions      |
+| **Brain**       | Model, Limits               |
+| **Knowledge**   | Documents, Memory           |
+| **Abilities**   | Tools, Skills               |
+| **Routines**    | Routines                    |
+| **Files**       | Artifacts, Storage          |
+| **Permissions** | Permissions                 |
+
+`?section=` takes the name of a section: it opens the page that has it and scrolls to it. The right
+panel, closed at first, is a live preview of the draft.
 
 **Save as template** opens a small dialog asking for the template's name (prefilled with the
 agent's name; required, unique among the user's templates). It saves what is on screen — look,
@@ -102,24 +86,23 @@ saved, with a fresh mascot seed so the new agent is its own character; `formToTe
 creation) and `agentToTemplate` (editor) build what `save` takes. The sample data starts with two
 templates the user saved from their own agents ("PR reviewer", "Release notes").
 
-Left: vertical section nav (sticky, 200px). Right: the section content (max 720px).
+What the sections hold (max 720px, no boxes; few-used options are in a `Fold`):
 
 | Section          | Content                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Overview**     | What the agent does now (its activity, else its state, the same as in the header; "free" only when idle) with its active routines; then one framed strip of four numbers with their icons: messages, tasks done, tokens this week (with the line of the days) and cost; then the recent activity timeline with icons per kind.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Overview**     | What the agent does now (its activity, else its state, the same as in the header; "free" only when idle) with its active routines; then four numbers: messages, tasks done, tokens this week (with the line of the days) and cost; then the recent activity timeline with icons per kind.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | **Identity**     | Name, role, description. Character: a large hero preview (mascot follows the pointer and shows the agent's live mood; no mood picker — moods are automatic; a change of look plays one curious glance), "Surprise me", then three choice rows — colour, shape, accessory. No eye choice.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| **Instructions** | Markdown editor (mono, line numbers off, soft wrap) with Edit/Preview toggle, token count, and a collapsible "Tips" inset (no AI rewrite button). Version history dropdown.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **Instructions** | Markdown editor (mono, line numbers off, soft wrap) with Edit/Preview toggle, token count, and a collapsible "Tips" (no AI rewrite button). Version history dropdown.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | **Model**        | `ModelSelect` (field, full width), `EffortSlider` (levels of the model, one-line explanation of the level), fallback model as `ModelSelect` with a "No fallback" first option, temperature/advanced collapsed, "Compact at 90%" toggle, and the context meter when the Core knows how full it is.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | **Memory**       | Switch in the header of the section. Search + filter by kind (fact, preference, project, feedback). List of entries: title, content (2 lines), kind badge, source (you/agent), updated time, pin; actions edit/delete. "Add memory" dialog. Empty (it has the only "Add memory" then) and disabled states.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | **Knowledge**    | Shared Knowledge block (`common/KnowledgeBlock.tsx`, also used in creation): FileDrop to upload documents, one address field that knows a repository from a page (the button says "Add repository" or "Add link", a repository also takes a branch) with a menu for a folder or a local repository, then **Connect a source** — tiles with real brand logos (Google Drive, Dropbox, Notion, Confluence, GitHub; in the editor also a "More sources" tile to Integrations), each with a plus, or a check when connected. The switch "Use on its own" is in the header of the section, with what it does in an info tip. Connecting opens a dialog that lists the folders, pages or repositories of the account to pick from (L13 §5.1); the source then joins the list with its logo, "Notion · 18 items · Syncs daily". List of items: type icon or brand logo, name, location (mono) or source line, size, status (Ready ✓ / indexing with progress bar / failed with Retry), remove. Items added in the session index on their own (mock) and turn Ready. Storage meter. |
 | **Tools**        | Integrations as rows: brand logo with no tile, name, account, access segmented control (Off / Read / Read & write) and a switch to ask first. A heading names the switch once, where the rows have columns; a tool that is off has none. One line leads to the integrations that are not connected. MCP servers listed below: an icon of what the server is for (by its name, else the MCP mark), its state and tool count.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| **Skills**       | Two groups. "{Name}'s own skills": the agent-specific skills as rows (title, one line of "When to use"), opening the skill editor; one quiet line with the agent's mascot when there are none. "From the library": global and built-in skills with a green Switch each (off = listed in `disabledSkills`, a normal draft change saved with the Save bar) and an "N of M on" meta line. Search appears past 8 skills. Header actions: "Skill library" (to `/agents/skills`) and "New skill" (editor pre-scoped to this agent).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| **Routines**     | Rows of one card: the icon of the trigger, name, when it runs · last run · next run, instruction preview, Run now, `⋯` and the enable switch. "New routine" dialog: name, trigger type (Schedule with presets and custom cron + human-readable echo; Event with integration + event select; Webhook with generated URL and copy), instruction.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Skills**       | Two groups. "{Name}'s own skills": the agent-specific skills as rows (title, one line of "When to use"), opening the skill editor; one quiet line with the agent's mascot when there are none. "From the library": global and built-in skills with a Switch each (off = listed in `disabledSkills`, a normal draft change saved with the Save bar) and an "N of M on" meta line. Search appears past 8 skills. Header actions: "Skill library" (to `/agents/skills`) and "New skill" (editor pre-scoped to this agent).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| **Routines**     | Rows: the icon of the trigger, name, when it runs · last run · next run, instruction preview, Run now, `⋯` and the enable switch. "New routine" dialog: name, trigger type (Schedule with presets and custom cron + human-readable echo; Event with integration + event select; Webhook with generated URL and copy), instruction.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | **Artifacts**    | Toolbar: search, type filter, sort (recent, name, size, type), grid/list toggle. Grid tiles: a large soft-rounded tile with a miniature of the file's real content (see Artifact thumbnails), then name and one meta line "format · size · age" ("Word · 180 KB · 2h ago"); on hover the page lifts slightly, a checkbox appears top-left and Download + `⋯` top-right. List rows use a small version of the same miniature. Header: "New", a menu of tinted type tiles (document, slides, sheet, chart, image) that asks the agent to start one in its chat, and `⋯` with Check the folder and Track a file; when the folder is not watched it says "Manual refresh" with the button to check. Empty: "What should {Name} make?" over the same five tiles, larger. Bulk bar: select all, "N selected · size", Delete. Opens the artifact viewer (below).                                                                                                                                                                                                                  |
 | **Storage**      | Usage: used vs limit, a stacked bar by category (artifacts, knowledge, memory, cache/logs) with a legend once something is stored; states ok / near (≥80%, warning) / full (agent pauses writing outputs); when it was counted, with a button to count again; "last cleaned", "Clear cache" when there is some, "See artifacts". Limit: on/off, presets 1/5/10/25 GB or custom value + unit, resulting free space. Output folder: path, "Choose folder", Reveal, reset to `~/Koda/agents/<name>`, "Only write inside this folder", and the other folders with their access. What the limit and the folders mean is in info tips.                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | **Permissions**  | The mode is one scale of four stops, from the one that only looks to the one that works alone: Plan only, Ask first, Auto-edit, Full access. What the chosen one means stands under it; the warning of Full access and why a stop is not on offer stay in sight. Sensitive actions (send messages, spend money, delete files, publish) are four switches with their icons; what each allows is in an info tip, that Koda still asks (or cannot, with a CLI) is in sight. Browser profile (Own, Shared or a named one) with a note on who shares its sign-ins (L23 §5.2). Audience (Only me / Workspace / Anyone with the link).                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | **Limits**       | Runs at the same time, steps in one run, minutes in one run, each with its icon, a number with its unit, and its range when what is typed is outside it. Budget per day: what counts now (the common one or its own), what is spent with a bar, an amount with its own Save, and a way back to the common one.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| **Danger zone**  | Reset memory, Archive (an agent that works asks whether its work stops first), Delete (ConfirmDialog requiring the agent's name).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 ### Artifact thumbnails
 
@@ -175,10 +158,10 @@ reference material and scripts), `tools` (integration ids it needs), `scope: 'gl
 
 ### Skill library (`/agents/skills`)
 
-Header: back arrow, "Skills", **Import** and the primary **New skill**. One toolbar with the search
-and the filter pills **All · Global · By agent · Built-in**. Sections: "Global" (custom library
+Header: back arrow, "Skills", search, **Import** and the primary **New skill**. Tabs: **All · Global · By
+agent · Built-in**. Sections: "Global" (custom library
 skills), one per agent that has its own skills (agent avatar + name as the heading, in team order),
-then "Built-in". A skill is a card, and the whole card opens it: the icon of what the skill makes
+then "Built-in". A skill is a row, in two columns where there is room, and the whole of it opens the skill: the icon of what the skill makes
 (`lib/skill-icon.ts`, by its name; the concept's icon when the name says nothing), title and two lines
 of "When to use". Who uses it shows, as avatars and a count, only when that is not every agent. Search
 with no match or an empty filter shows a mascot and "New skill". Right panel: library and agent
@@ -187,15 +170,17 @@ skill counts, three steps on how agents use skills, recently edited skills. Pale
 
 ### Skill editor (right drawer, 580px)
 
-Header: tile, title, meta line. Fields: Title and Name side by side (the name follows the title as a
-slug until edited; validated live after the first save attempt), "When to use" with a hint on
-writing a good trigger line, Instructions (mono textarea that grows, Edit/Preview with the markdown
-renderer, token estimate), "Available to" (SegmentedControl Every agent / One agent + agent
-Combobox with avatars), "Tools it needs" (logo chips + "Add tool" menu, connected apps first),
-Files (list + FileDrop). Footer: `⋯` (Duplicate, Copy to an agent ›, Move to the library or Make
-specific to › / Move to another agent ›, Delete), Cancel, Save / Create skill. Built-in skills
-open read-only (rendered instructions, tools, files) with "Duplicate to customise". Closing with
-unsaved edits asks to discard. Delete confirms and names the agents that lose the skill.
+Header: the icon of the skill, title, and where it comes from with who uses it. What holds the skill back
+comes first: tools that are missing, scripts that nobody read yet. Fields: Title as a large field with
+the name under it (the name follows the title as a slug until edited; validated live after the first save
+attempt), "When to use", Instructions (mono textarea that grows, Edit/Preview with the markdown renderer,
+token estimate), "Available to" (one list: every agent, or one of them), and the line "Tools and files"
+that opens the tools it needs (logo chips + "Add tool" menu, connected apps first) and its files (list
+
+- FileDrop). The versions are one line at the end, once there is more than one. Footer: `⋯` (Duplicate, Copy to an agent ›, Move to the library or Make
+  specific to › / Move to another agent ›, Delete), Cancel, Save / Create skill. Built-in skills
+  open read-only (rendered instructions, tools, files) with "Duplicate to customise". Closing with
+  unsaved edits asks to discard. Delete confirms and names the agents that lose the skill.
 
 ## Agent Home panel (right panel in a dm)
 

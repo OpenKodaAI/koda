@@ -4,8 +4,8 @@
  * list with the imports of the processes that run from the package.
  */
 export const RENDERER_ONLY = [
-  '@fontsource-variable/inter',
-  '@fontsource-variable/jetbrains-mono',
+  '@fontsource-variable/geist',
+  '@fontsource-variable/geist-mono',
   '@lobehub/icons-static-svg',
   '@modelcontextprotocol/ext-apps',
   '@xterm/addon-fit',

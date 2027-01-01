@@ -50,6 +50,7 @@ describe('Privacy and data (L26 §5.6)', () => {
     expect(screen.getByText(/encrypts only keys and secrets\. .*disk encryption/)).toBeVisible();
   });
   it('shows a default prefix and can revoke it from every window', async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Images that load without asking' }));
     const button = screen.getByRole('button', { name: /remove avatars.githubusercontent.com/i });
     expect(screen.getByText('avatars.githubusercontent.com/u/')).toBeInTheDocument();
     fireEvent.click(button);

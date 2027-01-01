@@ -136,7 +136,7 @@ export function KindSection({
       aria-labelledby={headingId}
       className={cn(
         // One line runs through every kind, from the first to the last.
-        'relative grid grid-cols-1 gap-x-10 pb-3 pl-6 @xl:grid-cols-[10.5rem_minmax(0,1fr)]',
+        'group/state relative grid grid-cols-1 gap-x-10 pb-2 pl-7 @xl:grid-cols-[10.5rem_minmax(0,1fr)]',
         'before:absolute before:top-0 before:bottom-0 before:left-[5px] before:w-px before:bg-line first:before:top-5 last:before:bottom-auto last:before:h-5',
       )}
     >
@@ -154,6 +154,7 @@ export function KindSection({
               <IconButton
                 ref={addRef}
                 size="sm"
+                className="opacity-0 transition-opacity duration-(--duration-fast) group-hover/state:opacity-100 focus-visible:opacity-100 touch:opacity-100"
                 label={t('workflow.statuses.add', { kind: kindTitle })}
                 onClick={() => onEditingChange('new')}
                 disabled={editingId === 'new'}

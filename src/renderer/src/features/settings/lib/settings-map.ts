@@ -6,6 +6,7 @@ const SAME_NAME = [
   'launchAtLogin',
   'landingPage',
   'confirmClose',
+  'keepAwake',
   'permissionMode',
   'workspaceFolder',
 ] as const;
@@ -56,6 +57,7 @@ export function settingsFromCore(
       'agents',
     ] as const),
     confirmClose: bool(values['confirmClose']),
+    keepAwake: bool(values['keepAwake']),
     permissionMode: oneOf(values['permissionMode'], [
       'ask',
       'auto-edit',

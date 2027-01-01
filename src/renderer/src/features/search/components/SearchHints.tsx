@@ -9,7 +9,7 @@ export function SearchHints() {
       {t('hints.type')}
       {Object.entries(SCOPE_PREFIXES).map(([prefix, scope]) => (
         <span key={prefix} className="flex items-center gap-1">
-          <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-xs border border-line bg-hover px-1 font-mono text-2xs text-fg-secondary">
+          <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-xs bg-hover px-1 font-mono text-2xs text-fg-secondary">
             {prefix}
           </kbd>
           {t(`scopes.${scope}`)}

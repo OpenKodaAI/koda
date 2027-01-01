@@ -10,7 +10,7 @@ export function ChatSkeleton() {
   const column = useChatColumn();
   return (
     <div className="flex h-full flex-col" aria-busy>
-      <div className="flex h-12 shrink-0 items-center gap-3 border-b border-line px-6">
+      <div className="flex h-12 shrink-0 items-center gap-3 px-6">
         <Skeleton className="size-8 rounded-full" />
         <Skeleton className="h-4 w-32" />
         <Skeleton className="h-4 w-16" />

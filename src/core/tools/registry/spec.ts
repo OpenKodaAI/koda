@@ -1,5 +1,6 @@
 import type { ConnectedSearch } from '../web/connected';
 import type * as z from 'zod';
+import type { ApprovalDetails } from '@koda/contracts/entities/approval';
 import type { ToolCallKind } from '@koda/contracts/entities/message-blocks';
 import type { ToolClass, ToolGroup, ToolOrigin } from '@koda/contracts/entities/tool';
 import type { DecisionFacts, ToolFacts } from '../../guardrails';
@@ -119,6 +120,8 @@ export interface ToolSpec<I = unknown, O = unknown> {
   fileTargets?: (input: I, ctx: ToolCtx) => NonNullable<DecisionFacts['paths']> | null;
   taints: boolean | ((input: I, result: ToolResult<O>, ctx: ToolCtx) => boolean);
   persistence?: 'memory' | 'skill' | 'routine' | 'instructions';
+  /** The rows of the card when the call asks. Absent: the name of the tool and its targets. */
+  about?: (input: unknown, agentId: string | null) => ApprovalDetails['rows'];
   acceptsSecretRefs?: {
     args: readonly string[];
     destination: (input: I, ctx: ToolCtx) => Promise<string>;

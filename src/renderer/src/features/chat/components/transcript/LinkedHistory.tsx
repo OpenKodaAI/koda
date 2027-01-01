@@ -29,7 +29,7 @@ function MissingLink({ children }: LinkProps) {
     <>
       <div
         role="status"
-        className="flex items-center justify-between gap-3 border-b border-line px-4 py-2 text-sm text-fg-muted"
+        className="flex items-center justify-between gap-3 px-4 py-2 text-sm text-fg-muted"
       >
         <span>{t('transcript.historyNotFound')}</span>
         <BackToChat />
@@ -44,14 +44,17 @@ function ReadOnlyHistory({ children }: LinkProps) {
   const chat = useChat();
   return (
     <ChatContext value={{ ...chat, readOnly: true }}>
-      <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2">
+      <div className="flex items-center justify-between gap-3 px-4 py-2">
         <span className="truncate text-sm text-fg-muted">
           {t('transcript.readOnly', { name: chat.conversation.title })}
         </span>
         <BackToChat />
       </div>
       <ScrollArea className="min-h-0 flex-1">
-        <div role="log" className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-6 pt-2 pb-10">
+        <div
+          role="log"
+          className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-6 pt-2 pb-10 max-md:px-4"
+        >
           <ImageTaintContext value="unknown">{children}</ImageTaintContext>
         </div>
       </ScrollArea>

@@ -34,7 +34,7 @@ export function ImageTile({ attachment, onOpen, onRemove }: ImageTileProps) {
         hidden={!onRemove}
         onClick={onRemove}
         aria-label={t('composer.removeAttachment', { name: attachment.name })}
-        className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-overlay text-fg-secondary opacity-0 shadow-md transition-opacity duration-(--duration-fast) group-focus-within/tile:opacity-100 group-hover/tile:opacity-100 hover:text-fg focus-visible:opacity-100"
+        className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-overlay text-fg-secondary opacity-0 shadow-md transition-opacity duration-(--duration-fast) group-focus-within/tile:opacity-100 group-hover/tile:opacity-100 hover:text-fg focus-visible:opacity-100 touch:opacity-100"
       >
         <X strokeWidth={2} className="size-3" />
       </button>

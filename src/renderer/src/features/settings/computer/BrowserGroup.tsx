@@ -31,7 +31,7 @@ export function BrowserGroup({
             </Badge>
           ) : null}
           <Select<Browser['engine']>
-            className="w-52"
+            variant="plain"
             value={status.engine}
             onValueChange={(engine) =>
               void settings.write('browserEngine', 'computer.browser.engine', engine)

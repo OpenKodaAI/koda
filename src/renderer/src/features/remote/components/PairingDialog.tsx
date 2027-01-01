@@ -4,14 +4,15 @@ import { useTranslation } from 'react-i18next';
 import { Button, Dialog, Skeleton, toast } from '@/design-system/primitives';
 import { runCommand, useCommand, useStream, type PairingProgress } from '@/services';
 import { translateMessage } from '@/shared/i18n/translate-message';
-import { FIRST_SCOPES, HOST_SCOPES, type DeviceScope } from '../lib/text';
+import { FIRST_SCOPES, HOST_SCOPES, type DeviceScope, type Lifetime } from '../lib/text';
 import { ClaimedStep } from './ClaimedStep';
 import { CodeStep } from './CodeStep';
 
 type Started = Awaited<ReturnType<ReturnType<typeof useCommand<'remote.pairing.start'>>['run']>>;
 
 export interface PairProps {
-  days: number;
+  /** When the connection ends, unless the person says otherwise. */
+  days: Lifetime;
   /** A device of this host, and not of this computer (L24b §5.18.1). */
   host?: { id: `hst_${string}`; name: string } | undefined;
 }

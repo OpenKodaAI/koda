@@ -29,7 +29,7 @@ export function toolCards(
   const work = ctx.db.conn
     .prepare<[string, string, string, string], string>(
       `select t.tool_name from tool_calls t
-  join tool_definitions d on d.name=t.tool_name and d.origin='native' and d.group_key='tasks'
+  join tool_definitions d on d.name=t.tool_name and d.origin='native' and d.group_key in ('tasks','delegation')
   where t.step_id=? and t.run_id=? and t.session_id=? and t.agent_id=?
    and t.status='done' and t.executor='koda' and t.decision in ('allow','ask')`,
     )

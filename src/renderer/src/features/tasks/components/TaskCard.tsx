@@ -28,8 +28,8 @@ export interface TaskCardProps {
 
 /**
  * Board card: key + priority, title, labels, then assignee, subtasks, an open pull request and
- * the due date. What the agent is waiting on sits in a neutral well; the column already says
- * "Needs you", so the card stays uncoloured.
+ * the due date. What the agent is waiting on is said quietly under the title; the column already
+ * says "Needs you", so the card stays uncoloured.
  */
 export function TaskCard({
   task,
@@ -52,11 +52,11 @@ export function TaskCard({
       data-task-id={task.id}
       onPointerDown={onPointerDown}
       className={cn(
-        'group relative flex touch-none flex-col gap-2 rounded-lg border border-line bg-surface p-3 select-none',
-        'transition-[border-color,background-color] duration-(--duration-fast) ease-out',
+        'group relative flex touch-none flex-col gap-2 rounded-2xl bg-control p-3.5 select-none',
+        'transition-[background-color,scale] duration-(--duration-fast) ease-out',
         lifted
-          ? 'cursor-grabbing border-line-strong shadow-lg'
-          : 'cursor-grab hover:border-line-strong',
+          ? 'scale-[1.02] cursor-grabbing bg-raised shadow-lg'
+          : 'cursor-grab hover:bg-control-hover',
         className,
       )}
     >
@@ -68,19 +68,19 @@ export function TaskCard({
           <TaskCardMenu
             task={task}
             onOpen={onOpen}
-            className="-mr-1.5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100"
+            className="-mr-1.5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100 touch:opacity-100"
           />
         )}
       </div>
 
-      <h3 className="line-clamp-2 text-sm leading-5 font-medium text-fg">
+      <h3 className="line-clamp-2 text-base leading-snug text-fg">
         <button
           type="button"
           data-card-title
           aria-describedby={keyboardHintId}
           onClick={onOpen}
           onKeyDown={onKeyDown}
-          className="text-left outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-ring"
+          className="text-left outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-ring"
         >
           {task.title}
         </button>
@@ -89,9 +89,7 @@ export function TaskCard({
       <LabelTags labels={task.labels} max={2} />
 
       {task.status === 'needs-you' && task.waitingReason ? (
-        <p className="rounded-md bg-inset px-2 py-1.5 text-xs leading-4.5 text-fg-secondary">
-          <span className="line-clamp-3">{waitingText(task, t)}</span>
-        </p>
+        <p className="line-clamp-3 text-sm text-fg-muted">{waitingText(task, t)}</p>
       ) : null}
 
       <footer className="flex h-6 items-center gap-2.5 text-xs text-fg-muted">

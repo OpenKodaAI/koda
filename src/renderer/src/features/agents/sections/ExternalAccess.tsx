@@ -5,6 +5,7 @@ import type { AgentPermissions } from '@/domain';
 import { Button, SegmentedControl } from '@/design-system/primitives';
 import type { RuntimePolicy } from '@/features/providers';
 import type { AgentView } from '@/services';
+import { cn } from '@/shared/lib/cn';
 import { audienceReview, updateApprovals } from '../lib/external-access';
 import { audiences } from '../lib/permissions';
 import { AudienceReview, ExternalSummary } from './AudienceReview';
@@ -67,10 +68,10 @@ export function ExternalAccess({ agent, policy, dirty, compact, patch, onCloseAu
   };
   if (compact && !active) return null;
   return (
-    <div className="flex flex-col gap-2 text-sm">
+    <div className={cn('flex flex-col gap-3 text-sm', !compact && 'mt-4')}>
       {!compact && (
         <>
-          <h3 className="font-medium">{t('permissions.audience')}</h3>
+          <h3 className="text-fg-muted">{t('permissions.audience')}</h3>
           <SegmentedControl<AgentPermissions['audience']>
             value={permissions.audience}
             onValueChange={choose}
@@ -87,7 +88,7 @@ export function ExternalAccess({ agent, policy, dirty, compact, patch, onCloseAu
               };
             })}
           />
-          <p className="text-xs text-fg-muted">
+          <p className="text-sm text-fg-muted">
             {t('permissions.audiences.' + permissions.audience + '.description')}
           </p>
         </>

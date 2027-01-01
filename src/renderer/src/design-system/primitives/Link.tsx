@@ -4,7 +4,7 @@ import type { AnchorHTMLAttributes, Ref } from 'react';
 import { cn } from '@/shared/lib/cn';
 
 export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
-  /** `default` is blue; `muted` is grey until hovered (for meta rows). */
+  /** `default` is the accent; `muted` is grey until hovered (for meta rows). */
   variant?: 'default' | 'muted';
   /** Opens in a new window and shows a small arrow. */
   external?: boolean;
@@ -27,7 +27,7 @@ export function Link({
     <Component
       className={cn(
         'inline-flex items-center gap-0.5 rounded-xs underline-offset-2 transition-colors duration-(--duration-fast) ease-out hover:underline',
-        variant === 'default' ? 'text-info' : 'text-fg-muted hover:text-fg',
+        variant === 'default' ? 'text-ai' : 'text-fg-muted hover:text-fg',
         className,
       )}
       {...(external ? { target: '_blank', rel: 'noreferrer noopener' } : null)}

@@ -2,6 +2,7 @@ import type { Agent } from '@koda/contracts/entities/agent';
 import type { Conversation } from '@koda/contracts/entities/conversation';
 import { computerScript } from './computer-scripts';
 import type { Directive } from './directives';
+import { answerersOf } from './listening';
 import { MOCK_RUN_SCRIPTS, isScriptName, type RunScript } from './scripts';
 
 /**
@@ -68,6 +69,13 @@ const chatReplies = [
   "Makes sense. My suggestion: ship it behind the flag, watch the error rate for the first hour, then open it to everyone. If that works for you, I'll line it up with the rest of Friday's plan.",
 ];
 
+const memberReplies = [
+  'We are on track. My part is done, and the tests pass.',
+  'I read the last change this morning. One comment left, and it does not block us.',
+  'Nothing new from outside. I will tell you here if that changes.',
+  'I can have a first version of what is missing here by this afternoon.',
+];
+
 const sessionReplies = [
   'Done. The change is small and covered by the existing tests, which all pass. I left the diff in the worktree so you can review it before I commit.',
   'Fixed. The validator now runs before the promo is applied, and I added two tests for the edge cases you mentioned. Everything is green locally.',
@@ -98,6 +106,44 @@ function sessionScript(reply: string): RunScript {
       },
     ],
   };
+}
+
+const EVERYONE = /(^|[\s(])@everyone(?![\w-])/i;
+
+export interface SimReplies {
+  /** One after another in the same queue. */
+  replies: [SimReply, ...SimReply[]];
+  /** The members read the message first, and then these answer in place of the lead (L19 §5.1.1). */
+  heardBy?: SimReply[];
+}
+
+/** Everybody who answers a message of a person (L19 §5.1). */
+export function repliesFor(
+  conversation: Conversation,
+  agents: readonly Agent[],
+  message: string,
+  everyoneListens: boolean,
+): SimReplies | undefined {
+  const first = replyFor(conversation, agents, message);
+  if (!first) return undefined;
+  const said = message.trim();
+  // Each member says something of its own.
+  const as = (id: Agent['id'], index: number): SimReply => {
+    const line = memberReplies[index % memberReplies.length] ?? '';
+    return id === first.agentId ? first : { ...first, agentId: id, script: text(line, 30) };
+  };
+  if (conversation.kind !== 'channel' || /^(fixture:|\/)/.test(said)) return { replies: [first] };
+  if (EVERYONE.test(said)) {
+    const [one, ...rest] = conversation.agentIds.map(as);
+    return one ? { replies: [one, ...rest] } : { replies: [first] };
+  }
+  const mentioned = mentionedAgents(said, agents).map((agent) => agent.id);
+  if (mentioned.length > 0)
+    return {
+      replies: [first, ...mentioned.filter((id) => id !== first.agentId).map(as)],
+    };
+  if (!everyoneListens || conversation.agentIds.length < 2) return { replies: [first] };
+  return { replies: [first], heardBy: answerersOf(conversation, agents, said).map(as) };
 }
 
 /** The script a message starts (L30 §5.2): a named fixture or a canned answer. */

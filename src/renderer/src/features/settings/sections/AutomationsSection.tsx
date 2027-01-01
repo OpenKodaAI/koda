@@ -29,7 +29,11 @@ export function AutomationsSection() {
     remote?.enabled === true && remote.reach === 'relay' && Boolean(remote.relay?.roomId);
   return (
     <>
-      <SettingGroup id="automationLimits">
+      <SettingGroup
+        advanced
+        id="automationLimits"
+        attention={overview?.wakeFailed === true && wake === true}
+      >
         <NumberSetting
           id="maxRunsPerHour"
           value={number('automations.maxRunsPerHour')}
@@ -90,6 +94,7 @@ export function AutomationsSection() {
       </SettingGroup>
 
       <SettingGroup
+        advanced
         id="automationWebhooks"
         description={away ? t('automations.thisComputerOnly') : undefined}
       >

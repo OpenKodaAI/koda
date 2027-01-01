@@ -336,7 +336,6 @@
   "runOn": {
     "label": "Executar em",
     "offline": "{{name}} não está conectado. O Koda conecta quando o trabalho começar.",
-    "byProject": "Uma tarefa roda onde o projeto dela está.",
     "project": "Projeto",
     "noProject": "Sem projeto"
   },

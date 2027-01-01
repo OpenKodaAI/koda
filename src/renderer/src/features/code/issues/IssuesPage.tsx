@@ -54,7 +54,6 @@ export function IssuesPage() {
       <PageToolbar>
         <div className="shrink-0">
           <Tabs
-            variant="pill"
             size="sm"
             label={t('issues.filter')}
             value={filter}

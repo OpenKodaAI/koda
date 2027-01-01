@@ -3,25 +3,31 @@ import { expect, test, type Page } from './fixtures';
 
 /** The status bar on the mock Core (L22 §9, docs/spec/03-statusbar.md). */
 const bar = (page: Page) => page.getByRole('contentinfo', { name: 'Status bar' });
+/** What runs on this computer stands behind one button. */
+async function system(page: Page, name: RegExp) {
+  const button = bar(page).getByRole('button', { name: 'System', exact: true });
+  await button.focus();
+  await page.keyboard.press('Enter');
+  return { button, item: page.getByRole('dialog').getByRole('button', { name }) };
+}
 
 test.describe('status bar', () => {
   test('gives the parts of memory, and closes from the keyboard', async ({ page }) => {
     await page.goto('/#/home');
-    const memory = bar(page).getByRole('button', { name: /^Memory/ });
-    await memory.focus();
-    await page.keyboard.press('Enter');
+    const memory = await system(page, /^Memory/);
+    await memory.item.press('Enter');
     const popover = page.getByRole('dialog');
     await expect(popover.getByText('Interface')).toBeVisible();
     await expect(popover.getByText('Largest processes')).toBeVisible();
     expect(await blockingViolations(page)).toEqual([]);
     await page.keyboard.press('Escape');
     await expect(popover).toHaveCount(0);
-    await expect(memory).toBeFocused();
+    await expect(memory.button).toBeFocused();
   });
 
   test('says what was synced, and syncs when asked', async ({ page }) => {
     await page.goto('/#/home');
-    await bar(page).getByRole('button', { name: /^Sync/ }).click();
+    await (await system(page, /^Sync/)).item.click();
     const popover = page.getByRole('dialog');
     await expect(popover.getByText('Pull requests and checks')).toBeVisible();
     await popover.getByRole('button', { name: 'Sync now' }).click();
@@ -56,7 +62,8 @@ test.describe('status bar', () => {
           .sort((a, b) => a.left - b.left),
       );
     for (const [index, box] of boxes.entries()) {
-      expect(box.height).toBeLessThanOrEqual(28);
+      // The places of the navigation are 32 px; none is a second line.
+      expect(box.height).toBeLessThanOrEqual(32);
       expect(box.right).toBeLessThanOrEqual(960);
       expect(box.left).toBeGreaterThanOrEqual((boxes[index - 1]?.right ?? 0) - 0.5);
     }

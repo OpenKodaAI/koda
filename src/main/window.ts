@@ -20,11 +20,11 @@ export function createMainWindow(
     minWidth: 960,
     minHeight: 600,
     show: false,
-    backgroundColor: '#0b0b0c',
+    backgroundColor: '#0f0f14',
     // The renderer draws its own title bar; the OS only contributes window controls.
     titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
-    trafficLightPosition: { x: 16, y: 14 },
-    titleBarOverlay: isMac ? false : { color: '#00000000', symbolColor: '#b4b4b8', height: 40 },
+    trafficLightPosition: { x: 18, y: 16 },
+    titleBarOverlay: isMac ? false : { color: '#00000000', symbolColor: '#b4b4b8', height: 44 },
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/index.cjs'),
       ...isolatedPreferences(),

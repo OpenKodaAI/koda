@@ -28,11 +28,11 @@ export function ModelsSection({ provider }: ModelsSectionProps) {
   return (
     <section aria-labelledby="provider-models" className="@container flex flex-col gap-2">
       <header className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-col">
-          <h3 id="provider-models" className="text-base font-medium">
+        <div className="flex min-w-0 items-baseline gap-2 text-sm">
+          <h3 id="provider-models" className="text-fg-muted">
             {t('models.title')}
           </h3>
-          <p className="text-sm text-fg-secondary">
+          <p className="truncate text-fg-muted">
             {usable
               ? t('models.enabledOf', {
                   enabled: enabledCount(provider),

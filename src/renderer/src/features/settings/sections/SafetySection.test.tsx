@@ -155,6 +155,7 @@ it('R5448: a rule that another window made stricter stays so after a save here',
 describe('Settings → Permissions & safety: hosts and budgets', () => {
   it('L09 §5.11: shows each host with its class, adds one and removes it', async () => {
     const h = await open();
+    await unfold('Hosts that commands may reach');
     const list = await screen.findByRole('group', { name: 'Hosts that commands may reach' });
     // R5817: one list of chips for each class.
     const down = within(list).getByRole('list', { name: 'Download only' });
@@ -240,7 +241,7 @@ describe('Settings → Permissions & safety: limits, sandbox and the rest', () =
 
   it('a refused limit stays in the field', async () => {
     const h = await open({}, ({ core }) => void (core.state.vault.state = 'unavailable'));
-    await unfold('Limits');
+    await unfold('Run limits');
     const field = await screen.findByRole('textbox', { name: 'Same action in a row' });
     await h.user.clear(field);
     await h.user.type(field, '9{Enter}');
@@ -251,6 +252,7 @@ describe('Settings → Permissions & safety: limits, sandbox and the rest', () =
 
   it('L09 §5.10: states the risk before commands may run without a sandbox', async () => {
     const h = await open();
+    await unfold('Sandbox');
     const toggle = await screen.findByRole('switch', { name: 'Run commands without a sandbox' });
     await h.user.click(toggle);
     const risk = await screen.findByRole('dialog', { name: /without a sandbox\?$/ });
@@ -293,6 +295,7 @@ describe('Settings → Permissions & safety: limits, sandbox and the rest', () =
 
   it('adds and removes a protected path, and wants a full path for the sandbox', async () => {
     const h = await open();
+    await unfold('Sandbox');
     const paths = await screen.findByRole('textbox', { name: 'Add to More protected paths' });
     await h.user.type(paths, '~/private/**{Enter}');
     expect(await screen.findByText('~/private/**')).toBeInTheDocument();

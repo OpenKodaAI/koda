@@ -349,6 +349,8 @@ export type MessageBlock =
       requestingAgentId?: ID;
     }
   | { type: 'task'; taskId: ID }
+  | { type: 'agents'; agentIds: ID[] }
+  | { type: 'channel'; conversationId: ID }
   | { type: 'pull-request'; repoId: ID; number: number }
   | { type: 'ci'; repoId: ID; pipelineId: ID }
   | { type: 'issue'; repoId: ID; number: number }

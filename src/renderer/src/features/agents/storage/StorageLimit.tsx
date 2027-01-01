@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AgentStorage } from '@/domain';
-import { Input, SegmentedControl, Select, Switch } from '@/design-system/primitives';
+import { ControlRow, Input, SegmentedControl, Select, Switch } from '@/design-system/primitives';
 import { formatBytes } from '@/shared/lib/format';
-import { SettingRow } from '../sections/SettingRow';
 import { freeBytes, GB, limitPresets, splitBytes, toBytes, type SizeUnit } from '../lib/storage';
 
 export interface StorageLimitProps {
@@ -31,8 +30,8 @@ export function StorageLimit({ storage, onLimitChange }: StorageLimitProps) {
   };
 
   return (
-    <div className="rounded-lg border border-line bg-surface">
-      <SettingRow
+    <div>
+      <ControlRow
         title={t('storage.limit')}
         info={t('storage.limitHint')}
         control={
@@ -44,7 +43,7 @@ export function StorageLimit({ storage, onLimitChange }: StorageLimitProps) {
         }
       />
       {limit !== null ? (
-        <div className="flex flex-wrap items-center gap-3 px-4 pb-3.5">
+        <div className="flex flex-wrap items-center gap-3 pb-3">
           <SegmentedControl<string>
             size="sm"
             aria-label={t('storage.limitSize')}
@@ -82,7 +81,7 @@ export function StorageLimit({ storage, onLimitChange }: StorageLimitProps) {
               />
             </div>
           ) : null}
-          <p className="text-xs text-fg-muted tabular">
+          <p className="text-sm text-fg-muted tabular">
             {free !== null && free > 0
               ? t('storage.freeAfter', { free: formatBytes(free) })
               : t('storage.overBy', { over: formatBytes(storage.usedBytes - limit) })}

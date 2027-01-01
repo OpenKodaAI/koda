@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Agent, Skill } from '@/domain';
-import { Field, Textarea } from '@/design-system/primitives';
+import { Textarea } from '@/design-system/primitives';
 import { cn } from '@/shared/lib/cn';
 import {
   insertAt,
@@ -109,8 +109,8 @@ export function PromptField({ value, onChange, agents, skills }: PromptFieldProp
   }, [open, dismiss]);
 
   return (
-    <Field label={t('form.prompt')} htmlFor={id} hint={t('mentions.hint')}>
-      <div className="relative rounded-md bg-surface">
+    <>
+      <div className="relative rounded-2xl bg-control">
         <PromptHighlight
           ref={mirror}
           segments={segments}
@@ -124,6 +124,7 @@ export function PromptField({ value, onChange, agents, skills }: PromptFieldProp
         />
         <Textarea
           id={id}
+          aria-label={t('form.prompt')}
           ref={area}
           value={shown}
           role="combobox"
@@ -182,6 +183,6 @@ export function PromptField({ value, onChange, agents, skills }: PromptFieldProp
           />
         ) : null}
       </div>
-    </Field>
+    </>
   );
 }

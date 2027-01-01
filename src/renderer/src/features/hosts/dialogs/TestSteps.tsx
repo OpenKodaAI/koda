@@ -15,7 +15,7 @@ export function TestSteps({ result }: { result: TestResult }) {
   const failed = result.steps.find(({ ok }) => !ok);
   const first = failed?.errorCode === 'host.untrusted_key';
   return (
-    <section ref={box} className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-3">
+    <section ref={box} className="flex flex-col gap-2 rounded-lg bg-surface p-3">
       <p role="status" className="text-sm text-fg">
         {t(!failed ? 'test.passed' : first ? 'test.newKey' : 'test.failed')}
       </p>

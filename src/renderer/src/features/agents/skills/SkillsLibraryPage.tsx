@@ -19,7 +19,7 @@ import { librarySections, type LibraryFilter } from '../lib/skills';
 import { useSkillsStore } from '../store/skills-store';
 import { useAgentList } from '../store/use-agents';
 import { SkillEditorDrawer } from './SkillEditorDrawer';
-import { SkillFilterPills } from './SkillFilterPills';
+import { SkillFilter } from './SkillFilter';
 import { SkillSectionView } from './SkillSectionView';
 import { SkillsSidePanel } from './SkillsSidePanel';
 import { useSkillLibrary } from './use-skill-library';
@@ -60,6 +60,19 @@ export function SkillsLibraryPage() {
       <PageHeader
         title={t('skills.title')}
         back={{ label: t('editor.backToAgents'), onClick: () => void navigate('/agents') }}
+        search={
+          loaded ? (
+            <SearchInput
+              value={query}
+              onValueChange={setQuery}
+              placeholder={t('skills.search')}
+              aria-label={t('skills.search')}
+              clearLabel={t('common:actions.clear')}
+              size="sm"
+              containerClassName="w-44"
+            />
+          ) : undefined
+        }
         actions={
           loaded ? (
             <>
@@ -68,6 +81,7 @@ export function SkillsLibraryPage() {
                 <Button
                   size="sm"
                   variant="primary"
+                  compact
                   icon={<Plus strokeWidth={1.75} />}
                   onClick={() => openNew({ scope: 'global' })}
                 >
@@ -77,23 +91,12 @@ export function SkillsLibraryPage() {
             </>
           ) : null
         }
+        tabs={loaded ? <SkillFilter value={filter} onValueChange={setFilter} /> : undefined}
       />
       {loaded ? (
-        <PageBody maxWidth="lg" className="@container flex flex-col gap-6 pb-12">
-          <div className="flex flex-wrap items-center gap-3">
-            <SearchInput
-              value={query}
-              onValueChange={setQuery}
-              placeholder={t('skills.search')}
-              aria-label={t('skills.search')}
-              clearLabel={t('common:actions.clear')}
-              containerClassName="min-w-56 flex-1"
-            />
-            <SkillFilterPills value={filter} onValueChange={setFilter} />
-          </div>
-
+        <PageBody maxWidth="lg" className="@container px-6 pt-6 pb-16">
           {sections.length > 0 ? (
-            <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-10">
               {sections.map((section, index) => (
                 <Reveal key={`${filter}-${section.id}`} index={index}>
                   <SkillSectionView

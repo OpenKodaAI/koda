@@ -1,7 +1,5 @@
 {
   "unnamed": "Unnamed device",
-  "days_one": "{{count}} day",
-  "days_other": "{{count}} days",
   "addresses": "Addresses for your devices",
   "awake": "Devices reach Koda only while this computer is awake.",
   "connections_one": "{{count}} device connected",
@@ -48,6 +46,12 @@
     "readHostHint": "See the runs of this host and what they ask. Always on.",
     "approveHostHint": "Answer what they ask, and stop everything on this host."
   },
+  "lifetime": {
+    "label": "Connection expires",
+    "never": "Never",
+    "after_one": "After {{count}} day",
+    "after_other": "After {{count}} days"
+  },
   "pair": {
     "button": "Pair a device",
     "title": "Pair a device",
@@ -61,7 +65,6 @@
     "copied": "Link copied",
     "private": "Whoever has this link can ask for access. You still decide here.",
     "digits": "Digits {{digits}}",
-    "lifetime": "Stays paired for",
     "allow": "Allow",
     "deny": "Deny",
     "again": "New code",
@@ -85,17 +88,18 @@
     "registered": "Biometrics ready",
     "lastSeen": "Last seen",
     "neverSeen": "Never connected",
-    "until": "until",
+    "until": "expires {{date}}",
     "stranded": "The address of Koda changed. Pair this device again.",
     "menuOf": "More actions for {{name}}",
     "rename": "Rename",
     "access": "Change access",
-    "renew": "Renew",
+    "renew": "Change expiry",
     "confirmOnDevice": "Confirm on device",
     "register": "Allow biometric setup",
     "clear": "Clear biometrics",
     "revoke": "Revoke access",
-    "ofHost": "Answers {{name}}"
+    "ofHost": "Answers {{name}}",
+    "noEnd": "never expires"
   },
   "push": {
     "test": "Send test notification",
@@ -107,10 +111,9 @@
     "rename": "Rename",
     "accessTitle": "Access of {{name}}",
     "access": "Save access",
-    "renewTitle": "Renew {{name}}",
-    "renew": "Renew",
-    "name": "Name",
-    "from": "From today for"
+    "renewTitle": "When {{name}} expires",
+    "renew": "Save",
+    "name": "Name"
   },
   "ask": {
     "revoke": "Revoke access",

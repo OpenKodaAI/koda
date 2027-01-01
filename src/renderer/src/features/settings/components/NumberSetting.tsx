@@ -2,6 +2,7 @@ import { Minus, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconButton, Input } from '@/design-system/primitives';
+import { cn } from '@/shared/lib/cn';
 import { SettingRow } from './SettingRow';
 
 export interface NumberSettingProps {
@@ -99,55 +100,68 @@ export function NumberSetting({
       {value === undefined ? (
         <span className="text-xs text-fg-muted">{t('query.unavailable')}</span>
       ) : (
-        <div className="flex items-center gap-0.5">
-          {plain ? null : (
-            <IconButton
-              size="sm"
-              label={t('number.less')}
-              aria-controls={`setting-${id}`}
-              disabled={disabled || number <= min}
-              onClick={() => nudge(-1)}
-            >
-              <Minus strokeWidth={1.75} />
-            </IconButton>
+        <Input
+          id={`setting-${id}`}
+          variant="pill"
+          inputMode="numeric"
+          autoComplete="off"
+          value={text}
+          readOnly={saving}
+          disabled={disabled}
+          invalid={invalid || (refused && text !== stored)}
+          aria-describedby={invalid ? `setting-${id}-range` : undefined}
+          containerClassName={cn(
+            'font-medium hover:bg-control-hover',
+            plain ? 'w-24' : 'w-auto min-w-36 gap-1 px-0.5',
           )}
-          <Input
-            id={`setting-${id}`}
-            inputMode="numeric"
-            autoComplete="off"
-            value={text}
-            readOnly={saving}
-            disabled={disabled}
-            invalid={invalid || (refused && text !== stored)}
-            aria-describedby={invalid ? `setting-${id}-range` : undefined}
-            containerClassName={unit ? 'w-36' : 'w-24'}
-            trailing={unit ? <span className="text-xs text-fg-muted">{unit}</span> : undefined}
-            onChange={(event) => {
-              setRefused(false);
-              setDraft({ text: event.target.value, over: value });
-            }}
-            onBlur={() => void commit()}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') void commit();
-              if (event.key === 'Escape') setDraft(undefined);
-              if (!plain && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
-                event.preventDefault();
-                nudge(event.key === 'ArrowUp' ? 1 : -1);
-              }
-            }}
-          />
-          {plain ? null : (
-            <IconButton
-              size="sm"
-              label={t('number.more')}
-              aria-controls={`setting-${id}`}
-              disabled={disabled || number >= max}
-              onClick={() => nudge(1)}
-            >
-              <Plus strokeWidth={1.75} />
-            </IconButton>
-          )}
-        </div>
+          className={cn('w-10 tabular', plain || unit ? 'text-right' : 'text-center')}
+          leading={
+            plain ? undefined : (
+              <IconButton
+                size="sm"
+                label={t('number.less')}
+                aria-controls={`setting-${id}`}
+                disabled={disabled || number <= min}
+                onClick={() => nudge(-1)}
+              >
+                <Minus strokeWidth={1.75} />
+              </IconButton>
+            )
+          }
+          trailing={
+            plain ? undefined : (
+              <>
+                {unit ? (
+                  <span className="text-xs font-normal whitespace-nowrap text-fg-muted">
+                    {unit}
+                  </span>
+                ) : null}
+                <IconButton
+                  size="sm"
+                  label={t('number.more')}
+                  aria-controls={`setting-${id}`}
+                  disabled={disabled || number >= max}
+                  onClick={() => nudge(1)}
+                >
+                  <Plus strokeWidth={1.75} />
+                </IconButton>
+              </>
+            )
+          }
+          onChange={(event) => {
+            setRefused(false);
+            setDraft({ text: event.target.value, over: value });
+          }}
+          onBlur={() => void commit()}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') void commit();
+            if (event.key === 'Escape') setDraft(undefined);
+            if (!plain && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+              event.preventDefault();
+              nudge(event.key === 'ArrowUp' ? 1 : -1);
+            }
+          }}
+        />
       )}
     </SettingRow>
   );

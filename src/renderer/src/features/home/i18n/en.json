@@ -9,9 +9,6 @@
     "evening": "Good evening, {{name}}",
     "night": "Working late, {{name}}"
   },
-  "summary": {
-    "spent": "{{cost}} today"
-  },
   "actions": {
     "newTask": "New task"
   },
@@ -36,16 +33,9 @@
     },
     "assignee": "Assigned to {{name}}",
     "clear": "All quiet.",
-    "empty": "No tasks yet. Write down the first thing the team should do.",
-    "create": "Create a task"
-  },
-  "cost": {
-    "used": "{{value}} used",
-    "remaining": "{{value}} left",
-    "resets": "resets in {{time}}"
+    "empty": "No tasks yet."
   },
   "agents": {
-    "title": "Agents",
     "mood": {
       "waiting": "Needs you",
       "error": "Failed",
@@ -58,7 +48,8 @@
     },
     "create": "Create an agent",
     "more_one": "+{{count}}",
-    "more_other": "+{{count}}"
+    "more_other": "+{{count}}",
+    "label": "Your team"
   },
   "git": {
     "title": "Code",
@@ -89,11 +80,17 @@
       "skipped": "Skipped",
       "cancelled": "Cancelled"
     },
-    "noCi": "No runs yet",
-    "empty": "Your branches, pull requests and pipelines appear here.",
+    "empty": "Your pull requests appear here.",
     "connect": "Connect a code host",
     "partial": "Some activity is unavailable here. Open the project for details."
   },
   "loading": "Loading your summary",
-  "error": "The summary could not load."
+  "error": "The summary could not load.",
+  "ask": {
+    "label": "Ask {{name}} anything",
+    "first": "What should the team do first?",
+    "task": "Add as task",
+    "send": "Send",
+    "added": "{{key}} added"
+  }
 }

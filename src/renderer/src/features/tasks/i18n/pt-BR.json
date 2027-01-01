@@ -97,7 +97,7 @@
   },
   "toolbar": {
     "search": "Buscar tarefas",
-    "groupBy": "Agrupar: {{group}}",
+    "groupBy": "Agrupar por",
     "showClosed": "Mostrar fechadas"
   },
   "filters": {
@@ -108,7 +108,8 @@
     "remove": "Remover {{value}}",
     "clear": "Limpar",
     "clearAll": "Limpar filtros",
-    "states": "Status"
+    "states": "Status",
+    "title": "Filtrar"
   },
   "waiting": {
     "title": "Aguardando você",
@@ -180,15 +181,13 @@
   "newTask": {
     "button": "Nova tarefa",
     "title": "Nova tarefa",
-    "description": "Passe um trabalho para um agente. Dá para mudar tudo depois.",
     "titlePlaceholder": "O que precisa acontecer?",
     "titleRequired": "Dê um título para a tarefa.",
-    "descriptionPlaceholder": "Contexto, links, como fica quando estiver pronto… Aceita Markdown.",
+    "descriptionPlaceholder": "Contexto e links, se ajudarem",
     "create": "Criar",
     "createAndStart": "Criar e começar",
     "letLead": "Deixar {{name}} decidir",
     "letLeadHint": "{{name}} escolhe o melhor agente",
-    "mode": "Como adicionar a tarefa",
     "write": "Escrever",
     "import": "Importar",
     "startNeedsAgent": "Escolha um agente para iniciar agora."
@@ -379,7 +378,8 @@
     "byNumber": "Importar este número",
     "none": "Nenhuma issue encontrada.",
     "typeFirst": "Digite uma chave, um link ou palavras do título.",
-    "searching": "Buscando…"
+    "searching": "Buscando…",
+    "title": "Importar uma issue"
   },
   "sync": {
     "state": {

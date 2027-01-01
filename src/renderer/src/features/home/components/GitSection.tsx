@@ -50,8 +50,8 @@ export function GitSection({
     return (
       <section aria-labelledby="home-git" className="flex min-w-0 flex-col gap-1">
         <SectionHeading id="home-git" title={t('git.title')} to={to} />
-        <div className="flex flex-col items-start gap-3 py-2">
-          <p className="max-w-96 text-sm text-fg-secondary">{t('git.empty')}</p>
+        <div className="flex min-h-10 flex-wrap items-center justify-between gap-3">
+          <p className="text-base text-fg-muted">{t('git.empty')}</p>
           <Button asChild size="sm">
             <Link to="/integrations">{t('git.connect')}</Link>
           </Button>
@@ -71,16 +71,16 @@ export function GitSection({
       <SectionHeading id="home-git" title={t('git.title')} to={to} />
       {partialActivity && <p className="text-xs text-fg-muted">{t('git.partial')}</p>}
       <Link to={`/code/${repo.id}/changes/${worktree.id}`} className={rowLink}>
-        <GitBranch aria-hidden strokeWidth={1.75} className="size-3.5 shrink-0 text-fg-muted" />
+        <GitBranch aria-hidden strokeWidth={1.75} className="size-4 shrink-0 text-fg-muted" />
         <span className="sr-only">{t('git.changes')}: </span>
-        <span className="flex min-w-0 flex-1 items-baseline gap-2 font-mono text-xs">
-          <span className="shrink-0 text-fg-muted">
+        <span className="flex min-w-0 flex-1 items-baseline gap-2 font-mono text-sm">
+          <span className="shrink-0 text-fg-muted max-sm:hidden">
             {repo.owner}/{repo.name}
           </span>
           <span className="truncate text-fg">{branch}</span>
         </span>
         <span
-          className={cn('shrink-0 text-xs', totals.files ? 'text-fg-secondary' : 'text-fg-muted')}
+          className={cn('shrink-0 text-sm', totals.files ? 'text-fg-secondary' : 'text-fg-muted')}
         >
           {!sourceControl
             ? '—'
@@ -91,7 +91,7 @@ export function GitSection({
                 : t('git.clean')}
         </span>
         {totals.files && !sourceControl?.truncated ? (
-          <span className="shrink-0 font-mono text-xs tabular">
+          <span className="shrink-0 font-mono text-sm tabular">
             <span className="text-success">+{number(totals.added)}</span>{' '}
             <span className="text-danger">−{number(totals.removed)}</span>
           </span>
@@ -111,16 +111,16 @@ export function GitSection({
             ))}
           </ul>
         ) : (
-          <p className="flex h-7 items-center text-sm text-fg-muted">{t('git.noPulls')}</p>
+          <p className="flex h-10 items-center text-base text-fg-muted">{t('git.noPulls')}</p>
         )}
         {pullRows.more > 0 ? (
           <MoreLink to={`/code/${repo.id}/pulls`}>{t('more', { count: pullRows.more })}</MoreLink>
         ) : null}
       </div>
 
-      <div className="flex flex-col">
-        <SubHeading icon={conceptIcons.pipeline}>{t('git.pipelines')}</SubHeading>
-        {pipelineRows.shown.length ? (
+      {pipelineRows.shown.length ? (
+        <div className="flex flex-col">
+          <SubHeading icon={conceptIcons.pipeline}>{t('git.pipelines')}</SubHeading>
           <ul className="flex flex-col">
             {pipelineRows.shown.map((pipeline) => (
               <li key={pipeline.id}>
@@ -128,10 +128,8 @@ export function GitSection({
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="flex h-7 items-center text-sm text-fg-muted">{t('git.noCi')}</p>
-        )}
-      </div>
+        </div>
+      ) : null}
     </section>
   );
 }

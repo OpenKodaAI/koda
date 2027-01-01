@@ -1,6 +1,6 @@
 import type { McpServer } from '@/domain';
 import type { CatalogueItem as Integration } from '@/services/integrations';
-import { catalogSections, matchesQuery, PREVIEW_ROWS, type CatalogSection } from './filter';
+import { catalogSections, matchesQuery, type CatalogSection } from './filter';
 
 const make = (
   id: string,
@@ -51,57 +51,25 @@ const ids = (section: CatalogSection | undefined) =>
   );
 
 describe('catalogSections', () => {
-  it('on All: recommended (not set up), local servers, categories, remote servers', () => {
-    const sections = catalogSections(list, servers, 'all');
-    expect(sections.map((section) => section.id)).toEqual([
-      'recommended',
-      'local',
-      'code',
-      'communication',
-      'design',
-      'remote',
-    ]);
-    expect(ids(sections[0])).toEqual(['sentry', 'vercel']);
-  });
-
-  it('does not repeat recommended apps in their category', () => {
-    const code = catalogSections(list, servers, 'all').find((section) => section.id === 'code')!;
-    expect(ids(code)).toEqual(['github', 'gitlab', 'postgres']);
-    expect(code.items.length).toBeLessThanOrEqual(PREVIEW_ROWS);
-    expect(code.viewAll).toBeUndefined();
-    const design = catalogSections(list, servers, 'all').find((s) => s.id === 'design')!;
-    expect(design.viewAll).toBeUndefined();
-  });
-
-  it('shows a category in full, sorted by name', () => {
-    const [code] = catalogSections(list, servers, 'code');
-    expect(ids(code)).toEqual(['github', 'gitlab', 'postgres', 'sentry', 'vercel']);
-    expect(code!.viewAll).toBeUndefined();
-  });
-
-  it('lists connected and needs-attention on Connected', () => {
-    expect(ids(catalogSections(list, servers, 'connected')[0])).toEqual([
-      'github',
-      'gmail',
-      'slack',
-    ]);
-  });
-
-  it('splits MCP servers by where they run', () => {
-    const sections = catalogSections(list, servers, 'mcp');
+  it('puts what is connected first, with the servers, then what can be added', () => {
+    const sections = catalogSections(list, servers);
     expect(sections.map((section) => [section.id, ids(section)])).toEqual([
-      ['local', ['fs']],
-      ['remote', ['remote']],
+      ['connected', ['github', 'gmail', 'slack', 'fs', 'remote']],
+      ['recommended', ['sentry', 'vercel']],
+      ['code', ['gitlab', 'postgres']],
+      ['design', ['figma']],
     ]);
   });
 
-  it('searches integrations and servers together, ignoring the pill', () => {
-    const [results] = catalogSections(list, servers, 'design', '  RE ');
-    expect(ids(results)).toEqual(['postgres', 'remote']);
+  it('searches integrations and servers together, in one list', () => {
+    const sections = catalogSections(list, servers, '  RE ');
+    expect(sections.map((section) => [section.id, ids(section)])).toEqual([
+      ['results', ['postgres', 'remote']],
+    ]);
   });
 
   it('returns nothing for a search with no match', () => {
-    expect(catalogSections(list, servers, 'all', 'zzz')).toEqual([]);
+    expect(catalogSections(list, servers, 'zzz')).toEqual([]);
   });
 });
 
@@ -131,8 +99,5 @@ describe('matchesQuery', () => {
 
 it('L16 AC 1: MCP catalogue entries remain discoverable alongside configured servers', () => {
   const item = make('app', 'mcp', { kind: 'remote-mcp' });
-  for (const filter of ['all', 'mcp'] as const) {
-    const sections = catalogSections([item], servers, filter);
-    expect(sections.flatMap((section) => ids(section))).toContain('app');
-  }
+  expect(catalogSections([item], servers).flatMap((section) => ids(section))).toContain('app');
 });

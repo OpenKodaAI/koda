@@ -1,8 +1,7 @@
 import { Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Select } from '@/design-system/primitives';
+import { ControlRow, Select } from '@/design-system/primitives';
 import { useQuery, type AgentView } from '@/services';
-import { SettingRow } from './SettingRow';
 
 type Choice = NonNullable<AgentView['browserProfile']>;
 
@@ -35,33 +34,30 @@ export function BrowserProfileSelect({
       label: t(profiles.data ? 'permissions.browser.gone' : 'permissions.browser.unknown'),
     });
   return (
-    <div className="rounded-lg border border-line bg-surface">
-      <SettingRow
-        // On a phone the note has the width of the row and the choice comes under it.
-        className="max-sm:flex-wrap max-sm:[&>div:first-of-type]:basis-[calc(100%-2rem)] max-sm:[&>div:last-of-type]:pl-8"
-        icon={<Globe strokeWidth={1.75} />}
-        title={t('permissions.browser.title')}
-        info={t('permissions.browser.description')}
-        description={t(
-          value === 'shared'
-            ? 'permissions.browser.sharedNote'
-            : value === 'own'
-              ? 'permissions.browser.ownNote'
-              : known
-                ? 'permissions.browser.namedNote'
-                : 'permissions.browser.goneNote',
-        )}
-        control={
-          <Select<Choice>
-            className="w-44"
-            {...(value ? { value } : {})}
-            disabled={value === undefined}
-            onValueChange={onChange}
-            options={options}
-            aria-label={t('permissions.browser.title')}
-          />
-        }
-      />
-    </div>
+    <ControlRow
+      icon={<Globe strokeWidth={1.75} />}
+      title={t('permissions.browser.title')}
+      info={t('permissions.browser.description')}
+      description={t(
+        value === 'shared'
+          ? 'permissions.browser.sharedNote'
+          : value === 'own'
+            ? 'permissions.browser.ownNote'
+            : known
+              ? 'permissions.browser.namedNote'
+              : 'permissions.browser.goneNote',
+      )}
+      control={
+        <Select<Choice>
+          variant="plain"
+          size="sm"
+          {...(value ? { value } : {})}
+          disabled={value === undefined}
+          onValueChange={onChange}
+          options={options}
+          aria-label={t('permissions.browser.title')}
+        />
+      }
+    />
   );
 }

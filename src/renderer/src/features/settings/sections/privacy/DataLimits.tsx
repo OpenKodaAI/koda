@@ -36,8 +36,7 @@ export function DataLimits() {
       <SettingRow id="workspaceLimit">
         {limit === null || typeof limit === 'number' ? (
           <Select
-            size="md"
-            className="w-36"
+            variant="plain"
             disabled={away}
             value={limit === null ? NONE : String(limit)}
             onValueChange={(next) =>

@@ -120,13 +120,13 @@ function AudioPlayer({ block, reference }: { block: BlockOf<'audio'>; reference?
           onClick={faster}
           disabled={!available}
           aria-label={t('audio.speed', { speed })}
-          className="h-control-sm w-10 shrink-0 rounded-sm border border-line text-xs font-medium text-fg-secondary tabular transition-colors duration-(--duration-fast) hover:bg-hover hover:text-fg"
+          className="h-control-sm w-10 shrink-0 rounded-full text-xs font-medium text-fg-secondary tabular transition-colors duration-(--duration-fast) hover:bg-hover hover:text-fg"
         >
           {speed}×
         </button>
       </div>
       {block.transcript ? (
-        <div className="mt-2 border-t border-line pt-2">
+        <div className="mt-2 pt-2">
           <button
             type="button"
             aria-expanded={showTranscript}

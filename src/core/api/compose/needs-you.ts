@@ -114,12 +114,19 @@ function runOf(row: RunRow): RunSnapshot {
   };
 }
 
-/** The name of these tools says nothing to a person: the site does, or that it is the screen. */
+const TEAM_ABOUT = {
+  agent_create: 'agents',
+  channel_create: 'channel',
+  channel_invite: 'invite',
+} as const;
+
+/** The name of these tools says nothing to a person: the site does, or what it is about. */
 function aboutOf(row: ApprovalRow): Pick<ApprovalSnapshot, 'about' | 'title'> {
   if (row.tool_name === 'browser_fill_secret' && row.target)
     return { about: 'fill', title: row.target };
   const starts = row.tool_name === 'computer' && row.subject_ref?.startsWith(startSubject(''));
-  return { ...(starts ? { about: 'screen' } : {}), title: row.tool_name ?? row.target ?? '' };
+  const about = starts ? 'screen' : TEAM_ABOUT[row.tool_name as keyof typeof TEAM_ABOUT];
+  return { ...(about ? { about } : {}), title: row.tool_name ?? row.target ?? '' };
 }
 
 function approvalOf(row: ApprovalRow): ApprovalSnapshot {

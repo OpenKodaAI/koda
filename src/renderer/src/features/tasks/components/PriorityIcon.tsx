@@ -29,7 +29,7 @@ export function PriorityIcon({ priority, size = 14, label, className }: Priority
     >
       {priority === 'urgent' ? (
         <>
-          <rect x="1.5" y="1.5" width="13" height="13" rx="3" className="fill-danger" />
+          <rect x="1.5" y="1.5" width="13" height="13" rx="3" className="fill-danger-mark" />
           <path d="M8 4.5v4.5" strokeWidth="1.8" strokeLinecap="round" className="stroke-canvas" />
           <circle cx="8" cy="11.4" r="1" className="fill-canvas" />
         </>

@@ -82,7 +82,7 @@ export function SubtaskRow(props: SubtaskRowProps) {
           <IconButton
             size="xs"
             label={t('subtasks.menu', { name: subtask.title })}
-            className="opacity-0 group-focus-within/subtask:opacity-100 group-hover/subtask:opacity-100 data-[state=open]:opacity-100"
+            className="opacity-0 group-focus-within/subtask:opacity-100 group-hover/subtask:opacity-100 data-[state=open]:opacity-100 touch:opacity-100"
           >
             <Ellipsis {...icon} />
           </IconButton>

@@ -1,8 +1,7 @@
-import { Check, ChevronRight } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { ContextMenu as RContextMenu, DropdownMenu as RDropdownMenu } from 'radix-ui';
 import { createContext, use, type ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
-import { floatingMotion, floatingSurface, menuContent } from './floating';
 import { Kbd } from './Kbd';
 
 /**
@@ -13,20 +12,20 @@ export type MenuKind = 'dropdown' | 'context';
 
 export const MenuKindContext = createContext<MenuKind>('dropdown');
 
-function useParts(): typeof RDropdownMenu {
+export function useParts(): typeof RDropdownMenu {
   return use(MenuKindContext) === 'context'
     ? (RContextMenu as unknown as typeof RDropdownMenu)
     : RDropdownMenu;
 }
 
-const itemBase = cn(
-  'relative flex min-h-control-sm cursor-default items-center gap-2 rounded-sm px-2 text-sm text-fg outline-none select-none',
-  'data-[disabled]:pointer-events-none data-[disabled]:text-fg-faint data-[highlighted]:bg-hover',
+export const itemBase = cn(
+  'relative flex min-h-control-md cursor-default items-center gap-2.5 rounded-md px-2.5 text-sm text-fg outline-none select-none',
+  'transition-colors duration-(--duration-instant) data-[disabled]:pointer-events-none data-[disabled]:opacity-45 data-[highlighted]:bg-selected',
   "[&_svg]:shrink-0 [&_svg:not([class*='size-']):not(.km)]:size-4",
 );
 
 // At least an icon wide; an avatar (`sm`, 24px) keeps its own size and the row grows to fit.
-const iconSlot = 'flex min-h-4 min-w-4 shrink-0 items-center justify-center text-fg-muted';
+export const iconSlot = 'flex min-h-4 min-w-4 shrink-0 items-center justify-center text-fg-muted';
 
 export interface MenuItemProps {
   children: ReactNode;
@@ -55,11 +54,7 @@ export function MenuItem({
     <P.Item
       disabled={disabled}
       onSelect={onSelect}
-      className={cn(
-        itemBase,
-        tone === 'danger' && 'text-danger data-[highlighted]:bg-danger-soft',
-        className,
-      )}
+      className={cn(itemBase, tone === 'danger' && 'text-danger', className)}
     >
       {icon ? (
         <span className={cn(iconSlot, tone === 'danger' && 'text-danger')}>{icon}</span>
@@ -188,7 +183,7 @@ export interface MenuLabelProps {
 export function MenuLabel({ children, className }: MenuLabelProps) {
   const P = useParts();
   return (
-    <P.Label className={cn('px-2 pt-1.5 pb-1 text-2xs font-medium text-fg-muted', className)}>
+    <P.Label className={cn('px-2.5 pt-2 pb-1 text-2xs text-fg-muted', className)}>
       {children}
     </P.Label>
   );
@@ -197,41 +192,5 @@ export function MenuLabel({ children, className }: MenuLabelProps) {
 /** Hairline between groups of items. */
 export function MenuSeparator({ className }: { className?: string }) {
   const P = useParts();
-  return <P.Separator className={cn('-mx-1 my-1 h-px bg-line', className)} />;
-}
-
-export interface MenuSubProps {
-  label: ReactNode;
-  icon?: ReactNode;
-  children: ReactNode;
-  disabled?: boolean;
-}
-
-/** Nested menu opened from a row with a chevron. */
-export function MenuSub({ label, icon, children, disabled }: MenuSubProps) {
-  const P = useParts();
-  return (
-    <P.Sub>
-      <P.SubTrigger disabled={disabled} className={cn(itemBase, 'data-[state=open]:bg-hover')}>
-        {icon ? <span className={iconSlot}>{icon}</span> : null}
-        <span className="min-w-0 flex-1 truncate">{label}</span>
-        <ChevronRight strokeWidth={1.75} className="ml-4 size-3.5 text-fg-muted" />
-      </P.SubTrigger>
-      <P.Portal>
-        <P.SubContent
-          sideOffset={6}
-          alignOffset={-4}
-          collisionPadding={8}
-          className={cn(
-            floatingSurface,
-            floatingMotion,
-            menuContent,
-            'origin-(--radix-popper-transform-origin)',
-          )}
-        >
-          {children}
-        </P.SubContent>
-      </P.Portal>
-    </P.Sub>
-  );
+  return <P.Separator className={cn('mx-2.5 my-1 h-px bg-line', className)} />;
 }

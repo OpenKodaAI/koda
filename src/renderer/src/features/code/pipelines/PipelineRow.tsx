@@ -29,7 +29,7 @@ export function PipelineRow({ pipeline }: PipelineRowProps) {
       to={pipelineHref(pipeline.repoId, pipeline.id)}
       className={cn(
         PIPELINE_COLUMNS,
-        'grid border-b border-line px-6 py-2.5 transition-colors duration-(--duration-fast) hover:bg-hover max-md:px-4',
+        'grid px-6 py-2.5 transition-colors duration-(--duration-fast) hover:bg-hover max-md:px-4',
       )}
     >
       <CheckGlyph status={pipeline.status} size={15} />

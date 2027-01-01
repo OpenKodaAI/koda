@@ -41,6 +41,7 @@ export const ENGINE_SETTINGS = {
   'automations.reconcileMinutes': def(W, 'R', int(5, 60), v(15), 'L18 §5.7.2', C_),
   'automations.relayWebhooks': def(W, 'L', bool, v(false), 'L18 §5.7.2', C_),
   'automations.wakeToRun': def(W, 'L', bool, v(false), 'L18 §5.4', ['core', 'main']),
+  'channels.everyoneListens': def(W, 'R', bool, v(true), 'L19 §5.1.1', C_),
   'channels.assignmentsPerRequest': def(W, 'R', int(1, 20), v(8), 'L19', C_),
   'channels.activePerConversation': def(W, 'R', int(1, 8), v(2), 'L19', C_),
   'channels.maxDepth': def(W, 'R', int(1, 3), v(2), 'L19', C_),
@@ -147,7 +148,7 @@ export const ENGINE_SETTINGS = {
   'remote.tunnelClientHeader': def(W, 'L', HeaderNameSchema.nullable(), v(null), 'L24 §5.7', C_),
   'remote.relay.url': def(W, 'L', HttpsUrlSchema.nullable(), v(null), 'L24 §5.8', C_),
   'remote.keepAwake': def(W, 'L', bool, v(false), 'L24', M_),
-  'remote.deviceLifetimeDays': def(W, 'L', int(1, 365), v(30), 'L24 §5.4', C_),
+  'remote.deviceLifetimeDays': def(W, 'L', int(1, 365).nullable(), v(null), 'L24 §5.4', C_),
   'diagnostics.crashUpload.enabled': def(W, 'L', bool, v(false), 'L29 §5.9.2', M_),
   'diagnostics.crashUpload.endpoint': def(W, 'L', CrashEndpointSchema, v(''), 'L29 §5.9.2', M_),
 } as const;

@@ -38,7 +38,7 @@ export function TaskDescriptionSection({ task, agents }: TaskDescriptionSectionP
             label={t('drawer.editDescription')}
             size="xs"
             onClick={edit.begin}
-            className="opacity-0 group-focus-within/section:opacity-100 group-hover/section:opacity-100"
+            className="opacity-0 group-focus-within/section:opacity-100 group-hover/section:opacity-100 touch:opacity-100"
           >
             <Pencil strokeWidth={1.75} />
           </IconButton>

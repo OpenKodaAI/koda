@@ -20,7 +20,7 @@ const TEXT = {
   'pt-BR': {
     ...{ allow: 'Permitir Invoices em hosts', create: 'Criar', item: 'Nova conversa em um host' },
     ...{ runOn: 'Executar em', agent: 'Agente', start: 'Começar conversa', ask: /Pergunte/ },
-    ...{ answer: 'Responder à pergunta', fill: 'Preencher um acesso salvo?' },
+    ...{ answer: 'Responder', fill: 'Preencher um acesso salvo?' },
     ...{ password: 'Preenche a senha de', yes: 'Permitir uma vez' },
     ...{ takeOver: /· navegador em mac-mini$/, open: 'Abrir a página' },
     ...{ reports: 'A página está em mac-mini, que informa este endereço:' },

@@ -25,7 +25,8 @@ export interface RemoteStatus {
   publicOrigin?: string;
   tunnelClientHeader?: string;
   keepAwake: boolean;
-  deviceLifetimeDays: number;
+  /** Null: a device stays until somebody removes it. */
+  deviceLifetimeDays: number | null;
   /** `lan` only. */
   tls?: { fingerprint: string; expiresAt: ISODate };
   /**
@@ -50,7 +51,8 @@ export interface DeviceView {
   pairedAt: ISODate;
   lastSeenAt: ISODate | null;
   lastSource: string | null;
-  expiresAt: ISODate;
+  /** Null: it has no end. */
+  expiresAt: ISODate | null;
   /** The device that asks. */
   current: boolean;
   /** Its address is not the one Koda answers on now, so it cannot connect (L24 §5.1). */

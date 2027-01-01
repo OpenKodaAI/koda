@@ -65,7 +65,6 @@ function TabsDemo() {
       </TabPanels>
       <div className="flex items-center gap-4">
         <Tabs
-          variant="pill"
           value={view}
           onValueChange={setView}
           label="View"
@@ -75,7 +74,6 @@ function TabsDemo() {
           ]}
         />
         <Tabs
-          variant="pill"
           size="sm"
           value={view}
           onValueChange={setView}
@@ -262,7 +260,6 @@ function PageDemo() {
       <Page>
         <PageHeader
           title="Tasks"
-          icon={<ListChecks {...icon} />}
           count={60}
           description="Everything your agents are working on"
           actions={

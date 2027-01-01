@@ -42,7 +42,7 @@ export function QuickSearch() {
             </RDialog.Overlay>
             <RDialog.Content asChild forceMount aria-describedby={undefined}>
               <motion.div
-                className="fixed inset-x-0 top-[18vh] z-50 mx-auto flex max-h-[calc(82vh-1rem)] w-[640px] max-w-[calc(100%-2rem)] origin-top flex-col overflow-hidden rounded-xl bg-overlay text-fg shadow-lg outline-none"
+                className="fixed inset-x-0 top-[18vh] z-50 mx-auto flex max-h-[calc(82vh-1rem)] w-[640px] max-w-[calc(100%-2rem)] origin-top flex-col overflow-hidden rounded-xl bg-overlay text-fg shadow-lg outline-none max-md:inset-0 max-md:max-h-none max-md:w-full max-md:max-w-none max-md:rounded-none max-md:bg-canvas max-md:pt-[env(safe-area-inset-top)]"
                 initial={{ opacity: 0, scale: reduced ? 1 : 0.96 }}
                 animate={{
                   opacity: 1,

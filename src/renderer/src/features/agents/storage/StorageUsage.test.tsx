@@ -26,7 +26,6 @@ it.each([
         countedAt={countedAt}
         onRecount={() => undefined}
         onClearCache={() => undefined}
-        onManageArtifacts={() => undefined}
       />
     </TooltipProvider>
   );

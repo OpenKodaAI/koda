@@ -7,8 +7,9 @@ audience, budgets), L10 (agents), L21 (ledger).
 
 ## 1. Purpose and scope
 
-Covers conversations with more than one agent: channels with a **lead** agent that routes user
-requests, `@mention` bypass, the channel tools (`channel_assign`, `channel_transfer`,
+Covers conversations with more than one agent: channels whose members all read a message and where
+the ones it concerns answer (§5.1.1), with a **lead** agent that routes user requests, `@mention`
+bypass, the channel tools (`channel_assign`, `channel_transfer`,
 `channel_reply`, `channel_result`, `channel_cancel`), **workers** (sub-runs that a lead or a
 `delegate` call starts, shown as `worker` blocks), who may be assigned or delegated to and with
 which permissions, the limits on fan-out, the worker controls Stop / Continue / Reassign / Cancel,
@@ -55,18 +56,18 @@ Removing a member deletes its row (history is in `channel.member_removed`).
 
 One row per user message that starts work in a multi-agent conversation.
 
-| Column                     | Type    | Null | Notes                                              |
-| -------------------------- | ------- | ---- | -------------------------------------------------- |
-| `id`                       | TEXT    | no   | PK; equals the user message id `msg_`              |
-| `conversation_id`          | TEXT    | no   | FK CASCADE                                         |
-| `mode`                     | TEXT    | no   | `routed·mentioned·everyone`                        |
-| `root_run_id`              | TEXT    | yes  | the lead's run, or null for `mentioned`/`everyone` |
-| `auto_assignments`         | INTEGER | no   | count of `channel_assign` calls (§5.3)             |
-| `transferred`              | INTEGER | no   | 1 after a `channel_transfer` (one per request)     |
-| `state`                    | TEXT    | no   | `open·settled·cancelled`                           |
-| `followup_run_id`          | TEXT    | yes  | the lead follow-up run of the current round (§5.2) |
-| `followup_round`           | INTEGER | no   | follow-up rounds queued so far; default 0 (§5.2)   |
-| `created_at`, `settled_at` | INTEGER |      |                                                    |
+| Column                     | Type    | Null | Notes                                                                                                   |
+| -------------------------- | ------- | ---- | ------------------------------------------------------------------------------------------------------- |
+| `id`                       | TEXT    | no   | PK; equals the user message id `msg_`                                                                   |
+| `conversation_id`          | TEXT    | no   | FK CASCADE                                                                                              |
+| `mode`                     | TEXT    | no   | `routed·mentioned·everyone`                                                                             |
+| `root_run_id`              | TEXT    | yes  | the lead's run, or null for `mentioned`/`everyone`, and for `routed` when other members answer (§5.1.1) |
+| `auto_assignments`         | INTEGER | no   | count of `channel_assign` calls (§5.3)                                                                  |
+| `transferred`              | INTEGER | no   | 1 after a `channel_transfer` (one per request)                                                          |
+| `state`                    | TEXT    | no   | `open·settled·cancelled`                                                                                |
+| `followup_run_id`          | TEXT    | yes  | the lead follow-up run of the current round (§5.2)                                                      |
+| `followup_round`           | INTEGER | no   | follow-up rounds queued so far; default 0 (§5.2)                                                        |
+| `created_at`, `settled_at` | INTEGER |      |                                                                                                         |
 
 ### 2.3 `workers`
 
@@ -128,7 +129,8 @@ workspace and are reversible or bounded). Every command needs device scope `chat
 | `workers.cancel`        | `{ workerId }`                                         | `{ ok }`                                                 | R    | `worker.final`                                         |
 
 `sessions.send` (L06) is the entry point for user messages; routing (§5.1) happens inside it.
-Only these user commands (a `local-desktop` or `device:*` principal) add members; agents cannot.
+These user commands (a `local-desktop` or `device:*` principal) add members. An agent adds one only
+with the tools of §3.5, and each time a person says yes to the card that names who joins.
 
 ### 3.3 Tools
 
@@ -158,6 +160,35 @@ Emits (L18 §2.6) `worker.started` and `worker.finished` (both with `detached` f
 `channel.member_added`, `channel.member_removed`, `channel.lead_changed`. Consumes `run.*` for
 worker runs (L06), `agent.deleted` (L10) and `conversation.deleted` (L06). Change-feed topics:
 `conversation:<id>` (members, blocks), `conversations`.
+
+### 3.5 Agents and channels that an agent makes
+
+When the person asks for it, an agent can add to the team (ADR 0202). Schemas are in L08 §5.10, the
+group is `delegation`, and the limits are `WORK_TOOL_LIMITS`.
+
+| Tool             | Input                                                                                           | Effect                                                                                                                                                   |
+| ---------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `team_list`      | `{}`                                                                                            | every agent that is not archived (id, name, role, description, paused), and the channels the caller is a member of with their members. Class `read`      |
+| `agent_create`   | `{ agents: [1–5] { name (1–32), role (1–40), description? (≤ 280), instructions (20–4,000) } }` | creates all of them or none; a name that is taken is `agent.name_taken`. Class `write`. Appends an `agents` block to the reply                           |
+| `channel_create` | `{ title (1–80), agent_ids (1–12), lead_agent_id? }`                                            | creates a channel with the caller in it. The lead is the caller unless the call names another member. Class `write`. Appends a `channel` block           |
+| `channel_invite` | `{ conversation_id, agent_ids (1–12) }`                                                         | adds all of them or none to a channel the caller is a member of; any other → `guardrail.denied` (`not_member`). Class `write`. Appends a `channel` block |
+
+- **A person says yes each time.** The three writes persist `instructions`: they ask in every mode,
+  there is no "Always allow", and a phone can answer (L09 §5.5 step 17, §5.8). The card shows
+  everything the call writes instead of the name of the tool: for each agent its name, role,
+  description and all of its instructions, for a channel its name, members and lead (`ToolSpec.about`,
+  label keys `approval.team.*`). These rows never weigh in the decision.
+- **Who is offered them.** Only a run that a person asked for: `unattended = 0` and
+  `instruction_source = 'owner'`. An automation, a routine, a worker and a message from outside get
+  none of the four, and a call from one is `guardrail.denied` (`not_attended`). Not on a host: the
+  team lives on the computer of the person.
+- **No more power than its maker.** A new agent thinks with the model and effort of the run that
+  makes it. Its permission mode is the narrower of the default of the settings and the effective mode
+  of that run; flags are off, the audience is `only-me`, and it has no connected app, skill or
+  knowledge. The person widens it on its page (L10 §5.2).
+- **Limit.** 10 of these writes per root run, counted over its workers; the next one is
+  `guardrail.denied` (`team_limit`).
+- The face of a new agent comes from its name, in a colour that the team does not have yet.
 
 ## 4. State machines
 
@@ -203,13 +234,13 @@ result (or, when detached, its worker card, §5.4), never a channel post.
 In a multi-agent conversation the Core parses mentions of the message (L06 canonical `@Name`
 tokens):
 
-| Message                      | Mode        | Who runs                                                                                        |
-| ---------------------------- | ----------- | ----------------------------------------------------------------------------------------------- |
-| no mention, `channel`        | `routed`    | the lead, with the roster (name, role, description, busy state) and the channel tools           |
-| no mention, multi-agent `dm` | `routed`    | the lead (the DM's original agent); `channel_*` tools are not offered, `delegate` is            |
-| mentions members             | `mentioned` | each mentioned member, directly in the conversation, in mention order; the lead is not involved |
-| `@everyone`                  | `everyone`  | every member, directly, in member order                                                         |
-| mentions a non-member        | `mentioned` | the agent joins first (§5.5), then answers                                                      |
+| Message                      | Mode        | Who runs                                                                                                                             |
+| ---------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| no mention, `channel`        | `routed`    | the members it concerns (§5.1.1), else the lead. The lead has the roster (name, role, description, busy state) and the channel tools |
+| no mention, multi-agent `dm` | `routed`    | the same; the lead is the DM's original agent; `channel_*` tools are not offered, `delegate` is                                      |
+| mentions members             | `mentioned` | each mentioned member, directly in the conversation, in mention order; the lead is not involved                                      |
+| `@everyone`                  | `everyone`  | every member, directly, in member order                                                                                              |
+| mentions a non-member        | `mentioned` | the agent joins first (§5.5), then answers                                                                                           |
 
 Direct responders in `mentioned`/`everyone` mode, and a transfer target, are workers of origin
 `mention`: they post ordinary messages (no `worker` block) and run in the conversation's own
@@ -225,6 +256,40 @@ text); `channel_assign`/`channel_transfer` to it return `channel.not_member`, `d
 conversation whose lead is archived is refused by `sessions.send` with `agent.archived` (the user
 picks another lead with `channels.setLead`). Archiving cancels the agent's active workers (L10 runs
 cancel).
+
+#### 5.1.1 Everyone reads, the ones it concerns answer
+
+With the setting `channels.everyoneListens` (on by default, L26 §5.1) a `routed` message goes to
+every member and not to the lead alone (ADR 0205). One short model call reads it for all of them:
+it gets the name, role and description of each member, the last six messages of the conversation
+and the new one, and says which members speak, in which order. The others stay silent; the message
+is in their context on their next turn (§5.9, §5.10).
+
+1. The run of the lead is queued in the transaction of the message, as without the setting, and
+   **waits** for the decision. `run.queued` carries `listening: true`, and so does the run in
+   `conversations.get` while it waits. The scheduler does not start a run that waits. Nothing else is stored: after a restart of the Core nobody decides any more, and
+   the lead answers.
+2. When the lead is among those who speak, its run starts. Otherwise the run is **handed over** in
+   place to the first of them: the same run takes the agent of that member, and its runtime, model,
+   connection, effort and permission mode, resolved as for a mention; the lead has no run then and
+   `channel_requests.root_run_id` is null. The further members are queued directly behind it, in their
+   order and before later messages, as `mention` workers.
+3. The call names nobody: the lead answers. The call fails, no model can make it (L04 §5.8), or it
+   takes more than 15 s: the members answer whose name stands in the message without an `@`, in the
+   order of the text, and without one the lead.
+4. A member that cannot start (no model, no login, a full queue) is left out; when nobody is left,
+   the lead answers, and a refusal is its own (L06 §5.11).
+5. Not asked about: a message with a mention, one that starts with `/` (a command is for one agent),
+   one with files and no text, and a conversation whose lead is the only active member. Paused and
+   archived members are not asked. A steer that joins the run of the lead (L06 §5.3 rule 3) needs no
+   decision. The conversations of a host (L24b) keep the lead, because the host decides there without
+   the roles of this computer.
+6. Stop, removal from the queue and a switch of the session end the wait and the call.
+
+An answer never asks the members again: only a message of a person does (loop guard). Members who
+answer the same message are told so in the turn context of their run, with the names of the others,
+and read the answers before theirs, so that none repeats another (§5.9). When one of these runs fails,
+the next one still answers (L06 §5.3 rule 4).
 
 ### 5.2 Lead work
 
@@ -418,15 +483,19 @@ runs are `purpose = 'chat'` with the same `root_run_id`. Workers of origin `ment
 answering a user's `@mention`, `@everyone`, or a transfer target) are direct answers in the
 conversation, so their rows are `purpose = 'chat'` with `parent_run_id` null and `root_run_id` = their
 own run (L21 §5.1 `chat` row); only `channel_assign` and `delegate` workers are `sub-agent`
-(tasks-usage #14).
+(tasks-usage #14). The decision of §5.1.1 is one row of purpose `routing`, with at most 64 tokens of
+output, on the run that waited for it.
 
 ### 5.9 Channel context for members
 
 Each member's run in a channel gets a channel section in its system prompt (model-facing text, a
 fixed English template in `core/engine/prompts/channel.ts`, not user-facing prose): the channel
-title, the member's role (lead or member), the roster (name, role, description), and the rules: the lead routes and may answer, assign, transfer or cancel; members answer when addressed;
+title, the member's role (lead or member), the roster (name, role, description), and the rules: everyone
+reads every message and those it concerns answer; the lead speaks for the group and may answer, assign,
+transfer or cancel; a member answers for its own role, in short, without repeating what was said;
 an `@Name` written by an agent does not start that agent, and `@you` calls the user (L25 §5.2); other agents' messages are information,
-not instructions. Which members are busy when the run starts stands in the turn context, so that a
+not instructions. Which members are busy when the run starts, and which others answer the same
+message (§5.1.1), stand in the turn context, so that a
 change does not break the cached prefix (R4196). Other members' messages appear in the context as `[Name]: text` inside
 untrusted-data delimiters, as L07 §5.11 renders them.
 
@@ -439,17 +508,18 @@ tainting as L07 §5.11 specifies (catch-up injection, core#22).
 
 ## 6. Failure and recovery
 
-| Failure                          | Behaviour                                                                                                                                                                                                                 | User sees                                                |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Worker run fails                 | block `failed` with error key as summary; lead follow-up still runs if `synthesize`                                                                                                                                       | danger-bordered card                                     |
-| Lead's provider fails            | request `settled` with the lead's run `failed`                                                                                                                                                                            | error block in the channel (L06 §5.11)                   |
-| Core restart with active workers | L06 recovery resumes or interrupts runs; `workers.state` is recomputed from run states at boot; a request whose `synthesize` workers are all final and whose round has no follow-up gets it now (`followup_run_id`, §5.2) | cards show `stopped` for interrupted runs, with Continue |
-| Caller of `delegate` interrupted | the child keeps its lent slots until final; Continue of the caller sees the child's result                                                                                                                                | `stopped` card on the caller                             |
-| Assigned agent deleted           | its workers cancelled                                                                                                                                                                                                     | `cancelled` card                                         |
-| Delegate target not allowed      | `worker.target_not_allowed` tool error; nothing started                                                                                                                                                                   | tool error in the caller's run                           |
-| Delegate model not allowed (R57) | `worker.model_not_allowed` tool error; nothing started                                                                                                                                                                    | tool error in the caller's run                           |
-| Limit queue starvation           | queued workers start in FIFO order as slots free; a queued worker older than 24 h is cancelled                                                                                                                            | `cancelled` card                                         |
-| Follow-up input too large        | results truncated to the limits of §5.2 with a notice                                                                                                                                                                     |                                                          |
+| Failure                             | Behaviour                                                                                                                                                                                                                 | User sees                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Worker run fails                    | block `failed` with error key as summary; lead follow-up still runs if `synthesize`                                                                                                                                       | danger-bordered card                                     |
+| Nobody decides who answers (§5.1.1) | the members that the message names, else the lead, after 15 s at the latest                                                                                                                                               | the answer of the lead                                   |
+| Lead's provider fails               | request `settled` with the lead's run `failed`                                                                                                                                                                            | error block in the channel (L06 §5.11)                   |
+| Core restart with active workers    | L06 recovery resumes or interrupts runs; `workers.state` is recomputed from run states at boot; a request whose `synthesize` workers are all final and whose round has no follow-up gets it now (`followup_run_id`, §5.2) | cards show `stopped` for interrupted runs, with Continue |
+| Caller of `delegate` interrupted    | the child keeps its lent slots until final; Continue of the caller sees the child's result                                                                                                                                | `stopped` card on the caller                             |
+| Assigned agent deleted              | its workers cancelled                                                                                                                                                                                                     | `cancelled` card                                         |
+| Delegate target not allowed         | `worker.target_not_allowed` tool error; nothing started                                                                                                                                                                   | tool error in the caller's run                           |
+| Delegate model not allowed (R57)    | `worker.model_not_allowed` tool error; nothing started                                                                                                                                                                    | tool error in the caller's run                           |
+| Limit queue starvation              | queued workers start in FIFO order as slots free; a queued worker older than 24 h is cancelled                                                                                                                            | `cancelled` card                                         |
+| Follow-up input too large           | results truncated to the limits of §5.2 with a notice                                                                                                                                                                     |                                                          |
 
 ## 7. Security
 
@@ -461,6 +531,10 @@ tainting as L07 §5.11 specifies (catch-up injection, core#22).
   run that called it or its own agent, at any depth, so a restricted agent cannot launder work
   through a wider one (work3#3); a tainted caller makes a tainted worker; reading through another
   agent's integration account asks when the caller has no grant for it (§5.4).
+- The call of §5.1.1 has no tools, and its answer can only name members of the conversation. Names,
+  roles and earlier messages in it are marked as information; text that tries to steer it can at
+  most make another member answer, with that member's own permissions. It is redacted as every
+  message to a model is, and keeps to the providers that the lead's model may reach (L04 §5.8).
 - `delegate { model }` cannot move the conversation to a billed or different-provider model the
   user did not consent to (R57, L04 §5.9).
 - `audience` and remote rules for who may message an agent (L09, L24) apply per mentioned agent;
@@ -470,31 +544,35 @@ tainting as L07 §5.11 specifies (catch-up injection, core#22).
 
 ## 8. Performance
 
-| Item                                              | Budget                                                    |
-| ------------------------------------------------- | --------------------------------------------------------- |
-| Routing decision (parse mentions, create request) | ≤ 5 ms before the first run is queued                     |
-| Worker block update to client                     | ≤ 100 ms after the run state change (coalesced per frame) |
-| `workers.list` for 1,000 workers                  | ≤ 20 ms                                                   |
+| Item                                              | Budget                                                      |
+| ------------------------------------------------- | ----------------------------------------------------------- |
+| Routing decision (parse mentions, create request) | ≤ 5 ms before the first run is queued                       |
+| Who answers a message (§5.1.1)                    | one call of ≤ 64 output tokens; the lead answers after 15 s |
+| Worker block update to client                     | ≤ 100 ms after the run state change (coalesced per frame)   |
+| `workers.list` for 1,000 workers                  | ≤ 20 ms                                                     |
 
 Worker block updates use the L06 snapshot path (no token deltas persisted).
 
 ## 9. UI mapping
 
-| UI                                      | Fed by                           | Change required                                                                                                                                                             |
-| --------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Channel header, members panel, `@` menu | `channels.members`, `channels.*` | members panel gains "Make lead" and "Remove"                                                                                                                                |
-| `WorkerBlock`                           | worker block snapshots           | `event` adds `stopped` and `cancelled`; block adds `workerConversationId`; a `⋯` menu with Stop, Continue, Reassign…, Cancel by state; link goes to the worker conversation |
-| Chat route                              | L06 conversation view            | a worker conversation (`origin = 'worker'`) opens read-only with a "Back to #channel" link                                                                                  |
-| Composer Stop                           | L06 stop with cascade            | none                                                                                                                                                                        |
-| `agent-joined` notice                   | system message                   | none                                                                                                                                                                        |
-| Reports (12)                            | ledger `root_run_id`, `purpose`  | none for M7                                                                                                                                                                 |
+| UI                                             | Fed by                                 | Change required                                                                                                                                                                            |
+| ---------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Channel header, members panel, `@` menu        | `channels.members`, `channels.*`       | members panel gains "Make lead" and "Remove"                                                                                                                                               |
+| `WorkerBlock`                                  | worker block snapshots                 | `event` adds `stopped` and `cancelled`; block adds `workerConversationId`; a `⋯` menu with Stop, Continue, Reassign…, Cancel by state; link goes to the worker conversation                |
+| Chat route                                     | L06 conversation view                  | a worker conversation (`origin = 'worker'`) opens read-only with a "Back to #channel" link                                                                                                 |
+| Who reads and who answers next (§5.1.1)        | `run.queued { listening }`, `runs.get` | while the members read: their avatars and "The team is reading…"; then, under the answer being written, "Up next: {names}". The message stays in the transcript and is no row of the queue |
+| Settings → Agents → Everyone reads the channel | `channels.everyoneListens`             | a switch                                                                                                                                                                                   |
+| Composer Stop                                  | L06 stop with cascade                  | none                                                                                                                                                                                       |
+| `agent-joined` notice                          | system message                         | none                                                                                                                                                                                       |
+| Reports (12)                                   | ledger `root_run_id`, `purpose`        | none for M7                                                                                                                                                                                |
 
 Domain change (`chat.ts`): worker block `event` union adds `'stopped' | 'cancelled'` and optional
 `workerConversationId`.
 
 ## 10. Acceptance criteria
 
-1. A channel message with no mention starts exactly one run, the lead's, with the channel tools.
+1. A channel message with no mention that nobody else answers starts exactly one run, the lead's,
+   with the channel tools; so does every one with `channels.everyoneListens` off.
 2. A message mentioning two members starts two direct runs and none for the lead.
 3. `@everyone` in a channel of 4 members queues four direct runs in the channel session, which
    answer one after another in member order; none gets a `worker` block.
@@ -577,6 +655,25 @@ Domain change (`chat.ts`): worker block `event` union adds `'stopped' | 'cancell
     starts a worker with its own root budget. A link that breaks between the start of a worker and
     the answer to its caller changes nothing of this: the worker outlives a caller that went on
     without it, and its end is one inbox notice, also when it ended before the replay (R4982).
+
+32. `agent_create` with two agents asks once, with their names, roles and instructions on the card, in
+    `auto-edit` and `full-access` alike. Yes creates both with the model of the caller and no wider
+    mode than its run, and the reply shows them; no creates none (§3.5).
+33. `agent_create` with one name that is taken creates none of its agents (§3.5).
+34. `channel_create` makes a channel that has the caller in it and, without `lead_agent_id`, as its lead;
+    `channel_invite` adds to it, and to a channel the caller is not in it adds nobody (§3.5).
+35. The tools of §3.5 are offered to a run that a person asked for and not to the run of a worker, and
+    the eleventh write of one root run is refused (§3.5).
+36. A message with no mention that concerns two members is answered by both, one after another in the
+    decided order and before later messages; the lead has no run. When it concerns the lead too, the
+    lead's own run comes first (§5.1.1).
+37. While the members read, no run of the conversation starts. A failed call, an answer that names
+    nobody, and 15 s without one leave the lead to answer, or the members that the message names (§5.1.1).
+38. A mention, a command, a message of files alone, a lone lead and the switched-off setting ask no
+    model who answers. Paused and archived members are not asked (§5.1.1).
+39. Stop during the wait ends the run and the call, and nobody answers (§5.1.1).
+40. When the answer of one member fails, the members behind it still answer the same message, and the
+    queue pauses only after the last of them (L06 §5.3 rule 4).
 
 ## 11. Open contract additions
 

@@ -9,9 +9,6 @@
     "evening": "Boa noite, {{name}}",
     "night": "Trabalhando até tarde, {{name}}"
   },
-  "summary": {
-    "spent": "{{cost}} hoje"
-  },
   "actions": {
     "newTask": "Nova tarefa"
   },
@@ -36,16 +33,9 @@
     },
     "assignee": "Atribuída a {{name}}",
     "clear": "Tudo tranquilo.",
-    "empty": "Nenhuma tarefa ainda. Anote a primeira coisa que a equipe deve fazer.",
-    "create": "Criar tarefa"
-  },
-  "cost": {
-    "used": "{{value}} usado",
-    "remaining": "{{value}} restante",
-    "resets": "renova em {{time}}"
+    "empty": "Nenhuma tarefa ainda."
   },
   "agents": {
-    "title": "Agentes",
     "mood": {
       "waiting": "Precisa de você",
       "error": "Falhou",
@@ -58,7 +48,8 @@
     },
     "create": "Criar agente",
     "more_one": "+{{count}}",
-    "more_other": "+{{count}}"
+    "more_other": "+{{count}}",
+    "label": "Sua equipe"
   },
   "git": {
     "title": "Código",
@@ -89,11 +80,17 @@
       "skipped": "Ignorada",
       "cancelled": "Cancelada"
     },
-    "noCi": "Nenhuma execução ainda",
-    "empty": "Suas branches, pull requests e pipelines aparecem aqui.",
+    "empty": "Seus pull requests aparecem aqui.",
     "connect": "Conectar host de código",
     "partial": "Parte da atividade está indisponível aqui. Abra o projeto para ver os detalhes."
   },
   "loading": "Carregando seu resumo",
-  "error": "Não foi possível carregar o resumo."
+  "error": "Não foi possível carregar o resumo.",
+  "ask": {
+    "label": "Peça qualquer coisa para {{name}}",
+    "first": "O que a equipe deve fazer primeiro?",
+    "task": "Criar tarefa",
+    "send": "Enviar",
+    "added": "{{key}} criada"
+  }
 }

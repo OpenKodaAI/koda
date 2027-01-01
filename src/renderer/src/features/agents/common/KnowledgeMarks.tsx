@@ -31,7 +31,7 @@ export function KnowledgeMarks({ id, count }: { id: string; count: number }) {
   }
 
   return (
-    <section className="flex flex-col gap-2 rounded-md border border-line bg-surface p-3">
+    <section className="flex flex-col gap-2 rounded-md bg-surface p-3">
       <p className="font-medium">{t('indexing.marked.title', { count })}</p>
       <p className="text-fg-secondary">{t('indexing.marked.hint')}</p>
       {!desktop && <p className="text-fg-secondary">{t('indexing.marked.desktop')}</p>}

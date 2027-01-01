@@ -70,6 +70,11 @@ export function contextMedia(os: Implementer, services: ContextServices = {}) {
           ? ({ input, context: caller }) => artifacts.list(input, caller)
           : notImplemented('artifacts.list'),
       ),
+      ofConversation: os.artifacts.ofConversation.handler(
+        artifacts
+          ? ({ input, context: caller }) => artifacts.ofConversation(input, caller)
+          : notImplemented('artifacts.ofConversation'),
+      ),
       get: os.artifacts.get.handler(
         artifacts
           ? ({ input, context: caller }) => artifacts.get(input, caller)

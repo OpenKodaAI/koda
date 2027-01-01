@@ -84,11 +84,7 @@ function Example() {
       </h3>
       <p className="text-xs">{t('crash.exampleText')}</p>
       {example.data ? (
-        <ScrollArea
-          orientation="both"
-          className="rounded-md border border-line bg-inset"
-          viewportClassName="max-h-64"
-        >
+        <ScrollArea orientation="both" className="rounded-md bg-inset" viewportClassName="max-h-64">
           <pre className="p-3 font-mono text-xs">{readable(example.data.envelope)}</pre>
         </ScrollArea>
       ) : (

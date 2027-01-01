@@ -74,7 +74,7 @@ function EffortModels() {
             </div>
             <div className="flex flex-col gap-2">
               <span className="text-xs font-medium text-fg-secondary">ghost · toolbar</span>
-              <div className="flex items-center gap-1 rounded-lg border border-line bg-raised p-1">
+              <div className="flex items-center gap-1 rounded-lg bg-raised p-1">
                 {(['sm', 'md'] as const).map((size) => (
                   <ModelSelect
                     key={size}

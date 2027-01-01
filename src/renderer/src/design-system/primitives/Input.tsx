@@ -3,56 +3,70 @@ import type { InputHTMLAttributes, ReactNode, Ref } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { useField } from './Field';
 
-/** Shared frame for text-like controls (Input, Textarea, Select and Combobox triggers). */
+/**
+ * Shared frame of the controls that hold a choice or long text (Textarea, Select and Combobox
+ * triggers): a quiet fill, and a thin edge while it has the keyboard.
+ */
 export const controlFrame = cva(
   [
-    'w-full rounded-md border border-line-strong bg-surface text-fg',
-    'transition-[border-color,box-shadow] duration-(--duration-fast) ease-out',
-    'hover:border-ring/60',
-    'has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50',
+    'w-full border border-transparent bg-control text-fg',
+    'transition-[background-color,border-color] duration-(--duration-fast) ease-out',
+    'has-[:disabled]:pointer-events-none has-[:disabled]:opacity-40',
   ],
   {
     variants: {
-      invalid: {
-        true: 'border-danger-line hover:border-danger-line',
-        false: '',
-      },
+      invalid: { true: 'border-danger-line', false: '' },
       focus: {
-        within: 'focus-within:border-ring focus-within:ring-3 focus-within:ring-hover',
-        self: 'outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-hover data-[state=open]:border-ring',
+        within: 'focus-within:border-ring',
+        self: 'outline-none hover:bg-control-hover focus-visible:border-ring data-[state=open]:bg-control-hover',
       },
     },
     compoundVariants: [
-      {
-        invalid: true,
-        focus: 'within',
-        className: 'focus-within:border-danger focus-within:ring-danger-soft',
-      },
-      {
-        invalid: true,
-        focus: 'self',
-        className: 'focus-visible:border-danger focus-visible:ring-danger-soft',
-      },
+      { invalid: true, focus: 'within', className: 'focus-within:border-danger' },
+      { invalid: true, focus: 'self', className: 'focus-visible:border-danger' },
     ],
     defaultVariants: { invalid: false, focus: 'within' },
   },
 );
 
 /**
- * One metric set for every field-like control. Heights come from the control tokens
- * (sm 28 · md 32 · lg 36); text stays 13px so a field never reads smaller than its label.
- * Icons: 14px at sm, 16px above. Radius follows Button at the same size.
+ * One metric set for every control that looks like a button with a value in it. Heights come from
+ * the control tokens (sm 28 · md 32 · lg 36); text stays 13px so a field never reads smaller than
+ * its label. Icons: 14px at sm, 16px above.
  */
 export const controlSize = {
-  sm: "h-control-sm gap-1.5 rounded-md px-2.5 text-sm [&_svg:not([class*='size-'])]:size-3.5",
-  md: "h-control-md gap-2 rounded-md px-3 text-sm [&_svg:not([class*='size-'])]:size-4",
-  lg: "h-control-lg gap-2 rounded-lg px-3.5 text-base [&_svg:not([class*='size-'])]:size-4",
+  sm: "h-control-sm gap-1.5 rounded-full px-3 text-sm [&_svg:not([class*='size-'])]:size-3.5",
+  md: "h-control-md gap-2 rounded-full px-3.5 text-sm [&_svg:not([class*='size-'])]:size-4",
+  lg: "h-control-lg gap-2 rounded-full px-4 text-base [&_svg:not([class*='size-'])]:size-4",
 } as const;
+
+/** A line to type on: the rule below it lights up, from where the text starts, with the keyboard. */
+const lineFrame = cva(
+  [
+    'relative w-full border-b border-line-strong text-fg',
+    'transition-[border-color] duration-(--duration-fast) ease-out',
+    'after:pointer-events-none after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-fg/80',
+    'after:transition-transform after:duration-(--duration-control) after:ease-control focus-within:after:scale-x-100',
+    'has-[:disabled]:pointer-events-none has-[:disabled]:opacity-40',
+  ],
+  {
+    variants: {
+      invalid: { true: 'after:scale-x-100 after:bg-danger-mark', false: '' },
+      size: {
+        sm: "h-control-sm gap-1.5 text-sm [&_svg:not([class*='size-'])]:size-3.5",
+        md: "h-control-md gap-2 text-sm [&_svg:not([class*='size-'])]:size-4",
+        lg: "h-control-xl gap-2.5 text-base [&_svg:not([class*='size-'])]:size-4",
+      },
+    },
+  },
+);
 
 export type ControlSize = keyof typeof controlSize;
 
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   size?: ControlSize;
+  /** `line` (default): a rule on the page. `pill`: a filled capsule, for search and for toolbars. */
+  variant?: 'line' | 'pill';
   /** Icon or text before the value. */
   leading?: ReactNode;
   /** Icon, unit or action after the value. */
@@ -66,6 +80,7 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
 /** Single-line text input with optional leading and trailing slots. */
 export function Input({
   size = 'md',
+  variant = 'line',
   leading,
   trailing,
   invalid,
@@ -81,9 +96,10 @@ export function Input({
   return (
     <div
       className={cn(
-        controlFrame({ invalid: isInvalid }),
         'flex min-w-0 items-center',
-        controlSize[size],
+        variant === 'line'
+          ? lineFrame({ invalid: isInvalid, size })
+          : [controlFrame({ invalid: isInvalid }), controlSize[size]],
         containerClassName,
       )}
     >
@@ -93,7 +109,7 @@ export function Input({
         aria-invalid={isInvalid || undefined}
         aria-describedby={describedBy ?? field?.describedBy}
         className={cn(
-          'h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-fg-faint',
+          'h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-fg-muted',
           className,
         )}
         {...props}

@@ -51,7 +51,7 @@ export function StateRow({
       onDoubleClick={fixed ? undefined : onEdit}
       style={dragging ? { transform: `translateY(${offset}px)` } : undefined}
       className={cn(
-        'group relative flex min-h-11 items-center gap-2.5 rounded-md pr-1.5 pl-3',
+        'group relative flex min-h-11 items-center gap-3 rounded-xl pr-1.5 pl-3 transition-colors duration-(--duration-fast) hover:bg-hover',
         dragging && 'z-10 bg-raised shadow-md',
       )}
     >
@@ -63,8 +63,8 @@ export function StateRow({
           {...handle}
           className={cn(
             // Hangs in the gutter left of the card so every glyph lines up.
-            'absolute top-1/2 -left-8 flex h-7 w-5 -translate-y-1/2 cursor-grab touch-none items-center justify-center rounded-sm text-fg-muted outline-none',
-            'opacity-0 transition-opacity duration-(--duration-fast) group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring',
+            'absolute top-1/2 -left-6 flex h-7 w-5 -translate-y-1/2 cursor-grab touch-none items-center justify-center rounded-sm text-fg-muted',
+            'opacity-0 transition-opacity duration-(--duration-fast) group-hover:opacity-100 focus-visible:opacity-100 touch:opacity-100',
             dragging && 'cursor-grabbing opacity-100',
           )}
         >
@@ -73,7 +73,7 @@ export function StateRow({
       )}
       <StateGlyph state={state} />
       <div className="flex min-w-0 flex-1 items-baseline gap-2">
-        <span className="shrink-0 text-sm text-fg">{name}</span>
+        <span className="shrink-0 text-base text-fg">{name}</span>
         {text ? <span className="min-w-0 truncate text-sm text-fg-muted">{text}</span> : null}
       </div>
       <TaskCount count={count} />

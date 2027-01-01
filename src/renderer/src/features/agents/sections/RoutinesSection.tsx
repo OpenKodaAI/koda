@@ -49,7 +49,7 @@ export function RoutinesSection() {
         />
       );
     return (
-      <div className="divide-y divide-line rounded-lg border border-line bg-surface">
+      <div className="flex flex-col">
         {routines.data.map((routine) => (
           <RoutineCard
             key={routine.id}

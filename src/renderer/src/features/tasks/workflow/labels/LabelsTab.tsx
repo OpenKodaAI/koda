@@ -110,7 +110,7 @@ export function LabelsTab() {
   );
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-8">
       <div className="flex items-center gap-2">
         <SearchInput
           value={query}
@@ -131,11 +131,11 @@ export function LabelsTab() {
         </Button>
       </div>
       {editing === NEW ? <RowCard>{<li>{editor(null)}</li>}</RowCard> : null}
-      <div ref={listRef} className="flex flex-col gap-7">
+      <div ref={listRef} className="flex flex-col gap-8">
         {sections.map((section) => {
           const id = `workflow-labels-${section.group ?? 'none'}`;
           return (
-            <section key={section.group ?? ''} aria-labelledby={id} className="flex flex-col gap-2">
+            <section key={section.group ?? ''} aria-labelledby={id} className="flex flex-col gap-1">
               <SectionHeading id={id} title={section.group ?? t('workflow.labels.ungrouped')} />
               <RowCard aria-labelledby={id}>
                 {section.labels.map((label) => (

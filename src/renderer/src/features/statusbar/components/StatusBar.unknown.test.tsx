@@ -10,7 +10,7 @@ const { moment } = createDates({ locale: 'en' });
 import * as live from '@/shared/live';
 import en from '../i18n/en.json';
 import ptBR from '../i18n/pt-BR.json';
-import { advance, mountFixedBar } from './status-test-kit';
+import { advance, mountFixedBar, openSystem } from './status-test-kit';
 
 vi.mock('@/shared/live', { spy: true });
 initI18n({ statusbar: { en, 'pt-BR': ptBR } }, 'en');
@@ -61,6 +61,7 @@ describe('what the bar does not know (L22 §5.1, §6)', () => {
     };
     vi.mocked(live.clockNow).mockImplementation(() => Date.parse(sampledAt) + 45_000);
     const { patch } = await mountFixedBar(sample);
+    await openSystem();
     const item = () => screen.getByRole('button', { name: /^Memory/ });
     expect(item()).toHaveTextContent('500 MB');
     vi.mocked(live.clockNow).mockImplementation(() => Date.parse(sampledAt) + 46_000);
@@ -72,7 +73,8 @@ describe('what the bar does not know (L22 §5.1, §6)', () => {
     expect(item()).toHaveAccessibleDescription(note);
     fireEvent.click(item());
     await advance(300);
-    expect(within(screen.getByRole('dialog')).getByText(note)).toBeInTheDocument();
+    // The hidden description of the row, then the line of its details.
+    expect(within(screen.getByRole('dialog')).getAllByText(note).at(-1)).toBeVisible();
   });
 
   it('shows a dash for memory and ports that this system cannot measure', async () => {
@@ -83,6 +85,7 @@ describe('what the bar does not know (L22 §5.1, §6)', () => {
       sampledAt: null,
       ports: null,
     });
+    await openSystem();
     for (const name of [/^Memory/, /ports$/]) {
       const item = screen.getByRole('button', { name });
       expect(item).toHaveTextContent('—');
@@ -98,6 +101,7 @@ describe('what the bar does not know (L22 §5.1, §6)', () => {
       sync: 'none',
       syncDetail: { lastSuccessAt: null, failing: 0, jobs: [] },
     });
+    await openSystem();
     expect(screen.queryByRole('button', { name: /hosts/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /ports$/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Sync/ })).toBeNull();
@@ -188,13 +192,17 @@ describe('usage chips (L22 §5.5)', () => {
     const day = new Date(days).toLocaleDateString('en', { month: 'short', day: 'numeric' });
     const chip = screen.getByRole('button', { name: /Claude Code usage/ });
     expect(chip).toHaveAccessibleDescription(expect.stringContaining(`As of ${day}, `));
+    await open(/Claude Code usage/);
+    const popover = screen.getByRole('dialog');
+    expect(
+      within(popover).getByText((text) => text.startsWith(`As of ${day}, `)),
+    ).toBeInTheDocument();
+    fireEvent.keyDown(popover, { key: 'Escape' });
+    await advance(300);
+    await openSystem();
     expect(screen.getByRole('button', { name: /^Memory/ })).toHaveAccessibleDescription(
       expect.stringContaining(`Not measured since ${day}, `),
     );
-    await open(/Claude Code usage/);
-    expect(
-      within(screen.getByRole('dialog')).getByText((text) => text.startsWith(`As of ${day}, `)),
-    ).toBeInTheDocument();
   });
 });
 
@@ -210,6 +218,7 @@ describe('synchronization (L22 §5.6)', () => {
 
   it('says how many jobs fail and which, and starts them again', async () => {
     const { harness } = await mountFixedBar({ sync: 'synced', syncDetail: detail });
+    await openSystem();
     await open(/^Sync: Up to date, 1 failing$/);
     const popover = screen.getByRole('dialog');
     expect(within(popover).getByText('Pull requests and checks').closest('li')).toHaveTextContent(
@@ -224,6 +233,10 @@ describe('synchronization (L22 §5.6)', () => {
 
   it('says that this computer is offline', async () => {
     await mountFixedBar({ sync: 'offline', syncDetail: { ...detail, failing: 0 } });
+    expect(
+      screen.getByRole('button', { name: 'System: something needs a look' }),
+    ).toBeInTheDocument();
+    await openSystem();
     expect(screen.getByRole('button', { name: 'Sync: Offline' })).toBeInTheDocument();
   });
 });
@@ -238,6 +251,7 @@ describe('the popovers of the machine', () => {
       run.mock.calls
         .filter(([path]) => path === 'status.setVisibility')
         .map(([, input]) => (input as { detail?: unknown }).detail);
+    await openSystem();
     await open(/^Memory/);
     expect(details()).toEqual(['memory']);
     const popover = screen.getByRole('dialog');
@@ -247,7 +261,10 @@ describe('the popovers of the machine', () => {
     ).toBeVisible();
     // R4677: a purpose has its text, and an executable keeps its name.
     expect(await within(popover).findByText('Koda Core')).toBeInTheDocument();
-    const largest = within(popover).getAllByRole('listitem');
+    // The rows of the machine hold this list.
+    const largest = within(popover)
+      .getAllByRole('listitem')
+      .filter((row) => row.parentElement?.closest('li'));
     const names = ['Window', 'Koda Core', 'Agent runtime', 'Agent runtime', 'Koda app', 'node'];
     expect(largest.map((row) => row.firstChild?.textContent)).toEqual(names);
     fireEvent.keyDown(popover, { key: 'Escape' });
@@ -263,6 +280,7 @@ describe('the popovers of the machine', () => {
       ],
     });
     const run = vi.spyOn(harness.layer, 'runCommand');
+    await openSystem();
     await open(/^3 ports/);
     expect(await screen.findByText('mac-mini:3000')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Open port 3000' }));
@@ -282,11 +300,11 @@ describe('the popovers of the machine', () => {
 
   it('dims the last values while the Core does not answer', async () => {
     const { harness } = await mountFixedBar({});
-    const bar = screen.getByRole('contentinfo');
-    expect(bar).not.toHaveClass('opacity-60');
+    const side = () => screen.getByRole('button', { name: /Today/ }).closest('.transition-opacity');
+    expect(side()).not.toHaveClass('opacity-60');
     harness.transport.close();
     await advance(200);
-    expect(bar).toHaveClass('opacity-60');
+    expect(side()).toHaveClass('opacity-60');
     expect(screen.getByRole('button', { name: /Today/ })).toHaveTextContent('tok');
   });
 });
@@ -296,13 +314,5 @@ describe('counts are the ones of the snapshot, not of a page (adv-m3 #7, #8)', (
     await mountFixedBar({ needsYou: 51 }, 'live=off&seed=empty');
     await open(/^51 need you/);
     expect(await screen.findByText('51 more in the inbox')).toBeInTheDocument();
-  });
-
-  it('shows the unread count on the bell and says caught up when nothing came', async () => {
-    const { patch } = await mountFixedBar({ notificationsUnread: 3 }, 'live=off&seed=empty');
-    expect(screen.getByRole('button', { name: '3 unread notifications' })).toBeInTheDocument();
-    await patch({ notificationsUnread: 0 });
-    await open(/^Notifications$/);
-    expect(await screen.findByText(/caught up/)).toBeInTheDocument();
   });
 });

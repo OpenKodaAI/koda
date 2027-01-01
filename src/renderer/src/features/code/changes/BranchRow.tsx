@@ -16,7 +16,7 @@ export interface BranchRowProps {
 export function BranchRow({ branch, baseBranch, ahead, behind, added, removed }: BranchRowProps) {
   const { t } = useTranslation('code');
   return (
-    <div className="flex flex-col gap-1 border-b border-line px-3 py-2.5">
+    <div className="flex flex-col gap-1 px-3 py-2.5">
       <div className="flex min-w-0 items-center gap-1.5 font-mono text-xs">
         <GitBranch strokeWidth={1.75} className="size-3.5 shrink-0 text-fg-muted" />
         <Tooltip content={branch}>

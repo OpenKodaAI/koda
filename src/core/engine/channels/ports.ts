@@ -40,6 +40,18 @@ export interface ChannelsDeps {
   installed?(callerRunId: string, agentId: string): Promise<WorkerPlace | undefined>;
   /** Text that must not leave the Core is taken out before a model or a card gets it. */
   redact?(text: string): string;
+  /** `channels.everyoneListens`: the members are asked who answers a message that names nobody. */
+  listens?(): boolean;
+  /** One short call that says who answers (§5.1.1). Null: no model can be asked. */
+  listen?(input: ListeningCall): Promise<string | null>;
+}
+
+export interface ListeningCall {
+  /** The run of the lead, which waits for the answer and pays for the call. */
+  runId: string;
+  system: string;
+  prompt: string;
+  signal: AbortSignal;
 }
 
 /** Where a worker starts whose agent this computer may not know yet. */
@@ -97,6 +109,8 @@ export interface Routed {
   mode: RequestRow['mode'] | null;
   /** Mentioned agents that are not members yet. */
   joining: string[];
+  /** The members are asked first who answers; until then the run of the lead waits (§5.1.1). */
+  listening?: boolean;
 }
 
 /** The engine's calls into this module. Each one runs inside the caller's transaction. */
@@ -106,7 +120,15 @@ export interface ChannelHooks {
   /** After the message was appended: the members it brings in. */
   join(tx: WriteTx, sessionId: string, routed: Routed, input: SendInput, by: Principal): void;
   /** After the runs were queued: the request and the direct answers. */
-  accepted(tx: WriteTx, messageId: string, routed: Routed, runIds: readonly string[]): void;
+  accepted(
+    tx: WriteTx,
+    messageId: string,
+    routed: Routed,
+    runIds: readonly string[],
+    by: Principal,
+  ): void;
+  /** The run is not to start yet, because the members are still asked who answers (§5.1.1). */
+  waits(runId: string): boolean;
   /** A run changed state. `row` is the run before the change. */
   moved(tx: WriteTx, row: RunRow, to: RunState): void;
   /** `runs.stop` is about to cancel the tree of this run. */

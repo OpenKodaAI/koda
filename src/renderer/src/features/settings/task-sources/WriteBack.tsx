@@ -85,10 +85,7 @@ export function WriteBack({ link, account, readOnly }: WriteBackProps) {
   ];
 
   return (
-    <section
-      className="flex flex-col gap-3 border-t border-line pt-5"
-      aria-label={t('taskSources.write.title')}
-    >
+    <section className="flex flex-col gap-3 pt-5" aria-label={t('taskSources.write.title')}>
       <h3 className="text-sm font-medium text-fg-secondary">{t('taskSources.write.title')}</h3>
       {local ? null : <p className="text-xs text-fg-muted">{t('taskSources.write.desktopOnly')}</p>}
       {rows.map((row) => (

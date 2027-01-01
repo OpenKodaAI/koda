@@ -171,15 +171,11 @@
       "catalogue": "Lista de modelos"
     }
   },
-  "notifications": {
-    "label": "Notificações",
-    "unread": "{{count}} notificações não lidas",
-    "title": "Notificações",
-    "empty": "Tudo em dia por aqui.",
-    "all": "Abrir caixa de entrada"
+  "system": {
+    "title": "Sistema",
+    "attention": "Sistema: algo precisa de atenção"
   },
   "commands": {
-    "toggleDetail": "Barra de status: alternar compacta / detalhada",
     "toggleUsage": "Barra de status: mostrar uso usado / restante"
   },
   "killSwitch": {

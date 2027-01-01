@@ -37,7 +37,7 @@ export function BridgePanel({ integration, account, agents }: Props) {
       ) : query.status !== 'ready' || !query.data ? (
         <ComingSoon errorKey={query.error?.code} onRetry={query.refetch} />
       ) : (
-        <div className="flex flex-col gap-5 rounded-lg border border-line p-4 text-sm">
+        <div className="flex flex-col gap-6 text-sm">
           <BridgeState vendor={integration.id} account={account} bridge={query.data} />
           {agent ? (
             <p className="text-fg-secondary">

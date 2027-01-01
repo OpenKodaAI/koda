@@ -24,7 +24,7 @@ export function PropertyButton({ className, children, ref, ...props }: PropertyB
       className={cn(
         controlFrame({ focus: 'self' }),
         controlSize.md,
-        'flex items-center justify-between text-left',
+        'flex items-center justify-between text-left font-medium',
         className,
       )}
     >

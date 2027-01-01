@@ -13,7 +13,7 @@ export interface DefaultRoleRowProps {
   role: DefaultRole;
 }
 
-/** One kind of work: what it is and what it costs on the left, its model on the right. */
+/** One kind of work on the left, its model on the right; what it is for and costs is behind the mark. */
 export function DefaultRoleRow({ role }: DefaultRoleRowProps) {
   const { t, i18n } = useTranslation('providers');
   const { providers, defaults } = useProvidersData();
@@ -31,25 +31,26 @@ export function DefaultRoleRow({ role }: DefaultRoleRowProps) {
     (role === 'title' || role === 'fast') && provider && provider.auth !== 'local'
       ? t(`role_consent.${role}`, { provider: provider.name })
       : null;
+  const cost =
+    price === null
+      ? t('price_unknown')
+      : price > 0
+        ? t('defaults.estimate', { price: formatCost(price, i18n.language) })
+        : t('defaults.estimateFree');
   const Icon = roleIcons[role];
   const title = t(`defaults.roles.${role}.title`);
 
   return (
-    <div className="flex min-h-13 flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
+    <div className="group/tip flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-2 py-1.5">
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="flex items-center gap-2 text-sm font-medium">
-          <Icon aria-hidden strokeWidth={1.75} className="size-4 text-fg-muted" />
+        <span className="flex items-center gap-2.5 text-base text-fg">
+          <Icon aria-hidden strokeWidth={1.75} className="size-4.5 text-fg-muted" />
           {title}
-          <InfoTip>{t(`defaults.roles.${role}.hint`)}</InfoTip>
+          <InfoTip>
+            {t(`defaults.roles.${role}.hint`)} {cost}
+          </InfoTip>
         </span>
-        <span className="pl-6 text-xs text-fg-muted tabular">
-          {price === null
-            ? t('price_unknown')
-            : price > 0
-              ? t('defaults.estimate', { price: formatCost(price, i18n.language) })
-              : t('defaults.estimateFree')}
-        </span>
-        {consent ? <span className="pl-6 text-xs text-fg-muted">{consent}</span> : null}
+        {consent ? <span className="pl-7 text-sm text-fg-muted">{consent}</span> : null}
       </div>
       <ModelSelect
         providers={options}
@@ -64,7 +65,8 @@ export function DefaultRoleRow({ role }: DefaultRoleRowProps) {
         labels={empty ? { ...labels, placeholder: t('runtime.noRole.' + role) } : labels}
         align="end"
         aria-label={t('defaults.modelFor', { role: title })}
-        className="w-64"
+        variant="plain"
+        runtimeInTrigger={false}
       />
     </div>
   );

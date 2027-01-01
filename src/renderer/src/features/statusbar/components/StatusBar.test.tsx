@@ -59,7 +59,8 @@ describe('the status bar on status.watch (L22 §3.2, §9)', () => {
     // A day with no request is a measured zero, not a dash; unknown money would be a dash.
     expect(today).toHaveTextContent('0 tok');
     // Not measured: a dash for memory, and no sync item at all (`sync: none`).
-    expect(screen.getByRole('button', { name: /^Memory/ })).toHaveTextContent('—');
+    fireEvent.click(screen.getByRole('button', { name: 'System' }));
+    expect(await screen.findByRole('button', { name: /^Memory/ })).toHaveTextContent('—');
     expect(screen.queryByRole('button', { name: /^Sync/ })).toBeNull();
   });
 

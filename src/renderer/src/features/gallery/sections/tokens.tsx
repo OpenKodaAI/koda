@@ -81,10 +81,7 @@ function Tokens() {
       <Specimen title="Radius">
         {radii.map((name) => (
           <div key={name} className="flex flex-col items-center gap-1">
-            <div
-              className="size-14 border border-line-strong bg-raised"
-              style={{ borderRadius: `var(--radius-${name})` }}
-            />
+            <div className="size-14 bg-raised" style={{ borderRadius: `var(--radius-${name})` }} />
             <span className="font-mono text-2xs text-fg-muted">{name}</span>
           </div>
         ))}

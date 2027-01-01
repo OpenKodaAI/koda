@@ -42,7 +42,7 @@ export function PipelinesPage() {
       <div
         className={cn(
           PIPELINE_COLUMNS,
-          'hidden h-8 shrink-0 border-b border-line px-6 text-2xs font-medium text-fg-muted @3xl/code:grid',
+          'hidden h-8 shrink-0 px-6 text-2xs font-medium text-fg-muted @3xl/code:grid',
         )}
       >
         <span />

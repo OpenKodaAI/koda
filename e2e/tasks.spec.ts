@@ -25,7 +25,9 @@ test.describe('tasks on the Core', () => {
 
   test('L17 §9: a comment on a closed task can reopen it and start the agent', async ({ page }) => {
     await page.goto('/#/tasks');
-    await board(page).getByRole('switch', { name: 'Show closed' }).click();
+    await board(page).getByRole('button', { name: 'Filter', exact: true }).click();
+    await page.getByRole('menuitemcheckbox', { name: 'Show closed' }).click();
+    await page.keyboard.press('Escape');
     await column(page, 'Done').getByRole('article').first().click();
     const box = drawer(page).getByRole('combobox', { name: /Comment or tell/ });
     await box.fill('One more thing');
@@ -64,11 +66,12 @@ test.describe('tasks on the Core', () => {
   test('L17 §5.10.2: imports an issue once', async ({ page }) => {
     await page.goto('/#/tasks?new=1');
     const dialog = page.getByRole('dialog', { name: 'New task' });
-    await dialog.getByText('Import', { exact: true }).click();
-    await dialog.getByRole('button', { name: 'Import #1287' }).click();
-    await expect(dialog.getByRole('button', { name: 'Open the task of #1287' })).toBeVisible();
-    await dialog.getByRole('button', { name: 'Import #1298' }).click();
-    await dialog.getByRole('button', { name: 'Open the task of #1298' }).click();
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    const issues = page.getByRole('dialog', { name: 'Import an issue' });
+    await issues.getByRole('button', { name: 'Import #1287' }).click();
+    await expect(issues.getByRole('button', { name: 'Open the task of #1287' })).toBeVisible();
+    await issues.getByRole('button', { name: 'Import #1298' }).click();
+    await issues.getByRole('button', { name: 'Open the task of #1298' }).click();
     await expect(drawer(page).getByRole('link', { name: '#1298' })).toHaveAttribute(
       'href',
       'https://github.com/acme/web/issues/1298',

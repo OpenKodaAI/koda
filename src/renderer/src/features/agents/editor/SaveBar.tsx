@@ -96,11 +96,13 @@ export function SaveBar() {
           >
             <div
               role="status"
-              className="pointer-events-auto flex items-center gap-3 rounded-xl border border-line bg-overlay py-2 pr-2 pl-4 shadow-md"
+              className="pointer-events-auto flex items-center gap-3 rounded-xl bg-overlay py-2 pr-2 pl-4 shadow-md"
             >
               <span
                 className={
-                  conflict ? 'size-1.5 rounded-full bg-danger' : 'size-1.5 rounded-full bg-warning'
+                  conflict
+                    ? 'size-1.5 rounded-full bg-danger-mark'
+                    : 'size-1.5 rounded-full bg-warning-mark'
                 }
                 aria-hidden
               />

@@ -59,6 +59,7 @@ const webhook = { kind: 'webhook', label: 'Webhook', scheme: 'koda', overlap: 'q
 describe('L18 §9: the editor of an automation', () => {
   it('keeps what is typed while a save is on its way', async () => {
     const { patches } = await open();
+    fireEvent.click(screen.getByRole('button', { name: 'Advanced' }));
     type('Name', 'Renamed');
     fireEvent.click(screen.getByRole('button', { name: /Save changes/ }));
     type(/Description/, 'typed while saving');

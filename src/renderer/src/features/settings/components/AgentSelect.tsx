@@ -15,6 +15,8 @@ export interface AgentSelectProps {
   disabled?: boolean;
   id?: string;
   'aria-label'?: string;
+  /** `plain`: only the words, at the end of a row. */
+  variant?: 'fill' | 'plain';
   className?: string;
 }
 

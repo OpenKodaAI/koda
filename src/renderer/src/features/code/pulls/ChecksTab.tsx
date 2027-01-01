@@ -47,7 +47,7 @@ export function ChecksTab({ pr, host }: ChecksTabProps) {
         </Button>
       </div>
       <CommandError error={rerun.error} />
-      <div className="overflow-hidden rounded-lg border border-line bg-surface">
+      <div className="overflow-hidden rounded-lg bg-surface">
         {sortChecks(pr.checks).map((check) => (
           <CheckRow
             key={check.id}

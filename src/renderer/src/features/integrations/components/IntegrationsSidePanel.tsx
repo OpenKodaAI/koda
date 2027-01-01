@@ -7,19 +7,17 @@ import { legacyEntityId } from '@/services/legacy/fixture-ids';
 import { translateMessage } from '@/shared/i18n/translate-message';
 import { useTranslation } from 'react-i18next';
 import { BrandIcon } from '@/design-system/brands';
-import { Button, Stat, StatusDot, Timestamp } from '@/design-system/primitives';
+import { Button, StatusDot, Timestamp } from '@/design-system/primitives';
 import { useIntegrations } from '../store';
 import { ResultGlyph } from './ResultGlyph';
 
-/** Right panel: how much is connected, what needs fixing and the latest tool calls. */
+/** Right panel: what needs fixing and the latest tool calls. */
 export function IntegrationsSidePanel() {
   const { t } = useTranslation('integrations');
   const integrations = useIntegrationViews().data ?? [];
-  const mcp = useMcpServers();
-  const servers = mcp.data;
+  const servers = useMcpServers().data;
   const agents = useAgentViews().data ?? [];
   const openConnect = useIntegrations((state) => state.openConnect);
-  const connected = integrations.filter((item) => item.status !== 'available').length;
   const attention = integrations.flatMap((integration) =>
     integration.accounts
       .filter((account) => account.status !== 'connected')
@@ -41,23 +39,6 @@ export function IntegrationsSidePanel() {
         .map((row) => (
           <Recent key={row.id} id={row.id} update={setRecent} />
         ))}
-      <div className="grid grid-cols-2 gap-3">
-        <Stat
-          label={t('panel.connected')}
-          value={connected}
-          hint={t('panel.ofTotal', { total: integrations.length })}
-        />
-        {mcp.status === 'ready' && !mcp.hasMore ? (
-          <Stat
-            label={t('panel.mcpServers')}
-            value={servers.length}
-            hint={t('panel.running', {
-              count: servers.filter((s) => s.status === 'running').length,
-            })}
-          />
-        ) : null}
-      </div>
-
       {attention.length + brokenServers.length > 0 ? (
         <section className="flex flex-col gap-2">
           <h2 className="text-2xs font-medium text-fg-muted">{t('panel.attention')}</h2>

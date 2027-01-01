@@ -31,14 +31,9 @@ export function Stat({
 
   return (
     <div className={cn('flex min-w-0 flex-col gap-1', className)}>
-      <span className="text-xs text-fg-muted">{label}</span>
+      <span className="text-xs whitespace-nowrap text-fg-muted">{label}</span>
       <div className="flex items-baseline gap-2">
-        <span
-          className={cn(
-            'font-semibold tracking-tight text-fg tabular',
-            size === 'lg' ? 'text-3xl' : 'text-2xl',
-          )}
-        >
+        <span className={cn('text-fg tabular', size === 'lg' ? 'text-3xl' : 'text-2xl')}>
           {value}
         </span>
         {trend !== undefined ? (

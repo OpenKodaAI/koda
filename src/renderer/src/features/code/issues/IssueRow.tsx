@@ -27,7 +27,7 @@ export function IssueRow({ issue, assigneeId, selected, onOpen }: IssueRowProps)
       onClick={onOpen}
       aria-current={selected || undefined}
       className={cn(
-        'flex w-full items-center gap-3 border-b border-line px-6 py-2.5 text-left transition-colors duration-(--duration-fast) hover:bg-hover max-md:px-4',
+        'flex w-full items-center gap-3 px-6 py-2.5 text-left transition-colors duration-(--duration-fast) hover:bg-hover max-md:px-4',
         selected && 'bg-selected',
       )}
     >

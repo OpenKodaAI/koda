@@ -4,11 +4,6 @@
   "continue": "Continue",
   "progress": "Setup progress",
   "stepOf": "Step {{current}} of {{total}}",
-  "welcome": {
-    "title": "Meet your team",
-    "pitch": "They plan, build and review. You decide.",
-    "start": "Get started"
-  },
   "left": {
     "title": "Koda could not delete everything",
     "host": "Data is still on {{name}}. Delete the folder ~/.koda there by hand.",
@@ -24,25 +19,36 @@
   },
   "connect": {
     "title": "Connect a model",
-    "description": "Paste a key. Koda checks it.",
-    "other": "Other",
+    "description": "Paste a key. Koda knows whose it is.",
     "keyLabel": "{{name}} API key",
     "keyHint": "Kept in your system keychain",
     "keyPlaceholder": "Paste your {{name}} key",
     "test": "Test",
     "invalid": "That key doesn't look right. Check it and try again.",
-    "detect": "Detect Ollama",
     "later": "I'll do this later",
     "error": "Couldn't reach {{name}}. Check your connection and try again.",
     "retry": "Retry",
-    "cli_in_labs": "Using a CLI subscription? Turn it on in Settings → Labs.",
-    "ollama_not_running": "Ollama isn't running.",
-    "detected_one": "Found Ollama with {{count}} local model.",
-    "detected_other": "Found Ollama with {{count}} local models.",
+    "ollama_not_running": "Ollama isn't running. Open it and Koda finds it.",
     "connected_models_one": "Connected · {{count}} model",
     "connected_models_other": "Connected · {{count}} models",
-    "baseUrl": "Base URL",
-    "otherKey": "API key, if it needs one"
+    "otherKey": "API key, if it needs one",
+    "found": "Found {{name}} here",
+    "foundMany": "Found these on your computer",
+    "ready": "Ready to think",
+    "continueWith": "Continue with {{name}}",
+    "use": "Use",
+    "works": "Connected",
+    "connected": "Connected",
+    "account": "Uses your plan",
+    "models_here_one": "{{count}} model, runs here",
+    "models_here_other": "{{count}} models, run here",
+    "more": "Add another",
+    "field": "Key or address",
+    "placeholder": "Paste a key or an address",
+    "address": "Server address",
+    "server": "Model server",
+    "whose": "Whose key is it?",
+    "getKey": "Get a key from {{name}}"
   },
   "vault": {
     "title": "Choose a passphrase",
@@ -56,10 +62,10 @@
   },
   "vault_later_permissions": "Until you choose a passphrase, Koda can't store keys or grant permissions such as trusting a folder, “Always allow” or raising a mode. You can choose one later in Settings.",
   "team": {
-    "title": "Who starts with you?",
-    "continue_one": "Continue with {{count}} teammate",
-    "continue_other": "Continue with {{count}} teammates",
-    "skip": "Continue without a team",
+    "title": "Meet your team",
+    "continue_one": "Start with {{count}} teammate",
+    "continue_other": "Start with {{count}} teammates",
+    "skip": "Start without a team",
     "starters": {
       "lead": {
         "name": "Team lead",
@@ -85,16 +91,8 @@
         "name": "Analyst",
         "role": "Data"
       }
-    }
-  },
-  "style": {
-    "theme": "Theme",
-    "language": "Language",
-    "themes": {
-      "dark": "Dark",
-      "light": "Light",
-      "system": "Match system"
-    }
+    },
+    "line": "Tap to choose who starts with you."
   },
   "ready": {
     "title": "Your team is ready",
@@ -106,5 +104,10 @@
   "commands": {
     "welcome": "Show welcome tour"
   },
-  "extras": "More to set up"
+  "options": {
+    "title": "Optional",
+    "search": "Search by meaning",
+    "servers": "MCP servers from other apps",
+    "look": "Look"
+  }
 }

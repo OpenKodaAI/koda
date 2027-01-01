@@ -43,7 +43,7 @@ it('L15 AC 20: cached search shows its age and prefills a pinned package without
   render(<McpRegistry pick={pick} />);
   expect(query).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText('Search'));
-  expect(screen.getByText(/60,000/)).toBeVisible();
+  expect(screen.getByText('Results from 1 min ago')).toBeVisible();
   expect(screen.getByText('<script>danger</script>')).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: /demo-db/ }));
   expect(pick).toHaveBeenCalledWith(

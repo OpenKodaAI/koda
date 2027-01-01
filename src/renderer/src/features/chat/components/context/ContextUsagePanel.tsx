@@ -146,7 +146,7 @@ export function ContextUsagePanel({
         />
       ) : null}
       {onAutoCompactChange || onCompact || onClear ? (
-        <div className="border-t border-line pt-3">
+        <div className="pt-3">
           <ContextControls
             usage={usage}
             onAutoCompactChange={onAutoCompactChange}

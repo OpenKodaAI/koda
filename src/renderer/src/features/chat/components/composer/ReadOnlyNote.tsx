@@ -7,7 +7,7 @@ export function ReadOnlyNote() {
   return (
     <p
       role="note"
-      className="flex items-start gap-2 rounded-2xl border border-line bg-surface px-3.5 py-3 text-sm text-fg-secondary"
+      className="flex items-start gap-2 rounded-2xl bg-surface px-3.5 py-3 text-sm text-fg-secondary"
     >
       <Eye aria-hidden strokeWidth={1.75} className="mt-0.5 size-4 shrink-0" />
       {t('composer.readOnlyPhone')}

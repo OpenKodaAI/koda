@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { translateMessage } from '@/shared/i18n/translate-message';
 import { dropHeldAnswer, forgetSentAnswer, useAnswerEntry } from '@/shared/lib/deferred-answers';
 import { closedRequest, type PendingBlock } from '../model';
+import { ActivityFold } from './ActivityFold';
 import { McpAppBlock } from './mcp/McpAppBlock';
 import type { MessageBlock } from '@/domain';
 import { CodeBlock } from './code/CodeBlock';
@@ -14,7 +15,9 @@ import { StatsBlock } from './data/StatsBlock';
 import { ComputerBlock } from './computer/ComputerBlock';
 import { DecisionBlock } from './decision/DecisionBlock';
 import { DiffBlock } from './diff/DiffBlock';
+import { AgentsCard } from './entities/AgentsCard';
 import { ArtifactCard } from './entities/ArtifactCard';
+import { ChannelCard } from './entities/ChannelCard';
 import { CiCard } from './entities/CiCard';
 import { IssueCard } from './entities/IssueCard';
 import { PullRequestCard } from './entities/PullRequestCard';
@@ -100,7 +103,11 @@ export function BlockRenderer({ block, context, onChange }: BlockRendererProps) 
     case 'code':
       return <CodeBlock block={block} />;
     case 'diff':
-      return <DiffBlock block={block} context={context} />;
+      return (
+        <ActivityFold block={block}>
+          <DiffBlock block={block} context={context} />
+        </ActivityFold>
+      );
     case 'images':
       return <ImagesBlock block={block} />;
     case 'audio':
@@ -140,6 +147,10 @@ export function BlockRenderer({ block, context, onChange }: BlockRendererProps) 
       return <IssueCard repoId={block.repoId} number={block.number} />;
     case 'artifact':
       return <ArtifactCard artifactId={block.artifactId} agentId={block.agentId} />;
+    case 'agents':
+      return <AgentsCard agentIds={block.agentIds} />;
+    case 'channel':
+      return <ChannelCard conversationId={block.conversationId} />;
     case 'sources':
       return <SourcesBlock block={block} />;
     case 'memory':
@@ -147,17 +158,27 @@ export function BlockRenderer({ block, context, onChange }: BlockRendererProps) 
     case 'error':
       return <ErrorBlock block={block} onRetry={context.retry} freeContext={context.freeContext} />;
     case 'work':
-      return (
-        <WorkBlock block={block} mascot={context.mascot} warning={<Warning context={context} />} />
-      );
+      return <WorkBlock block={block} warning={<Warning context={context} />} />;
     case 'worker':
-      return <WorkerBlock block={block} context={context} />;
+      return (
+        <ActivityFold block={block}>
+          <WorkerBlock block={block} context={context} />
+        </ActivityFold>
+      );
     case 'mcp-app':
       return <McpAppBlock block={block} />;
     case 'plan':
-      return <PlanBlock block={block} mascot={context.mascot} />;
+      return (
+        <ActivityFold block={block}>
+          <PlanBlock block={block} />
+        </ActivityFold>
+      );
     case 'computer':
-      return <ComputerBlock block={block} />;
+      return (
+        <ActivityFold block={block}>
+          <ComputerBlock block={block} />
+        </ActivityFold>
+      );
     default:
       return assertNever(block);
   }

@@ -47,10 +47,7 @@ export function FilesTab({ pr, userName, timeline }: FilesTabProps) {
     );
   return (
     <div className="flex min-h-0 flex-1">
-      <nav
-        aria-label={t('pulls.files')}
-        className="w-64 shrink-0 overflow-y-auto border-r border-line p-1.5"
-      >
+      <nav aria-label={t('pulls.files')} className="w-64 shrink-0 overflow-y-auto p-1.5">
         <TreeNodes nodes={tree} depth={0} selected={file.path} onSelect={setSelected} />
         <MoreRows query={files} />
         <MoreRows query={timeline} />

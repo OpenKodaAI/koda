@@ -137,6 +137,7 @@ export function deriveCallFacts(o: DeriveOptions): CallFacts {
         }
       : null);
   const computer = f.computer?.() ?? (o.tool?.computer ? UNKNOWN_ACTION : undefined);
+  const about = o.tool?.about?.(o.args) ?? [];
   const inexact = inexactLine || (o.facts === undefined && looksRedacted(o.args));
   return {
     ...(f.unconfinedRuntime ? { unconfinedRuntime: true } : {}),
@@ -145,6 +146,7 @@ export function deriveCallFacts(o: DeriveOptions): CallFacts {
     toolName: o.toolName,
     classes: o.classes,
     persistence: f.persistence ?? persistenceOf(o.tool?.persistence),
+    ...(about.length > 0 ? { about } : {}),
     fileTool: f.fileTool ?? o.tool?.fileTool ?? writesNamedPath,
     notExposed: f.notExposed ?? false,
     audienceRefused: f.audienceRefused ?? false,

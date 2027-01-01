@@ -19,7 +19,7 @@ function LeftList({ left }: { left: Left[] }) {
   return (
     <section
       aria-label={t('left.title')}
-      className="w-full max-w-md rounded-lg border border-line bg-surface p-4 text-left"
+      className="w-full max-w-md rounded-lg bg-surface p-4 text-left"
     >
       <h2 className="text-sm font-medium text-fg">{t('left.title')}</h2>
       <ul className="mt-2 flex max-h-40 list-disc flex-col gap-1 overflow-y-auto pl-4 text-sm text-fg-secondary">

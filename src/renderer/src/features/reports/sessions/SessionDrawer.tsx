@@ -49,7 +49,7 @@ export function SessionDrawer({ open, onOpenChange, session, names }: SessionDra
     >
       {session ? (
         <>
-          <div className="flex items-center gap-3 rounded-lg border border-line bg-surface p-3">
+          <div className="flex items-center gap-3 rounded-lg bg-surface p-3">
             {agent ? <AgentAvatar agent={agent} size="lg" showStatus={false} label={null} /> : null}
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="text-2xl font-semibold tracking-tight text-fg tabular">

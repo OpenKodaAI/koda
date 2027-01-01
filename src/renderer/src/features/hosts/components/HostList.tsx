@@ -52,7 +52,7 @@ export function HostList({ autonomy }: { autonomy: HostAutonomySlots }) {
   const dialog = target && { host: target, open, onOpenChange: setOpen };
   return (
     <>
-      <ul className="flex flex-col divide-y divide-line">
+      <ul className="flex flex-col">
         <li className="flex min-h-13 items-center gap-3 py-3 text-sm text-fg">
           <HostMark host={{ kind: 'local', status: 'online' }} />
           {t('thisComputer', here)}

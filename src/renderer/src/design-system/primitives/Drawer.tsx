@@ -2,11 +2,12 @@ import { X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Dialog as RDialog } from 'radix-ui';
 import type { ReactNode } from 'react';
-import { duration, ease } from '@/design-system/tokens';
+import { duration, spring } from '@/design-system/tokens';
 import { cn } from '@/shared/lib/cn';
 import { useReducedMotion } from '@/shared/preferences';
 import { IconButton } from './IconButton';
 import { handleOpenAutoFocus, type InitialFocus } from './initial-focus';
+import { SheetHandle, useSheet } from './sheet';
 
 export interface DrawerProps {
   open: boolean;
@@ -31,7 +32,10 @@ export interface DrawerProps {
   onOpenAutoFocus?: (event: Event) => void;
 }
 
-/** Right-side sheet over the page for details and secondary flows. Slides in over 240ms. */
+/**
+ * Right-side sheet over the page for details and secondary flows. Slides in with a spring. In a
+ * narrow window it comes from below and can be pulled down.
+ */
 export function Drawer({
   open,
   onOpenChange,
@@ -48,6 +52,7 @@ export function Drawer({
   onOpenAutoFocus,
 }: DrawerProps) {
   const reduced = useReducedMotion();
+  const sheet = useSheet(() => onOpenChange(false));
 
   return (
     <RDialog.Root open={open} onOpenChange={onOpenChange}>
@@ -69,16 +74,17 @@ export function Drawer({
               {...(description ? {} : { 'aria-describedby': undefined })}
             >
               <motion.div
-                style={{ width }}
+                style={sheet ? undefined : { width }}
                 className={cn(
-                  'fixed inset-y-2 right-2 z-50 flex max-w-[calc(100vw-1rem)] flex-col rounded-xl bg-overlay text-fg shadow-lg outline-none',
+                  'fixed inset-y-2 right-2 z-50 flex max-w-[calc(100vw-1rem)] flex-col rounded-2xl bg-overlay text-fg shadow-lg outline-none',
                   className,
+                  sheet?.className,
                 )}
                 initial={reduced ? { opacity: 0 } : { x: '100%', opacity: 0 }}
                 animate={{
                   x: 0,
                   opacity: 1,
-                  transition: { duration: reduced ? 0 : duration.slow, ease: ease.out },
+                  transition: reduced ? { duration: 0 } : spring.open,
                 }}
                 exit={
                   reduced
@@ -86,12 +92,24 @@ export function Drawer({
                     : {
                         x: '100%',
                         opacity: 0,
-                        transition: { duration: duration.base, ease: ease.inOut },
+                        transition: spring.close,
                       }
                 }
+                {...sheet?.motion}
               >
+                {sheet ? (
+                  <div {...sheet.grip} className="-mb-2 flex h-5 shrink-0 touch-none">
+                    <SheetHandle />
+                  </div>
+                ) : null}
                 {header ?? (
-                  <header className="flex min-h-12 items-center gap-3 border-b border-line px-4 py-2">
+                  <header
+                    {...sheet?.grip}
+                    className={cn(
+                      'flex min-h-13 items-center gap-3 px-5 pt-2',
+                      sheet?.grip.className,
+                    )}
+                  >
                     <div className="flex min-w-0 flex-1 flex-col">
                       {title ? (
                         <RDialog.Title className="truncate text-base font-medium">
@@ -114,11 +132,18 @@ export function Drawer({
                 {header && title ? (
                   <RDialog.Title className="sr-only">{title}</RDialog.Title>
                 ) : null}
-                <div className={cn('min-h-0 flex-1 overflow-y-auto p-4 text-sm', bodyClassName)}>
+                <div
+                  className={cn('min-h-0 flex-1 overflow-y-auto px-5 py-4 text-sm', bodyClassName)}
+                >
                   {children}
                 </div>
                 {footer ? (
-                  <footer className="flex items-center justify-end gap-2 border-t border-line px-4 py-3">
+                  <footer
+                    className={cn(
+                      'flex items-center justify-end gap-2 px-5 pt-2 pb-5',
+                      sheet && '*:flex-1',
+                    )}
+                  >
                     {footer}
                   </footer>
                 ) : null}

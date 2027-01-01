@@ -55,7 +55,7 @@ export function PageQuestion({
         tabIndex={-1}
         onSubmit={send}
         onKeyDown={key}
-        className="m-auto flex w-full max-w-sm flex-col gap-3 rounded-lg border border-line bg-overlay p-4 text-sm shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="m-auto flex w-full max-w-sm flex-col gap-3 rounded-lg bg-overlay p-4 text-sm shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <h4 id={title} className="font-medium text-fg">
           {t(leaving ? 'takeover.dialog.leaves' : 'takeover.dialog.page')}

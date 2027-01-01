@@ -52,7 +52,7 @@ describe('third-party notices (L29 §5.12)', () => {
       'ws',
       'react',
       'lucide-react',
-      '@fontsource-variable/inter',
+      '@fontsource-variable/geist',
       '@noble/ciphers',
     ])
       expect(text).toContain(`] ${name} `);

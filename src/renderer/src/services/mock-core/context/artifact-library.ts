@@ -124,6 +124,18 @@ export function revise(
   bytes: Uint8Array,
   mime: string,
 ) {
+  store(state, row, author, contentHash, bytes, mime);
+  signal(state, row);
+}
+/** `revise` without the event, for what was there before the mock Core started. */
+export function store(
+  state: MockState,
+  row: ArtifactRow,
+  author: ArtifactVersion['author'],
+  contentHash: string,
+  bytes: Uint8Array,
+  mime: string,
+) {
   const item = row.item;
   item.currentVersion++;
   item.updatedAt = state.kernel.iso();
@@ -140,7 +152,6 @@ export function revise(
     bytes: copy ? bytes : undefined,
     mime,
   });
-  signal(state, row);
 }
 export async function track(state: MockState, agentId: string, path: string) {
   if (!permitted(state, agentId, path)) fail('artifact.path_forbidden');

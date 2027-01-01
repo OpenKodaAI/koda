@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ModelIcon } from '@/design-system/brands';
 import { AgentAvatar } from '@/design-system/mascots';
-import { Card, DataTable, type DataTableColumn } from '@/design-system/primitives';
+import { DataTable, type DataTableColumn } from '@/design-system/primitives';
 import type { UsageBreakdownRow } from '@/services';
 import { cn } from '@/shared/lib/cn';
 import { shareOf, sortable, trendOf } from '../lib/report-utils';
@@ -142,15 +142,13 @@ export function BreakdownTable({ kind, rows, names, selectedId, onSelect }: Brea
   ];
 
   return (
-    <Card className="overflow-hidden">
-      <DataTable
-        columns={columns}
-        rows={rows}
-        getRowId={(row) => row.id}
-        selectedId={selectedId}
-        onRowClick={(row) => onSelect(row.id)}
-        defaultSort={{ id: 'cost', direction: 'desc' }}
-      />
-    </Card>
+    <DataTable
+      columns={columns}
+      rows={rows}
+      getRowId={(row) => row.id}
+      selectedId={selectedId}
+      onRowClick={(row) => onSelect(row.id)}
+      defaultSort={{ id: 'cost', direction: 'desc' }}
+    />
   );
 }

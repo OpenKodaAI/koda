@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { AnimatedNumber, Card, Stat } from '@/design-system/primitives';
+import { AnimatedNumber, Stat } from '@/design-system/primitives';
 import { Sparkline, useElementSize } from '@/design-system/charts';
 
 export interface StatCardProps {
@@ -16,7 +16,7 @@ export interface StatCardProps {
   animationKey: string;
 }
 
-/** One headline number of the stat row, with a tweening value and a sparkline. */
+/** One headline number of the stat row, with a tweening value and a sparkline under it. */
 export function StatCard({
   label,
   value,
@@ -30,7 +30,7 @@ export function StatCard({
 }: StatCardProps) {
   const [ref, { width }] = useElementSize<HTMLDivElement>();
   return (
-    <Card className="gap-3 p-4">
+    <div className="flex min-w-0 flex-col gap-4">
       <Stat
         label={label}
         value={<AnimatedNumber value={value} format={format} />}
@@ -50,6 +50,6 @@ export function StatCard({
           />
         ) : null}
       </div>
-    </Card>
+    </div>
   );
 }

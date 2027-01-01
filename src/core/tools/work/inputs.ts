@@ -1,5 +1,6 @@
 import * as z from 'zod';
-import { AgentIdSchema } from '@koda/contracts/entities/agent-parts';
+import { AGENT_LIMITS, AgentIdSchema } from '@koda/contracts/entities/agent-parts';
+import { ConversationIdSchema } from '@koda/contracts/entities/conversation';
 import { RoutineIdSchema } from '@koda/contracts/entities/automation-runs';
 import { MessageBlockSchema } from '@koda/contracts/entities/message-blocks';
 import { ModelIdSchema } from '@koda/contracts/entities/model';
@@ -12,7 +13,7 @@ import {
   TaskPrioritySchema,
   TaskTitleSchema,
 } from '@koda/contracts/entities/tasks';
-import { WorkerIdSchema } from '@koda/contracts/entities/workers';
+import { CHANNEL_LIMITS, WorkerIdSchema } from '@koda/contracts/entities/workers';
 import { LabelNameSchema, WorkflowStateIdSchema } from '@koda/contracts/entities/workflow';
 import { CursorSchema } from '@koda/contracts/rpc/common';
 import { RoutineCreateSchema } from '../meta/routine-input';
@@ -32,6 +33,11 @@ export const WORK_TOOL_LIMITS = {
   delegateLabelMax: 60,
   reasonMax: 500,
   resultBlocksMax: 20,
+  /** L19 §3.5: new agents, new channels and invitations together. The owner counts them. */
+  teamWritesPerRun: 10,
+  agentsPerCall: 5,
+  /** Two rows of an approval card, so the person reads all of it before they say yes. */
+  agentInstructionsMax: 4_000,
 } as const;
 
 const IsoTime = z.iso.datetime();
@@ -42,6 +48,11 @@ const taskFields = {
 };
 const Instruction = z.string().trim().min(1).max(WORK_TOOL_LIMITS.instructionMax);
 const Markdown = z.string().trim().min(1).max(WORK_TOOL_LIMITS.channelTextMax);
+const AgentIds = z
+  .array(AgentIdSchema)
+  .min(1)
+  .max(CHANNEL_LIMITS.members)
+  .refine((ids) => new Set(ids).size === ids.length, { message: 'an agent is listed twice' });
 const byRoutine = { routine_id: RoutineIdSchema };
 
 export const workToolInputs = {
@@ -121,6 +132,37 @@ export const workToolInputs = {
     on: z.enum(['host', 'desktop']).optional(),
     wait: z.boolean().default(false),
   }),
+
+  team_list: z.strictObject({}),
+  agent_create: z.strictObject({
+    agents: z
+      .array(
+        z.strictObject({
+          name: z.string().trim().min(1).max(AGENT_LIMITS.nameMax),
+          role: z.string().trim().min(1).max(AGENT_LIMITS.roleMax),
+          description: z.string().trim().max(AGENT_LIMITS.descriptionMax).optional(),
+          instructions: z
+            .string()
+            .trim()
+            .min(AGENT_LIMITS.instructionsMin)
+            .max(WORK_TOOL_LIMITS.agentInstructionsMax),
+        }),
+      )
+      .min(1)
+      .max(WORK_TOOL_LIMITS.agentsPerCall),
+  }),
+  channel_create: z.strictObject({
+    title: z
+      .string()
+      .trim()
+      .min(1)
+      .max(CHANNEL_LIMITS.titleMax)
+      .regex(/[^#\s]/),
+    agent_ids: AgentIds,
+    /** Absent: the agent that makes it. */
+    lead_agent_id: AgentIdSchema.optional(),
+  }),
+  channel_invite: z.strictObject({ conversation_id: ConversationIdSchema, agent_ids: AgentIds }),
 } as const;
 
 export type WorkToolInputs = typeof workToolInputs;

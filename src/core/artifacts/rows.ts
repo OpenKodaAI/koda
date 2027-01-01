@@ -140,6 +140,15 @@ export function database(deps: ArtifactDeps) {
       nextCursor: rows.length > input.limit ? String(offset + input.limit) : null,
     };
   }
+  // A worker of the conversation has one of its own; what it makes belongs to who asked for it.
+  const made = conn.prepare(`with here(id) as (
+      select id from conversations where id=@id or parent_conversation_id=@id)
+    select a.* from artifacts a where a.state='present' and (
+      (a.origin_kind='conversation' and a.origin_id in here)
+      or exists(select 1 from artifact_versions v join runs r on r.id=v.run_id
+        where v.artifact_id=a.id and r.conversation_id in here))
+    order by a.updated_at desc,a.id`);
+  const ofConversation = (id: string) => made.all({ id }) as Row[];
   const search: SearchSource = {
     kind: 'artifact',
     projectionVersion: 2,
@@ -187,6 +196,7 @@ export function database(deps: ArtifactDeps) {
     view,
     detail,
     list,
+    ofConversation,
     search,
     exclusions,
     save(row: Row) {

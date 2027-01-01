@@ -34,8 +34,10 @@ async function enterMarker(page: Page, desktop: DesktopScenario, prefix: string)
 
 async function draft(page: Page, desktop: DesktopScenario) {
   await button(page, 'Add MCP server').press('Enter');
+  await button(page, 'Fill in by hand').click();
   await field(page, 'Name').fill(name);
   await field(page, 'Command').fill(process.execPath);
+  await button(page, 'Advanced').click();
   await field(page, 'Working directory').fill(desktop.homeDir);
   await button(page, 'Add argument').click();
   await field(page, 'Argument 1').fill(realpathSync('test/fixtures/mcp-launch/management.mjs'));
@@ -251,6 +253,8 @@ test('L15 AC 4: immediately reopening a cleared directory accepts it and still d
   const cleared = await get();
   expect(cleared.config.cwd).toBeUndefined();
   await menu(page, 'Edit server');
+  // Nothing is set there any more, so the part is closed.
+  await button(page, 'Advanced').click();
   await expect(input).toHaveValue('');
   await input.fill('in progress');
   await rpc(app, 'mcp.consent', { id, configHash: cleared.configHash });

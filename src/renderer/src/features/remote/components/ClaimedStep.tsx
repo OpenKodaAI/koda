@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { PairingProgress } from '@/services';
-import type { DeviceScope } from '../lib/text';
+import type { DeviceScope, Lifetime } from '../lib/text';
 import { LifetimeSelect } from './LifetimeSelect';
 import { ScopeFields } from './ScopeFields';
 
@@ -9,8 +9,8 @@ export interface ClaimedStepProps {
   scopes: DeviceScope[];
   offered?: readonly DeviceScope[];
   onScopes: (scopes: DeviceScope[]) => void;
-  lifetime: number;
-  onLifetime: (days: number) => void;
+  lifetime: Lifetime;
+  onLifetime: (days: Lifetime) => void;
 }
 
 /** A device asks. The digits prove that it is the one in the hand of the person. */
@@ -39,7 +39,7 @@ export function ClaimedStep({
         </p>
       </div>
       <ScopeFields value={scopes} {...(offered ? { offered } : {})} onChange={onScopes} />
-      <LifetimeSelect label={t('pair.lifetime')} value={lifetime} onChange={onLifetime} />
+      <LifetimeSelect label={t('lifetime.label')} value={lifetime} onChange={onLifetime} />
     </>
   );
 }

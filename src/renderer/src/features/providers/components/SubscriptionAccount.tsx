@@ -65,11 +65,11 @@ export function SubscriptionAccount({ provider }: { provider: Provider }) {
   return (
     <>
       {current && (
-        <div className="flex items-center gap-3 rounded-lg border border-line bg-inset px-3 py-2.5">
+        <div className="flex min-h-control-xl items-center gap-3">
           <CircleUserRound strokeWidth={1.75} className="size-5 shrink-0 text-fg-muted" />
           <div className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-sm font-medium">{current.label}</span>
-            <span className="truncate text-xs text-fg-muted">
+            <span className="truncate text-base text-fg">{current.label}</span>
+            <span className="truncate text-sm text-fg-muted">
               {account && provider.plan
                 ? t('connection.signedInPlan', { plan: provider.plan.name })
                 : account

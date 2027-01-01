@@ -27,6 +27,7 @@ export function SearchInput({
   return (
     <Input
       type="search"
+      variant="pill"
       size={size}
       value={value}
       onChange={(event) => onValueChange(event.target.value)}
@@ -48,12 +49,12 @@ export function SearchInput({
               aria-label={clearLabel}
               title={clearLabel}
               onClick={() => onValueChange('')}
-              className="-mr-1 flex size-5 items-center justify-center rounded-xs text-fg-muted transition-colors duration-(--duration-fast) hover:bg-hover hover:text-fg"
+              className="-mr-1.5 flex size-5 animate-scale-in items-center justify-center rounded-full text-fg-muted transition-colors duration-(--duration-fast) hover:bg-hover hover:text-fg"
             >
               <X strokeWidth={1.75} className="size-3.5!" />
             </button>
           ) : kbd ? (
-            <Kbd keys={kbd} />
+            <Kbd keys={kbd} className="max-md:hidden" />
           ) : null}
         </>
       }

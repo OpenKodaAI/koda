@@ -44,7 +44,7 @@ export function WorktreeRow({ worktree }: WorktreeRowProps) {
             <span
               role="img"
               aria-label={t('row.checksFailing')}
-              className="size-1.5 rounded-full bg-danger"
+              className="size-1.5 rounded-full bg-danger-mark"
             />
           ) : null}
         </span>

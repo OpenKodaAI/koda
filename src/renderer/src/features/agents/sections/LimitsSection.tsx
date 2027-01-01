@@ -1,35 +1,25 @@
-import { Footprints, Layers, Timer, type LucideIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Input } from '@/design-system/primitives';
+import { ControlRow, Fold, Input } from '@/design-system/primitives';
 import { AGENT_RUN_LIMITS } from '@/services';
 import { useDraft } from '../store/draft-context';
 import { DayBudget } from './DayBudget';
 import { SectionFrame } from './SectionFrame';
-import { SettingRow } from './SettingRow';
 
 type Limit = keyof typeof AGENT_RUN_LIMITS;
 const limits = ['taskLimit', 'maxSteps', 'maxRunMinutes'] as const;
-const icons: Record<Limit, LucideIcon> = {
-  taskLimit: Layers,
-  maxSteps: Footprints,
-  maxRunMinutes: Timer,
-};
 
 /** L10 §9: how much one agent does at once, in one run and in one day. */
 export function LimitsSection() {
   const { t } = useTranslation('agents');
   return (
     <SectionFrame section="limits">
-      <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium">{t('limits.run')}</h3>
-        <div className="divide-y divide-line rounded-lg border border-line bg-surface">
-          {limits.map((name) => (
-            <LimitRow key={name} name={name} />
-          ))}
-        </div>
-      </div>
       <DayBudget />
+      <Fold level={3} title={t('limits.run')} className="gap-0">
+        {limits.map((name) => (
+          <LimitRow key={name} name={name} />
+        ))}
+      </Fold>
     </SectionFrame>
   );
 }
@@ -38,7 +28,6 @@ export function LimitsSection() {
 function LimitRow({ name }: { name: Limit }) {
   const { t } = useTranslation('agents');
   const id = useId();
-  const Icon = icons[name];
   const all = useDraft((state) => state.draft.limits);
   const set = useDraft((state) => state.set);
   const [typed, setTyped] = useState<string>();
@@ -50,9 +39,8 @@ function LimitRow({ name }: { name: Limit }) {
   };
   const invalid = read(text) === undefined;
   return (
-    <SettingRow
+    <ControlRow
       title={<label htmlFor={id}>{t(`limits.${name}.label`)}</label>}
-      icon={<Icon strokeWidth={1.75} />}
       info={t(`limits.${name}.hint`)}
       description={
         invalid ? (

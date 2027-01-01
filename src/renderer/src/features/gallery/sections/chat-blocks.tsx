@@ -33,6 +33,8 @@ const typeIndex = {
   ci: true,
   issue: true,
   artifact: true,
+  agents: true,
+  channel: true,
   sources: true,
   memory: true,
   error: true,

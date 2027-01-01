@@ -41,7 +41,7 @@ export function PairedPeople({ accountId, people, agent }: Props) {
       {people.length === 0 ? (
         <p className="text-fg-muted">{t('bridge.nobody')}</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-line">
+        <ul className="flex flex-col">
           {people.map((person) => {
             const name = person.label || person.externalUserId;
             return (

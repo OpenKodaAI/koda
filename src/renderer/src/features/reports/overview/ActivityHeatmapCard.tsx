@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Heatmap, useElementSize } from '@/design-system/charts';
 import { hueColor } from '@/design-system/mascots';
-import { Card, CardBody, CardDescription, CardHeader, CardTitle } from '@/design-system/primitives';
+import { ReportSection } from '../components/ReportSection';
 import { useDates } from '@/shared/preferences';
 import { useFormatters } from '../lib/use-formatters';
 
@@ -29,14 +29,8 @@ export function ActivityHeatmapCard({ rows }: ActivityHeatmapCardProps) {
   const cell = Math.max(8, Math.min(20, Math.floor(((width - labelWidth) / 24) * 0.8)));
 
   return (
-    <Card>
-      <CardHeader>
-        <div>
-          <CardTitle>{t('overview.activity')}</CardTitle>
-          <CardDescription>{t('overview.activityHint')}</CardDescription>
-        </div>
-      </CardHeader>
-      <CardBody>
+    <ReportSection title={t('overview.activity')}>
+      <div>
         <div ref={ref} className="w-full overflow-hidden">
           {width > 0 ? (
             <Heatmap
@@ -52,7 +46,7 @@ export function ActivityHeatmapCard({ rows }: ActivityHeatmapCardProps) {
             />
           ) : null}
         </div>
-        <div className="mt-3 flex items-center justify-end gap-1.5 text-2xs text-fg-muted">
+        <div className="mt-3 flex items-center justify-end gap-1.5 text-xs text-fg-muted">
           <span>{t('overview.less')}</span>
           {[0.1, 0.35, 0.6, 0.85, 1].map((v) => (
             <span
@@ -63,7 +57,7 @@ export function ActivityHeatmapCard({ rows }: ActivityHeatmapCardProps) {
           ))}
           <span>{t('overview.more')}</span>
         </div>
-      </CardBody>
-    </Card>
+      </div>
+    </ReportSection>
   );
 }

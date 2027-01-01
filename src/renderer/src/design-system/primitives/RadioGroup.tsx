@@ -52,7 +52,7 @@ export function RadioGroup<V extends string = string>({
       className={cn(
         'flex',
         orientation === 'vertical' ? 'flex-col' : 'flex-row flex-wrap',
-        card ? 'gap-2' : orientation === 'vertical' ? 'gap-2' : 'gap-4',
+        card ? 'gap-2 max-md:gap-1.5' : orientation === 'vertical' ? 'gap-2' : 'gap-4',
         card && orientation === 'horizontal' && '[&>*]:flex-1',
         className,
       )}
@@ -66,7 +66,7 @@ export function RadioGroup<V extends string = string>({
             className={cn(
               'group/radio flex items-start gap-2.5',
               card &&
-                'rounded-lg border border-line bg-surface p-3 transition-colors duration-(--duration-fast) ease-out hover:border-line-strong has-[[data-state=checked]]:border-ring has-[[data-state=checked]]:bg-hover',
+                'rounded-xl bg-surface p-3.5 ring-1 ring-inset ring-transparent transition-[background-color,box-shadow] duration-(--duration-fast) ease-out hover:bg-raised has-[[data-state=checked]]:bg-raised has-[[data-state=checked]]:ring-fg/70 max-md:px-3 max-md:py-2.5',
               option.disabled && 'opacity-50',
             )}
           >
@@ -76,7 +76,7 @@ export function RadioGroup<V extends string = string>({
                 value={option.value}
                 disabled={option.disabled}
                 className={cn(
-                  'flex size-4 shrink-0 items-center justify-center rounded-full border border-fg-faint bg-surface',
+                  'flex size-4 shrink-0 items-center justify-center rounded-full border border-fg-faint bg-control',
                   'transition-colors duration-(--duration-fast) ease-out hover:border-ring',
                   'data-[state=checked]:border-accent data-[state=checked]:bg-accent',
                 )}

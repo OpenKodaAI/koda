@@ -24,7 +24,7 @@ function ImageHosts() {
   const local = useDataLayer().target !== 'pwa';
   const rows = hosts.data?.items ?? [];
   return (
-    <SettingGroup id="imageHosts">
+    <SettingGroup advanced id="imageHosts">
       <SettingRow
         bare
         id="remoteImages"

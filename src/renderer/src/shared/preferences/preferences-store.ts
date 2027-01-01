@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { Locale, Preferences, ThemePreference } from '@/domain';
 import type { DateChoice } from '@/shared/lib/dates';
 import { startupParam } from '@/shared/lib/platform';
+import type { ActivityDetail } from './activity-detail';
 import { readBoot, writeBoot } from './boot-cache';
 import { preferencesFromSettings, preferencesToSettings } from './preferences-map';
 import { localOnlyWriter, type SettingsWriter, type SettingValues } from './values';
@@ -16,6 +17,7 @@ export interface AppPreferences extends Preferences, Required<Omit<DateChoice, '
   /** Interface font size in px, 12–15. 13 is the design baseline. */
   fontSize: number;
   chatWidth: ChatWidth;
+  activityDetail: ActivityDetail;
 }
 
 export const fontSizeRange = { min: 12, max: 15, base: 13 } as const;
@@ -34,6 +36,7 @@ export const preferenceDefaults: AppPreferences = {
   telemetry: false,
   fontSize: fontSizeRange.base,
   chatWidth: 'comfortable',
+  activityDetail: 'normal',
   dateFormat: 'auto',
   timeFormat: 'auto',
   timezone: 'auto',

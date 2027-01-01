@@ -21,8 +21,8 @@ export interface OverviewTabProps {
 }
 
 /**
- * Plans vs API per provider, spend by provider per day, headline stats, the usage chart, cost
- * breakdowns, activity heatmap and budget.
+ * What it cost and who it went to, per day, then the headline stats, the plans, the usage chart,
+ * cost breakdowns, activity heatmap and budget.
  */
 export function OverviewTab({ report, names }: OverviewTabProps) {
   // Another range or filter replays the entrance; a call that finishes only moves the numbers.
@@ -30,29 +30,33 @@ export function OverviewTab({ report, names }: OverviewTabProps) {
   const animationKey = [report.range, ...Object.values(filters)].join();
   const chosen = useReportsStore((s) => s.basis);
   const basis = chosen ?? defaultBasis(report);
+  // What is paid as you go is a line of the spend above; a plan also has a limit to watch.
+  const plans = report.byProvider.filter((row) => row.plan);
   const container = useVariants(sections);
   const item = useVariants(listItem);
 
   return (
     <motion.div
-      className="@container flex flex-col gap-4"
+      className="@container flex flex-col gap-14"
       variants={container}
       initial="hidden"
       animate="visible"
     >
-      <motion.div variants={item}>
-        <ProviderPlansCard rows={report.byProvider} totals={report.totals} names={names} />
-      </motion.div>
       <motion.div variants={item}>
         <SpendCard report={report} basis={basis} names={names} animationKey={animationKey} />
       </motion.div>
       <motion.div variants={item}>
         <StatRow report={report} animationKey={animationKey} />
       </motion.div>
+      {plans.length > 0 ? (
+        <motion.div variants={item}>
+          <ProviderPlansCard rows={plans} names={names} />
+        </motion.div>
+      ) : null}
       <motion.div variants={item}>
         <UsageChartCard report={report} animationKey={animationKey} />
       </motion.div>
-      <motion.div variants={item} className="grid gap-4 @4xl:grid-cols-2">
+      <motion.div variants={item} className="grid gap-x-12 gap-y-14 @4xl:grid-cols-2">
         <CostByModelCard
           rows={report.byModel}
           totals={report.totals}
@@ -69,7 +73,7 @@ export function OverviewTab({ report, names }: OverviewTabProps) {
       </motion.div>
       <motion.div
         variants={item}
-        className="grid gap-4 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+        className="grid gap-x-12 gap-y-14 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
       >
         <ActivityHeatmapCard rows={report.activityHeatmap} />
         <BudgetCard budget={report.budget} />

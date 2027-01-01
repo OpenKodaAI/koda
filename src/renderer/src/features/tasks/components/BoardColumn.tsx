@@ -87,7 +87,7 @@ export function BoardColumn({
       animate={{ opacity: 1 }}
       transition={layout}
       style={{ height: drag.height }}
-      className="shrink-0 rounded-lg border border-dashed border-line-strong bg-hover"
+      className="shrink-0 rounded-2xl bg-hover"
     />
   ) : null;
 
@@ -161,7 +161,7 @@ export function BoardColumn({
         <IconButton
           label={t('column.collapse', { status: name })}
           size="sm"
-          className="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
+          className="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100"
           onClick={() => onCollapsedChange(true)}
         >
           <FoldHorizontal strokeWidth={1.75} />
@@ -169,7 +169,7 @@ export function BoardColumn({
         <IconButton
           label={t('column.add', { status: name })}
           size="sm"
-          className="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
+          className="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100"
           onClick={() => onAdd(state.id)}
         >
           <Plus strokeWidth={1.75} />
@@ -182,7 +182,7 @@ export function BoardColumn({
       >
         {items}
         {onShowClosed && !over ? (
-          <div className="flex flex-col items-center gap-1 rounded-lg border border-dashed border-line p-3 text-center text-xs text-fg-muted">
+          <div className="flex flex-col items-center gap-1 rounded-lg p-3 text-center text-xs text-fg-muted">
             {total === undefined
               ? t('column.closedHidden')
               : t('column.closedCount', { count: total })}
@@ -191,7 +191,7 @@ export function BoardColumn({
             </Button>
           </div>
         ) : visible.length === 0 && !over ? (
-          <div className="flex h-20 items-center justify-center rounded-lg border border-dashed border-line text-xs text-fg-muted">
+          <div className="flex h-20 items-center justify-center rounded-lg text-xs text-fg-muted">
             {t('column.empty')}
           </div>
         ) : null}

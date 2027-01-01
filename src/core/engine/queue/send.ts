@@ -230,11 +230,12 @@ export function sendIn(
         provenance: attendedRun(routed.mode === null ? 'user' : 'channel', principal),
         inputMessageId: messageId,
         inputOrigin,
+        ...(routed.listening ? { listening: true } : {}),
       });
       runIds.push(id);
       runId ??= id;
     }
-    channels.accepted(tx, messageId, routed, runIds);
+    channels.accepted(tx, messageId, routed, runIds, principal);
   }
   if (!runId) throw new KodaError('core.internal', { detail: 'send queued no run' });
   attachSend(ctx, tx, input, principal, messageId, runId);

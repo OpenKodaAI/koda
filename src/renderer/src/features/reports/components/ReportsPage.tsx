@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Page, PageBody, PageHeader, TabPanel, TabPanels, Tabs } from '@/design-system/primitives';
 import { useQuery } from '@/services';
-import { RightPanelContent, usePageTab } from '@/shared/layout';
+import { RightPanelContent, usePageBar, usePageTab } from '@/shared/layout';
 import { BreakdownTab } from '../breakdown/BreakdownTab';
 import { isEmptyReport } from '../lib/report-utils';
 import { useReportsStore } from '../lib/reports-store';
@@ -12,7 +12,7 @@ import { LimitsTab } from '../limits/LimitsTab';
 import { OverviewTab } from '../overview/OverviewTab';
 import { SessionsTab } from '../sessions/SessionsTab';
 import { BudgetDialog } from '../overview/BudgetDialog';
-import { ReportsActions } from './ReportsActions';
+import { ReportsActions, ReportsRange } from './ReportsActions';
 import { ReportsEmpty } from './ReportsEmpty';
 import { ReportsRightPanel } from './ReportsRightPanel';
 import { ReportsState } from './ReportsState';
@@ -27,6 +27,7 @@ export function ReportsPage() {
   const filters = useReportsStore((s) => s.filters);
   const [tab, setTab] = useState<ReportTab>('overview');
   const names = useNames();
+  const phone = usePageBar() !== null;
 
   const query = useQuery('reports.usage', { range, ...filters });
   const report = query.data;
@@ -58,8 +59,13 @@ export function ReportsPage() {
     <Page className="@container/reports">
       <PageHeader
         title={t('title')}
-        icon={<ChartColumn strokeWidth={1.75} />}
-        actions={<ReportsActions report={report} pending={query.refetching} />}
+        // The limits are what the providers say now: no range, no filter and nothing to export.
+        actions={
+          tab === 'limits' ? undefined : (
+            <ReportsActions report={report} pending={query.refetching} />
+          )
+        }
+        search={phone && tab !== 'limits' ? <ReportsRange fullWidth /> : undefined}
         tabs={
           <Tabs
             value={tab}
@@ -69,7 +75,7 @@ export function ReportsPage() {
           />
         }
       />
-      <PageBody maxWidth="lg">
+      <PageBody maxWidth="lg" className="px-6 pt-6 pb-16">
         <div aria-busy={query.status === 'loading' || query.refetching}>{body()}</div>
       </PageBody>
       {report ? <BudgetDialog budget={report.budget} /> : null}

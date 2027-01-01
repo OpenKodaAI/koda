@@ -40,11 +40,11 @@ export function TaskList({ tasks, lists, agents, agentOrder, selectedId, onOpen 
   const groups = groupTasks(tasks, groupBy, agentOrder, states);
 
   return (
-    <div className="@container px-4 pt-2 pb-6" role="list" aria-label={t('view.list')}>
+    <div className="@container px-4 pt-2 pb-6 max-md:px-2" role="list" aria-label={t('view.list')}>
       <div
         className={cn(
           listGrid,
-          'sticky top-0 z-10 h-8 border-b border-line bg-canvas px-3 text-2xs font-medium text-fg-muted',
+          'sticky top-0 z-10 h-8 bg-canvas px-3 text-2xs font-medium text-fg-muted max-md:hidden',
         )}
         aria-hidden
       >
@@ -59,12 +59,12 @@ export function TaskList({ tasks, lists, agents, agentOrder, selectedId, onOpen 
       {groups.map((group) => {
         const isCollapsed = collapsed.includes(group.id);
         return (
-          <section key={group.id} role="listitem" className="mt-2">
+          <section key={group.id} role="listitem" className="mt-4">
             <button
               type="button"
               aria-expanded={!isCollapsed}
               onClick={() => toggleGroup(group.id)}
-              className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm font-medium outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
+              className="flex h-8 w-full items-center gap-2 rounded-xl px-2 text-left text-sm text-fg-secondary transition-colors duration-(--duration-fast) hover:bg-hover hover:text-fg"
             >
               <ChevronRight
                 strokeWidth={1.75}

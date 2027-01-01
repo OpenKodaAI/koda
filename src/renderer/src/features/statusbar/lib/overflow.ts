@@ -4,19 +4,19 @@ export type StatusItemId =
   | 'needsYou'
   | 'today'
   | 'branch'
+  | 'system'
+  | 'killSwitch'
   | 'terminals'
   | 'ports'
   | 'memory'
   | 'hosts'
   | 'remote'
-  | 'sync'
-  | 'notifications'
-  | 'killSwitch';
+  | 'sync';
 
-/** How much of each usage chip is drawn: everything, no mini bar, or percentages only. */
-export type UsageLevel = 'full' | 'no-bar' | 'no-label';
+/** How much of each usage chip is drawn: everything, or the percentage only. */
+export type UsageLevel = 'full' | 'no-bar';
 
-export const usageLevels: UsageLevel[] = ['full', 'no-bar', 'no-label'];
+export const usageLevels: UsageLevel[] = ['full', 'no-bar'];
 
 export interface StatusMeasurements {
   /** Width of each provider chip at each level, keyed by provider id. */
@@ -27,8 +27,6 @@ export interface StatusMeasurements {
   items: Partial<Record<StatusItemId, number>>;
   /** Gap between neighbouring items. */
   gap: number;
-  /** Space kept free between the left and right groups. */
-  spacer: number;
 }
 
 export interface StatusPlan {
@@ -40,6 +38,10 @@ export interface StatusPlan {
   hidden: Set<StatusItemId>;
 }
 
+/** The navigation sits in the middle, so each side of it has the same room and gives way alone. */
+const LEFT: readonly StatusItemId[] = ['agents', 'needsYou'];
+const RIGHT: readonly StatusItemId[] = ['branch', 'today', 'system', 'killSwitch'];
+
 type Step =
   | { kind: 'hide'; item: StatusItemId }
   | { kind: 'level'; level: UsageLevel }
@@ -47,45 +49,45 @@ type Step =
   | { kind: 'collapse-all' };
 
 /**
- * Order in which things give way as the window narrows. Right-side items go first (right to left),
- * usage chips lose bars then labels, providers fold into +N (the most constrained one last), and
- * "Today", usage and "Needs you" hold out longest. "Needs you" never hides.
+ * Order in which the left gives way as the window narrows: usage chips lose their bar, providers
+ * fold into +N (the most constrained one last), then the count of running agents. "Needs you"
+ * never hides.
  */
-function steps(providerCount: number): Step[] {
+function leftSteps(providerCount: number): Step[] {
   return [
-    { kind: 'hide', item: 'notifications' },
-    { kind: 'hide', item: 'sync' },
-    { kind: 'hide', item: 'hosts' },
-    { kind: 'hide', item: 'remote' },
-    { kind: 'hide', item: 'memory' },
-    { kind: 'hide', item: 'ports' },
-    { kind: 'hide', item: 'terminals' },
     { kind: 'level', level: 'no-bar' },
-    { kind: 'hide', item: 'branch' },
-    { kind: 'level', level: 'no-label' },
-    { kind: 'hide', item: 'agents' },
     ...Array.from({ length: Math.max(0, providerCount - 1) }, (): Step => ({ kind: 'collapse' })),
-    { kind: 'hide', item: 'today' },
+    { kind: 'hide', item: 'agents' },
     { kind: 'collapse-all' },
   ];
 }
 
-/** Total width a plan needs. */
-export function planWidth(plan: StatusPlan, m: StatusMeasurements): number {
-  const widths: number[] = [];
-  for (const id of plan.visibleProviders) widths.push(m.usage[id]?.[plan.level] ?? 0);
-  if (plan.collapsedProviders.length) widths.push(m.overflow);
-  for (const [id, width] of Object.entries(m.items) as [StatusItemId, number][]) {
-    if (width > 0 && !plan.hidden.has(id)) widths.push(width);
-  }
+/** The right gives up the branch, then the day. The machine and the kill switch stay. */
+const rightSteps: Step[] = [
+  { kind: 'hide', item: 'branch' },
+  { kind: 'hide', item: 'today' },
+];
+
+function total(widths: number[], gap: number): number {
   const shown = widths.filter((width) => width > 0);
-  return (
-    shown.reduce((sum, width) => sum + width, 0) + Math.max(0, shown.length - 1) * m.gap + m.spacer
-  );
+  return shown.reduce((sum, width) => sum + width, 0) + Math.max(0, shown.length - 1) * gap;
+}
+
+const itemWidths = (ids: readonly StatusItemId[], plan: StatusPlan, m: StatusMeasurements) =>
+  ids.map((id) => (plan.hidden.has(id) ? 0 : (m.items[id] ?? 0)));
+
+/** The width that each side of a plan needs. */
+export function planWidths(plan: StatusPlan, m: StatusMeasurements) {
+  const usage = plan.visibleProviders.map((id) => m.usage[id]?.[plan.level] ?? 0);
+  const folded = plan.collapsedProviders.length ? m.overflow : 0;
+  return {
+    left: total([...usage, folded, ...itemWidths(LEFT, plan, m)], m.gap),
+    right: total(itemWidths(RIGHT, plan, m), m.gap),
+  };
 }
 
 /**
- * Picks the richest layout that fits in `available` pixels.
+ * Picks the richest layout that fits in `available` pixels on each side of the navigation.
  * `providers` must be ordered most constrained first.
  */
 export function planStatusBar(
@@ -99,11 +101,13 @@ export function planStatusBar(
     collapsedProviders: [],
     hidden: new Set(),
   };
-  if (planWidth(plan, m) <= available) return plan;
-
-  for (const step of steps(providers.length)) {
+  for (const step of leftSteps(providers.length)) {
+    if (planWidths(plan, m).left <= available) break;
     plan = apply(plan, step);
-    if (planWidth(plan, m) <= available) return plan;
+  }
+  for (const step of rightSteps) {
+    if (planWidths(plan, m).right <= available) break;
+    plan = apply(plan, step);
   }
   return plan;
 }

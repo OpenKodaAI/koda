@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DeviceList, PairButton, RemoteState } from '@/features/remote';
+import { DeviceList, LifetimeChoice, PairButton, RemoteState } from '@/features/remote';
 import { useCommand, type RemoteReach, type RemoteStatus } from '@/services';
 import { Button } from '@/design-system/primitives';
 import { translateMessage } from '@/shared/i18n/translate-message';
 import { LocalOnly } from '../components/LocalOnly';
-import { NumberSetting } from '../components/NumberSetting';
 import { QueryNotice } from '../components/QueryNotice';
 import { SettingGroup } from '../components/SettingGroup';
 import { SettingRow } from '../components/SettingRow';
 import { SettingSwitch } from '../components/SettingSwitch';
+import { useSettingsStore } from '../lib/settings-store';
 import { useSettingValues } from '../lib/use-setting-values';
 import { ReachFields } from '../remote/ReachFields';
 import { ReachRow } from '../remote/ReachRow';
@@ -24,7 +24,8 @@ export function RemoteSection() {
   if (!status) return <QueryNotice query={remote.query} />;
   const base = values?.['automations.webhookBaseUrl'];
   return (
-    <LocalOnly>
+    // The computers over SSH are above it on the same page.
+    <LocalOnly said>
       <WayIn status={status} remote={remote} />
       <Devices status={status} configure={remote.configure} />
       {values ? (
@@ -44,6 +45,7 @@ function WayIn({ status, remote }: { status: RemoteStatus; remote: ReturnType<ty
   const disable = useCommand('remote.disable');
   const [picked, setPicked] = useState<RemoteReach>();
   const { configure } = remote;
+  const alwaysAwake = useSettingsStore((values) => values.keepAwake);
   const reach = picked ?? status.reach;
   const lacksAddress = (next: RemoteReach) =>
     (next === 'tunnel' && !status.publicOrigin) || (next === 'relay' && !status.relay);
@@ -58,7 +60,7 @@ function WayIn({ status, remote }: { status: RemoteStatus; remote: ReturnType<ty
   const switching = enable.state === 'pending' || disable.state === 'pending';
   const error = remote.error ?? (status.enabled ? disable.error : enable.error);
   return (
-    <SettingGroup untitled id="remoteAccess">
+    <SettingGroup id="remoteAccess">
       <SettingRow
         id="remoteEnabled"
         below={
@@ -96,13 +98,16 @@ function WayIn({ status, remote }: { status: RemoteStatus; remote: ReturnType<ty
         onPick={pick}
       />
       <ReachFields status={status} reach={reach} configure={configure} />
-      <SettingRow id="remoteKeepAwake" detail={t('remote:awake')}>
-        <SettingSwitch
-          rowId="remoteKeepAwake"
-          checked={status.keepAwake}
-          onCheckedChange={(keepAwake) => void configure('remoteKeepAwake', { keepAwake })}
-        />
-      </SettingRow>
+      {/* The computer is awake for as long as Koda is open, so there is nothing to choose here. */}
+      {alwaysAwake ? null : (
+        <SettingRow id="remoteKeepAwake" detail={t('remote:awake')}>
+          <SettingSwitch
+            rowId="remoteKeepAwake"
+            checked={status.keepAwake}
+            onCheckedChange={(keepAwake) => void configure('remoteKeepAwake', { keepAwake })}
+          />
+        </SettingRow>
+      )}
     </SettingGroup>
   );
 }
@@ -116,14 +121,15 @@ function Devices({ status, configure }: { status: RemoteStatus; configure: Confi
       description={listening ? undefined : t('remoteAccess.pairNeedsOn')}
       action={<PairButton days={status.deviceLifetimeDays} disabled={!listening} />}
     >
-      <NumberSetting
-        id="deviceLifetime"
-        value={status.deviceLifetimeDays}
-        min={1}
-        max={365}
-        unit={t('units.days', { count: status.deviceLifetimeDays })}
-        onSave={(deviceLifetimeDays) => configure('deviceLifetime', { deviceLifetimeDays })}
-      />
+      <SettingRow id="deviceLifetime">
+        <LifetimeChoice
+          label={t('rows.deviceLifetime.label')}
+          value={status.deviceLifetimeDays}
+          onChange={(deviceLifetimeDays) =>
+            void configure('deviceLifetime', { deviceLifetimeDays })
+          }
+        />
+      </SettingRow>
       <SettingRow
         id="remoteDeviceList"
         below={

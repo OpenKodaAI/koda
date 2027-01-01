@@ -27,7 +27,7 @@ export function ActivitySection({ integration, agents }: ActivitySectionProps) {
   return (
     <DrawerSection title={t('drawer.activity')}>
       {items.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-line px-3 py-4 text-center text-xs text-fg-muted">
+        <p className="rounded-lg px-3 py-4 text-center text-xs text-fg-muted">
           {t('drawer.noActivity')}
         </p>
       ) : (

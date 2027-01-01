@@ -2,7 +2,7 @@ import { motion } from 'motion/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ResizeHandle } from '@/design-system/primitives';
-import { duration, ease } from '@/design-system/tokens';
+import { spring } from '@/design-system/tokens';
 import { Sidebar } from '@/features/sidebar';
 import { SIDEBAR_MAX, SIDEBAR_MIN, useLayout } from '@/shared/layout';
 import { useReducedMotion } from '@/shared/preferences';
@@ -24,7 +24,7 @@ export function SidebarDock() {
       className="relative h-full shrink-0"
       initial={false}
       animate={{ width: collapsed ? RAIL_WIDTH : width }}
-      transition={{ duration: reduced || resizing ? 0 : duration.slow, ease: ease.out }}
+      transition={reduced || resizing ? { duration: 0 } : spring.page}
     >
       <Sidebar
         width={width}

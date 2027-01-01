@@ -63,13 +63,13 @@ describe('providers store (UI state only, L30 §5.9 row 18)', () => {
     useProviders.getState().setTab('models');
     useProviders.getState().openModel('b1');
     expect(Object.keys(useProviders.getState()).sort()).toEqual([
-      'addOpen',
+      'adding',
       'authView',
       'drawerModelId',
       'openModel',
       'select',
       'selectedId',
-      'setAddOpen',
+      'setAdding',
       'setAuthView',
       'setTab',
       'tab',

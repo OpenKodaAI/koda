@@ -16,8 +16,8 @@ export interface SectionHeadingProps {
 /** `Tasks ›`: the title of a section opens its screen. */
 export function SectionHeading({ id, title, to, children }: SectionHeadingProps) {
   return (
-    <header className="flex min-h-7 items-center gap-3">
-      <h2 id={id} className="shrink-0 text-base font-semibold text-fg">
+    <header className="flex min-h-9 items-center gap-3">
+      <h2 id={id} className="shrink-0 text-lg font-semibold text-fg">
         <Link to={to} className={cn(quietLink, 'group inline-flex items-center gap-1')}>
           {title}
           <ChevronRight

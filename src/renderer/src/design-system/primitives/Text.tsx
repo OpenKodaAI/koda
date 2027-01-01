@@ -7,7 +7,7 @@ import { cn } from '@/shared/lib/cn';
  */
 export const textStyles = {
   /** Page and dialog titles. */
-  heading: 'text-lg font-medium text-fg',
+  heading: 'text-lg text-fg',
   /** Card, section and list-item titles. */
   title: 'text-base font-medium text-fg',
   /** Row titles in dense lists and tables. */
@@ -19,9 +19,9 @@ export const textStyles = {
   /** Counts, times, ids and other small facts. */
   meta: 'text-xs text-fg-muted',
   /** Small headings above groups (not uppercase). */
-  overline: 'text-2xs font-medium text-fg-muted',
+  overline: 'text-2xs text-fg-muted',
   /** Big numbers in stats and reports. */
-  display: 'text-2xl font-semibold text-fg tabular',
+  display: 'text-2xl text-fg tabular',
 } as const;
 
 export type TextVariant = keyof typeof textStyles;

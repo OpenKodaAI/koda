@@ -1,34 +1,35 @@
 import { ApprovalWarning } from '@/features/providers';
 import { useAnswerGate } from '@/features/computer';
 import { translateMessage } from '@/shared/i18n/translate-message';
-import { ChevronLeft, ChevronRight, LocateFixed } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SkillApprovalReview } from '@/features/agents';
 import { AgentAvatar } from '@/design-system/mascots';
 import { fadeUp, useVariants } from '@/design-system/motion';
-import { Button, IconButton } from '@/design-system/primitives';
+import { Button } from '@/design-system/primitives';
 import { ON_THIS_COMPUTER } from '@/services';
 import { approvalFacts } from '@/shared/lib/approval-facts';
 import { useAnswerEntries } from '@/shared/lib/deferred-answers';
 import { useReducedMotion } from '@/shared/preferences';
 import { cn } from '@/shared/lib/cn';
-import { formatDuration } from '@/shared/lib/format';
-import { useNow } from '@/shared/live';
 import {
   answerDecision,
   canAnswer,
   canUndo,
   cancelOf,
   deferDecision,
-  pendingAnnouncement,
   revealMessage,
+  revealRequest,
   submitForm,
 } from '../model';
 import { DecisionBlock, FormBlock } from '../blocks';
 import { useChat } from '../chat-context';
 import { composerInputId } from '../composer/Composer';
+import { useNarrowWindow } from '@/shared/hooks/use-window-width';
+import { useIsOnScreen } from './on-screen';
+import { Expiry, PendingAnnouncer } from './PendingExpiry';
+import { PendingPager } from './PendingPager';
 import { usePendingRequests } from './use-pending-requests';
 
 export interface PendingRequestCardProps {
@@ -36,8 +37,8 @@ export interface PendingRequestCardProps {
 }
 
 /**
- * Unanswered decisions and forms, one at a time, pinned above the composer as a single row.
- * The full request stays in the conversation; it opens here only on demand.
+ * Unanswered decisions and forms, one at a time, as a single row that floats over the composer. The
+ * full request stays in the conversation; it opens here only on demand.
  */
 export function PendingRequestCard({ ref }: PendingRequestCardProps) {
   const { t } = useTranslation('chat');
@@ -59,6 +60,9 @@ export function PendingRequestCard({ ref }: PendingRequestCardProps) {
   const local = useRef<HTMLDivElement | null>(null);
 
   const { screen } = useAnswerGate(current?.block.id);
+  // A phone asks in one place: where the request stands in the conversation. The card leads there.
+  const narrow = useNarrowWindow();
+  const inSight = useIsOnScreen(current?.block.id);
 
   const decide = (optionId: string, clickAt?: number) =>
     current ? answerDecision(current.block.id, optionId, clickAt) : Promise.resolve(false);
@@ -98,7 +102,7 @@ export function PendingRequestCard({ ref }: PendingRequestCardProps) {
     return () => element.removeEventListener('keydown', onKeyDown);
   });
 
-  if (!current) return null;
+  if (!current || (narrow && inSight)) return null;
   const agent = agentById(current.agentId);
   const name = agent?.name ?? conversation.title;
   const label =
@@ -118,7 +122,7 @@ export function PendingRequestCard({ ref }: PendingRequestCardProps) {
   const elsewhere = !ON_THIS_COMPUTER && fields.some((field) => field.kind === 'secret');
   const answerLabel = elsewhere
     ? t('common:actions.open')
-    : current.block.type === 'form'
+    : current.block.type === 'form' && !narrow
       ? t('pending.fillIn', { count: fields.length })
       : t('pending.answer');
 
@@ -132,76 +136,59 @@ export function PendingRequestCard({ ref }: PendingRequestCardProps) {
       exit="exit"
       role="region"
       aria-label={label}
-      className="flex flex-col rounded-xl bg-raised shadow-float outline-none focus-visible:ring-3 focus-visible:ring-hover"
+      className="flex flex-col rounded-2xl bg-raised shadow-float outline-none focus-visible:ring-3 focus-visible:ring-hover"
     >
-      <div className="flex min-h-11 flex-wrap items-center gap-x-2.5 gap-y-1 py-1.5 pr-1.5 pl-2.5">
+      <div className="flex min-h-12 items-center gap-2.5 py-1.5 pr-2 pl-2.5">
         {agent ? (
           <AgentAvatar agent={agent} mood="waiting" size="sm" label={null} animated={false} />
         ) : null}
-        <div className="flex min-w-0 flex-1 basis-48 flex-col">
-          <span
-            className={cn('text-sm font-medium text-fg', expanded ? 'wrap-anywhere' : 'truncate')}
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* The question is the way to where it was asked. */}
+          <button
+            type="button"
+            title={current.messageId ? t('pending.show') : undefined}
+            disabled={!current.messageId}
+            onClick={() => current.messageId && revealMessage(current.messageId, reduced)}
+            className={cn(
+              'max-w-full self-start rounded-sm text-left text-sm font-medium text-fg outline-none',
+              'focus-visible:ring-2 focus-visible:ring-ring enabled:hover:underline enabled:hover:underline-offset-4',
+              expanded ? 'wrap-anywhere' : 'truncate',
+            )}
           >
             {current.block.id.startsWith('eli_')
               ? translateMessage({ key: current.block.title })
               : current.block.title}
-          </span>
+          </button>
           <ApprovalWarning approval={current.approval?.source} />
           <span className="truncate text-xs text-fg-muted">
-            {label}
+            {narrow ? t('pending.needsYou') : label}
             {current.block.expiresAt ? <Expiry expiresAt={current.block.expiresAt} /> : null}
-            {pending.length > 1 ? (
-              <span className="tabular">
-                {' · '}
-                {t('pending.position', { index: index + 1, total: pending.length })}
-              </span>
-            ) : null}
           </span>
         </div>
-        <div className="ml-auto flex items-center gap-2.5">
-          {pending.length > 1 ? (
-            <>
-              <IconButton
-                label={t('pending.previous')}
-                size="sm"
-                onClick={() => setCursor((index - 1 + pending.length) % pending.length)}
-              >
-                <ChevronLeft strokeWidth={1.75} />
-              </IconButton>
-              <IconButton
-                label={t('pending.next')}
-                size="sm"
-                onClick={() => setCursor((index + 1) % pending.length)}
-              >
-                <ChevronRight strokeWidth={1.75} />
-              </IconButton>
-            </>
-          ) : null}
-          <IconButton
-            label={t('pending.show')}
-            title={t('pending.show')}
-            size="sm"
-            disabled={!current.messageId}
-            onClick={() => current.messageId && revealMessage(current.messageId, reduced)}
-          >
-            <LocateFixed strokeWidth={1.75} />
-          </IconButton>
-          <Button
-            variant={expanded ? 'secondary' : 'primary'}
-            size="sm"
-            aria-expanded={expanded}
-            onClick={() => setOpen(expanded ? null : current.key)}
-          >
-            {expanded ? t('pending.hide') : answerLabel}
-          </Button>
-        </div>
+        <PendingPager index={index} total={pending.length} onGo={setCursor} next={narrow} />
+        <Button
+          size="sm"
+          variant={expanded ? 'secondary' : 'primary'}
+          aria-expanded={expanded}
+          onClick={() => {
+            const toggle = () => setOpen(expanded ? null : current.key);
+            if (narrow && !expanded)
+              revealRequest(current.messageId, current.block.id, toggle, reduced);
+            else toggle();
+          }}
+        >
+          {expanded ? t('pending.hide') : answerLabel}
+        </Button>
       </div>
       <PendingAnnouncer
         expiresAt={current.block.expiresAt ?? null}
         held={answers[current.block.id]?.phase === 'held'}
       />
       {expanded ? (
-        <div key={current.key} className="max-h-[40vh] overflow-y-auto px-1.5 pb-1.5">
+        <div
+          key={current.key}
+          className="max-h-[min(40vh,24rem)] overflow-y-auto overscroll-contain px-1.5 pb-1.5"
+        >
           {current.approval?.skillId && (
             <SkillApprovalReview id={current.approval.skillId} approvalId={current.approval.id} />
           )}
@@ -229,45 +216,5 @@ export function PendingRequestCard({ ref }: PendingRequestCardProps) {
         </div>
       ) : null}
     </motion.div>
-  );
-}
-
-/**
- * What a screen reader hears (polite, never every tick): that the answer is held and can be undone,
- * and the expiry at its thresholds.
- */
-function PendingAnnouncer({ expiresAt, held }: { expiresAt: string | null; held: boolean }) {
-  const { t } = useTranslation('chat');
-  const now = useNow(expiresAt ? 5_000 : 60_000);
-  const secondsLeft = expiresAt ? Math.round((Date.parse(expiresAt) - now) / 1_000) : null;
-  const line = pendingAnnouncement({ held, secondsLeft });
-  return (
-    <p aria-live="polite" aria-atomic className="sr-only">
-      {line ? t(`pending.announce.${line}`) : ''}
-    </p>
-  );
-}
-
-/** "· Expires in 23h" for an approval that expires (L09 §5.8 item 6). */
-function Expiry({ expiresAt }: { expiresAt: string | null }) {
-  const slow = useNow(30_000);
-  if (!expiresAt) return null;
-  // Close to the end the count moves by the second; far from it, by the half minute.
-  return Date.parse(expiresAt) - slow < 5 * 60_000 ? (
-    <Countdown expiresAt={expiresAt} interval={1_000} />
-  ) : (
-    <Countdown expiresAt={expiresAt} interval={30_000} />
-  );
-}
-
-function Countdown({ expiresAt, interval }: { expiresAt: string; interval: number }) {
-  const { t } = useTranslation('chat');
-  const now = useNow(interval);
-  const left = Math.max(0, Math.round((Date.parse(expiresAt) - now) / 1_000));
-  return (
-    <span className="tabular">
-      {' · '}
-      {left === 0 ? t('pending.expired') : t('pending.expires', { time: formatDuration(left) })}
-    </span>
   );
 }

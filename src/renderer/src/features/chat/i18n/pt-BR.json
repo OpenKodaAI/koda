@@ -1,4 +1,13 @@
 {
+  "activity": {
+    "label": "Atividade do agente",
+    "compact": "Compacta",
+    "compactHint": "Uma linha para a resposta inteira",
+    "normal": "Normal",
+    "normalHint": "Uma linha para cada trecho de trabalho",
+    "verbose": "Verbosa",
+    "verboseHint": "Cada passo, com raciocínio e saída"
+  },
   "title": "Chat",
   "link_mismatch": "Confira o destino",
   "cancelLink": "Cancelar",
@@ -19,6 +28,8 @@
     "messageFromYou": "Você às {{time}}",
     "attachment": "Anexo",
     "isThinking": "{{name}} está pensando",
+    "listening": "O time está lendo…",
+    "next": "A seguir: {{names}}",
     "rewound_one": "Histórico desfeito · {{count}} mensagem",
     "rewound_other": "Histórico desfeito · {{count}} mensagens",
     "rewoundPartial": "Histórico desfeito · {{count}}+ mensagens",
@@ -135,9 +146,9 @@
     "more": "Mostrar mais recursos"
   },
   "composer": {
-    "readOnlyPhone": "Este celular só pode ler. No seu computador, Configurações → Acesso remoto decide se ele pode escrever.",
+    "readOnlyPhone": "Este celular só pode ler. No seu computador, Configurações → Dispositivos decide se ele pode escrever.",
     "placeholderDm": "Mensagem para {{name}}…",
-    "placeholderChannel": "Mensagem em #{{name}} — @ para mencionar um agente",
+    "placeholderChannel": "Mensagem em #{{name}} ou @agente",
     "placeholderSession": "Pergunte o que quiser, @ para citar arquivos, / para comandos",
     "add": "Adicionar arquivos e mais",
     "uploadFile": "Enviar arquivo",
@@ -165,6 +176,8 @@
     "cancelRecording": "Descartar gravação",
     "queue": "Colocar na fila",
     "queued": "Na fila",
+    "queuedMore_one": "Mais {{count}} na fila",
+    "queuedMore_other": "Mais {{count}} na fila",
     "sendNow": "Enviar agora",
     "attachmentsOnly_one": "{{count}} anexo",
     "attachmentsOnly_other": "{{count}} anexos",
@@ -184,13 +197,14 @@
     "cancelPlan": "Cancelar modo de planejamento"
   },
   "pending": {
+    "needsYou": "Precisa de você",
     "decision": "{{name}} precisa de uma decisão sua",
     "form": "{{name}} precisa de alguns detalhes",
     "position": "{{index}} de {{total}}",
     "show": "Mostrar na conversa",
     "previous": "Pedido anterior",
     "next": "Próximo pedido",
-    "answer": "Responder à pergunta",
+    "answer": "Responder",
     "onHost": "Em {{host}}.",
     "hide": "Ocultar",
     "fillIn_one": "Preencher",
@@ -215,6 +229,9 @@
       "tool": "Permitir {{tool}}?",
       "fill": "Preencher um acesso salvo?",
       "screen": "Assumir o controle da tela?",
+      "agents": "Adicionar ao seu time?",
+      "channel": "Criar este canal?",
+      "invite": "Adicionar a este canal?",
       "instructions.write": "Alterar as instruções?",
       "egress": "Permitir acesso à rede?",
       "limit": "Passar de um limite?",
@@ -246,6 +263,7 @@
     }
   },
   "status": {
+    "listening": "O time está lendo",
     "thinking": "{{name}} está pensando…",
     "working": "Trabalhando…",
     "replying": "{{name}} está respondendo…",
@@ -298,22 +316,19 @@
     "descriptionSession": "{{name}} trabalha nesta worktree. Descreva a mudança e ele planeja, edita e testa.",
     "suggestions": {
       "dm": {
-        "a": "No que devo focar hoje?",
-        "b": "Resuma o que mudou desde ontem",
-        "c": "Escreva uma atualização sobre o lançamento",
-        "d": "No que você está trabalhando agora?"
+        "a": "Com o que você pode me ajudar?",
+        "b": "No que devo focar hoje?",
+        "c": "Resuma o que mudou desde ontem"
       },
       "channel": {
-        "a": "Como está o lançamento de sexta?",
+        "a": "Em que pé estamos?",
         "b": "@everyone mandem o status em uma linha",
-        "c": "O que está nos travando agora?",
-        "d": "Planejem o resto da semana"
+        "c": "O que está nos travando agora?"
       },
       "session": {
         "a": "Explique como essa parte do código funciona",
         "b": "Encontre e corrija o teste que está falhando",
-        "c": "/plan a mudança antes de editar",
-        "d": "Revise minhas alterações não commitadas"
+        "c": "Revise minhas alterações não commitadas"
       }
     }
   },

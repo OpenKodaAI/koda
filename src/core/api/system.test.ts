@@ -238,7 +238,8 @@ describe('health, activity and metrics (L01 §3.3)', () => {
     });
     await expect(client.system.activity({})).resolves.toMatchObject({
       runningRuns: 0,
-      keepAwake: false,
+      // The setting of L01 §5.6 is on by default.
+      keepAwake: true,
     });
     await expect(client.system.v1.metrics({})).resolves.toEqual({
       uptimeMs: 4_000,

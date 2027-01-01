@@ -3,7 +3,6 @@ import type {
   AgentMood,
   FileChange,
   Pipeline,
-  Provider,
   PullRequest,
   Repo,
   Task,
@@ -13,7 +12,6 @@ import type {
   WorkflowState,
   Worktree,
 } from '@/domain';
-import { knownWindows, type KnownUsageWindow } from '@/shared/models';
 
 export type HomePull = Pick<
   PullRequest,
@@ -137,32 +135,6 @@ export function summarizeAgents(
     .sort((a, b) => stateRank[a.entry.state] - stateRank[b.entry.state] || a.index - b.index)
     .map(({ entry }) => entry);
   return { team };
-}
-
-export interface TightestLimit {
-  provider: Provider;
-  window: KnownUsageWindow;
-}
-
-/**
- * The usage window closest to its limit across connected providers; ties reset sooner first.
- * Same ordering as the status bar's usage chips.
- */
-export function tightestLimit(providers: Provider[]): TightestLimit | undefined {
-  let best: TightestLimit | undefined;
-  for (const provider of providers) {
-    if (provider.status !== 'connected') continue;
-    for (const window of knownWindows(provider.usage)) {
-      if (
-        !best ||
-        window.used > best.window.used ||
-        (window.used === best.window.used && window.resetsInSeconds < best.window.resetsInSeconds)
-      ) {
-        best = { provider, window };
-      }
-    }
-  }
-  return best;
 }
 
 export interface CurrentWorktree {

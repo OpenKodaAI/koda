@@ -65,26 +65,26 @@ export function FileDrop({
         onDrop={onDrop}
         data-over={over || undefined}
         className={cn(
-          'group flex w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong text-center',
+          'group flex w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-line-strong text-center',
           'transition-[background-color,border-color] duration-(--duration-fast) ease-out',
           'hover:border-ring hover:bg-hover disabled:pointer-events-none disabled:opacity-50',
-          'data-[over]:border-info data-[over]:bg-info-soft',
+          'data-[over]:border-ai data-[over]:bg-ai-soft',
           size === 'sm' ? 'px-4 py-4' : 'px-6 py-8',
           className,
         )}
       >
         <span
           className={cn(
-            'flex items-center justify-center rounded-md bg-hover text-fg-muted transition-[color,transform] duration-(--duration-base) ease-out',
-            'group-data-[over]:-translate-y-0.5 group-data-[over]:text-info [&_svg]:size-4',
-            size === 'sm' ? 'size-7' : 'size-9',
+            'flex text-fg-muted transition-[color,transform] duration-(--duration-base) ease-out',
+            'group-hover:-translate-y-0.5 group-hover:text-fg group-data-[over]:-translate-y-1 group-data-[over]:text-ai',
+            size === 'sm' ? '[&_svg]:size-5' : '[&_svg]:size-6',
           )}
         >
           {icon ?? <Upload strokeWidth={1.75} />}
         </span>
         <span className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium text-fg">{title}</span>
-          {hint ? <span className="text-xs text-fg-muted">{hint}</span> : null}
+          <span className="text-base text-fg">{title}</span>
+          {hint ? <span className="text-sm text-fg-muted">{hint}</span> : null}
         </span>
       </button>
       <input

@@ -23,9 +23,9 @@ const toneText: Record<BadgeTone, string> = {
 
 const toneDot: Record<BadgeTone, string> = {
   neutral: 'bg-fg-faint',
-  success: 'bg-success',
-  warning: 'bg-warning',
-  danger: 'bg-danger',
+  success: 'bg-success-mark',
+  warning: 'bg-warning-mark',
+  danger: 'bg-danger-mark',
   info: 'bg-info',
   ai: 'bg-ai',
 };
@@ -45,8 +45,8 @@ const badgeVariants = cva(
     variants: {
       variant: {
         quiet: 'gap-1.5 font-normal',
-        soft: 'gap-1 rounded-sm px-1.5',
-        solid: 'gap-1 rounded-sm px-1.5 text-on-solid',
+        soft: 'gap-1 rounded-full px-2',
+        solid: 'gap-1 rounded-full px-2 text-on-solid',
       },
       tone: {
         neutral: '',
@@ -64,7 +64,7 @@ const badgeVariants = cva(
     compoundVariants: [
       { variant: ['soft', 'solid'], size: 'sm', className: 'h-4.5' },
       { variant: ['soft', 'solid'], size: 'md', className: 'h-5' },
-      { variant: 'soft', tone: 'neutral', className: 'bg-hover text-fg-secondary' },
+      { variant: 'soft', tone: 'neutral', className: 'bg-control text-fg-secondary' },
       { variant: 'soft', tone: 'success', className: 'bg-success-soft text-success' },
       { variant: 'soft', tone: 'warning', className: 'bg-warning-soft text-warning' },
       { variant: 'soft', tone: 'danger', className: 'bg-danger-soft text-danger' },

@@ -4,12 +4,13 @@ import { useHostName } from '@/features/hosts';
 import { PhoneAnswer } from '@/features/phone';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Kbd } from '@/design-system/primitives';
+import { AnswerBar, Button, Kbd } from '@/design-system/primitives';
 import { toApprovalCard, useQuery, type CoreInboxItem } from '@/services';
 import { translateMessage } from '@/shared/i18n/translate-message';
 import { rememberApprovals } from '@/shared/lib/approval-facts';
 import { undoHeldAnswer, useAnswerEntry } from '@/shared/lib/deferred-answers';
 import { cn } from '@/shared/lib/cn';
+import { lasts } from '@/shared/lib/lasting-answer';
 import { answer } from '../lib/commands';
 import type { DecisionOption, InboxEntry } from '../lib/inbox-view';
 import { DecisionAnswered } from './DecisionAnswered';
@@ -59,6 +60,9 @@ export function DecisionBox({ item }: DecisionBoxProps) {
     );
 
   const card = approval.data ? toApprovalCard(approval.data, translateMessage) : undefined;
+  const rule = card?.rule ? (
+    <p className="text-sm wrap-anywhere text-fg-secondary">{card.rule}</p>
+  ) : undefined;
   return (
     <section aria-label={t('kinds.decision')} className="rounded-xl bg-raised shadow-float">
       <div className="flex flex-col gap-3 p-4">
@@ -79,15 +83,19 @@ export function DecisionBox({ item }: DecisionBoxProps) {
         {card ? (
           <DecisionFacts card={card} noSandbox={approval.data?.details.noSandbox === true} />
         ) : null}
-        {card?.rule ? <p className="text-sm wrap-anywhere text-fg-secondary">{card.rule}</p> : null}
-        <PhoneAnswer approvalId={approvalId} label={(option) => label(option as DecisionOption)}>
+        <PhoneAnswer
+          approvalId={approvalId}
+          label={(option) => label(option as DecisionOption)}
+          note={rule}
+        >
           {options.length ? (
             <>
               <PointerOnlyNotice gate={gate} />
-              <div className="flex flex-wrap items-center gap-2">
-                {options.map((option, index) => {
+              <AnswerBar
+                note={rule}
+                answers={options.map((option, index) => {
                   const primary = PRIMARY.includes(option);
-                  return (
+                  const button = (
                     <Button
                       key={option}
                       variant={primary ? 'primary' : 'secondary'}
@@ -106,8 +114,9 @@ export function DecisionBox({ item }: DecisionBoxProps) {
                       )}
                     </Button>
                   );
+                  return { id: option, lead: primary, lasting: lasts(option), button };
                 })}
-              </div>
+              />
             </>
           ) : (
             <p className="text-sm text-fg-muted">{t('decision.elsewhere')}</p>

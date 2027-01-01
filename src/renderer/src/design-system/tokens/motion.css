@@ -1,21 +1,33 @@
 /*
  * Motion tokens and shared keyframes.
- * Rule of thumb: UI feedback ≤ 180ms, layout ≤ 240ms, nothing above 300ms
- * except ambient loops (mascots, shimmer), which pause under reduced motion.
+ * Colour answers in 120ms. What moves is a spring, always interruptible: pressing, a control that
+ * changes, a page that gives way, a panel that opens. Loops are for live state only, and everything
+ * pauses under reduced motion.
  */
 :root {
   --duration-instant: 80ms;
   --duration-fast: 120ms;
   --duration-base: 180ms;
   --duration-slow: 240ms;
+  /* The length of each spring curve of tokens/index.css. */
+  --duration-press: 160ms;
+  --duration-control: 240ms;
+  --duration-page: 350ms;
+  --duration-open: 500ms;
 }
 
 @theme {
   --animate-fade-in: fade-in var(--duration-base) var(--ease-out) both;
-  --animate-fade-up: fade-up var(--duration-slow) var(--ease-out) both;
-  --animate-scale-in: scale-in var(--duration-base) var(--ease-out) both;
+  --animate-fade-up: fade-up var(--duration-page) var(--ease-page) both;
+  --animate-scale-in: scale-in var(--duration-control) var(--ease-control) both;
+  --animate-focus-in: focus-in var(--duration-page) var(--ease-page) both;
+  --animate-page-in: page-in var(--duration-page) var(--ease-page) both;
+  --animate-draw: draw 320ms var(--ease-out) 50ms both;
+  --animate-ping-soft: ping-soft 1.6s var(--ease-out) infinite;
   --animate-shimmer: shimmer 1.6s linear infinite;
   --animate-shimmer-soft: shimmer 2.4s var(--ease-in-out) infinite;
+  --animate-skeleton:
+    fade-in 400ms var(--ease-out) 300ms both, shimmer 2.4s var(--ease-in-out) infinite;
   --animate-pulse-soft: pulse-soft 2s var(--ease-in-out) infinite;
   --animate-spin: spin 0.9s linear infinite;
   --animate-caret: caret 1s steps(1) infinite;
@@ -34,7 +46,38 @@
   @keyframes scale-in {
     from {
       opacity: 0;
-      transform: scale(0.96);
+      transform: scale(0.94);
+    }
+  }
+  /* What is inside a shape arrives after it, and comes into focus. */
+  @keyframes focus-in {
+    from {
+      opacity: 0;
+      filter: blur(8px);
+    }
+  }
+  /* A page that gives way to another one. */
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateX(14px);
+    }
+  }
+  /* A tick that draws itself: `pathLength={1}` and a dash of 1. */
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  /* A ring leaves the dot of something live, once in a while. */
+  @keyframes ping-soft {
+    from {
+      opacity: 0.7;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(2.6);
     }
   }
   @keyframes shimmer {

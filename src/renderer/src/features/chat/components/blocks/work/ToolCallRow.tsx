@@ -2,26 +2,23 @@ import { ChevronRight, CircleX } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FrameThumb } from '@/features/computer';
-import type { MascotSpec, ToolCall } from '@/domain';
+import type { ToolCall } from '@/domain';
 import { Button } from '@/design-system/primitives';
-import { MascotLoader } from '@/design-system/mascots';
 import { Collapse, Shimmer } from '@/design-system/motion';
 import { cn } from '@/shared/lib/cn';
+import { useActivityDetail, useFold } from '../use-activity';
 import { useBlocksT } from '../use-blocks-t';
 import { ToolCallDetails } from './ToolCallDetails';
 import { toolIcons } from './tool-icons';
 
 export interface ToolCallRowProps {
   call: ToolCall;
-  /** The working agent's mascot, shown in place of the icon while the call runs. */
-  mascot?: MascotSpec;
 }
 
 /** `icon  Verb  target-in-mono        +6 −2`; rows with output or a record expand. */
-export function ToolCallRow({ call, mascot }: ToolCallRowProps) {
+export function ToolCallRow({ call }: ToolCallRowProps) {
   const { t } = useTranslation('computer');
   const { t: tb } = useBlocksT();
-  const [open, setOpen] = useState(false);
   const [details, setDetails] = useState(false);
   const Icon = toolIcons[call.kind];
   const failed = call.status === 'failed';
@@ -29,18 +26,22 @@ export function ToolCallRow({ call, mascot }: ToolCallRowProps) {
   // A thought is a step without a call. A row that an agent wrote by itself has no step.
   const recorded = call.kind !== 'think' && call.id.startsWith('stp_');
   const expandable = Boolean(call.output ?? call.frame) || recorded;
+  const thought = call.kind === 'think';
+  // Verbose activity has what a step gave open. A step with nothing but its record stays a line.
+  const verbose = useActivityDetail() === 'verbose';
+  const [open, toggle] = useFold(verbose && Boolean(call.output ?? call.frame));
 
   const content = (
     <>
       <span className="flex size-4 shrink-0 items-center justify-center">
-        {running ? (
-          <span aria-hidden className="flex">
-            <MascotLoader variant="inline" spec={mascot} size={14} />
-          </span>
-        ) : failed ? (
+        {failed ? (
           <CircleX strokeWidth={1.75} className="size-3.5 text-danger" aria-hidden />
         ) : (
-          <Icon strokeWidth={1.75} className="size-3.5 text-fg-muted" aria-hidden />
+          <Icon
+            strokeWidth={1.75}
+            className={cn('size-3.5', running ? 'text-fg' : 'text-fg-muted')}
+            aria-hidden
+          />
         )}
       </span>
       <span className={cn('shrink-0 text-xs', failed ? 'text-danger' : 'text-fg-secondary')}>
@@ -49,7 +50,8 @@ export function ToolCallRow({ call, mascot }: ToolCallRowProps) {
       {call.actionClass ? (
         <span className="shrink-0 text-xs text-fg-muted">{t(`class.${call.actionClass}`)}</span>
       ) : null}
-      {call.target ? (
+      {/* The words of a thought stand below it when it is open, and not twice. */}
+      {call.target && !(thought && open) ? (
         <span
           className={cn(
             'min-w-0 truncate font-mono text-xs',
@@ -85,7 +87,7 @@ export function ToolCallRow({ call, mascot }: ToolCallRowProps) {
         <button
           type="button"
           aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
+          onClick={toggle}
           className={cn(rowClass, 'transition-colors duration-(--duration-fast) hover:bg-hover')}
         >
           {content}
@@ -105,7 +107,8 @@ export function ToolCallRow({ call, mascot }: ToolCallRowProps) {
             tabIndex={0}
             aria-label={call.label}
             className={cn(
-              'mx-1.5 mt-0.5 mb-1.5 max-h-48 overflow-auto rounded-md border border-line bg-inset px-3 py-2 font-mono text-xs leading-5 whitespace-pre-wrap',
+              'mx-1.5 mt-0.5 mb-1.5 max-h-48 overflow-auto text-xs leading-5 whitespace-pre-wrap',
+              thought ? 'pl-6 font-sans' : 'rounded-md bg-inset px-3 py-2 font-mono',
               failed ? 'text-danger' : 'text-fg-secondary',
             )}
           >

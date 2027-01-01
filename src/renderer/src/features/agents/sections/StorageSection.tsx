@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
 import { useQuery, runCommand } from '@/services';
 import { Retry } from '../common/Retry';
-import { Skeleton, toast } from '@/design-system/primitives';
+import { Fold, Skeleton, toast } from '@/design-system/primitives';
 import { formatBytes } from '@/shared/lib/format';
 
 import { useDraft } from '../store/draft-context';
@@ -17,7 +16,6 @@ export function StorageSection() {
   const draft = useDraft((state) => state.draft);
   const set = useDraft((state) => state.set);
 
-  const [, setParams] = useSearchParams();
   const agentId = draft.coreId;
   const measured = useQuery('agents.storage', { id: agentId });
   const data = measured.data;
@@ -54,19 +52,20 @@ export function StorageSection() {
           countedAt={data.recountedAt}
           onRecount={() => void runCommand('storage.recount', { agentId }).catch(() => undefined)}
           onClearCache={onClearCache}
-          onManageArtifacts={() => setParams({ section: 'artifacts' }, { replace: true })}
         />
       ) : null}
-      <StorageLimit
-        storage={storage}
-        onLimitChange={(limitBytes) => set('storage', { ...storage, limitBytes })}
-      />
-      <OutputFolder
-        agentId={agentId}
-        storage={storage}
-        agentName={draft.name}
-        onChange={(next) => set('storage', next)}
-      />
+      <Fold level={3} title={t('storage.rules')} className="gap-3">
+        <StorageLimit
+          storage={storage}
+          onLimitChange={(limitBytes) => set('storage', { ...storage, limitBytes })}
+        />
+        <OutputFolder
+          agentId={agentId}
+          storage={storage}
+          agentName={draft.name}
+          onChange={(next) => set('storage', next)}
+        />
+      </Fold>
     </SectionFrame>
   );
 }

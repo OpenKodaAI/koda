@@ -7,7 +7,8 @@ import type { ReachConfig } from './addresses';
 export interface RemoteValues extends ReachConfig {
   enabled: boolean;
   keepAwake: boolean;
-  deviceLifetimeDays: number;
+  /** Null: until somebody removes the device. */
+  deviceLifetimeDays: number | null;
 }
 export interface RemoteSettings {
   read(): RemoteValues;

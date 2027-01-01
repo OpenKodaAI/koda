@@ -15,11 +15,16 @@ with several agents, and a coding session. Owner: `features/chat`.
   - Background jobs: a list with the command, its state and time, "Output" and "Stop".
   - A session header has one chip with the worktree branch and `+36 −3`, which opens the changes. A
     narrow header keeps only the numbers, and a channel drops its topic.
+  - On a phone the header is the bar of the window: the name with one quiet line under it (what the agent
+    does, the number of members, or the branch and its numbers). The members are in the side panel.
 - **Transcript**: centred column, max width 760px, 24px side padding. Newest at the bottom; opens
   scrolled to the end. A "Jump to latest" pill appears when scrolled up and new content arrives.
 - **Composer**: docked at the bottom of the column, floating above the transcript with a soft fade
   mask behind it.
-- **Right panel**: the agent's Home (see 05) for a dm; members + shared files for a channel (add an
+- **Right panel**: **Made here** first, in every kind of conversation: miniatures of the files that the
+  agents made in it, newest first, two per row and four until "View all"; a press opens the viewer, and
+  in a channel each one shows who made it. Nothing is there until something was made. Then
+  the agent's Home (see 05) for a dm; members + shared files for a channel (add an
   agent, "Make lead", "Remove from channel"; an archived member keeps its row and says so); changed
   files under the branch and its base, shared files (once anything is shared) and a folded "Context" summary for a session.
   **Shared files** rows are minimal: a 36px tile (the real image for images, the format mark for
@@ -29,10 +34,14 @@ with several agents, and a coding session. Owner: `features/chat`.
 
 ## Messages
 
+**On a phone** there is no gutter: the blocks start under the mascot and have the whole width. A finger
+cannot hover, so the buttons of a message are a line under it: always under the last answer, and under
+another message after a tap on it.
+
 Three text levels per message: **author** (`text-sm font-medium text-fg`), **meta** (`text-xs
 text-fg-muted`: role · time), **body** (`text-base`). One accent per row; no boxes around text.
 
-- **Your messages**: right-aligned bubble, `bg-raised`, `rounded-bubble`, no shadow, max 80% width.
+- **Your messages**: right-aligned bubble, `bg-control`, `rounded-bubble`, no shadow, max 80% width.
   Attachments sit **above** the text: images as real thumbnails (one image large, up to 320px
   tall; 2–4 as a grid of square tiles, 3 in a row of three; more than four end in a `+N` tile),
   then files as compact chips. Images open the lightbox; document chips open the artifact viewer.
@@ -55,6 +64,11 @@ text-fg-muted`: role · time), **body** (`text-base`). One accent per row; no bo
   the `@` and the name is coloured without changing weight, so caret, selection and wrapping stay
   put; Backspace right after (Delete right before) removes the whole mention; screen readers read
   the plain text.
+- **A message to a channel** that names nobody is read by every member, and those whose role it
+  concerns answer one after another (L19 §5.1.1, ADR 0205). While they read, a line with their
+  avatars says "The team is reading…". Under the answer being written stands who comes after it,
+  "Up next: Echo and Juno". The message itself stays where it was written: it is not listed as
+  queued while somebody answers it.
 - **Agent messages**: left-aligned, open text in every conversation kind (no channel bubbles).
   Mascot avatar (`lg`, 48px) in a 56px gutter, then name + "Role · time", then the blocks.
   Consecutive messages from the same author within 5 minutes collapse the header; their time shows
@@ -73,8 +87,12 @@ text-fg-muted`: role · time), **body** (`text-base`). One accent per row; no bo
   ring. Click toggles with a spring pop.
 - **Replies**: a quoted one-line reference above the message, click scrolls to the original and
   flashes it.
-- **Thinking**: before the first token, the gutter shows `MascotLoader variant="typing"` with the
-  agent's mascot, then name + shimmer "Thinking…" (an sr-only status announces it).
+- **Thinking**: an agent shows **once**. The Core writes the message of a run, empty, when the run
+  starts, so that message carries the face (mood `thinking`), the name and a shimmer "Thinking…"
+  until there is a word or a step (an sr-only status announces it). The same line stands under the
+  last words while the next step of the model is open. Only while a run has no message yet does a row
+  with the same place and looks stand for it; the message takes over without a jump. Nothing else in
+  the message repeats the face: the rows of the work have the icon of their step.
 - **Streaming**: text appears progressively with a caret; the avatar is in `speaking` mood.
 - **History**: the top of the transcript shows a mascot loader ("Loading earlier messages") when it
   scrolls into view, then "This is the start of your conversation with Rune". The first load uses
@@ -86,11 +104,25 @@ Reasoning and tool calls collapse into one quiet `text-xs` line: `Worked for 38s
 of tool with its count, the changed lines `+58 −11` and `1 failed` in red. A screen reader hears the
 number of steps.
 
-- Running: an inline mascot loader, shimmer `Working for 6s` and the current step on the same line.
+- Running: the icon of the step, shimmer `Working for 6s` and the current step on the same line.
 - Expanded: tool-call rows (24px), each `icon  Verb  target-in-mono        +6 −2`. Running rows
-  show a small mascot loader; failed rows are red with the error on expand; rows with output expand
+  shimmer; failed rows are red with the error on expand; rows with output expand
   to a mono inset. Reasoning uses the Lightbulb icon.
 - Collapse/expand animates height (200/180ms).
+
+**How much of it shows** is the person's choice: "Agent activity" in Appearance, and in the `⋯` menu
+of every conversation, also on a phone. It is a device setting (`activityDetail`, L26 §5.1), it counts
+for every conversation, and it changes what is on the screen at once. The words of an agent, its
+requests and its results are the same at every level.
+
+| Level                | Work                                                                                                                                                                             | Plan, worker, diff, session of the screen                                                                   | Sources |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------- |
+| **Compact**          | All the work of a message is one line, where the agent worked last: the time together, the changed lines and what failed. While it runs, the verb of the step without its target | One line each (the step at hand, the worker's state, the path), and a press opens the card (`ActivityFold`) | Folded  |
+| **Normal** (default) | One line for each stretch of work between two replies                                                                                                                            | Cards                                                                                                       | Folded  |
+| **Verbose**          | Every step in its own row, with the reasoning as text and the output open                                                                                                        | Cards                                                                                                       | Open    |
+
+A session of the screen stays a card while it lives, because its Stop must be in reach. A press opens
+or folds one line at any level; another level drops what was opened by hand.
 
 ## Rich blocks
 
@@ -126,11 +158,13 @@ external open in a new window; without an href there is no button).
 | `ci`           | Flat pipeline card: status, workflow, branch, duration, job strip; the failing job is a plain row with "View log" and "Ask Bolt to fix" (agent icon).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `issue`        | Issue card: source glyph, title then number, labels.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `artifact`     | Artifact card: kind icon (FileText, LayoutTemplate, FileCode2, Image, Sheet, Presentation), title, summary, "Open" (opens in the right panel).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `agents`       | Agents that an agent made for the person: avatar, name and role, one row each; a row opens the page of the agent.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `channel`      | A channel that an agent made or invited others to: name, how many agents, their avatars; click opens it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `sources`      | One folded line: stacked favicons + "N sources ⌄", expanding to a numbered list.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `memory`       | A quiet violet line with the Brain icon: "Saved to memory — Launch is Friday at 10:00" with "Undo".                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `error`        | Danger-bordered card: title, detail. "Retry" is there on the last answer while nothing works, and runs that answer again.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `worker`       | Sub-agent card: model logo tile, worker name (opens its conversation ↗), state (shimmer "Working", "Update", ✓ Done, ✕ Failed, Stopped, Cancelled), time (not on a phone), summary, and a `⋯` menu with what the state allows: Stop, Continue (with a note), Reassign, Cancel. Failed workers get a danger border.                                                                                                                                                                                                                                                                                                                                                        |
-| `plan`         | Checklist with pending / active (mascot loader) / done steps and a progress bar.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `plan`         | Checklist with pending / active (a turning ring) / done steps and a progress bar.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `computer`     | A session of the browser or of this computer (L23 §9): agent, state, and why it paused or ended. **Watch** opens the live pictures with the time of the last one and the last action in words; it never opens by itself and closes when it is out of sight. **Stop** is there while the session lives and does not ask. **Resume** when it is paused. A take-over shows what the agent wants, the address, "Open the page" and "I'm done". In the page every key goes to the page; Shift+Escape gives the keyboard back. On a host (L23 §5.11) the title names it, there is no Watch, and a take-over says that the address is the word of that host and when it is away. |
 
 The sample data has all of them: `dm-rune` is the showcase conversation containing every
@@ -143,21 +177,39 @@ An expired or cancelled MCP question leaves the pinned row. Retain a single
 read-only line with the question title and its status in the transcript.
 Do not show a submitted choice, a filled form or a control that could retry it.
 
-Unanswered `decision` and `form` blocks also appear as **one row pinned above the composer**: the
-request's title, "Nova needs a decision · 1 of 2", previous/next, "Show in conversation" and a
-primary "Answer" (or "Fill in N fields") button. The row stays a single line so it never crowds the
-transcript, where the full request already lives; "Answer" opens the request in place and "Hide"
-folds it back. A sign-in that is filled in and the start of a session of the screen show their
+**What is above the composer floats.** The request that waits, the banner of a run and the messages
+in the queue lie over the end of the transcript, like a toast. They take no room in it: the
+transcript keeps its height, and nothing in it moves when one comes, opens or goes. Their height is
+known to the transcript, so a person who scrolls to the end still sees the last words above them,
+and "Jump to latest" stands above them too.
+
+Unanswered `decision` and `form` blocks also appear as **one row over the composer**, 48px high: the
+request's title, "Nova needs a decision", "1/2" with previous/next, "Show in conversation" and a
+primary "Answer" (or "Fill in N fields") button. "Answer" opens the request in place, up to 40% of
+the window high, and "Hide" folds it back. A sign-in that is filled in and the start of a session of the screen show their
 details in that place too, because they say which host and which site get it (L23 §5.11). Answering
 there answers the block in the transcript. Up-arrow in an empty composer
 focuses the row, and number keys `1…n` choose a decision's option without opening it.
 
+**On a phone a request is asked once** (ADR 0204). "Answer" leads to the request in the transcript, and
+the row is gone while its answers, or the answer that can still be taken back, are in sight. The
+card is led to whole when it fits, so that the question shows with its answers. The row says "Needs
+you", because the header has the name already. When the transcript does not have the request, the
+row opens it in place as on the desktop.
+
+**The card of a request** has an amber mark beside its question, its facts on an inset ground, and
+then the answers (`AnswerBar`). On a phone two answers share a line, 44px high, with the recommended
+one under the right thumb; of more than two, the recommended one has a line of its own. The answers
+to an approval that last ("Allow for this session", "Always allow") are behind "More options", with
+the sentence that says which rule they save. Nothing of what is approved is left out or cut. The same
+bar answers in the inbox and where a phone confirms with its own lock (L24 §5.9).
+
 ## Composer
 
-A `rounded-2xl bg-surface border` box, min 2 rows, grows to 10. Every toolbar control is `md`
+A `rounded-2xl bg-surface border` box, min 2 rows (1 on a phone), grows to 10. Every toolbar control is `md`
 (32px), including Send.
 
-- Placeholder: "Message Nova…" / "Message #launch — @ to mention an agent" / "Ask anything, @ to
+- Placeholder: "Message Nova…" / "Message #launch, or @ an agent" / "Ask anything, @ to
   mention files, / for commands".
 - **Attachments**: `+` menu (Upload file, Add image, Add link, From knowledge), drag and drop, and
   paste. Pasting one or more images (screenshots, copied images) attaches them; when the clipboard
@@ -187,7 +239,8 @@ A `rounded-2xl bg-surface border` box, min 2 rows, grows to 10. Every toolbar co
   recording state with live waveform and timer, click again to stop), Send (primary circular
   button; becomes **Stop** square while the agent is working).
 - Enter sends, Shift+Enter newline (or per the `sendWith` preference). While the agent works,
-  Enter queues the message: queued messages show as small cards above the composer with remove.
+  Enter queues the message: the next queued message shows as one line over the composer with
+  remove, and "+2" opens the others.
 - A sent message is in the chat at once, then the agent thinks and its answer arrives piece by piece
   (L06). In the browser preview the answer comes from the sample data.
 
@@ -249,7 +302,7 @@ System messages may carry `notice: { kind: 'agent-joined', agentId }`, rendered 
 ## Empty conversation
 
 Centred: agent mascot (`2xl`, idle), "Start a conversation with Nova", the agent's description, and
-3–4 suggestion chips that fill the composer.
+three suggestion chips that fill the composer and fit any agent.
 
 ## Acceptance
 

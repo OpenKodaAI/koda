@@ -1,3 +1,4 @@
+export { AnswerBar, type Answer, type AnswerBarProps } from './AnswerBar';
 /**
  * Public surface of the primitives. One component per file; keep this list alphabetical per group.
  */
@@ -24,6 +25,7 @@ export * from './SearchInput';
 export * from './SegmentedControl';
 export * from './Select';
 export * from './Slider';
+export { SwipeRow, type SwipeAction, type SwipeRowProps } from './SwipeRow';
 export * from './Switch';
 export * from './TagInput';
 export * from './Textarea';
@@ -70,11 +72,16 @@ export * from './Tooltip';
 export * from './Accordion';
 export * from './Breadcrumbs';
 export * from './Collapsible';
+export * from './ControlRow';
+export * from './Fold';
 export * from './ListRow';
 export * from './Page';
+export * from './PageNav';
 export * from './ResizeHandle';
 export * from './ScrollArea';
 export * from './SectionHeader';
 export * from './Stepper';
 export * from './Tabs';
 export * from './Toolbar';
+export { StepDots, type StepDotsProps } from './StepDots';
+export { Tick, type TickProps } from './Tick';

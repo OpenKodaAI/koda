@@ -54,8 +54,8 @@ export function CiCard({ repoId, pipelineId }: CiCardProps) {
       </div>
       <JobStrip jobs={jobs} />
       {failing ? (
-        <div className="flex min-w-0 items-center gap-2 pl-6.5">
-          <p className="min-w-0 flex-1 truncate text-xs">
+        <div className="flex min-w-0 items-center gap-2 pl-6.5 max-md:flex-wrap">
+          <p className="min-w-0 flex-1 truncate text-xs max-md:basis-full">
             <span className="font-medium text-danger">{failing.name}</span>
             <span className="text-fg-muted">
               {' '}

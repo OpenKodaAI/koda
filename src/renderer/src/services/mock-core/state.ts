@@ -24,6 +24,7 @@ import { emptyEmbeddings } from './context/embeddings';
 import { MockKnowledge } from './context/library';
 import { MockSkills } from './context/skill-library';
 import type { CompactRow } from './context/usage';
+import { seedConversationFiles } from './context/conversation-files';
 import { seedSignIns } from './computer/sign-ins';
 import { MockComputer } from './computer/state';
 import { MockVoice } from './context/voice';
@@ -175,6 +176,7 @@ export class MockState {
       completedAt: seed.agents.length > 0 ? new Date(kernel.startedAt).toISOString() : null,
       skipped: false,
     };
+    if (seed.agents.length > 0) seedConversationFiles(this);
   }
 
   audit(

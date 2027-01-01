@@ -14,10 +14,7 @@ export interface PaperProps {
 export function Paper({ children, number, zoom = 1, className }: PaperProps) {
   return (
     <div
-      className={cn(
-        'relative flex shrink-0 flex-col rounded-sm border border-line bg-raised shadow-md',
-        className,
-      )}
+      className={cn('relative flex shrink-0 flex-col rounded-sm bg-raised shadow-md', className)}
       style={{ width: 640 * zoom, minHeight: 860 * zoom, padding: `${56 * zoom}px ${64 * zoom}px` }}
     >
       <div style={{ zoom }}>{children}</div>

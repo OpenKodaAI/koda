@@ -97,7 +97,7 @@
   },
   "toolbar": {
     "search": "Search tasks",
-    "groupBy": "Group: {{group}}",
+    "groupBy": "Group by",
     "showClosed": "Show closed"
   },
   "filters": {
@@ -108,7 +108,8 @@
     "remove": "Remove {{value}}",
     "clear": "Clear",
     "clearAll": "Clear filters",
-    "states": "Status"
+    "states": "Status",
+    "title": "Filter"
   },
   "waiting": {
     "title": "Waiting on you",
@@ -180,15 +181,13 @@
   "newTask": {
     "button": "New task",
     "title": "New task",
-    "description": "Hand work to an agent. You can change everything later.",
     "titlePlaceholder": "What needs to happen?",
     "titleRequired": "Give the task a title.",
-    "descriptionPlaceholder": "Context, links, what done looks like… Markdown works.",
+    "descriptionPlaceholder": "Context and links, if they help",
     "create": "Create",
     "createAndStart": "Create and start",
     "letLead": "Let {{name}} decide",
     "letLeadHint": "{{name}} picks the best agent",
-    "mode": "How to add the task",
     "write": "Write",
     "import": "Import",
     "startNeedsAgent": "Choose an agent to start right away."
@@ -379,7 +378,8 @@
     "byNumber": "Import this number",
     "none": "No issue found.",
     "typeFirst": "Type a key, a link or words from the title.",
-    "searching": "Searching…"
+    "searching": "Searching…",
+    "title": "Import an issue"
   },
   "sync": {
     "state": {

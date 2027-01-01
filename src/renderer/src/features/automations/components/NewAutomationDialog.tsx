@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router';
 import { Button, Dialog, toast } from '@/design-system/primitives';
 import { newCommandKey, runCommand, type AgentView } from '@/services';
 import { blankDraft, draftProblem, toCreate, type AutomationDraft } from '../lib/draft';
+import { nameFromPrompt } from '../lib/name';
 import { templateDraft, type TemplateId } from '../lib/templates';
 import { offerLaunchAtLogin } from '../store/login-offer';
 import { useAutomationsView } from '../store/view-store';
@@ -54,7 +55,8 @@ export function NewAutomationDialog({ agents }: NewAutomationDialogProps) {
 
   const submit = async () => {
     if (!draft || problem || pending) return;
-    const named = { ...draft, name: draft.name.trim() || t('newDialog.untitled') };
+    const name = draft.name.trim() || nameFromPrompt(draft.prompt) || t('newDialog.untitled');
+    const named = { ...draft, name };
     setPending(true);
     try {
       const created = await runCommand('automations.create', {

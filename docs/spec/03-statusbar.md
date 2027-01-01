@@ -1,10 +1,18 @@
 # 03 — Status bar
 
-A fixed 28px strip at the bottom of the window with live numbers. Quiet by default
+The 56px strip at the bottom of the window. On the left what the team does and what it has left, in
+the middle the navigation (02 — Sidebar), on the right the day and the machine. Quiet by default
 (`text-xs text-fg-muted`), loud only when something needs attention. Every item is a button that
 opens a popover above it. Owner: `features/statusbar`.
 
-## Left — usage per provider
+## Left — the team
+
+- **Agents**: `● 4 running` with a pulsing dot when > 0. Popover lists running agents (avatar,
+  activity line, elapsed time, Stop button). An agent that has a browser or this computer open says
+  "using the browser" or "controlling the screen" in place of its activity (L23 §9). `?` when the count is not known.
+- **Needs you**: `? 2` in `text-fg-secondary` (no tint) — only shown when > 0. Popover lists pending decisions with a jump link.
+
+### Usage per provider
 
 One chip per connected subscription or CLI login:
 `[ProviderIcon] [mini bar] 42% 2h 48m`
@@ -21,16 +29,12 @@ One chip per connected subscription or CLI login:
 - **Popover**: provider name and plan; each window as a full-width `Meter` with reset time, sorted
   tightest first; "Refresh" and "Manage providers" actions.
 
-## Center-left — activity
-
-- **Agents**: `● 4 running` with a pulsing dot when > 0. Popover lists running agents (avatar,
-  activity line, elapsed time, Stop button). An agent that has a browser or this computer open says
-  "using the browser" or "controlling the screen" in place of its activity (L23 §9). `?` when the count is not known.
-- **Needs you**: `? 2` in `text-fg-secondary` (no tint) — only shown when > 0. Popover lists pending decisions with a jump link.
-
 ## Right — environment
 
-In order, each with icon + value:
+In sight, in order: the branch of the open project, the day (`$14.62`), one glyph for the machine
+(**System**) and the emergency stop. System takes an amber dot when something in it needs a look: a
+device that cannot connect, a job that fails, a host that stopped. Its popover has one row for each
+of the others below, and each row opens its own details.
 
 | Item          | Shows                                                                  | Popover                                                                                                                         |
 | ------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -42,7 +46,6 @@ In order, each with icon + value:
 | Hosts         | `2 hosts`                                                              | each host with its state, its processor and memory or when it was last seen, its runs and its own automations; link to Settings |
 | Remote access | antenna + `1 device`, only while it is on; amber when it does not work | the paired devices with their last visit; link to Settings                                                                      |
 | Sync          | glyph: synced / syncing (spins) / offline                              | jobs by kind with last success and failures, "Sync now"                                                                         |
-| Notifications | bell with dot                                                          | latest 5 inbox items                                                                                                            |
 
 ## Behaviour
 
@@ -53,7 +56,8 @@ In order, each with icon + value:
 - Hover on an item: `bg-hover`, text becomes `fg`.
 - One number per item. Its other numbers, and what a number leaves out or guesses, are in the
   popover: the first as rows, the second behind the mark of the title (`InfoTip`).
-- Items hide from right to left as the window narrows; "Today", usage and "Needs you" hide last.
+- Items hide as the window narrows; "Today", usage and "Needs you" hide last. The navigation never
+  hides and keeps its place in the middle.
 
 ## Acceptance
 

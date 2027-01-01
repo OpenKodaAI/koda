@@ -16,6 +16,7 @@ import { createChannelWork, type ChannelWorkDeps } from './channel-work';
 import { createControls } from './controls';
 import { createDelegateTool } from './delegate-tool';
 import { joinConversation } from './join';
+import { createListening } from './listening';
 import { createMembers } from './members';
 import { parseMentions } from './mentions';
 import { payloadOf } from './payload';
@@ -25,7 +26,7 @@ import { createRequests } from './requests';
 import { createAskedCalls } from './recorded';
 import { route } from './route';
 import { directWorker } from './start';
-import { busyOf, rosterOf } from './roster';
+import { rosterOf, turnNotesOf } from './roster';
 import { requestOfRun, requestById, workerOfRun } from './worker-rows';
 import { createWorkerStates } from './worker-state';
 
@@ -51,6 +52,7 @@ export function createChannels(ctx: EngineCtx, deps: ChannelsModuleDeps) {
   const states = createWorkerStates(ctx, deps.updateIn, redact);
   const requests = createRequests(ctx, work);
   const controls = createControls({ ...deps, ctx, deps, states, requests });
+  const listening = createListening(ctx, deps);
 
   const taintOf = (sessionId: string) => ctx.taint.state?.(sessionId) ?? 'clean';
   const post = (
@@ -81,6 +83,7 @@ export function createChannels(ctx: EngineCtx, deps: ChannelsModuleDeps) {
 
   /** One run moved: its worker, what waited for it, and its request follow (§4). */
   function follow(tx: WriteTx, run: RunRow, to: RunState): void {
+    if (to !== 'queued') listening.end(run.id);
     const worker = workerOfRun(tx, run.id);
     if (worker && !['finished', 'failed', 'cancelled'].includes(worker.state))
       advance(ctx, states, poster, tx, worker, run, to);
@@ -91,7 +94,13 @@ export function createChannels(ctx: EngineCtx, deps: ChannelsModuleDeps) {
   }
 
   const hooks: ChannelHooks = {
-    route: (tx, conversationId, input) => route(ctx, tx, conversationId, input),
+    route(tx, conversationId, input) {
+      const routed = route(ctx, tx, conversationId, input);
+      return listening.applies(tx, conversationId, input, routed)
+        ? { ...routed, listening: true }
+        : routed;
+    },
+    waits: listening.waits,
     join(tx, sessionId, routed, input, principal) {
       for (const agentId of routed.joining)
         joinConversation(ctx, tx, {
@@ -102,7 +111,7 @@ export function createChannels(ctx: EngineCtx, deps: ChannelsModuleDeps) {
           principal,
         });
     },
-    accepted(tx, messageId, routed, runIds) {
+    accepted(tx, messageId, routed, runIds, principal) {
       if (routed.mode === null) return;
       const first = runIds[0];
       if (!first) return;
@@ -113,15 +122,20 @@ export function createChannels(ctx: EngineCtx, deps: ChannelsModuleDeps) {
         mode: routed.mode,
         rootRunId: routed.mode === 'routed' ? first : null,
       });
+      const stored = tx.conn.prepare('select text from messages where id = ?').pluck();
+      const text = stored.get(messageId) as string;
+      if (routed.listening) {
+        const { conversation_id: conversationId } = run;
+        listening.start(tx, { conversationId, messageId, runId: first, text, principal });
+      }
       if (routed.mode === 'routed') return;
-      const text = tx.conn.prepare('select text from messages where id = ?').pluck().get(messageId);
       runIds.forEach((runId, i) => {
         const agent = routed.agents[i];
         if (agent)
           directWorker(tx, runId, {
             requestId: messageId,
             name: agent.name,
-            instruction: typeof text === 'string' ? text : '',
+            instruction: text,
           });
       });
     },
@@ -234,7 +248,7 @@ export function createChannels(ctx: EngineCtx, deps: ChannelsModuleDeps) {
     /** What the follow-up or the target of a transfer starts from (§5.2); null for other runs. */
     payload: (runId: string) => payloadOf(ctx, requests, runId),
     roster: (runId: string) => rosterOf(ctx, runId),
-    busy: (runId: string) => busyOf(ctx, runId),
+    turnNotes: (runId: string) => turnNotesOf(ctx, runId),
   };
 }
 

@@ -61,6 +61,12 @@ export function createArtifacts(deps: ArtifactDeps): ArtifactsModule {
       check();
       return { ...db.list(input), liveUpdates };
     },
+    ofConversation({ conversationId, limit }, { principal }) {
+      const rows = db.ofConversation(conversationId);
+      for (const agentId of new Set(rows.map((row) => row.agent_id)))
+        deps.agents.assertAccess(agentId, principal, 'read');
+      return { items: rows.slice(0, limit).map(db.view), total: rows.length };
+    },
     get: ({ id }, { principal }) => db.detail(app.accessible(id, principal)),
     content: ({ id, version, purpose }, { principal }) =>
       locked(id, principal, 'read', async (row, check) => {

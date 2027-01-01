@@ -125,6 +125,8 @@ export const SESSION_EVENT_PAYLOADS = {
       ])
       .optional(),
     queueOrd: Count,
+    /** The members of a channel read the message first, and the ones it concerns answer (L19 §5.1.1). */
+    listening: z.literal(true).optional(),
   }),
   'run.state_changed': z.object({
     runId: RunIdSchema,

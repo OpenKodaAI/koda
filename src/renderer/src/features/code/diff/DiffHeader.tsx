@@ -61,7 +61,7 @@ export function DiffHeader({
     }
   }
   return (
-    <div className="flex h-11 shrink-0 items-center gap-2 border-b border-line bg-canvas px-3">
+    <div className="flex h-11 shrink-0 items-center gap-2 bg-canvas px-3">
       <FileStatusLetter status={file.status} />
       <div className="flex min-w-0 items-baseline font-mono text-xs" title={file.path}>
         {file.previousPath ? (

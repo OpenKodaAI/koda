@@ -60,7 +60,7 @@ export function FileRow({
           </span>
         ) : null}
       </button>
-      <span className="relative z-10 hidden items-center group-focus-within:flex group-hover:flex">
+      <span className="relative z-10 hidden items-center group-focus-within:flex group-hover:flex touch:flex">
         {onDiscard ? (
           <IconButton size="sm" label={t('changes.discard')} onClick={onDiscard}>
             <Undo2 strokeWidth={1.75} />

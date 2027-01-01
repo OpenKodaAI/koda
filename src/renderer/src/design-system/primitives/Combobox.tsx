@@ -4,6 +4,7 @@ import { Popover } from 'radix-ui';
 import { useState, type Ref } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { useField } from './Field';
+import { floatingMotion, floatingSurface } from './floating';
 import { controlFrame, controlSize, type ControlSize } from './Input';
 import type { SelectOption } from './Select';
 
@@ -16,6 +17,8 @@ export interface ComboboxProps<V extends string = string> {
   /** Shown when the search matches nothing. */
   emptyText?: string;
   size?: ControlSize;
+  /** `fill` (default): a capsule. `plain`: only the words until the pointer is there, for a row. */
+  variant?: 'fill' | 'plain';
   invalid?: boolean;
   disabled?: boolean;
   id?: string;
@@ -34,6 +37,7 @@ export function Combobox<V extends string = string>({
   searchPlaceholder = 'Search…',
   emptyText = 'No results',
   size = 'md',
+  variant = 'fill',
   invalid,
   disabled,
   id,
@@ -61,14 +65,16 @@ export function Combobox<V extends string = string>({
         className={cn(
           controlFrame({ invalid: isInvalid, focus: 'self' }),
           controlSize[size],
-          'flex items-center justify-between text-left disabled:pointer-events-none disabled:opacity-50',
+          variant === 'plain' &&
+            'w-auto bg-transparent px-3 hover:bg-hover data-[state=open]:bg-active',
+          'flex items-center justify-between text-left font-medium disabled:pointer-events-none disabled:opacity-50',
           className,
         )}
       >
         <span
           className={cn(
             'flex min-w-0 items-center gap-2 truncate [&_svg]:shrink-0 [&_svg]:text-fg-muted',
-            !current && 'text-fg-faint',
+            !current && 'text-fg-muted',
           )}
         >
           {current ? (current.triggerIcon ?? current.icon) : null}
@@ -81,16 +87,18 @@ export function Combobox<V extends string = string>({
           align="start"
           sideOffset={4}
           className={cn(
-            'z-50 w-(--radix-popover-trigger-width) min-w-56 animate-scale-in overflow-hidden rounded-lg bg-overlay shadow-md',
+            floatingSurface,
+            floatingMotion,
+            'w-(--radix-popover-trigger-width) min-w-64 origin-(--radix-popover-content-transform-origin) overflow-hidden',
             contentClassName,
           )}
         >
           <Command loop>
-            <div className="flex items-center gap-2 border-b border-line px-3">
+            <div className="flex items-center gap-2 px-3 pt-1">
               <Search strokeWidth={1.75} className="size-4 shrink-0 text-fg-muted" />
               <Command.Input
                 placeholder={searchPlaceholder}
-                className="h-control-md min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-fg-faint"
+                className="h-control-md min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-fg-muted"
               />
             </div>
             <Command.List className="max-h-64 overflow-y-auto p-1">
@@ -108,7 +116,7 @@ export function Combobox<V extends string = string>({
                     setOpen(false);
                   }}
                   className={cn(
-                    'flex min-h-control-md cursor-default gap-2 rounded-sm px-2 py-1.5 text-sm text-fg select-none',
+                    'flex min-h-control-md cursor-default gap-2 rounded-lg px-2 py-1.5 text-sm text-fg select-none',
                     'data-[disabled=true]:opacity-50 data-[selected=true]:bg-hover [&_svg]:shrink-0 [&_svg:not(.km)]:size-4',
                     // Icons and avatars sit centred against the label and its description.
                     'items-center',

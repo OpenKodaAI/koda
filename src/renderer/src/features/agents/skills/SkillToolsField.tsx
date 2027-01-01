@@ -46,16 +46,15 @@ export function SkillToolsField({ value, onChange }: SkillToolsFieldProps) {
   return (
     <div role="group" aria-labelledby="skill-tools-label" className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-2">
-        <span id="skill-tools-label" className="text-sm font-medium text-fg-secondary">
+        <span id="skill-tools-label" className="text-xs text-fg-muted">
           {t('skills.editor.tools')}
         </span>
-        <span className="text-xs text-fg-muted">{t('skills.editor.optional')}</span>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
         {value.map((id) => (
           <span
             key={id}
-            className="inline-flex h-control-sm items-center gap-1.5 rounded-md bg-hover pr-0.5 pl-2 text-sm text-fg"
+            className="inline-flex h-control-sm items-center gap-1.5 rounded-full bg-control pr-1 pl-3 text-sm text-fg"
           >
             <BrandIcon brand={id} size={14} label={null} className="text-fg-muted" />
             {nameOf(id)}
@@ -63,7 +62,7 @@ export function SkillToolsField({ value, onChange }: SkillToolsFieldProps) {
               type="button"
               aria-label={t('skills.editor.removeTool', { name: nameOf(id) })}
               onClick={() => toggle(id, false)}
-              className="flex size-6 items-center justify-center rounded-sm text-fg-muted outline-none hover:bg-active hover:text-fg focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex size-6 items-center justify-center rounded-full text-fg-muted hover:bg-active hover:text-fg"
             >
               <X strokeWidth={1.75} className="size-3.5" />
             </button>

@@ -1,7 +1,7 @@
 import { Rocket, Send, Trash2, Wallet, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { AgentPermissions } from '@/domain';
-import { Button, Switch } from '@/design-system/primitives';
+import { Button, ControlRow, InfoTip, Switch } from '@/design-system/primitives';
 import { RuntimeGuarantee, usePermissionGate } from '@/features/providers';
 import { PermissionScale } from '../common/PermissionScale';
 import { BrowserProfileSelect } from './BrowserProfileSelect';
@@ -9,7 +9,6 @@ import { ExternalAccess } from './ExternalAccess';
 import { permissionSwitches } from '../lib/permissions';
 import { useDraft } from '../store/draft-context';
 import { SectionFrame } from './SectionFrame';
-import { SettingRow } from './SettingRow';
 
 const switchIcons: Record<(typeof permissionSwitches)[number], LucideIcon> = {
   canSendMessages: Send,
@@ -59,39 +58,36 @@ export function PermissionsSection({
         reasonOf={gate.reason}
       />
 
-      <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium">{t('permissions.sensitive')}</h3>
-        <div className="@container rounded-lg border border-line bg-surface">
-          <div className="grid divide-y divide-line @md:grid-cols-2 @md:gap-px @md:divide-y-0 @md:overflow-hidden @md:rounded-lg @md:bg-line">
-            {permissionSwitches.map((key) => {
-              const Icon = switchIcons[key];
-              return (
-                <SettingRow
-                  key={key}
-                  className="@md:bg-surface"
-                  icon={<Icon strokeWidth={1.75} />}
-                  title={t(`permissions.switches.${key}.label`)}
-                  info={t(`permissions.switches.${key}.description`)}
-                  control={
-                    <Switch
-                      checked={permissions[key]}
-                      onCheckedChange={(value) => patch({ [key]: value })}
-                      aria-label={t(`permissions.switches.${key}.label`)}
-                    />
-                  }
+      <section className="mt-4 flex flex-col" aria-label={t('permissions.sensitive')}>
+        <h3 className="group/tip flex items-center gap-2 pb-1 text-sm text-fg-muted">
+          {t('permissions.sensitive')}
+          <InfoTip>
+            {t(
+              gate.policy.view?.runtime === 'native'
+                ? 'permissions.stillAsks'
+                : 'permissions.cliLimits',
+            )}
+          </InfoTip>
+        </h3>
+        {permissionSwitches.map((key) => {
+          const Icon = switchIcons[key];
+          return (
+            <ControlRow
+              key={key}
+              icon={<Icon strokeWidth={1.75} />}
+              title={t(`permissions.switches.${key}.label`)}
+              info={t(`permissions.switches.${key}.description`)}
+              control={
+                <Switch
+                  checked={permissions[key]}
+                  onCheckedChange={(value) => patch({ [key]: value })}
+                  aria-label={t(`permissions.switches.${key}.label`)}
                 />
-              );
-            })}
-          </div>
-        </div>
-        <p className="text-xs text-fg-muted">
-          {t(
-            gate.policy.view?.runtime === 'native'
-              ? 'permissions.stillAsks'
-              : 'permissions.cliLimits',
-          )}
-        </p>
-      </div>
+              }
+            />
+          );
+        })}
+      </section>
 
       <BrowserProfileSelect
         value={agent.browserProfile}

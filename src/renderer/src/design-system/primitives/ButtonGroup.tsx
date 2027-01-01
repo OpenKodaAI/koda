@@ -7,7 +7,7 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>;
 }
 
-/** Groups related buttons; attached groups share borders and outer radius. */
+/** Groups related buttons; attached groups share one capsule. */
 export function ButtonGroup({ attached = true, className, ...props }: ButtonGroupProps) {
   return (
     <div
@@ -16,9 +16,9 @@ export function ButtonGroup({ attached = true, className, ...props }: ButtonGrou
         'inline-flex items-center',
         attached
           ? [
-              '[&>*]:active:scale-100 [&>*:focus-visible]:z-10',
-              '[&>*:not(:first-child)]:-ml-px [&>*:not(:first-child)]:rounded-l-none',
-              '[&>*:not(:last-child)]:rounded-r-none',
+              // Two halves of one capsule: a hair of the page between them.
+              'gap-px [&>*]:active:scale-100 [&>*:focus-visible]:z-10',
+              '[&>*:not(:first-child)]:rounded-l-xs [&>*:not(:last-child)]:rounded-r-xs',
             ]
           : 'gap-1',
         className,

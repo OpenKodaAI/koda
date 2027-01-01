@@ -74,7 +74,7 @@ export function SyncItem({ sync, detail, now, measure }: SyncItemProps) {
               </span>
             ) : null}
           </p>
-          <ul className="flex flex-col gap-1 border-t border-line pt-2">
+          <ul className="flex flex-col gap-1 pt-2">
             {groupJobs(detail.jobs).map((group) => (
               <li key={group.kind} className="flex items-baseline gap-2 text-xs">
                 <span className="min-w-0 flex-1 truncate text-fg-secondary">

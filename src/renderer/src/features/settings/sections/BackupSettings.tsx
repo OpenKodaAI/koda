@@ -85,6 +85,7 @@ export function BackupSettings({ onChange }: { onChange: () => Promise<void> }) 
         {loaded && (
           <OnComputer>
             <Select
+              variant="plain"
               value={String(backupRetention)}
               options={retention}
               aria-label={t('rows.backupRetention.label')}

@@ -24,6 +24,7 @@
     "filter": "Filtrar",
     "sort": "Ordenar",
     "more": "Mais",
+    "moreOptions": "Mais opções",
     "open": "Abrir",
     "connect": "Conectar",
     "disconnect": "Desconectar",
@@ -433,6 +434,9 @@
       "tool": "{{agent}} pede para usar uma ferramenta: {{title}}",
       "fill": "{{agent}} pede para preencher um login salvo: {{title}}",
       "screen": "{{agent}} pede para assumir o controle da tela",
+      "agents": "{{agent}} quer adicionar agentes ao seu time",
+      "channel": "{{agent}} quer criar um canal",
+      "invite": "{{agent}} quer adicionar agentes a um canal",
       "instructions": {
         "write": "{{agent}} pede para mudar as próprias instruções: {{title}}"
       },
@@ -591,6 +595,15 @@
     "skill": {
       "name": "Skill",
       "reason": "Motivo"
+    },
+    "team": {
+      "agent": "Agente",
+      "about": "Sobre",
+      "instructions": "Instruções",
+      "channel": "Canal",
+      "members": "Membros",
+      "lead": "Responde primeiro",
+      "invite": "Canal"
     },
     "memory": {
       "title": "Título",
@@ -948,14 +961,21 @@
     "needs_you": "O Koda precisa de você",
     "pair": {
       "title": "Parear este celular",
-      "body": "No computador, abra Configurações, depois Acesso remoto, e escolha Parear um dispositivo. Leia o código com a câmera deste celular.",
-      "installed": "Abriu pela tela inicial? Copie o endereço do código e cole aqui.",
+      "steps": {
+        "open": "Abra o Koda no computador",
+        "openHint": "Configurações → Dispositivos",
+        "show": "Parear um dispositivo",
+        "showHint": "Um código aparece na tela",
+        "scan": "Leia o código",
+        "scanHint": "Com a câmera deste celular"
+      },
+      "installed": "Colar o endereço do código",
       "address": "Endereço do código",
       "submit": "Parear",
       "again": "Começar de novo",
       "why": {
         "revoked": "O acesso deste celular foi removido no computador. Tudo o que ele guardava foi apagado.",
-        "listed": "O computador não soube que você saiu, então ainda mostra este celular. No computador, abra Configurações, depois Acesso remoto, e revogue o acesso dele. Este celular não tem mais a chave.",
+        "listed": "O computador não soube que você saiu. Remova este celular lá, em Configurações → Dispositivos. Ele não tem mais a chave.",
         "unreadable": "Este endereço não tem um código que este app consiga ler. Mostre um código novo no computador.",
         "storage": "Este navegador não guarda nada aqui, então não pode manter uma chave. Saia da janela anônima e tente de novo."
       },
@@ -974,7 +994,7 @@
     },
     "expired": {
       "title": "O acesso deste celular venceu",
-      "body": "Renove no computador, em Configurações, depois Acesso remoto. Você também pode parear este celular de novo.",
+      "body": "Mude a expiração no computador, em Configurações → Dispositivos, ou pareie este celular de novo.",
       "retry": "Tentar de novo",
       "pair": "Parear de novo"
     },
@@ -991,9 +1011,9 @@
       "unlock": "Desbloquear",
       "failed": "Não funcionou. Tente de novo."
     },
-    "expiry_one": "O acesso deste celular termina em {{count}} dia. Renove no computador.",
-    "expiry_other": "O acesso deste celular termina em {{count}} dias. Renove no computador.",
-    "expiry_today": "O acesso deste celular termina hoje. Renove no computador.",
+    "expiry_one": "O acesso deste celular termina em {{count}} dia. Mude a expiração no computador.",
+    "expiry_other": "O acesso deste celular termina em {{count}} dias. Mude a expiração no computador.",
+    "expiry_today": "O acesso deste celular termina hoje. Mude a expiração no computador.",
     "menu": {
       "biometric": "Configurar confirmação biométrica",
       "biometricDone": "A confirmação biométrica está configurada",

@@ -103,8 +103,12 @@ function projectState(projects: ReturnType<typeof useProjects>): ChatViewProps['
 export function ChatPage() {
   const { t } = useTranslation('chat');
   const { conversationId = '' } = useParams();
-  const data = useResource(() => loadChat(conversationId), [conversationId]);
-  const conversation = data.data?.conversation;
+  const data = useResource(
+    async () => ({ asked: conversationId, chat: await loadChat(conversationId) }),
+    [conversationId],
+  );
+  const chat = data.data?.chat;
+  const conversation = chat?.conversation;
   const repos = useProjects();
   const id = conversation?.worktreeId;
   const ready =
@@ -132,13 +136,15 @@ export function ChatPage() {
     );
   }
   if (data.status === 'error') return <ConversationNotFound />;
-  if (!data.data && conversationId.startsWith(DIRECT))
+  // The answer that is kept meanwhile is of the address before: that it found nothing says nothing here.
+  if (!chat && data.data.asked !== conversationId) return <ChatSkeleton />;
+  if (!chat && conversationId.startsWith(DIRECT))
     return <DirectChat key={conversationId} agentId={conversationId.slice(DIRECT.length)} />;
-  if (!data.data) return <MissingConversation id={conversationId} />;
+  if (!chat) return <MissingConversation id={conversationId} />;
   return (
     <ChatView
-      key={data.data.conversation.id}
-      {...data.data}
+      key={chat.conversation.id}
+      {...chat}
       repos={repos.data ?? []}
       sourceControl={ready && source.status === 'ready' && !source.error ? source.data : undefined}
       sourceQuery={ready ? source : id ? projectState(repos) : undefined}

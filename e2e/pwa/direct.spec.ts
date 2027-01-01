@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import { blockingViolations } from '../axe';
 import { expect, test } from './fixtures';
 import { textReply, toolCall } from './model';
-import { authenticator, goTo, keptBy, pair, ready, say, sidebarButton } from './phone';
+import { authenticator, goTo, keptBy, openAccount, pair, ready, say, sidebarButton } from './phone';
 
 /** The app of the phone, as it is built, at an address of its own (L24 §5.2 `tunnel`). */
 
@@ -106,8 +106,7 @@ test('R5427: a phone that signs out is gone from the computer, and says it when 
 }) => {
   const { devices } = first.client.remote;
   const signOut = async () => {
-    await sidebarButton(page).click();
-    await page.getByRole('button', { name: /^Account/ }).click();
+    await openAccount(page);
     await page.getByRole('menuitem', { name: 'Sign out' }).click();
     await page.evaluate(() => Object.assign(window, { before: true }));
     await page

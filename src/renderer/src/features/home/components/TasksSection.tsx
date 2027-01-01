@@ -1,11 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import type { Agent, Task, TaskWorkflow } from '@/domain';
-import { Button } from '@/design-system/primitives';
 import { capRows, type TaskKindCounts } from '../lib/summary';
 import { MoreLink } from './MoreLink';
 import { SectionHeading } from './SectionHeading';
-import { TaskBalance } from './TaskBalance';
+import { TaskCounts } from './TaskCounts';
 import { TaskRow } from './TaskRow';
 
 export interface TasksSectionProps {
@@ -25,17 +23,13 @@ export function TasksSection({ counts, active, agents, workflow, max }: TasksSec
 
   return (
     <section aria-labelledby="home-tasks" className="flex min-w-0 flex-col gap-1">
-      <SectionHeading id="home-tasks" title={t('tasks.title')} to="/tasks" />
-      <TaskBalance counts={counts} workflow={workflow} />
-      {fresh ? (
-        <div className="flex flex-col items-start gap-3 py-2">
-          <p className="max-w-96 text-sm text-fg-secondary">{t('tasks.empty')}</p>
-          <Button asChild size="sm">
-            <Link to="/tasks?new=1">{t('tasks.create')}</Link>
-          </Button>
-        </div>
-      ) : shown.length === 0 ? (
-        <p className="flex h-8 items-center text-sm text-fg-muted">{t('tasks.clear')}</p>
+      <SectionHeading id="home-tasks" title={t('tasks.title')} to="/tasks">
+        <TaskCounts counts={counts} workflow={workflow} />
+      </SectionHeading>
+      {shown.length === 0 ? (
+        <p className="flex h-10 items-center text-base text-fg-muted">
+          {t(fresh ? 'tasks.empty' : 'tasks.clear')}
+        </p>
       ) : (
         <>
           <ul className="flex flex-col">

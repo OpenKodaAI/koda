@@ -30,6 +30,15 @@ export const artifactsContract = {
       }),
     )
     .output(page(artifact, 200).extend({ liveUpdates: z.boolean().optional() })),
+  /** What the runs of a conversation and of its workers made or changed, newest first. */
+  ofConversation: oc
+    .input(
+      z.strictObject({
+        conversationId: idSchema('cnv'),
+        limit: z.int().min(1).max(100).default(50),
+      }),
+    )
+    .output(z.strictObject({ items: z.array(artifact).max(100), total: count })),
   get: oc
     .input(z.strictObject({ id }))
     .output(artifact.extend({ versions: z.array(ArtifactVersionSchema).max(20) })),

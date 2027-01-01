@@ -131,7 +131,7 @@ export function ChatView({
   return (
     <ChatContext value={value}>
       <MentionsContext value={mentions}>
-        <div className="flex h-full min-h-0 flex-col bg-canvas">
+        <div data-chat-view className="flex h-full min-h-0 flex-col bg-canvas">
           <ChatSession conversationId={conversation.id} />
           <LinkedHistory>
             <ChatHeader />

@@ -1,6 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import { fade, useVariants } from '@/design-system/motion';
 import { useQuery } from '@/services';
 import { cn } from '@/shared/lib/cn';
 import { useDates } from '@/shared/preferences';
@@ -14,7 +12,6 @@ export interface ScheduleSentenceProps {
 export function ScheduleSentence({ spec }: ScheduleSentenceProps) {
   const { t } = useTranslation('automations');
   const dates = useDates();
-  const variants = useVariants(fade);
   const sentence = describeSchedule(spec, t, dates);
   const { data } = useQuery('automations.previewSchedule', {
     cron: toCron(spec),
@@ -23,27 +20,19 @@ export function ScheduleSentence({ spec }: ScheduleSentenceProps) {
   });
   const there = dates.in(spec.timezone);
   const noDays = spec.preset === 'custom' && spec.days.length === 0;
+  // The controls already read as this sentence; only an expression needs it written out.
+  const spoken = spec.preset !== 'cron' && !noDays;
   return (
-    <div className="flex flex-col gap-2.5 rounded-lg bg-inset px-3.5 py-3">
-      <p aria-live="polite" className="text-sm text-fg-secondary">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={sentence}
-            variants={variants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-          >
-            {sentence}
-          </motion.span>
-        </AnimatePresence>
+    <div className="flex flex-col gap-3">
+      <p aria-live="polite" className={spoken ? 'sr-only' : 'text-sm text-fg-muted'}>
+        {sentence}
       </p>
       {!data || noDays ? null : !data.valid || data.next.length === 0 ? (
-        <p aria-live="polite" className="text-xs text-warning">
+        <p aria-live="polite" className="text-sm text-warning">
           {t(data.valid ? 'form.cronNever' : 'form.cronInvalid')}
         </p>
       ) : (
-        <ol aria-label={t('upcoming.title')} aria-live="polite" className="flex">
+        <ol aria-label={t('upcoming.title')} className="flex">
           {data.next.map((at, index) => (
             <li
               key={at}

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ModelIcon } from '@/design-system/brands';
 import { ChartLegend, DonutChart, seriesColor } from '@/design-system/charts';
-import { Card, CardBody, CardDescription, CardHeader, CardTitle } from '@/design-system/primitives';
+import { ReportSection } from '../components/ReportSection';
 import type { UsageBreakdownRow, UsageReport } from '@/services';
 import { moneyOf, type MoneyBasis } from '../lib/report-utils';
 import { useFormatters } from '../lib/use-formatters';
@@ -59,14 +59,8 @@ export function CostByModelCard({
   }));
 
   return (
-    <Card>
-      <CardHeader>
-        <div>
-          <CardTitle>{t('overview.costByModel')}</CardTitle>
-          <CardDescription>{t(`basis.${basis}`)}</CardDescription>
-        </div>
-      </CardHeader>
-      <CardBody className="flex flex-wrap items-center gap-6">
+    <ReportSection title={t('overview.costByModel')} detail={t(`basis.${basis}`)}>
+      <div className="flex flex-wrap items-center gap-8">
         <DonutChart
           key={`${animationKey}-${basis}`}
           segments={colored.map((item) => ({
@@ -99,7 +93,7 @@ export function CostByModelCard({
             share: f.percent(item.share),
           }))}
         />
-      </CardBody>
-    </Card>
+      </div>
+    </ReportSection>
   );
 }

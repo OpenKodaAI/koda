@@ -36,7 +36,7 @@ export function AutomationsTab() {
   );
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-10">
       <FlowPreview />
       {triggerGroups.map((group) =>
         group.source === 'agent' ? (

@@ -1,4 +1,3 @@
-import { CircleArrowUp, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/design-system/primitives';
 import { phone } from '@/services';
@@ -9,19 +8,20 @@ export function ExpiredScreen() {
   const { t } = useTranslation();
   return (
     <PhoneScreen
-      icon={<Clock strokeWidth={1.75} />}
+      mood="sleeping"
       title={t('pwa.expired.title')}
       description={t('pwa.expired.body')}
-    >
-      <div className="flex w-full flex-col gap-2">
-        <Button variant="primary" size="lg" onClick={() => location.reload()}>
-          {t('pwa.expired.retry')}
-        </Button>
-        <Button variant="ghost" size="lg" onClick={() => phone()?.runtime.startOver()}>
-          {t('pwa.expired.pair')}
-        </Button>
-      </div>
-    </PhoneScreen>
+      actions={
+        <>
+          <Button variant="primary" size="lg" onClick={() => location.reload()}>
+            {t('pwa.expired.retry')}
+          </Button>
+          <Button variant="ghost" size="lg" onClick={() => phone()?.runtime.startOver()}>
+            {t('pwa.expired.pair')}
+          </Button>
+        </>
+      }
+    />
   );
 }
 
@@ -30,13 +30,14 @@ export function IncompatibleScreen({ update }: { update: 'relay' | 'computer' | 
   const { t } = useTranslation();
   return (
     <PhoneScreen
-      icon={<CircleArrowUp strokeWidth={1.75} />}
+      mood="waiting"
       title={t(`pwa.incompatible.${update}`)}
       description={t('pwa.incompatible.body')}
-    >
-      <Button variant="primary" size="lg" onClick={() => location.reload()}>
-        {t('pwa.incompatible.retry')}
-      </Button>
-    </PhoneScreen>
+      actions={
+        <Button variant="primary" size="lg" onClick={() => location.reload()}>
+          {t('pwa.incompatible.retry')}
+        </Button>
+      }
+    />
   );
 }

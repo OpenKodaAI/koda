@@ -33,6 +33,8 @@ it('L22 AC 30: the bar says nothing of remote access before it was set up, and c
 it('L24 AC 27 / L01 AC 7: a server that listens keeps the app open, and awake when the person wants it', async () => {
   const t = await desktop();
   const activity = () => t.client.system.activity({});
+  // By default the computer is awake for as long as Koda is open, and there is nothing to ask.
+  await t.client.settings.set({ key: 'keepAwake', value: false });
   expect(await activity()).toMatchObject({ keepAwake: false });
   expect(await activity()).not.toMatchObject({ remoteListening: true });
   await remoteOf(t);

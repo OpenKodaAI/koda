@@ -95,7 +95,7 @@ export function DataTable<T>({
     });
   };
 
-  const rowHeight = density === 'sm' ? 'h-7' : 'h-row';
+  const rowHeight = density === 'sm' ? 'h-8' : 'h-11';
 
   return (
     <div className={cn('relative w-full overflow-auto', className)}>
@@ -114,7 +114,7 @@ export function DataTable<T>({
                   }
                   style={{ width: column.width }}
                   className={cn(
-                    'sticky top-0 z-10 h-8 border-b border-line bg-surface px-3 text-xs font-medium whitespace-nowrap text-fg-muted',
+                    'sticky top-0 z-10 h-9 bg-canvas px-3 text-xs font-normal whitespace-nowrap text-fg-muted',
                     alignClass[align],
                   )}
                 >
@@ -185,9 +185,9 @@ export function DataTable<T>({
                     key={column.id}
                     className={cn(
                       rowHeight,
-                      'border-b border-line px-3 text-fg group-last/row:border-b-0',
+                      'px-3 text-fg first:rounded-l-xl last:rounded-r-xl',
                       alignClass[column.align ?? (column.numeric ? 'right' : 'left')],
-                      column.numeric && 'font-mono text-xs tabular',
+                      column.numeric && 'tabular',
                       column.className,
                     )}
                   >

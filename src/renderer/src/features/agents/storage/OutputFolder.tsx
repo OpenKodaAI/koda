@@ -3,15 +3,15 @@ import { useTranslation } from 'react-i18next';
 import type { AgentStorage, AllowedDirectory } from '@/domain';
 import {
   Button,
+  ControlRow,
   IconButton,
   InfoTip,
   Input,
-  SegmentedControl,
+  Select,
   Switch,
 } from '@/design-system/primitives';
 import { runCommand } from '@/services';
 import { defaultOutputDir } from '../lib/storage';
-import { SettingRow } from '../sections/SettingRow';
 
 export interface OutputFolderProps {
   storage: AgentStorage;
@@ -55,7 +55,7 @@ export function OutputFolder({ agentId, storage, agentName, onChange }: OutputFo
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2">
-        <label htmlFor="agent-output-dir" className="text-sm font-medium">
+        <label htmlFor="agent-output-dir" className="text-base">
           {t('storage.outputDir')}
         </label>
         <div className="flex flex-wrap items-center gap-2">
@@ -92,8 +92,8 @@ export function OutputFolder({ agentId, storage, agentName, onChange }: OutputFo
         ) : null}
       </div>
 
-      <div className="divide-y divide-line rounded-lg border border-line bg-surface">
-        <SettingRow
+      <div className="flex flex-col">
+        <ControlRow
           title={t('storage.restrict')}
           info={t('storage.restrictHint')}
           control={
@@ -105,11 +105,12 @@ export function OutputFolder({ agentId, storage, agentName, onChange }: OutputFo
           }
         />
         {storage.extraDirs.map((dir) => (
-          <div key={dir.path} className="flex min-h-13 items-center gap-3 px-4 py-2">
+          <div key={dir.path} className="flex min-h-12 items-center gap-3">
             <span className="min-w-0 flex-1 truncate font-mono text-xs" title={dir.path}>
               {dir.path}
             </span>
-            <SegmentedControl<AllowedDirectory['access']>
+            <Select<AllowedDirectory['access']>
+              variant="plain"
               size="sm"
               aria-label={t('storage.accessFor', { path: dir.path })}
               value={dir.access}
@@ -134,8 +135,8 @@ export function OutputFolder({ agentId, storage, agentName, onChange }: OutputFo
             </IconButton>
           </div>
         ))}
-        <div className="flex min-h-13 items-center gap-3 px-4 py-2">
-          <span className="flex flex-1 items-center gap-1.5 text-sm">
+        <div className="flex min-h-12 items-center gap-3">
+          <span className="group/tip flex flex-1 items-center gap-2 text-base">
             {t('storage.extraDirs')}
             <InfoTip>{t('storage.extraDirsHint')}</InfoTip>
           </span>

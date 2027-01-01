@@ -1,4 +1,4 @@
-import { Columns3, List, ListChecks, Plus, Workflow } from 'lucide-react';
+import { Columns3, List, ListChecks, Plus } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
@@ -6,20 +6,20 @@ import type { Task } from '@/domain';
 import {
   Button,
   ComingSoon,
-  IconButton,
   Page,
   PageHeader,
+  SearchInput,
   SegmentedControl,
-  Tooltip,
 } from '@/design-system/primitives';
 import { coreTaskId, useAgentViews, useLeadAgent, useTaskCounts } from '@/services';
 import { translateMessage } from '@/shared/i18n/translate-message';
-import { RightPanelContent, usePageTab } from '@/shared/layout';
+import { RightPanelContent, usePageBar, usePageTab } from '@/shared/layout';
 import { activeFilterCount } from '../lib/filters';
 import { useBoardTasks } from '../store/use-board-tasks';
 import { useOpenTask } from '../store/use-open-task';
 import { useStates } from '../store/use-team-workflow';
 import { useTasksView, type TasksView } from '../store/view-store';
+import { ActiveFilters } from './ActiveFilters';
 import { LoadError } from './LoadError';
 import { TaskBoard } from './TaskBoard';
 import { TaskDrawer } from './TaskDrawer';
@@ -46,6 +46,8 @@ export function TasksPage() {
   const lead = useLeadAgent();
   const view = useTasksView();
   const states = useStates();
+  // One column of a board fills a phone, and the others are out of sight. There it is a list.
+  const phone = usePageBar() !== null;
   const openNew = useCallback((open: boolean) => useTasksView.getState().setNewTaskOpen(open), []);
   useNewParam(view.newTaskOpen, openNew);
   // History and old assignments can name an agent that is archived now.
@@ -81,7 +83,7 @@ export function TasksPage() {
     // This Core does not serve tasks (L30 §5.3).
     return (
       <Page>
-        <PageHeader title={t('title')} icon={<ListChecks strokeWidth={1.75} />} />
+        <PageHeader title={t('title')} />
         <ComingSoon fill />
       </Page>
     );
@@ -109,7 +111,7 @@ export function TasksPage() {
         onClearFilters={view.clearFilters}
       />
     );
-  else if (view.view === 'board')
+  else if (view.view === 'board' && !phone)
     body = (
       <TaskBoard
         tasks={tasks}
@@ -139,33 +141,44 @@ export function TasksPage() {
     <Page>
       <PageHeader
         title={t('title')}
-        icon={<ListChecks strokeWidth={1.75} />}
         count={counts?.open}
+        search={
+          <SearchInput
+            value={view.query}
+            onValueChange={view.setQuery}
+            placeholder={t('toolbar.search')}
+            aria-label={t('toolbar.search')}
+            size="sm"
+            containerClassName="w-44"
+          />
+        }
         actions={
           <>
-            <Tooltip content={t('workflowLink')}>
-              <IconButton
+            <TasksToolbar labels={labels} agents={agents} />
+            {phone ? null : (
+              <SegmentedControl<TasksView>
                 size="sm"
-                label={t('workflowLink')}
-                onClick={() => navigate('/tasks/workflow')}
-                className="mr-1"
-              >
-                <Workflow strokeWidth={1.75} />
-              </IconButton>
-            </Tooltip>
-            <SegmentedControl<TasksView>
-              size="sm"
-              aria-label={t('view.label')}
-              value={view.view}
-              onValueChange={view.setView}
-              options={[
-                { value: 'board', label: t('view.board'), icon: <Columns3 strokeWidth={1.75} /> },
-                { value: 'list', label: t('view.list'), icon: <List strokeWidth={1.75} /> },
-              ]}
-            />
+                aria-label={t('view.label')}
+                value={view.view}
+                onValueChange={view.setView}
+                options={[
+                  {
+                    value: 'board',
+                    label: <span className="sr-only">{t('view.board')}</span>,
+                    icon: <Columns3 strokeWidth={1.75} />,
+                  },
+                  {
+                    value: 'list',
+                    label: <span className="sr-only">{t('view.list')}</span>,
+                    icon: <List strokeWidth={1.75} />,
+                  },
+                ]}
+              />
+            )}
             <Button
               variant="primary"
               size="sm"
+              compact
               icon={<Plus strokeWidth={1.75} />}
               onClick={() => view.setNewTaskOpen(true)}
               className="ml-1.5"
@@ -175,12 +188,9 @@ export function TasksPage() {
           </>
         }
       />
-      <TasksToolbar labels={labels} agents={agents} />
+      <ActiveFilters labels={labels} agents={agents} />
       {missing ? (
-        <p
-          role="alert"
-          className="mx-4 mb-2 flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg-secondary"
-        >
+        <p role="alert" className="flex items-center gap-2 px-6 pb-2 text-sm text-warning">
           <span className="flex-1">
             {opened.error ? translateMessage(opened.error.messageRef) : t('loadFailed')}
           </span>

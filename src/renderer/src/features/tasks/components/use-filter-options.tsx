@@ -11,7 +11,7 @@ import { AssigneeAvatar } from './AssigneeAvatar';
 import { asOption } from './assignee-option';
 import { PriorityIcon } from './PriorityIcon';
 import { SourceGlyph } from './SourceGlyph';
-import type { FilterOption } from './FilterMenu';
+import type { FilterOption } from './filter-option';
 
 /** Options for each filter menu: the workflow's states and labels, the agents, priorities. */
 export function useFilterOptions(

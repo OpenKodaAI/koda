@@ -50,7 +50,7 @@ export function BrowserProfilesGroup({ live }: { live: ComputerSession[] }) {
       }
     >
       {profiles.data ? (
-        <ul className="flex flex-col divide-y divide-line">
+        <ul className="flex flex-col">
           {profiles.data.map((profile) => (
             <BrowserProfileRow
               key={profile.id}

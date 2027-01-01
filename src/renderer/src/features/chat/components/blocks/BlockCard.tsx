@@ -5,8 +5,8 @@ export type BlockCardTone = 'plain' | 'neutral' | 'request' | 'danger' | 'succes
 
 export interface BlockCardProps extends HTMLAttributes<HTMLDivElement> {
   /**
-   * A hairline in the state's colour; the surface stays neutral and the header carries the label.
-   * `request` (an approval, a question, a form) has no border: a soft shadow lifts it.
+   * The fill says the state and the header carries the label; no card has a border. `request` (an
+   * approval, a question, a form) stands one step higher, on a soft shadow.
    */
   tone?: BlockCardTone;
   /** Narrow cards (links, files, entities, requests) stop at a readable width. */
@@ -15,20 +15,19 @@ export interface BlockCardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * The one container every rich block shares: surface, hairline border, `rounded-xl`. A card holds
- * rows and text, never another bordered card.
+ * The one container every rich block shares: a quiet fill and round corners. A card holds rows and
+ * text, never another card.
  */
 export function BlockCard({ tone = 'neutral', narrow, className, ...props }: BlockCardProps) {
   return (
     <div
       className={cn(
-        'relative w-full min-w-0 overflow-hidden rounded-xl',
+        'relative w-full min-w-0 overflow-hidden rounded-2xl',
         tone === 'request' && 'bg-raised shadow-float',
-        tone !== 'request' && tone !== 'plain' && 'border bg-surface',
+        tone !== 'request' && tone !== 'plain' && 'bg-surface',
         narrow ? 'max-w-xl' : 'max-w-full',
-        tone === 'neutral' && 'border-line',
-        tone === 'danger' && 'border-danger-line',
-        tone === 'success' && 'border-success-line',
+        tone === 'danger' && 'bg-danger-soft',
+        tone === 'success' && 'bg-success-soft',
         className,
       )}
       {...props}
@@ -64,9 +63,7 @@ export function BlockCardHeader({
     <div
       className={cn(
         'flex min-w-0 items-center gap-2',
-        variant === 'bar'
-          ? 'h-10 border-b border-line pr-1.5 pl-3.5 text-xs'
-          : 'min-h-7 px-4 pt-3 text-sm',
+        variant === 'bar' ? 'h-10 pr-1.5 pl-3.5 text-xs' : 'min-h-7 px-4 pt-3 text-sm',
         className,
       )}
     >

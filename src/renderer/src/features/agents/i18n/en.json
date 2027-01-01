@@ -21,10 +21,8 @@
     "history": "History",
     "restore": "Restore",
     "missingTools": "Needs {{tools}}",
-    "usage": "Agents using this skill: {{count}}",
     "untrusted": "Scripts disabled",
     "trustTitle": "Review files before enabling scripts",
-    "source": "Source",
     "folder": "Import folder",
     "progress": "Review expires {{time}}",
     "conversations": "Archived conversations: {{count}}"
@@ -56,7 +54,6 @@
     "unavailable": "This source cannot be connected here.",
     "auto": "Use on its own",
     "staged": "Ready to add when created",
-    "stagedHint": "If you leave this page, attach files again when resuming the draft.",
     "skipped": "Skipped: {{count}}",
     "sync": "Sync now",
     "syncing": "Syncing…",
@@ -127,7 +124,6 @@
     "rescan": "Check the folder",
     "scanned": "Added {{added}}, changed {{changed}}, missing {{missing}}",
     "ask": "Please create a {{kind}} for me.",
-    "manual": "Manual refresh",
     "more": "More about the files"
   },
   "library": {
@@ -196,70 +192,51 @@
   },
   "create": {
     "title": "New agent",
-    "stepsLabel": "Creation steps",
-    "steps": {
-      "start": "Start",
-      "identity": "Identity",
-      "brain": "Brain",
-      "abilities": "Abilities",
-      "review": "Review"
-    },
     "draftSaved": "Draft saved",
     "startOver": "Start over",
     "startOverTitle": "Start over?",
     "startOverBody": "What you filled in goes away. This can’t be undone.",
-    "stepOf": "Step {{current}} of {{total}}",
     "create": "Create agent",
-    "toastTitle": "{{name}} is ready",
-    "toastBody": "Opening the editor so you can fine-tune it.",
     "success": {
-      "title": "Say hi to {{name}}",
-      "hint": "Setting up memory and tools…"
+      "title": "Say hi to {{name}}"
     },
     "preview": {
-      "label": "Live preview",
-      "unnamed": "Your agent",
-      "noRole": "Add a role",
-      "hello": "Hi, I'm {{name}}. {{what}}",
-      "helloUnnamed": "Hi! Give me a name and tell me what you need.",
-      "defaultWhat": "Tell me what you need and I'll take it from there.",
-      "noTools": "None yet"
-    },
-    "start": {
-      "title": "How do you want to start?",
-      "blank": "Blank",
-      "blankHint": "Two minutes",
-      "noTemplates": "Agents you save as templates show up here too."
-    },
-    "identity": {
-      "title": "Give it an identity"
-    },
-    "brain": {
-      "title": "Choose its brain"
-    },
-    "abilities": {
-      "title": "What can it use?"
-    },
-    "review": {
-      "title": "Review",
-      "fix": "A few things need your attention before creating the agent.",
-      "noTools": "No tools",
-      "noSkills": "No skills",
-      "knowledge_one": "{{count}} knowledge source",
-      "knowledge_other": "{{count}} knowledge sources",
-      "knowledge_zero": "{{count}} knowledge sources",
-      "skills_one": "{{count}} skill: {{list}}",
-      "skills_other": "{{count}} skills: {{list}}",
-      "saveAsTemplate": "Also save as a template",
-      "saveAsTemplateHint": "Start your next agent from this setup."
+      "unnamed": "Your agent"
     },
     "errors": {
       "nameRequired": "Give the agent a name.",
       "nameLong": "Keep the name under 32 characters.",
       "nameTaken": "Another agent already has this name.",
-      "roleRequired": "Add a short role, like “Reviewer”.",
       "modelRequired": "Choose a model.",
-      "instructionsShort": "Write at least a sentence of instructions."
+      "whatRequired": "Say what the agent does."
+    },
+    "look": "Change look",
+    "what": "What it does",
+    "whatPlaceholder": "Reviews pull requests and explains what to fix",
+    "auto": "Written for you",
+    "ownWords": "In your words",
+    "none": "None",
+    "noTools": "Connect an app in Integrations and every agent can be given it.",
+    "role": "Assistant",
+    "starter": "# Role\n{{what}}\n\n# How you work\n- Ask before anything that sends, spends, deletes or publishes.\n- Lead with the outcome, then the details.",
+    "ideas": {
+      "label": "Ideas to start from",
+      "review": {
+        "label": "Review code",
+        "what": "Reviews pull requests and explains what to fix"
+      },
+      "triage": {
+        "label": "Triage bugs",
+        "what": "Sorts new bugs by impact and finds the likely cause"
+      },
+      "write": {
+        "label": "Write docs",
+        "what": "Writes clear docs and release notes from what changed"
+      },
+      "research": {
+        "label": "Research",
+        "what": "Researches a topic and sums it up with sources"
+      }
     }
   },
   "editor": {
@@ -283,13 +260,7 @@
     "changedElsewhereHint": "Someone else saved this agent while you were editing.",
     "reload": "Reload",
     "overwrite": "Overwrite",
-    "saveFailed": "Couldn't save {{name}}",
-    "nav": {
-      "agent": "Agent",
-      "mind": "How it thinks",
-      "work": "What it does",
-      "control": "Control"
-    }
+    "saveFailed": "Couldn't save {{name}}"
   },
   "sections": {
     "overview": "Overview",
@@ -297,15 +268,14 @@
     "instructions": "Instructions",
     "model": "Model",
     "memory": "Memory",
-    "knowledge": "Knowledge",
+    "knowledge": "Documents",
     "tools": "Tools",
     "skills": "Skills",
     "routines": "Routines",
     "artifacts": "Artifacts",
     "storage": "Storage",
     "permissions": "Permissions",
-    "limits": "Limits",
-    "danger": "Danger zone"
+    "limits": "Limits"
   },
   "sectionHints": {
     "overview": "What this agent has been doing this week.",
@@ -320,8 +290,7 @@
     "artifacts": "Documents, code and assets the agent has produced.",
     "storage": "Disk space the agent uses and the folders it may write to.",
     "permissions": "What the agent may do without asking you first.",
-    "limits": "How much this agent may do before it stops and asks.",
-    "danger": "Irreversible actions. Take a breath first."
+    "limits": "How much this agent may do before it stops and asks."
   },
   "home": {
     "tabsLabel": "Agent panel",
@@ -343,8 +312,7 @@
     "showMore_one": "Show {{count}} more",
     "showMore_other": "Show {{count}} more",
     "showMore_zero": "Show {{count}} more",
-    "noTasks": "No tasks yet",
-    "noTasksHint": "Ask {{name}} for something in the chat and it shows up here.",
+    "noTasksHint": "Nothing yet. Ask {{name}} for something.",
     "noTasksFilter": "Nothing here",
     "openTasks": "Open tasks",
     "loadingTasks": "Loading tasks",
@@ -375,23 +343,13 @@
     "tokens": "Tokens this week",
     "tokensTrend": "Tokens per day, last 7 days",
     "cost": "Cost this week",
-    "now": "Right now",
-    "idleNow": "{{name}} is free. Ask for something in the chat.",
-    "open": "Open chat",
-    "routines_one": "{{count}} active routine",
-    "routines_other": "{{count}} active routines",
-    "routines_zero": "{{count}} active routines",
     "recent": "Recent activity",
     "noActivity": "No activity yet"
   },
   "identity": {
     "name": "Name",
-    "namePlaceholder": "e.g. Iris",
     "role": "Role",
     "rolePlaceholder": "e.g. Release manager",
-    "description": "Description",
-    "descriptionPlaceholder": "e.g. Breaks big asks into tasks and keeps you posted.",
-    "descriptionHint": "One sentence. Shown on cards and when someone mentions the agent.",
     "look": "Look",
     "surprise": "Surprise me"
   },
@@ -516,9 +474,8 @@
     "emptyHint": "{{name}} will save things worth remembering as you work together.",
     "noMatch": "No memories match",
     "noMatchHint": "Try another word or kind.",
-    "disabledTitle": "Memory is off",
     "disabledHint": "{{name}} starts every conversation from scratch.",
-    "turnOn": "Turn memory on"
+    "more": "More for the memory"
   },
   "knowledge": {
     "dropTitle": "Drop files or click to upload",
@@ -533,8 +490,6 @@
       "indexingNamed": "Indexing {{name}}"
     },
     "removeNamed": "Remove {{name}}",
-    "storage": "Storage",
-    "createHint": "What it should read before answering.",
     "listLabel": "Knowledge",
     "connect": {
       "title": "Connect a source",
@@ -557,14 +512,9 @@
       "write": "Read & write"
     },
     "accessFor": "Access to {{name}}",
-    "ask": "Ask before acting",
     "needsAttention": "Needs reconnecting",
-    "moreAvailable_one": "Connect {{count}} more app",
-    "moreAvailable_other": "Connect one of {{count}} more apps",
-    "moreAvailable_zero": "Connect more apps",
     "connectMore": "Connect more apps",
     "mcp": "MCP servers",
-    "noMcp": "No MCP servers configured.",
     "server": {
       "running": "Running",
       "stopped": "Stopped",
@@ -575,7 +525,9 @@
     "toolCount_zero": "{{count}} tools",
     "accounts_one": "{{count}} account",
     "accounts_other": "{{count}} accounts",
-    "askShort": "Asks first"
+    "askFor": "Ask before acting in {{name}}",
+    "asks": "Asks before acting",
+    "acts": "Acts without asking"
   },
   "skills": {
     "title": "Skills",
@@ -596,8 +548,7 @@
       "built-in": "Built-in"
     },
     "scope": {
-      "global": "Every agent",
-      "agent": "One agent"
+      "global": "Every agent"
     },
     "meta": {
       "global": "Global",
@@ -642,7 +593,6 @@
     "enabledCount_zero": "{{count}} of {{total}} on",
     "toggleLabel": "Use {{title}} for {{name}}",
     "emptyHint": "No skills of its own yet.",
-    "createHint": "New agents start with the whole library. Turn off what this one will not use.",
     "removeOwn": "Remove {{title}}",
     "templateDescription": "Use when the work calls for {{title}}. Describe the situations in your own words.",
     "editor": {
@@ -651,11 +601,9 @@
       "more": "More actions",
       "create": "Create skill",
       "customise": "Duplicate to customise",
-      "readOnly": "Built-in skills ship with Koda and can't be edited. Duplicate it to make your own version.",
       "title": "Title",
       "titlePlaceholder": "Release notes",
       "name": "Name",
-      "nameHint": "Lowercase letters, numbers and dashes. Agents refer to the skill by this name.",
       "description": "When to use",
       "descriptionPlaceholder": "Use when a version is tagged or someone asks what shipped…",
       "descriptionHint": "Agents read this line to decide whether to load the skill. Start with “Use when…”, name the situations and the result.",
@@ -664,9 +612,6 @@
       "instructionsHint": "Markdown. Loaded only when the skill is used · about {{value}} tokens",
       "previewEmpty": "Nothing to preview yet.",
       "scope": "Available to",
-      "scopeGlobalHint": "In the library: every agent can use it, and each agent can switch it off.",
-      "scopeAgentHint": "Only {{name}} can use it.",
-      "agent": "Agent",
       "pickAgent": "Choose an agent",
       "searchAgents": "Search agents",
       "noAgents": "No agents found",
@@ -677,11 +622,11 @@
       "otherApps": "Other apps",
       "removeTool": "Remove {{name}}",
       "files": "Files",
-      "optional": "Optional",
       "dropTitle": "Add reference files or scripts",
       "dropHint": "Templates, examples, checklists — the agent reads them with the instructions",
       "removeFile": "Remove {{name}}",
-      "instructionsHintEmpty": "Markdown. Loaded only when the skill is used."
+      "instructionsHintEmpty": "Markdown. Loaded only when the skill is used.",
+      "extras": "Tools and files"
     },
     "menu": {
       "duplicate": "Duplicate",
@@ -761,7 +706,6 @@
     "delete": "Delete routine"
   },
   "artifacts": {
-    "view": "View",
     "grid": "Grid",
     "list": "List",
     "allTypes": "All types",
@@ -835,7 +779,8 @@
         "image": "Image"
       },
       "title": "What should {{name}} make?"
-    }
+    },
+    "madeHere": "Made here"
   },
   "permissions": {
     "mode": "Mode",
@@ -938,23 +883,17 @@
       "off": "No limit per day.",
       "none": "No budget per day is set.",
       "spent": "{{amount}} spent today.",
-      "amount": "Its own budget per day",
       "save": "Save budget",
       "remove": "Use the one for every agent",
       "saved": "Budget saved",
       "removed": "The budget for every agent counts again",
-      "settings": "All limits",
       "saveNow": "Saved at once, not with the other changes.",
       "localOnly": "Only on the computer that runs Koda. A paired device can't change this.",
-      "unavailable": "The budget could not be read."
+      "unavailable": "The budget could not be read.",
+      "placeholder": "No limit"
     }
   },
   "danger": {
-    "reset": "Reset memory",
-    "resetHint_one": "Forget {{count}} memory. Instructions and knowledge stay.",
-    "resetHint_other": "Forget all {{count}} memories. Instructions and knowledge stay.",
-    "resetHint_zero": "Nothing is remembered yet.",
-    "resetHintUnknown": "Forget everything it remembers. Instructions and knowledge stay.",
     "resetConfirmHintUnknown": "Everything it remembers will be forgotten.",
     "resetAction": "Reset memory",
     "resetConfirm": "Reset {{name}}'s memory?",
@@ -962,14 +901,10 @@
     "resetConfirmHint_other": "{{count}} memories will be forgotten.",
     "resetConfirmHint_zero": "{{count}} memories will be forgotten.",
     "resetDone": "Memory cleared",
-    "archive": "Archive agent",
-    "archiveHint": "Hide it from the sidebar and stop its routines. You can restore it later.",
     "archiveAction": "Archive",
     "archiveConfirm": "Archive {{name}}?",
     "archiveConfirmHint": "Its routines stop and it disappears from the sidebar. Conversations are kept.",
     "archived": "{{name}} archived",
-    "delete": "Delete agent",
-    "deleteHint": "Permanently delete the agent, its memory, knowledge and routines.",
     "deleteAction": "Delete agent",
     "deleteConfirm": "Delete {{name}}?",
     "deleteConfirmHint": "This permanently deletes {{name}} with its memory, knowledge and routines. Conversations stay in your history.",
@@ -1034,7 +969,6 @@
     "lastCleaned": "Cache last cleared {{when}}",
     "clearCache": "Clear cache",
     "cacheCleared": "Cache cleared, {{size}} freed",
-    "manageArtifacts": "See artifacts",
     "limit": "Storage limit",
     "limitHint": "When the limit is reached, the agent stops writing outputs and asks you.",
     "limitSize": "Size of the limit",
@@ -1064,7 +998,8 @@
       "files": "Files here that change how an agent works:",
       "confirm": "Trust and save"
     },
-    "extraDirs": "Other folders"
+    "extraDirs": "Other folders",
+    "rules": "Limit and folders"
   },
   "audience_anyone_folder": "Koda gives external conversations their own folder at {{folder}}/external/<conversation>/. Move or copy files there to share them.",
   "audience_anyone_skills": "Outside senders can use only this agent’s own skills. Copy a library skill to this agent to share it.",
@@ -1084,5 +1019,15 @@
     "knowledgeOn": "Knowledge searches allowed",
     "knowledgeOff": "Knowledge searches off",
     "missing": "Outside messages stay blocked until you review the new limits."
+  },
+  "pages": {
+    "overview": "Overview",
+    "profile": "Profile",
+    "brain": "Brain",
+    "knowledge": "Knowledge",
+    "abilities": "Abilities",
+    "routines": "Routines",
+    "files": "Files",
+    "permissions": "Permissions"
   }
 }

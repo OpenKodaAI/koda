@@ -46,7 +46,10 @@ export function RecordingBar({
       <IconButton label={t('composer.cancelRecording')} size="sm" onClick={onCancel}>
         <X strokeWidth={1.75} />
       </IconButton>
-      <span className="size-2 shrink-0 animate-pulse-soft rounded-full bg-danger" aria-hidden />
+      <span
+        className="size-2 shrink-0 animate-pulse-soft rounded-full bg-danger-mark"
+        aria-hidden
+      />
       <div className="flex h-8 min-w-0 flex-1 items-center gap-0.75 overflow-hidden" aria-hidden>
         {levels.map((level, index) => (
           <span

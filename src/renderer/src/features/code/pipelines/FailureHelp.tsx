@@ -24,19 +24,21 @@ export function FailureHelp({ pipeline, agentId, agent, explanation, onChoose }:
   return (
     <>
       <div className="-ml-2 flex flex-wrap items-center gap-1">
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={<HandoffAvatar agent={agent} />}
-          loading={explanation.pending}
-          onClick={() => (agentId ? void explanation.explain() : onChoose())}
-        >
-          {!agentId
-            ? t('pipelines.chooseToExplain')
-            : agent
-              ? t('pipelines.explain', { name: agent.name })
-              : t('pipelines.explainFailure')}
-        </Button>
+        {agentId || !saved ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<HandoffAvatar agent={agent} />}
+            loading={explanation.pending}
+            onClick={() => (agentId ? void explanation.explain() : onChoose())}
+          >
+            {!agentId
+              ? t('pipelines.chooseToExplain')
+              : agent
+                ? t('pipelines.explain', { name: agent.name })
+                : t('pipelines.explainFailure')}
+          </Button>
+        ) : null}
         {saved && !opened && (
           <Button
             size="sm"

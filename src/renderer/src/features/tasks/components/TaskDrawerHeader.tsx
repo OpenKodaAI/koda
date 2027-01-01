@@ -21,7 +21,7 @@ export function TaskDrawerHeader({ task }: TaskDrawerHeaderProps) {
   };
 
   return (
-    <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line pr-2 pl-4">
+    <header className="flex h-12 shrink-0 items-center gap-2 pr-2 pl-4">
       <Tooltip content={t('source.from', { source: t(`source.${source}`) })}>
         <span className="inline-flex">
           <SourceGlyph source={source} />

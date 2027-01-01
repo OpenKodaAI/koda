@@ -40,7 +40,7 @@ async function mount(screenOf: 'agent' | 'team', path: string, over: (answer: An
             <TeamPanel />
           ) : (
             <DraftProvider store={createDraftStore(agent!)}>
-              <OverviewSection onSelectSection={() => undefined} />
+              <OverviewSection />
             </DraftProvider>
           )}
         </MemoryRouter>

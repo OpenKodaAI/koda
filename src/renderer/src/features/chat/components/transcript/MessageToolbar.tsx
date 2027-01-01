@@ -100,7 +100,7 @@ export function MessageToolbar({ message }: MessageToolbarProps) {
   // A message that its host does not have can be answered, linked or forked by nobody yet.
   if (readOnly || message.pending)
     return (
-      <div className="absolute -top-4 right-2 z-10 flex items-center rounded-lg bg-overlay p-0.5 opacity-0 shadow-md group-focus-within/message:opacity-100 group-hover/message:opacity-100">
+      <div className="absolute -top-4 right-2 z-10 flex items-center rounded-lg bg-overlay p-0.5 opacity-0 shadow-md group-focus-within/message:opacity-100 group-hover/message:opacity-100 touch:static touch:hidden touch:bg-transparent touch:p-0 touch:shadow-none group-focus-within/message:touch:flex">
         <IconButton label={t('common:actions.copy')} size="xs" onClick={copy}>
           <Copy strokeWidth={1.75} />
         </IconButton>
@@ -119,6 +119,12 @@ export function MessageToolbar({ message }: MessageToolbarProps) {
         'pointer-events-none opacity-0 transition-opacity duration-(--duration-fast)',
         'group-focus-within/message:pointer-events-auto group-focus-within/message:opacity-100 group-hover/message:pointer-events-auto group-hover/message:opacity-100',
         pinnedOpen > 0 && 'pointer-events-auto opacity-100',
+        // Under the finger it is a line of the message: always for the last answer, where it is
+        // looked for, and for another message after a tap on it.
+        'touch:static touch:-ml-2 touch:gap-1 touch:bg-transparent touch:p-0 touch:pt-1 touch:shadow-none',
+        isLast && isAgent
+          ? 'touch:pointer-events-auto touch:opacity-100'
+          : pinnedOpen === 0 && 'touch:group-not-focus-within/message:hidden',
       )}
     >
       <IconButton

@@ -1,4 +1,4 @@
-import { useChatStore, messageMood, type MessageGroupItem } from '../model';
+import { isPondering, messageMood, useChatStore, type MessageGroupItem } from '../model';
 import { useChat } from '../chat-context';
 import { AgentMessage } from './AgentMessage';
 import { SystemMessage } from './SystemMessage';
@@ -49,6 +49,7 @@ export function MessageGroup({ item, streamingId }: MessageGroupProps) {
           showHeader={index === 0}
           mood={mood}
           streaming={message.id === streamingId}
+          pondering={isPondering(message, message.id === streamingId, phase)}
         />
       ))}
     </div>

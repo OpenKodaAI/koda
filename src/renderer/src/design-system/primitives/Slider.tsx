@@ -54,13 +54,13 @@ export function Slider({
         disabled={disabled}
         className="relative flex h-4 w-full touch-none items-center select-none data-[disabled]:opacity-50"
       >
-        <RadixSlider.Track className="relative h-1 grow overflow-hidden rounded-full bg-active">
+        <RadixSlider.Track className="relative h-0.5 grow overflow-hidden rounded-full bg-active">
           <RadixSlider.Range className="absolute h-full rounded-full bg-accent" />
         </RadixSlider.Track>
         <RadixSlider.Thumb
           aria-label={ariaLabel}
           aria-valuetext={value !== undefined ? getValueText?.(value) : undefined}
-          className="block size-3.5 rounded-full border border-line-strong bg-fg shadow-sm transition-transform duration-(--duration-fast) ease-out hover:scale-110 active:scale-95 light:bg-surface"
+          className="block size-3.5 rounded-full bg-accent shadow-sm transition-transform duration-(--duration-press) ease-press hover:scale-115 active:scale-95"
         />
       </RadixSlider.Root>
       {marks && marks.length > 0 ? (

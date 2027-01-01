@@ -125,14 +125,6 @@
     "requested": "Pedido de “{{query}}” enviado",
     "requestedHint": "Avisamos quando ela entrar no catálogo."
   },
-  "emptyConnected": {
-    "title": "Nada conectado ainda",
-    "description": "Conecte uma ferramenta do catálogo para seus agentes usarem."
-  },
-  "emptyCategory": {
-    "title": "Nada por aqui ainda",
-    "description": "Nenhuma integração desta categoria corresponde aos filtros."
-  },
   "access": {
     "off": "Sem acesso",
     "read": "Leitura",
@@ -155,7 +147,8 @@
     "activity": "Atividade recente",
     "noActivity": "Nenhuma chamada de ferramenta ainda.",
     "summary": "{{accounts}} · {{agents}}",
-    "disconnectAll": "Desconectar todas as contas"
+    "disconnectAll": "Desconectar todas as contas",
+    "rulesFor": "Regras de {{name}}"
   },
   "attention": {
     "title": "O login expirou",
@@ -174,7 +167,6 @@
     "apiKey": "Chave de API",
     "apiKeyHint": "Guardada no chaveiro do sistema. Ela nunca sai deste computador.",
     "apiKeyPlaceholder": "Cole sua chave do {{name}}",
-    "changeLater": "Você pode desligar permissões específicas depois.",
     "waiting": "Aguardando {{name}}…",
     "waitingHint": "Termine o login na janela do navegador que abriu.",
     "verifying": "Verificando a chave…",
@@ -204,6 +196,16 @@
       "running": "Rodando",
       "error": "Erro"
     }
+  },
+  "mcpAdd": {
+    "field": "Link, comando ou JSON",
+    "placeholder": "Cole um link, um comando ou JSON",
+    "read": "Continuar",
+    "unread": "O Koda não conseguiu ler isto. Preencha à mão.",
+    "registry": "Encontrar no registro",
+    "import": "Trazer do Claude, Codex ou Cursor",
+    "manual": "Preencher à mão",
+    "search": "Nome ou o que ele faz"
   },
   "mcpManage": {
     "manageAccount": "Gerenciar conta",
@@ -313,7 +315,6 @@
     "apply": "Importar selecionados",
     "importSecrets": "Importar valores para o cofre",
     "noItems": "Nenhum servidor encontrado.",
-    "age": "Resultados de {{age}} ms atrás.",
     "flag-unpinned": "Escolha uma versão fixa",
     "flag-runs-shell": "Executa um shell",
     "flag-windows-shim": "Script do Windows",
@@ -339,11 +340,11 @@
     "step-unpack": "Extraindo",
     "step-check": "Verificando a versão",
     "stopped": "Servidores interrompidos",
-    "enabled": "Ativado"
+    "enabled": "Ativado",
+    "age": "Resultados de {{count}} min atrás"
   },
   "mcpDialog": {
     "title": "Adicionar servidor MCP",
-    "description": "Conecte qualquer servidor Model Context Protocol para os agentes usarem as ferramentas dele.",
     "name": "Nome",
     "nameError": "Use letras minúsculas, números e hífens.",
     "transport": "Transporte",
@@ -370,12 +371,6 @@
     "add": "Adicionar servidor"
   },
   "panel": {
-    "connected": "Conectadas",
-    "ofTotal": "de {{total}} no catálogo",
-    "mcpServers": "Servidores MCP",
-    "running_one": "{{count}} rodando",
-    "running_other": "{{count}} rodando",
-    "running_zero": "{{count}} rodando",
     "attention": "Precisa de atenção",
     "tokenExpired": "{{name}} · {{account}} expirou",
     "serverError": "{{name}} não conecta",
@@ -944,16 +939,9 @@
     }
   },
   "loading": "Carregando o catálogo…",
-  "hero": {
-    "title": "Conecte suas ferramentas"
-  },
-  "summary": {
-    "connected_one": "{{count}} conectado",
-    "connected_other": "{{count}} conectados"
-  },
-  "filters": {
-    "label": "Filtrar por categoria",
-    "all": "Tudo",
+  "sections": {
+    "results": "Resultados",
+    "recommended": "Recomendados",
     "connected": "Conectados",
     "code": "Código",
     "communication": "Comunicação",
@@ -961,19 +949,8 @@
     "project": "Projetos",
     "data": "Dados",
     "design": "Design e mídia",
-    "mcp": "Servidores MCP",
-    "more": "Mais",
-    "showAll": "Mostrar tudo"
+    "mcp": "Servidores MCP"
   },
-  "sections": {
-    "results": "Resultados",
-    "recommended": "Recomendados para você",
-    "connected": "Conectados",
-    "local": "Neste computador",
-    "remote": "Servidores MCP remotos"
-  },
-  "viewAll": "Ver todos",
-  "viewAllLabel": "Ver todos os {{count}} em {{section}}",
   "row": {
     "expired": "{{account}} precisa entrar de novo",
     "accounts_one": "{{count}} conta",

@@ -85,9 +85,16 @@ export function KnowledgeAdd({ agentId, add }: KnowledgeAddProps) {
           placeholder={t('indexing.ref')}
         />
       )}
-      <Button type="submit" variant="secondary" disabled={!url} icon={<Plus strokeWidth={1.75} />}>
-        {t(repository ? 'indexing.repo' : 'knowledge.addLink')}
-      </Button>
+      {url ? (
+        <Button
+          type="submit"
+          variant="secondary"
+          className="animate-fade-in"
+          icon={<Plus strokeWidth={1.75} />}
+        >
+          {t(repository ? 'indexing.repo' : 'knowledge.addLink')}
+        </Button>
+      ) : null}
       {agentId && local && (
         <Menu
           align="end"

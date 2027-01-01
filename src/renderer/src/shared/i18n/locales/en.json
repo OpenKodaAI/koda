@@ -24,6 +24,7 @@
     "filter": "Filter",
     "sort": "Sort",
     "more": "More",
+    "moreOptions": "More options",
     "open": "Open",
     "connect": "Connect",
     "disconnect": "Disconnect",
@@ -433,6 +434,9 @@
       "tool": "{{agent}} asks to use a tool: {{title}}",
       "fill": "{{agent}} asks to fill in a saved sign-in: {{title}}",
       "screen": "{{agent}} asks to take control of the screen",
+      "agents": "{{agent}} wants to add agents to your team",
+      "channel": "{{agent}} wants to create a channel",
+      "invite": "{{agent}} wants to add agents to a channel",
       "instructions": {
         "write": "{{agent}} asks to change its instructions: {{title}}"
       },
@@ -591,6 +595,15 @@
     "skill": {
       "name": "Skill",
       "reason": "Reason"
+    },
+    "team": {
+      "agent": "Agent",
+      "about": "About",
+      "instructions": "Instructions",
+      "channel": "Channel",
+      "members": "Members",
+      "lead": "Answers first",
+      "invite": "Channel"
     },
     "memory": {
       "title": "Title",
@@ -948,14 +961,21 @@
     "needs_you": "Koda needs you",
     "pair": {
       "title": "Pair this phone",
-      "body": "On your computer, open Settings, then Remote access, and choose Pair a device. Scan the code with the camera of this phone.",
-      "installed": "Opened from the home screen? Copy the address of the code and paste it here.",
+      "steps": {
+        "open": "Open Koda on your computer",
+        "openHint": "Settings → Devices",
+        "show": "Pair a device",
+        "showHint": "A code shows on the screen",
+        "scan": "Scan the code",
+        "scanHint": "With the camera of this phone"
+      },
+      "installed": "Paste the address of the code",
       "address": "Address of the code",
       "submit": "Pair",
       "again": "Start again",
       "why": {
         "revoked": "This phone's access was removed on your computer. Everything it kept is gone.",
-        "listed": "Your computer did not hear that you signed out, so it still lists this phone. On your computer, open Settings, then Remote access, and revoke its access. This phone has no key any more.",
+        "listed": "Your computer did not hear that you signed out. Remove this phone there, in Settings → Devices. It has no key any more.",
         "unreadable": "This address has no code that this app can read. Show a new code on your computer.",
         "storage": "This browser keeps nothing here, so it cannot hold a key. Leave the private window and try again."
       },
@@ -974,7 +994,7 @@
     },
     "expired": {
       "title": "This phone's access ran out",
-      "body": "Renew it on your computer in Settings, then Remote access. You can also pair this phone again.",
+      "body": "Change its expiry on your computer, in Settings → Devices, or pair this phone again.",
       "retry": "Try again",
       "pair": "Pair again"
     },
@@ -991,9 +1011,9 @@
       "unlock": "Unlock",
       "failed": "That did not work. Try again."
     },
-    "expiry_one": "This phone's access ends in {{count}} day. Renew it on your computer.",
-    "expiry_other": "This phone's access ends in {{count}} days. Renew it on your computer.",
-    "expiry_today": "This phone's access ends today. Renew it on your computer.",
+    "expiry_one": "This phone's access ends in {{count}} day. Change the expiry on your computer.",
+    "expiry_other": "This phone's access ends in {{count}} days. Change the expiry on your computer.",
+    "expiry_today": "This phone's access ends today. Change the expiry on your computer.",
     "menu": {
       "biometric": "Set up biometric confirmation",
       "biometricDone": "Biometric confirmation is set up",

@@ -21,6 +21,8 @@ export const IMPORT_RULES = {
   agentLocale: 'keep',
   launchAtLogin: 'here',
   confirmClose: 'keep',
+  // A choice about the power of one machine.
+  keepAwake: 'here',
   permissionMode: 'permission',
   workspaceFolder: 'here',
   'workspace.leadAgentId': 'keep',
@@ -81,6 +83,7 @@ export const IMPORT_RULES = {
   'automations.reconcileMinutes': 'keep',
   'automations.relayWebhooks': 'reset',
   'automations.wakeToRun': 'reset',
+  'channels.everyoneListens': 'keep',
   'channels.assignmentsPerRequest': 'keep',
   'channels.activePerConversation': 'keep',
   'channels.maxDepth': 'keep',

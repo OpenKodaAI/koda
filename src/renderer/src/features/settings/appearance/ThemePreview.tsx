@@ -24,7 +24,7 @@ export function ThemePreview({ theme, className }: ThemePreviewProps) {
       </div>
       <div className="flex flex-1 flex-col gap-1.5 rounded-md border border-line bg-canvas p-2">
         <span className="h-1.5 w-1/3 rounded-full bg-fg-muted/70" />
-        <div className="flex flex-1 flex-col gap-1 rounded-sm border border-line bg-surface p-1.5">
+        <div className="flex flex-1 flex-col gap-1 rounded-sm bg-surface p-1.5">
           <span className="h-1 w-full rounded-full bg-fg-faint/40" />
           <span className="h-1 w-4/5 rounded-full bg-fg-faint/40" />
           <span className="h-1 w-2/3 rounded-full bg-fg-faint/40" />

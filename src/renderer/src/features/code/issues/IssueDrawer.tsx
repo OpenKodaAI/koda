@@ -123,7 +123,7 @@ export function IssueDrawer({ repo, number, onClose }: IssueDrawerProps) {
             ]}
           />
           {receipt ? (
-            <div className="flex animate-fade-up flex-col gap-2 rounded-lg border border-success-line bg-success-soft p-3 text-sm">
+            <div className="flex animate-fade-up flex-col gap-2 rounded-2xl bg-success-soft p-4 text-sm">
               <span className="inline-flex items-center gap-1.5 font-medium text-success">
                 <CircleCheck strokeWidth={1.75} className="size-4" />
                 {t('issues.assigned', { name: assignee?.name ?? '' })}
@@ -134,7 +134,10 @@ export function IssueDrawer({ repo, number, onClose }: IssueDrawerProps) {
                   {t('issues.viewWorktree')}
                 </Link>
               </span>
-              <Link to={`/tasks/${receipt.taskId}`} className="text-xs text-info hover:underline">
+              <Link
+                to={`/tasks/${receipt.taskId}`}
+                className="text-xs text-fg-secondary underline underline-offset-2 hover:text-fg"
+              >
                 {t('issues.viewTask')}
               </Link>
             </div>

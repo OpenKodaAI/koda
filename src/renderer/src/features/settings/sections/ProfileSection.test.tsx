@@ -12,18 +12,41 @@ const png = Uint8Array.from(
   (c) => c.charCodeAt(0),
 );
 describe('Local profile (L26 §5.3)', () => {
-  it('submits only the edited fields and clears email explicitly', async () => {
+  it('saves only the field that was left, and clears the email explicitly', async () => {
     const h = await setupSection();
     await h.client.profile.update({ email: 'example@example.test' });
     h.show(<Profile />);
     const name = await screen.findByLabelText('Display name');
     fireEvent.change(name, { target: { value: '  Lúcia Silva ' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save profile' }));
+    fireEvent.blur(name);
     await screen.findByDisplayValue('Lúcia Silva');
     expect(h.callsTo('profile.update').at(-1)?.input).not.toHaveProperty('email');
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: '' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save profile' }));
+    const email = screen.getByLabelText('Email');
+    fireEvent.change(email, { target: { value: '' } });
+    fireEvent.keyDown(email, { key: 'Enter' });
     await waitFor(async () => expect((await h.client.profile.get({})).email).toBeNull());
+  });
+  it('puts back the stored name on Escape and when the field is left empty', async () => {
+    const h = await setupSection();
+    h.show(<Profile />);
+    const name = await screen.findByLabelText<HTMLInputElement>('Display name');
+    const stored = name.value;
+    fireEvent.change(name, { target: { value: 'Somebody' } });
+    fireEvent.keyDown(name, { key: 'Escape' });
+    expect(name).toHaveValue(stored);
+    fireEvent.change(name, { target: { value: '   ' } });
+    fireEvent.blur(name);
+    expect(name).toHaveValue(stored);
+    expect(h.callsTo('profile.update')).toHaveLength(0);
+  });
+  it('keeps what was typed when the Core refuses it, and says why', async () => {
+    const h = await setupSection();
+    h.show(<Profile />);
+    const email = await screen.findByLabelText('Email');
+    fireEvent.change(email, { target: { value: 'not an address' } });
+    fireEvent.blur(email);
+    expect(await screen.findByRole('alert')).toHaveTextContent('valid email');
+    expect(email).toHaveValue('not an address');
   });
   it('uses a native one-use grant and clears the current avatar (L26 AC 26)', async () => {
     const h = await setupSection({ target: 'desktop' });

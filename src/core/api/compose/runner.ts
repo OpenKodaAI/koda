@@ -170,7 +170,8 @@ export function buildRunner(
     resources: {
       ...libraries,
       ...deps.reads,
-      groupContext: (id) => engineRuns.external.triggerPayload(id) ?? engineRuns.channels.busy(id),
+      groupContext: (id) =>
+        engineRuns.external.triggerPayload(id) ?? engineRuns.channels.turnNotes(id),
       subagents: (run) => engineRuns.channels.roster(run.runId),
       attachments: {
         list: attachments.list,

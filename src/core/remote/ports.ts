@@ -151,12 +151,16 @@ export interface RemotePush {
 /** What a desktop does with the devices of its hosts, which come in there and not here (L24b §5.18.1). */
 export interface RoomBridge {
   start(
-    input: { hostId: string; scopes: readonly DeviceScope[]; expiresInDays?: number | undefined },
+    input: {
+      hostId: string;
+      scopes: readonly DeviceScope[];
+      expiresInDays?: number | null | undefined;
+    },
     by: Principal,
   ): Promise<{ pairingId: `pai_${string}`; qr: string; url: string; expiresAt: string }>;
   /** The id of the new device. */
   approve(
-    input: { pairingId: string; scopes: readonly DeviceScope[]; expiresInDays: number },
+    input: { pairingId: string; scopes: readonly DeviceScope[]; expiresInDays: number | null },
     by: Principal,
   ): Promise<string>;
   reject(pairingId: string): Promise<void>;

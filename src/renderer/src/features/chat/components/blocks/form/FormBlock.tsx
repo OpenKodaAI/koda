@@ -1,6 +1,6 @@
 import { translateMessage } from '@/shared/i18n/translate-message';
 import { ClipboardList, Lock } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/design-system/primitives';
 import { ON_THIS_COMPUTER } from '@/services';
 import { cn } from '@/shared/lib/cn';
@@ -11,7 +11,9 @@ import {
   undoHeldAnswer,
   useAnswerEntry,
 } from '@/shared/lib/deferred-answers';
+import { keepInSight, useSaysOnScreen } from '../../pending/on-screen';
 import { BlockCard } from '../BlockCard';
+import { RequestHead } from '../RequestHead';
 import type { FormBlockData } from '../types';
 import { useBlocksT } from '../use-blocks-t';
 import { useControlledBlock } from '../use-controlled-block';
@@ -102,6 +104,10 @@ export function FormBlock({
   const deferred = Boolean(onSubmit) && Boolean(undoable) && !secret;
   const answer = useAnswerEntry<{ values: FormValues }>(deferred ? block.id : '');
   const held = answer?.phase === 'held';
+  const form = useRef<HTMLFormElement>(null);
+  const summary = useRef<HTMLDivElement>(null);
+  const watched = compact || block.submitted || !onSubmit ? undefined : block.id;
+  useSaysOnScreen(sent || answer ? summary : form, watched);
   const fieldId = (id: string) => `${block.id}-${id}`;
 
   // The Core resolved the request while ours waited (another window, an expiry): show that and
@@ -142,6 +148,7 @@ export function FormBlock({
           expiresAt: expiresAt?.() ?? block.expiresAt,
         },
       );
+      if (!compact) keepInSight(summary);
       return;
     }
     setSending(true);
@@ -166,13 +173,15 @@ export function FormBlock({
 
   if (block.submitted || sent || answer) {
     return (
-      <FormSummary
-        title={block.title}
-        fields={elicitation ? [] : block.fields}
-        values={answer ? { ...values, ...answer.value.values } : values}
-        compact={compact}
-        onEdit={onSubmit ? (held ? edit : undefined) : edit}
-      />
+      <div ref={summary} className="scroll-my-3">
+        <FormSummary
+          title={block.title}
+          fields={elicitation ? [] : block.fields}
+          values={answer ? { ...values, ...answer.value.values } : values}
+          compact={compact}
+          onEdit={onSubmit ? (held ? edit : undefined) : edit}
+        />
+      </div>
     );
   }
 
@@ -188,26 +197,43 @@ export function FormBlock({
   const errorCount = Object.keys(errors).length;
 
   return (
-    <BlockCard tone={compact ? 'plain' : 'request'} narrow={!compact}>
-      <form noValidate onSubmit={submit} aria-label={block.title} className="flex flex-col">
-        <div className={cn('flex flex-col gap-1', compact ? 'px-2.5 pt-1' : 'px-4 pt-4')}>
-          {compact ? null : (
-            <>
-              <p className="flex items-center gap-1.5 text-2xs font-medium text-fg-muted">
-                <ClipboardList strokeWidth={1.75} className="size-3.5 text-warning" aria-hidden />
-                {t('form.needed')}
-              </p>
-              <h3 className="text-base font-medium text-fg">{block.title}</h3>
-            </>
+    <BlockCard tone={compact ? 'plain' : 'request'} narrow={!compact} data-request-card>
+      <form
+        ref={form}
+        data-request={watched}
+        noValidate
+        onSubmit={submit}
+        aria-label={block.title}
+        className="flex flex-col"
+      >
+        <div
+          className={cn(
+            'flex flex-col gap-1',
+            compact ? 'px-2.5 pt-1' : 'px-4 pt-4 max-md:px-3 max-md:pt-3',
           )}
-          {block.description ? (
-            <p className="text-sm text-fg-secondary">{block.description}</p>
-          ) : null}
+        >
+          {compact ? (
+            block.description ? (
+              <p className="text-sm text-fg-secondary">{block.description}</p>
+            ) : null
+          ) : (
+            <RequestHead
+              icon={<ClipboardList strokeWidth={1.75} />}
+              kind={t('form.needed')}
+              title={block.title}
+              description={block.description}
+            />
+          )}
           {block.targetOrigin ? (
             <SecureOrigin origin={block.targetOrigin} agentId={block.requestingAgentId} />
           ) : null}
         </div>
-        <div className={cn('flex flex-col', compact ? 'gap-3 px-2.5 py-2' : 'gap-4 p-4')}>
+        <div
+          className={cn(
+            'flex flex-col',
+            compact ? 'gap-3 px-2.5 py-2' : 'gap-4 p-4 max-md:gap-3 max-md:p-3',
+          )}
+        >
           {elsewhere ? (
             <p className="text-sm text-fg">{t('form.onComputer')}</p>
           ) : (
@@ -225,8 +251,8 @@ export function FormBlock({
         </div>
         <div
           className={cn(
-            'flex items-center justify-end gap-3',
-            compact ? 'px-2.5 pb-2' : 'px-4 pb-4',
+            'flex flex-wrap items-center justify-end gap-2 phone:[&>button]:h-control-lg phone:[&>button]:flex-1 [&>p]:w-full',
+            compact ? 'px-2.5 pb-2' : 'px-4 pb-4 max-md:px-3 max-md:pb-3',
           )}
         >
           {errorCount > 0 ? (

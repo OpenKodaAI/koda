@@ -1,6 +1,6 @@
+import { Search } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatNumber } from '@/shared/lib/format';
 import { Button, Input } from '@/design-system/primitives';
 import { useQuery, type OutputOf } from '@/services';
 import { emptyDraft, type McpDraft } from '../../lib/mcp';
@@ -62,18 +62,19 @@ function RegistryItem({ entry, pick }: Props & { entry: Entry }) {
   );
 }
 function Results({ query, pick }: Props & { query: string }) {
-  const { t, i18n } = useTranslation('integrations');
+  const { t } = useTranslation('integrations');
   const [pages, setPages] = useState<string[]>([]);
   const page = useQuery('mcp.searchRegistry', { query, cursor: pages.at(-1) });
   if (page.status !== 'ready' || !page.data) return <McpQueryState query={page} />;
   const { items, ageMs, nextCursor } = page.data;
+  const minutes = Math.floor(ageMs / 60_000);
   return (
     <>
-      <p className="text-xs text-fg-muted">
-        {t('mcpManage.age', { age: formatNumber(ageMs, i18n.language) })}
-      </p>
+      {minutes > 0 && (
+        <p className="text-sm text-fg-muted">{t('mcpManage.age', { count: minutes })}</p>
+      )}
       {!items.length && <p>{t('mcpManage.noItems')}</p>}
-      <div className="divide-y divide-line">
+      <div className="flex flex-col">
         {items.map((entry, index) => (
           <RegistryItem key={index} entry={entry} pick={pick} />
         ))}
@@ -106,6 +107,10 @@ export function McpRegistry({ pick }: Props) {
         }}
       >
         <Input
+          autoFocus
+          size="lg"
+          leading={<Search strokeWidth={1.75} />}
+          placeholder={t('mcpAdd.search')}
           aria-label={t('mcpManage.registry')}
           value={input}
           maxLength={256}

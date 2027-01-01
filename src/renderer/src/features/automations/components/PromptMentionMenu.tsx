@@ -121,7 +121,7 @@ export function PromptMentionMenu({
           </div>
         ))}
       </div>
-      <div className="mt-1 flex h-6 items-center gap-3 border-t border-line px-2 pt-1 text-2xs text-fg-muted">
+      <div className="mt-1 flex h-6 items-center gap-3 px-2 pt-1 text-2xs text-fg-muted touch:hidden">
         <span className="flex items-center gap-1">
           <Kbd keys={['up']} />
           <Kbd keys={['down']} /> {t('mentions.move')}

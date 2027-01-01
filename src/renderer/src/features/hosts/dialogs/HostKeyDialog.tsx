@@ -15,7 +15,7 @@ interface Key {
 }
 function Fingerprint({ title, value, place }: { title: string; value: Key; place?: string }) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1 rounded-lg border border-line bg-surface p-3">
+    <div className="flex min-w-0 flex-1 flex-col gap-1 rounded-lg bg-surface p-3">
       <h4 className="text-xs font-medium text-fg-muted">{title}</h4>
       <p className="text-xs text-fg-secondary">{value.alg}</p>
       <p className="font-mono text-xs break-all text-fg">{value.sha256}</p>

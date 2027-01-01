@@ -19,7 +19,7 @@ export interface AutomationRowProps {
 }
 
 /**
- * Row of 60px inside the list card: the agent who runs it (its mood shows on the avatar), name and
+ * Row of 64px straight on the page: the agent who runs it (its mood shows on the avatar), name and
  * trigger, last run, next run, recent history, switch and `⋯`.
  */
 export function AutomationRow({ automation, agent }: AutomationRowProps) {
@@ -45,7 +45,7 @@ export function AutomationRow({ automation, agent }: AutomationRowProps) {
   return (
     <div
       className={cn(
-        'group relative flex min-h-15 items-center gap-3 px-4 py-1 @lg:gap-4',
+        'group relative flex min-h-16 items-center gap-3 rounded-2xl px-3 py-1 @lg:gap-4',
         'transition-colors duration-(--duration-fast) hover:bg-hover',
       )}
     >
@@ -56,7 +56,7 @@ export function AutomationRow({ automation, agent }: AutomationRowProps) {
             agent={agent}
             size="md"
             dimmed={paused}
-            ringClassName="ring-surface"
+            ringClassName="ring-canvas"
             label={agent.name}
           />
         ) : null}
@@ -64,20 +64,20 @@ export function AutomationRow({ automation, agent }: AutomationRowProps) {
           <Link
             to={`/automations/${automation.id}`}
             className={cn(
-              'truncate text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-ring',
+              'truncate text-base outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-ring',
               paused ? 'text-fg-secondary' : 'text-fg',
             )}
           >
             {automation.name}
           </Link>
-          <p className="truncate text-xs text-fg-muted">
+          <p className="truncate text-sm text-fg-muted">
             {[triggerLabel(automation), agent?.name].filter(Boolean).join(' · ')}
             {/* Without the width for a column of its own. */}
             <span className="@md:hidden"> · {next}</span>
           </p>
           <HostOwedNote install={automation.hostInstall} className="truncate" />
         </div>
-        <span className="hidden w-16 shrink-0 items-center gap-1.5 text-xs text-fg-muted tabular @lg:flex">
+        <span className="hidden w-16 shrink-0 items-center gap-1.5 text-sm text-fg-muted tabular @lg:flex">
           {last ? (
             <>
               <RunStatusGlyph status={last.status} size={12} />
@@ -89,7 +89,7 @@ export function AutomationRow({ automation, agent }: AutomationRowProps) {
         </span>
         <span
           className={cn(
-            'hidden w-24 shrink-0 truncate text-xs tabular @md:block',
+            'hidden w-24 shrink-0 truncate text-sm tabular @md:block',
             paused ? 'text-fg-muted' : 'text-fg-secondary',
           )}
           title={paused ? next : undefined}

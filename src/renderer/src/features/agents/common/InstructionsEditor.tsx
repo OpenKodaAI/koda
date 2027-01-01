@@ -34,11 +34,11 @@ export function InstructionsEditor({
   return (
     <div
       className={cn(
-        'flex flex-col overflow-hidden rounded-lg border bg-surface transition-colors duration-(--duration-fast)',
-        isInvalid ? 'border-danger-line' : 'border-line focus-within:border-line-strong',
+        'flex flex-col overflow-hidden rounded-2xl border border-transparent bg-control transition-colors duration-(--duration-fast)',
+        isInvalid ? 'border-danger-line' : 'focus-within:border-ring',
       )}
     >
-      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-line px-2">
+      <div className="flex h-12 shrink-0 items-center gap-3 px-2.5">
         <SegmentedControl
           size="sm"
           value={mode}
@@ -66,7 +66,7 @@ export function InstructionsEditor({
             aria-invalid={isInvalid || undefined}
             aria-describedby={field?.describedBy}
             placeholder={t('instructions.placeholder')}
-            className="absolute inset-0 size-full resize-none bg-transparent px-4 py-3 font-mono text-xs leading-5 text-fg outline-none placeholder:text-fg-faint"
+            className="absolute inset-0 size-full resize-none bg-transparent px-4 py-3 font-mono text-xs leading-5 text-fg outline-none placeholder:text-fg-muted"
           />
         ) : (
           <div className="absolute inset-0 overflow-auto px-4 py-3">

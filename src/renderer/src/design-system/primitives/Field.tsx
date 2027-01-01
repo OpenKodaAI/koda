@@ -52,10 +52,10 @@ export function Field({
     <FieldContext
       value={{ id, describedBy: message ? messageId : undefined, invalid: Boolean(error) }}
     >
-      <div className={cn('flex flex-col gap-1.5', className)}>
+      <div data-tip-host className={cn('group/tip flex flex-col gap-1.5', className)}>
         <div className="flex items-baseline justify-between gap-2">
           <span className="flex min-w-0 items-center gap-1.5">
-            <label htmlFor={id} className="text-sm font-medium text-fg-secondary">
+            <label htmlFor={id} className="text-xs text-fg-muted">
               {label}
             </label>
             <InfoTip>{info}</InfoTip>

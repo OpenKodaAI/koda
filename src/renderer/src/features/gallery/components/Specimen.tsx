@@ -20,7 +20,7 @@ export function Specimen({ title, description, children, column, className }: Sp
       </div>
       <div
         className={cn(
-          'flex gap-3 rounded-lg border border-line bg-surface p-4',
+          'flex gap-3 rounded-lg bg-surface p-4',
           column ? 'flex-col' : 'flex-wrap items-center',
           className,
         )}

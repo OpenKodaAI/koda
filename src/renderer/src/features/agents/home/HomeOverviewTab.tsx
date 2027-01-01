@@ -1,10 +1,9 @@
-import { ListChecks } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { coreEntityId, useQuery, type AgentView } from '@/services';
 import { BrandIcon, brandLabel } from '@/design-system/brands';
-import { ComingSoon, EmptyState, Skeleton, Tooltip } from '@/design-system/primitives';
+import { ComingSoon, Skeleton, Tooltip } from '@/design-system/primitives';
 import { useTriggerLabel } from '@/features/automations';
 import { translateMessage } from '@/shared/i18n/translate-message';
 import { AgentIdentityHeader } from '../common/AgentIdentityHeader';
@@ -22,9 +21,11 @@ export interface HomeOverviewTabProps {
   tasks: AgentTasks;
   /** Context usage of the open conversation, rendered by the host. */
   contextUsage?: ReactNode;
+  /** What was made in the open conversation, rendered by the host. */
+  madeHere?: ReactNode;
 }
 
-export function HomeOverviewTab({ agent, tasks, contextUsage }: HomeOverviewTabProps) {
+export function HomeOverviewTab({ agent, tasks, contextUsage, madeHere }: HomeOverviewTabProps) {
   const { t, i18n } = useTranslation('agents');
   const groups = groupTasks([...tasks.open, ...tasks.closed]);
   const all = useQuery('routines.list', { agentId: coreEntityId('agt', agent.id) });
@@ -33,19 +34,17 @@ export function HomeOverviewTab({ agent, tasks, contextUsage }: HomeOverviewTabP
   const triggerLabel = useTriggerLabel();
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-7">
       <AgentIdentityHeader agent={agent} />
+
+      {madeHere}
 
       <PanelSection title={t('home.work')}>
         <AgentTasksState tasks={tasks}>
           {tasks.open.length + tasks.closed.length === 0 ? (
-            <EmptyState
-              size="sm"
-              className="rounded-lg border border-dashed border-line py-5"
-              icon={<ListChecks strokeWidth={1.75} className="size-5" />}
-              title={t('home.noTasks')}
-              description={t('home.noTasksHint', { name: agent.name })}
-            />
+            <p className="px-2 text-sm text-fg-muted">
+              {t('home.noTasksHint', { name: agent.name })}
+            </p>
           ) : (
             <div className="flex flex-col gap-3">
               {taskGroups.map((group) => (
@@ -120,7 +119,7 @@ export function HomeOverviewTab({ agent, tasks, contextUsage }: HomeOverviewTabP
               <span
                 role="img"
                 aria-label={brandLabel(tool.integrationId)}
-                className="flex size-8 items-center justify-center rounded-md border border-line bg-surface text-fg-secondary"
+                className="flex size-8 items-center justify-center rounded-md bg-surface text-fg-secondary"
               >
                 <BrandIcon brand={tool.integrationId} size={16} />
               </span>

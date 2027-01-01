@@ -182,7 +182,6 @@
     "disclosure": "Download {{size}} from {{host}} to this computer? Koda verifies the files before using them offline.",
     "download": "Download",
     "cancel": "Cancel",
-    "optional": "Optional. Keep searching by text or download local search now. You can also do this later in Settings.",
     "text": "Searching by text only",
     "active": "Hybrid search with {{model}}",
     "building": "Indexing with {{model}} · {{percent}}%",
@@ -218,8 +217,6 @@
     "retry": "Retry"
   },
   "profile": {
-    "save": "Save profile",
-    "saveFailed": "Check your name and email, then save again.",
     "choose": "Choose photo",
     "upload": "Upload photo",
     "clear": "Remove photo",
@@ -228,7 +225,11 @@
     "uploading": "Uploading photo · {{percent}}%",
     "invalid": "Couldn’t use this photo. Choose a PNG, JPEG or WebP image and try again.",
     "clearFailed": "Couldn’t remove this photo. Try again.",
-    "previewFailed": "The photo preview is unavailable."
+    "previewFailed": "The photo preview is unavailable.",
+    "refused": {
+      "name": "Couldn’t save this name. Try again.",
+      "email": "Couldn’t save this. Enter a valid email or leave it empty."
+    }
   },
   "title": "Settings",
   "saved": "Saved",
@@ -254,32 +255,23 @@
     "hosts": "Hosts",
     "computer": "Computer use"
   },
-  "sectionDescriptions": {
-    "shortcuts": "Click a shortcut to record a new one.",
-    "privacy": "What Koda stores and what leaves your machine.",
-    "tasks": "Where tasks come from besides Koda.",
-    "safety": "What agents may do on their own, and what stops them.",
-    "remote": "Use Koda from your phone, while this computer does the work.",
-    "hosts": "Computers that agents can work on over SSH."
-  },
   "groups": {
-    "memorySearch": "Search",
-    "reading": "Reading and organization",
+    "memorySearch": "Memory",
+    "reading": "Reading",
     "earlier": "Settings from an earlier version",
-    "localProfile": "Personal details",
-    "startup": "Startup",
+    "localProfile": "You",
+    "startup": "When Koda opens",
     "conversations": "Conversations",
-    "workspace": "Workspace",
+    "workspace": "Files",
     "theme": "Theme",
     "layout": "Layout",
     "motion": "Motion",
-    "statusBar": "Status bar",
-    "language": "Language",
+    "language": "Language and region",
     "events": "Events",
     "delivery": "Delivery",
     "providers": "Providers",
     "integrations": "Integrations",
-    "profiles": "Profiles",
+    "profiles": "Git profiles",
     "commits": "Branches, commits and pull requests",
     "diagnostics": "Diagnostics",
     "storage": "Storage",
@@ -288,43 +280,43 @@
     "imageHosts": "Images that load without asking",
     "backups": "Backups",
     "agentRuntimes": "Agent CLIs",
-    "taskSources": "Sources",
-    "automationLimits": "Limits and schedule",
-    "automationEvents": "Events of connected apps",
+    "taskSources": "Issues as tasks",
+    "automationLimits": "Automation limits",
+    "automationEvents": "How often to look for events",
     "automationWebhooks": "Webhooks",
-    "escalation": "Paired devices",
+    "escalation": "When you are away",
     "killSwitch": "Kill switch",
     "integrity": "Integrity",
     "guardrailRules": "Rules",
     "egressHosts": "Hosts that commands may reach",
     "safetyBudgets": "Budgets",
     "approvalExpiry": "How long approvals stay open",
-    "runLimits": "Limits",
+    "runLimits": "Run limits",
     "sandbox": "Sandbox",
     "decisionLog": "Decision log",
     "runs": "Runs",
-    "agentTools": "Tools",
-    "channelLimits": "Channels",
+    "agentTools": "Tool limits",
+    "channelLimits": "Channel limits",
     "archivedAgents": "Archived agents",
     "computerBrowser": "Browser",
     "computerScreen": "This computer",
     "browserProfiles": "Browser profiles",
     "signIns": "Saved sign-ins",
-    "remoteAccess": "Access",
-    "remoteDevices": "Devices",
-    "remoteWebhooks": "Webhooks",
-    "sshHosts": "Computers",
+    "remoteAccess": "Remote access",
+    "remoteDevices": "Paired devices",
+    "remoteWebhooks": "Webhook address",
+    "sshHosts": "Computers over SSH",
     "owedHosts": "Still to clean up",
     "vault": "Vault",
     "securityLog": "Security log",
     "trustedFolders": "Trusted folders",
-    "providerNetwork": "Requests",
-    "hostTimes": "Time limits",
+    "providerNetwork": "Requests to providers",
+    "hostTimes": "Time limits of hosts",
     "browserLimits": "Browser limits",
     "screenLimits": "Limits on this computer",
     "runtimeLimits": "Process limits",
     "maintenance": "Maintenance",
-    "folders": "Folders and worktrees",
+    "folders": "Folders, worktrees and terminal",
     "mcpRuntimes": "Programs for MCP servers"
   },
   "rows": {
@@ -385,6 +377,10 @@
     "launchAtLogin": {
       "label": "Launch at login"
     },
+    "keepAwake": {
+      "label": "Keep the computer awake",
+      "description": "No sleep while Koda is open, so agents keep working and your phone stays connected. The screen still turns off, and a closed lid wins. Off: only while an agent works."
+    },
     "landingPage": {
       "label": "Default landing page"
     },
@@ -405,6 +401,10 @@
     "theme": {
       "label": "Theme"
     },
+    "activityDetail": {
+      "label": "Agent activity",
+      "description": "How much of an agent’s steps the chat shows."
+    },
     "density": {
       "label": "Density"
     },
@@ -422,9 +422,6 @@
     },
     "usageDisplay": {
       "label": "Usage shown as"
-    },
-    "statusBarDetail": {
-      "label": "Status bar detail"
     },
     "language": {
       "label": "Language"
@@ -732,6 +729,10 @@
       "label": "Keep deleted files for",
       "description": "After this they cannot be brought back."
     },
+    "everyoneListens": {
+      "label": "Everyone reads the channel",
+      "description": "When you name nobody, the agents whose role fits answer. When off, only the lead does."
+    },
     "assignmentsPerRequest": {
       "label": "Assignments per request",
       "description": "How much work a lead may hand out for one request."
@@ -843,8 +844,8 @@
       "description": "A closed laptop lid still wins."
     },
     "deviceLifetime": {
-      "label": "Devices stay paired for",
-      "description": "After this time a device has to be paired or renewed."
+      "label": "Connections expire",
+      "description": "Never: a device stays until you remove it."
     },
     "remoteDeviceList": {
       "label": "Paired devices"
@@ -961,6 +962,11 @@
       "light": "Light",
       "system": "System"
     },
+    "activityDetail": {
+      "compact": "Compact",
+      "normal": "Normal",
+      "verbose": "Verbose"
+    },
     "density": {
       "comfortable": "Comfortable",
       "compact": "Compact"
@@ -974,10 +980,6 @@
     "usage": {
       "used": "Used",
       "remaining": "Remaining"
-    },
-    "statusBar": {
-      "compact": "Compact",
-      "detailed": "Detailed"
     },
     "dateFormat": {
       "auto": "Follows the language",
@@ -1004,11 +1006,6 @@
     "hour": "{{hour}}h"
   },
   "preview": {
-    "used": "{{value}} used",
-    "left": "{{value}} left",
-    "running_one": "{{count}} running",
-    "running_other": "{{count}} running",
-    "resets": "resets in {{time}}",
     "sent": "Sent to your system. If nothing appears, allow notifications of Koda in the settings of your system.",
     "blocked": "Your system does not let Koda show notifications. Allow them in the settings of your system. The inbox still gets everything.",
     "noSystem": "Notifications of the system need the Koda app on your computer.",
@@ -1107,11 +1104,8 @@
       "local": "Local"
     },
     "needsAttention": "Needs attention",
-    "manage": "Manage",
-    "providers_one": "{{count}} provider connected",
-    "providers_other": "{{count}} providers connected",
-    "integrations_one": "{{count}} integration connected",
-    "integrations_other": "{{count}} integrations connected"
+    "addProvider": "Add a provider",
+    "addIntegration": "Connect something"
   },
   "confirm": {
     "deleteTitle": "Delete all data?",
@@ -2017,10 +2011,18 @@
       }
     }
   },
-  "nav": {
-    "you": "You",
-    "team": "Agents",
-    "connections": "Connections",
-    "koda": "Koda"
+  "pages": {
+    "general": "General",
+    "appearance": "Appearance",
+    "notifications": "Notifications",
+    "shortcuts": "Shortcuts",
+    "agents": "Agents",
+    "safety": "Safety",
+    "computer": "Computer use",
+    "providers": "Providers",
+    "integrations": "Integrations",
+    "devices": "Devices",
+    "privacy": "Privacy & data",
+    "about": "About"
   }
 }

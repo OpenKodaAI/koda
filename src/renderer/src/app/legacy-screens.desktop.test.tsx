@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TooltipProvider } from '@/design-system/primitives';
@@ -123,6 +123,9 @@ describe('legacy screens on the desktop build', () => {
     'L30 AC 15: %s uses the advertised Core account and MCP capabilities',
     async (path, procedure) => {
       await open(path, 'current');
+      // In the settings they are behind a line that opens.
+      const fold = screen.queryByRole('button', { name: 'Programs for MCP servers' });
+      if (fold) fireEvent.click(fold);
       await waitFor(() => expect(harness.callsTo(procedure).length).toBeGreaterThan(0));
       expect(harness.callsTo('integrations.list').length).toBeGreaterThan(0);
       expect(screen.queryByText('Coming soon')).toBeNull();

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ProviderIcon } from '@/design-system/brands';
 import { providerHref } from '@/features/providers';
 import { useProviderViews } from '@/services';
-import { ConnectedStrip } from '../components/ConnectedStrip';
+import { ConnectedList } from '../components/ConnectedList';
 import { SettingGroup } from '../components/SettingGroup';
 import { SettingRow } from '../components/SettingRow';
 import { ProviderRequests } from './ProviderRequests';
@@ -35,14 +35,13 @@ export function ProvidersSection() {
         <SettingRow
           bare
           id="providersList"
-          className="py-0"
           below={
-            <ConnectedStrip
+            <ConnectedList
               items={items}
               unavailable={providers.status === 'error'}
-              countLabel={(count) => t('summary.providers', { count })}
-              linkTo="/providers"
-              linkLabel={t('summary.manage')}
+              workingLabel={t('common:status.connected')}
+              addTo="/providers"
+              addLabel={t('summary.addProvider')}
             />
           }
         />

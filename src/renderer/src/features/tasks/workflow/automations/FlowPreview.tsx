@@ -20,14 +20,8 @@ export function FlowPreview() {
   const ordered = orderedStates(states);
 
   return (
-    <section
-      aria-labelledby="workflow-flow"
-      className="flex flex-col gap-3 rounded-lg border border-line bg-surface px-4 pt-3 pb-4"
-    >
-      <h2
-        id="workflow-flow"
-        className="flex items-center gap-1.5 text-xs font-medium text-fg-secondary"
-      >
+    <section aria-labelledby="workflow-flow" className="flex flex-col gap-3">
+      <h2 id="workflow-flow" className="flex items-center gap-1.5 text-sm text-fg-muted">
         {t('workflow.automations.previewTitle')}
         <InfoTip>{t('workflow.automations.intro')}</InfoTip>
       </h2>
@@ -43,13 +37,13 @@ export function FlowPreview() {
                   className="mx-1.5 mt-0.5 size-3.5 shrink-0 text-fg-faint"
                 />
               ) : null}
-              <div className="flex w-28 flex-col gap-1">
-                <span className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-fg">
+              <div className="flex w-32 flex-col gap-1">
+                <span className="flex min-w-0 items-center gap-1.5 text-sm text-fg">
                   <StateGlyph state={state} size={12} />
                   <span className="truncate">{stateName(state)}</span>
                 </span>
                 {triggers.length ? (
-                  <ul className="flex flex-col gap-0.5 pl-4.5 text-2xs text-fg-muted">
+                  <ul className="flex flex-col gap-0.5 pl-4.5 text-xs text-fg-muted">
                     {triggers.map((trigger) => (
                       <li key={trigger}>{t(`workflow.triggers.${trigger}.short`)}</li>
                     ))}

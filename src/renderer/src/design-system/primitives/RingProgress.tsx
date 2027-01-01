@@ -4,8 +4,8 @@ import { meterTone } from './Meter';
 
 const strokes = {
   neutral: 'stroke-fg-secondary',
-  warning: 'stroke-warning',
-  danger: 'stroke-danger',
+  warning: 'stroke-warning-mark',
+  danger: 'stroke-danger-mark',
 } as const;
 
 export interface RingProgressProps {

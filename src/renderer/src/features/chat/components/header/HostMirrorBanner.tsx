@@ -56,7 +56,7 @@ export function HostMirrorBanner() {
   };
 
   return (
-    <div className="flex min-h-9 shrink-0 items-center gap-2 border-b border-line bg-surface py-1 pr-3 pl-5 text-sm">
+    <div className="flex min-h-9 shrink-0 items-center gap-2 bg-surface py-1 pr-3 pl-5 text-sm">
       <span aria-hidden className={phase === 'behind' ? 'text-fg-muted' : 'text-warning'}>
         {ICONS[phase]}
       </span>

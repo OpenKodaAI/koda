@@ -91,7 +91,7 @@ export function LegacyReview() {
         id="previousSettings"
         below={
           review.status === 'ready' && review.data ? (
-            <ul className="divide-y divide-line">
+            <ul className="flex flex-col">
               {review.data.map((entry) => (
                 <PreviousSetting key={entry.key} entry={entry} refresh={review.refetch} />
               ))}

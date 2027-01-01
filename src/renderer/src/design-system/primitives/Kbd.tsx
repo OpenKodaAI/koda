@@ -67,15 +67,25 @@ export function Kbd({ keys, bare, platform = currentPlatform, className, ...prop
   return (
     <kbd
       className={cn(
+        // No keys on glass.
+        'touch:hidden',
         'inline-flex shrink-0 items-center font-sans text-xs whitespace-nowrap text-fg-muted tabular',
-        platform === 'mac' ? 'gap-px' : 'gap-1',
-        !bare && 'h-5 min-w-5 justify-center rounded-xs border border-line bg-hover px-1 text-2xs',
+        bare ? (platform === 'mac' ? 'gap-px' : 'gap-1') : 'gap-0.75 text-2xs',
         className,
       )}
       {...props}
     >
       {labels.map((label, index) => (
-        <span key={index}>{label}</span>
+        <span
+          key={index}
+          className={
+            bare
+              ? undefined
+              : 'flex h-5 min-w-5 items-center justify-center rounded-sm bg-control px-1'
+          }
+        >
+          {label}
+        </span>
       ))}
     </kbd>
   );

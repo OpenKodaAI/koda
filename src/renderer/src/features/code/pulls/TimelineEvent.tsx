@@ -22,8 +22,8 @@ export function TimelineEvent({ comment }: TimelineEventProps) {
   return (
     <div className="flex gap-3">
       <AuthorAvatar author={comment.author} size="md" className="mt-1" />
-      <div className="min-w-0 flex-1 overflow-hidden rounded-lg border border-line bg-surface">
-        <header className="flex h-9 items-center gap-1.5 border-b border-line bg-raised/40 px-3 text-xs text-fg-muted">
+      <div className="min-w-0 flex-1 overflow-hidden rounded-lg bg-surface">
+        <header className="flex h-9 items-center gap-1.5 bg-raised/40 px-3 text-xs text-fg-muted">
           {review ? reviewIcon[review] : null}
           <span className="text-sm font-medium text-fg">{comment.author.name}</span>
           <span>{review ? t(`review.event.${review}`) : t('review.event.commented')}</span>

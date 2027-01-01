@@ -134,7 +134,7 @@ export function CommitPanel({
       toast({ title: t('commit.stashed', { count: total }), tone: 'success' });
   }
   return (
-    <div className="flex max-h-[70%] shrink-0 flex-col gap-2 overflow-y-auto border-t border-line p-3">
+    <div className="flex max-h-[70%] shrink-0 flex-col gap-2 overflow-y-auto p-3">
       <div className="flex items-center justify-between gap-1">
         <StashMenu
           id={worktreeId}

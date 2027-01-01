@@ -8,7 +8,7 @@ export interface JumpToLatestProps {
   onClick: () => void;
 }
 
-/** Pill above the composer when new content arrived while you were scrolled up. */
+/** Pill above the composer, and above what floats over it, when new content arrived while you were scrolled up. */
 export function JumpToLatest({ visible, onClick }: JumpToLatestProps) {
   const { t } = useTranslation('chat');
   const variants = useVariants(fadeUp);
@@ -21,7 +21,7 @@ export function JumpToLatest({ visible, onClick }: JumpToLatestProps) {
           initial="hidden"
           animate="visible"
           exit="exit"
-          className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center"
+          className="pointer-events-none absolute inset-x-0 bottom-[calc(var(--dock-cover,0px)+0.75rem)] z-10 flex justify-center"
         >
           <button
             type="button"

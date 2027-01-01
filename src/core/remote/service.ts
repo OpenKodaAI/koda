@@ -275,7 +275,7 @@ export function createRemote(deps: RemoteDeps) {
         changed();
       }),
     startPairing(
-      input: { scopes: DeviceView['scopes']; expiresInDays?: number | undefined },
+      input: { scopes: DeviceView['scopes']; expiresInDays?: number | null | undefined },
       by: Principal,
     ) {
       const { front, coreKey } = server;

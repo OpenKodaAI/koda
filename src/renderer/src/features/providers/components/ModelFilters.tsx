@@ -1,7 +1,15 @@
-import { ArrowDownWideNarrow, ArrowUpNarrowWide } from 'lucide-react';
+import { ListFilter } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Provider } from '@/domain';
-import { IconButton, SearchInput, Select } from '@/design-system/primitives';
+import {
+  Button,
+  Menu,
+  MenuLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  SearchInput,
+} from '@/design-system/primitives';
 import { capabilities, type ModelFilter, type ModelSort, type ModelSortKey } from '../lib/models';
 
 export interface ModelFiltersProps {
@@ -14,9 +22,15 @@ export interface ModelFiltersProps {
   count?: number;
 }
 
-const sortKeys: ModelSortKey[] = ['name', 'input', 'output', 'context'];
+/** What each order is for: the cheapest first, the longest context first. */
+const sorts: readonly ModelSort[] = [
+  { key: 'name', direction: 'asc' },
+  { key: 'input', direction: 'asc' },
+  { key: 'output', direction: 'asc' },
+  { key: 'context', direction: 'desc' },
+];
 
-/** Search, provider and capability filters and sort for the Models tab. */
+/** A search, and one menu for the provider, the capability and the order. */
 export function ModelFilters({
   providers,
   filter,
@@ -27,9 +41,19 @@ export function ModelFilters({
 }: ModelFiltersProps) {
   const { t } = useTranslation('providers');
   const set = (patch: Partial<ModelFilter>) => onFilterChange({ ...filter, ...patch });
+  const provider = providers.find(({ id }) => id === filter.providerId);
+  const narrowed = [
+    provider?.name,
+    filter.capability === 'all' ? undefined : t(`capability.${filter.capability}`),
+  ].filter(Boolean);
 
   return (
-    <>
+    <div className="flex items-center gap-2">
+      {count === undefined ? null : (
+        <span className="text-sm whitespace-nowrap text-fg-muted tabular">
+          {t('models.count', { count })}
+        </span>
+      )}
       <SearchInput
         size="sm"
         value={filter.query}
@@ -37,58 +61,58 @@ export function ModelFilters({
         placeholder={t('models.search')}
         aria-label={t('models.search')}
         clearLabel={t('common:actions.clear')}
-        containerClassName="w-48 min-w-32 shrink!"
+        containerClassName="w-44 min-w-28"
       />
-      <Select
-        size="sm"
-        aria-label={t('models.filters.provider')}
-        value={filter.providerId}
-        onValueChange={(providerId) => set({ providerId })}
-        className="w-auto min-w-36 gap-2"
-        options={[
-          { value: 'all', label: t('models.filters.allProviders') },
-          ...providers.map((provider) => ({ value: provider.id, label: provider.name })),
-        ]}
-      />
-      <Select
-        size="sm"
-        aria-label={t('models.filters.capability')}
-        value={filter.capability}
-        onValueChange={(capability) => set({ capability: capability as ModelFilter['capability'] })}
-        className="w-auto min-w-36 gap-2"
-        options={[
-          { value: 'all', label: t('models.filters.anyCapability') },
-          ...capabilities.map((capability) => ({
-            value: capability,
-            label: t(`capability.${capability}`),
-          })),
-        ]}
-      />
-      <span className="ml-auto shrink-0 text-xs whitespace-nowrap text-fg-muted tabular">
-        {count === undefined ? null : t('models.count', { count })}
-      </span>
-      <Select
-        size="sm"
-        aria-label={t('models.sort.label')}
-        value={sort.key}
-        onValueChange={(key) => onSortChange({ ...sort, key: key as ModelSortKey })}
-        className="w-auto min-w-36 gap-2"
-        options={sortKeys.map((key) => ({ value: key, label: t(`models.sort.${key}`) }))}
-      />
-      <IconButton
-        size="sm"
-        variant="ghost"
-        label={sort.direction === 'asc' ? t('models.sort.asc') : t('models.sort.desc')}
-        onClick={() =>
-          onSortChange({ ...sort, direction: sort.direction === 'asc' ? 'desc' : 'asc' })
+      <Menu
+        align="end"
+        trigger={
+          <Button size="sm" variant="ghost" icon={<ListFilter strokeWidth={1.75} />}>
+            {narrowed.length > 0 ? narrowed.join(', ') : t('models.filters.label')}
+          </Button>
         }
       >
-        {sort.direction === 'asc' ? (
-          <ArrowUpNarrowWide strokeWidth={1.75} />
-        ) : (
-          <ArrowDownWideNarrow strokeWidth={1.75} />
-        )}
-      </IconButton>
-    </>
+        <MenuLabel>{t('models.filters.provider')}</MenuLabel>
+        <MenuRadioGroup
+          value={filter.providerId}
+          onValueChange={(providerId) => set({ providerId })}
+        >
+          <MenuRadioItem value="all">{t('models.filters.allProviders')}</MenuRadioItem>
+          {providers
+            .filter(({ models }) => models.length > 0)
+            .map(({ id, name }) => (
+              <MenuRadioItem key={id} value={id}>
+                {name}
+              </MenuRadioItem>
+            ))}
+        </MenuRadioGroup>
+        <MenuSeparator />
+        <MenuLabel>{t('models.filters.capability')}</MenuLabel>
+        <MenuRadioGroup
+          value={filter.capability}
+          onValueChange={(value) => set({ capability: value as ModelFilter['capability'] })}
+        >
+          <MenuRadioItem value="all">{t('models.filters.anyCapability')}</MenuRadioItem>
+          {capabilities.map((capability) => (
+            <MenuRadioItem key={capability} value={capability}>
+              {t(`capability.${capability}`)}
+            </MenuRadioItem>
+          ))}
+        </MenuRadioGroup>
+        <MenuSeparator />
+        <MenuLabel>{t('models.sort.label')}</MenuLabel>
+        <MenuRadioGroup
+          value={sort.key}
+          onValueChange={(key) =>
+            onSortChange(sorts.find((item) => item.key === (key as ModelSortKey)) ?? sort)
+          }
+        >
+          {sorts.map(({ key }) => (
+            <MenuRadioItem key={key} value={key}>
+              {t(`models.sort.${key}`)}
+            </MenuRadioItem>
+          ))}
+        </MenuRadioGroup>
+      </Menu>
+    </div>
   );
 }

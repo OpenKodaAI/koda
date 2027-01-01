@@ -53,7 +53,7 @@ export function MascotFx({ mood, anchors, palette }: MascotFxProps) {
       return (
         <g transform={`translate(84 ${anchors.top + 4})`}>
           <g className="km-badge">
-            <circle r={7.5} fill="var(--warning)" />
+            <circle r={7.5} fill="var(--warning-mark)" />
             <rect x={-1.2} y={-4.6} width={2.4} height={5.6} rx={1.2} fill="var(--bg-canvas)" />
             <circle cy={3.4} r={1.35} fill="var(--bg-canvas)" />
           </g>

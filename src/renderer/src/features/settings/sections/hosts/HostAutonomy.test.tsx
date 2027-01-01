@@ -95,7 +95,7 @@ it('gives the room of the host for the relay and pairs a device that only reads 
   await waitFor(() => expect(h.callsTo('remote.pairing.approve')).toHaveLength(1));
   const id = (await row()).dataset['host'];
   expect(h.callsTo('remote.pairing.start')[0]?.input).toMatchObject({
-    ...{ hostId: id, scopes: ['read', 'approve'], expiresInDays: 30 },
+    ...{ hostId: id, scopes: ['read', 'approve'], expiresInDays: null },
   });
   await waitFor(async () =>
     expect(await h.core.client.remote.devices.list({})).toContainEqual(

@@ -1,8 +1,9 @@
-import { Ellipsis, RefreshCw, Star, Unplug, Users } from 'lucide-react';
+import { Activity, Ellipsis, RefreshCw, Star, Unplug, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Agent, Integration } from '@/domain';
 import type { AccountView as IntegrationAccount } from '@/services/integrations';
 import { useBlobUrl } from '@/services/use-blob-url';
+import { changeIntegration } from '../lib/commands';
 import { useIntegrations } from '../store';
 import { AgentStack } from '@/design-system/mascots';
 import {
@@ -65,22 +66,20 @@ export function AccountRow({
     >
       <Avatar name={account.name} src={avatar.url} size="lg" />
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm font-medium">
+        <span className="truncate text-base">
           {account.name}
           {account.isDefault ? (
-            <span className="ml-1.5 text-xs font-normal text-fg-muted">
-              {t('accounts.default')}
-            </span>
+            <span className="ml-1.5 text-sm text-fg-muted">{t('accounts.default')}</span>
           ) : null}
         </span>
-        <span className="flex min-w-0 items-center gap-1 text-xs text-fg-muted">
+        <span className="flex min-w-0 items-center gap-1 text-sm text-fg-muted">
           <span className="truncate">{account.handle}</span>
           <span aria-hidden>·</span>
           {broken ? (
             <span className="shrink-0 text-warning">{t(`accounts.status.${account.status}`)}</span>
           ) : (
             <span className="shrink-0">
-              {t('accounts.since')} <Timestamp date={account.connectedAt} className="text-xs" />
+              {t('accounts.since')} <Timestamp date={account.connectedAt} className="text-sm" />
             </span>
           )}
         </span>
@@ -130,6 +129,17 @@ export function AccountRow({
         ) : null}
         <MenuItem icon={<Users {...icon} />} onSelect={onChooseAgents}>
           {t('accounts.chooseAgents')}
+        </MenuItem>
+        <MenuItem
+          icon={<Activity {...icon} />}
+          onSelect={() =>
+            void changeIntegration('integrations.checkAccount', {
+              id: integration.id,
+              accountId: account.id,
+            })
+          }
+        >
+          {t('core.check')}
         </MenuItem>
         <MenuItem icon={<RefreshCw {...icon} />} onSelect={retry}>
           {retryLabel}

@@ -21,6 +21,7 @@ import { createPairingRows, type PairingRecord } from './pairing-rows';
 import type { DeviceParticipant, DeviceRecord } from './ports';
 import { RELAY_SOURCE } from './source';
 import { isFinal, pairingStep, type PairingEvent } from './states';
+import { endAfter } from './lifetime';
 
 /** Pairing by a code (L24 §4.2, §5.4). The person compares the digits; nothing here does it. */
 
@@ -55,7 +56,7 @@ export interface PairingDeps extends EventPublisher {
   limits: Limits;
   devices: Pick<Devices, 'insert' | 'byKey' | 'get'>;
   participants: readonly DeviceParticipant[];
-  lifetimeDays(): number;
+  lifetimeDays(): number | null;
   /** A pairing reached its last state, so the connection of the phone has nothing left to do. */
   finished(key: Uint8Array | null): void;
 }
@@ -134,7 +135,7 @@ export function createPairing(deps: PairingDeps) {
     open: (): boolean => own()?.state === 'open',
 
     start(
-      input: { scopes: readonly DeviceScope[]; expiresInDays?: number | undefined },
+      input: { scopes: readonly DeviceScope[]; expiresInDays?: number | null | undefined },
       place: PairingPlace,
       by: Principal,
     ) {
@@ -146,7 +147,7 @@ export function createPairing(deps: PairingDeps) {
         id: deps.ids.next('pai'),
         tokenHash: hashOf(token),
         scopes: input.scopes,
-        days: input.expiresInDays ?? deps.lifetimeDays(),
+        days: input.expiresInDays === undefined ? deps.lifetimeDays() : input.expiresInDays,
         ...{ now, hostId: place.hostId ?? null },
         expiresAt: now + PAIRING_MS,
       };
@@ -205,7 +206,7 @@ export function createPairing(deps: PairingDeps) {
     },
 
     approve(
-      input: { pairingId: string; scopes: readonly DeviceScope[]; expiresInDays: number },
+      input: { pairingId: string; scopes: readonly DeviceScope[]; expiresInDays: number | null },
       by: Principal,
     ): DeviceRecord {
       expireDue();
@@ -225,7 +226,7 @@ export function createPairing(deps: PairingDeps) {
           scopes: input.scopes,
           hostId: row.hostId,
           pairedAt: now,
-          expiresAt: now + input.expiresInDays * DAY_MS,
+          expiresAt: endAfter(now, input.expiresInDays),
         });
         rows.finish(tx, row.id, to, id);
         for (const participant of deps.participants) participant.paired?.(tx, row.id, id);

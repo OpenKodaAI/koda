@@ -30,10 +30,10 @@ export function AgentSkillRow({
   const off = enabled === false;
   const { t } = useTranslation('agents');
   return (
-    <li className="flex min-h-14 items-center gap-4 px-4 py-2.5">
+    <li className="flex min-h-13 items-center gap-4 py-1.5">
       <SkillIcon
         skill={skill}
-        className={cn('size-4.5 shrink-0', off ? 'text-fg-faint' : 'text-fg-secondary')}
+        className={cn('size-4.5 shrink-0', off ? 'text-fg-faint' : 'text-fg-muted')}
       />
       <div className="flex min-w-0 flex-1 flex-col">
         {onOpen ? (
@@ -41,22 +41,20 @@ export function AgentSkillRow({
             type="button"
             onClick={onOpen}
             className={cn(
-              'self-start truncate rounded-xs text-left text-sm font-medium outline-none hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring',
+              'self-start truncate rounded-xs text-left text-base hover:underline hover:underline-offset-4',
               off ? 'text-fg-secondary' : 'text-fg',
             )}
           >
             {skill.title}
           </button>
         ) : (
-          <span
-            className={cn('truncate text-sm font-medium', off ? 'text-fg-secondary' : 'text-fg')}
-          >
+          <span className={cn('truncate text-base', off ? 'text-fg-secondary' : 'text-fg')}>
             {skill.title}
           </span>
         )}
-        <span className="truncate text-xs text-fg-muted">{skill.description}</span>
+        <span className="truncate text-sm text-fg-muted">{skill.description}</span>
         {!!skill.missingTools?.length && (
-          <span className="text-xs text-fg-secondary">
+          <span className="text-sm text-fg-secondary">
             {t('transfer.missingTools', { tools: skill.missingTools.join(', ') })}
           </span>
         )}

@@ -464,7 +464,7 @@
     "passRate_one": "{{passed}} de {{count}} passou",
     "passRate_other": "{{passed}} de {{count}} passaram",
     "rerunMore": "Outras formas de rodar de novo",
-    "chooseToExplain": "Escolher um agente para explicar a falha"
+    "chooseToExplain": "Explicar esta falha"
   },
   "terminal": {
     "sessions": "Sessões de terminal",

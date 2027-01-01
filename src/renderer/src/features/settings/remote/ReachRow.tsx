@@ -16,7 +16,7 @@ export interface ReachRowProps {
   onPick: (reach: RemoteReach) => void;
 }
 
-/** How devices get to this computer: five tiles, then what the picked one asks for and risks. */
+/** How devices get to this computer: five words, then what the picked one asks for and risks. */
 export function ReachRow({ value, waiting, live, onPick }: ReachRowProps) {
   const { t } = useTranslation('settings');
   const name = useId();
@@ -28,14 +28,14 @@ export function ReachRow({ value, waiting, live, onPick }: ReachRowProps) {
           <div
             role="radiogroup"
             aria-label={t('rows.remoteReach.label')}
-            className="grid grid-cols-2 gap-2 @lg:grid-cols-5"
+            className="-ml-3 flex flex-wrap gap-1"
           >
             {REACHES.map((reach) => {
               const Icon = reachIcons[reach];
               return (
                 <label
                   key={reach}
-                  className="relative flex items-center gap-2 rounded-lg border border-line px-3 py-2.5 text-sm text-fg-secondary transition-colors duration-(--duration-fast) hover:border-line-strong hover:text-fg has-checked:border-fg has-checked:bg-selected has-checked:text-fg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring @lg:flex-col @lg:gap-1.5 @lg:px-2 @lg:py-3 @lg:text-center"
+                  className="relative flex h-control-md items-center gap-2 rounded-full px-3 text-sm text-fg-secondary transition-colors duration-(--duration-fast) hover:bg-hover hover:text-fg has-checked:bg-control has-checked:text-fg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
                 >
                   <input
                     type="radio"
@@ -45,7 +45,7 @@ export function ReachRow({ value, waiting, live, onPick }: ReachRowProps) {
                     onChange={() => onPick(reach)}
                     className="absolute inset-0 cursor-pointer opacity-0"
                   />
-                  <Icon aria-hidden strokeWidth={1.75} className="size-5 shrink-0" />
+                  <Icon aria-hidden strokeWidth={1.75} className="size-4 shrink-0" />
                   {t(`remoteAccess.reach.${reach}`)}
                 </label>
               );

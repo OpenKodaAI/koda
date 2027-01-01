@@ -8,15 +8,14 @@ const main = (page: Page) => page.getByRole('main').first();
 test.describe('Reports', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/#/reports');
-    await expect(main(page).getByText('Plans and API')).toBeVisible();
+    await expect(main(page).getByRole('region', { name: 'Billed', exact: true })).toBeVisible();
   });
 
   test('keeps the two kinds of money apart', async ({ page }) => {
-    await expect(main(page).getByText(/billed by API keys$/)).toBeVisible();
+    const billed = main(page).getByRole('region', { name: 'Billed', exact: true });
+    await expect(billed.getByText(/^(≥ )?\$[\d,]+/).first()).toBeVisible();
     await expect(
-      main(page)
-        .getByText(/^(≥ )?\D*[\d.,]+.* at API prices \(estimate\)$/)
-        .first(),
+      billed.getByText(/^(≥ )?\D*[\d.,]+.* at API prices \(estimate\)$/).first(),
     ).toBeVisible();
     await main(page).getByRole('tab', { name: 'Models' }).click();
     await expect(main(page).getByRole('columnheader', { name: /^Billed/ })).toBeVisible();

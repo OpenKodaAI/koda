@@ -71,11 +71,18 @@ it('L24 AC 5: a phone that is not a device yet can only pair', async () => {
   }
 });
 
-it('L24 AC 11: nothing is chosen for a device, so it reads and writes for 30 days', async () => {
+it('L24 AC 11: nothing is chosen for a device, so it reads and writes until it is removed', async () => {
   const { t, remote } = await open();
   const { device } = await remote.device();
   expect(device.scopes).toEqual(['read', 'chat']);
-  expect(Date.parse(device.expiresAt) - t.clock.now()).toBe(30 * 86_400_000);
+  expect(device.expiresAt).toBeNull();
+  const renewed = await t.client.remote.devices.renew({ id: device.id, days: 7 });
+  expect(Date.parse(renewed.value.expiresAt ?? '') - t.clock.now()).toBe(7 * 86_400_000);
+  await t.client.remote.configure({ deviceLifetimeDays: 90 });
+  const usual = await t.client.remote.devices.renew({ id: device.id });
+  expect(Date.parse(usual.value.expiresAt ?? '') - t.clock.now()).toBe(90 * 86_400_000);
+  const forGood = await t.client.remote.devices.renew({ id: device.id, days: null });
+  expect(forGood.value.expiresAt).toBeNull();
 });
 
 it('L24 AC 12: the socket of the phone ends before the approval and before it comes back', async () => {

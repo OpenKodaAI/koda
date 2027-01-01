@@ -142,6 +142,10 @@ and [hosts in a container](../research/spikes/container-host.md) say what the ho
 - **M13, phone.** Install the PWA on iOS and on Android, close it and open it again without a network.
   It shows its last state and says that the desktop is away. Receive a push while it is closed, on
   iOS with the installed app. Turn the biometric check on, lock the phone and open the app.
+- **M13, hand.** On an iPhone with the installed app and on an Android phone, open a conversation and press
+  the field: the keyboard comes up under the composer, the bar stays on top, and the page does not zoom.
+  Open More, pull the sheet down, rotate the phone. Nothing lies under the line at the foot or under
+  the camera, and the bar of the system has the colour of the page in both themes.
 - **M13, answer.** Let an agent ask for an approval, answer it on the phone, then ask again and answer
   at the desktop first. The phone shows that it is too late.
 - **M13, sleep.** Put the computer to sleep for ten minutes with the phone connected. After it wakes

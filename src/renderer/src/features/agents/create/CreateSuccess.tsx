@@ -8,7 +8,7 @@ export interface CreateSuccessProps {
   agent: Agent;
 }
 
-/** The "it's alive" moment: the new mascot hops in its success mood before the editor opens. */
+/** The "it's alive" moment: the new mascot hops in its success mood before its conversation opens. */
 export function CreateSuccess({ agent }: CreateSuccessProps) {
   const { t } = useTranslation('agents');
   const variants = useVariants(scaleIn);
@@ -33,7 +33,6 @@ export function CreateSuccess({ agent }: CreateSuccessProps) {
         <h2 className="text-2xl font-semibold tracking-tight">
           {t('create.success.title', { name: agent.name })}
         </h2>
-        <p className="text-sm text-fg-muted">{t('create.success.hint')}</p>
       </motion.div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { useScrollFocusable } from '@/shared/hooks/use-scroll-focusable';
 import { BlockCard } from '../BlockCard';
 import type { BlockOf } from '../types';
 
@@ -7,10 +8,11 @@ export interface TableBlockProps {
 
 /** Compact table: sticky header, no zebra, scrolls both ways, caption below. */
 export function TableBlock({ block }: TableBlockProps) {
+  const [scroller, tabIndex] = useScrollFocusable<HTMLDivElement>();
   return (
     <figure className="flex w-full min-w-0 flex-col gap-1.5">
       <BlockCard>
-        <div className="max-h-80 overflow-auto">
+        <div ref={scroller} tabIndex={tabIndex} className="max-h-80 overflow-auto">
           <table className="w-full border-separate border-spacing-0 text-sm">
             <thead>
               <tr>

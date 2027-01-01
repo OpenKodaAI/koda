@@ -1,8 +1,8 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { MessageRef } from '@/domain';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Checkbox, Field, Input } from '@/design-system/primitives';
+import { Button, Checkbox, Field, Input, Spinner } from '@/design-system/primitives';
 import {
   useCommand,
   useDataLayer,
@@ -93,7 +93,11 @@ function Candidate({ entry, choice, update }: Props) {
 function invalidSelection(pending: boolean, count: number, blocked: boolean, state: string) {
   return pending || count < 1 || count > 100 || blocked || state !== 'ready';
 }
-export function McpImportReview() {
+interface ReviewProps {
+  /** Its own button was the question: look at once, without a title. */
+  auto?: boolean;
+}
+export function McpImportReview({ auto = false }: ReviewProps) {
   const { t } = useTranslation('integrations');
   const layer = useDataLayer();
   const { state, capabilities } = useConnection();
@@ -127,6 +131,12 @@ export function McpImportReview() {
       setBusy(false);
     }
   }
+  const asked = useRef(!auto);
+  useEffect(() => {
+    if (asked.current || state !== 'ready') return;
+    asked.current = true;
+    void scan();
+  });
   async function save() {
     const servers = await apply.run({ candidates: selected });
     if (servers) {
@@ -139,17 +149,25 @@ export function McpImportReview() {
   const disabled = invalidSelection(pending, selected.length, !!blocked, state);
   return (
     <section className="flex flex-col gap-3 text-sm">
-      <h3 className="font-medium">{t('mcpManage.import')}</h3>
-      <p>{t('mcpManage.hint')}</p>
+      {auto ? null : (
+        <>
+          <h3 className="font-medium">{t('mcpManage.import')}</h3>
+          <p>{t('mcpManage.hint')}</p>
+        </>
+      )}
       {state !== 'ready' && <p>{t('mcpManage.offline')}</p>}
-      <Button
-        className="self-start"
-        loading={busy}
-        disabled={pending || state !== 'ready'}
-        onClick={() => void scan()}
-      >
-        {t('mcpManage.scan')}
-      </Button>
+      {auto ? (
+        busy && <Spinner />
+      ) : (
+        <Button
+          className="self-start"
+          loading={busy}
+          disabled={pending || state !== 'ready'}
+          onClick={() => void scan()}
+        >
+          {t('mcpManage.scan')}
+        </Button>
+      )}
       {issue && <p role="alert">{issue}</p>}
       {entries?.length === 0 && <p>{t('mcpManage.noItems')}</p>}
       {entries && (
@@ -198,7 +216,7 @@ function Selections({
     <>
       {' '}
       {entries.length > 0 && (
-        <fieldset className="divide-y divide-line" disabled={pending}>
+        <fieldset className="flex flex-col" disabled={pending}>
           {entries.map((entry, index) => {
             const choice = choices[index];
             return (

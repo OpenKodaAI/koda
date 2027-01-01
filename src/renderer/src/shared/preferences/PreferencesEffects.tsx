@@ -1,7 +1,7 @@
 import { useLayoutEffect } from 'react';
 import { setLocale } from '@/shared/i18n';
 import { platform } from '@/shared/lib/platform';
-import { fontScaleVarNames, fontScaleVars } from './font-scale';
+import { fontScaleVarNames, fontScaleVars, PHONE_TEXT } from './font-scale';
 import { resolveTheme, usePreferences } from './preferences-store';
 
 /**
@@ -17,7 +17,13 @@ export function PreferencesEffects(): null {
 
   useLayoutEffect(() => {
     const root = document.documentElement;
-    const apply = () => (root.dataset['theme'] = resolveTheme(theme));
+    const apply = () => {
+      root.dataset['theme'] = resolveTheme(theme);
+      // The bar of the phone around the app has the colour of the page.
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg-canvas').trim());
+    };
     apply();
     if (theme !== 'system') return;
     const media = window.matchMedia('(prefers-color-scheme: light)');
@@ -34,12 +40,15 @@ export function PreferencesEffects(): null {
 
   useLayoutEffect(() => {
     const root = document.documentElement;
-    for (const name of fontScaleVarNames) root.style.removeProperty(name);
-    const vars = fontScaleVars(fontSize);
-    for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
-    // body text is set in px by the base layer; follow the `sm` step.
-    document.body.style.fontSize = vars['--text-sm'] ?? '';
-    document.body.style.lineHeight = vars['--text-sm--line-height'] ?? '';
+    const phone = window.matchMedia(PHONE_TEXT);
+    const apply = () => {
+      for (const name of fontScaleVarNames) root.style.removeProperty(name);
+      const vars = fontScaleVars(fontSize, phone.matches);
+      for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
+    };
+    apply();
+    phone.addEventListener('change', apply);
+    return () => phone.removeEventListener('change', apply);
   }, [fontSize]);
 
   useLayoutEffect(() => {

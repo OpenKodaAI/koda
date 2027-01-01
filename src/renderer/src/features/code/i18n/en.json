@@ -464,7 +464,7 @@
     "passRate_one": "{{passed}} of {{count}} passed",
     "passRate_other": "{{passed}} of {{count}} passed",
     "rerunMore": "More ways to run again",
-    "chooseToExplain": "Choose an agent to explain the failure"
+    "chooseToExplain": "Explain this failure"
   },
   "terminal": {
     "sessions": "Terminal sessions",

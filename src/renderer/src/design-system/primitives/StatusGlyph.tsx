@@ -40,7 +40,7 @@ function Shape({ status }: { status: AgentStatus }) {
             d="M8 2a6 6 0 0 1 6 6"
             strokeWidth="1.75"
             strokeLinecap="round"
-            className="stroke-warning"
+            className="stroke-warning-mark"
           />
         </>
       );
@@ -52,22 +52,22 @@ function Shape({ status }: { status: AgentStatus }) {
             cy="8"
             r="6.25"
             strokeWidth="1.5"
-            className="fill-warning-soft stroke-warning"
+            className="fill-warning-soft stroke-warning-mark"
           />
           <path
             d="M6.4 6.4a1.65 1.65 0 0 1 3.2.55c0 1.1-1.6 1.4-1.6 2.3"
             strokeWidth="1.4"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="stroke-warning"
+            className="stroke-warning-mark"
           />
-          <circle cx="8" cy="11.3" r="0.85" className="fill-warning" />
+          <circle cx="8" cy="11.3" r="0.85" className="fill-warning-mark" />
         </>
       );
     case 'done':
       return (
         <>
-          <circle cx="8" cy="8" r="7" className="fill-success" />
+          <circle cx="8" cy="8" r="7" className="fill-success-mark" />
           <path
             d="M5.2 8.2l1.9 1.9 3.7-3.9"
             strokeWidth="1.6"
@@ -80,7 +80,7 @@ function Shape({ status }: { status: AgentStatus }) {
     case 'failed':
       return (
         <>
-          <circle cx="8" cy="8" r="7" className="fill-danger" />
+          <circle cx="8" cy="8" r="7" className="fill-danger-mark" />
           <path
             d="M5.9 5.9l4.2 4.2m0-4.2l-4.2 4.2"
             strokeWidth="1.6"

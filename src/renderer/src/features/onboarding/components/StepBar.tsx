@@ -1,8 +1,11 @@
 import { ArrowLeft } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { Button, IconButton } from '@/design-system/primitives';
+import { spring } from '@/design-system/tokens';
 import { cn } from '@/shared/lib/cn';
 import { platform } from '@/shared/lib/platform';
+import { useReducedMotion } from '@/shared/preferences';
 import { LAST_STEP, STEPS } from '../lib/onboarding-reducer';
 
 export interface StepBarProps {
@@ -17,6 +20,7 @@ export interface StepBarProps {
 /** The way through: back on the left, how far along in the middle, Skip on the right. */
 export function StepBar({ step, onBack, onGoto, onSkip, skipDisabled }: StepBarProps) {
   const { t } = useTranslation('onboarding');
+  const reduced = useReducedMotion();
   return (
     // The window buttons of the system sit in a corner of this bar: both sides leave them room.
     <header
@@ -41,13 +45,13 @@ export function StepBar({ step, onBack, onGoto, onSkip, skipDisabled }: StepBarP
             aria-current={index === step ? 'step' : undefined}
             aria-label={t('stepOf', { current: index + 1, total: STEPS.length })}
             onClick={() => onGoto(index)}
-            className="group flex h-6 items-center px-0.75 outline-none disabled:cursor-default"
+            className="group flex h-6 items-center px-1 outline-none disabled:cursor-default"
           >
-            <span
-              className={cn(
-                'block h-1 w-8 rounded-full transition-colors duration-240 ease-out group-focus-visible:ring-2 group-focus-visible:ring-line-strong',
-                index === step ? 'bg-fg' : index < step ? 'bg-fg-faint' : 'bg-line-strong',
-              )}
+            <motion.span
+              initial={false}
+              animate={{ width: index === step ? 18 : 5, opacity: index === step ? 1 : 0.35 }}
+              transition={reduced ? { duration: 0 } : spring.page}
+              className="block h-1.25 rounded-full bg-fg group-focus-visible:ring-2 group-focus-visible:ring-ring"
             />
           </button>
         ))}

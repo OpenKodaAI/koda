@@ -37,7 +37,7 @@ export function WorkflowPage() {
           />
         }
       />
-      <PageBody className="max-w-190 pt-8 pb-16">
+      <PageBody className="max-w-190 px-8 pt-8 pb-16">
         <div role="tabpanel" aria-label={t(`workflow.tabs.${tab}`)}>
           {data.status === 'unavailable' ? (
             <ComingSoon />

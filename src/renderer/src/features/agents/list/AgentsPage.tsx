@@ -27,31 +27,35 @@ export function AgentsPage() {
     <Page>
       <PageHeader
         title={t('title')}
-        icon={<Bot strokeWidth={1.75} />}
         actions={
           <>
+            <ImportAgent />
             <Button asChild variant="ghost" size="sm" icon={<SkillIcon strokeWidth={1.75} />}>
               <Link to="/agents/skills">{t('skills.title')}</Link>
             </Button>
-            <Button asChild variant="primary" size="sm" icon={<Plus strokeWidth={1.75} />}>
+            <Button asChild compact variant="primary" size="sm" icon={<Plus strokeWidth={1.75} />}>
               <Link to="/agents/new">{t('actions.new')}</Link>
             </Button>
-            <ImportAgent />
           </>
         }
         tabs={
-          <Tabs
-            value={tab}
-            onValueChange={(value) => setParams(value === 'templates' ? { tab: value } : {})}
-            label={t('list.tabsLabel')}
-            items={[
-              { value: 'agents', label: t('list.yours'), count: agents.data?.length },
-              { value: 'templates', label: t('list.templates'), count: templates.data?.length },
-            ]}
-          />
+          // Templates are there once there is one.
+          templates.data?.length || tab === 'templates' ? (
+            <Tabs
+              value={tab}
+              onValueChange={(value) => setParams(value === 'templates' ? { tab: value } : {})}
+              label={t('list.tabsLabel')}
+              items={[
+                { value: 'agents', label: t('list.yours'), count: agents.data?.length },
+                { value: 'templates', label: t('list.templates'), count: templates.data?.length },
+              ]}
+            />
+          ) : undefined
         }
       />
-      <PageBody maxWidth="lg">{tab === 'agents' ? <AgentGrid /> : <TemplateGallery />}</PageBody>
+      <PageBody maxWidth="lg" className="px-6 pb-16">
+        {tab === 'agents' ? <AgentGrid /> : <TemplateGallery />}
+      </PageBody>
       <RightPanelContent kind="overview">
         <TeamPanel />
       </RightPanelContent>

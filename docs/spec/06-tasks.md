@@ -16,13 +16,13 @@ drawer and drafts. A change shows at once and goes back, with the reason, when t
 
 ## Page (`/tasks`)
 
-- Header: title, open count, a quiet **Workflow** icon button (to `/tasks/workflow`), view switch
-  (**Board** · **List**), "New task".
-- Toolbar: search, filters as dropdown chips (Status, Assignee, Priority, Label, Source), "Group by"
-  (Status / Assignee / Priority) for the list, "Show closed" toggle. The Status filter lists the
-  workflow's states with glyphs (a state picked there shows its tasks even when closed); the Label
-  filter lists the catalogue as "group / name" with coloured dots, plus labels on imported tasks
-  the catalogue does not know. Active filters show as removable chips; "Clear".
+- Header: title, open count, search, **Filter**, view switch (**Board** · **List**), "New task".
+- **Filter** is the one menu for which tasks are on the page and how: Status, Assignee, Priority, Label
+  and Source (each a list to tick), "Group by" (Status / Assignee / Priority) in the list, "Show
+  closed" and the way to the **Workflow**. The button says how many filters are on. The Status filter
+  lists the workflow's states with glyphs (a state picked there shows its tasks even when closed); the
+  Label filter lists the catalogue as "group / name" with coloured dots, plus labels on imported tasks
+  the catalogue does not know. Active filters show as removable chips under the header; "Clear".
 
 ### Board
 
@@ -36,7 +36,7 @@ Column header: state glyph, name, count, collapse and `+`
 (new task in that state); body scrolls on its own; 280px wide; the board scrolls horizontally. Where
 columns are out of sight, that edge fades and has an arrow that moves the board along.
 
-Card (`bg-surface`, `rounded-lg`, 12px padding): key (mono, muted) + priority icon on the top row;
+Card (`bg-control`, `rounded-2xl`): key (mono, muted) + priority icon on the top row;
 title (2 lines max); up to two labels (dot in the label's colour + name) then `+N`; footer with
 assignee avatar (`sm`, live mood), subtask progress `2/5`, the pull request glyph and the due date
 (red once its day is over). The PR glyph is the stage's Git mark in its colour (draft grey, open / review
@@ -51,6 +51,9 @@ Keyboard alternative: Alt + arrows, or card menu → "Move to ▸" with the stat
 quiet heading on kinds with more than one state).
 
 ### List
+
+A phone has the list only, and no columns: the state, the whole title in up to two lines, under it the
+priority, the key and the age, and the agent on the right (ADR 0204).
 
 Grouped table: state glyph, key, title (+ PR glyph), labels, assignee, priority, updated. Grouping
 by status groups by state, in workflow order. Group headers collapse. Rows are 36px; click opens
@@ -133,13 +136,13 @@ comment that mentions agents shows a toast ("Nova was notified").
 
 ## New task dialog
 
-**Write**: title, description (with mentions), assignee (with "Let <lead> decide", shown with the lead's
-avatar and only when the team has a lead), priority, status (state
-picker; starts in the column whose `+` opened it, closed states fall back to Planned) and labels
-(label picker); "Create" and "Create and start", which needs an agent. A refused task keeps the form
-as it was.
+**Write**: the title is a large field and the description a plain text under it (with mentions). Below
+them the properties stand in one line, each as its value: status (state picker; starts in the column
+whose `+` opened it, closed states fall back to Planned), assignee (with "Let <lead> decide", shown
+with the lead's avatar and only when the team has a lead), priority and labels (label picker). "Create"
+and "Create and start", which needs an agent. A refused task keeps the form as it was.
 
-**Import**: a source (GitHub, GitLab, Linear, Jira), then its repository or account and a search or
+**Import** (a button of the same dialog): a source (GitHub, GitLab, Linear, Jira), then its repository or account and a search or
 an issue number. A forge has no search, so typing filters the open issues that are listed and a
 number is read directly. An issue that is already a task offers "Open" instead of a second import.
 

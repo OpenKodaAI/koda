@@ -53,7 +53,7 @@ export function AutomationsPage() {
   if (status === 'unavailable' || error) {
     return (
       <Page>
-        <PageHeader title={t('title')} icon={<Workflow strokeWidth={1.75} />} />
+        <PageHeader title={t('title')} />
         {error && status !== 'unavailable' ? (
           <div role="alert" className="flex-1">
             <EmptyState
@@ -76,12 +76,12 @@ export function AutomationsPage() {
     <Page>
       <PageHeader
         title={t('title')}
-        icon={<Workflow strokeWidth={1.75} />}
         count={ready ? automations.length : undefined}
         actions={
           <Button
             variant="primary"
             size="sm"
+            compact
             icon={<Plus strokeWidth={1.75} />}
             onClick={() => setNewOpen(true)}
           >
@@ -103,13 +103,13 @@ export function AutomationsPage() {
           )
         }
       />
-      <PageBody maxWidth="lg">
+      <PageBody maxWidth="lg" className="px-6 pt-6 pb-16">
         {!ready ? (
           <AutomationsSkeleton />
         ) : empty ? (
           <AutomationsEmpty lead={agents[0]} onTemplate={(id) => setNewOpen(true, id)} />
         ) : (
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-10">
             <AutomationStats automations={automations} />
             <UpcomingStrip automations={automations} agents={byId} />
             {visible.length === 0 ? (
@@ -121,7 +121,7 @@ export function AutomationsPage() {
                 initial="hidden"
                 animate="visible"
                 role="list"
-                className="@container flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface"
+                className="@container -mx-3 flex flex-col"
               >
                 {visible.map((automation) => (
                   <motion.div key={automation.id} role="listitem" variants={item} layout="position">

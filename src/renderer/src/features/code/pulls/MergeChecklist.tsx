@@ -34,7 +34,7 @@ export function MergeChecklist({ pr }: MergeChecklistProps) {
   if (pr.mergeable === 'clean')
     rows.push({ status: 'done', label: t('merge.noConflicts', { branch: pr.targetBranch }) });
   return (
-    <ul className="flex flex-col gap-1.5 border-t border-line pt-2.5">
+    <ul className="flex flex-col gap-1.5 pt-2.5">
       {rows.map((row) => (
         <li key={row.label} className="flex items-center gap-2 text-xs text-fg-secondary">
           <StatusGlyph status={row.status} size={13} />

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Field, Select } from '@/design-system/primitives';
+import { Select } from '@/design-system/primitives';
 import { LOCAL_HOST, useHere, useHosts } from '@/features/hosts';
 import { coreEntityId } from '@/services';
 import { useProjects } from '@/services/code';
@@ -29,19 +29,21 @@ export function TaskPlace({ value, onChange }: TaskPlaceProps) {
     hosts?.find((host) => host.id === id && host.id !== LOCAL_HOST)?.name;
   if (!projects?.some(({ hostId }) => hostOf(hostId))) return null;
   return (
-    <Field label={t('runOn.project')} hint={t('runOn.byProject')}>
-      <Select
-        value={value || NONE}
-        onValueChange={(id) => onChange(id === NONE ? '' : id)}
-        options={[
-          { value: NONE, label: t('runOn.noProject'), description: t('thisComputer', here) },
-          ...projects.map((project) => ({
-            value: project.id,
-            label: `${project.owner}/${project.name}`,
-            description: hostOf(project.hostId) ?? t('thisComputer', here),
-          })),
-        ]}
-      />
-    </Field>
+    <Select
+      variant="plain"
+      size="sm"
+      className="mr-0"
+      aria-label={t('runOn.project')}
+      value={value || NONE}
+      onValueChange={(id) => onChange(id === NONE ? '' : id)}
+      options={[
+        { value: NONE, label: t('runOn.noProject'), description: t('thisComputer', here) },
+        ...projects.map((project) => ({
+          value: project.id,
+          label: `${project.owner}/${project.name}`,
+          description: hostOf(project.hostId) ?? t('thisComputer', here),
+        })),
+      ]}
+    />
   );
 }
