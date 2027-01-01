@@ -173,7 +173,7 @@ export function MemorySection() {
               description={t('memory.noMatchHint')}
             />
           ) : (
-            <ul className="flex flex-col -mx-3 divide-y divide-line">
+            <ul className="-mx-3 flex flex-col divide-y divide-line">
               {entries.map((entry) =>
                 scope === 'pending' ? (
                   <PendingMemoryRow key={entry.id} entry={entry} refresh={page.refetch} />

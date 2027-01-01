@@ -55,10 +55,7 @@ export function StatusDot({
     >
       {pulse && !reduced ? (
         <span
-          className={cn(
-            'absolute inset-0 animate-ping-soft rounded-full border',
-            rings[tone],
-          )}
+          className={cn('absolute inset-0 animate-ping-soft rounded-full border', rings[tone])}
         />
       ) : null}
     </span>

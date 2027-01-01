@@ -32,14 +32,7 @@ export interface TabsProps {
 }
 
 /** Tab list: a capsule that slides under the chosen one. Pair with `TabPanels` or render content yourself. */
-export function Tabs({
-  value,
-  onValueChange,
-  items,
-  size = 'md',
-  label,
-  className,
-}: TabsProps) {
+export function Tabs({ value, onValueChange, items, size = 'md', label, className }: TabsProps) {
   const indicatorId = useId();
   const listRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
@@ -68,7 +61,7 @@ export function Tabs({
       aria-label={label}
       aria-orientation="horizontal"
       className={cn(
-        'flex w-fit max-w-full items-center overflow-x-auto rounded-full bg-hover p-0.5 [scrollbar-width:none]',
+        'flex w-fit max-w-full [scrollbar-width:none] items-center overflow-x-auto rounded-full bg-hover p-0.5',
         className,
       )}
     >

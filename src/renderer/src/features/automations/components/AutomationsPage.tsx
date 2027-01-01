@@ -120,7 +120,7 @@ export function AutomationsPage() {
                 initial="hidden"
                 animate="visible"
                 role="list"
-                className="@container flex flex-col -mx-3 divide-y divide-line"
+                className="@container -mx-3 flex flex-col divide-y divide-line"
               >
                 {visible.map((automation) => (
                   <motion.div key={automation.id} role="listitem" variants={item} layout="position">

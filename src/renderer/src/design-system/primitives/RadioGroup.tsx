@@ -66,7 +66,7 @@ export function RadioGroup<V extends string = string>({
             className={cn(
               'group/radio flex items-start gap-2.5',
               card &&
-                'rounded-xl bg-surface p-3.5 ring-1 ring-transparent transition-[background-color,box-shadow] duration-(--duration-fast) ease-out ring-inset hover:bg-raised has-[[data-state=checked]]:bg-raised has-[[data-state=checked]]:ring-fg/70',
+                'rounded-xl bg-surface p-3.5 ring-1 ring-inset ring-transparent transition-[background-color,box-shadow] duration-(--duration-fast) ease-out hover:bg-raised has-[[data-state=checked]]:bg-raised has-[[data-state=checked]]:ring-fg/70',
               option.disabled && 'opacity-50',
             )}
           >

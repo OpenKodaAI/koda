@@ -83,7 +83,7 @@ export function ToolsSection() {
       )}
       <Link
         to="/integrations"
-        className="-mt-3 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-fg-secondary transition-colors duration-(--duration-fast) outline-none hover:text-fg focus-visible:outline-2 focus-visible:outline-ring bg-control hover:bg-control-hover"
+        className="-mt-3 flex items-center gap-3 rounded-lg bg-control px-3 py-2.5 text-sm text-fg-secondary transition-colors duration-(--duration-fast) outline-none hover:bg-control-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-ring"
       >
         <Plus aria-hidden strokeWidth={1.75} className="mx-1 size-4 shrink-0" />
         <span className="flex-1">

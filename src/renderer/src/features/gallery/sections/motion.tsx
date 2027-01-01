@@ -154,11 +154,7 @@ function RevealDemo() {
       </button>
       <div key={key} className="flex gap-3">
         {['Tokens', 'Spend', 'Tasks'].map((label, index) => (
-          <Reveal
-            key={label}
-            index={index}
-            className="w-32 rounded-lg bg-raised p-3"
-          >
+          <Reveal key={label} index={index} className="w-32 rounded-lg bg-raised p-3">
             <div className="text-xs text-fg-muted">{label}</div>
             <div className="text-xl font-semibold tabular">{(index + 1) * 128}</div>
           </Reveal>

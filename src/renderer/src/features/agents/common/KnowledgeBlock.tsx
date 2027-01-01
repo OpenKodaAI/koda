@@ -69,10 +69,7 @@ export function KnowledgeBlock({
 
       {/* With nothing yet, the drop zone above says it already. */}
       {items.length === 0 ? null : (
-        <ul
-          aria-label={t('knowledge.listLabel')}
-          className="-mx-3 divide-y divide-line"
-        >
+        <ul aria-label={t('knowledge.listLabel')} className="-mx-3 divide-y divide-line">
           {items.map((item) => (
             <KnowledgeRow
               key={item.id}

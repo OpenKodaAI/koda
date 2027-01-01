@@ -55,11 +55,7 @@ export function MenuItem({
     <P.Item
       disabled={disabled}
       onSelect={onSelect}
-      className={cn(
-        itemBase,
-        tone === 'danger' && 'text-danger',
-        className,
-      )}
+      className={cn(itemBase, tone === 'danger' && 'text-danger', className)}
     >
       {icon ? (
         <span className={cn(iconSlot, tone === 'danger' && 'text-danger')}>{icon}</span>

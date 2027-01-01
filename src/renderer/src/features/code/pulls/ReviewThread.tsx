@@ -50,10 +50,7 @@ export function ReviewThread({ thread, subject, context, cacheKey, userName }: R
   }
   return (
     <article
-      className={cn(
-        'overflow-hidden rounded-lg bg-surface font-sans',
-        resolved && 'bg-canvas',
-      )}
+      className={cn('overflow-hidden rounded-lg bg-surface font-sans', resolved && 'bg-canvas')}
     >
       <header className="flex h-9 items-center gap-2 border-b border-line px-3 text-xs">
         <FileCode2 strokeWidth={1.75} className="size-3.5 text-fg-muted" />

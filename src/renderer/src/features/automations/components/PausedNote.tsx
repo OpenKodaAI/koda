@@ -16,10 +16,7 @@ export function PausedNote({ automation, className }: PausedNoteProps) {
   return (
     <div
       role="status"
-      className={cn(
-        'flex items-start gap-2 rounded-lg bg-surface px-3 py-2.5 text-sm',
-        className,
-      )}
+      className={cn('flex items-start gap-2 rounded-lg bg-surface px-3 py-2.5 text-sm', className)}
     >
       <TriangleAlert
         strokeWidth={1.75}

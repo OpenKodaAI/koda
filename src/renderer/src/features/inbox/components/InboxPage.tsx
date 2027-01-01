@@ -138,7 +138,7 @@ export function InboxPage() {
         ) : list.status === 'error' && !loaded ? (
           <EmptyState
             className="flex-1"
-                title={list.error ? translateMessage(list.error.messageRef) : t('loadFailed')}
+            title={list.error ? translateMessage(list.error.messageRef) : t('loadFailed')}
             action={
               <Button variant="secondary" size="sm" onClick={() => void list.refetch()}>
                 {t('common:actions.retry')}
@@ -156,11 +156,7 @@ export function InboxPage() {
         ) : (
           <>
             <div
-              className={
-                wide
-                  ? 'flex w-[420px] shrink-0 flex-col'
-                  : 'flex min-w-0 flex-1 flex-col'
-              }
+              className={wide ? 'flex w-[420px] shrink-0 flex-col' : 'flex min-w-0 flex-1 flex-col'}
             >
               <InboxList
                 items={rows}

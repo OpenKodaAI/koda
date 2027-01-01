@@ -41,11 +41,7 @@ export function ActivityTimeline({ agentId }: { agentId: AgentView['coreId'] }) 
       {feed.status === 'loading' ? <Skeleton lines={3} /> : null}
       {feed.status === 'error' ? <Retry retry={feed.refetch} /> : null}
       {feed.status === 'ready' && items.length === 0 ? (
-        <EmptyState
-          size="sm"
-          className="rounded-lg"
-          title={t('overview.noActivity')}
-        />
+        <EmptyState size="sm" className="rounded-lg" title={t('overview.noActivity')} />
       ) : null}
       {items.length > 0 ? (
         <ol className="relative flex flex-col">

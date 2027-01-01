@@ -114,7 +114,9 @@ export function Drawer({
                 {header && title ? (
                   <RDialog.Title className="sr-only">{title}</RDialog.Title>
                 ) : null}
-                <div className={cn('min-h-0 flex-1 overflow-y-auto px-5 py-4 text-sm', bodyClassName)}>
+                <div
+                  className={cn('min-h-0 flex-1 overflow-y-auto px-5 py-4 text-sm', bodyClassName)}
+                >
                   {children}
                 </div>
                 {footer ? (

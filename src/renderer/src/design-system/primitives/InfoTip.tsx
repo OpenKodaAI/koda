@@ -47,7 +47,7 @@ export function InfoTip({ children, side = 'top', className }: InfoTipProps) {
           className={cn(
             'relative inline-flex size-4 shrink-0 items-center justify-center rounded-full text-fg-muted opacity-70 transition-opacity duration-(--duration-fast)',
             // In a row it waits for the pointer or the keyboard, so a list of rows is only its words.
-            'in-data-tip-host:opacity-0 group-hover/tip:opacity-70! group-focus-within/tip:opacity-70! [@media(hover:none)]:opacity-70!',
+            'group-focus-within/tip:opacity-70! group-hover/tip:opacity-70! in-data-tip-host:opacity-0 [@media(hover:none)]:opacity-70!',
             'before:absolute before:-inset-1 before:content-[""] hover:opacity-100 focus-visible:opacity-100',
             className,
           )}

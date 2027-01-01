@@ -51,10 +51,7 @@ export function HostPanel({ automation, hostId }: HostPanelProps) {
     void runCommand('automations.uninstallFromHost', { id: automation.id }).catch(() => undefined);
   };
   return (
-    <section
-      aria-labelledby={title}
-      className="flex flex-col gap-3 rounded-lg bg-surface p-3"
-    >
+    <section aria-labelledby={title} className="flex flex-col gap-3 rounded-lg bg-surface p-3">
       <h3 id={title} className="text-sm font-medium">
         {t('host.title')}
       </h3>

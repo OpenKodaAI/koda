@@ -283,8 +283,7 @@
   /* Typography: Geist, with Geist Mono for code. Bold is rare: size and opacity make the order, so
      `semibold` is a medium and large text is regular and set tighter. */
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono:
-    'Geist Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, monospace;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, monospace;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 500;
@@ -345,20 +344,80 @@
   /* The springs of the app as curves, each with its own length (`--duration-…` in motion.css).
      `spring` in tokens/index.ts has the same ones for motion/react. */
   --ease-open: linear(
-    0, 0.085, 0.266, 0.465, 0.642, 0.782, 0.883, 0.95, 0.989, 1.01, 1.019, 1.02, 1.017, 1.014, 1.01,
-    1.006, 1
+    0,
+    0.085,
+    0.266,
+    0.465,
+    0.642,
+    0.782,
+    0.883,
+    0.95,
+    0.989,
+    1.01,
+    1.019,
+    1.02,
+    1.017,
+    1.014,
+    1.01,
+    1.006,
+    1
   );
   --ease-control: linear(
-    0, 0.047, 0.153, 0.284, 0.417, 0.539, 0.646, 0.735, 0.807, 0.863, 0.906, 0.937, 0.96, 0.976,
-    0.987, 0.994, 1
+    0,
+    0.047,
+    0.153,
+    0.284,
+    0.417,
+    0.539,
+    0.646,
+    0.735,
+    0.807,
+    0.863,
+    0.906,
+    0.937,
+    0.96,
+    0.976,
+    0.987,
+    0.994,
+    1
   );
   --ease-page: linear(
-    0, 0.058, 0.184, 0.331, 0.473, 0.598, 0.701, 0.783, 0.846, 0.894, 0.928, 0.952, 0.969, 0.981,
-    0.989, 0.994, 1
+    0,
+    0.058,
+    0.184,
+    0.331,
+    0.473,
+    0.598,
+    0.701,
+    0.783,
+    0.846,
+    0.894,
+    0.928,
+    0.952,
+    0.969,
+    0.981,
+    0.989,
+    0.994,
+    1
   );
   --ease-press: linear(
-    0, 0.049, 0.161, 0.296, 0.431, 0.553, 0.659, 0.746, 0.815, 0.868, 0.909, 0.938, 0.96, 0.975,
-    0.985, 0.992, 1
+    0,
+    0.049,
+    0.161,
+    0.296,
+    0.431,
+    0.553,
+    0.659,
+    0.746,
+    0.815,
+    0.868,
+    0.909,
+    0.938,
+    0.96,
+    0.975,
+    0.985,
+    0.992,
+    1
   );
 
   /* Sizing helpers */

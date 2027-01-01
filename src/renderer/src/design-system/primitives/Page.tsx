@@ -136,7 +136,9 @@ export function PageBody({
 }: PageBodyProps) {
   return (
     <ScrollArea className={cn('min-h-0 flex-1', scrollClassName)} viewportRef={viewportRef}>
-      <div className={cn('mx-auto w-full', maxWidths[maxWidth], padded && 'px-6 pt-4 pb-8', className)}>
+      <div
+        className={cn('mx-auto w-full', maxWidths[maxWidth], padded && 'px-6 pt-4 pb-8', className)}
+      >
         {children}
       </div>
     </ScrollArea>

@@ -3,7 +3,7 @@ import { cn } from '@/shared/lib/cn';
 
 export interface EffortPillProps {
   effort: ReasoningEffort;
-  /** Translated level name; rendered uppercase. */
+  /** Translated level name. */
   label: string;
   size?: 'sm' | 'md';
   className?: string;
@@ -19,14 +19,14 @@ const tone: Record<ReasoningEffort, string> = {
   max: 'bg-accent text-accent-fg',
 };
 
-/** Uppercase effort label whose weight grows with the level. */
+/** The level of a model as a quiet label that gets brighter with the level. */
 export function EffortPill({ effort, label, size = 'sm', className }: EffortPillProps) {
   return (
     <span
       data-effort={effort}
       className={cn(
-        'inline-flex shrink-0 items-center rounded-full font-semibold tracking-wider uppercase',
-        size === 'sm' ? 'h-4.5 px-1.5 text-3xs' : 'h-5.5 px-2 text-2xs',
+        'inline-flex shrink-0 items-center rounded-full font-medium',
+        size === 'sm' ? 'h-5 px-2 text-2xs' : 'h-6 px-2.5 text-xs',
         tone[effort],
         className,
       )}
