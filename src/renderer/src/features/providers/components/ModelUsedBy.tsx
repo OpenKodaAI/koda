@@ -24,7 +24,7 @@ export function ModelUsedBy({ modelId }: ModelUsedByProps) {
     <section className="flex flex-col gap-2">
       <h3 className="text-xs font-medium text-fg-secondary">{t('drawer.usedBy')}</h3>
       {agents.length === 0 && roleNames.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-line px-3 py-4 text-center text-xs text-fg-muted">
+        <p className="rounded-lg px-3 py-4 text-center text-xs text-fg-muted">
           {t('drawer.unused')}
         </p>
       ) : null}

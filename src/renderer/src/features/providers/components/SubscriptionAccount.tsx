@@ -65,7 +65,7 @@ export function SubscriptionAccount({ provider }: { provider: Provider }) {
   return (
     <>
       {current && (
-        <div className="flex items-center gap-3 rounded-lg border border-line bg-inset px-3 py-2.5">
+        <div className="flex items-center gap-3 rounded-lg bg-inset px-3 py-2.5">
           <CircleUserRound strokeWidth={1.75} className="size-5 shrink-0 text-fg-muted" />
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-sm font-medium">{current.label}</span>

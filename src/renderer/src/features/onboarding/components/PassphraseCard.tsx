@@ -1,11 +1,8 @@
-import { KeyRound } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Field, Input } from '@/design-system/primitives';
-import type { VaultGateState } from '../lib/use-vault-gate';
 
 export interface PassphraseCardProps {
-  state: Extract<VaultGateState, 'passphrase' | 'later'>;
   onSubmit: (passphrase: string) => Promise<void>;
 }
 
@@ -13,10 +10,10 @@ export interface PassphraseCardProps {
 export const PASSPHRASE_MIN = 12;
 
 /**
- * L03's passphrase set-up card, shown before any key field when the OS keyring is unavailable
+ * L03's passphrase set-up, shown before any key field when the OS keyring is unavailable
  * (L26 §4.1). The passphrase lives in this component only and goes straight to `vault.setup`.
  */
-export function PassphraseCard({ state, onSubmit }: PassphraseCardProps) {
+export function PassphraseCard({ onSubmit }: PassphraseCardProps) {
   const { t } = useTranslation('onboarding');
   const [passphrase, setPassphrase] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -32,21 +29,9 @@ export function PassphraseCard({ state, onSubmit }: PassphraseCardProps) {
         ? t('vault.mismatch')
         : undefined;
 
-  if (state === 'later') {
-    return (
-      <div className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4">
-        <p className="flex items-center gap-2 text-sm font-medium text-fg">
-          <KeyRound strokeWidth={1.75} className="size-4 text-fg-muted" />
-          {t('vault.title')}
-        </p>
-        <p className="text-sm text-fg-secondary">{t('vault_later_permissions')}</p>
-      </div>
-    );
-  }
-
   return (
     <form
-      className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4"
+      className="flex w-full max-w-sm flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
         setTouched(true);
@@ -58,13 +43,6 @@ export function PassphraseCard({ state, onSubmit }: PassphraseCardProps) {
         );
       }}
     >
-      <div className="flex flex-col gap-1">
-        <p className="flex items-center gap-2 text-sm font-medium text-fg">
-          <KeyRound strokeWidth={1.75} className="size-4 text-fg-muted" />
-          {t('vault.title')}
-        </p>
-        <p className="text-sm text-fg-secondary">{t('vault.description')}</p>
-      </div>
       <Field label={t('vault.passphrase')} hint={t('vault.hint', { count: PASSPHRASE_MIN })}>
         <Input
           type="password"
@@ -85,11 +63,9 @@ export function PassphraseCard({ state, onSubmit }: PassphraseCardProps) {
           onChange={(event) => setConfirm(event.target.value)}
         />
       </Field>
-      <div>
-        <Button type="submit" variant="secondary" loading={busy}>
-          {t('vault.set')}
-        </Button>
-      </div>
+      <Button type="submit" variant="secondary" className="self-center" loading={busy}>
+        {t('vault.set')}
+      </Button>
     </form>
   );
 }

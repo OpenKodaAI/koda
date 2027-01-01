@@ -182,7 +182,6 @@
     "disclosure": "Baixar {{size}} de {{host}} para este computador? O Koda verifica os arquivos antes de usá-los offline.",
     "download": "Baixar",
     "cancel": "Cancelar",
-    "optional": "Opcional. Continue buscando por texto ou baixe a pesquisa local agora. Você também pode fazer isso depois nas configurações.",
     "text": "Pesquisando apenas por texto",
     "active": "Pesquisa híbrida com {{model}}",
     "building": "Indexando com {{model}} · {{percent}}%",

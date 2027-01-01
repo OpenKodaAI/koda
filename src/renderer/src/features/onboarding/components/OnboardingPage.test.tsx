@@ -2,6 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { TooltipProvider } from '@/design-system/primitives';
 import { DataLayerProvider } from '@/services';
 import { setDataLayerForTests } from '@/services/data/runtime';
 import { createHarness, type Harness } from '@/services/data/test-harness';
@@ -20,10 +21,12 @@ function start(params = 'live=off') {
   render(
     <DataLayerProvider layer={harness.layer}>
       <MemoryRouter initialEntries={['/welcome']}>
-        <Routes>
-          <Route path="/welcome" element={<OnboardingPage />} />
-          <Route path="*" element={<Where />} />
-        </Routes>
+        <TooltipProvider delayDuration={0}>
+          <Routes>
+            <Route path="/welcome" element={<OnboardingPage />} />
+            <Route path="*" element={<Where />} />
+          </Routes>
+        </TooltipProvider>
       </MemoryRouter>
     </DataLayerProvider>,
   );
@@ -34,7 +37,7 @@ const user = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
 async function toConnectStep() {
   await flush();
-  await user().click(screen.getByRole('button', { name: 'welcome.start' }));
+  await user().click(screen.getByRole('button', { name: /^team\.(continue|skip)/ }));
   await flush();
 }
 
@@ -53,8 +56,7 @@ describe('onboarding vault branch (L26 §4.1)', () => {
     start('live=off&vault=unavailable');
     await toConnectStep();
     expect(screen.getByText('vault.title')).toBeInTheDocument();
-    expect(screen.queryByRole('radio', { name: /anthropic/i })).not.toBeInTheDocument();
-    expect(screen.queryByLabelText(/connect.keyLabel/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('connect.field')).not.toBeInTheDocument();
 
     await user().click(screen.getByRole('button', { name: 'connect.later' }));
     expect(screen.getByText('vault_later_permissions')).toBeInTheDocument();
@@ -97,16 +99,14 @@ describe('onboarding commands (L26 §5.9)', () => {
     expect(screen.getByTestId('where')).toHaveTextContent('/');
   });
 
-  it('leaving the team step creates the picked starters once per run', async () => {
-    start();
+  it('leaving the connect step creates the picked starters once per run', async () => {
+    start('live=off&seed=empty');
     await toConnectStep();
     await user().click(screen.getByRole('button', { name: 'connect.later' }));
     await flush();
-    await user().click(screen.getByRole('button', { name: /team\.continue/ }));
-    await flush();
     await user().click(screen.getByRole('button', { name: 'common:actions.back' }));
     await flush();
-    await user().click(screen.getByRole('button', { name: /team\.continue/ }));
+    await user().click(screen.getByRole('button', { name: 'connect.later' }));
     await flush();
     const calls = harness.callsTo('onboarding.createTeam');
     expect(calls).toHaveLength(2);
@@ -120,15 +120,21 @@ describe('onboarding commands (L26 §5.9)', () => {
   it('Open Koda completes onboarding and opens the landing it returns', async () => {
     start();
     await toConnectStep();
-    await user().click(screen.getByRole('button', { name: 'connect.later' }));
-    await flush();
-    await user().click(screen.getByRole('button', { name: /team\.continue/ }));
+    await user().click(screen.getByRole('button', { name: 'continue' }));
     await flush();
     await user().click(screen.getByRole('button', { name: 'ready.open' }));
     await flush();
     const [call] = harness.callsTo('onboarding.complete');
     expect(call?.input).toMatchObject({ skipped: false });
     expect(screen.getByTestId('where').textContent).toMatch(/^\/chat\//);
+  });
+
+  it('Escape goes back one step', async () => {
+    start('live=off&seed=empty');
+    await toConnectStep();
+    await user().keyboard('{Escape}');
+    await flush();
+    expect(screen.getByRole('heading', { name: 'team.title' })).toBeInTheDocument();
   });
 });
 
@@ -141,8 +147,7 @@ describe('onboarding "Connect a model" outcomes (L26 §5.9)', () => {
     start('live=off&seed=empty');
     await toConnectStep();
     await flush();
-    await user().click(screen.getByRole('button', { name: 'Anthropic' }));
-    await user().type(screen.getByLabelText(/connect\.keyLabel/), key);
+    await user().type(screen.getByLabelText('connect.field'), key);
     await user().click(screen.getByRole('button', { name: 'connect.test' }));
     await flush();
   }
@@ -172,12 +177,49 @@ describe('onboarding "Connect a model" outcomes (L26 §5.9)', () => {
     await toConnectStep();
     await flush();
     const hand = user();
-    await hand.click(screen.getByRole('button', { name: 'Anthropic' }));
-    await hand.click(screen.getByLabelText(/connect\.keyLabel/));
+    await hand.click(screen.getByLabelText('connect.field'));
+    await hand.paste(`ANTHROPIC_API_KEY="${key}"`);
+    await flush();
+    expect(await screen.findByText(/^connect\.connected/)).toBeInTheDocument();
+    expect(harness.callsTo('providers.test')[0]?.input).toMatchObject({
+      draft: { brand: 'anthropic' },
+    });
+    keyOnlyInSubmit(key);
+  });
+
+  it('asks whose key it is only when the key does not say, and the answer tries it', async () => {
+    const key = 'sk-CANARY0123456789abcdef';
+    start('live=off&seed=empty');
+    await toConnectStep();
+    await flush();
+    const hand = user();
+    await hand.click(screen.getByLabelText('connect.field'));
     await hand.paste(key);
     await flush();
-    expect(screen.getByText('connect.connected_models')).toBeInTheDocument();
+    expect(screen.getByText('connect.whose')).toBeInTheDocument();
+    expect(harness.callsTo('secrets.submitRequested')).toHaveLength(0);
+    await hand.click(screen.getByRole('button', { name: 'DeepSeek' }));
+    await flush();
+    expect(harness.callsTo('providers.test')[0]?.input).toMatchObject({
+      draft: { brand: 'deepseek' },
+    });
     keyOnlyInSubmit(key);
+  });
+
+  it('takes an address in the same field and offers a line for its key', async () => {
+    start('live=off&seed=empty');
+    await toConnectStep();
+    await flush();
+    const hand = user();
+    await hand.type(screen.getByLabelText('connect.field'), 'https://llm.example.com/v1');
+    expect(screen.getByLabelText('connect.address')).toHaveAttribute('type', 'text');
+    expect(screen.getByLabelText('connect.otherKey')).toHaveAttribute('type', 'password');
+    await hand.click(screen.getByRole('button', { name: 'connect.test' }));
+    await flush();
+    expect(harness.callsTo('providers.addConnection')[0]?.input).toMatchObject({
+      kind: 'custom',
+      baseUrl: 'https://llm.example.com/v1',
+    });
   });
 
   it('R5786: the field takes a key before there is one, and only then offers to test it', async () => {
@@ -190,7 +232,7 @@ describe('onboarding "Connect a model" outcomes (L26 §5.9)', () => {
     // A disabled control in the frame would make the whole of it deaf to the pointer.
     expect(field.parentElement?.querySelector(':disabled')).toBeNull();
     expect(screen.queryByRole('button', { name: 'connect.test' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /whereKey/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /getKey/ })).toHaveAttribute(
       'href',
       'https://platform.claude.com/settings/keys',
     );
@@ -198,13 +240,15 @@ describe('onboarding "Connect a model" outcomes (L26 §5.9)', () => {
     expect(screen.getByRole('button', { name: 'connect.test' })).toBeEnabled();
   });
 
-  it('R5770: choosing Ollama looks for it at once', async () => {
+  it('R5770: looks for local models by itself, again when Ollama is pressed', async () => {
     start('live=off&seed=empty');
     await toConnectStep();
     await flush();
+    expect(harness.callsTo('providers.discoverLocal')).toHaveLength(1);
     await user().click(screen.getByRole('button', { name: 'Ollama' }));
     await flush();
-    expect(harness.callsTo('providers.discoverLocal')).toHaveLength(1);
+    expect(harness.callsTo('providers.discoverLocal')).toHaveLength(2);
+    expect(screen.getByText('connect.ollama_not_running')).toBeInTheDocument();
   });
 
   it('L26 AC 10: no answer (timeout) shows a connection error with Retry', async () => {
@@ -222,7 +266,7 @@ describe('onboarding "Connect a model" outcomes (L26 §5.9)', () => {
   it('L26 AC 10: a key the provider accepts connects the seeded row and counts its models', async () => {
     const key = 'sk-ant-api03-CANARY0123456789';
     await testKey(key);
-    expect(screen.getByText('connect.connected_models')).toBeInTheDocument();
+    expect(await screen.findByText(/^connect\.connected/)).toBeInTheDocument();
     const [added] = harness.callsTo('providers.addCredential');
     expect(added?.input).toMatchObject({ kind: 'api-key' });
     keyOnlyInSubmit(key);

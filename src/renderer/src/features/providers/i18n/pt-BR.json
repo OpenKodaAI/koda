@@ -371,8 +371,6 @@
     "failure": "Não foi possível verificar as CLIs de agentes.",
     "retry": "Tentar novamente",
     "loading": "Verificando CLIs de agentes…",
-    "subscription": "Usar minha assinatura",
-    "selectAccount": "Escolha uma conta conectada",
     "editPlan": "Plano de {{name}}",
     "planHint": "Escolha uma sugestão ou informe o plano. Apenas o preço salvo entra no custo de assinaturas.",
     "suggestions": "Planos sugeridos",

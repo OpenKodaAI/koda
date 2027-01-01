@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import logo from '@/assets/koda.svg';
 import type { StarterAgent } from '@/domain';
-import { Extras } from './Extras';
+import { Options } from './Options';
 import { StepFrame } from './StepFrame';
 import { TeamLine } from './TeamLine';
 
@@ -10,7 +10,7 @@ export interface ReadyStepProps {
   onOpen: () => void;
 }
 
-/** Step 4: the chosen ones stand together and are glad. */
+/** Step 3: the chosen ones stand together, and the door is open. */
 export function ReadyStep({ team, onOpen }: ReadyStepProps) {
   const { t } = useTranslation('onboarding');
   const alone = team.length === 0;
@@ -18,7 +18,7 @@ export function ReadyStep({ team, onOpen }: ReadyStepProps) {
     <StepFrame
       hero={
         alone ? (
-          <img src={logo} alt="Koda" className="size-28" />
+          <img src={logo} alt="Koda" className="size-24" />
         ) : (
           <TeamLine team={team} mood="success" />
         )
@@ -28,7 +28,7 @@ export function ReadyStep({ team, onOpen }: ReadyStepProps) {
       primaryLabel={t('ready.open')}
       onPrimary={onOpen}
     >
-      <Extras />
+      <Options />
     </StepFrame>
   );
 }

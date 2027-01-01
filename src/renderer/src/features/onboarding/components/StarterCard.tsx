@@ -22,10 +22,7 @@ export function StarterCard({ starter, selected, onToggle }: StarterCardProps) {
       role="checkbox"
       aria-checked={selected}
       onClick={onToggle}
-      className={cn(
-        'group relative flex min-w-0 flex-col items-center gap-3 rounded-2xl px-2 pt-5 pb-3 text-center transition-colors duration-120 outline-none focus-visible:ring-2 focus-visible:ring-line-strong',
-        selected ? 'bg-surface shadow-sm' : 'hover:bg-hover',
-      )}
+      className="group relative flex min-w-0 flex-col items-center gap-3 rounded-2xl px-2 pt-4 pb-3 text-center transition-colors duration-(--duration-fast) outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
     >
       <motion.span
         className="flex shrink-0"
@@ -41,7 +38,7 @@ export function StarterCard({ starter, selected, onToggle }: StarterCardProps) {
         <Mascot
           spec={starter.mascot}
           mood={selected ? 'idle' : 'sleeping'}
-          size={76}
+          size={84}
           extras={false}
           className={cn(
             'transition-[opacity,filter] duration-180',
@@ -63,7 +60,7 @@ export function StarterCard({ starter, selected, onToggle }: StarterCardProps) {
       <span
         aria-hidden
         className={cn(
-          'absolute top-2.5 right-2.5 flex size-4.5 items-center justify-center rounded-full bg-accent text-accent-fg transition-[opacity,scale] duration-120',
+          'absolute top-3 right-[22%] flex size-4.5 items-center justify-center rounded-full bg-accent text-accent-fg transition-[opacity,scale] duration-120',
           !selected && 'scale-50 opacity-0',
         )}
       >

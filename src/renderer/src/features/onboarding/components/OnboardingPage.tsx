@@ -1,30 +1,30 @@
 import { AnimatePresence, motion, type Variants } from 'motion/react';
-import { useReducer, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { duration, ease } from '@/design-system/tokens';
+import { duration, ease, spring } from '@/design-system/tokens';
 import { newCommandKey, useQuery, type OutputOf } from '@/services';
 import { usePageTab } from '@/shared/layout';
 import { useReducedMotion } from '@/shared/preferences';
 import { initialOnboarding, onboardingReducer } from '../lib/onboarding-reducer';
 import { createTeam, completeOnboarding } from '../lib/onboarding-commands';
 import { useStarterText } from '../lib/use-starter-text';
+import { useLookForPrograms } from '../lib/use-look-around';
 import { useVaultGate } from '../lib/use-vault-gate';
-import { Backdrop } from './Backdrop';
 import { StepBar } from './StepBar';
 import { StepBody } from './StepBody';
 
 const slide: Variants = {
-  enter: (direction: number) => ({ opacity: 0, x: direction * 24 }),
-  center: { opacity: 1, x: 0, transition: { duration: duration.slow, ease: ease.out } },
+  enter: (direction: number) => ({ opacity: 0, x: direction * 48 }),
+  center: { opacity: 1, x: 0, transition: spring.page },
   exit: (direction: number) => ({
     opacity: 0,
-    x: direction * -16,
+    x: direction * -32,
     transition: { duration: duration.fast, ease: ease.out },
   }),
 };
 
-/** /welcome — four short steps on one quiet ground, without the app shell or a card. */
+/** /welcome — three short steps on one quiet ground, without the app shell or a card. */
 export function OnboardingPage() {
   const { t } = useTranslation('onboarding');
   usePageTab({ title: t('title') });
@@ -37,6 +37,16 @@ export function OnboardingPage() {
   const starters = useQuery('onboarding.starterTeam', {});
   const vault = useVaultGate();
   const text = useStarterText();
+  // By the second step the answer is there.
+  useLookForPrograms();
+  useEffect(() => {
+    // A dialog that closes with the same key has already taken it.
+    const back = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) dispatch({ type: 'back' });
+    };
+    window.addEventListener('keydown', back);
+    return () => window.removeEventListener('keydown', back);
+  }, []);
   // One key per onboarding run: a repeat of createTeam updates this run's team (L10 §5.10).
   const [runKey] = useState(newCommandKey);
   const leaving = landing !== null && !reduced;
@@ -61,12 +71,11 @@ export function OnboardingPage() {
 
   return (
     <motion.div
-      className="relative flex h-full flex-col overflow-hidden bg-frame text-fg"
+      className="relative flex h-full flex-col overflow-hidden ambient text-fg"
       animate={{ opacity: leaving ? 0 : 1 }}
       transition={{ duration: duration.slow, ease: ease.out }}
       onAnimationComplete={() => (landing === null ? undefined : void navigate(landing))}
     >
-      <Backdrop />
       <StepBar
         step={state.step}
         onBack={() => dispatch({ type: 'back' })}

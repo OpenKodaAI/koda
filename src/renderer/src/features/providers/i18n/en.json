@@ -371,8 +371,6 @@
     "failure": "Couldn’t check agent CLIs.",
     "retry": "Retry",
     "loading": "Checking agent CLIs…",
-    "subscription": "Use my subscription",
-    "selectAccount": "Choose a signed-in account",
     "editPlan": "Plan for {{name}}",
     "planHint": "Choose a suggestion or enter a plan. Only the price you save counts toward your subscription costs.",
     "suggestions": "Suggested plans",

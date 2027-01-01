@@ -14,7 +14,7 @@ export interface ProviderPickerGridProps {
 }
 
 const tile =
-  'flex h-24 flex-col items-center justify-center gap-2 rounded-lg border border-line bg-surface px-2 text-sm transition-colors duration-(--duration-fast) hover:border-line-strong hover:bg-raised active:scale-[0.98] disabled:pointer-events-none';
+  'flex h-24 flex-col items-center justify-center gap-2 rounded-lg bg-surface px-2 text-sm transition-colors duration-(--duration-fast) hover:bg-raised hover:bg-raised active:scale-[0.98] disabled:pointer-events-none';
 
 /** Step 1 of "Add provider": every known provider plus custom endpoints. */
 export function ProviderPickerGrid({ providers, onPick }: ProviderPickerGridProps) {

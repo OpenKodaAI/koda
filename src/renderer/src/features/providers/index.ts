@@ -3,10 +3,11 @@ export { providerHref } from './lib/deep-link';
 export { useUsageLabel } from './lib/use-usage-label';
 export { resolveModelEffort, useModelEfforts } from './lib/effort';
 export { useKeyInput } from './lib/key-input';
+export { readPasted, type PastedSecret } from './lib/key-owner';
 export { KEY_PAGES } from './lib/key-pages';
 export { HostCliNote } from './runtimes/HostCliNote';
 export { RuntimeList } from './runtimes/RuntimeList';
-export { SubscriptionChoice, useSubscription } from './runtimes/SubscriptionChoice';
+export { useComputerAccounts, type ComputerAccount } from './runtimes/use-computer-accounts';
 export { usePermissionGate } from './runtimes/use-permission-gate';
 export {
   useRuntimePolicy,

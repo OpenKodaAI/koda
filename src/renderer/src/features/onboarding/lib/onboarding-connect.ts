@@ -3,20 +3,21 @@ import {
   addEndpoint,
   connectLocal,
   connectWithKey,
-  providerCommands,
   readQuery,
   toProviderView,
   type ConnectOutcome,
+  type OutputOf,
 } from '@/services';
-import type { ProviderChoice, TestOutcome } from './onboarding-reducer';
+import type { TestOutcome } from './onboarding-reducer';
 
 /**
- * Step 2's "Test" (L26 §5.9): the key goes through the Secure Form, `providers.test` runs on the
- * draft, and an `ok` is claimed by `providers.addCredential` on the brand's seeded row (R101; never
- * `addConnection`, which would fail `provider.name_taken`). Ollama is found with
- * `providers.discoverLocal`; "Other" adds a custom connection. The key is a parameter of this
- * call only.
+ * What step 2 connects (L26 §5.9). A key goes through the Secure Form, `providers.test` runs on
+ * the draft, and an `ok` is claimed by `providers.addCredential` on the brand's seeded row (R101;
+ * never `addConnection`, which would fail `provider.name_taken`). An address and a local server
+ * that is not Ollama become a connection of their own. A key is a parameter of its call only.
  */
+
+export type LocalServer = OutputOf<'providers.discoverLocal'>['value']['found'][number];
 
 /** The provider refused the key: `invalid`. Anything else that failed: `error` (Retry). */
 const AUTH_CODES = new Set(['provider.auth_failed', 'provider.billing', 'secret.not_found']);
@@ -26,59 +27,77 @@ function outcomeOf(result: ConnectOutcome): TestOutcome {
   return { status: AUTH_CODES.has(result.code) ? 'invalid' : 'error' };
 }
 
+const failed = (): TestOutcome => ({ status: 'error' });
+
 async function seededRow(brand: ProviderBrand) {
   const rows = await readQuery('providers.list', {});
   const row = rows.find((item) => item.brand === brand && !item.removable);
   return row ? toProviderView(row) : undefined;
 }
 
-export async function testAndConnect(input: {
-  provider: ProviderChoice;
+export async function connectKey(input: {
+  brand: ProviderBrand;
   key: string;
-  baseUrl: string;
   /** The credential label ("API key"), translated by the caller. */
   label: string;
-  /** "Other"'s connection name. */
-  otherName: string;
 }): Promise<TestOutcome> {
   try {
-    if (input.provider === 'copilot') return { status: 'error' };
-    if (input.provider === 'other') {
-      const baseUrl = input.baseUrl.trim();
+    const row = await seededRow(input.brand);
+    if (!row) return failed();
+    return outcomeOf(await connectWithKey({ ...input, connectionId: row.id }));
+  } catch {
+    return failed();
+  }
+}
+
+export async function connectAddress(input: {
+  baseUrl: string;
+  key: string;
+  label: string;
+  /** What the connection is called, before its host. */
+  name: string;
+}): Promise<TestOutcome> {
+  try {
+    const { outcome } = await addEndpoint({
+      kind: 'custom',
+      name: `${input.name} · ${new URL(input.baseUrl).host}`,
+      baseUrl: input.baseUrl,
+      label: input.label,
+      ...(input.key ? { key: input.key } : {}),
+    });
+    return outcomeOf(outcome);
+  } catch {
+    return failed();
+  }
+}
+
+export async function connectServer(input: {
+  server: LocalServer;
+  label: string;
+  name: string;
+}): Promise<TestOutcome> {
+  const { baseUrl, brand, models } = input.server;
+  try {
+    if (brand !== 'ollama') {
       const { outcome } = await addEndpoint({
-        kind: 'custom',
-        name: `${input.otherName} · ${new URL(baseUrl).host}`,
+        kind: 'local',
+        name: `${input.name} · ${new URL(baseUrl).host}`,
         baseUrl,
         label: input.label,
-        ...(input.key ? { key: input.key } : {}),
       });
       return outcomeOf(outcome);
     }
-    const row = await seededRow(input.provider);
-    if (!row) return { status: 'error' };
-    if (input.provider === 'ollama') {
-      const found = (await providerCommands.discoverLocal()).find(
-        (server) => server.brand === 'ollama',
-      );
-      if (!found) return { status: 'not_running' };
-      if (row.status !== 'disconnected') return { status: 'ok', models: found.models };
-      const result = await connectLocal({
-        connectionId: row.id,
-        brand: 'ollama',
-        label: input.label,
-        baseUrl: found.baseUrl,
-      });
-      return result.ok ? { status: 'ok', models: found.models } : outcomeOf(result);
-    }
-    return outcomeOf(
-      await connectWithKey({
-        connectionId: row.id,
-        brand: input.provider,
-        key: input.key,
-        label: input.label,
-      }),
-    );
+    const row = await seededRow('ollama');
+    if (!row) return failed();
+    if (row.status !== 'disconnected') return { status: 'ok', models };
+    const result = await connectLocal({
+      connectionId: row.id,
+      brand,
+      label: input.label,
+      baseUrl,
+    });
+    return result.ok ? { status: 'ok', models } : outcomeOf(result);
   } catch {
-    return { status: 'error' };
+    return failed();
   }
 }

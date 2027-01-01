@@ -4,7 +4,7 @@ import { Skeleton } from '@/design-system/primitives';
 export function ProvidersSkeleton() {
   return (
     <div className="flex min-h-0 flex-1">
-      <div className="flex w-65 shrink-0 flex-col gap-2 border-r border-line p-4">
+      <div className="flex w-65 shrink-0 flex-col gap-2 p-4">
         {Array.from({ length: 7 }, (_, index) => (
           <div key={index} className="flex items-center gap-2.5 py-1.5">
             <Skeleton className="size-6 rounded-sm" />

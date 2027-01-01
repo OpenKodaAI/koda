@@ -21,7 +21,7 @@ export function DefaultsStrip() {
             <button
               type="button"
               onClick={() => setTab('defaults')}
-              className="flex w-full flex-col gap-2 rounded-lg border border-line bg-surface px-3.5 py-3 text-left transition-colors duration-(--duration-fast) hover:border-line-strong hover:bg-raised"
+              className="flex w-full flex-col gap-2 rounded-lg bg-surface px-3.5 py-3 text-left transition-colors duration-(--duration-fast) hover:bg-raised"
             >
               <span className="flex items-center gap-1.5 text-xs text-fg-muted">
                 <Icon aria-hidden strokeWidth={1.75} className="size-3.5" />

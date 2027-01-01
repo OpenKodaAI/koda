@@ -52,9 +52,10 @@ function DownloadButton({ kind, file }: { kind: keyof Assets; file: Assets['e5']
         ref={trigger}
         size="sm"
         disabled={command.state === 'pending'}
+        aria-label={t(`memory.${kind}.${file.error ? 'retry' : 'download'}`)}
         onClick={() => setOpen(true)}
       >
-        {t(`memory.${kind}.${file.error ? 'retry' : 'download'}`)}
+        {t(file.error ? 'common:actions.retry' : 'memory.download')}
       </Button>
       {command.state === 'error' && (
         <p role="alert" className="text-xs text-danger">
@@ -90,18 +91,5 @@ export function DownloadControl({ kind }: { kind: keyof Assets }) {
         <DownloadButton key={file.bytes} kind={kind} file={file} />
       )}
     </div>
-  );
-}
-
-export function OnboardingLocalSearch() {
-  const { t } = useTranslation('settings');
-  return (
-    <section className="flex flex-col gap-2.5" aria-labelledby="ob-local-search">
-      <h2 id="ob-local-search" className="text-xs font-medium text-fg-secondary">
-        {t('rows.localSearch.label')}
-      </h2>
-      <p className="text-xs text-fg-muted">{t('memory.optional')}</p>
-      <DownloadControl kind="e5" />
-    </section>
   );
 }

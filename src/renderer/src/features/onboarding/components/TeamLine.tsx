@@ -43,10 +43,6 @@ export function TeamLine({ team, middle, mood = 'idle' }: TeamLineProps) {
   );
   return (
     <div className="relative flex min-h-28 w-full justify-center">
-      <span
-        aria-hidden
-        className={cn('ob-floor absolute -bottom-3 h-6', middle ? 'inset-x-8' : 'inset-x-1/5')}
-      />
       <motion.ul
         aria-hidden
         variants={parent}
