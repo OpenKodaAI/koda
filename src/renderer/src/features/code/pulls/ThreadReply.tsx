@@ -25,7 +25,7 @@ export function ThreadReply({ userName, draft, onDraft, busy, onSubmit }: Thread
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex h-control-md w-full items-center gap-2 rounded-md border border-line bg-canvas px-2 text-left text-sm text-fg-faint hover:border-line-strong"
+        className="flex h-10 w-full items-center gap-2.5 rounded-full bg-control px-2.5 text-left text-sm text-fg-muted transition-colors duration-(--duration-fast) hover:bg-control-hover"
       >
         <Avatar name={userName} size="xs" />
         {t('review.replyPlaceholder')}

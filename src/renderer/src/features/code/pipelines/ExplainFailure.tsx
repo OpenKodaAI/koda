@@ -38,7 +38,7 @@ export function ExplainFailure({
   const agents = useAgents();
   const agent = agentId ? agents.byId.get(legacyEntityId(agentId)) : undefined;
   return (
-    <div className="flex animate-fade-up gap-3 rounded-lg border border-ai-line bg-ai-soft p-3">
+    <div className="flex animate-fade-up gap-3 rounded-2xl bg-ai-soft p-4">
       {agent ? (
         <AgentAvatar
           agent={agent}
