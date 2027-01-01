@@ -154,6 +154,7 @@ interface Shared {
  */
 export class StreamRegistry {
   private readonly streams = new Map<string, Shared>();
+  private disposed = false;
 
   constructor(private readonly host: StreamHost) {}
 
@@ -201,7 +202,7 @@ export class StreamRegistry {
     if ((!stream.controller || returning) && this.host.isReady()) this.start(stream, freshViewer);
     return () => {
       stream.handlers.delete(handler);
-      if (stream.handlers.size > 0) return;
+      if (this.disposed || stream.handlers.size > 0) return;
       if (PICTURES.has(path)) {
         this.close(stream);
         return;
@@ -241,6 +242,15 @@ export class StreamRegistry {
   /** The link dropped: forget the server side (the iterators already failed). */
   dropAll(): void {
     for (const stream of this.streams.values()) this.stop(stream);
+  }
+
+  /** The layer ends. A viewer may still leave after it, and that starts nothing any more. */
+  dispose(): void {
+    this.disposed = true;
+    this.dropAll();
+    for (const { closeTimer } of this.streams.values())
+      if (closeTimer !== undefined) this.host.timers.clearTimeout(closeTimer);
+    this.streams.clear();
   }
 
   private start(stream: Shared, freshViewer = false): void {

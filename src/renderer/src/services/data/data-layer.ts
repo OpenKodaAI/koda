@@ -148,7 +148,7 @@ export class DataLayer {
     this.blobAccess.clear();
     this.stopLink?.();
     this.stopFeed?.();
-    this.streams.dropAll();
+    this.streams.dispose();
     this.transport.dispose();
     if (this.connectTimer !== undefined) this.timers.clearTimeout(this.connectTimer);
   }

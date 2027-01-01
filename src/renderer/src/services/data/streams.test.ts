@@ -70,6 +70,17 @@ afterEach(() => {
 });
 
 describe('streams (L30 §5.7)', () => {
+  it('leaves no timer behind when the layer ends, also for a viewer that leaves after it', () => {
+    const { registry } = setup();
+    const leaveBefore = registry.subscribe('status.watch', { visible: true }, () => {});
+    const leaveAfter = registry.subscribe('agents.live', {}, () => {});
+    leaveBefore();
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    registry.dispose();
+    leaveAfter();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it.each(['mcp.authFlow', 'integrations.connectFlow', 'mcp.runtimeJob'] as const)(
     'replays %s from the operation id after disconnect and when a viewer returns during grace',
     async (path) => {
