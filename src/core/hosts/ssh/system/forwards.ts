@@ -73,7 +73,8 @@ export function forwardsOf(
     async listen(at, accept) {
       if (!isOpen()) throw offline();
       const here = local();
-      const server = createServer((socket) => {
+      // A program of the host may stop sending and still wait for the answer.
+      const server = createServer({ allowHalfOpen: true }, (socket) => {
         socket.on('error', () => undefined);
         accept(socket);
       });

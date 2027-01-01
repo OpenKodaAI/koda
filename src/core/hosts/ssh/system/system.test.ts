@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
 import ssh2 from 'ssh2';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import {
@@ -130,12 +131,17 @@ describe.skipIf(!hasOpenSsh || process.platform === 'win32')("the user's own ssh
     const { link } = await open();
     const got: string[] = [];
     const { port, close } = await link.listen({ port: 0 }, (stream) => {
-      void text(stream as AsyncIterable<Buffer>).then((words) => got.push(words));
+      stream.on('data', (part: Buffer) => got.push(part.toString()));
+      // Not in the same turn: an answer takes a while.
+      stream.on('end', () => void wait(20).then(() => stream.end('heard')));
     });
     expect(port).toBeGreaterThan(0);
     const { connect } = await import('node:net');
-    connect(port ?? 0, '127.0.0.1').end('from the host');
-    await expect.poll(() => got).toEqual(['from the host']);
+    // It stops sending and still receives, as with `nc -N`.
+    const program = connect(port ?? 0, '127.0.0.1');
+    program.end('from the host');
+    expect(await text(program)).toBe('heard');
+    expect(got).toEqual(['from the host']);
     await close();
   });
 

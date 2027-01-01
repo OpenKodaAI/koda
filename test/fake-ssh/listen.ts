@@ -3,8 +3,14 @@ import { createServer, type AddressInfo, type Server } from 'node:net';
 import type { Duplex } from 'node:stream';
 import type { Connection } from 'ssh2';
 
-/** Both ends of a forwarded connection. A reset has no end of the stream, and `pipe` waits for one. */
-export function tie(channel: Duplex, socket: Duplex): void {
+type Channel = Duplex & { eof(): void };
+
+/**
+ * Both ends of a forwarded connection. A reset has no end of the stream, and `pipe` waits for one. As
+ * with OpenSSH, a side that stopped sending still receives: `ssh2` closes the channel of a server as
+ * soon as it ends, so the first end only says so to the other side.
+ */
+export function tie(channel: Channel, socket: Duplex): void {
   for (const [side, other] of [
     [channel, socket],
     [socket, channel],
@@ -12,8 +18,18 @@ export function tie(channel: Duplex, socket: Duplex): void {
     side.on('error', () => undefined);
     side.on('close', () => void other.end());
   }
-  channel.pipe(socket).pipe(channel);
+  channel.pipe(socket);
+  socket.pipe(channel, { end: false });
+  socket.once('end', () => {
+    if (channel.readableEnded) return void channel.end();
+    channel.once('end', () => void channel.end());
+    // After everything that still waits for room in the window.
+    channel.write('', () => channel.eof());
+  });
 }
+
+/** As OpenSSH: a side that stopped sending still gets the answer. */
+const HALF_OPEN = { allowHalfOpen: true };
 
 /** Listeners that a client asks for (`tcpip-forward` and the one for sockets), with their end. */
 export function createListeners(client: Connection) {
@@ -22,14 +38,14 @@ export function createListeners(client: Connection) {
     for (const server of open.values()) server.close();
   });
 
-  const join = (socket: Duplex) => (error: Error | undefined, up: Duplex) => {
+  const join = (socket: Duplex) => (error: Error | undefined, up: Channel) => {
     if (error) return void socket.destroy();
     tie(up, socket);
   };
 
   return {
     tcp(address: string, port: number, bound: (port: number) => void, refuse: () => void): void {
-      const server = createServer((socket) => {
+      const server = createServer(HALF_OPEN, (socket) => {
         const own = (server.address() as AddressInfo).port;
         client.forwardOut(address, own, '127.0.0.1', socket.remotePort ?? 0, join(socket));
       });
@@ -41,7 +57,7 @@ export function createListeners(client: Connection) {
       });
     },
     socket(path: string, bound: () => void, refuse: () => void): void {
-      const server = createServer((socket) =>
+      const server = createServer(HALF_OPEN, (socket) =>
         client.openssh_forwardOutStreamLocal(path, join(socket)),
       );
       server.once('error', refuse);

@@ -84,9 +84,14 @@ describe.skipIf(process.platform === 'win32')('the folder of a program with pipe
     if (!socketPath) throw new Error('The home folder of this test is too long');
     expect(Buffer.byteLength(socketPath)).toBeLessThan(104);
     const heard: string[] = [];
+    // The answer comes after the end of the question: a side that stopped sending still receives.
     const accept = (stream: Duplex) => {
-      void text(stream).then((said) => heard.push(said));
-      stream.end('hi');
+      let said = '';
+      stream.on('data', (part: Buffer) => (said += part.toString()));
+      stream.on('end', () => {
+        heard.push(said);
+        stream.end('hi');
+      });
     };
     const socket = await driver.programs.listen(id, 'socket', accept);
     const port = await driver.programs.listen(id, 'port', accept);
