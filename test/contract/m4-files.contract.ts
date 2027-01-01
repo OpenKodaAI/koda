@@ -74,6 +74,10 @@ for (const leg of LEGS) {
         value: { id, currentVersion: version },
       } = await a.track({ agentId, path });
       expect((await a.list({ agentId })).items.map((r) => r.id)).toContain(id);
+      // No run made this file, so it is none of a conversation (L14 AC 38).
+      const [chat] = (await client.conversations.list({})).items;
+      if (!chat) throw new Error('The team has no conversation');
+      expect(await a.ofConversation({ conversationId: chat.id })).toEqual({ items: [], total: 0 });
       expect((await a.get({ id })).type).toBe('page');
       await a.content({ id, purpose: 'viewer' });
       expect((await a.frameUrl({ id })).url).toMatch(/^koda-artifact:/);
