@@ -6,6 +6,7 @@ import {
   type CreationForm,
   type StepErrors,
 } from '@koda/contracts/entities/agent';
+import { permissionModeRank, type PermissionMode } from '@koda/contracts/entities/common';
 import { isId } from '@koda/contracts/ids';
 import type { CreateInputSchema, ValidateInputSchema } from '@koda/contracts/rpc/agents';
 import { KodaError } from '../kernel';
@@ -58,8 +59,13 @@ function permissionsFor(
   ctx: AgentsContext,
   form: CreationForm,
   local: boolean,
+  modeCap?: PermissionMode,
 ): NewAgent['permissions'] {
-  if (!local || !form.permissions) return defaultPermissions(ctx);
+  if (!local || !form.permissions) {
+    const usual = defaultPermissions(ctx);
+    const narrower = modeCap && permissionModeRank(modeCap) < permissionModeRank(usual.mode);
+    return narrower ? { ...usual, mode: modeCap } : usual;
+  }
   const p = form.permissions;
   return {
     mode: p.mode,
@@ -83,7 +89,7 @@ export async function create(
   const local = call.principal === 'local-desktop';
   const root = await agentsRoot(ctx.folders);
   const template = input.saveAsTemplate ? valuesFromForm(form) : null;
-  const permissions = permissionsFor(ctx, form, local);
+  const permissions = permissionsFor(ctx, form, local, call.modeCap);
   refuseWiderWhileLocked(ctx, permissions);
 
   if (form.knowledge.length && !ctx.knowledge) throw new KodaError('rpc.invalid_input');

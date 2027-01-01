@@ -2,16 +2,24 @@ import type { Approval, ApprovalAnswer } from '@koda/contracts/entities/approval
 import type { Translate } from './agents';
 import { proposedRuleText } from './rule-text';
 
-/** What a question is about when the name of its tool does not say it (L23 §5.5, §5.9). */
-export type ApprovalAbout = 'fill' | 'screen';
+/** What a question is about when the name of its tool does not say it (L19 §3.5, L23 §5.5, §5.9). */
+export type ApprovalAbout = 'fill' | 'screen' | 'agents' | 'channel' | 'invite';
 
 type Row = { labelKey: string; value: string };
 const START = 'computer.desktop.start_';
+const TEAM = 'approval.team.';
+/** The first row of a question about the team says which of the three it is. */
+const TEAM_ABOUT: Readonly<Record<string, ApprovalAbout>> = {
+  [`${TEAM}agent`]: 'agents',
+  [`${TEAM}channel`]: 'channel',
+  [`${TEAM}invite`]: 'invite',
+};
 
 export function approvalAbout(rows: Row[], toolName?: string | null): ApprovalAbout | undefined {
   if (toolName === 'browser_fill_secret') return 'fill';
   if (rows.some((row) => row.labelKey === 'computer.fill.site')) return 'fill';
-  return rows.some((row) => row.labelKey.startsWith(START)) ? 'screen' : undefined;
+  if (rows.some((row) => row.labelKey.startsWith(START))) return 'screen';
+  return TEAM_ABOUT[rows[0]?.labelKey ?? ''];
 }
 
 /** A row in the words of the person. One that is a whole sentence has no value beside it. */

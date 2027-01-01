@@ -433,6 +433,9 @@
       "tool": "{{agent}} asks to use a tool: {{title}}",
       "fill": "{{agent}} asks to fill in a saved sign-in: {{title}}",
       "screen": "{{agent}} asks to take control of the screen",
+      "agents": "{{agent}} wants to add agents to your team",
+      "channel": "{{agent}} wants to create a channel",
+      "invite": "{{agent}} wants to add agents to a channel",
       "instructions": {
         "write": "{{agent}} asks to change its instructions: {{title}}"
       },
@@ -591,6 +594,15 @@
     "skill": {
       "name": "Skill",
       "reason": "Reason"
+    },
+    "team": {
+      "agent": "Agent",
+      "about": "About",
+      "instructions": "Instructions",
+      "channel": "Channel",
+      "members": "Members",
+      "lead": "Answers first",
+      "invite": "Channel"
     },
     "memory": {
       "title": "Title",

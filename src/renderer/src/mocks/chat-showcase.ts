@@ -756,6 +756,8 @@ export const showcaseMessages: Message[] = [
       decisionPending,
       decisionDanger,
       { type: 'artifact', artifactId: 'rune-a1', agentId: 'rune' },
+      { type: 'agents', agentIds: ['juno', 'pixel'] },
+      { type: 'channel', conversationId: 'ch-pricing' },
       {
         type: 'file',
         name: 'pricing-page-qa-checklist-final-v2.pdf',

@@ -143,7 +143,10 @@ export async function conclude(
           ? { source: prepared.spec.name, origin: prepared.target }
           : null;
     const { group } = prepared.spec;
-    const cards = group === 'tasks' || (group === 'forge' && prepared.operation?.accountId);
+    const cards =
+      group === 'tasks' ||
+      group === 'delegation' ||
+      (group === 'forge' && prepared.operation?.accountId);
     const blocks = cards ? result.blocks : undefined;
     const final = await finishCall(deps, {
       ...base,

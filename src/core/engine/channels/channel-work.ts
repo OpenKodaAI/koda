@@ -40,7 +40,11 @@ export interface AskedBy {
   host?: HostCaller;
 }
 
-export type ChannelToolName = Extract<WorkToolName, `channel_${string}`>;
+export type ChannelToolName = Exclude<
+  Extract<WorkToolName, `channel_${string}`>,
+  // These make a channel; the ones here work in it (L19 §3.5).
+  'channel_create' | 'channel_invite'
+>;
 export type InputOf<N extends WorkToolName> = Parameters<WorkTool<N>['execute']>[0];
 export type ChannelWork = {
   [N in ChannelToolName]: (tx: WriteTx, run: RunRow, input: InputOf<N>, by: AskedBy) => object;

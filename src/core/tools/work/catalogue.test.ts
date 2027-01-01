@@ -16,15 +16,16 @@ const accepts = (name: WorkToolName, value: unknown) =>
 const schedule = { kind: 'schedule', cron: '0 9 * * *', tz: 'UTC' };
 const routine = { name: 'Morning', instruction: 'Read the issues.', trigger: schedule };
 const task = { task_id: ids.task };
+const newAgent = { name: 'Lia', role: 'Writer', instructions: 'You write short launch texts.' };
 
 describe('the task, routine, channel and delegation tools (L08 §5.10)', () => {
-  it('declares 16 with their classes', () => {
+  it('declares 20 with their classes', () => {
     const ofClass = (cls: string) =>
       WORK_TOOL_NAMES.filter(
         (name) => (WORK_TOOL_DECLARATIONS[name].classes[0] ?? 'inert') === cls,
       );
-    expect(WORK_TOOL_NAMES).toHaveLength(16);
-    expect(ofClass('read')).toEqual(['task_list', 'task_get', 'routine_list']);
+    expect(WORK_TOOL_NAMES).toHaveLength(20);
+    expect(ofClass('read')).toEqual(['task_list', 'task_get', 'routine_list', 'team_list']);
     expect(ofClass('write')).toEqual([
       'task_create',
       'task_update',
@@ -33,11 +34,17 @@ describe('the task, routine, channel and delegation tools (L08 §5.10)', () => {
       'routine_update',
       'routine_delete',
       'routine_run_now',
+      'agent_create',
+      'channel_create',
+      'channel_invite',
     ]);
     expect(ofClass('inert')).toHaveLength(6);
     expect(
       WORK_TOOL_NAMES.filter((name) => WORK_TOOL_DECLARATIONS[name].persistence === 'routine'),
     ).toEqual(['routine_create', 'routine_update', 'routine_delete']);
+    expect(
+      WORK_TOOL_NAMES.filter((name) => WORK_TOOL_DECLARATIONS[name].persistence === 'instructions'),
+    ).toEqual(['agent_create', 'channel_create', 'channel_invite']);
   });
 
   it('offers a tool only once its owner exists, and only to the runs the owner names', () => {
@@ -140,6 +147,31 @@ describe('the inputs', () => {
       'delegate',
       { agent_id: ids.agent, instruction: 'Look', label: 'x'.repeat(60), on: 'host', wait: true },
       [{ instruction: '' }, { instruction: 'Look', label: 'x'.repeat(61) }],
+    ],
+    ['team_list', {}, [{ archived: true }]],
+    [
+      'agent_create',
+      { agents: [newAgent] },
+      [
+        { agents: [] },
+        { agents: Array.from({ length: 6 }, () => newAgent) },
+        // What an agent may do is the person's to give, on its page.
+        { agents: [{ ...newAgent, permissions: { mode: 'full-access' } }] },
+        { agents: [{ ...newAgent, instructions: 'x'.repeat(4_001) }] },
+      ],
+    ],
+    [
+      'channel_create',
+      { title: 'Launch', agent_ids: [ids.agent] },
+      [
+        { title: '', agent_ids: [ids.agent] },
+        { title: 'Launch', agent_ids: [ids.agent, ids.agent] },
+      ],
+    ],
+    [
+      'channel_invite',
+      { conversation_id: ids.conversation, agent_ids: [ids.agent] },
+      [{ conversation_id: ids.agent, agent_ids: [ids.agent] }],
     ],
   ];
 

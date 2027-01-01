@@ -433,6 +433,9 @@
       "tool": "{{agent}} pede para usar uma ferramenta: {{title}}",
       "fill": "{{agent}} pede para preencher um login salvo: {{title}}",
       "screen": "{{agent}} pede para assumir o controle da tela",
+      "agents": "{{agent}} quer adicionar agentes ao seu time",
+      "channel": "{{agent}} quer criar um canal",
+      "invite": "{{agent}} quer adicionar agentes a um canal",
       "instructions": {
         "write": "{{agent}} pede para mudar as próprias instruções: {{title}}"
       },
@@ -591,6 +594,15 @@
     "skill": {
       "name": "Skill",
       "reason": "Motivo"
+    },
+    "team": {
+      "agent": "Agente",
+      "about": "Sobre",
+      "instructions": "Instruções",
+      "channel": "Canal",
+      "members": "Membros",
+      "lead": "Responde primeiro",
+      "invite": "Canal"
     },
     "memory": {
       "title": "Título",

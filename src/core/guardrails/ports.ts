@@ -227,6 +227,8 @@ export interface ToolFacts {
 
   /** The spec's persistence (L08 §2.1), for calls decided without T's facts (a retry). */
   persistence?: 'memory' | 'skill' | 'routine' | 'instructions' | null;
+  /** Everything that the call would write, for its card. It never weighs in the decision. */
+  about?(args: unknown): ApprovalDetails['rows'];
   /** A native file tool (`group: 'files'`): steps 4 and 17 apply. */
   fileTool?: boolean;
   /** An action of a page or a screen. Decided without its facts, it asks each time (L23 §5.5). */

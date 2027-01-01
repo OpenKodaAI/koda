@@ -203,6 +203,9 @@ export function buildM3(
         ...(spec.integration ? { integration: spec.integration } : {}),
         // For calls decided without T's prepared facts (an approval retry; adv-m3 #4).
         persistence: spec.persistence ?? null,
+        ...(spec.about
+          ? { about: (args) => spec.about?.(args, owner?.agentId ?? null) ?? [] }
+          : {}),
         fileTool: spec.group === 'files',
         computer: spec.group === 'browser' || spec.group === 'computer',
         ...(spec.name === 'render_block'

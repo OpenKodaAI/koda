@@ -87,6 +87,28 @@ export function createMembers(
     return touchMembers(ctx, tx, input.conversationId);
   };
 
+  function addAll(
+    { conversationId, agentIds }: { conversationId: string; agentIds: readonly string[] },
+    principal: Principal,
+  ): Committed<Conversation> {
+    return ctx.db.write((tx) => {
+      const row = requireChat(tx, conversationId);
+      requireKind(row, 'channel', 'dm');
+      const joining = agentIds.filter(
+        (id) => !isMember(tx, row.id, id) && row.lead_agent_id !== id,
+      );
+      checkJoin(ctx, tx, row.id, agentIds);
+      if (joining.length > 0) {
+        const session = ensureActive(ctx, tx, row.id, principal);
+        for (const agentId of joining)
+          joinConversation(ctx, tx, {
+            ...{ conversationId, agentId, sessionId: session.id, via: 'added', principal },
+          });
+      }
+      return result(tx, row.id, ctx.feed.head());
+    });
+  }
+
   return {
     list(conversationId: string): ChannelMember[] {
       const row = requireChat(ctx.db, conversationId);
@@ -142,18 +164,11 @@ export function createMembers(
       });
     },
 
-    add(input: ByMember, principal: Principal): Committed<Conversation> {
-      return ctx.db.write((tx) => {
-        const row = requireChat(tx, input.conversationId);
-        requireKind(row, 'channel', 'dm');
-        checkJoin(ctx, tx, row.id, [input.agentId]);
-        if (!isMember(tx, row.id, input.agentId) && row.lead_agent_id !== input.agentId) {
-          const session = ensureActive(ctx, tx, row.id, principal);
-          joinConversation(ctx, tx, { ...input, sessionId: session.id, via: 'added', principal });
-        }
-        return result(tx, row.id, ctx.feed.head());
-      });
-    },
+    add: ({ conversationId, agentId }: ByMember, principal: Principal) =>
+      addAll({ conversationId, agentIds: [agentId] }, principal),
+
+    /** All of them or none (L19 §3.5). */
+    addAll,
 
     remove(input: ByMember, principal: Principal): Committed<Conversation> {
       return ctx.db.write((tx) => {

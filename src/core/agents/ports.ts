@@ -40,6 +40,8 @@ type OnboardingOut = KodaOutputs['onboarding'];
 export interface CallContext {
   principal: Principal;
   clientId: string;
+  /** An agent that makes another one gives it no wider mode than its own (L19 §3.5). */
+  modeCap?: PermissionMode;
 }
 
 // ---------------------------------------------------------------------------------------------

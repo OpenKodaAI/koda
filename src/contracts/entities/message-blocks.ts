@@ -354,6 +354,10 @@ export const MessageBlockSchema = z.discriminatedUnion('type', [
     requestingAgentId: Id.optional(),
   }),
   z.object({ type: t('task'), taskId: Id }),
+  /** Agents that an agent made for the person (L19 §3.5). */
+  z.object({ type: t('agents'), agentIds: z.array(Id).min(1).max(20) }),
+  /** A channel that an agent made or invited others to (L19 §3.5). */
+  z.object({ type: t('channel'), conversationId: Id }),
   z.object({ type: t('pull-request'), repoId: Id, number: Count }),
   z.object({ type: t('ci'), repoId: Id, pipelineId: Id }),
   z.object({ type: t('issue'), repoId: Id, number: Count }),

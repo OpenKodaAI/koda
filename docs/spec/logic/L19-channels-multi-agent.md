@@ -128,7 +128,8 @@ workspace and are reversible or bounded). Every command needs device scope `chat
 | `workers.cancel`        | `{ workerId }`                                         | `{ ok }`                                                 | R    | `worker.final`                                         |
 
 `sessions.send` (L06) is the entry point for user messages; routing (§5.1) happens inside it.
-Only these user commands (a `local-desktop` or `device:*` principal) add members; agents cannot.
+These user commands (a `local-desktop` or `device:*` principal) add members. An agent adds one only
+with the tools of §3.5, and each time a person says yes to the card that names who joins.
 
 ### 3.3 Tools
 
@@ -158,6 +159,35 @@ Emits (L18 §2.6) `worker.started` and `worker.finished` (both with `detached` f
 `channel.member_added`, `channel.member_removed`, `channel.lead_changed`. Consumes `run.*` for
 worker runs (L06), `agent.deleted` (L10) and `conversation.deleted` (L06). Change-feed topics:
 `conversation:<id>` (members, blocks), `conversations`.
+
+### 3.5 Agents and channels that an agent makes
+
+When the person asks for it, an agent can add to the team (ADR 0202). Schemas are in L08 §5.10, the
+group is `delegation`, and the limits are `WORK_TOOL_LIMITS`.
+
+| Tool             | Input                                                                                           | Effect                                                                                                                                                   |
+| ---------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `team_list`      | `{}`                                                                                            | every agent that is not archived (id, name, role, description, paused), and the channels the caller is a member of with their members. Class `read`      |
+| `agent_create`   | `{ agents: [1–5] { name (1–32), role (1–40), description? (≤ 280), instructions (20–4,000) } }` | creates all of them or none; a name that is taken is `agent.name_taken`. Class `write`. Appends an `agents` block to the reply                           |
+| `channel_create` | `{ title (1–80), agent_ids (1–12), lead_agent_id? }`                                            | creates a channel with the caller in it. The lead is the caller unless the call names another member. Class `write`. Appends a `channel` block           |
+| `channel_invite` | `{ conversation_id, agent_ids (1–12) }`                                                         | adds all of them or none to a channel the caller is a member of; any other → `guardrail.denied` (`not_member`). Class `write`. Appends a `channel` block |
+
+- **A person says yes each time.** The three writes persist `instructions`: they ask in every mode,
+  there is no "Always allow", and a phone can answer (L09 §5.5 step 17, §5.8). The card shows
+  everything the call writes instead of the name of the tool: for each agent its name, role,
+  description and all of its instructions, for a channel its name, members and lead (`ToolSpec.about`,
+  label keys `approval.team.*`). These rows never weigh in the decision.
+- **Who is offered them.** Only a run that a person asked for: `unattended = 0` and
+  `instruction_source = 'owner'`. An automation, a routine, a worker and a message from outside get
+  none of the four, and a call from one is `guardrail.denied` (`not_attended`). Not on a host: the
+  team lives on the computer of the person.
+- **No more power than its maker.** A new agent thinks with the model and effort of the run that
+  makes it. Its permission mode is the narrower of the default of the settings and the effective mode
+  of that run; flags are off, the audience is `only-me`, and it has no connected app, skill or
+  knowledge. The person widens it on its page (L10 §5.2).
+- **Limit.** 10 of these writes per root run, counted over its workers; the next one is
+  `guardrail.denied` (`team_limit`).
+- The face of a new agent comes from its name, in a colour that the team does not have yet.
 
 ## 4. State machines
 
@@ -577,6 +607,15 @@ Domain change (`chat.ts`): worker block `event` union adds `'stopped' | 'cancell
     starts a worker with its own root budget. A link that breaks between the start of a worker and
     the answer to its caller changes nothing of this: the worker outlives a caller that went on
     without it, and its end is one inbox notice, also when it ended before the replay (R4982).
+
+32. `agent_create` with two agents asks once, with their names, roles and instructions on the card, in
+    `auto-edit` and `full-access` alike. Yes creates both with the model of the caller and no wider
+    mode than its run, and the reply shows them; no creates none (§3.5).
+33. `agent_create` with one name that is taken creates none of its agents (§3.5).
+34. `channel_create` makes a channel that has the caller in it and, without `lead_agent_id`, as its lead;
+    `channel_invite` adds to it, and to a channel the caller is not in it adds nobody (§3.5).
+35. The tools of §3.5 are offered to a run that a person asked for and not to the run of a worker, and
+    the eleventh write of one root run is refused (§3.5).
 
 ## 11. Open contract additions
 

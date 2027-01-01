@@ -115,7 +115,16 @@
     "prUnavailable": "Pull request {{repo}}#{{number}} is unavailable",
     "ciUnavailable": "Pipeline {{id}} is unavailable",
     "issueUnavailable": "Issue {{repo}}#{{number}} is unavailable",
-    "artifactUnavailable": "Artifact {{id}} is unavailable"
+    "artifactUnavailable": "Artifact {{id}} is unavailable",
+    "agentsUnavailable": "These agents are no longer here",
+    "channelUnavailable": "This channel is no longer here"
+  },
+  "team": {
+    "agents_one": "New on your team",
+    "agents_other": "New on your team",
+    "channel": "Channel",
+    "members_one": "{{count}} agent",
+    "members_other": "{{count}} agents"
   },
   "task": {
     "status": {

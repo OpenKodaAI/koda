@@ -67,6 +67,7 @@ import { issueAssignments } from './compose/m7-task-issues';
 import { withAgentStats } from './compose/m7-agent-stats';
 import { registerRoutineTools } from './compose/m7-routines';
 import { buildTasks, type Tasks } from './compose/m7-tasks';
+import { registerTeamTools } from './compose/m7-team';
 import { buildTaskSync, withTaskSync } from './compose/m7-task-sync';
 import { heldPushes } from '../work/sources';
 import { searchServices } from './compose/m7-search';
@@ -723,6 +724,12 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
   if (alone) aloneLate.set(alone);
   // M7 (C1): channels and workers (L19) over the engine's module.
   const channels = buildChannels(k, { runs: engineRuns.runs, tools: m3.tools });
+  registerTeamTools(k, {
+    agents,
+    members: engineRuns.runs.channels.members,
+    policy: m3.guardrails.policy,
+    tools: m3.tools,
+  });
   recoverAgents(k, agents);
   m3.toolInputs.sessionLog.set(sessionLogSink(engineRunsLate));
   // --- M3 step 9 (N): the native runtime and the run driver over S, X, T, U, G and A. ---

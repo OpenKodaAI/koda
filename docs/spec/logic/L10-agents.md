@@ -462,6 +462,7 @@ Defaults for fields the form does not carry: mode from the Settings `permissionM
 §2; the agent-day budget row is L09's default (L09 §5.13); `memoryEnabled` 1;
 `knowledgeAutoInject` 1; `storage_limit_bytes` 5 GiB (R8).
 
+An agent that makes another one (L19 §3.5) caps its mode with the effective mode of its run.
 A create from a principal other than `local-desktop` stores these defaults whatever the form says
 about permissions and stores every tool grant `off`, because widening is local-only (§3.2); the
 user widens them on the desktop.

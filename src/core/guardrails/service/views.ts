@@ -50,9 +50,10 @@ export function approvalDetails(
     const { text } = redactor.redact(value);
     return text.length > MAX_VALUE ? `${text.slice(0, MAX_VALUE - 1)}…` : text;
   };
-  const rows: ApprovalDetails['rows'] = [
-    { labelKey: detailKey('tool'), value: cut(call.toolName) },
-  ];
+  const rows: ApprovalDetails['rows'] = call.about?.map((row) => ({
+    ...row,
+    value: cut(row.value),
+  })) ?? [{ labelKey: detailKey('tool'), value: cut(call.toolName) }];
   if (call.git) rows.push({ labelKey: detailKey('target'), value: cut(call.git.target) });
   if (call.toolName === 'pr_merge' && call.git?.nonAtomicHead)
     rows.push({ labelKey: detailKey('nonAtomicHead'), value: cut(call.git.nonAtomicHead) });

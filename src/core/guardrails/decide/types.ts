@@ -1,3 +1,4 @@
+import type { ApprovalDetails } from '@koda/contracts/entities/approval';
 import type {
   EffectiveMode,
   ReasonCode,
@@ -43,6 +44,8 @@ export interface CallFacts {
   /** Declared effective classes (L08 §5.3 step 2). */
   classes: readonly ToolClass[];
   persistence: Persistence | null;
+  /** What the card says in place of the name of the tool. Never judged (L19 §3.5). */
+  about?: ApprovalDetails['rows'];
   /** A native file tool (`write_file`, `move_path`, `delete_path`, …): step 4 applies. */
   fileTool: boolean;
   /** Step 1 reasons the caller knows: disabled, grant off, account or scope not permitted. */

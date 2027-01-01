@@ -14,7 +14,9 @@ import { StatsBlock } from './data/StatsBlock';
 import { ComputerBlock } from './computer/ComputerBlock';
 import { DecisionBlock } from './decision/DecisionBlock';
 import { DiffBlock } from './diff/DiffBlock';
+import { AgentsCard } from './entities/AgentsCard';
 import { ArtifactCard } from './entities/ArtifactCard';
+import { ChannelCard } from './entities/ChannelCard';
 import { CiCard } from './entities/CiCard';
 import { IssueCard } from './entities/IssueCard';
 import { PullRequestCard } from './entities/PullRequestCard';
@@ -140,6 +142,10 @@ export function BlockRenderer({ block, context, onChange }: BlockRendererProps) 
       return <IssueCard repoId={block.repoId} number={block.number} />;
     case 'artifact':
       return <ArtifactCard artifactId={block.artifactId} agentId={block.agentId} />;
+    case 'agents':
+      return <AgentsCard agentIds={block.agentIds} />;
+    case 'channel':
+      return <ChannelCard conversationId={block.conversationId} />;
     case 'sources':
       return <SourcesBlock block={block} />;
     case 'memory':

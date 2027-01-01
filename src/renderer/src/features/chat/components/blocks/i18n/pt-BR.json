@@ -115,7 +115,16 @@
     "prUnavailable": "O pull request {{repo}}#{{number}} não está disponível",
     "ciUnavailable": "O pipeline {{id}} não está disponível",
     "issueUnavailable": "A issue {{repo}}#{{number}} não está disponível",
-    "artifactUnavailable": "O artefato {{id}} não está disponível"
+    "artifactUnavailable": "O artefato {{id}} não está disponível",
+    "agentsUnavailable": "Estes agentes não estão mais aqui",
+    "channelUnavailable": "Este canal não está mais aqui"
+  },
+  "team": {
+    "agents_one": "Novo no seu time",
+    "agents_other": "Novos no seu time",
+    "channel": "Canal",
+    "members_one": "{{count}} agente",
+    "members_other": "{{count}} agentes"
   },
   "task": {
     "status": {

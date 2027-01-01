@@ -18,6 +18,7 @@ import type { DecisionBlockData } from '../types';
 import { useBlocksT } from '../use-blocks-t';
 import { useControlledBlock } from '../use-controlled-block';
 import { DecisionOptions } from './DecisionOptions';
+import { DecisionRows } from './DecisionRows';
 import { DecisionResolved } from './DecisionResolved';
 import { localizeDecision } from './localize-decision';
 
@@ -202,21 +203,7 @@ export function DecisionBlock({
           {label}
         </p>
       ))}
-      {rows.length ? (
-        <dl
-          className={cn(
-            'grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5',
-            compact ? 'pt-2.5 text-xs' : 'pt-3 text-sm',
-          )}
-        >
-          {rows.map((detail) => (
-            <div key={detail.label} className="contents">
-              <dt className="text-fg-muted">{detail.label}</dt>
-              <dd className="min-w-0 wrap-anywhere text-fg-secondary">{detail.value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
+      <DecisionRows rows={rows} compact={compact} />
       {sandboxNotice ? (
         <p className="flex flex-col gap-1 text-xs">
           <span className="font-medium text-warning">{sandboxNotice.label}</span>
