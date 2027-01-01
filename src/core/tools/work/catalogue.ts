@@ -135,19 +135,19 @@ export const WORK_TOOL_DECLARATIONS: Readonly<Record<WorkToolName, Declaration>>
     view: 'tool',
     classes: ['read'],
     description:
-      'List the agents of the user and the channels you are in, with their ids. Use it before you create an agent or a channel, so you do not make one twice.',
+      'List the agents of the user and your channels, with their ids. Use it before you create one, so you do not make it twice.',
   },
   agent_create: {
     ...team,
     classes: ['write'],
     description:
-      'Create one or more new agents for the user, only when the user asks for it. Put all agents of one request in one call: the user answers once. Write the instructions as you would want to be briefed: what the agent does, how, and when to ask. It starts with your model, without connected apps, and the user can change all of it later.',
+      'Create new agents, only when the user asks for it. Put all agents of one request in one call: the user answers once. Write the instructions as you would want to be briefed: what the agent does, how, and when to ask. An agent starts with your model and no connected apps.',
   },
   channel_create: {
     ...team,
     classes: ['write'],
     description:
-      'Create a channel, a conversation with several agents, only when the user asks for it. You are always a member. The lead answers messages that name nobody: you, unless lead_agent_id names another member.',
+      'Create a channel, a conversation with several agents, only when the user asks for it. You are always a member, and the lead unless lead_agent_id names another. The lead answers what concerns no other member.',
   },
   channel_invite: {
     ...team,

@@ -49,7 +49,9 @@ const HELD_ITEM_REASONS = [
   'budget',
   'usage-limit',
 ];
+const TEAM_ROWS = ['agent', 'about', 'instructions', 'channel', 'members', 'lead', 'invite'];
 const TEMPLATES: Record<string, string[]> = {
+  'approval.team.${labelKey}': TEAM_ROWS.map((row) => `approval.team.${row}`),
   'inbox.decision.${about ?? kind}': [...APPROVAL_KINDS, 'fill', 'screen'].map(
     (kind) => `inbox.decision.${kind}`,
   ),

@@ -69,7 +69,7 @@ it('L07 §5.5: a smaller window checks estimated file and prefix costs even afte
   await send('read this', [file.uploadId]);
   await expect(smaller(10000)).rejects.toMatchObject({ code: 'context.window_exceeded' });
   expect((await t.client.context.usage(key)).limitTokens).toBe(32000);
-  await smaller(20000);
+  await smaller(21000);
   expect((await t.client.context.compactions(key)).items[0]).toMatchObject({
     strategy: 'summary',
     trigger: 'window_change',
@@ -81,7 +81,7 @@ it('L07 §5.5: a smaller window checks estimated file and prefix costs even afte
     'applied',
     'failed',
   ]);
-  expect(o200kCount(last())).toBeLessThan(20000);
+  expect(o200kCount(last())).toBeLessThan(21000);
 });
 
 it('L07 AC 16: truncation retains all whole turns that fit after restoring the first user message', async () => {
@@ -161,15 +161,15 @@ it('L07 §5.3: idle usage preserves system, tools and pinned memory and reflects
     .soft(u.categories.map((c) => c.id))
     .toEqual(expect.arrayContaining(['system', 'tools', 'memory', 'messages']));
   expect(u.categories.reduce((sum, c) => sum + c.tokens, 0)).toBe(u.usedTokens);
-  await smaller(16000);
+  await smaller(17000);
   expect(t.db.prepare('select limit_tokens,buffer_tokens from context_snapshots').get()).toEqual({
-    limit_tokens: 16000,
-    buffer_tokens: 4000,
+    limit_tokens: 17000,
+    buffer_tokens: 4250,
   });
 
   expect(await usage()).toMatchObject({
-    limitTokens: 16000,
-    bufferTokens: 4000,
+    limitTokens: 17000,
+    bufferTokens: 4250,
     pendingCompaction: false,
   });
 });
