@@ -2,6 +2,7 @@ import { writeFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { pdf } from '../../../../test/fixtures/scanned-pdf';
 import { startVisionProvider } from '../../../../test/fixtures/knowledge-provider';
+import { vectorTable } from '../../db';
 import { desktopFixture, POLL } from './m4-fixture';
 import { chunks, embeddingDesktop, paidFolder, settled } from './m4-knowledge-fixture';
 
@@ -23,6 +24,12 @@ describe(
         t.db.prepare('SELECT state FROM embedding_spaces WHERE id=?').pluck().get(id);
       expect((await provider()).status).toBe('connected');
       const credential = (await provider()).credentials[0]!.id;
+      /** What a crash does not take away. The provider answers before this. */
+      const stored = () =>
+        t.db
+          .prepare(`SELECT count(*) FROM ${vectorTable('memory', id)}`)
+          .pluck()
+          .get();
       for (const crash of [false, true]) {
         await t.restart(crash, { locked: true });
         expect((await t.client.vault.status({})).state).toBe('locked');
@@ -43,7 +50,8 @@ describe(
         await t.unlock();
         expect((await provider()).status).toBe('connected');
         expect((await status()).active?.id).toBe(id);
-        await expect.poll(() => sent, POLL).toBe(before + 1);
+        await expect.poll(stored, POLL).toBe(before + 1);
+        expect(sent).toBe(before + 1);
       }
       await t.client.providers.removeCredential({ id: credential });
       expect((await provider()).status).toBe('disconnected');

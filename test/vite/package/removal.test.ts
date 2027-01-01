@@ -74,6 +74,17 @@ describe('the uninstaller of Windows', () => {
     expect(macro('customUnInit')).toContain('StrCpy $kodaWipe 0');
   });
 
+  it('L29 §5.11: gives Windows time to let go of the program, and says when it did not', () => {
+    const goes = at('Delete "$INSTDIR\\${APP_EXECUTABLE_FILENAME}"');
+    // Koda itself does the clean-up, and its name decides whether the links are its own.
+    expect(goes).toBeGreaterThan(at('nsExec::ExecToLog'));
+    expect(goes).toBeGreaterThan(at('DeleteRegKey HKCU "Software\\Classes\\koda"'));
+    const [, times, pause] =
+      steps.match(/\$\{For\} \$R0 1 (\d+)[\s\S]*?Sleep (\d+)\n\s+\$\{Next\}/) ?? [];
+    expect(Number(times) * Number(pause)).toBe(15_000);
+    expect(steps.slice(goes)).toMatch(/MessageBox [^\n]*\$INSTDIR" \/SD IDOK\n\s+SetErrorLevel 2/);
+  });
+
   it('L29 §5.11: has each text in both languages, and no other page of parts', () => {
     const texts = [...script.matchAll(/!insertmacro kodaText \$R\d((?:\s|\\)+"[^"]+"){2}/g)];
     expect(texts).toHaveLength(script.match(/!insertmacro kodaText/g)?.length ?? 0);

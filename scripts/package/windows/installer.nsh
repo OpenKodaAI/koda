@@ -114,6 +114,24 @@
       # Whoever runs it without a window reads this.
       SetErrorLevel 2
     ${EndIf}
+
+    # Windows holds a program for a moment after it ends, and a virus scanner does too. The line that
+    # removes the folder tries once and says nothing, so the program goes here, with 15 s for it.
+    ${For} $R0 1 60
+      Delete "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+      ${IfNot} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+        ${ExitFor}
+      ${EndIf}
+      Sleep 250
+    ${Next}
+    ${If} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+      !insertmacro kodaText $R0 \
+        "Koda is still in use, so a part of it was left in this folder. You can delete the folder:" \
+        "O Koda ainda está em uso, e uma parte dele ficou nesta pasta. Você pode excluir a pasta:"
+      DetailPrint "$R0 $INSTDIR"
+      MessageBox MB_OK|MB_ICONEXCLAMATION "$R0$\r$\n$\r$\n$INSTDIR" /SD IDOK
+      SetErrorLevel 2
+    ${EndIf}
     ${If} $installMode == "all"
       SetShellVarContext all
     ${EndIf}
