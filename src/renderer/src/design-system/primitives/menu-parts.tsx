@@ -20,8 +20,8 @@ function useParts(): typeof RDropdownMenu {
 }
 
 const itemBase = cn(
-  'relative flex min-h-control-sm cursor-default items-center gap-2 rounded-sm px-2 text-sm text-fg outline-none select-none',
-  'data-[disabled]:pointer-events-none data-[disabled]:text-fg-faint data-[highlighted]:bg-hover',
+  'relative flex min-h-control-md cursor-default items-center gap-2.5 rounded-md px-2.5 text-sm text-fg outline-none select-none',
+  'transition-colors duration-(--duration-instant) data-[disabled]:pointer-events-none data-[disabled]:opacity-45 data-[highlighted]:bg-selected',
   "[&_svg]:shrink-0 [&_svg:not([class*='size-']):not(.km)]:size-4",
 );
 
@@ -57,7 +57,7 @@ export function MenuItem({
       onSelect={onSelect}
       className={cn(
         itemBase,
-        tone === 'danger' && 'text-danger data-[highlighted]:bg-danger-soft',
+        tone === 'danger' && 'text-danger',
         className,
       )}
     >
@@ -188,7 +188,7 @@ export interface MenuLabelProps {
 export function MenuLabel({ children, className }: MenuLabelProps) {
   const P = useParts();
   return (
-    <P.Label className={cn('px-2 pt-1.5 pb-1 text-2xs font-medium text-fg-muted', className)}>
+    <P.Label className={cn('px-2.5 pt-2 pb-1 text-2xs text-fg-muted', className)}>
       {children}
     </P.Label>
   );
@@ -197,7 +197,7 @@ export function MenuLabel({ children, className }: MenuLabelProps) {
 /** Hairline between groups of items. */
 export function MenuSeparator({ className }: { className?: string }) {
   const P = useParts();
-  return <P.Separator className={cn('-mx-1 my-1 h-px bg-line', className)} />;
+  return <P.Separator className={cn('mx-2.5 my-1 h-px bg-line', className)} />;
 }
 
 export interface MenuSubProps {

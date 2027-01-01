@@ -77,7 +77,7 @@ export function Textarea({
       }}
       className={cn(
         controlFrame({ invalid: isInvalid, focus: 'self' }),
-        'block px-3 py-1.5 text-sm placeholder:text-fg-faint disabled:pointer-events-none disabled:opacity-50',
+        'block rounded-md px-3 py-2 text-sm placeholder:text-fg-faint disabled:pointer-events-none disabled:opacity-40',
         autoGrow ? 'resize-none' : 'resize-y',
         className,
       )}

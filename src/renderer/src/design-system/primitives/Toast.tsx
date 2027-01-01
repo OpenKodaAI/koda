@@ -1,7 +1,7 @@
 import { CircleAlert, CircleCheck, CircleX, Info, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState, type ReactNode } from 'react';
-import { duration, ease } from '@/design-system/tokens';
+import { duration, spring } from '@/design-system/tokens';
 import { cn } from '@/shared/lib/cn';
 import { useReducedMotion } from '@/shared/preferences';
 import { Button } from './Button';
@@ -32,7 +32,7 @@ export interface ToasterProps {
   closeLabel?: string;
 }
 
-/** Renders the toast stack (bottom-right, above the status bar). Mount once at the app root. */
+/** Renders the toast stack: each one drops from the top of the window. Mount once at the app root. */
 export function Toaster({ label = 'Notifications', closeLabel = 'Dismiss' }: ToasterProps) {
   const toasts = useToasts((state) => state.toasts);
   const reduced = useReducedMotion();
@@ -40,24 +40,25 @@ export function Toaster({ label = 'Notifications', closeLabel = 'Dismiss' }: Toa
   return (
     <section
       aria-label={label}
-      className="pointer-events-none fixed right-3 bottom-[calc(var(--statusbar-height)+0.75rem)] z-60"
+      className="pointer-events-none fixed inset-x-3 top-3 z-60 flex justify-center"
     >
-      <ol aria-live="polite" className="flex w-90 max-w-[calc(100vw-1.5rem)] flex-col gap-2">
+      <ol aria-live="polite" className="flex max-w-full flex-col items-center gap-2">
         <AnimatePresence initial={false} mode="popLayout">
           {toasts.map((record) => (
             <motion.li
               key={record.id}
               layout={!reduced}
-              initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y: -28, scale: 0.9 }}
               animate={{
                 opacity: 1,
                 y: 0,
                 scale: 1,
-                transition: { duration: reduced ? 0 : duration.slow, ease: ease.out },
+                transition: reduced ? { duration: 0 } : spring.compact,
               }}
               exit={{
                 opacity: 0,
-                scale: reduced ? 1 : 0.96,
+                y: reduced ? 0 : -14,
+                scale: reduced ? 1 : 0.94,
                 transition: { duration: reduced ? 0 : duration.fast },
               }}
               className="pointer-events-auto"
@@ -90,8 +91,10 @@ function ToastCard({ record, closeLabel }: { record: ToastRecord; closeLabel: st
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
       className={cn(
-        'flex gap-2.5 rounded-lg bg-overlay py-2.5 pr-2 pl-3 text-fg shadow-md',
-        record.description ? 'items-start' : 'items-center',
+        'flex w-fit max-w-110 min-w-0 gap-2.5 bg-overlay pl-4 text-fg shadow-lg',
+        record.description
+          ? 'items-start rounded-2xl py-3 pr-2.5'
+          : 'min-h-10 items-center rounded-full py-1.5 pr-2',
       )}
     >
       {icon ? <span className="flex h-5 shrink-0 items-center">{icon}</span> : null}

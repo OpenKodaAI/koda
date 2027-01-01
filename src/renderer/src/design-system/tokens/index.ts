@@ -8,10 +8,24 @@ export const ease = {
   spring: [0.34, 1.56, 0.64, 1],
 } as const;
 
+/**
+ * The springs of the app, each for one kind of movement. `press` a button under the pointer,
+ * `control` something small that changes (selection, switch, menu), `page` one screen that gives way
+ * to another, `route` the navigation, `compact` a small thing that appears, `open` and `close` a panel.
+ */
 export const spring = {
-  snappy: { type: 'spring', stiffness: 520, damping: 38, mass: 0.8 },
-  soft: { type: 'spring', stiffness: 260, damping: 26 },
+  press: { type: 'spring', stiffness: 1218, damping: 62.8 },
+  control: { type: 'spring', stiffness: 504, damping: 39.5 },
+  page: { type: 'spring', stiffness: 305, damping: 32.1 },
+  route: { type: 'spring', stiffness: 273, damping: 28.4 },
+  compact: { type: 'spring', stiffness: 247, damping: 23.2 },
+  open: { type: 'spring', stiffness: 224, damping: 23.3 },
+  close: { type: 'spring', stiffness: 342, damping: 34 },
 } as const;
+
+/** Items of a list arrive 18ms after one another; from the ninth on, together with the eighth. */
+export const staggerStep = 0.018;
+export const staggerLimit = 8;
 
 /** Hues (OKLCH degrees) available for mascots, tags and chart series. */
 export const hues = {

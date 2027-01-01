@@ -7,9 +7,9 @@ const ramp = {
   sm: [13, 20],
   base: [14, 22],
   lg: [16, 24],
-  xl: [20, 28],
-  '2xl': [24, 32],
-  '3xl': [32, 40],
+  xl: [18, 26],
+  '2xl': [23, 30],
+  '3xl': [36, 42],
 } as const;
 
 /** Rounds to the nearest half pixel so text stays crisp. */

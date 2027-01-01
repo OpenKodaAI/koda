@@ -35,7 +35,7 @@ export function Stat({
       <div className="flex items-baseline gap-2">
         <span
           className={cn(
-            'font-semibold tracking-tight text-fg tabular',
+            'text-fg tabular',
             size === 'lg' ? 'text-3xl' : 'text-2xl',
           )}
         >

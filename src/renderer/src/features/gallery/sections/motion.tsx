@@ -35,7 +35,7 @@ function PresetDemo() {
   const leftV = useVariants(slideIn('left'));
   const bottomV = useVariants(slideIn('bottom'));
   const card =
-    'flex h-16 w-32 items-center justify-center rounded-lg border border-line bg-raised font-mono text-2xs text-fg-muted';
+    'flex h-16 w-32 items-center justify-center rounded-lg bg-raised font-mono text-2xs text-fg-muted';
   return (
     <div className="flex w-full flex-col gap-3">
       <button type="button" className={`${button} self-start`} onClick={() => setShown((v) => !v)}>
@@ -157,7 +157,7 @@ function RevealDemo() {
           <Reveal
             key={label}
             index={index}
-            className="w-32 rounded-lg border border-line bg-raised p-3"
+            className="w-32 rounded-lg bg-raised p-3"
           >
             <div className="text-xs text-fg-muted">{label}</div>
             <div className="text-xl font-semibold tabular">{(index + 1) * 128}</div>

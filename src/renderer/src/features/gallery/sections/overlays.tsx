@@ -276,7 +276,7 @@ function Overlays() {
       </Specimen>
       <Specimen title="Context menu" description="Right-click the area.">
         <ContextMenu content={<RowActions />}>
-          <div className="flex h-24 w-full items-center justify-center rounded-md border border-dashed border-line-strong text-sm text-fg-muted">
+          <div className="flex h-24 w-full items-center justify-center rounded-md text-sm text-fg-muted">
             Right-click here
           </div>
         </ContextMenu>

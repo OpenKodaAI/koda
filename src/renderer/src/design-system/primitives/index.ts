@@ -78,3 +78,5 @@ export * from './SectionHeader';
 export * from './Stepper';
 export * from './Tabs';
 export * from './Toolbar';
+export { StepDots, type StepDotsProps } from './StepDots';
+export { Tick, type TickProps } from './Tick';

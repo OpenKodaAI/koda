@@ -1,4 +1,4 @@
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronsUpDown } from 'lucide-react';
 import { Select as RadixSelect } from 'radix-ui';
 import { useState, type ReactNode, type Ref } from 'react';
 import { cn } from '@/shared/lib/cn';
@@ -26,6 +26,8 @@ export interface SelectProps<V extends string = string> {
   options: SelectOption<V>[];
   placeholder?: string;
   size?: ControlSize;
+  /** `fill` (default): a capsule. `plain`: only the words until the pointer is there, for a row. */
+  variant?: 'fill' | 'plain';
   invalid?: boolean;
   disabled?: boolean;
   id?: string;
@@ -45,6 +47,7 @@ export function Select<V extends string = string>({
   options,
   placeholder,
   size = 'md',
+  variant = 'fill',
   invalid,
   disabled,
   id,
@@ -79,7 +82,9 @@ export function Select<V extends string = string>({
         className={cn(
           controlFrame({ invalid: isInvalid, focus: 'self' }),
           controlSize[size],
-          'group flex items-center justify-between text-left disabled:pointer-events-none disabled:opacity-50',
+          variant === 'plain' &&
+            '-mr-3 w-auto bg-transparent px-3 hover:bg-hover data-[state=open]:bg-active',
+          'group flex items-center justify-between text-left font-medium disabled:pointer-events-none disabled:opacity-40',
           'data-[placeholder]:text-fg-faint [&_svg]:shrink-0',
           className,
         )}
@@ -95,10 +100,7 @@ export function Select<V extends string = string>({
           </RadixSelect.Value>
         </span>
         <RadixSelect.Icon asChild>
-          <ChevronDown
-            strokeWidth={1.75}
-            className="size-3.5 text-fg-muted transition-transform duration-(--duration-fast) group-data-[state=open]:rotate-180"
-          />
+          <ChevronsUpDown strokeWidth={1.75} className="size-3.5! text-fg-faint" />
         </RadixSelect.Icon>
       </RadixSelect.Trigger>
       <RadixSelect.Portal>
@@ -106,7 +108,7 @@ export function Select<V extends string = string>({
           position="popper"
           sideOffset={4}
           className={cn(
-            'z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) animate-scale-in overflow-hidden rounded-lg bg-overlay text-fg shadow-md',
+            'z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) animate-scale-in overflow-hidden rounded-xl bg-overlay text-fg shadow-md',
             contentClassName,
           )}
         >
@@ -118,7 +120,7 @@ export function Select<V extends string = string>({
                 disabled={option.disabled}
                 className={cn(
                   // Same height, text size and icon column as the trigger, so the list reads as its continuation.
-                  'relative flex min-h-control-md cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm text-fg outline-none select-none',
+                  'relative flex min-h-control-md cursor-default items-center gap-2 rounded-md py-1.5 pr-9 pl-2.5 text-sm text-fg outline-none select-none',
                   'data-[disabled]:opacity-50 data-[highlighted]:bg-hover data-[state=checked]:font-medium',
                 )}
               >
@@ -133,7 +135,7 @@ export function Select<V extends string = string>({
                     <span className="text-xs font-normal text-fg-muted">{option.description}</span>
                   ) : null}
                 </span>
-                <RadixSelect.ItemIndicator className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center text-fg-secondary">
+                <RadixSelect.ItemIndicator className="absolute top-1/2 right-2.5 flex -translate-y-1/2 items-center text-fg-secondary">
                   <Check strokeWidth={2} className="size-3.5" />
                 </RadixSelect.ItemIndicator>
               </RadixSelect.Item>

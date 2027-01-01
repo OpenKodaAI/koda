@@ -26,7 +26,7 @@ export function EmptyState({
     <div
       className={cn(
         'flex animate-fade-up flex-col items-center justify-center text-center',
-        small ? 'gap-2 px-4 py-6' : 'gap-3 px-6 py-12',
+        small ? 'gap-2 px-4 py-6' : 'gap-4 px-6 py-12',
         className,
       )}
     >
@@ -35,8 +35,8 @@ export function EmptyState({
           {icon}
         </div>
       ) : null}
-      <div className="flex max-w-sm flex-col gap-1">
-        <p className={cn('font-medium text-fg', small ? 'text-sm' : 'text-base')}>{title}</p>
+      <div className="flex max-w-sm flex-col gap-1.5">
+        <p className={cn('text-fg', small ? 'text-sm font-medium' : 'text-xl')}>{title}</p>
         {description ? (
           <p className={cn('text-fg-muted', small ? 'text-xs' : 'text-sm')}>{description}</p>
         ) : null}

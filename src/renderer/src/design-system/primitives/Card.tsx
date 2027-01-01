@@ -6,24 +6,23 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   /** Hover feedback for clickable cards. */
   interactive?: boolean;
   /**
-   * `outline` (default): hairline border on the surface. `flat`: surface fill, no border, for
-   * cards inside a bordered panel. `ghost`: no fill or border, just the padding and layout.
+   * `outline` (default): an object, a quiet fill on the page. `flat`: one step lighter, for a card
+   * that lies on another surface. `ghost`: no fill, just the padding and layout.
    */
   variant?: 'outline' | 'flat' | 'ghost';
   ref?: Ref<HTMLDivElement>;
 }
 
-/** Surface for grouped content. No shadow; never nest an outlined card in another. */
+/** An object on the page: no line around it, no shadow. Never one inside another. */
 export function Card({ interactive = false, variant = 'outline', className, ...props }: CardProps) {
   return (
     <div
       className={cn(
-        'flex flex-col rounded-lg',
-        variant === 'outline' && 'border border-line bg-surface',
-        variant === 'flat' && 'bg-surface',
+        'flex flex-col rounded-xl',
+        variant === 'outline' && 'bg-surface',
+        variant === 'flat' && 'bg-raised',
         interactive &&
-          'transition-[background-color,border-color] duration-(--duration-fast) ease-out hover:bg-hover',
-        interactive && variant === 'outline' && 'hover:border-line-strong',
+          'transition-[background-color,scale] duration-(--duration-press) ease-press hover:bg-raised active:scale-[0.99]',
         className,
       )}
       {...props}

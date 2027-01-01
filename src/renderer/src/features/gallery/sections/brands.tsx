@@ -127,7 +127,7 @@ function Brands() {
       <Specimen title="Catalog tiles" description="Large tiles may use the brand colour.">
         {(['github', 'linear', 'figma', 'stripe', 'notion', 'slack'] as const).map((brand) => (
           <div key={brand} className="flex w-20 flex-col items-center gap-2">
-            <div className="flex size-12 items-center justify-center rounded-xl border border-line bg-raised text-fg">
+            <div className="flex size-12 items-center justify-center rounded-xl bg-raised text-fg">
               <BrandIcon brand={brand} size={24} color label={null} />
             </div>
             <span className="text-2xs text-fg-muted">{brandLabel(brand)}</span>

@@ -25,20 +25,17 @@ export interface TabsProps {
   value: string;
   onValueChange: (value: string) => void;
   items: TabItem[];
-  /** `underline` (default) for page sections, `pill` for compact switches. */
-  variant?: 'underline' | 'pill';
   size?: 'sm' | 'md';
   /** Accessible name of the tab list. */
   label?: string;
   className?: string;
 }
 
-/** Tab list with a sliding indicator. Pair with `TabPanels` or render content yourself. */
+/** Tab list: a capsule that slides under the chosen one. Pair with `TabPanels` or render content yourself. */
 export function Tabs({
   value,
   onValueChange,
   items,
-  variant = 'underline',
   size = 'md',
   label,
   className,
@@ -71,10 +68,7 @@ export function Tabs({
       aria-label={label}
       aria-orientation="horizontal"
       className={cn(
-        'flex items-center',
-        variant === 'underline'
-          ? 'gap-4'
-          : 'max-w-full gap-0.5 overflow-x-auto rounded-md bg-hover p-0.5',
+        'flex w-fit max-w-full items-center overflow-x-auto rounded-full bg-hover p-0.5 [scrollbar-width:none]',
         className,
       )}
     >
@@ -92,30 +86,20 @@ export function Tabs({
             onClick={() => onValueChange(item.value)}
             onKeyDown={onKeyDown}
             className={cn(
-              'relative inline-flex shrink-0 items-center gap-1.5 font-medium whitespace-nowrap outline-none select-none',
+              'relative inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-medium whitespace-nowrap outline-none select-none',
               'transition-colors duration-(--duration-fast) ease-out disabled:opacity-50',
-              'focus-visible:outline-2 focus-visible:outline-ring',
-              "[&_svg:not([class*='size-'])]:size-4",
-              selected ? 'text-fg' : 'text-fg-muted hover:text-fg-secondary',
-              variant === 'underline' && (size === 'sm' ? 'h-8 text-sm' : 'h-10 text-sm'),
-              variant === 'pill' &&
-                cn(
-                  'rounded-sm px-2.5',
-                  size === 'sm' ? 'h-control-sm text-sm' : 'h-control-md text-sm',
-                ),
+              'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+              "[&_svg:not([class*='size-'])]:size-3.5",
+              selected ? 'text-fg' : 'text-fg-muted hover:text-fg',
+              size === 'sm' ? 'h-6' : 'h-7',
             )}
           >
             {selected ? (
               <motion.span
                 layoutId={indicatorId}
-                transition={reduced ? { duration: 0 } : spring.snappy}
+                transition={reduced ? { duration: 0 } : spring.control}
                 aria-hidden
-                className={cn(
-                  'absolute',
-                  variant === 'underline'
-                    ? 'inset-x-0 -bottom-px h-0.5 rounded-full bg-fg'
-                    : 'inset-0 rounded-sm bg-active shadow-sm light:bg-surface light:ring-1 light:ring-line',
-                )}
+                className="absolute inset-0 rounded-full bg-thumb light:shadow-sm"
               />
             ) : null}
             <span className="relative z-10 inline-flex items-center gap-1.5">
@@ -167,8 +151,8 @@ export function TabPanels({ value, children, className }: TabPanelsProps) {
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={value}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1, transition: { duration: reduced ? 0 : duration.base } }}
+          initial={{ opacity: 0, y: reduced ? 0 : 6 }}
+          animate={{ opacity: 1, y: 0, transition: reduced ? { duration: 0 } : spring.page }}
           exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.instant } }}
         >
           {active}

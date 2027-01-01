@@ -20,7 +20,7 @@ export function LogoMatrix({ theme, rows }: LogoMatrixProps) {
   return (
     <div
       data-theme={theme}
-      className="min-w-0 flex-1 overflow-hidden rounded-lg border border-line bg-surface p-3 text-fg"
+      className="min-w-0 flex-1 overflow-hidden rounded-lg bg-surface p-3 text-fg"
     >
       <table className="w-full border-separate border-spacing-x-2 border-spacing-y-1 text-left">
         <caption className="pb-2 text-left text-xs font-medium text-fg-muted capitalize">

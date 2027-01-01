@@ -7,8 +7,8 @@
  * See docs/design-system.md.
  */
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
 @import './motion.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
@@ -36,51 +36,65 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* Surfaces, darkest to lightest */
-  --bg-frame: #0b0b0c;
-  --bg-canvas: #111112;
-  --bg-surface: #171718;
-  --bg-raised: #1d1d1f;
-  --bg-overlay: #232325;
-  --bg-inset: #0d0d0e;
-  --bg-hover: rgb(255 255 255 / 0.05);
-  --bg-active: rgb(255 255 255 / 0.08);
+  /* The page is black, and everything lies straight on it. Only controls and objects (a message,
+     an image, a card that is a thing) have a fill: white, by how much of it shows. */
+  --bg-frame: #0f0f14;
+  --bg-canvas: #000000;
+  --bg-surface: #131313;
+  --bg-raised: #1c1c1c;
+  --bg-overlay: #161617;
+  --bg-inset: #0b0b0b;
+  --bg-hover: rgb(255 255 255 / 0.07);
+  --bg-active: rgb(255 255 255 / 0.14);
   --bg-selected: rgb(255 255 255 / 0.1);
   --bg-scrim: rgb(0 0 0 / 0.6);
 
-  /* Text */
-  --fg: #f2f2f3;
-  --fg-secondary: #b6b6bb;
-  --fg-muted: #96969d;
-  --fg-faint: #828289;
+  /* A control at rest, under the pointer and held. */
+  --control: rgb(255 255 255 / 0.09);
+  --control-hover: rgb(255 255 255 / 0.15);
+  --control-press: rgb(255 255 255 / 0.2);
+  /* What is chosen inside a segmented control or the navigation pill. */
+  --thumb: rgb(255 255 255 / 0.17);
+
+  /* The light around the page, so the black of it reads as an object. Still, and never on it. */
+  --glow-a: rgb(99 102 241 / 0.17);
+  --glow-b: rgb(192 82 142 / 0.13);
+
+  /* Text: white at 100, 74, 60 and 54%. The last one is as faint as text that is read can be. */
+  --fg: #ffffff;
+  --fg-secondary: #bdbdbd;
+  --fg-muted: #999999;
+  --fg-faint: #8a8a8a;
 
   /* Lines */
-  --line: rgb(255 255 255 / 0.07);
-  --line-strong: rgb(255 255 255 / 0.12);
-  --ring: rgb(255 255 255 / 0.32);
+  --line: rgb(255 255 255 / 0.12);
+  --line-strong: rgb(255 255 255 / 0.2);
+  --ring: rgb(255 255 255 / 0.5);
 
   /* Neutral accent: the primary action is the inverse of the canvas */
-  --accent: #f2f2f3;
-  --accent-hover: #ffffff;
-  --accent-fg: #0b0b0c;
+  --accent: #ffffff;
+  --accent-hover: #e6e6e6;
+  --accent-fg: #000000;
 
   /* Semantic colors */
-  --success: #4ade80;
-  --warning: #eab308;
-  --danger: #ff787a;
-  --info: #5aa2ff;
-  --ai: #a78bfa;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #ff7373;
+  --info: #7db4ff;
+  /* Koda itself, its agents and what is live. */
+  --ai: #b4aaff;
 
-  /* Solid fills for the rare element that must shout (switch on, solid badges).
+  /* Solid fills for the rare element that must shout.
      Each passes 4.5:1 against --on-solid and 3:1 against the surfaces. */
   --on-solid: #ffffff;
-  --success-solid: #178246;
+  --success-solid: #0b7a53;
   --warning-solid: #a35f00;
   --danger-solid: #d63a3e;
   --info-solid: #2f6fe0;
-  --ai-solid: #7c4ee0;
-  /* Off track of switches: visible against every surface, white thumb on top. */
-  --track: #5c5c63;
+  --ai-solid: #6a55e8;
+  /* Off track of switches, and the knob on it. On is the accent with a knob of the page. */
+  --track: #4a4a4a;
+  --track-knob: #d9d9d9;
   /* Big white thumbs (effort slider). */
   --effort-thumb-bg: #ffffff;
   --effort-thumb-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 2px 8px rgb(0 0 0 / 0.35);
@@ -94,10 +108,10 @@
 
   /* Elevation */
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-md: 0 6px 20px -4px rgb(0 0 0 / 0.5), 0 0 0 1px var(--line);
+  --shadow-md: 0 12px 32px -8px rgb(0 0 0 / 0.7), 0 0 0 0.5px var(--line-strong);
   /* Lifts a borderless card (a request in the chat): the shadow is its only edge. */
-  --shadow-float: 0 1px 3px rgb(0 0 0 / 0.35), 0 8px 24px -6px rgb(0 0 0 / 0.55);
-  --shadow-lg: 0 20px 48px -12px rgb(0 0 0 / 0.7), 0 0 0 1px var(--line-strong);
+  --shadow-float: 0 1px 3px rgb(0 0 0 / 0.35), 0 10px 28px -6px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 28px 64px -12px rgb(0 0 0 / 0.85), 0 0 0 0.5px var(--line-strong);
 
   /* Semantic tint strength (mixed with transparent) */
   --tint-soft: 14%;
@@ -107,42 +121,51 @@
 [data-theme='light'] {
   color-scheme: light;
 
-  --bg-frame: #ececee;
-  --bg-canvas: #f6f6f7;
-  --bg-surface: #ffffff;
+  --bg-frame: #ebebf0;
+  --bg-canvas: #ffffff;
+  --bg-surface: #f4f4f6;
   --bg-raised: #ffffff;
   --bg-overlay: #ffffff;
-  --bg-inset: #f0f0f2;
-  --bg-hover: rgb(0 0 0 / 0.04);
-  --bg-active: rgb(0 0 0 / 0.07);
-  --bg-selected: rgb(0 0 0 / 0.08);
+  --bg-inset: #f7f7f9;
+  --bg-hover: rgb(0 0 0 / 0.045);
+  --bg-active: rgb(0 0 0 / 0.09);
+  --bg-selected: rgb(0 0 0 / 0.07);
   --bg-scrim: rgb(0 0 0 / 0.32);
 
-  --fg: #111113;
-  --fg-secondary: #45454b;
-  --fg-muted: #5c5c64;
-  --fg-faint: #6f6f77;
+  --control: rgb(0 0 0 / 0.06);
+  --control-hover: rgb(0 0 0 / 0.1);
+  --control-press: rgb(0 0 0 / 0.14);
+  --thumb: #ffffff;
 
-  --line: rgb(0 0 0 / 0.08);
-  --line-strong: rgb(0 0 0 / 0.14);
-  --ring: rgb(0 0 0 / 0.4);
+  --glow-a: rgb(99 102 241 / 0.16);
+  --glow-b: rgb(214 92 150 / 0.13);
 
-  --accent: #111113;
+  --fg: #0a0a0b;
+  --fg-secondary: #3d3d42;
+  --fg-muted: #5b5b61;
+  --fg-faint: #66666c;
+
+  --line: rgb(0 0 0 / 0.11);
+  --line-strong: rgb(0 0 0 / 0.18);
+  --ring: rgb(0 0 0 / 0.45);
+
+  --accent: #0a0a0b;
   --accent-hover: #2a2a2e;
   --accent-fg: #ffffff;
 
-  --success: #0f7032;
+  --success: #08704b;
   --warning: #855800;
   --danger: #b01e22;
   --info: #1a5fd0;
-  --ai: #6c3fcf;
+  --ai: #5b46d8;
 
-  --success-solid: #15803d;
+  --success-solid: #0b7a53;
   --warning-solid: #a35f00;
   --danger-solid: #c0262a;
   --info-solid: #1a5fd0;
-  --ai-solid: #6c3fcf;
-  --track: #b4b4bb;
+  --ai-solid: #5b46d8;
+  --track: #b9b9c0;
+  --track-knob: #ffffff;
   --effort-thumb-bg: #ffffff;
   --effort-thumb-shadow:
     0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.16), 0 2px 8px rgb(0 0 0 / 0.12);
@@ -154,10 +177,10 @@
   --diff-del-bg: rgb(220 47 51 / 0.09);
   --diff-del-strong: rgb(220 47 51 / 0.2);
 
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
-  --shadow-md: 0 6px 20px -4px rgb(0 0 0 / 0.12), 0 0 0 1px var(--line);
-  --shadow-float: 0 1px 3px rgb(0 0 0 / 0.08), 0 8px 24px -6px rgb(0 0 0 / 0.16);
-  --shadow-lg: 0 20px 48px -12px rgb(0 0 0 / 0.22), 0 0 0 1px var(--line);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.08);
+  --shadow-md: 0 12px 32px -8px rgb(20 20 40 / 0.22), 0 0 0 0.5px var(--line-strong);
+  --shadow-float: 0 1px 3px rgb(0 0 0 / 0.08), 0 10px 28px -6px rgb(20 20 40 / 0.18);
+  --shadow-lg: 0 28px 64px -12px rgb(20 20 40 / 0.3), 0 0 0 0.5px var(--line-strong);
 
   --tint-soft: 12%;
   --tint-line: 36%;
@@ -165,12 +188,12 @@
 
 :root {
   /* Layout */
-  --titlebar-height: 40px;
-  --statusbar-height: 28px;
+  --titlebar-height: 44px;
+  --dock-height: 56px;
   --sidebar-rail-width: 52px;
 
   /* Density: [data-density='compact'] tightens rows */
-  --row-height: 32px;
+  --row-height: 34px;
   /* One scale for every control (buttons, inputs, selects, segmented, tabs-as-pills).
      xs is for inline chrome only (copy buttons, chips inside rows); forms default to md. */
   --control-xs: 24px;
@@ -181,7 +204,7 @@
 }
 
 [data-density='compact'] {
-  --row-height: 28px;
+  --row-height: 30px;
 }
 
 /* `inline` so utilities read the raw token and re-theme inside a nested [data-theme]. */
@@ -207,6 +230,11 @@
   --color-selected: var(--bg-selected);
   --color-scrim: var(--bg-scrim);
 
+  --color-control: var(--control);
+  --color-control-hover: var(--control-hover);
+  --color-control-press: var(--control-press);
+  --color-thumb: var(--thumb);
+
   --color-fg: var(--fg);
   --color-fg-secondary: var(--fg-secondary);
   --color-fg-muted: var(--fg-muted);
@@ -222,6 +250,7 @@
 
   --color-on-solid: var(--on-solid);
   --color-track: var(--track);
+  --color-track-knob: var(--track-knob);
   --color-success-solid: var(--success-solid);
   --color-warning-solid: var(--warning-solid);
   --color-danger-solid: var(--danger-solid);
@@ -251,10 +280,15 @@
 }
 
 @theme {
-  /* Typography */
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Typography: Geist, with Geist Mono for code. Bold is rare: size and opacity make the order, so
+     `semibold` is a medium and large text is regular and set tighter. */
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono:
-    'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, monospace;
+    'Geist Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, monospace;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 500;
+  --font-weight-bold: 600;
 
   --text-*: initial;
   --text-3xs: 10px;
@@ -265,27 +299,37 @@
   --text-xs--line-height: 16px;
   --text-sm: 13px;
   --text-sm--line-height: 20px;
+  --text-sm--letter-spacing: -0.004em;
   --text-base: 14px;
   --text-base--line-height: 22px;
+  --text-base--letter-spacing: -0.008em;
   --text-lg: 16px;
   --text-lg--line-height: 24px;
-  --text-xl: 20px;
-  --text-xl--line-height: 28px;
-  --text-2xl: 24px;
-  --text-2xl--line-height: 32px;
-  --text-3xl: 32px;
-  --text-3xl--line-height: 40px;
+  --text-lg--letter-spacing: -0.014em;
+  --text-xl: 18px;
+  --text-xl--line-height: 26px;
+  --text-xl--letter-spacing: -0.018em;
+  --text-2xl: 23px;
+  --text-2xl--line-height: 30px;
+  --text-2xl--letter-spacing: -0.027em;
+  --text-3xl: 36px;
+  --text-3xl--line-height: 42px;
+  --text-3xl--letter-spacing: -0.039em;
 
-  /* Radii */
+  /* Radii: small · control · card · popover · page. */
   --radius-*: initial;
   --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
   --radius-xl: 14px;
   --radius-2xl: 20px;
   --radius-bubble: 18px;
+  --radius-panel: 22px;
   --radius-full: 999px;
+
+  /* Half a point: one pixel on a dense screen, and one on any other. */
+  --default-border-width: 0.5px;
 
   /* Elevation */
   --shadow-*: initial;
@@ -298,10 +342,28 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* The springs of the app as curves, each with its own length (`--duration-…` in motion.css).
+     `spring` in tokens/index.ts has the same ones for motion/react. */
+  --ease-open: linear(
+    0, 0.085, 0.266, 0.465, 0.642, 0.782, 0.883, 0.95, 0.989, 1.01, 1.019, 1.02, 1.017, 1.014, 1.01,
+    1.006, 1
+  );
+  --ease-control: linear(
+    0, 0.047, 0.153, 0.284, 0.417, 0.539, 0.646, 0.735, 0.807, 0.863, 0.906, 0.937, 0.96, 0.976,
+    0.987, 0.994, 1
+  );
+  --ease-page: linear(
+    0, 0.058, 0.184, 0.331, 0.473, 0.598, 0.701, 0.783, 0.846, 0.894, 0.928, 0.952, 0.969, 0.981,
+    0.989, 0.994, 1
+  );
+  --ease-press: linear(
+    0, 0.049, 0.161, 0.296, 0.431, 0.553, 0.659, 0.746, 0.815, 0.868, 0.909, 0.938, 0.96, 0.975,
+    0.985, 0.992, 1
+  );
 
   /* Sizing helpers */
   --spacing-titlebar: var(--titlebar-height);
-  --spacing-statusbar: var(--statusbar-height);
+  --spacing-dock: var(--dock-height);
   --spacing-row: var(--row-height);
   --spacing-control-xs: var(--control-xs);
   --spacing-control-sm: var(--control-sm);
@@ -329,7 +391,8 @@
     font-family: var(--font-sans);
     font-size: 13px;
     line-height: 20px;
-    font-feature-settings: 'cv11', 'ss01', 'calt';
+    letter-spacing: -0.004em;
+    font-feature-settings: 'calt';
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     user-select: none;
@@ -345,7 +408,8 @@
   }
 
   ::selection {
-    background: color-mix(in oklab, var(--info) 36%, transparent);
+    background: color-mix(in oklab, var(--ai-solid) 55%, transparent);
+    color: inherit;
   }
 
   :focus-visible {
@@ -371,6 +435,14 @@
 
 @utility no-drag {
   -webkit-app-region: no-drag;
+}
+
+/* The frame of the window: a still, quiet light in two corners. */
+@utility ambient {
+  background-color: var(--bg-frame);
+  background-image:
+    radial-gradient(60vw 70vh at 0% 0%, var(--glow-a), transparent 70%),
+    radial-gradient(55vw 70vh at 100% 100%, var(--glow-b), transparent 70%);
 }
 
 @utility tabular {

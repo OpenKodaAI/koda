@@ -4,25 +4,25 @@ import { cn } from '@/shared/lib/cn';
 
 const iconButtonVariants = cva(
   [
-    'inline-flex shrink-0 items-center justify-center select-none',
-    'transition-[background-color,color,border-color,transform,opacity] duration-(--duration-fast) ease-out',
-    'active:scale-[0.94] disabled:pointer-events-none disabled:opacity-50',
+    'inline-flex shrink-0 items-center justify-center rounded-full select-none',
+    'transition-[background-color,color,transform,opacity] duration-(--duration-press) ease-press',
+    'active:scale-90 disabled:pointer-events-none disabled:opacity-35',
     '[&_svg]:shrink-0',
   ],
   {
     variants: {
       variant: {
         ghost: 'text-fg-muted hover:bg-hover hover:text-fg',
-        secondary: 'border border-line bg-hover text-fg-secondary hover:bg-active hover:text-fg',
-        outline: 'border border-line-strong text-fg-secondary hover:bg-hover hover:text-fg',
-        primary: 'bg-accent text-accent-fg shadow-sm hover:bg-accent-hover',
+        secondary: 'bg-control text-fg hover:bg-control-hover active:bg-control-press',
+        outline: 'bg-control text-fg hover:bg-control-hover active:bg-control-press',
+        primary: 'bg-accent text-accent-fg hover:bg-accent-hover',
       },
       // Matches Button heights so icon and text buttons line up in a toolbar.
       size: {
-        xs: "size-control-xs rounded-sm [&_svg:not([class*='size-'])]:size-3.5",
-        sm: "size-control-sm rounded-md [&_svg:not([class*='size-'])]:size-4",
-        md: "size-control-md rounded-md [&_svg:not([class*='size-'])]:size-4",
-        lg: "size-control-lg rounded-lg [&_svg:not([class*='size-'])]:size-4.5",
+        xs: "size-control-xs [&_svg:not([class*='size-'])]:size-3.5",
+        sm: "size-control-sm [&_svg:not([class*='size-'])]:size-4",
+        md: "size-control-md [&_svg:not([class*='size-'])]:size-4",
+        lg: "size-control-lg [&_svg:not([class*='size-'])]:size-4.5",
       },
     },
     defaultVariants: { variant: 'ghost', size: 'md' },
@@ -42,7 +42,7 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   ref?: Ref<HTMLButtonElement>;
 }
 
-/** Square icon-only button. Wrap with `Tooltip` for a richer hint. */
+/** Round icon-only button. Wrap with `Tooltip` for a richer hint. */
 export function IconButton({
   label,
   size,

@@ -55,12 +55,12 @@ export function SectionHeader({
           type="button"
           onClick={onToggle}
           aria-expanded={!collapsed}
-          className="-mx-1 flex min-w-0 items-center gap-1.5 rounded-xs px-1 text-2xs font-medium text-fg-muted transition-colors hover:text-fg-secondary"
+          className="-mx-1 flex min-w-0 items-center gap-1.5 rounded-sm px-1 text-2xs text-fg-muted transition-colors hover:text-fg-secondary"
         >
           {label}
         </button>
       ) : (
-        <Heading className="flex min-w-0 items-center gap-1.5 text-2xs font-medium text-fg-muted">
+        <Heading className="flex min-w-0 items-center gap-1.5 text-2xs text-fg-muted">
           {label}
         </Heading>
       )}

@@ -12,11 +12,20 @@ const tones: Record<StatusTone, string> = {
   ai: 'bg-ai',
 };
 
+const rings: Record<StatusTone, string> = {
+  neutral: 'border-fg-faint',
+  success: 'border-success',
+  warning: 'border-warning',
+  danger: 'border-danger',
+  info: 'border-info',
+  ai: 'border-ai',
+};
+
 export interface StatusDotProps {
   tone?: StatusTone;
   /** 6 or 8 px. */
   size?: 6 | 8;
-  /** Soft expanding halo for live states. */
+  /** A ring that leaves the dot once in a while, for live states. */
   pulse?: boolean;
   /** Accessible label; decorative when omitted. */
   label?: string;
@@ -47,8 +56,8 @@ export function StatusDot({
       {pulse && !reduced ? (
         <span
           className={cn(
-            'absolute inset-0 animate-ping rounded-full opacity-60 [animation-duration:1.6s]',
-            tones[tone],
+            'absolute inset-0 animate-ping-soft rounded-full border',
+            rings[tone],
           )}
         />
       ) : null}

@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { Collapsible as RCollapsible } from 'radix-ui';
 import { isValidElement, useState, type ReactNode } from 'react';
-import { duration, ease } from '@/design-system/tokens';
+import { spring } from '@/design-system/tokens';
 import { cn } from '@/shared/lib/cn';
 import { useReducedMotion } from '@/shared/preferences';
 
@@ -18,7 +18,7 @@ export interface CollapsibleProps {
   contentClassName?: string;
 }
 
-/** Shows and hides content with a height animation (200ms open, 180ms close). */
+/** Shows and hides content with a height animation on a spring. */
 export function Collapsible({
   open,
   defaultOpen = false,
@@ -79,12 +79,12 @@ function CollapsibleContent({
             animate={{
               height: 'auto',
               opacity: 1,
-              transition: { duration: reduced ? 0 : 0.2, ease: ease.out },
+              transition: reduced ? { duration: 0 } : spring.control,
             }}
             exit={{
               height: 0,
               opacity: 0,
-              transition: { duration: reduced ? 0 : duration.base, ease: ease.out },
+              transition: reduced ? { duration: 0 } : spring.control,
             }}
           >
             <div className={cn(className)}>{children}</div>

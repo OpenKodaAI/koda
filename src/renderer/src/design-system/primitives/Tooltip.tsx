@@ -62,7 +62,7 @@ export function Tooltip({
           sideOffset={sideOffset}
           collisionPadding={8}
           className={cn(
-            'z-70 flex max-w-72 items-center gap-2 rounded-sm bg-overlay px-2 py-1 text-xs text-fg shadow-md select-none',
+            'z-70 flex max-w-72 items-center gap-2 rounded-md bg-overlay px-2.5 py-1.5 text-xs text-fg shadow-md select-none',
             'origin-(--radix-tooltip-content-transform-origin)',
             floatingMotion,
             className,

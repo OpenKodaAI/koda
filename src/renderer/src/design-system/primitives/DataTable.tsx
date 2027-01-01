@@ -114,7 +114,7 @@ export function DataTable<T>({
                   }
                   style={{ width: column.width }}
                   className={cn(
-                    'sticky top-0 z-10 h-8 border-b border-line bg-surface px-3 text-xs font-medium whitespace-nowrap text-fg-muted',
+                    'sticky top-0 z-10 h-8 border-b border-line bg-canvas px-3 text-xs font-normal whitespace-nowrap text-fg-muted',
                     alignClass[align],
                   )}
                 >

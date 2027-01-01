@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import type { ReactNode, Ref } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { IconButton } from './IconButton';
@@ -17,8 +17,9 @@ export function Page({ children, className }: PageProps) {
 
 export interface PageHeaderProps {
   title: ReactNode;
-  icon?: ReactNode;
-  /** Where the page belongs: an arrow before the title. It takes the place of the icon. */
+  /** The mark of what the page is about, such as the service of a repository. Never the page's own icon. */
+  mark?: ReactNode;
+  /** Where the page belongs: an arrow before the title. */
   back?: { label: string; onClick: () => void };
   /** One short muted line next to the title. */
   description?: ReactNode;
@@ -26,15 +27,18 @@ export interface PageHeaderProps {
   count?: number;
   /** Buttons on the right. */
   actions?: ReactNode;
-  /** A `Tabs` (underline) row under the title. */
+  /** A `Tabs` row under the title. */
   tabs?: ReactNode;
   className?: string;
 }
 
-/** 48px title row (+ optional tabs row) with a hairline bottom border. A phone wraps the actions. */
+/**
+ * The name of the page and what can be done on it (+ an optional row of tabs). It lies on the page
+ * like the rest: no icon, which the navigation already shows, and no line. A phone wraps the actions.
+ */
 export function PageHeader({
   title,
-  icon,
+  mark,
   back,
   description,
   count,
@@ -43,21 +47,22 @@ export function PageHeader({
   className,
 }: PageHeaderProps) {
   return (
-    <header className={cn('shrink-0 border-b border-line', className)}>
-      <div className="flex min-h-12 items-center gap-3 px-6 max-md:flex-wrap max-md:gap-y-1 max-md:py-2">
+    <header className={cn('shrink-0', className)}>
+      <div className="flex min-h-14 items-center gap-3 px-6 max-md:flex-wrap max-md:gap-y-1 max-md:py-2">
         <div className="flex min-w-0 flex-1 items-center gap-2 max-md:min-w-24">
           {back ? (
             <Tooltip content={back.label} side="bottom">
               <IconButton label={back.label} onClick={back.onClick} className="-ml-2">
-                <ArrowLeft strokeWidth={1.75} />
+                <ChevronLeft strokeWidth={1.75} />
               </IconButton>
             </Tooltip>
-          ) : icon ? (
+          ) : null}
+          {mark ? (
             <span className="flex shrink-0 text-fg-muted [&_svg:not([class*='size-'])]:size-4">
-              {icon}
+              {mark}
             </span>
           ) : null}
-          <h1 className="truncate text-lg font-medium">{title}</h1>
+          <h1 className="truncate text-base font-medium">{title}</h1>
           {count !== undefined ? (
             <span className="shrink-0 text-sm text-fg-muted tabular">{count}</span>
           ) : null}
@@ -74,7 +79,7 @@ export function PageHeader({
         ) : null}
       </div>
       {tabs ? (
-        <div className="flex h-10 items-end px-6 max-md:overflow-x-auto max-md:overflow-y-hidden">
+        <div className="flex h-10 items-center px-6 pb-2 max-md:overflow-x-auto max-md:overflow-y-hidden">
           {tabs}
         </div>
       ) : null}
@@ -92,7 +97,7 @@ export function PageToolbar({ children, className }: PageToolbarProps) {
   return (
     <div
       className={cn(
-        'flex h-10 shrink-0 items-center gap-2 border-b border-line px-6 text-sm max-md:overflow-x-auto max-md:overflow-y-hidden',
+        'flex h-10 shrink-0 items-center gap-2 px-6 text-sm max-md:overflow-x-auto max-md:overflow-y-hidden',
         className,
       )}
     >
@@ -131,7 +136,7 @@ export function PageBody({
 }: PageBodyProps) {
   return (
     <ScrollArea className={cn('min-h-0 flex-1', scrollClassName)} viewportRef={viewportRef}>
-      <div className={cn('mx-auto w-full', maxWidths[maxWidth], padded && 'p-6', className)}>
+      <div className={cn('mx-auto w-full', maxWidths[maxWidth], padded && 'px-6 pt-4 pb-8', className)}>
         {children}
       </div>
     </ScrollArea>
