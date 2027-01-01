@@ -119,12 +119,12 @@ export function AgentsItem({ running, count, measure }: AgentsItemProps) {
     >
       <span className="relative flex size-2 items-center justify-center">
         {(count ?? 0) > 0 && !reduced && !measure ? (
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-warning opacity-60" />
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-warning-mark opacity-60" />
         ) : null}
         <span
           className={cn(
             'relative size-1.5 rounded-full',
-            (count ?? 0) > 0 ? 'bg-warning' : 'bg-fg-faint',
+            (count ?? 0) > 0 ? 'bg-warning-mark' : 'bg-fg-faint',
           )}
         />
       </span>

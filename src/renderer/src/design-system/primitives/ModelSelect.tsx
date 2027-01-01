@@ -182,13 +182,13 @@ export function ModelSelect({
           collisionPadding={8}
           aria-label={ariaLabel ?? labels.placeholder}
           className={cn(
-            'z-50 flex max-h-(--radix-popover-content-available-height) w-96 max-w-[calc(100vw-1rem)] min-w-(--radix-popover-trigger-width) animate-scale-in flex-col overflow-hidden rounded-lg bg-overlay text-fg shadow-md',
+            'z-50 flex max-h-(--radix-popover-content-available-height) w-96 max-w-[calc(100vw-1rem)] min-w-(--radix-popover-trigger-width) animate-scale-in flex-col overflow-hidden rounded-2xl bg-overlay text-fg shadow-md',
             variant === 'field' && 'min-w-(--radix-popover-trigger-width)',
             contentClassName,
           )}
         >
           <Command loop label={ariaLabel ?? labels.placeholder} className="flex min-h-0 flex-col">
-            <div className="flex shrink-0 items-center gap-2 border-b border-line px-3">
+            <div className="flex shrink-0 items-center gap-2 px-3.5 pt-1">
               <Search strokeWidth={1.75} className="size-4 shrink-0 text-fg-muted" />
               <Command.Input
                 autoFocus
@@ -231,9 +231,7 @@ export function ModelSelect({
                       <ProviderIcon brand={provider.brand} size={14} label={null} color />
                       <span className="truncate">{provider.name}</span>
                       {offline && labels.offline ? (
-                        <span className="ml-auto rounded-xs bg-active px-1 text-3xs font-medium tracking-wide text-fg-muted uppercase">
-                          {labels.offline}
-                        </span>
+                        <span className="ml-auto font-normal">{labels.offline}</span>
                       ) : null}
                     </span>
                   }
@@ -283,9 +281,7 @@ export function ModelSelect({
               ))}
             </Command.List>
           </Command>
-          {footer ? (
-            <div className="shrink-0 border-t border-line px-3 py-2.5">{footer}</div>
-          ) : null}
+          {footer ? <div className="shrink-0 px-3.5 pt-2 pb-3.5">{footer}</div> : null}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -293,13 +289,13 @@ export function ModelSelect({
 }
 
 const itemClass = cn(
-  'flex min-h-control-md cursor-default items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-fg select-none',
+  'flex min-h-control-md cursor-default items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-fg select-none',
   'data-[disabled=true]:opacity-50 data-[selected=true]:bg-hover',
 );
 
 const groupClass = cn(
-  '[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2.5 [&_[cmdk-group-heading]]:pb-1',
-  '[&_[cmdk-group-heading]]:text-2xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-fg-muted',
+  '[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2.5 [&_[cmdk-group-heading]]:pb-1',
+  '[&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-fg-muted',
 );
 
 function SelectedMark({ on }: { on: boolean }) {

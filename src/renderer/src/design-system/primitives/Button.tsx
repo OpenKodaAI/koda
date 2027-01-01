@@ -49,6 +49,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean;
   /** Shortcut hint shown at the end, e.g. `['mod', 'enter']`. */
   kbd?: string[];
+  /** On a phone only the icon shows; the words stay its accessible name. Needs an `icon`. */
+  compact?: boolean;
   /** Render the single child element (e.g. a router link) with button styling. */
   asChild?: boolean;
   ref?: Ref<HTMLButtonElement>;
@@ -62,6 +64,7 @@ export function Button({
   iconRight,
   loading = false,
   kbd,
+  compact = false,
   asChild = false,
   disabled,
   className,
@@ -74,7 +77,11 @@ export function Button({
 
   return (
     <Component
-      className={cn(buttonVariants({ variant, size }), className)}
+      className={cn(
+        buttonVariants({ variant, size }),
+        compact && 'max-md:aspect-square max-md:gap-0 max-md:px-0 max-md:[font-size:0]',
+        className,
+      )}
       disabled={asChild ? undefined : disabled || loading}
       aria-disabled={asChild && (disabled || loading) ? true : undefined}
       aria-busy={loading || undefined}
@@ -88,7 +95,10 @@ export function Button({
         <Kbd
           keys={kbd}
           bare
-          className={cn('ml-0.5 text-current opacity-60', size === 'xs' && 'text-2xs')}
+          className={cn(
+            'ml-0.5 text-current opacity-60 max-md:hidden',
+            size === 'xs' && 'text-2xs',
+          )}
         />
       ) : null}
     </Component>

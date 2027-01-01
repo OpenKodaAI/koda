@@ -37,8 +37,8 @@ export function Stepper({ steps, current, onStepClick, label, className }: Stepp
                 'flex size-5 shrink-0 items-center justify-center rounded-full text-2xs font-medium tabular',
                 'transition-colors duration-(--duration-base) ease-out',
                 state === 'done' && 'bg-accent text-accent-fg',
-                state === 'current' && 'bg-accent text-accent-fg ring-4 ring-hover',
-                state === 'upcoming' && 'border border-line-strong text-fg-muted',
+                state === 'current' && 'bg-accent text-accent-fg',
+                state === 'upcoming' && 'bg-control text-fg-muted',
               )}
             >
               {state === 'done' ? <Check strokeWidth={2.5} className="size-3" /> : index + 1}
@@ -47,7 +47,7 @@ export function Stepper({ steps, current, onStepClick, label, className }: Stepp
               className={cn(
                 'truncate text-sm',
                 state === 'current'
-                  ? 'font-medium text-fg'
+                  ? 'text-fg'
                   : state === 'done'
                     ? 'text-fg-secondary'
                     : 'text-fg-muted',
@@ -69,7 +69,7 @@ export function Stepper({ steps, current, onStepClick, label, className }: Stepp
                 <button
                   type="button"
                   onClick={() => onStepClick(step.id)}
-                  className="-m-1 flex items-center gap-2 rounded-md p-1 hover:bg-hover"
+                  className="-m-1 flex items-center gap-2 rounded-full p-1 pr-2.5 hover:bg-hover"
                 >
                   {marker}
                 </button>

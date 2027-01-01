@@ -54,8 +54,8 @@ export function McpToolClasses({ name, known }: { name: string; known: Classes }
         <p role="status">{t('mcpManage.classes.kept', { classes: words(kept) })}</p>
       )}
       {picked && (
-        <fieldset className="flex flex-col gap-3 rounded-md border border-line p-3">
-          <legend className="px-1 font-medium text-fg">{t('mcpManage.classes.title')}</legend>
+        <fieldset className="flex flex-col gap-3 rounded-2xl bg-control p-4">
+          <legend className="contents text-fg">{t('mcpManage.classes.title')}</legend>
           <p>{t('mcpManage.classes.hint')}</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {ALL.map((value) => (

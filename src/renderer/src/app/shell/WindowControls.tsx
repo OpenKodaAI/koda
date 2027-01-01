@@ -27,7 +27,7 @@ export function WindowControls({ side }: WindowControlsProps) {
   if (isMac) {
     return (
       <div aria-hidden className="flex h-full shrink-0 items-center gap-2 pl-3.5" style={{ width }}>
-        {['bg-danger', 'bg-warning', 'bg-success'].map((tone) => (
+        {['bg-danger-mark', 'bg-warning-mark', 'bg-success-mark'].map((tone) => (
           <span
             key={tone}
             className={cn('size-3 rounded-full opacity-90 ring-1 ring-inset ring-line', tone)}
@@ -46,7 +46,7 @@ export function WindowControls({ side }: WindowControlsProps) {
       {[
         { icon: Minus, label: t('shell.minimize'), hover: 'hover:bg-hover' },
         { icon: Square, label: t('shell.maximize'), hover: 'hover:bg-hover' },
-        { icon: X, label: t('shell.close'), hover: 'hover:bg-danger hover:text-accent-fg' },
+        { icon: X, label: t('shell.close'), hover: 'hover:bg-danger-mark hover:text-accent-fg' },
       ].map(({ icon: Icon, label, hover }) => (
         <span
           key={label}

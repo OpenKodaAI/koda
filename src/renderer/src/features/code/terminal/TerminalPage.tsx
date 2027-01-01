@@ -108,7 +108,7 @@ export function TerminalSessions({ worktree }: { worktree: Checkout }) {
                 {session.state === 'running' && (
                   <span
                     aria-hidden
-                    className="size-1.5 animate-pulse-soft rounded-full bg-warning"
+                    className="size-1.5 animate-pulse-soft rounded-full bg-warning-mark"
                   />
                 )}
               </button>

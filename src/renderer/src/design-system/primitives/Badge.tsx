@@ -23,9 +23,9 @@ const toneText: Record<BadgeTone, string> = {
 
 const toneDot: Record<BadgeTone, string> = {
   neutral: 'bg-fg-faint',
-  success: 'bg-success',
-  warning: 'bg-warning',
-  danger: 'bg-danger',
+  success: 'bg-success-mark',
+  warning: 'bg-warning-mark',
+  danger: 'bg-danger-mark',
   info: 'bg-info',
   ai: 'bg-ai',
 };

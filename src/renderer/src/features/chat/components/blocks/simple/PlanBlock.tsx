@@ -35,7 +35,7 @@ export function PlanBlock({ block, mascot }: PlanBlockProps) {
             aria-label={t('plan.progress', { done, total })}
           >
             <span
-              className="block h-full rounded-full bg-success transition-[width] duration-(--duration-slow) ease-out"
+              className="block h-full rounded-full bg-success-mark transition-[width] duration-(--duration-slow) ease-out"
               style={{ width: `${total ? (done / total) * 100 : 0}%` }}
             />
           </span>

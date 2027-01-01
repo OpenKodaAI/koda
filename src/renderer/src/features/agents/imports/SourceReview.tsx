@@ -40,7 +40,7 @@ export function SourceReview({ skill, trusted, trust, disabled, approvalId }: Re
   }, [skill, attempt, approvalId]);
   const blocked = 'secretDetected' in skill && skill.secretDetected;
   return (
-    <section className="flex min-w-0 flex-col gap-2 rounded-md border border-line p-3 text-sm">
+    <section className="flex min-w-0 flex-col gap-2 rounded-2xl bg-control p-4 text-sm">
       <strong>
         {skill.title} · {skill.name}
       </strong>

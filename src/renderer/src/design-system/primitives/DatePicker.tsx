@@ -153,7 +153,7 @@ export function DatePicker({
           <ChevronRight strokeWidth={1.75} />
         </IconButton>
       </div>
-      <div className="grid grid-cols-7 text-center text-2xs text-fg-muted">
+      <div className="grid grid-cols-7 text-center text-xs text-fg-muted">
         {days.slice(0, 7).map((day) => (
           <span key={day.getDay()} title={names.words(day, { weekday: 'long' })} className="py-1">
             {names.words(day, { weekday: 'narrow' })}
@@ -177,8 +177,8 @@ export function DatePicker({
               aria-current={key === todayKey ? 'date' : undefined}
               onClick={() => pick(key)}
               className={cn(
-                'flex size-8 items-center justify-center justify-self-center rounded-md text-xs tabular outline-none',
-                'hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring',
+                'flex size-8 items-center justify-center justify-self-center rounded-full text-xs tabular',
+                'hover:bg-hover',
                 outside ? 'text-fg-faint' : 'text-fg-secondary',
                 key === todayKey && !isSelected && 'font-semibold text-fg',
                 isSelected && 'bg-accent font-medium text-accent-fg hover:bg-accent',

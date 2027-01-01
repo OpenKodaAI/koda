@@ -41,7 +41,7 @@ export function AgentCard({ agent, paused = false }: AgentCardProps) {
     >
       <Link
         to={`/agents/${agent.id}`}
-        className="rounded-3xl flex h-full flex-col items-center gap-3 px-4 pt-5 pb-5 text-center transition-colors duration-(--duration-base) hover:bg-hover"
+        className="flex h-full flex-col items-center gap-3 rounded-3xl px-4 pt-5 pb-5 text-center transition-colors duration-(--duration-base) hover:bg-hover"
       >
         <span
           className="flex size-32 items-center justify-center rounded-full transition-transform duration-(--duration-base) ease-out group-hover:-translate-y-1"

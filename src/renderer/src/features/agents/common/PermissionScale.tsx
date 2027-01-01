@@ -41,7 +41,7 @@ export function PermissionScale({ value, onValueChange, reasonOf }: PermissionSc
           <span
             className={cn(
               'block h-full transition-[width] duration-(--duration-slow) ease-out',
-              risky ? 'bg-warning' : 'bg-fg-secondary',
+              risky ? 'bg-warning-mark' : 'bg-fg-secondary',
             )}
             style={{ width: `${(at / (permissionModes.length - 1)) * 100}%` }}
           />

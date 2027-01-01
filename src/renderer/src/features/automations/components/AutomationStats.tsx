@@ -15,6 +15,8 @@ const LAST_RUNS = 10;
 const MOST_MARKS = 16;
 
 const tile = 'flex min-w-0 items-center gap-5';
+/** What a mark says in words, where there is room for it. */
+const caption = 'text-xs whitespace-nowrap text-fg-muted @max-3xl:hidden';
 
 /** Active · Runs this week · Success rate, as the Core counts them, each with its shape. */
 export function AutomationStats({ automations }: AutomationStatsProps) {
@@ -26,7 +28,7 @@ export function AutomationStats({ automations }: AutomationStatsProps) {
   const runs = automations.flatMap((automation) => automation.runs);
   return (
     <div className="@container">
-      <div className="grid grid-cols-1 gap-x-10 gap-y-5 @lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-8 gap-y-5 @lg:grid-cols-3">
         <div className={tile}>
           <Stat
             label={t('stats.active')}
@@ -50,7 +52,7 @@ export function AutomationStats({ automations }: AutomationStatsProps) {
                   key={automation.id}
                   className={cn(
                     'size-2 rounded-full',
-                    index < active ? 'bg-success' : 'bg-fg-faint/45',
+                    index < active ? 'bg-success-mark' : 'bg-fg-faint/45',
                   )}
                 />
               ))}
@@ -65,7 +67,7 @@ export function AutomationStats({ automations }: AutomationStatsProps) {
           {runs.length > 0 ? (
             <span className="flex flex-col gap-1.5">
               <RunSparkline runs={runs} count={LAST_RUNS} />
-              <span aria-hidden className="text-xs text-fg-muted">
+              <span aria-hidden className={caption}>
                 {t('stats.lastRuns', { count: Math.min(runs.length, LAST_RUNS) })}
               </span>
             </span>
@@ -80,7 +82,7 @@ export function AutomationStats({ automations }: AutomationStatsProps) {
               ) : (
                 <>
                   {formatPercent(data.successRate)}{' '}
-                  <span className="text-sm font-normal text-fg-muted">
+                  <span className="text-sm font-normal whitespace-nowrap text-fg-muted @max-3xl:hidden">
                     {t('stats.successHint')}
                   </span>
                 </>

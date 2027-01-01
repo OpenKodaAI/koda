@@ -50,7 +50,7 @@ export function SyncSection({ task, agents }: SyncSectionProps) {
               href={external.url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-xs text-info outline-none hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+              className="inline-flex items-center gap-1 rounded-xs text-fg-secondary underline-offset-2 hover:text-fg hover:underline"
             >
               {external.key}
               <ExternalLink strokeWidth={1.75} className="size-3" aria-hidden />

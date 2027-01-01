@@ -81,6 +81,7 @@ export function AutomationsPage() {
           <Button
             variant="primary"
             size="sm"
+            compact
             icon={<Plus strokeWidth={1.75} />}
             onClick={() => setNewOpen(true)}
           >

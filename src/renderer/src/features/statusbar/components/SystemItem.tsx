@@ -34,7 +34,7 @@ export function SystemItem({ entries, attention, measure }: SystemItemProps) {
       <span className="relative flex">
         <Activity strokeWidth={1.75} />
         {attention ? (
-          <span className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-warning ring-2 ring-frame" />
+          <span className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-warning-mark ring-2 ring-frame" />
         ) : null}
       </span>
     </StatusItem>

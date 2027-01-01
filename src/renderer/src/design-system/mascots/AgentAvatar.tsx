@@ -54,9 +54,9 @@ const busy: Partial<Record<AgentMood, string>> = {
 
 /** Moods that need a glance get one quiet dot. */
 const single: Partial<Record<AgentMood, string>> = {
-  waiting: 'bg-warning',
-  error: 'bg-danger',
-  success: 'bg-success km-status-fade',
+  waiting: 'bg-warning-mark',
+  error: 'bg-danger-mark',
+  success: 'bg-success-mark km-status-fade',
 };
 
 /** Below this the avatar has no room for a status mark that would not cover the face. */

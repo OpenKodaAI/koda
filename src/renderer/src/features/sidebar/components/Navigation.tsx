@@ -48,7 +48,7 @@ export function Navigation({ className }: { className?: string }) {
                     aria-hidden
                     className={cn(
                       'absolute -top-0.5 -right-1 size-1.5 rounded-full',
-                      tone === 'warning' ? 'bg-warning' : 'bg-ai',
+                      tone === 'warning' ? 'bg-warning-mark' : 'bg-ai',
                     )}
                   />
                 ) : null}

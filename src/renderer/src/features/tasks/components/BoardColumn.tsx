@@ -87,7 +87,7 @@ export function BoardColumn({
       animate={{ opacity: 1 }}
       transition={layout}
       style={{ height: drag.height }}
-      className="shrink-0 rounded-lg border border-dashed border-line-strong bg-hover"
+      className="shrink-0 rounded-2xl bg-hover"
     />
   ) : null;
 

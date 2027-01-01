@@ -5,9 +5,9 @@ export type StatusTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' |
 
 const tones: Record<StatusTone, string> = {
   neutral: 'bg-fg-faint',
-  success: 'bg-success',
-  warning: 'bg-warning',
-  danger: 'bg-danger',
+  success: 'bg-success-mark',
+  warning: 'bg-warning-mark',
+  danger: 'bg-danger-mark',
   info: 'bg-info',
   ai: 'bg-ai',
 };

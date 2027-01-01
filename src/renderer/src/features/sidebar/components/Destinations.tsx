@@ -43,7 +43,7 @@ export function Destinations() {
                 )}
               >
                 {tone === 'warning' ? (
-                  <span aria-hidden className="size-1.5 rounded-full bg-warning" />
+                  <span aria-hidden className="size-1.5 rounded-full bg-warning-mark" />
                 ) : null}
                 {count}
               </span>

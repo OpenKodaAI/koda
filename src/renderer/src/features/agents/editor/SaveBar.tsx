@@ -100,7 +100,9 @@ export function SaveBar() {
             >
               <span
                 className={
-                  conflict ? 'size-1.5 rounded-full bg-danger' : 'size-1.5 rounded-full bg-warning'
+                  conflict
+                    ? 'size-1.5 rounded-full bg-danger-mark'
+                    : 'size-1.5 rounded-full bg-warning-mark'
                 }
                 aria-hidden
               />

@@ -19,7 +19,7 @@ export function AgentIdentityHeader({ agent }: AgentIdentityHeaderProps) {
   return (
     <div className="flex items-center gap-4 px-1">
       <div
-        className="rounded-3xl flex size-24 shrink-0 items-center justify-center"
+        className="flex size-24 shrink-0 items-center justify-center rounded-3xl"
         style={{
           background: `radial-gradient(circle at 50% 50%, ${palette.soft}, transparent 72%)`,
         }}

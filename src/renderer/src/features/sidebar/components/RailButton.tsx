@@ -48,7 +48,7 @@ export function RailButton({
             aria-hidden
             className={cn(
               'absolute top-1.5 right-1.5 size-2 rounded-full ring-2 ring-frame',
-              dot === 'warning' ? 'bg-warning' : 'bg-ai',
+              dot === 'warning' ? 'bg-warning-mark' : 'bg-ai',
             )}
           />
         ) : null}

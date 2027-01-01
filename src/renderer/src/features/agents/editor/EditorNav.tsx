@@ -31,7 +31,7 @@ export function EditorNav({ value, onSelect, compact }: EditorNavProps) {
         mark: page.sections.some((section) => dirty.includes(section)) ? (
           <span
             role="img"
-            className="size-1.5 shrink-0 rounded-full bg-warning"
+            className="size-1.5 shrink-0 rounded-full bg-warning-mark"
             aria-label={t('editor.unsaved')}
           />
         ) : null,

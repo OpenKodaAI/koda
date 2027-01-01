@@ -42,7 +42,7 @@ export function InboxRow({
         onDoubleClick={onOpen}
         aria-current={selected || undefined}
         className={cn(
-          'flex h-15 w-full items-center gap-3 rounded-md pr-3 pl-4 text-left transition-colors duration-100 outline-none focus-visible:ring-2 focus-visible:ring-line-strong',
+          'flex h-15 w-full items-center gap-3 rounded-2xl pr-3 pl-4 text-left transition-colors duration-100 outline-none focus-visible:ring-2 focus-visible:ring-line-strong',
           selected ? 'bg-selected' : 'hover:bg-hover',
         )}
       >
@@ -88,7 +88,10 @@ export function InboxRow({
         </span>
         <Timestamp
           date={item.at}
-          className="shrink-0 self-start pt-2 text-xs text-fg-muted group-focus-within:invisible group-hover:invisible"
+          className={cn(
+            'shrink-0 text-xs leading-5 text-fg-muted group-focus-within:invisible group-hover:invisible',
+            item.body && 'mt-2.75 h-5 self-start',
+          )}
         />
       </button>
       <RowActions

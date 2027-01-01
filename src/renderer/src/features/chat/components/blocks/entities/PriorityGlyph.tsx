@@ -8,7 +8,7 @@ export function PriorityGlyph({ priority }: { priority: TaskPriority }) {
     return (
       <span
         aria-hidden
-        className="flex size-3.5 items-center justify-center rounded-xs bg-danger text-[0.5625rem] leading-none font-bold text-canvas"
+        className="flex size-3.5 items-center justify-center rounded-xs bg-danger-mark text-[0.5625rem] leading-none font-bold text-canvas"
       >
         !
       </span>

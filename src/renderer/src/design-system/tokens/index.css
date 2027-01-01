@@ -83,6 +83,11 @@
   --info: #7db4ff;
   /* Koda itself, its agents and what is live. */
   --ai: #b4aaff;
+  /* The same states as a shape: a dot, a bar, a ring. On white the ink of the words is too dark to
+     be read as a colour, so shapes are brighter there. They keep 3:1 against the page. */
+  --success-mark: var(--success);
+  --warning-mark: var(--warning);
+  --danger-mark: var(--danger);
 
   /* Solid fills for the rare element that must shout.
      Each passes 4.5:1 against --on-solid and 3:1 against the surfaces. */
@@ -158,6 +163,9 @@
   --danger: #b01e22;
   --info: #1a5fd0;
   --ai: #5b46d8;
+  --success-mark: #0f9566;
+  --warning-mark: #c27a00;
+  --danger-mark: #e0474c;
 
   --success-solid: #0b7a53;
   --warning-solid: #a35f00;
@@ -257,6 +265,10 @@
   --color-info-solid: var(--info-solid);
   --color-ai-solid: var(--ai-solid);
 
+  --color-success-mark: var(--success-mark);
+  --color-warning-mark: var(--warning-mark);
+  --color-danger-mark: var(--danger-mark);
+
   --color-success: var(--success);
   --color-success-soft: color-mix(in oklab, var(--success) var(--tint-soft), transparent);
   --color-success-line: color-mix(in oklab, var(--success) var(--tint-line), transparent);
@@ -323,6 +335,7 @@
   --radius-lg: 12px;
   --radius-xl: 14px;
   --radius-2xl: 20px;
+  --radius-3xl: 24px;
   --radius-bubble: 18px;
   --radius-panel: 22px;
   --radius-full: 999px;

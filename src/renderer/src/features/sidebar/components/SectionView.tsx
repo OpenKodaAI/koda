@@ -84,8 +84,8 @@ function EmptyDrop({ section }: { section: SidebarSectionState }) {
       onDragOver={drop.onDragOver}
       onDrop={drop.onDrop}
       className={cn(
-        'relative mx-1 flex h-9 items-center justify-center rounded-md border border-dashed text-xs text-fg-muted transition-colors duration-(--duration-fast)',
-        active ? 'border-info-line bg-info-soft text-info' : 'border-line',
+        'relative mx-1 flex h-9 items-center justify-center rounded-xl border border-dashed text-xs text-fg-muted transition-colors duration-(--duration-fast)',
+        active ? 'border-ai-line bg-ai-soft text-ai' : 'border-line',
       )}
     >
       {unreadOnly && section.items.length ? t('section.emptyFiltered') : t('section.empty')}

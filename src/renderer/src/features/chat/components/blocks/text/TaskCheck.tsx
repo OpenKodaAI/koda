@@ -15,7 +15,7 @@ export function TaskCheck({ checked }: TaskCheckProps) {
       aria-label={t(checked ? 'markdown.taskDone' : 'markdown.taskOpen')}
       className={cn(
         'absolute top-[0.3rem] left-0.5 flex size-3.5 items-center justify-center rounded-xs border',
-        checked ? 'border-success bg-success text-canvas' : 'border-line-strong',
+        checked ? 'border-success bg-success-mark text-canvas' : 'border-line-strong',
       )}
     >
       {checked ? <Check strokeWidth={3} className="size-2.5" aria-hidden /> : null}

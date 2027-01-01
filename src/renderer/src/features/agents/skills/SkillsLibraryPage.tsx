@@ -60,23 +60,28 @@ export function SkillsLibraryPage() {
       <PageHeader
         title={t('skills.title')}
         back={{ label: t('editor.backToAgents'), onClick: () => void navigate('/agents') }}
+        search={
+          loaded ? (
+            <SearchInput
+              value={query}
+              onValueChange={setQuery}
+              placeholder={t('skills.search')}
+              aria-label={t('skills.search')}
+              clearLabel={t('common:actions.clear')}
+              size="sm"
+              containerClassName="w-44"
+            />
+          ) : undefined
+        }
         actions={
           loaded ? (
             <>
-              <SearchInput
-                value={query}
-                onValueChange={setQuery}
-                placeholder={t('skills.search')}
-                aria-label={t('skills.search')}
-                clearLabel={t('common:actions.clear')}
-                size="sm"
-                containerClassName="w-44"
-              />
               <SkillImport agents={agents} />
               {sections.length > 0 ? (
                 <Button
                   size="sm"
                   variant="primary"
+                  compact
                   icon={<Plus strokeWidth={1.75} />}
                   onClick={() => openNew({ scope: 'global' })}
                 >

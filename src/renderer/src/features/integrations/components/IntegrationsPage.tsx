@@ -65,23 +65,25 @@ export function IntegrationsPage() {
       <PageHeader
         title={t('title')}
         back={{ label: t('common:actions.back'), onClick: back }}
+        search={
+          ready ? (
+            <SearchInput
+              value={query}
+              onValueChange={setQuery}
+              placeholder={t('search')}
+              aria-label={t('search')}
+              clearLabel={t('common:actions.clear')}
+              containerClassName="w-72"
+            />
+          ) : undefined
+        }
         actions={
           ready ? (
-            <>
-              <SearchInput
-                value={query}
-                onValueChange={setQuery}
-                placeholder={t('search')}
-                aria-label={t('search')}
-                clearLabel={t('common:actions.clear')}
-                containerClassName="w-72 max-md:w-48"
-              />
-              <Tooltip content={t('addMcp')} side="bottom">
-                <IconButton label={t('addMcp')} onClick={() => addServer(true)}>
-                  <Plus strokeWidth={1.75} />
-                </IconButton>
-              </Tooltip>
-            </>
+            <Tooltip content={t('addMcp')} side="bottom">
+              <IconButton label={t('addMcp')} onClick={() => addServer(true)}>
+                <Plus strokeWidth={1.75} />
+              </IconButton>
+            </Tooltip>
           ) : undefined
         }
       />

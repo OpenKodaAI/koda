@@ -96,7 +96,7 @@ export function SidebarRow({
           <span
             className={cn(
               'ml-auto flex shrink-0 items-center gap-1',
-              trailingAlign === 'top' && 'self-start pt-0.5',
+              trailingAlign === 'top' && 'mt-1.25 h-5 self-start',
               menu && 'group-focus-within/row:invisible group-hover/row:invisible',
               menuOpen && 'invisible',
             )}

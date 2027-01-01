@@ -3,7 +3,14 @@ import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import type { Task } from '@/domain';
-import { Button, ComingSoon, Page, PageHeader, SegmentedControl } from '@/design-system/primitives';
+import {
+  Button,
+  ComingSoon,
+  Page,
+  PageHeader,
+  SearchInput,
+  SegmentedControl,
+} from '@/design-system/primitives';
 import { coreTaskId, useAgentViews, useLeadAgent, useTaskCounts } from '@/services';
 import { translateMessage } from '@/shared/i18n/translate-message';
 import { RightPanelContent, usePageTab } from '@/shared/layout';
@@ -133,6 +140,16 @@ export function TasksPage() {
       <PageHeader
         title={t('title')}
         count={counts?.open}
+        search={
+          <SearchInput
+            value={view.query}
+            onValueChange={view.setQuery}
+            placeholder={t('toolbar.search')}
+            aria-label={t('toolbar.search')}
+            size="sm"
+            containerClassName="w-44"
+          />
+        }
         actions={
           <>
             <TasksToolbar labels={labels} agents={agents} />
@@ -157,6 +174,7 @@ export function TasksPage() {
             <Button
               variant="primary"
               size="sm"
+              compact
               icon={<Plus strokeWidth={1.75} />}
               onClick={() => view.setNewTaskOpen(true)}
               className="ml-1.5"

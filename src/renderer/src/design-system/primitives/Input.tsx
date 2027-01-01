@@ -51,7 +51,7 @@ const lineFrame = cva(
   ],
   {
     variants: {
-      invalid: { true: 'after:scale-x-100 after:bg-danger', false: '' },
+      invalid: { true: 'after:scale-x-100 after:bg-danger-mark', false: '' },
       size: {
         sm: "h-control-sm gap-1.5 text-sm [&_svg:not([class*='size-'])]:size-3.5",
         md: "h-control-md gap-2 text-sm [&_svg:not([class*='size-'])]:size-4",

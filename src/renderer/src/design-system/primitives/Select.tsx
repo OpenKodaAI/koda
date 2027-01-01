@@ -120,7 +120,7 @@ export function Select<V extends string = string>({
                 disabled={option.disabled}
                 className={cn(
                   // Same height, text size and icon column as the trigger, so the list reads as its continuation.
-                  'relative flex min-h-control-md cursor-default items-center gap-2 rounded-md py-1.5 pr-9 pl-2.5 text-sm text-fg outline-none select-none',
+                  'relative flex min-h-control-md cursor-default items-center gap-2 rounded-lg py-1.5 pr-9 pl-2.5 text-sm text-fg outline-none select-none',
                   'data-[disabled]:opacity-50 data-[highlighted]:bg-hover data-[state=checked]:font-medium',
                 )}
               >

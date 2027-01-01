@@ -133,7 +133,7 @@ function Detail({ automation, agents, agent, back }: DetailProps) {
         back={back}
         title={automation.name}
         description={
-          <span className="inline-flex items-center gap-1.5">
+          <span className="flex min-w-0 items-center gap-1.5">
             {agent ? (
               <AgentAvatar
                 agent={agent}

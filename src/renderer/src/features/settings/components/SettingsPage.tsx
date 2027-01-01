@@ -59,7 +59,7 @@ export function SettingsPage() {
       <PageHeader
         title={t('title')}
         back={{ label: t('common:actions.back'), onClick: back }}
-        actions={
+        search={
           <SearchInput
             ref={searchRef}
             value={query}

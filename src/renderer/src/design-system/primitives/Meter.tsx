@@ -11,8 +11,8 @@ export function meterTone(value: number, warnAt = 0.8, criticalAt = 0.95): Meter
 
 export const meterFill: Record<MeterTone, string> = {
   neutral: 'bg-fg-muted',
-  warning: 'bg-warning',
-  danger: 'bg-danger',
+  warning: 'bg-warning-mark',
+  danger: 'bg-danger-mark',
 };
 
 export interface MeterProps {

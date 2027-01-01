@@ -25,6 +25,8 @@ export interface PageHeaderProps {
   description?: ReactNode;
   /** Item count shown after the title. */
   count?: number;
+  /** The search of the page, before the buttons. On a phone it has a line of its own. */
+  search?: ReactNode;
   /** Buttons on the right. */
   actions?: ReactNode;
   /** A `Tabs` row under the title. */
@@ -34,7 +36,7 @@ export interface PageHeaderProps {
 
 /**
  * The name of the page and what can be done on it (+ an optional row of tabs). It lies on the page
- * like the rest: no icon, which the navigation already shows, and no line. A phone wraps the actions.
+ * like the rest: no icon, which the navigation already shows, and no line. On a phone the search goes under the title.
  */
 export function PageHeader({
   title,
@@ -42,6 +44,7 @@ export function PageHeader({
   back,
   description,
   count,
+  search,
   actions,
   tabs,
   className,
@@ -72,6 +75,11 @@ export function PageHeader({
             </p>
           ) : null}
         </div>
+        {search ? (
+          <div className="flex shrink-0 max-md:order-last max-md:w-full max-md:*:w-full max-md:*:max-w-none">
+            {search}
+          </div>
+        ) : null}
         {actions ? (
           <div className="flex shrink-0 items-center gap-1.5 max-md:shrink max-md:flex-wrap">
             {actions}

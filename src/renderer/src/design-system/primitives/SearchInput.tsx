@@ -54,7 +54,7 @@ export function SearchInput({
               <X strokeWidth={1.75} className="size-3.5!" />
             </button>
           ) : kbd ? (
-            <Kbd keys={kbd} />
+            <Kbd keys={kbd} className="max-md:hidden" />
           ) : null}
         </>
       }

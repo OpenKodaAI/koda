@@ -4,9 +4,9 @@ import { cn } from '@/shared/lib/cn';
 import type { RunHistory } from '../lib/run-history';
 
 const tones: Record<PipelineView['status'], string> = {
-  success: 'bg-success',
-  failure: 'bg-danger',
-  running: 'bg-warning animate-pulse-soft',
+  success: 'bg-success-mark',
+  failure: 'bg-danger-mark',
+  running: 'bg-warning-mark animate-pulse-soft',
   queued: 'bg-fg-faint',
   skipped: 'bg-fg-faint',
   cancelled: 'bg-fg-faint',

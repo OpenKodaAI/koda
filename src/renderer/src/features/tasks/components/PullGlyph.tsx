@@ -39,7 +39,7 @@ export function PullGlyph({ pull, label, className }: PullGlyphProps) {
     >
       <Icon strokeWidth={1.75} className="size-3.5" aria-hidden />
       {pull.checks === 'failing' ? (
-        <span className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-danger ring-2 ring-surface" />
+        <span className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-danger-mark ring-2 ring-surface" />
       ) : null}
     </span>
   );

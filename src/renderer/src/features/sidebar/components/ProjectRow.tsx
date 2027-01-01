@@ -62,7 +62,7 @@ export function ProjectRow({ repo, section, index, isLast }: ProjectRowProps) {
                 aria-hidden
                 className={cn(
                   'size-1.5 shrink-0 rounded-full',
-                  host.status === 'online' ? 'bg-success' : 'bg-fg-faint',
+                  host.status === 'online' ? 'bg-success-mark' : 'bg-fg-faint',
                 )}
               />
               <span className="truncate">{host.name}</span>
