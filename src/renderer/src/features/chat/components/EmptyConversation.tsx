@@ -6,7 +6,7 @@ import { useChatStore } from '../store/chat-store';
 import { useChat } from './chat-context';
 import { composerInputId } from './composer/Composer';
 
-const suggestionKeys = ['a', 'b', 'c', 'd'] as const;
+const suggestionKeys = ['a', 'b', 'c'] as const;
 
 /** First-run state of a conversation: the agent, what it does, and a few starters. */
 export function EmptyConversation() {

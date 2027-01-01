@@ -298,22 +298,19 @@
     "descriptionSession": "{{name}} trabalha nesta worktree. Descreva a mudança e ele planeja, edita e testa.",
     "suggestions": {
       "dm": {
-        "a": "No que devo focar hoje?",
-        "b": "Resuma o que mudou desde ontem",
-        "c": "Escreva uma atualização sobre o lançamento",
-        "d": "No que você está trabalhando agora?"
+        "a": "Com o que você pode me ajudar?",
+        "b": "No que devo focar hoje?",
+        "c": "Resuma o que mudou desde ontem"
       },
       "channel": {
-        "a": "Como está o lançamento de sexta?",
+        "a": "Em que pé estamos?",
         "b": "@everyone mandem o status em uma linha",
-        "c": "O que está nos travando agora?",
-        "d": "Planejem o resto da semana"
+        "c": "O que está nos travando agora?"
       },
       "session": {
         "a": "Explique como essa parte do código funciona",
         "b": "Encontre e corrija o teste que está falhando",
-        "c": "/plan a mudança antes de editar",
-        "d": "Revise minhas alterações não commitadas"
+        "c": "Revise minhas alterações não commitadas"
       }
     }
   },

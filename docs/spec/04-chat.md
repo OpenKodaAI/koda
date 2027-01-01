@@ -249,7 +249,7 @@ System messages may carry `notice: { kind: 'agent-joined', agentId }`, rendered 
 ## Empty conversation
 
 Centred: agent mascot (`2xl`, idle), "Start a conversation with Nova", the agent's description, and
-3–4 suggestion chips that fill the composer.
+three suggestion chips that fill the composer and fit any agent.
 
 ## Acceptance
 

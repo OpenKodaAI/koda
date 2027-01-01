@@ -298,22 +298,19 @@
     "descriptionSession": "{{name}} works in this worktree. Describe the change and it will plan, edit and test it.",
     "suggestions": {
       "dm": {
-        "a": "What should I focus on today?",
-        "b": "Summarize what changed since yesterday",
-        "c": "Draft a status update for the launch",
-        "d": "What are you working on right now?"
+        "a": "What can you help me with?",
+        "b": "What should I focus on today?",
+        "c": "Summarize what changed since yesterday"
       },
       "channel": {
-        "a": "Where are we on the Friday launch?",
+        "a": "Where do things stand?",
         "b": "@everyone post a one-line status",
-        "c": "What is blocking us right now?",
-        "d": "Plan the rest of the week"
+        "c": "What is blocking us right now?"
       },
       "session": {
         "a": "Explain how this part of the code works",
         "b": "Find and fix the failing test",
-        "c": "/plan the change before editing",
-        "d": "Review my uncommitted changes"
+        "c": "Review my uncommitted changes"
       }
     }
   },
