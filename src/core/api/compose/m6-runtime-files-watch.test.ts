@@ -8,6 +8,12 @@ it('L12 §5.6 / R4050: an idle session checks its skill files without repeating 
   const f = await fileDesktop(() => startFakeProviderServer([...defaultRoutes]));
   await f.t.client.skills.create({ form: { ...skillForm, scope: 'agent', agentId: f.agentId } });
   const a = await f.turn();
+  // The one of the system can still report what was written before, and then the check is due.
+  vi.spyOn(a.opts.workspace, 'watch').mockReturnValue({
+    mode: 'native',
+    pollIntervalMs: null,
+    [Symbol.dispose]: () => undefined,
+  });
   const lease = a.start();
   await lease.beforeTurn(a.runId, new AbortController().signal);
   const authority = vi.spyOn(a.opts, 'valid');

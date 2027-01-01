@@ -510,11 +510,12 @@ it('L14 §8: measures cold and cached thumbnails and real watcher to list latenc
       const items = (await t.list()).items;
       expect(items[0]?.currentVersion).toBe(2);
     },
-    { timeout: 2000, interval: 10 },
+    // It bounds a hang. The time itself is reported and fails nothing (L27 §5.4).
+    { timeout: 20_000, interval: 10 },
   );
   const watchedMs = performance.now() - start;
   await annotate(JSON.stringify({ coldMs: thumbnail[0], cachedMs: thumbnail.slice(1), watchedMs }));
-}, 10000);
+}, 30_000);
 
 it('L14 §8: pages 2000 artifacts in order and measures the per-page latency budget', async ({
   annotate,
