@@ -131,5 +131,8 @@ describe('ChatPage reads conversations.get (L30 §5.3)', () => {
       </DataLayerProvider>,
     );
     await waitFor(() => expect(path).toMatch(/^\/chat\/cnv_/));
+    // It stays there: the empty answer for the address of the agent says nothing about this one.
+    expect(await screen.findByTestId('chat-view')).toBeInTheDocument();
+    expect(path).toMatch(/^\/chat\/cnv_/);
   });
 });
