@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useDates } from '@/shared/preferences';
 import { AreaChart, ChartLegend } from '@/design-system/charts';
-import { Card, CardBody, CardDescription, CardHeader, CardTitle } from '@/design-system/primitives';
+import { ReportSection } from '../components/ReportSection';
 import type { UsageReport } from '@/services';
 import { MetricControl } from '../components/MetricControl';
 import { usageSeries } from '../lib/chart-series';
@@ -28,14 +28,10 @@ export function UsageChartCard({ report, animationKey }: UsageChartCardProps) {
       : f.money(moneyOf(totals, metric), totals);
 
   return (
-    <Card>
-      <CardHeader className="flex-wrap items-center">
-        <div className="min-w-0">
-          <CardTitle>{t('usage.title')}</CardTitle>
-          <CardDescription className="tabular">
-            {t(`usage.total.${metric}`, { value: total })}
-          </CardDescription>
-        </div>
+    <ReportSection
+      title={t('usage.title')}
+      detail={t(`usage.total.${metric}`, { value: total })}
+      actions={
         <div className="flex max-w-full min-w-0 items-center gap-4">
           <ChartLegend
             items={series.map((s) => ({ name: s.name, color: s.color }))}
@@ -43,19 +39,18 @@ export function UsageChartCard({ report, animationKey }: UsageChartCardProps) {
           />
           <MetricControl />
         </div>
-      </CardHeader>
-      <CardBody>
-        <AreaChart
-          key={`${animationKey}-${metric}`}
-          series={series}
-          labels={report.series.map((p) => pointLabel(p.date, report.range, dates))}
-          height={280}
-          stacked
-          formatValue={f.metric(metric)}
-          formatTick={metric === 'billed' || metric === 'equivalent' ? f.costTick : undefined}
-          label={t('usage.title')}
-        />
-      </CardBody>
-    </Card>
+      }
+    >
+      <AreaChart
+        key={`${animationKey}-${metric}`}
+        series={series}
+        labels={report.series.map((p) => pointLabel(p.date, report.range, dates))}
+        height={280}
+        stacked
+        formatValue={f.metric(metric)}
+        formatTick={metric === 'billed' || metric === 'equivalent' ? f.costTick : undefined}
+        label={t('usage.title')}
+      />
+    </ReportSection>
   );
 }

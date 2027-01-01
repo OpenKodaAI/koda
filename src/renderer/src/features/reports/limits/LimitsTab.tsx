@@ -6,7 +6,7 @@ import { coreEntityId, useProviderViews, useQuery } from '@/services';
 import { ReportsState } from '../components/ReportsState';
 import { ProviderLimitCard } from './ProviderLimitCard';
 
-/** One card per connected provider that has limits, or a plan whose limits nobody reports. */
+/** One block per connected provider that has limits, or a plan whose limits nobody reports. */
 export function LimitsTab() {
   const { t } = useTranslation('reports');
   const limits = useQuery('reports.limits', {});
@@ -42,13 +42,10 @@ export function LimitsTab() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm text-fg-muted">{t('limits.intro')}</p>
-      <div className="grid gap-4 lg:grid-cols-2">
-        {shown.map((card) => (
-          <ProviderLimitCard key={card.provider.id} {...card} />
-        ))}
-      </div>
+    <div className="grid gap-x-16 gap-y-14 lg:grid-cols-2">
+      {shown.map((card) => (
+        <ProviderLimitCard key={card.provider.id} {...card} />
+      ))}
     </div>
   );
 }

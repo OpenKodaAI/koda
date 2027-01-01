@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { AgentAvatar, mascotHueColor } from '@/design-system/mascots';
-import { Card, CardBody, CardDescription, CardHeader, CardTitle } from '@/design-system/primitives';
+import { ReportSection } from '../components/ReportSection';
 import type { UsageBreakdownRow } from '@/services';
 import { moneyOf, type MoneyBasis } from '../lib/report-utils';
 import { useFormatters } from '../lib/use-formatters';
@@ -16,7 +16,7 @@ export interface CostByAgentCardProps {
 }
 
 const LINE =
-  '-mx-2 grid h-9 grid-cols-[8rem_minmax(0,1fr)_4.5rem] items-center gap-3 rounded-md px-2';
+  '-mx-3 grid h-11 grid-cols-[8.5rem_minmax(0,1fr)_5rem] items-center gap-4 rounded-xl px-3';
 
 /** Horizontal bars, one per agent, scaled to the most expensive one. */
 export function CostByAgentCard({ rows, basis, names, animationKey }: CostByAgentCardProps) {
@@ -25,14 +25,8 @@ export function CostByAgentCard({ rows, basis, names, animationKey }: CostByAgen
   const max = Math.max(...rows.map((row) => moneyOf(row, basis) ?? 0), 0.0001);
 
   return (
-    <Card>
-      <CardHeader>
-        <div>
-          <CardTitle>{t('overview.costByAgent')}</CardTitle>
-          <CardDescription>{t(`basis.${basis}`)}</CardDescription>
-        </div>
-      </CardHeader>
-      <CardBody className="flex flex-col gap-1">
+    <ReportSection title={t('overview.costByAgent')} detail={t(`basis.${basis}`)}>
+      <div className="flex flex-col">
         {rows.map((row) => {
           const agent = names.agent(row.id);
           const line = (
@@ -54,7 +48,7 @@ export function CostByAgentCard({ rows, basis, names, animationKey }: CostByAgen
                 value={(moneyOf(row, basis) ?? 0) / max}
                 color={agent ? mascotHueColor(agent.mascot.hue, { l: 0.72, c: 0.13 }) : undefined}
               />
-              <span className="text-right font-mono text-xs text-fg tabular">
+              <span className="text-right text-sm text-fg tabular">
                 {f.money(moneyOf(row, basis), row)}
               </span>
             </>
@@ -73,7 +67,7 @@ export function CostByAgentCard({ rows, basis, names, animationKey }: CostByAgen
             </div>
           );
         })}
-      </CardBody>
-    </Card>
+      </div>
+    </ReportSection>
   );
 }

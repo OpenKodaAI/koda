@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useDates } from '@/shared/preferences';
 import { AreaChart } from '@/design-system/charts';
 import { AgentAvatar, mascotHueColor } from '@/design-system/mascots';
-import { Card, CardBody, Skeleton } from '@/design-system/primitives';
+import { Skeleton } from '@/design-system/primitives';
 import { chartSeries } from '@/design-system/tokens';
 import { useQuery, type UsageBreakdownRow } from '@/services';
 import { cn } from '@/shared/lib/cn';
@@ -48,48 +48,44 @@ export function BreakdownDetail({ kind, range, row, names }: BreakdownDetailProp
   ];
 
   return (
-    <Card>
-      <CardBody className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            {agent ? <AgentAvatar agent={agent} size="md" showStatus={false} label={null} /> : null}
-            <div className="min-w-0">
-              <div className="truncate text-base font-medium text-fg">{label}</div>
-              <div
-                className={cn('truncate text-xs text-fg-muted', kind === 'models' && 'font-mono')}
-              >
-                {row.sublabel}
-              </div>
+    <section aria-label={label} className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          {agent ? <AgentAvatar agent={agent} size="md" showStatus={false} label={null} /> : null}
+          <div className="min-w-0">
+            <div className="truncate text-lg text-fg">{label}</div>
+            <div className={cn('truncate text-xs text-fg-muted', kind === 'models' && 'font-mono')}>
+              {row.sublabel}
             </div>
           </div>
-          <dl className="flex flex-1 flex-wrap gap-x-8 gap-y-2">
-            {figures.map(([name, value]) => (
-              <div key={name} className="flex flex-col">
-                <dt className="text-xs text-fg-muted">{name}</dt>
-                <dd className="text-lg font-semibold text-fg tabular">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <MetricControl />
         </div>
-        <UsageNotes usage={row} />
-        {query.data ? (
-          <AreaChart
-            key={`${row.id}-${range}-${metric}`}
-            series={[{ name: label, values: query.data.map((p) => metricValue(p, metric)), color }]}
-            labels={query.data.map((p) => pointLabel(p.date, range, dates))}
-            height={HEIGHT}
-            stacked
-            formatValue={f.metric(metric)}
-            formatTick={money ? f.costTick : undefined}
-            label={t('detail.chartLabel', { name: label })}
-          />
-        ) : query.status === 'loading' ? (
-          <Skeleton className="w-full" style={{ height: HEIGHT }} />
-        ) : (
-          <ReportsState query={query} />
-        )}
-      </CardBody>
-    </Card>
+        <dl className="flex flex-1 flex-wrap gap-x-8 gap-y-2">
+          {figures.map(([name, value]) => (
+            <div key={name} className="flex flex-col">
+              <dt className="text-sm text-fg-muted">{name}</dt>
+              <dd className="text-xl text-fg tabular">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <MetricControl />
+      </div>
+      <UsageNotes usage={row} />
+      {query.data ? (
+        <AreaChart
+          key={`${row.id}-${range}-${metric}`}
+          series={[{ name: label, values: query.data.map((p) => metricValue(p, metric)), color }]}
+          labels={query.data.map((p) => pointLabel(p.date, range, dates))}
+          height={HEIGHT}
+          stacked
+          formatValue={f.metric(metric)}
+          formatTick={money ? f.costTick : undefined}
+          label={t('detail.chartLabel', { name: label })}
+        />
+      ) : query.status === 'loading' ? (
+        <Skeleton className="w-full" style={{ height: HEIGHT }} />
+      ) : (
+        <ReportsState query={query} />
+      )}
+    </section>
   );
 }

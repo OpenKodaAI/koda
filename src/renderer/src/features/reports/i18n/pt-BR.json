@@ -76,7 +76,6 @@
     "costByAgent": "Custo por agente",
     "total": "total",
     "activity": "Atividade",
-    "activityHint": "Quando seus agentes trabalham, por dia da semana e hora",
     "activityValue": "{{value}} do pico",
     "less": "Menos",
     "more": "Mais"
@@ -183,7 +182,6 @@
     "reply": "Resposta"
   },
   "limits": {
-    "intro": "O que seus provedores informam. O Koda avisa antes de um agente atingir o limite.",
     "empty": "Nenhum limite de uso para mostrar",
     "emptyHint": "Conecte um provedor com plano ou limites de uso para acompanhá-los aqui.",
     "connect": "Conectar um provedor",
@@ -221,11 +219,8 @@
   },
   "loading": "Fazendo as contas…",
   "plans": {
-    "title": "Planos e API",
-    "payg": "Pago por uso",
-    "local": "Sem cobrança",
+    "title": "Planos",
     "limit": "Limite {{label}} usado",
-    "billed": "{{cost}} cobrados nas chaves de API",
     "entered": "{{cost}} nos preços de plano que você informou",
     "price": "{{price}}/mês, informado por você",
     "notSet": "preço não definido",
@@ -257,7 +252,7 @@
   "basis": {
     "label": "Tipo de custo",
     "billed": "Cobrado nas chaves de API",
-    "equivalent": "Trabalho da assinatura a preços de API, uma estimativa"
+    "equivalent": "A preços de API, uma estimativa"
   },
   "notes": {
     "unpriced_one": "{{count}} chamada sem preço",

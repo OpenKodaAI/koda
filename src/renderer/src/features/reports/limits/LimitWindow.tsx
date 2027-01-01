@@ -32,7 +32,7 @@ export function LimitWindow({ window, history }: LimitWindowProps) {
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5">
       <div className="flex items-baseline justify-between gap-2 text-sm">
         <span className="text-fg">{window.label}</span>
-        <span className="text-xs text-fg-muted tabular">
+        <span className="text-sm text-fg-muted tabular">
           {used === null
             ? t('limits.notReported')
             : t(`limits.${display}`, { value: f.percent(display === 'used' ? used : 1 - used) })}

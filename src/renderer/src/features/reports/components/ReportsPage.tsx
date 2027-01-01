@@ -58,7 +58,12 @@ export function ReportsPage() {
     <Page className="@container/reports">
       <PageHeader
         title={t('title')}
-        actions={<ReportsActions report={report} pending={query.refetching} />}
+        // The limits are what the providers say now: no range, no filter and nothing to export.
+        actions={
+          tab === 'limits' ? undefined : (
+            <ReportsActions report={report} pending={query.refetching} />
+          )
+        }
         tabs={
           <Tabs
             value={tab}
@@ -68,7 +73,7 @@ export function ReportsPage() {
           />
         }
       />
-      <PageBody maxWidth="lg">
+      <PageBody maxWidth="lg" className="px-6 pt-6 pb-16">
         <div aria-busy={query.status === 'loading' || query.refetching}>{body()}</div>
       </PageBody>
       {report ? <BudgetDialog budget={report.budget} /> : null}

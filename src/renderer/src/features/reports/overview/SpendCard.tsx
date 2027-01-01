@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useDates } from '@/shared/preferences';
 import { ProviderIcon } from '@/design-system/brands';
 import { BarChart, ChartLegend, type ChartSeries } from '@/design-system/charts';
-import { AnimatedNumber, Card, CardBody, CardTitle } from '@/design-system/primitives';
+import { AnimatedNumber } from '@/design-system/primitives';
 import type { UsageReport } from '@/services';
 import { BasisControl } from '../components/BasisControl';
 import { UsageNotes } from '../components/UsageNotes';
@@ -42,59 +42,58 @@ export function SpendCard({ report, basis, names, animationKey }: SpendCardProps
   }));
 
   return (
-    <Card>
-      <CardBody className="grid gap-8 p-5 @2xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-6">
-          <div className="flex flex-col gap-1">
-            <span className="text-sm text-fg-secondary">{t('stats.billed')}</span>
-            {totals.billedUsd === null ? (
-              <span className="text-3xl font-semibold text-fg">{t('unknown')}</span>
-            ) : (
-              <AnimatedNumber
-                value={totals.billedUsd}
-                format={(value) => f.money(value, totals)}
-                className="text-3xl font-semibold text-fg"
-              />
-            )}
-            {totals.equivalentUsd !== 0 ? (
-              <span className="text-sm text-fg-secondary tabular">
-                {t('stats.equivalent', { cost: f.money(totals.equivalentUsd, totals) })}
-              </span>
-            ) : null}
-            <UsageNotes usage={totals} className="mt-1" />
-          </div>
-          <ChartLegend
-            layout="list"
-            items={rows.map((row) => ({
-              name: names.providerRow(row),
-              color: colors.get(row.id),
-              icon: row.brand ? (
-                <ProviderIcon brand={row.brand} size={16} label={null} />
-              ) : undefined,
-              value: f.money(moneyOf(row, basis), row),
-              share: t('spend.share', { share: f.percent(row.share[basis]) }),
-              detail: t('spend.tokens', { tokens: f.tokens(row.tokens) }),
-            }))}
-          />
+    <section
+      aria-label={t('stats.billed')}
+      className="grid gap-x-12 gap-y-8 @2xl:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]"
+    >
+      <div className="flex min-w-0 flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <span className="text-sm text-fg-muted">{t('stats.billed')}</span>
+          {totals.billedUsd === null ? (
+            <span className="text-3xl tracking-tight text-fg">{t('unknown')}</span>
+          ) : (
+            <AnimatedNumber
+              value={totals.billedUsd}
+              format={(value) => f.money(value, totals)}
+              className="text-3xl tracking-tight text-fg"
+            />
+          )}
+          {totals.equivalentUsd !== 0 ? (
+            <span className="text-sm text-fg-muted tabular">
+              {t('stats.equivalent', { cost: f.money(totals.equivalentUsd, totals) })}
+            </span>
+          ) : null}
+          <UsageNotes usage={totals} className="mt-1" />
         </div>
-        <div className="flex min-w-0 flex-col gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <CardTitle>{t(`spend.daily.${basis}`)}</CardTitle>
-            {hasBothMoney(report) ? <BasisControl value={basis} /> : null}
-          </div>
-          <BarChart
-            key={`${animationKey}-${basis}`}
-            stacked
-            series={series}
-            labels={report.series.map((p) => pointLabel(p.date, report.range, dates))}
-            height={300}
-            formatValue={f.cost}
-            formatTick={f.costTick}
-            totalLabel={t('spend.total')}
-            label={t(`spend.daily.${basis}`)}
-          />
+        <ChartLegend
+          layout="list"
+          items={rows.map((row) => ({
+            name: names.providerRow(row),
+            color: colors.get(row.id),
+            icon: row.brand ? <ProviderIcon brand={row.brand} size={16} label={null} /> : undefined,
+            value: f.money(moneyOf(row, basis), row),
+            share: t('spend.share', { share: f.percent(row.share[basis]) }),
+            detail: t('spend.tokens', { tokens: f.tokens(row.tokens) }),
+          }))}
+        />
+      </div>
+      <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-sm text-fg-muted">{t(`spend.daily.${basis}`)}</h2>
+          {hasBothMoney(report) ? <BasisControl value={basis} /> : null}
         </div>
-      </CardBody>
-    </Card>
+        <BarChart
+          key={`${animationKey}-${basis}`}
+          stacked
+          series={series}
+          labels={report.series.map((p) => pointLabel(p.date, report.range, dates))}
+          height={300}
+          formatValue={f.cost}
+          formatTick={f.costTick}
+          totalLabel={t('spend.total')}
+          label={t(`spend.daily.${basis}`)}
+        />
+      </div>
+    </section>
   );
 }

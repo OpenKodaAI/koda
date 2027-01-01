@@ -17,7 +17,7 @@ export function BreakdownTab({ kind, report, names }: BreakdownTabProps) {
   const selected = rows.find((row) => row.id === selectedId) ?? rows[0];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-10">
       {selected ? (
         <BreakdownDetail kind={kind} range={report.range} row={selected} names={names} />
       ) : null}

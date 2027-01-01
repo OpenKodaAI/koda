@@ -1,13 +1,7 @@
 import { TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import {
-  AnimatedNumber,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-} from '@/design-system/primitives';
+import { AnimatedNumber, Button } from '@/design-system/primitives';
+import { ReportSection } from '../components/ReportSection';
 import type { UsageReport } from '@/services';
 import { cn } from '@/shared/lib/cn';
 import { moneyOf } from '../lib/report-utils';
@@ -34,64 +28,63 @@ export function BudgetCard({ budget }: BudgetCardProps) {
   const over = limit !== null && projected !== null && projected > limit;
 
   return (
-    <Card>
-      <CardHeader className="items-center">
-        <CardTitle>{t('budget.title')}</CardTitle>
+    <ReportSection
+      title={t('budget.title')}
+      actions={
         <Button size="sm" variant="ghost" onClick={() => setOpen(true)}>
           {t('budget.set')}
         </Button>
-      </CardHeader>
+      }
+    >
       {limit === null ? (
-        <CardBody>
-          <p className="text-sm text-fg-muted">{t('budget.none')}</p>
-        </CardBody>
+        <p className="text-sm text-fg-muted">{t('budget.none')}</p>
       ) : (
-        <CardBody className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-0.5">
             <div className="flex items-baseline gap-1.5">
               {spent === null ? (
-                <span className="text-2xl font-semibold text-fg">{t('unknown')}</span>
+                <span className="text-2xl text-fg">{t('unknown')}</span>
               ) : (
                 <AnimatedNumber
                   value={spent}
                   format={f.cost}
-                  className="text-2xl font-semibold tracking-tight text-fg"
+                  className="text-2xl tracking-tight text-fg"
                 />
               )}
               <span className="text-sm text-fg-muted tabular">
                 {t('budget.of', { limit: f.wholeCost(limit) })}
               </span>
             </div>
-            <span className="text-xs text-fg-muted">{t(`budget.kind.${kind}`)}</span>
+            <span className="text-sm text-fg-muted">{t(`budget.kind.${kind}`)}</span>
           </div>
 
           {spent === null ? null : (
             <BudgetMeter spent={spent} projected={projected} limit={limit} over={over} />
           )}
 
-          <dl className="grid grid-cols-2 gap-3 text-xs">
+          <dl className="grid grid-cols-2 gap-3 text-sm">
             <div className="flex flex-col gap-0.5">
               <dt className="text-fg-muted">{t('budget.projected')}</dt>
-              <dd className={cn('font-medium tabular', over ? 'text-warning' : 'text-fg')}>
+              <dd className={cn('tabular', over ? 'text-warning' : 'text-fg')}>
                 {projected === null ? t('projection_not_enough_data') : f.cost(projected)}
               </dd>
             </div>
             <div className="flex flex-col gap-0.5">
               <dt className="text-fg-muted">{t('budget.left')}</dt>
-              <dd className="font-medium text-fg tabular">
+              <dd className="text-fg tabular">
                 {f.cost(spent === null ? null : Math.max(0, limit - spent))}
               </dd>
             </div>
           </dl>
 
           {over ? (
-            <p className="flex items-start gap-2 rounded-md bg-warning-soft px-2.5 py-2 text-xs text-warning">
-              <TriangleAlert strokeWidth={1.75} className="mt-px size-3.5 shrink-0" />
+            <p className="flex items-start gap-2 text-sm text-warning">
+              <TriangleAlert strokeWidth={1.75} className="mt-0.5 size-4 shrink-0" />
               {t('budget.overWarning', { amount: f.cost(projected - limit) })}
             </p>
           ) : null}
-        </CardBody>
+        </div>
       )}
-    </Card>
+    </ReportSection>
   );
 }

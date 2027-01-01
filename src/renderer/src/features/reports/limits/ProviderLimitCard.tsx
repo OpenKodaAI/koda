@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { ProviderIcon } from '@/design-system/brands';
-import { Card, CardBody, CardHeader } from '@/design-system/primitives';
 import type { Provider } from '@/domain';
 import type { ProviderLimits } from '@/services';
 import { AlertRuleRow } from './AlertRuleRow';
@@ -17,27 +16,23 @@ export function ProviderLimitCard({ provider, limits }: ProviderLimitCardProps) 
   const { providerId, windows, history, rule } = limits;
 
   return (
-    <Card>
-      <CardHeader className="items-center">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <ProviderIcon brand={provider.brand} size={20} label={null} className="text-fg" />
-          <div className="min-w-0">
-            <h2 className="truncate text-sm font-medium text-fg">{provider.name}</h2>
-            <div className="truncate text-xs text-fg-muted">
-              {provider.plan?.name ?? t(`limits.auth.${provider.auth}`)}
-            </div>
-          </div>
-        </div>
-      </CardHeader>
-      <CardBody className="flex flex-col gap-4">
-        {windows.length === 0 ? (
-          <p className="text-sm text-fg-muted">{t('limits.notReported')}</p>
-        ) : null}
-        {windows.map((window) => (
-          <LimitWindow key={window.id} window={window} history={history[window.id] ?? []} />
-        ))}
-        <AlertRuleRow providerId={providerId} name={provider.name} rule={rule} />
-      </CardBody>
-    </Card>
+    <section aria-label={provider.name} className="flex flex-col gap-5">
+      <div className="flex min-w-0 items-center gap-3">
+        <ProviderIcon brand={provider.brand} size={24} label={null} className="text-fg" />
+        <h2 className="truncate text-base text-fg">
+          {provider.name}{' '}
+          <span className="text-fg-muted">
+            {provider.plan?.name ?? t(`limits.auth.${provider.auth}`)}
+          </span>
+        </h2>
+      </div>
+      {windows.length === 0 ? (
+        <p className="text-sm text-fg-muted">{t('limits.notReported')}</p>
+      ) : null}
+      {windows.map((window) => (
+        <LimitWindow key={window.id} window={window} history={history[window.id] ?? []} />
+      ))}
+      <AlertRuleRow providerId={providerId} name={provider.name} rule={rule} />
+    </section>
   );
 }

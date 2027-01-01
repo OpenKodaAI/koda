@@ -1,6 +1,6 @@
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, SearchInput, SegmentedControl } from '@/design-system/primitives';
+import { Button, SearchInput, SegmentedControl } from '@/design-system/primitives';
 import { usePagedQuery, type SessionUsageRow } from '@/services';
 import { ReportsState } from '../components/ReportsState';
 import { useReportsStore } from '../lib/reports-store';
@@ -34,7 +34,7 @@ export function SessionsTab({ names }: SessionsTabProps) {
   const { items } = sessions;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-6">
       <div className="flex items-center gap-2">
         <SearchInput
           value={query}
@@ -54,7 +54,7 @@ export function SessionsTab({ names }: SessionsTabProps) {
           aria-label={t('sessions.statusLabel')}
         />
         {sessions.status === 'ready' ? (
-          <span role="status" className="ml-auto text-xs text-fg-muted tabular">
+          <span role="status" className="ml-auto text-sm text-fg-muted tabular">
             {t(sessions.hasMore ? 'sessions.countMore' : 'sessions.count', {
               count: items.length,
             })}
@@ -63,17 +63,15 @@ export function SessionsTab({ names }: SessionsTabProps) {
       </div>
       {sessions.status === 'ready' ? (
         <>
-          <Card className="overflow-hidden">
-            <SessionsTable
-              rows={items}
-              names={names}
-              selectedId={drawerOpen ? opened?.id : undefined}
-              onOpen={(row) => {
-                setOpened(row);
-                setDrawerOpen(true);
-              }}
-            />
-          </Card>
+          <SessionsTable
+            rows={items}
+            names={names}
+            selectedId={drawerOpen ? opened?.id : undefined}
+            onOpen={(row) => {
+              setOpened(row);
+              setDrawerOpen(true);
+            }}
+          />
           {sessions.hasMore ? (
             <Button
               size="sm"

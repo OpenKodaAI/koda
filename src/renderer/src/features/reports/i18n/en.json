@@ -76,7 +76,6 @@
     "costByAgent": "Cost by agent",
     "total": "total",
     "activity": "Activity",
-    "activityHint": "When your agents work, by weekday and hour",
     "activityValue": "{{value}} of peak",
     "less": "Less",
     "more": "More"
@@ -183,7 +182,6 @@
     "reply": "Reply"
   },
   "limits": {
-    "intro": "What your providers report. Koda warns before an agent reaches a limit.",
     "empty": "No usage limits to show",
     "emptyHint": "Connect a provider with a plan or rate limits to track them here.",
     "connect": "Connect a provider",
@@ -221,11 +219,8 @@
   },
   "loading": "Crunching the numbers…",
   "plans": {
-    "title": "Plans and API",
-    "payg": "Pay as you go",
-    "local": "No charge",
+    "title": "Plans",
     "limit": "{{label}} limit used",
-    "billed": "{{cost}} billed by API keys",
     "entered": "{{cost}} in the plan prices you entered",
     "price": "{{price}}/month, entered by you",
     "notSet": "price not set",
@@ -257,7 +252,7 @@
   "basis": {
     "label": "Kind of cost",
     "billed": "Billed by API keys",
-    "equivalent": "Subscription work at API prices, an estimate"
+    "equivalent": "At API prices, an estimate"
   },
   "notes": {
     "unpriced_one": "{{count}} call without a price",

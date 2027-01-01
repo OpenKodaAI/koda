@@ -18,7 +18,7 @@ export function StatRow({ report, animationKey }: StatRowProps) {
   const vsPrevious = t(`stats.vs.${report.range}`);
 
   return (
-    <div className="grid gap-3 @2xl:grid-cols-3">
+    <div className="grid gap-x-12 gap-y-8 @2xl:grid-cols-3">
       <StatCard
         label={t('stats.tokens')}
         value={totals.tokens}
