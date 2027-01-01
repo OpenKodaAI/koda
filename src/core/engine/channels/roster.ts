@@ -1,15 +1,40 @@
 import type { EngineCtx } from '../runs/context';
 import { readRun } from '../runs/rows';
-import { busyMembers, channelPrompt, type RosterEntry } from '../prompts/channel';
+import {
+  answeringTogether,
+  busyMembers,
+  channelPrompt,
+  type RosterEntry,
+} from '../prompts/channel';
 import { requireChat } from './members';
 import { homeOf } from './route';
 import { workerOfRun } from './worker-rows';
+
+/** The members that answer the same message as this run, when it is not the only one (L19 §5.1). */
+function togetherOf(ctx: EngineCtx, runId: string): string | null {
+  const names = ctx.db.conn
+    .prepare(
+      `select a.name || case when a.id = me.agent_id then ' (you)' else '' end
+         from runs me join runs r on r.input_message_id = me.input_message_id
+           and r.conversation_id = me.conversation_id and r.status <> 'cancelled'
+         join agents a on a.id = r.agent_id
+        where me.id = ? and exists (select 1 from channel_requests q where q.id = me.input_message_id)
+        group by a.id order by min(r.queue_ord)`,
+    )
+    .pluck()
+    .all(runId) as string[];
+  return names.length < 2 ? null : answeringTogether(names);
+}
+
+/** What a turn in a channel is told apart from the roster, or null. */
+export const turnNotesOf = (ctx: EngineCtx, runId: string): string | null =>
+  [togetherOf(ctx, runId), busyOf(ctx, runId)].filter(Boolean).join('\n') || null;
 
 /**
  * The members that worked when a run of the lead started (L19 §5.9). It is apart from the roster,
  * because the roster is in the cached part of a request and must not change with the work.
  */
-export function busyOf(ctx: EngineCtx, runId: string): string | null {
+function busyOf(ctx: EngineCtx, runId: string): string | null {
   const names = ctx.db.conn
     .prepare(
       `select a.name from runs me join conversations c on c.id = me.conversation_id

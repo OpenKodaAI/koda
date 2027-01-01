@@ -37,6 +37,10 @@ export async function channelDesktop(open: () => Promise<Desktop>) {
   });
   onTestFinished(() => void spy.mockRestore());
   const t = await open();
+  // The scripted model speaks for the agents. Only the tests of who answers ask it that too.
+  const listens = (value: boolean) =>
+    t.client.settings.set({ key: 'channels.everyoneListens', value });
+  await listens(false);
 
   async function agent(
     name: string,
@@ -66,6 +70,7 @@ export async function channelDesktop(open: () => Promise<Desktop>) {
   return {
     t,
     agent,
+    listens,
     rows,
     get runs(): engine.EngineRuns {
       if (!runs) throw new Error('no engine');

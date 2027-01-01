@@ -765,7 +765,7 @@ interface ModelDefaults {
 | -------- | ----------------------------------------------------------------------------- | ---------- |
 | `chat`   | new agents and conversations without a model; DM agents created in onboarding | agent runs |
 | `coding` | agents created from Code and code sessions without an agent model             | agent runs |
-| `fast`   | memory consolidation (L11)                                                    | one-shot   |
+| `fast`   | memory consolidation (L11), who of a channel answers a message (L19 §5.1.1)   | one-shot   |
 | `title`  | conversation and session titles, handoff summaries (L06)                      | one-shot   |
 
 On a fresh install `chat` and `coding` are null. When a connection is connected for the first time
@@ -807,9 +807,11 @@ Resolution when a role's model is missing, disabled, not qualified or its connec
 | conversation/session title | the first 60 characters of the first user message, cut at a word boundary (L06)   |
 | handoff summary            | the last message, truncated to 8,000 characters, plus L06's last 6 messages (L06) |
 | memory consolidation       | skipped (L11)                                                                     |
+| who answers in a channel   | the members that the message names, else the lead (L19 §5.1.1)                    |
 
 **Boundary for one-shot calls** (§7). A one-shot call made for a session or an agent (a title or
-handoff summary of a session, L06; consolidation of an agent's memory, L11 §5.7; the transcript of
+handoff summary of a session, L06; who answers in a channel, L19 §5.1.1, with P = the lead's model;
+consolidation of an agent's memory, L11 §5.7; the transcript of
 a session's audio attachment, L14 §5.4) is limited to models **reachable** (§5.9) with P = that
 session's or agent's current model:
 

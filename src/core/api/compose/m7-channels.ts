@@ -19,6 +19,7 @@ export function channelDeps(
     policy: Pick<ModelPolicy, 'isReachable'>;
     redactor: Secrets['redactor'];
     installed?: ChannelsDeps['installed'];
+    listen?: ChannelsDeps['listen'];
   },
 ): ChannelsDeps {
   const limit = (key: string) => {
@@ -52,6 +53,8 @@ export function channelDeps(
     askedByHost: askedByHost(k.db),
     ...(deps.installed ? { installed: deps.installed } : {}),
     redact: (text) => deps.redactor.redact(text).text,
+    listens: () => k.settings.get('channels.everyoneListens') !== false,
+    ...(deps.listen ? { listen: deps.listen } : {}),
   };
 }
 

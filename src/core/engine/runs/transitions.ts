@@ -6,6 +6,7 @@ import type { JsonValue, WriteTx } from '../../db';
 import type { EngineCtx, EngineDomainEvent } from './context';
 import type { RunEventName, RunTransitions, TransitionFacts, TransitionResult } from './ports';
 import {
+  NON_TERMINAL_SQL,
   TERMINAL,
   hasOpenRequest,
   hasOrWillHaveUnknownStep,
@@ -29,6 +30,18 @@ const NEEDS_SLOT: ReadonlySet<RunEventName> = new Set<RunEventName>([
  * `conversation:<id>` and `agent:<id>`, and pokes the scheduler after commit. An attended run that
  * fails pauses its conversation's queue (`queue.paused`, §5.3 rule 4).
  */
+
+/** The next run answers the same message: another member of the channel, whose turn it is (L19). */
+function answeredNext(tx: WriteTx, row: RunRow): boolean {
+  const next = tx.conn
+    .prepare(
+      `select input_message_id from runs where session_id = ? and queue_ord > ?
+          and status in ${NON_TERMINAL_SQL} order by queue_ord limit 1`,
+    )
+    .pluck()
+    .get(row.session_id, row.queue_ord);
+  return row.input_message_id !== null && next === row.input_message_id;
+}
 
 /** The event of a move. A mirrored run uses it too (L06 §5.17). */
 export function domainEventOf(
@@ -247,7 +260,7 @@ export function writeTransition(
       id: row.id,
     });
   }
-  if (target.state === 'failed' && row.unattended === 0) {
+  if (target.state === 'failed' && row.unattended === 0 && !answeredNext(tx, row)) {
     const state = tx.conn
       .prepare('select queue_state from conversations where id = ?')
       .pluck()

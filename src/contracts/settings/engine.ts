@@ -41,6 +41,7 @@ export const ENGINE_SETTINGS = {
   'automations.reconcileMinutes': def(W, 'R', int(5, 60), v(15), 'L18 §5.7.2', C_),
   'automations.relayWebhooks': def(W, 'L', bool, v(false), 'L18 §5.7.2', C_),
   'automations.wakeToRun': def(W, 'L', bool, v(false), 'L18 §5.4', ['core', 'main']),
+  'channels.everyoneListens': def(W, 'R', bool, v(true), 'L19 §5.1.1', C_),
   'channels.assignmentsPerRequest': def(W, 'R', int(1, 20), v(8), 'L19', C_),
   'channels.activePerConversation': def(W, 'R', int(1, 8), v(2), 'L19', C_),
   'channels.maxDepth': def(W, 'R', int(1, 3), v(2), 'L19', C_),

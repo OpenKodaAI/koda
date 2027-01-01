@@ -101,7 +101,7 @@ function allowed(d: RoleCallDeps, estimate: CallEstimate, native: boolean) {
 
 function purpose(input: OneShotRequest) {
   if (input.purpose === 'title' || input.purpose === 'handoff') return 'title';
-  if (input.purpose === 'memory-consolidation') return 'fast';
+  if (input.purpose === 'memory-consolidation' || input.purpose === 'routing') return 'fast';
   throw denied();
 }
 

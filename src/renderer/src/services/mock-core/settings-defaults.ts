@@ -103,6 +103,7 @@ export const MOCK_SETTING_DEFAULTS: Record<string, MockSettingDef> = {
   'automations.reconcileMinutes': { scope: 'workspace', default: 15 },
   'automations.relayWebhooks': { scope: 'workspace', default: false },
   'automations.wakeToRun': { scope: 'workspace', default: false },
+  'channels.everyoneListens': { scope: 'workspace', default: true },
   'channels.assignmentsPerRequest': { scope: 'workspace', default: 8 },
   'channels.activePerConversation': { scope: 'workspace', default: 2 },
   'channels.maxDepth': { scope: 'workspace', default: 2 },

@@ -83,6 +83,7 @@ export const IMPORT_RULES = {
   'automations.reconcileMinutes': 'keep',
   'automations.relayWebhooks': 'reset',
   'automations.wakeToRun': 'reset',
+  'channels.everyoneListens': 'keep',
   'channels.assignmentsPerRequest': 'keep',
   'channels.activePerConversation': 'keep',
   'channels.maxDepth': 'keep',

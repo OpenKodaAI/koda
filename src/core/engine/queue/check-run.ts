@@ -41,6 +41,8 @@ export interface EnqueueInput {
   runId?: Id<'run'>;
   inputMessageId?: string;
   inputOrigin?: 'send' | 'rewind';
+  /** The run waits until the members of the channel said who answers (L19 §5.1.1). */
+  listening?: boolean;
   /**
    * The session is the mirror of a host (§5.17): no event is written here, and no message to read
    * a command from. The words of a person come with it.

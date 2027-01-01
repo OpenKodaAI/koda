@@ -56,6 +56,7 @@ import { buildCoreObject } from './compose/core-object';
 import { buildConversations, buildSearch } from './compose/engine';
 import { buildEngineRuns } from './compose/engine-runs';
 import { buildChannels, channelDeps } from './compose/m7-channels';
+import { listeningOf } from './compose/channel-listening';
 import { consentHolds, createCoveredSigning, verifiedModelRefs } from './compose/covered';
 import { killJobsOnArchive } from './compose/tools';
 import { buildLive } from './compose/live';
@@ -700,7 +701,12 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
       ...{ policy: modelPolicy.policy, redactor },
       ...(served
         ? { installed: (...who) => aloneLate.get().autonomy.delegates.place(...who) }
-        : {}),
+        : {
+            listen: listeningOf(k, {
+              roleCalls: () => cliLate.get().roles,
+              policy: modelPolicy.policy,
+            }),
+          }),
     }),
   });
   engineRunsLate.set(engineRuns.runs);
