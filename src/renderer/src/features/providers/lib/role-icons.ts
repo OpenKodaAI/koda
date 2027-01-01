@@ -1,7 +1,7 @@
 import { CodeXml, MessageSquare, Type, Zap, type LucideIcon } from 'lucide-react';
 import type { DefaultRole } from '../store';
 
-/** The mark of each kind of work, on the start page of the models and in "Defaults". */
+/** The mark of each kind of work. */
 export const roleIcons: Record<DefaultRole, LucideIcon> = {
   chat: MessageSquare,
   coding: CodeXml,

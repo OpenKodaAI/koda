@@ -55,7 +55,8 @@ it('L15 AC 31, 37, 43: shows the sandbox reason, clears secrets and tests only t
     .mockResolvedValueOnce({ needsConsent: true, consentSummary: summary, configHash: hash })
     .mockResolvedValueOnce({ ok: true, tools: [], latencyMs: 10, protocolVersion: 'test' });
   render(<McpEditor initial={{ ...emptyDraft(), name: 'db', command: 'cmd' }} onClose={vi.fn()} />);
-  expect(screen.getByText(/does not allow the user namespaces/)).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Advanced' }));
+  expect(await screen.findByText(/does not allow the user namespaces/)).toBeVisible();
   fireEvent.change(screen.getByLabelText('Variable 1 name'), { target: { value: 'TOKEN' } });
   const input = screen.getByLabelText('Variable 1 value');
   fireEvent.input(input, { target: { value: 'FAKE_CANARY' } });

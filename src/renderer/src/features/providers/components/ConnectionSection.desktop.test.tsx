@@ -9,7 +9,7 @@ import { DataLayerProvider, readQuery, toProviderView } from '@/services';
 import type * as TargetModule from '@/services/target';
 import { setDataLayerForTests } from '@/services/data/runtime';
 import { createHarness, withoutCapabilities, type Harness } from '@/services/data/test-harness';
-import { ConnectionCard } from './ConnectionCard';
+import { ConnectionSection } from './ConnectionSection';
 
 /**
  * A desktop Core without runtime support. Subscription stays disabled and Reveal goes to `secrets.reveal`, whose native confirm the
@@ -54,14 +54,14 @@ function show(provider: Provider) {
     <DataLayerProvider layer={harness.layer}>
       <TooltipProvider delayDuration={0}>
         <MemoryRouter>
-          <ConnectionCard provider={provider} />
+          <ConnectionSection provider={provider} />
         </MemoryRouter>
       </TooltipProvider>
     </DataLayerProvider>,
   );
 }
 
-describe('ConnectionCard on a real Core (desktop)', () => {
+describe('ConnectionSection on a real Core (desktop)', () => {
   it('L04 §9 item 5: Subscription is shown, disabled, as coming soon', async () => {
     show(await row('openai'));
     await flush();

@@ -85,7 +85,7 @@ formId, owner)`, `peekForm(formId)`, `deleteOwned(tx, kind, id, principal)`; the
     `features/agents/common/{EffortControl,ModelPicker,AgentEffortPill}.tsx`,
     `features/agents/sections/ModelSection.tsx`, `features/agents/home/HomeSettingsTab.tsx`,
     `features/chat/components/composer/ModelPicker.tsx`,
-    `features/automations/components/AdvancedFields.tsx`, `features/providers/components/DefaultsTab.tsx`.
+    `features/automations/components/AdvancedFields.tsx`, `features/providers/components/DefaultsSection.tsx`.
   - `services.providers.{list,models,defaults}` (legacy adapter, L30 §5.3 row "M2") is read by
     `useProviders` and by about 18 files outside the feature (agents create/editor/grid/gallery,
     statusbar, settings `ProvidersSection`, home, reports filters, search, chat page, gallery).
@@ -505,7 +505,7 @@ allowCrossing: false }`. The contract suite depends on this parity.
   - L04 §9 UI items 2–9 and 11: `EffortSlider levels`, hidden slider and pill with `[]` ("No
     reasoning control"), `providers.resolveEffort` on model change with the `effort.adjusted`
     toast in `EffortControl`, agents `ModelPicker` and `ModelSection`, composer `ModelPicker`,
-    `HomeSettingsTab`, `DefaultsTab`, automations `AdvancedFields`; "Price unknown"; credentials
+    `HomeSettingsTab`, `DefaultsSection`, automations `AdvancedFields`; "Price unknown"; credentials
     list with default radio and "Use when at limit"; the `allowCrossing` switch and the
     role-consent sentences; "Choose a default credential"; Models drawer "Edit capabilities" and
     "Used by"; Usage card unknown/stale texts.

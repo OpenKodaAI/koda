@@ -34,8 +34,11 @@ export interface ModelSelectProps {
   labels: ModelSelectLabels;
   /** First option, value `null` (e.g. "Agent's model"). */
   inherit?: { label: string; description?: string };
-  /** `field` looks like an Input/Select (full width); `ghost` is a compact toolbar button. */
-  variant?: 'field' | 'ghost';
+  /**
+   * `field` looks like a Select (full width); `plain` is the value of a settings row, words only;
+   * `ghost` is a compact toolbar button.
+   */
+  variant?: 'field' | 'plain' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
   side?: 'top' | 'bottom';
   align?: 'start' | 'end';
@@ -143,7 +146,8 @@ export function ModelSelect({
               ]
             : [
                 buttonVariants({ variant: 'ghost', size }),
-                'max-w-64 min-w-0 justify-start px-2 text-fg',
+                'min-w-0 justify-start px-2 text-fg',
+                variant === 'plain' ? '-mr-2 max-w-72 font-normal' : 'max-w-64',
               ],
           drawn && 'effort-chip effort-ink relative isolate rounded-full px-2.5',
           'group disabled:pointer-events-none disabled:opacity-50',

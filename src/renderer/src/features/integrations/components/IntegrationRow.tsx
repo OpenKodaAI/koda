@@ -1,12 +1,11 @@
-import { Check, Server } from 'lucide-react';
+import { Server } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { automationsFeature } from '@/features/automations';
 import type { CatalogueItem } from '@/services/integrations';
-import { Button, IconButton } from '@/design-system/primitives';
+import { Button, IconButton, StatusDot } from '@/design-system/primitives';
 import { translateMessage } from '@/shared/i18n/translate-message';
 import { useCatalogText } from '../lib/use-catalog-text';
-import { pillAction } from '../lib/pill';
 import { useIntegrations } from '../store';
 import { BrandTile } from './BrandTile';
 import { CatalogRow } from './CatalogRow';
@@ -52,48 +51,43 @@ function useRowAction(integration: CatalogueItem) {
         : text.description(integration);
   return { act, label, description, broken, alternative, link };
 }
+/** An app: connected with its state, or there to be connected with one press on the row. */
 export function IntegrationRow({ integration }: { integration: CatalogueItem }) {
   const { t } = useTranslation('integrations');
   const { openDrawer } = useIntegrations();
   const { id, name, accounts, available, kind } = integration;
   const { act, label, description, broken, alternative, link } = useRowAction(integration);
+  const actionName =
+    alternative || link
+      ? `${label} · ${name}`
+      : t(broken ? 'row.reconnectLabel' : 'row.connectLabel', { name });
+  const settled = accounts.length > 0;
   return (
     <CatalogRow
-      tile={<BrandTile brand={integration.brand} size="lg" />}
+      tile={<BrandTile brand={integration.brand} size="md" />}
       name={name}
       description={description}
       tone={broken ? 'warning' : undefined}
-      onOpen={accounts.length ? () => openDrawer(id) : act}
+      onOpen={settled ? () => openDrawer(id) : act}
+      openLabel={settled ? undefined : actionName}
       extra={
-        !accounts.length && available && kind !== 'link' ? (
+        !settled && available && kind !== 'link' ? (
           <IconButton size="sm" label={t('core.hosts')} onClick={() => openDrawer(id)}>
             <Server strokeWidth={1.75} />
           </IconButton>
         ) : undefined
       }
       action={
-        accounts.length && !broken ? (
-          <span className="pointer-events-none flex items-center gap-1.5 px-2 text-sm text-fg-muted">
-            <Check strokeWidth={2} className="size-3.5" aria-hidden />
-            {accounts.length > 1
-              ? t('row.accounts', { count: accounts.length })
-              : t('status.connected')}
-          </span>
-        ) : (
-          <Button
-            size="sm"
-            variant="secondary"
-            className={pillAction}
-            onClick={act}
-            aria-label={
-              alternative || link
-                ? `${label} · ${name}`
-                : t(broken ? 'row.reconnectLabel' : 'row.connectLabel', { name })
-            }
-          >
+        broken ? (
+          <Button size="sm" variant="secondary" onClick={act} aria-label={actionName}>
             {label}
           </Button>
-        )
+        ) : settled ? (
+          <span className="pointer-events-none flex items-center gap-2 px-2 text-sm text-fg-muted">
+            {accounts.length > 1 ? t('row.accounts', { count: accounts.length }) : null}
+            <StatusDot tone="success" size={6} label={t('status.connected')} />
+          </span>
+        ) : undefined
       }
     />
   );

@@ -183,10 +183,10 @@ it.each([
             option,
           ],
     );
-    expect(
-      await screen.findByRole('radio', { name: device ? 'Device code' : 'Your OAuth app' }),
-    ).toBeChecked();
-    const input = screen.getByLabelText('App client ID');
+    const input = await screen.findByLabelText('App client ID');
+    // The only way in asks for no choice; beside one that is closed, it is the chosen one.
+    if (device) expect(screen.queryByRole('radio')).toBeNull();
+    else expect(screen.getByRole('radio', { name: 'Your OAuth app' })).toBeChecked();
     fireEvent.input(input, { target: { value: 'fixture-public-app' } });
     await userEvent.click(screen.getByRole('button', { name: /Continue with/ }));
     await waitFor(() => expect(start).toHaveBeenCalledOnce());

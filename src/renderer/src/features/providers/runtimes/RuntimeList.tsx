@@ -82,7 +82,7 @@ export function RuntimeList({
           </Button>
         </div>
       ) : (
-        <div className="divide-y divide-line">
+        <div className="flex flex-col">
           {!rows.length && (
             <p className="text-sm text-fg-muted">
               {t(onHost ? 'runtime.noneOnHost' : 'runtime.none')}

@@ -51,7 +51,7 @@ export function AccountsSection({ integration, agents, highlightedId }: Accounts
 
   return (
     <DrawerSection title={t('accounts.title')}>
-      <ul className="flex flex-col divide-y divide-line">
+      <ul className="flex flex-col">
         {integration.accounts.map((account) => (
           <Fragment key={account.id}>
             <AccountRow

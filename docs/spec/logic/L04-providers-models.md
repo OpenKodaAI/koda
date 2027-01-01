@@ -1251,7 +1251,7 @@ for local, and `null` when unknown (§9.1); `capabilities`: `vision` ⇐ `image 
    and `EffortPill` are not rendered and the composer shows "No reasoning control". No screen has
    a list of levels of its own; `EFFORT_LADDER` in `design-system/primitives/effort-levels.ts` is
    the canonical order, used only for rounding display.
-3. `EffortControl`, composer `ModelPicker`, `HomeSettingsTab`, `DefaultsTab` and automations
+3. `EffortControl`, composer `ModelPicker`, `HomeSettingsTab`, `DefaultsSection` and automations
    `AdvancedFields` pass the selected model's levels and call `providers.resolveEffort` on model
    change (toast on adjustment).
 4. `ModelSelect` keeps unavailable or disabled selections visible, names the executor of CLI

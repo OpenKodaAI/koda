@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProviderIcon } from '@/design-system/brands';
-import { EmptyState, PageBody, PageToolbar } from '@/design-system/primitives';
+import { EmptyState, PageBody } from '@/design-system/primitives';
 import { Mascot } from '@/design-system/mascots';
 import {
   emptyFilter,
@@ -12,12 +12,13 @@ import {
 } from '../lib/models';
 import { useProviderList } from '../lib/data';
 import { allModels } from '../store';
+import { DefaultsSection } from './DefaultsSection';
 import { ModelFilters } from './ModelFilters';
 import { ModelRow } from './ModelRow';
 
 const puzzled = { seed: 'models-none', shape: 'bean', hue: 'sky', accessory: 'none' } as const;
 
-/** Every model, grouped under its provider, with search, filters and sort. */
+/** Which model does what, then every model under its provider. */
 export function ModelsTab() {
   const { t } = useTranslation('providers');
   const providers = useProviderList();
@@ -36,19 +37,22 @@ export function ModelsTab() {
     .filter((group) => group.models.length > 0);
 
   return (
-    <>
-      <PageToolbar className="h-12 [scrollbar-width:none] overflow-x-auto [&>*]:shrink-0">
-        <ModelFilters
-          providers={providers}
-          filter={filter}
-          onFilterChange={setFilter}
-          sort={sort}
-          onSortChange={setSort}
-          // The tab already shows the total; the toolbar only counts a filtered list.
-          count={rows.length < allModels(providers).length ? rows.length : undefined}
-        />
-      </PageToolbar>
-      <PageBody maxWidth="md" className="@container flex flex-col gap-8 px-8 pt-6 pb-12">
+    <PageBody maxWidth="md" className="@container flex flex-col gap-12 px-8 pt-8 pb-16">
+      <DefaultsSection />
+      <section aria-labelledby="models-all" className="flex flex-col gap-6">
+        <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <h2 id="models-all" className="text-sm text-fg-muted">
+            {t('models.all')}
+          </h2>
+          <ModelFilters
+            providers={providers}
+            filter={filter}
+            onFilterChange={setFilter}
+            sort={sort}
+            onSortChange={setSort}
+            count={rows.length < allModels(providers).length ? rows.length : undefined}
+          />
+        </div>
         {groups.length === 0 ? (
           <EmptyState
             icon={<Mascot spec={puzzled} mood="thinking" size="xl" />}
@@ -62,9 +66,9 @@ export function ModelsTab() {
               aria-labelledby={`models-${provider.id}`}
               className="flex flex-col gap-1"
             >
-              <h2
+              <h3
                 id={`models-${provider.id}`}
-                className="flex items-center gap-2 text-sm font-medium text-fg-secondary"
+                className="flex items-center gap-2 text-sm text-fg-secondary"
               >
                 <ProviderIcon brand={provider.brand} size={16} label={null} color />
                 {provider.name}
@@ -73,7 +77,7 @@ export function ModelsTab() {
                     {t(`models.groupStatus.${provider.status}`)}
                   </span>
                 ) : null}
-              </h2>
+              </h3>
               <ul className="flex flex-col">
                 {models.map((model) => (
                   <ModelRow key={model.id} model={model} provider={provider} />
@@ -82,7 +86,7 @@ export function ModelsTab() {
             </section>
           ))
         )}
-      </PageBody>
-    </>
+      </section>
+    </PageBody>
   );
 }

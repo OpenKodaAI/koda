@@ -120,7 +120,7 @@ export function NotConnectedState({ provider }: NotConnectedStateProps) {
               href={keyPage}
               target="_blank"
               rel="noreferrer"
-              className="-mt-2 flex items-center gap-1 text-xs text-info hover:underline"
+              className="-mt-2 flex items-center gap-1 text-sm text-fg-muted hover:text-fg"
             >
               {t('notConnected.whereKey')}
               <ExternalLink strokeWidth={1.75} className="size-3" />

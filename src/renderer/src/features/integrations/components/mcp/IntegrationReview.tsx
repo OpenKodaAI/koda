@@ -16,7 +16,7 @@ export function IntegrationReview({ integrationId }: { integrationId: string }) 
   );
   if (!servers.length) return <p>{t('mcpManage.noServers')}</p>;
   return (
-    <div className="divide-y divide-line">
+    <div className="flex flex-col">
       {servers.map((server) => (
         <ServerReview key={server.id} id={server.id} managed accountId={server.accountId} />
       ))}

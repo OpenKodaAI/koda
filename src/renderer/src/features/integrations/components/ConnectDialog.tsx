@@ -163,11 +163,11 @@ function ConnectionDialog({ integration, mode, hostFlowId, close }: Props) {
           <Button variant="primary" loading={pending} disabled={!account} onClick={finish}>
             {t('common:actions.done')}
           </Button>
-        ) : (
+        ) : flowId ? (
           <Button variant="ghost" onClick={close}>
             {t('common:actions.cancel')}
           </Button>
-        )
+        ) : undefined
       }
     >
       {failure ? (

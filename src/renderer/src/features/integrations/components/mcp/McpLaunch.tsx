@@ -4,6 +4,7 @@ import {
   Button,
   Field,
   IconButton,
+  InfoTip,
   Input,
   SegmentedControl,
   Switch,
@@ -24,8 +25,10 @@ function Arguments({ draft: { args }, set }: Props) {
     set({ args: args.map((row) => (row.id === id ? { ...row, ...patch } : row)) });
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-sm font-medium">{t('mcpDialog.args')}</p>
-      <p className="text-xs text-fg-muted">{t('mcpManage.argHint')}</p>
+      <p className="group/tip flex items-center gap-1.5 text-sm text-fg-secondary">
+        {t('mcpDialog.args')}
+        <InfoTip>{t('mcpManage.argHint')}</InfoTip>
+      </p>
       {args.map((row, index) => {
         const label = t('mcpManage.arg', { index: index + 1 });
         return (
@@ -79,9 +82,41 @@ function Arguments({ draft: { args }, set }: Props) {
   );
 }
 
+/** What to start and what it is given: the program or package, its arguments and its variables. */
 export function McpLaunch({ draft, set }: Props) {
   const { t } = useTranslation('integrations');
   const binary = draft.kind === 'binary';
+  return (
+    <>
+      <div className={binary ? undefined : 'grid grid-cols-[1fr_8rem] gap-4'}>
+        <Field label={t(binary ? 'mcpDialog.command' : 'mcpManage.package')}>
+          <Input
+            value={draft.command}
+            spellCheck={false}
+            onChange={(e) => set({ command: e.target.value })}
+          />
+        </Field>
+        {binary ? null : (
+          <Field label={t('mcpManage.version')}>
+            <Input value={draft.version} onChange={(e) => set({ version: e.target.value })} />
+          </Field>
+        )}
+      </div>
+      <Arguments draft={draft} set={set} />
+      <div className="flex flex-col gap-2">
+        <span className="group/tip flex items-center gap-1.5 text-sm text-fg-secondary">
+          {t('mcpDialog.env')}
+          <InfoTip>{t('mcpDialog.envHint')}</InfoTip>
+        </span>
+        <EnvVarRows rows={draft.env} onChange={(env) => set({ env })} />
+      </div>
+    </>
+  );
+}
+
+/** Where and how it starts: what the command already says, or what few servers need. */
+export function McpLaunchOptions({ draft, set }: Props) {
+  const { t } = useTranslation('integrations');
   const docker = draft.kind === 'oci';
   return (
     <>
@@ -92,42 +127,24 @@ export function McpLaunch({ draft, set }: Props) {
           aria-label={t('mcpManage.launch')}
           value={draft.kind}
           onValueChange={(kind) => set({ kind })}
-          options={(['npm', 'pypi', 'oci', 'binary'] as const).map((value) => ({
+          options={(['binary', 'npm', 'pypi', 'oci'] as const).map((value) => ({
             value,
             label: t('mcpManage.' + value),
           }))}
         />
       </Field>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label={t(binary ? 'mcpDialog.command' : 'mcpManage.package')}>
-          <Input
-            value={draft.command}
-            spellCheck={false}
-            onChange={(e) => set({ command: e.target.value })}
-          />
-        </Field>
+      <div className="grid grid-cols-2 gap-4">
         <Field label={t('mcpManage.cwd')}>
           <Input value={draft.cwd} onChange={(e) => set({ cwd: e.target.value })} />
         </Field>
-        {!binary && (
-          <>
-            <Field label={t('mcpManage.version')}>
-              <Input value={draft.version} onChange={(e) => set({ version: e.target.value })} />
-            </Field>
-            <Field label={t(docker ? 'mcpManage.digest' : 'mcpManage.bin')}>
-              <Input
-                value={docker ? draft.digest : draft.bin}
-                onChange={(e) => set(docker ? { digest: e.target.value } : { bin: e.target.value })}
-              />
-            </Field>
-          </>
+        {draft.kind === 'binary' ? null : (
+          <Field label={t(docker ? 'mcpManage.digest' : 'mcpManage.bin')}>
+            <Input
+              value={docker ? draft.digest : draft.bin}
+              onChange={(e) => set(docker ? { digest: e.target.value } : { bin: e.target.value })}
+            />
+          </Field>
         )}
-      </div>
-      <Arguments draft={draft} set={set} />
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium">{t('mcpDialog.env')}</span>
-        <EnvVarRows rows={draft.env} onChange={(env) => set({ env })} />
-        <p className="text-xs text-fg-muted">{t('mcpDialog.envHint')}</p>
       </div>
       <McpSandbox draft={draft} set={set} />
     </>

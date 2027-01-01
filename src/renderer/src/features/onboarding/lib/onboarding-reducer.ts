@@ -1,4 +1,5 @@
 import type { ProviderBrand } from '@/domain';
+import type { TestOutcome } from '@/features/providers';
 
 /** Who starts, what they think with, and off they go (L26 §5.9). */
 export const STEPS = ['team', 'connect', 'ready'] as const;
@@ -24,12 +25,6 @@ export type ProviderChoice = ProviderBrand | 'other';
  * answer (network, timeout) with Retry; `not_running` = no local Ollama.
  */
 export type KeyStatus = 'idle' | 'testing' | 'ok' | 'invalid' | 'error' | 'not_running';
-
-/** What a test reported: its status and, when connected, how many models the provider lists. */
-export interface TestOutcome {
-  status: Exclude<KeyStatus, 'idle' | 'testing'>;
-  models?: number;
-}
 
 /** Starter teammates preselected on the team step. */
 export const DEFAULT_TEAM = ['lead', 'builder', 'reviewer'];

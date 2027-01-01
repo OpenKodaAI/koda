@@ -1,16 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import type { Integration } from '@/domain';
 import { changeIntegration } from '../lib/commands';
-import { Badge, Switch } from '@/design-system/primitives';
+import { Badge, Fold, Switch } from '@/design-system/primitives';
 import { useCatalogText } from '../lib/use-catalog-text';
 import { useIntegrations } from '../store';
-import { DrawerSection } from './DrawerSection';
 
 export interface PermissionsSectionProps {
   integration: Integration;
 }
 
-/** Scopes as switch rows; risky ones are flagged. */
+/** What the app may do, behind one line that says how much is on; risky ones are flagged. */
 export function PermissionsSection({ integration }: PermissionsSectionProps) {
   const { t } = useTranslation('integrations');
   const text = useCatalogText();
@@ -24,20 +23,22 @@ export function PermissionsSection({ integration }: PermissionsSectionProps) {
     const accountId = result?.reconsent?.[0];
     if (accountId) openConnect(integration.id, { kind: 'reconnect', accountId });
   };
+  if (integration.scopes.length === 0) return null;
   const granted = integration.scopes.filter((scope) => scope.granted).length;
 
   return (
-    <DrawerSection
+    <Fold
+      level={3}
       title={t('drawer.permissions')}
-      meta={t('drawer.permissionsCount', { granted, total: integration.scopes.length })}
+      value={t('drawer.permissionsCount', { granted, total: integration.scopes.length })}
     >
-      <ul className="flex flex-col divide-y divide-line">
+      <ul className="flex flex-col">
         {integration.scopes.map((scope) => {
           const id = `scope-${integration.id}-${scope.id}`;
           return (
             <li key={scope.id} className="flex items-start gap-3 py-2.5">
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <label htmlFor={id} className="flex items-center gap-1.5 text-sm font-medium">
+                <label htmlFor={id} className="flex items-center gap-1.5 text-base">
                   {text.scope(integration.id, scope).label}
                   {scope.risky ? (
                     <Badge tone="warning" size="sm" dot>
@@ -45,7 +46,7 @@ export function PermissionsSection({ integration }: PermissionsSectionProps) {
                     </Badge>
                   ) : null}
                 </label>
-                <span className="text-xs text-fg-muted">
+                <span className="text-sm text-fg-muted">
                   {text.scope(integration.id, scope).description}
                 </span>
               </div>
@@ -60,6 +61,6 @@ export function PermissionsSection({ integration }: PermissionsSectionProps) {
           );
         })}
       </ul>
-    </DrawerSection>
+    </Fold>
   );
 }

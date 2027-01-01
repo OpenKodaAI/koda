@@ -1,9 +1,9 @@
-import { Check, ShieldCheck, TriangleAlert } from 'lucide-react';
+import { Check, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Integration } from '@/domain';
 import type { AccountView } from '@/services/integrations';
 import { translateMessage } from '@/shared/i18n/translate-message';
-import { Badge } from '@/design-system/primitives';
+import { InfoTip } from '@/design-system/primitives';
 import { useCatalogText } from '../lib/use-catalog-text';
 import { BrandTile } from './BrandTile';
 import { KodaLink } from './KodaLink';
@@ -19,9 +19,10 @@ export function ConnectScopesStep({ integration, account }: ConnectScopesStepPro
   const { t } = useTranslation('integrations');
   const text = useCatalogText();
   const expired = account?.status === 'expired';
+  const scopes = integration.scopes.filter((scope) => scope.granted);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <KodaLink>
         <BrandTile brand={integration.brand} size="xl" />
       </KodaLink>
@@ -31,7 +32,7 @@ export function ConnectScopesStep({ integration, account }: ConnectScopesStepPro
           {account.name} · {account.handle}
         </p>
       ) : account ? (
-        <div className="flex items-start gap-2.5 rounded-lg bg-warning-soft p-3">
+        <div className="flex items-start gap-2.5 rounded-xl bg-warning-soft p-4">
           <TriangleAlert strokeWidth={1.75} className="mt-0.5 size-4 shrink-0 text-warning" />
           <div className="flex flex-col gap-0.5">
             <span className="text-sm font-medium break-words">
@@ -53,38 +54,31 @@ export function ConnectScopesStep({ integration, account }: ConnectScopesStepPro
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-2">
-        <p className="text-xs font-medium text-fg-secondary">
-          {t('connect.willBeAble', { name: integration.name })}
-        </p>
-        <ul className="flex flex-col gap-1.5">
-          {integration.scopes
-            .filter((scope) => scope.granted)
-            .map((scope) => (
-              <li key={scope.id} className="flex items-start gap-2">
-                <Check strokeWidth={1.75} className="mt-0.5 size-3.5 shrink-0 text-success" />
-                <span className="flex min-w-0 flex-col">
-                  <span className="flex items-center gap-1.5 text-sm">
-                    {text.scope(integration.id, scope).label}
-                    {scope.risky ? (
-                      <Badge tone="warning" size="sm" dot>
-                        {t('risky')}
-                      </Badge>
-                    ) : null}
-                  </span>
-                  <span className="text-xs text-fg-muted">
-                    {text.scope(integration.id, scope).description}
-                  </span>
-                </span>
+      {scopes.length > 0 ? (
+        <ul
+          aria-label={t('connect.willBeAble', { name: integration.name })}
+          className="flex flex-col gap-2"
+        >
+          {scopes.map((scope) => {
+            const { label, description } = text.scope(integration.id, scope);
+            return (
+              <li key={scope.id} className="group/tip flex items-center gap-2.5 text-base">
+                {scope.risky ? (
+                  <TriangleAlert
+                    strokeWidth={1.75}
+                    aria-label={t('risky')}
+                    className="size-4 shrink-0 text-warning"
+                  />
+                ) : (
+                  <Check aria-hidden strokeWidth={1.75} className="size-4 shrink-0 text-fg-muted" />
+                )}
+                {label}
+                <InfoTip>{description}</InfoTip>
               </li>
-            ))}
+            );
+          })}
         </ul>
-      </div>
-
-      <p className="flex items-center gap-1.5 text-xs text-fg-muted">
-        <ShieldCheck strokeWidth={1.75} className="size-3.5 shrink-0" />
-        {t('connect.changeLater')}
-      </p>
+      ) : null}
     </div>
   );
 }

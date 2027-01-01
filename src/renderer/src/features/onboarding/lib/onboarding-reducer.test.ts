@@ -1,3 +1,4 @@
+import type { TestOutcome } from '@/features/providers';
 import { describe, expect, it } from 'vitest';
 import {
   initialOnboarding,
@@ -5,7 +6,6 @@ import {
   LAST_STEP,
   onboardingReducer as reduce,
   type OnboardingState,
-  type TestOutcome,
 } from './onboarding-reducer';
 
 const at = (step: number): OnboardingState => ({ ...initialOnboarding, step });

@@ -123,13 +123,13 @@ export function ApiKeyField({
     <div className="flex items-center gap-2">
       <div
         className={cn(
-          'flex h-control-md min-w-0 flex-1 items-center gap-2 rounded-lg border bg-inset px-2.5',
-          invalid ? 'border-danger-line' : 'border-line',
+          'flex h-control-md min-w-0 flex-1 items-center gap-2.5',
+          invalid ? 'text-danger' : 'text-fg',
         )}
       >
         <KeyRound strokeWidth={1.75} className="size-3.5 shrink-0 text-fg-muted" />
         <span
-          className="min-w-0 flex-1 truncate font-mono text-xs text-fg-secondary"
+          className="min-w-0 flex-1 truncate font-mono text-sm"
           aria-label={t('connection.apiKey')}
         >
           {revealed ?? concealMasked(maskedKey)}

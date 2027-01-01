@@ -45,7 +45,7 @@ export function McpTools({ id, list, preview, refresh }: Props) {
     await refresh?.();
   }
   return (
-    <div className="divide-y divide-line">
+    <div className="flex flex-col">
       {error && <p role="alert">{translateMessage(error.messageRef)}</p>}
       {list.warning && <p className="text-warning">{translateMessage(list.warning)}</p>}
       {!list.tools.length && <p>{t('mcpManage.noTools')}</p>}

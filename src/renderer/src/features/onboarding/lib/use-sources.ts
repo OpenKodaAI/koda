@@ -2,16 +2,17 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ProviderBrand } from '@/domain';
 import { brandLabel } from '@/design-system/brands';
-import { useComputerAccounts } from '@/features/providers';
+import {
+  connectAddress,
+  connectKey,
+  connectServer,
+  useComputerAccounts,
+  useLocalServers,
+  type LocalServer,
+  type TestOutcome,
+} from '@/features/providers';
 import { useQuery } from '@/services';
-import { connectAddress, connectKey, connectServer, type LocalServer } from './onboarding-connect';
-import type {
-  OnboardingAction,
-  OnboardingState,
-  ProviderChoice,
-  TestOutcome,
-} from './onboarding-reducer';
-import { useLocalServers } from './use-look-around';
+import type { OnboardingAction, OnboardingState, ProviderChoice } from './onboarding-reducer';
 
 /** Something to think with: one that works already, or one found here that a press puts to work. */
 export interface Source {

@@ -2,12 +2,10 @@ import { translateMessage } from '@/shared/i18n/translate-message';
 import { useHostName } from '@/features/hosts';
 import { McpRuntimeHelp } from './mcp/McpRuntimeHelp';
 import { McpAuth } from './mcp/McpAuth';
-import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Dialog, toast } from '@/design-system/primitives';
+import { Button, Dialog, StatusDot, toast } from '@/design-system/primitives';
 import { useCommand } from '@/services';
-import { pillAction } from '../lib/pill';
 import { useIntegrations } from '../store';
 import { BrandTile } from './BrandTile';
 import { CatalogRow } from './CatalogRow';
@@ -26,7 +24,7 @@ function RowAction({ server, open }: { server: ServerRow; open: (panel: Panel) =
   const { id, name } = server;
   if (server.attention === 'runtime-missing')
     return (
-      <Button size="sm" className={pillAction} onClick={() => open('runtime')}>
+      <Button size="sm" onClick={() => open('runtime')}>
         {t('mcpManage.runtime')}
       </Button>
     );
@@ -34,13 +32,13 @@ function RowAction({ server, open }: { server: ServerRow; open: (panel: Panel) =
     return <AccountAction accountId={server.accountId} review={() => open('review')} />;
   if (server.attention === 'auth')
     return (
-      <Button size="sm" className={pillAction} onClick={() => open('signIn')}>
+      <Button size="sm" onClick={() => open('signIn')}>
         {t('mcpManage.signIn')}
       </Button>
     );
   if (server.attention || !server.enabled)
     return (
-      <Button className={pillAction} size="sm" onClick={() => open('review')}>
+      <Button size="sm" onClick={() => open('review')}>
         {t(server.attention || isManaged(server) ? 'mcpManage.review' : 'common:actions.enable')}
       </Button>
     );
@@ -48,7 +46,7 @@ function RowAction({ server, open }: { server: ServerRow; open: (panel: Panel) =
     return <span className="text-sm text-fg-muted">{t('mcpManage.starting')}</span>;
   if (server.status === 'error')
     return (
-      <Button size="sm" className={pillAction} onClick={() => openLog(id)}>
+      <Button size="sm" onClick={() => openLog(id)}>
         {t('mcp.viewLog')}
       </Button>
     );
@@ -56,7 +54,7 @@ function RowAction({ server, open }: { server: ServerRow; open: (panel: Panel) =
     return (
       <Button
         size="sm"
-        className={pillAction}
+
         aria-label={t('mcpRow.startLabel', { name })}
         loading={start.state === 'pending'}
         onClick={async () => {
@@ -68,9 +66,8 @@ function RowAction({ server, open }: { server: ServerRow; open: (panel: Panel) =
       </Button>
     );
   return (
-    <span className="pointer-events-none flex items-center gap-1.5 px-2 text-sm text-fg-muted">
-      <Check strokeWidth={2} className="size-3.5" aria-hidden />
-      {t('mcp.status.running')}
+    <span className="pointer-events-none flex px-2">
+      <StatusDot tone="success" size={6} label={t('mcp.status.running')} />
     </span>
   );
 }
@@ -95,7 +92,7 @@ export function McpServerRow({ server }: McpServerRowProps) {
   return (
     <>
       <CatalogRow
-        tile={<BrandTile brand="mcp" size="lg" />}
+        tile={<BrandTile brand="mcp" size="md" />}
         name={name}
         description={<span title={endpoint}>{server.starting ? endpoint : description}</span>}
         tone={server.status === 'error' ? 'danger' : server.attention ? 'warning' : undefined}
@@ -138,7 +135,7 @@ function AccountAction({ accountId, review }: { accountId?: string; review: () =
   const { t } = useTranslation('integrations');
   const { owner } = useServerOwner(accountId);
   return (
-    <Button size="sm" className={pillAction} onClick={owner?.reconnect ?? review}>
+    <Button size="sm" onClick={owner?.reconnect ?? review}>
       {t(
         !owner
           ? 'mcpManage.review'

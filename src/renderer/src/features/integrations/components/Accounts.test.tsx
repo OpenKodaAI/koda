@@ -10,13 +10,16 @@ import { changeIntegration } from '../lib/commands';
 import { HostGrants } from './HostGrants';
 import { ActivitySection } from './ActivitySection';
 import { ConnectionProgress } from './ConnectionProgress';
+import { AccountRow } from './AccountRow';
 import { AccountDetails } from './AccountDetails';
 import type { CatalogueItem } from '@/services/integrations';
 
+vi.mock('@/services/use-blob-url', () => ({ useBlobUrl: () => ({ url: undefined }) }));
 vi.mock('../lib/commands', () => ({ changeIntegration: vi.fn() }));
 vi.mock('@/services/data/hooks', () => ({
   useCommand: () => ({ run: vi.fn() }),
   useDataLayer: () => ({ target: 'web' }),
+  useConnection: () => ({ state: 'ready', capabilities: null }),
   useQuery: (path: string) => ({
     status: 'ready',
     data:
@@ -121,14 +124,24 @@ it('L16 AC 31: acknowledges an owed manual revocation without an account', async
   );
 });
 it('L16 AC 37: checks the correct account and lists tools beyond enabled scopes', async () => {
+  const row = { ...account, uncoveredTools: ['admin.write'] };
   render(
-    <AccountDetails
-      account={{ ...account, uncoveredTools: ['admin.write'] }}
-      integration={integration}
-    />,
+    <TooltipProvider>
+      <AccountRow
+        account={row}
+        integration={integration}
+        agents={[]}
+        onReconnect={vi.fn()}
+        onSetDefault={vi.fn()}
+        onChooseAgents={vi.fn()}
+        onDisconnect={vi.fn()}
+      />
+      <AccountDetails account={row} integration={integration} />
+    </TooltipProvider>,
   );
   expect(screen.getByText(/admin.write/)).toBeTruthy();
-  await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+  await userEvent.click(screen.getByRole('button', { name: /^Actions for/ }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Check connection' }));
   expect(changeIntegration).toHaveBeenCalledWith('integrations.checkAccount', {
     accountId: 'acc_one',
     id: 'linear',

@@ -8,8 +8,8 @@ export interface CatalogRowProps {
   description: ReactNode;
   /** Colours the description for a state that needs the user (expired token, server error). */
   tone?: 'warning' | 'danger';
-  /** The row's single action, on the right. */
-  action: ReactNode;
+  /** What its state asks for, on the right. An app that can be added needs none: the row is it. */
+  action?: ReactNode;
   /** Revealed on hover/focus next to the action (an overflow menu). */
   extra?: ReactNode;
   /** Opens the detail or the connect flow; the whole row is the hit area. */
@@ -19,8 +19,8 @@ export interface CatalogRowProps {
 }
 
 /**
- * A catalog row in the "Connect apps" language: logo tile, name, one line of description and
- * exactly one action. No border, no badges; the hover layer is the only frame.
+ * Logo, name and one line, all of it pressable, with at most one action. No border, no badges: the
+ * hover layer is the only frame.
  */
 export function CatalogRow({
   tile,
@@ -33,7 +33,7 @@ export function CatalogRow({
   openLabel,
 }: CatalogRowProps) {
   return (
-    <div className="group relative -mx-2 flex min-w-0 items-center gap-3.5 rounded-xl px-2 py-2.5 transition-colors duration-(--duration-fast) hover:bg-hover">
+    <div className="group relative flex min-w-0 items-center gap-3.5 rounded-xl px-3 py-2.5 transition-colors duration-(--duration-fast) hover:bg-hover">
       {tile}
       <div className="flex min-w-0 flex-1 flex-col">
         <button
@@ -46,13 +46,12 @@ export function CatalogRow({
         </button>
         <span
           className={cn(
-            // Two lines when the column is narrow: nothing that matters is cut.
-            'line-clamp-2 text-sm wrap-anywhere @4xl:line-clamp-1',
+            'line-clamp-1 text-sm wrap-anywhere',
             tone === 'warning'
               ? 'text-warning'
               : tone === 'danger'
                 ? 'text-danger'
-                : 'text-fg-secondary',
+                : 'text-fg-muted',
           )}
         >
           {description}
@@ -63,7 +62,7 @@ export function CatalogRow({
           {extra}
         </span>
       ) : null}
-      <span className="relative z-10 flex shrink-0 items-center">{action}</span>
+      {action ? <span className="relative z-10 flex shrink-0 items-center">{action}</span> : null}
     </div>
   );
 }

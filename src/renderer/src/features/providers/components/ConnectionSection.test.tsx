@@ -8,11 +8,11 @@ import { DataLayerProvider, REVEAL_MS, readQuery, toProviderView } from '@/servi
 import { setDataLayerForTests } from '@/services/data/runtime';
 import { createHarness, withoutCapabilities, type Harness } from '@/services/data/test-harness';
 import { useProviders } from '../store';
-import { ConnectionCard } from './ConnectionCard';
+import { BaseUrlField, ConnectionSection } from './ConnectionSection';
 
 /**
  * The connection card on the web mock (L04 §9 item 5, L03 §5.3): Reveal asks the Core and shows
- * the mock's fixture key in place for 30 s; a Core without runtime support cannot confirm a CLI login. The desktop half is `ConnectionCard.desktop.test.tsx`.
+ * the mock's fixture key in place for 30 s; a Core without runtime support cannot confirm a CLI login. The desktop half is `ConnectionSection.desktop.test.tsx`.
  */
 
 let harness: Harness;
@@ -43,19 +43,19 @@ async function row(brand: Provider['brand']): Promise<Provider> {
   return toProviderView(found);
 }
 
-function show(provider: Provider) {
+function show(provider: Provider, Part: typeof ConnectionSection = ConnectionSection) {
   render(
     <DataLayerProvider layer={harness.layer}>
       <TooltipProvider delayDuration={0}>
         <MemoryRouter>
-          <ConnectionCard provider={provider} />
+          <Part provider={provider} />
         </MemoryRouter>
       </TooltipProvider>
     </DataLayerProvider>,
   );
 }
 
-describe('ConnectionCard on the web mock', () => {
+describe('ConnectionSection on the web mock', () => {
   it('L03 §5.3: Reveal shows the fixture key through secrets.reveal, then hides it after 30 s', async () => {
     show(await row('openai'));
     await flush();
@@ -105,7 +105,7 @@ describe('ConnectionCard on the web mock', () => {
   });
 
   it('L04 §7: moving a keyed connection to another origin shows key_origin_changed under the field', async () => {
-    show(await row('openai'));
+    show(await row('openai'), BaseUrlField);
     await flush();
     const field = screen.getByRole('textbox', { name: /connection\.baseUrl/ });
     await user().clear(field);

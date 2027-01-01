@@ -1,42 +1,20 @@
 import { useTranslation } from 'react-i18next';
-import type { CatalogFilter, CatalogSection } from '../lib/filter';
+import { cn } from '@/shared/lib/cn';
+import type { CatalogSection } from '../lib/filter';
 import { IntegrationRow } from './IntegrationRow';
 import { McpServerRow } from './McpServerRow';
 
-export interface CatalogSectionViewProps {
-  section: CatalogSection;
-  onViewAll: (filter: CatalogFilter) => void;
-}
-
-/** Plain heading, a quiet "View all", and a two-column list of rows. */
-export function CatalogSectionView({ section, onViewAll }: CatalogSectionViewProps) {
+/** A quiet title over its rows: what is connected one under the other, what can be added in columns. */
+export function CatalogSectionView({ section }: { section: CatalogSection }) {
   const { t } = useTranslation('integrations');
   const headingId = `catalog-${section.id}`;
-  const title =
-    section.kind === 'category' && section.category
-      ? t(`filters.${section.category}`)
-      : t(`sections.${section.kind}`);
-
-  const viewAll = section.viewAll;
-
+  const wide = section.id === 'connected' || section.id === 'results';
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <header className="flex items-baseline justify-between gap-4">
-        <h2 id={headingId} className="text-lg font-medium">
-          {title}
-        </h2>
-        {viewAll ? (
-          <button
-            type="button"
-            onClick={() => onViewAll(viewAll)}
-            aria-label={t('viewAllLabel', { section: title, count: section.total })}
-            className="rounded-sm text-sm text-fg-muted outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {t('viewAll')}
-          </button>
-        ) : null}
-      </header>
-      <ul className="grid grid-cols-1 gap-x-10 gap-y-1 @2xl:grid-cols-2">
+    <section aria-labelledby={headingId} className="flex flex-col gap-2">
+      <h2 id={headingId} className="text-sm text-fg-muted">
+        {t(`sections.${section.id}`)}
+      </h2>
+      <ul className={cn('-mx-3 grid', wide ? 'grid-cols-1' : '@lg:grid-cols-2 @4xl:grid-cols-3')}>
         {section.items.map((item) => (
           <li
             key={item.kind === 'integration' ? item.integration.id : item.server.id}

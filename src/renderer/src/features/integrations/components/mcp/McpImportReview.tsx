@@ -216,7 +216,7 @@ function Selections({
     <>
       {' '}
       {entries.length > 0 && (
-        <fieldset className="divide-y divide-line" disabled={pending}>
+        <fieldset className="flex flex-col" disabled={pending}>
           {entries.map((entry, index) => {
             const choice = choices[index];
             return (

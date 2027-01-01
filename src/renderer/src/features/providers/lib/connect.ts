@@ -8,10 +8,21 @@ import {
   type ConnectOutcome,
   type OutputOf,
 } from '@/services';
-import type { TestOutcome } from './onboarding-reducer';
+
+/** What a try reported: how it went and, when connected, how many models the provider lists. */
+export interface TestOutcome {
+  /**
+   * `invalid`: the provider refused the key. `error`: no answer (network, timeout).
+   * `not_running`: no local server.
+   */
+  status: 'ok' | 'invalid' | 'error' | 'not_running';
+  models?: number;
+  /** The connection that was made for an address. */
+  id?: string;
+}
 
 /**
- * What step 2 connects (L26 §5.9). A key goes through the Secure Form, `providers.test` runs on
+ * What a pasted key, an address or a server of this computer becomes (L26 §5.9). A key goes through the Secure Form, `providers.test` runs on
  * the draft, and an `ok` is claimed by `providers.addCredential` on the brand's seeded row (R101;
  * never `addConnection`, which would fail `provider.name_taken`). An address and a local server
  * that is not Ollama become a connection of their own. A key is a parameter of its call only.
@@ -58,14 +69,14 @@ export async function connectAddress(input: {
   name: string;
 }): Promise<TestOutcome> {
   try {
-    const { outcome } = await addEndpoint({
+    const { id, outcome } = await addEndpoint({
       kind: 'custom',
       name: `${input.name} · ${new URL(input.baseUrl).host}`,
       baseUrl: input.baseUrl,
       label: input.label,
       ...(input.key ? { key: input.key } : {}),
     });
-    return outcomeOf(outcome);
+    return { ...outcomeOf(outcome), id };
   } catch {
     return failed();
   }

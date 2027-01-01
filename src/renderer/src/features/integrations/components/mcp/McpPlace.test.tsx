@@ -32,7 +32,15 @@ function editor(draft: Partial<McpDraft> = {}, onClose = vi.fn()) {
   );
   return onClose;
 }
-const place = () => screen.findByRole('combobox', { name: 'Runs on' });
+/** Opens what is behind "Advanced", unless something chosen there already opened it. */
+async function advanced() {
+  const line = await screen.findByRole('button', { name: 'Advanced' });
+  if (line.getAttribute('aria-expanded') === 'false') await userEvent.click(line);
+}
+async function place() {
+  await advanced();
+  return screen.findByRole('combobox', { name: 'Runs on' });
+}
 async function choose(name: RegExp) {
   (await place()).focus();
   await userEvent.keyboard('{Enter}');
@@ -171,7 +179,7 @@ it('L15 §5.15: the row names the host, and moving the server asks for a new rev
 it('L15 §5.14: the limits and the rare permissions are kept, and a number out of range is refused', async () => {
   const harness = setup();
   const close = editor({ kind: 'oci', command: 'img', digest: 'sha256:' + 'a'.repeat(64) });
-  await userEvent.click(screen.getByRole('button', { name: 'Advanced' }));
+  await advanced();
   const number = (name: string) => screen.getByRole('spinbutton', { name });
   const type = (name: string, value: string) =>
     fireEvent.change(number(name), { target: { value } });
@@ -213,6 +221,7 @@ it('L15 §5.14: the limits and the rare permissions are kept, and a number out o
 it('L15 §9: a project is chosen by its name', async () => {
   setup();
   editor();
+  await advanced();
   await userEvent.click(screen.getByRole('radio', { name: 'Project' }));
   expect(button('Add server')).toBeDisabled();
   screen.getByRole('combobox', { name: 'Project' }).focus();

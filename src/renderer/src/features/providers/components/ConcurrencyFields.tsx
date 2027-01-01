@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Provider } from '@/domain';
-import { Card, CardBody, CardHeader, CardTitle, Field, Input } from '@/design-system/primitives';
+import { Field, Input } from '@/design-system/primitives';
 import { useDataLayer } from '@/services';
 import { CONNECTION_LIMITS } from '@/services/limits';
 import { setConcurrency } from '../lib/actions';
@@ -9,19 +9,13 @@ import { setConcurrency } from '../lib/actions';
 type Limit = keyof typeof CONNECTION_LIMITS;
 
 /** How much Koda asks of one connection at the same time (L04 §5.10, §9.1 item 4). */
-export function ConcurrencyCard({ provider }: { provider: Provider }) {
-  const { t } = useTranslation('providers');
+export function ConcurrencyFields({ provider }: { provider: Provider }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('concurrency.title')}</CardTitle>
-      </CardHeader>
-      <CardBody className="grid gap-4 sm:grid-cols-2">
-        {(['maxConcurrentRuns', 'maxInFlight'] as const).map((name) => (
-          <LimitField key={name} provider={provider} name={name} />
-        ))}
-      </CardBody>
-    </Card>
+    <div className="grid gap-5 sm:grid-cols-2">
+      {(['maxConcurrentRuns', 'maxInFlight'] as const).map((name) => (
+        <LimitField key={name} provider={provider} name={name} />
+      ))}
+    </div>
   );
 }
 

@@ -1,31 +1,36 @@
 import { useTranslation } from 'react-i18next';
 import type { Provider } from '@/domain';
-import { Card, CardBody, CardHeader, CardTitle, StatusDot } from '@/design-system/primitives';
+import { StatusDot } from '@/design-system/primitives';
 import { providerCommands } from '@/services';
 import { reportError } from '../lib/actions';
-import { BaseUrlField } from './ConnectionCard';
+import { BaseUrlField } from './ConnectionSection';
 import { PullModelField } from './PullModelField';
+import { SectionTitle } from './SectionTitle';
 import { TestConnectionButton } from './TestConnectionButton';
 
-export interface LocalConnectionCardProps {
+export interface LocalConnectionSectionProps {
   provider: Provider;
 }
 
 /** Local runtime (Ollama / LM Studio): base URL, detected models and "Pull a model". */
-export function LocalConnectionCard({ provider }: LocalConnectionCardProps) {
+export function LocalConnectionSection({ provider }: LocalConnectionSectionProps) {
   const { t } = useTranslation('providers');
   const current = provider.credentials.find((credential) => credential.isDefault);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('connection.title')}</CardTitle>
-        <span className="flex items-center gap-1.5 text-xs text-fg-muted">
-          <StatusDot tone={provider.status === 'error' ? 'danger' : 'success'} size={6} />
-          {t('local.detected', { count: provider.models.length })}
-        </span>
-      </CardHeader>
-      <CardBody className="flex flex-col gap-4">
+    <section aria-labelledby="provider-connection" className="flex flex-col gap-3">
+      <SectionTitle
+        id="provider-connection"
+        action={
+          <span className="flex items-center gap-1.5 text-sm text-fg-muted">
+            <StatusDot tone={provider.status === 'error' ? 'danger' : 'success'} size={6} />
+            {t('local.detected', { count: provider.models.length })}
+          </span>
+        }
+      >
+        {t('connection.title')}
+      </SectionTitle>
+      <div className="flex flex-col gap-5">
         <BaseUrlField provider={provider} hint={t('local.baseUrlHint')} />
         {provider.brand === 'ollama' ? <PullModelField providerId={provider.id} /> : null}
         {current ? (
@@ -39,7 +44,7 @@ export function LocalConnectionCard({ provider }: LocalConnectionCardProps) {
             }
           />
         ) : null}
-      </CardBody>
-    </Card>
+      </div>
+    </section>
   );
 }

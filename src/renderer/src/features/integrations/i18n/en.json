@@ -125,14 +125,6 @@
     "requested": "Requested “{{query}}”",
     "requestedHint": "We'll let you know when it's in the catalog."
   },
-  "emptyConnected": {
-    "title": "Nothing connected yet",
-    "description": "Connect a tool from the catalog so your agents can use it."
-  },
-  "emptyCategory": {
-    "title": "Nothing here yet",
-    "description": "No integrations in this category match the current filters."
-  },
   "access": {
     "off": "Off",
     "read": "Read",
@@ -155,7 +147,8 @@
     "activity": "Recent activity",
     "noActivity": "No tool calls yet.",
     "summary": "{{accounts}} · {{agents}}",
-    "disconnectAll": "Disconnect all accounts"
+    "disconnectAll": "Disconnect all accounts",
+    "rulesFor": "Rules for {{name}}"
   },
   "attention": {
     "title": "The sign-in expired",
@@ -174,7 +167,6 @@
     "apiKey": "API key",
     "apiKeyHint": "Stored in your system keychain. It never leaves this computer.",
     "apiKeyPlaceholder": "Paste your {{name}} key",
-    "changeLater": "You can turn individual permissions off later.",
     "waiting": "Waiting for {{name}}…",
     "waitingHint": "Finish signing in in the browser window that opened.",
     "verifying": "Checking the key…",
@@ -204,6 +196,16 @@
       "running": "Running",
       "error": "Error"
     }
+  },
+  "mcpAdd": {
+    "field": "Link, command or JSON",
+    "placeholder": "Paste a link, a command or JSON",
+    "read": "Continue",
+    "unread": "Koda can't read this. Fill it in by hand.",
+    "registry": "Find one in the registry",
+    "import": "Bring from Claude, Codex or Cursor",
+    "manual": "Fill in by hand",
+    "search": "Name or what it does"
   },
   "mcpManage": {
     "manageAccount": "Manage account",
@@ -313,7 +315,6 @@
     "apply": "Import selected",
     "importSecrets": "Import values into the vault",
     "noItems": "No servers found.",
-    "age": "Results are {{age}} ms old.",
     "flag-unpinned": "Choose a fixed version",
     "flag-runs-shell": "Runs a shell",
     "flag-windows-shim": "Windows script",
@@ -339,11 +340,11 @@
     "step-unpack": "Unpacking",
     "step-check": "Checking version",
     "stopped": "Stopped servers",
-    "enabled": "Enabled"
+    "enabled": "Enabled",
+    "age": "Results from {{count}} min ago"
   },
   "mcpDialog": {
     "title": "Add MCP server",
-    "description": "Connect any Model Context Protocol server to give agents its tools.",
     "name": "Name",
     "nameError": "Lowercase letters, numbers and dashes.",
     "transport": "Transport",
@@ -370,12 +371,6 @@
     "add": "Add server"
   },
   "panel": {
-    "connected": "Connected",
-    "ofTotal": "of {{total}} in the catalog",
-    "mcpServers": "MCP servers",
-    "running_one": "{{count}} running",
-    "running_other": "{{count}} running",
-    "running_zero": "{{count}} running",
     "attention": "Needs attention",
     "tokenExpired": "{{name}} · {{account}} expired",
     "serverError": "{{name}} can't connect",
@@ -944,16 +939,9 @@
     }
   },
   "loading": "Loading the catalog…",
-  "hero": {
-    "title": "Connect your tools"
-  },
-  "summary": {
-    "connected_one": "{{count}} connected",
-    "connected_other": "{{count}} connected"
-  },
-  "filters": {
-    "label": "Filter by category",
-    "all": "All",
+  "sections": {
+    "results": "Results",
+    "recommended": "Recommended",
     "connected": "Connected",
     "code": "Code",
     "communication": "Communication",
@@ -961,19 +949,8 @@
     "project": "Projects",
     "data": "Data",
     "design": "Design & media",
-    "mcp": "MCP servers",
-    "more": "More",
-    "showAll": "Show everything"
+    "mcp": "MCP servers"
   },
-  "sections": {
-    "results": "Results",
-    "recommended": "Recommended for you",
-    "connected": "Connected",
-    "local": "On this computer",
-    "remote": "Remote MCP servers"
-  },
-  "viewAll": "View all",
-  "viewAllLabel": "View all {{count}} in {{section}}",
   "row": {
     "expired": "{{account}} needs a new sign-in",
     "accounts_one": "{{count}} account",

@@ -1,12 +1,12 @@
+import { Shield, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Agent, Integration } from '@/domain';
 import { AgentAvatar } from '@/design-system/mascots';
-import { SegmentedControl, Switch } from '@/design-system/primitives';
+import { IconButton, Menu, MenuCheckboxItem, Select } from '@/design-system/primitives';
 import type { IntegrationGrantView } from '@/services/integrations';
 import { accessFor, changeIntegration } from '../lib/commands';
 import { KODA_TARGET } from '@/services/target';
 import { DrawerSection } from './DrawerSection';
-import { roleLabel } from '@/shared/lib/role-label';
 
 export interface AgentAccessSectionProps {
   integration: Integration;
@@ -14,7 +14,7 @@ export interface AgentAccessSectionProps {
   grants: IntegrationGrantView[];
 }
 
-/** Per-agent access level (Off / Read / Read & write) and "Ask before acting". */
+/** One agent per row with its access; whether it asks first is behind the shield. */
 export function AgentAccessSection({ integration, agents, grants }: AgentAccessSectionProps) {
   const { t } = useTranslation('integrations');
   const save = (grant: IntegrationGrantView, patch: Partial<IntegrationGrantView>) => {
@@ -35,56 +35,61 @@ export function AgentAccessSection({ integration, agents, grants }: AgentAccessS
 
   return (
     <DrawerSection title={t('drawer.agents')}>
-      <ul className="flex flex-col divide-y divide-line">
+      <ul className="flex flex-col">
         {agents.map((agent) => {
           const access = accessFor(grants, agent.id);
           const off = access.access === 'off';
-          const askId = `ask-${integration.id}-${agent.id}`;
           return (
-            <li key={agent.id} className="flex flex-col gap-1.5 py-2">
-              <div className="flex items-center gap-2.5">
-                <AgentAvatar
-                  agent={agent}
-                  size="md"
-                  showStatus={false}
-                  animated={false}
-                  label={null}
-                />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-sm font-medium">{agent.name}</span>
-                  <span className="truncate text-xs text-fg-muted">{roleLabel(agent.role)}</span>
-                </span>
-                <SegmentedControl
-                  size="sm"
-                  value={access.access}
-                  onValueChange={(value) => save(access, { access: value })}
-                  options={options}
-                  aria-label={t('drawer.accessFor', { name: agent.name })}
-                />
-              </div>
-              {!off ? (
-                <div className="flex items-center justify-between pl-11.5">
-                  <label htmlFor={askId} className="text-xs text-fg-muted">
-                    {t('drawer.askFirst')}
-                  </label>
-                  <Switch
-                    id={askId}
-                    size="sm"
+            <li key={agent.id} className="flex min-h-12 items-center gap-3">
+              <AgentAvatar
+                agent={agent}
+                size="md"
+                showStatus={false}
+                animated={false}
+                label={null}
+              />
+              <span className="min-w-0 flex-1 truncate text-base">{agent.name}</span>
+              {off ? null : (
+                <Menu
+                  align="end"
+                  trigger={
+                    <IconButton
+                      size="sm"
+                      label={t('drawer.rulesFor', { name: agent.name })}
+                      title={access.askFirst ? t('drawer.askFirst') : undefined}
+                    >
+                      {access.askFirst ? (
+                        <ShieldCheck strokeWidth={1.75} />
+                      ) : (
+                        <Shield strokeWidth={1.75} className="opacity-50" />
+                      )}
+                    </IconButton>
+                  }
+                >
+                  <MenuCheckboxItem
                     checked={access.askFirst}
-                    onCheckedChange={(checked) => save(access, { askFirst: checked })}
-                  />
-                </div>
-              ) : null}
-              {!off && access.askFirst && KODA_TARGET !== 'pwa' ? (
-                <label className="flex items-center justify-between gap-2 pl-11.5 text-xs text-fg-muted">
-                  {t('common:guardrails.reply_in_place_risk', { agent: agent.name })}
-                  <Switch
-                    size="sm"
-                    checked={access.replyInPlace}
-                    onCheckedChange={(replyInPlace) => save(access, { replyInPlace })}
-                  />
-                </label>
-              ) : null}
+                    onCheckedChange={(askFirst) => save(access, { askFirst })}
+                  >
+                    {t('drawer.askFirst')}
+                  </MenuCheckboxItem>
+                  {access.askFirst && KODA_TARGET !== 'pwa' ? (
+                    <MenuCheckboxItem
+                      checked={access.replyInPlace}
+                      onCheckedChange={(replyInPlace) => save(access, { replyInPlace })}
+                    >
+                      {t('common:guardrails.reply_in_place_risk', { agent: agent.name })}
+                    </MenuCheckboxItem>
+                  ) : null}
+                </Menu>
+              )}
+              <Select
+                variant="plain"
+                size="sm"
+                value={access.access}
+                onValueChange={(value) => save(access, { access: value })}
+                options={options}
+                aria-label={t('drawer.accessFor', { name: agent.name })}
+              />
             </li>
           );
         })}

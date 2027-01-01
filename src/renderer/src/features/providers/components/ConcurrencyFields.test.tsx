@@ -6,7 +6,7 @@ import { createHarness, type Harness } from '@/services/data/test-harness';
 import { initI18n } from '@/shared/i18n';
 import en from '../i18n/en.json';
 import pt from '../i18n/pt-BR.json';
-import { ConcurrencyCard } from './ConcurrencyCard';
+import { ConcurrencyFields } from './ConcurrencyFields';
 
 let h: Harness;
 afterEach(() => {
@@ -17,7 +17,7 @@ afterEach(() => {
 
 function Live({ id }: { id: string }) {
   const provider = useProviderViews().data?.find((row) => row.id === id);
-  return provider ? <ConcurrencyCard provider={provider} /> : null;
+  return provider ? <ConcurrencyFields provider={provider} /> : null;
 }
 
 async function show(target: 'web' | 'pwa' = 'web') {

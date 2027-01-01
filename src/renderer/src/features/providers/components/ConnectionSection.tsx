@@ -2,16 +2,7 @@ import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Provider } from '@/domain';
-import {
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  Field,
-  Input,
-  toast,
-} from '@/design-system/primitives';
+import { Button, Field, Input, toast } from '@/design-system/primitives';
 import {
   REVEAL_OFFERED,
   connectWithKey,
@@ -25,11 +16,12 @@ import { errorText, reportError, setBaseUrl } from '../lib/actions';
 import { defaultBaseUrl } from '../lib/catalog';
 import { ApiKeyField } from './ApiKeyField';
 import { CredentialList } from './CredentialList';
+import { SectionTitle } from './SectionTitle';
 import { AuthMethodControl, SubscriptionAccount, useAuthView } from './SubscriptionAccount';
 import { TestCliConnection } from '../runtimes/ProbeLogin';
 import { TestConnectionButton } from './TestConnectionButton';
 
-export interface ConnectionCardProps {
+export interface ConnectionSectionProps {
   provider: Provider;
 }
 
@@ -37,7 +29,7 @@ export interface ConnectionCardProps {
  * The connection's sign-in method, its key (masked hint, reveal, replace), its credentials, base
  * URL and "Test connection" (L04 §9 item 5).
  */
-export function ConnectionCard({ provider }: ConnectionCardProps) {
+export function ConnectionSection({ provider }: ConnectionSectionProps) {
   const { t } = useTranslation('providers');
   const dates = useDates();
   const [editing, setEditing] = useState(false);
@@ -72,14 +64,13 @@ export function ConnectionCard({ provider }: ConnectionCardProps) {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('connection.title')}</CardTitle>
-        <AuthMethodControl provider={provider} />
-      </CardHeader>
-      <CardBody className="flex flex-col gap-4">
+    <section aria-labelledby="provider-connection" className="flex flex-col gap-3">
+      <SectionTitle id="provider-connection" action={<AuthMethodControl provider={provider} />}>
+        {t('connection.title')}
+      </SectionTitle>
+      <div className="flex flex-col gap-5">
         {error && current?.kind !== 'cli' && auth !== 'subscription' ? (
-          <div className="flex items-start gap-2.5 rounded-lg border border-danger-line bg-danger-soft p-3">
+          <div className="flex items-start gap-2.5 rounded-xl bg-danger-soft p-4">
             <TriangleAlert strokeWidth={1.75} className="mt-0.5 size-4 shrink-0 text-danger" />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-sm font-medium text-danger">
@@ -103,49 +94,46 @@ export function ConnectionCard({ provider }: ConnectionCardProps) {
           <SubscriptionAccount provider={provider} />
         ) : (
           <>
-            <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium text-fg-secondary">
-                {t('connection.apiKey')}
-              </span>
-              <ApiKeyField
-                maskedKey={provider.maskedKey}
-                editing={editing}
-                onEditingChange={setEditing}
-                onSave={onSave}
-                invalid={error}
-                {...(REVEAL_OFFERED && current?.kind === 'api-key'
-                  ? { onReveal: () => reveal(current.id) }
-                  : {})}
-              />
-            </div>
-            <BaseUrlField provider={provider} />
+            <ApiKeyField
+              maskedKey={provider.maskedKey}
+              editing={editing}
+              onEditingChange={setEditing}
+              onSave={onSave}
+              invalid={error}
+              {...(REVEAL_OFFERED && current?.kind === 'api-key'
+                ? { onReveal: () => reveal(current.id) }
+                : {})}
+            />
+            {provider.brand === 'custom' ? <BaseUrlField provider={provider} /> : null}
           </>
         )}
         <CredentialList provider={provider} />
-        {current?.kind === 'cli' ? (
-          <TestCliConnection
-            key={current.id + '-' + current.status}
-            provider={provider}
-            id={current.id}
-          />
-        ) : current ? (
-          <TestConnectionButton
-            resetKey={`${provider.maskedKey}-${current.id}`}
-            run={() =>
-              providerCommands.testConnection({ credentialId: current.id }).catch((caught) => {
-                reportError(caught);
-                return undefined;
-              })
-            }
-          />
-        ) : null}
-        {current?.lastTestedAt ? (
-          <p className="text-xs text-fg-muted">
-            {t('connection.lastTested', { date: dates.dateTime(current.lastTestedAt) })}
-          </p>
-        ) : null}
-      </CardBody>
-    </Card>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {current?.kind === 'cli' ? (
+            <TestCliConnection
+              key={current.id + '-' + current.status}
+              provider={provider}
+              id={current.id}
+            />
+          ) : current ? (
+            <TestConnectionButton
+              resetKey={`${provider.maskedKey}-${current.id}`}
+              run={() =>
+                providerCommands.testConnection({ credentialId: current.id }).catch((caught) => {
+                  reportError(caught);
+                  return undefined;
+                })
+              }
+            />
+          ) : null}
+          {current?.lastTestedAt ? (
+            <p className="text-sm text-fg-muted">
+              {t('connection.lastTested', { date: dates.dateTime(current.lastTestedAt) })}
+            </p>
+          ) : null}
+        </div>
+      </div>
+    </section>
   );
 }
 

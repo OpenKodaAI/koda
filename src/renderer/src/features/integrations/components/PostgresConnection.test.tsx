@@ -17,7 +17,7 @@ const timeout = () => screen.getByRole('spinbutton', { name: 'Query timeout (sec
 
 async function open() {
   render(<ConnectDialog />);
-  await screen.findByRole('radio', { name: 'Connection string' });
+  await screen.findByLabelText('Database connection string');
   return userEvent.setup();
 }
 
@@ -197,7 +197,7 @@ it('L16 AC 28: requires a separate named consent in Portuguese, and cancellation
   edit(screen.getByLabelText('Porta'), '5433');
   expect(screen.getByRole('checkbox', { name: /db.example.test.*5433/ })).not.toBeChecked();
   expect(screen.getByText(/certificado do servidor/)).toBeVisible();
-  await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+  await user.click(screen.getByRole('button', { name: 'Fechar' }));
   expect(harness.callsTo('secrets.createForm')).toHaveLength(0);
 });
 

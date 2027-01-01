@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { knownWindows } from '@/shared/models';
 import { ModelIcon } from '@/design-system/brands';
-import { Meter, Stat } from '@/design-system/primitives';
+import { Meter } from '@/design-system/primitives';
 import { formatPercent } from '@/shared/lib/format';
 import { useUsageLabel } from '../lib/use-usage-label';
 import { useProvidersData } from '../lib/data';
@@ -9,7 +9,7 @@ import { allModels, useProviders } from '../store';
 import { defaultRoles } from '../lib/role-icons';
 import { ProviderGlyph } from './ProviderGlyph';
 
-/** Right panel: model counts, limits across providers and current defaults. */
+/** Right panel: limits across providers and which model does what. */
 export function ProvidersSidePanel() {
   const { t } = useTranslation('providers');
   const usageLabel = useUsageLabel();
@@ -22,19 +22,6 @@ export function ProvidersSidePanel() {
 
   return (
     <div className="flex flex-col gap-6 p-4 text-sm">
-      <div className="grid grid-cols-2 gap-3">
-        <Stat
-          label={t('panel.enabled')}
-          value={models.filter((model) => model.enabled).length}
-          hint={t('panel.ofModels', { total: models.length })}
-        />
-        <Stat
-          label={t('panel.providers')}
-          value={connected.length}
-          hint={t('panel.ofProviders', { total: providers.length })}
-        />
-      </div>
-
       <section className="flex flex-col gap-3">
         <h2 className="text-2xs font-medium text-fg-muted">{t('panel.limits')}</h2>
         {withUsage.map((provider) => (

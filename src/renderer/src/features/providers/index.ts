@@ -5,6 +5,14 @@ export { resolveModelEffort, useModelEfforts } from './lib/effort';
 export { useKeyInput } from './lib/key-input';
 export { readPasted, type PastedSecret } from './lib/key-owner';
 export { KEY_PAGES } from './lib/key-pages';
+export {
+  connectAddress,
+  connectKey,
+  connectServer,
+  type LocalServer,
+  type TestOutcome,
+} from './lib/connect';
+export { useLocalServers, useLook } from './lib/use-local-servers';
 export { HostCliNote } from './runtimes/HostCliNote';
 export { RuntimeList } from './runtimes/RuntimeList';
 export { useComputerAccounts, type ComputerAccount } from './runtimes/use-computer-accounts';

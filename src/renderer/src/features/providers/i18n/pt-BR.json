@@ -1,11 +1,9 @@
 {
   "title": "Modelos",
-  "addProvider": "Adicionar provedor",
   "free": "Grátis",
   "tabs": {
     "providers": "Provedores",
-    "models": "Modelos",
-    "defaults": "Padrões"
+    "models": "Modelos"
   },
   "tier": {
     "flagship": "Topo de linha",
@@ -23,7 +21,7 @@
   },
   "list": {
     "active": "Conectados",
-    "available": "Disponíveis",
+    "available": "Adicionar",
     "modelsOn_one": "{{count}} modelo ativo",
     "modelsOn_other": "{{count}} modelos ativos"
   },
@@ -71,16 +69,15 @@
       "provider": "Provedor",
       "allProviders": "Todos os provedores",
       "capability": "Recurso",
-      "anyCapability": "Qualquer recurso"
+      "anyCapability": "Qualquer recurso",
+      "label": "Filtrar"
     },
     "sort": {
-      "label": "Ordenar por",
-      "name": "Ordenar: Nome",
-      "input": "Ordenar: Preço de entrada",
-      "output": "Ordenar: Preço de saída",
-      "context": "Ordenar: Contexto",
-      "asc": "Crescente",
-      "desc": "Decrescente"
+      "label": "Ordem",
+      "name": "Nome",
+      "input": "Entrada mais barata",
+      "output": "Saída mais barata",
+      "context": "Maior contexto"
     },
     "meta": "contexto de {{context}}",
     "unusable": "Conecte {{name}} para ativar os modelos.",
@@ -88,7 +85,8 @@
     "groupStatus": {
       "error": "chave recusada",
       "disconnected": "não conectado"
-    }
+    },
+    "all": "Todos os modelos"
   },
   "notConnected": {
     "title": "Conectar {{name}}",
@@ -112,7 +110,8 @@
     "remove": "Remover provedor",
     "removeTitle": "Remover {{name}}?",
     "removeDescription": "Os modelos dele são desativados e os agentes que os usam passam para o modelo reserva. Você pode conectar de novo quando quiser.",
-    "back": "Todos os provedores"
+    "back": "Todos os provedores",
+    "addressAndLimits": "Endereço e limites"
   },
   "drawer": {
     "enabled": "Ativo",
@@ -166,8 +165,7 @@
     }
   },
   "defaults": {
-    "title": "Padrões",
-    "description": "O modelo que cada tipo de trabalho usa, a menos que o agente escolha outro.",
+    "title": "O que cada modelo faz",
     "roles": {
       "chat": {
         "title": "Chat",
@@ -196,30 +194,26 @@
     "behaviour": "Quando algo dá errado",
     "fallbackModel": "Modelo reserva",
     "allowCrossing": "Usar outro provedor como reserva",
-    "allowCrossingHint": "Ao atingir um limite, a conversa é enviada ao provedor do modelo de reserva.",
-    "none": "Nenhum modelo"
+    "allowCrossingHint": "Ao atingir um limite, a conversa é enviada ao provedor do modelo de reserva."
   },
-  "add": {
-    "title": "Adicionar provedor",
-    "description": "Conecte um provedor de modelos, qualquer endpoint compatível com OpenAI ou um servidor local.",
-    "added": "Adicionado",
-    "compatible": "Endpoint compatível com OpenAI",
-    "local": "Local (Ollama / LM Studio)",
-    "name": "Nome",
-    "keyHint": "Guardada no chaveiro do sistema.",
-    "connectTitle": "Conectar {{name}}",
-    "doneTitle": "{{name}} está pronto",
-    "doneHint": "Os modelos dele estão ativos. Defina como padrão ou entregue a um agente.",
-    "doneHintEmpty": "Atualize os modelos para ver o que ele oferece e depois escolha os padrões.",
-    "chooseDefaults": "Escolher padrões",
-    "testAndAdd": "Testar e adicionar",
-    "testing": "Testando a conexão…"
+  "quick": {
+    "field": "Chave ou endereço",
+    "placeholder": "Cole uma chave ou um endereço",
+    "ownKey": "Chave de API, se precisar",
+    "connect": "Conectar",
+    "whose": "De quem é esta chave?",
+    "invalid": "A chave foi recusada. Confira e tente de novo.",
+    "error": "Sem resposta. Verifique sua conexão e tente de novo.",
+    "not_running": "Nada responde neste endereço.",
+    "kept": "Fica no chaveiro do sistema",
+    "found": "Encontrado neste computador",
+    "yourPlan": "Usa o seu plano",
+    "modelsHere_one": "{{count}} modelo, roda aqui",
+    "modelsHere_other": "{{count}} modelos, rodam aqui",
+    "use": "Usar",
+    "server": "Servidor de modelos"
   },
   "panel": {
-    "enabled": "Modelos ativos",
-    "ofModels": "de {{total}} disponíveis",
-    "providers": "Provedores",
-    "ofProviders": "de {{total}} conectados",
     "limits": "Limites de uso",
     "defaults": "Padrões"
   },
@@ -282,7 +276,8 @@
   "credentials": {
     "title": "Credenciais",
     "default": "Credencial padrão",
-    "rotate": "Usar {{label}} ao atingir o limite"
+    "rotate": "Usar {{label}} ao atingir o limite",
+    "atLimit": "Quando atingir o limite"
   },
   "runtime": {
     "name": {

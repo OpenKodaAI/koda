@@ -24,8 +24,11 @@ export const providersFeature: FeatureManifest = {
       icon: CirclePlus,
       keywords: ['provider', 'api key', 'model', 'connect'],
       run: ({ navigate }) => {
+        const { setTab, select, setAdding } = useProviders.getState();
+        setTab('providers');
+        select(null);
+        setAdding(true);
         navigate('/providers');
-        useProviders.getState().setAddOpen(true);
       },
     },
   ],
