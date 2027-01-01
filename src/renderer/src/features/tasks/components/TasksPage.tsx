@@ -1,17 +1,9 @@
-import { Columns3, List, ListChecks, Plus, Workflow } from 'lucide-react';
+import { Columns3, List, ListChecks, Plus } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import type { Task } from '@/domain';
-import {
-  Button,
-  ComingSoon,
-  IconButton,
-  Page,
-  PageHeader,
-  SegmentedControl,
-  Tooltip,
-} from '@/design-system/primitives';
+import { Button, ComingSoon, Page, PageHeader, SegmentedControl } from '@/design-system/primitives';
 import { coreTaskId, useAgentViews, useLeadAgent, useTaskCounts } from '@/services';
 import { translateMessage } from '@/shared/i18n/translate-message';
 import { RightPanelContent, usePageTab } from '@/shared/layout';
@@ -20,6 +12,7 @@ import { useBoardTasks } from '../store/use-board-tasks';
 import { useOpenTask } from '../store/use-open-task';
 import { useStates } from '../store/use-team-workflow';
 import { useTasksView, type TasksView } from '../store/view-store';
+import { ActiveFilters } from './ActiveFilters';
 import { LoadError } from './LoadError';
 import { TaskBoard } from './TaskBoard';
 import { TaskDrawer } from './TaskDrawer';
@@ -142,24 +135,23 @@ export function TasksPage() {
         count={counts?.open}
         actions={
           <>
-            <Tooltip content={t('workflowLink')}>
-              <IconButton
-                size="sm"
-                label={t('workflowLink')}
-                onClick={() => navigate('/tasks/workflow')}
-                className="mr-1"
-              >
-                <Workflow strokeWidth={1.75} />
-              </IconButton>
-            </Tooltip>
+            <TasksToolbar labels={labels} agents={agents} />
             <SegmentedControl<TasksView>
               size="sm"
               aria-label={t('view.label')}
               value={view.view}
               onValueChange={view.setView}
               options={[
-                { value: 'board', label: t('view.board'), icon: <Columns3 strokeWidth={1.75} /> },
-                { value: 'list', label: t('view.list'), icon: <List strokeWidth={1.75} /> },
+                {
+                  value: 'board',
+                  label: <span className="sr-only">{t('view.board')}</span>,
+                  icon: <Columns3 strokeWidth={1.75} />,
+                },
+                {
+                  value: 'list',
+                  label: <span className="sr-only">{t('view.list')}</span>,
+                  icon: <List strokeWidth={1.75} />,
+                },
               ]}
             />
             <Button
@@ -174,12 +166,9 @@ export function TasksPage() {
           </>
         }
       />
-      <TasksToolbar labels={labels} agents={agents} />
+      <ActiveFilters labels={labels} agents={agents} />
       {missing ? (
-        <p
-          role="alert"
-          className="mx-4 mb-2 flex items-center gap-2 rounded-lg bg-surface px-3 py-2 text-sm text-fg-secondary"
-        >
+        <p role="alert" className="flex items-center gap-2 px-6 pb-2 text-sm text-warning">
           <span className="flex-1">
             {opened.error ? translateMessage(opened.error.messageRef) : t('loadFailed')}
           </span>

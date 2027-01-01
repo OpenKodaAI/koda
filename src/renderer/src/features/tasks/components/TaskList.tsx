@@ -59,12 +59,12 @@ export function TaskList({ tasks, lists, agents, agentOrder, selectedId, onOpen 
       {groups.map((group) => {
         const isCollapsed = collapsed.includes(group.id);
         return (
-          <section key={group.id} role="listitem" className="mt-2">
+          <section key={group.id} role="listitem" className="mt-4">
             <button
               type="button"
               aria-expanded={!isCollapsed}
               onClick={() => toggleGroup(group.id)}
-              className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm font-medium outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
+              className="flex h-8 w-full items-center gap-2 rounded-xl px-2 text-left text-sm text-fg-secondary transition-colors duration-(--duration-fast) hover:bg-hover hover:text-fg"
             >
               <ChevronRight
                 strokeWidth={1.75}
