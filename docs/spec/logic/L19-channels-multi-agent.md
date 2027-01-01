@@ -266,8 +266,8 @@ and the new one, and says which members speak, in which order. The others stay s
 is in their context on their next turn (§5.9, §5.10).
 
 1. The run of the lead is queued in the transaction of the message, as without the setting, and
-   **waits** for the decision. `run.queued` carries `listening: true`. The scheduler does not start a
-   run that waits. Nothing else is stored: after a restart of the Core nobody decides any more, and
+   **waits** for the decision. `run.queued` carries `listening: true`, and so does the run in
+   `conversations.get` while it waits. The scheduler does not start a run that waits. Nothing else is stored: after a restart of the Core nobody decides any more, and
    the lead answers.
 2. When the lead is among those who speak, its run starts. Otherwise the run is **handed over** in
    place to the first of them: the same run takes the agent of that member, and its runtime, model,

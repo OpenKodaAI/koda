@@ -142,6 +142,7 @@ export class MockRuns {
       endedAt: null,
       updatedAt: at,
       sessionTaint: log.tainted.has(log.sessionId) ? 'tainted' : 'clean',
+      ...(options.listening ? { listening: true } : {}),
     };
     this.deps.sessions.putRun(log, run);
     this.replies.set(id, reply);
@@ -170,10 +171,9 @@ export class MockRuns {
       if (!this.listening.delete(runId)) return;
       const { run } = this.deps.sessions.run(runId);
       const [first, ...rest] = answers;
-      if (first && first.agentId !== run.agentId) {
-        this.deps.sessions.putRun(log, { ...run, agentId: first.agentId });
-        this.replies.set(runId, first);
-      }
+      const { listening: _, ...known } = run;
+      this.deps.sessions.putRun(log, { ...known, agentId: first?.agentId ?? run.agentId });
+      if (first && first.agentId !== run.agentId) this.replies.set(runId, first);
       for (const reply of rest) this.enqueue(log, reply, { inputMessageId: run.inputMessageId });
       this.deps.sessions.touch(log);
       this.dispatch(log);

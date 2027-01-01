@@ -17,9 +17,6 @@ beforeEach(async () => {
   resetChatStore();
   harness = createHarness({ target: 'web', params: 'live=off' });
   setDataLayerForTests(harness.layer);
-  renderChatPage(harness.layer, '/chat/launch');
-  await advance(100);
-  await screen.findByRole('textbox', { name: /Message #launch/ });
 });
 afterEach(() => {
   setDataLayerForTests(undefined);
@@ -31,6 +28,11 @@ const say = async (text: string) => {
   const conversationId = fixtureId('cnv', 'launch');
   await harness.client.sessions.send({ conversationId, text, uploadIds: [], delivery: 'queue' });
 };
+const open = async () => {
+  renderChatPage(harness.layer, '/chat/launch');
+  await advance(100);
+  await screen.findByRole('textbox', { name: /Message #launch/ });
+};
 /** The agents that wrote after the message, in their order. */
 const answeredAfter = (text: string) => {
   const rows = screen.getAllByRole('article');
@@ -40,6 +42,7 @@ const answeredAfter = (text: string) => {
 
 describe('a message to the group (L19 §5.1.1, §9)', { timeout: 60_000 }, () => {
   it('everybody reads it, and those it concerns answer one after another', async () => {
+    await open();
     const text = 'Rune and Juno, how do we stand?';
     await say(text);
     await advance(400);
@@ -56,6 +59,7 @@ describe('a message to the group (L19 §5.1.1, §9)', { timeout: 60_000 }, () =>
   });
 
   it('@everyone asks the whole channel without reading first, and the message stays', async () => {
+    await open();
     await say('@everyone good morning');
     await advance(400);
     expect(screen.queryByText('The team is reading…')).toBeNull();
@@ -66,6 +70,7 @@ describe('a message to the group (L19 §5.1.1, §9)', { timeout: 60_000 }, () =>
   });
 
   it('the lead answers what concerns nobody in particular, and everything once it is off', async () => {
+    await open();
     await say('Let us move it by a week');
     await advance(20_000);
     expect(answeredAfter('Let us move it by a week')).toEqual(['Nova']);
@@ -75,5 +80,15 @@ describe('a message to the group (L19 §5.1.1, §9)', { timeout: 60_000 }, () =>
     expect(screen.queryByText('The team is reading…')).toBeNull();
     await advance(20_000);
     expect(answeredAfter('Juno, and now?')).toEqual(['Nova']);
+  });
+
+  it('a channel opened while its members read shows the message too', async () => {
+    await say('Rune and Juno, are you there?');
+    await open();
+    expect(screen.getByText('The team is reading…')).toBeInTheDocument();
+    expect(screen.getByText('Rune and Juno, are you there?')).toBeInTheDocument();
+    expect(screen.queryByText('Queued')).toBeNull();
+    await advance(20_000);
+    expect(answeredAfter('Rune and Juno, are you there?')).toEqual(['Rune', 'Juno']);
   });
 });

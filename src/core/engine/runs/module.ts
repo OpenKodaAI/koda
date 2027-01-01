@@ -111,7 +111,10 @@ export function createEngineCore(deps: EngineRunsDeps) {
             order by queue_ord`,
         )
         .all(conversationId) as RunRow[];
-      return rows.map((row) => toRunView(ctx.db, row));
+      return rows.map((row) => ({
+        ...toRunView(ctx.db, row),
+        ...(channels.hooks.waits(row.id) ? { listening: true as const } : {}),
+      }));
     },
   };
 

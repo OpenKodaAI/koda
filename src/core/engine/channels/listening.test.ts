@@ -58,10 +58,13 @@ it('L19 AC 36: waits for the decision, and the member it names answers in place 
   expect(sent.disposition).toBe('queued');
   expect(queue(team)).toEqual(['Ada queued']);
   expect(asked[0]).toMatchObject({ runId: sent.runId });
+  const open = () => h.core.store.nonTerminal(team);
+  expect(open()).toMatchObject([{ id: sent.runId, listening: true }]);
   expect(asked[0]?.prompt).toContain('A1 Ada (lead)');
   expect(asked[0]?.prompt).toContain('New message:\nIs the contrast of the button enough?');
   await answer('A3');
   expect(queue(team)).toEqual(['Cléo running']);
+  expect(open()[0]).not.toHaveProperty('listening');
   expect(running(team)).toMatchObject({ id: sent.runId, purpose: 'chat', trigger: 'channel' });
   expect(h.request(sent.messageId)).toMatchObject({ mode: 'routed', root_run_id: null });
   expect(h.workers()).toMatchObject([
