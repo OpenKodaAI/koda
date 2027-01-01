@@ -59,7 +59,7 @@ export async function searchFixture(
   if (!conn) throw new Error('missing catalogue connection');
   const request = (
     await client.secrets.createForm({
-      purposeKey: 'providers.add.title',
+      purposeKey: 'providers.connection.title',
       fields: [
         { name: 'key', label: 'Key', kind: 'secret', required: true, secretKind: 'api-key' },
       ],

@@ -351,12 +351,8 @@
   },
   "identity": {
     "name": "Nome",
-    "namePlaceholder": "ex.: Iris",
     "role": "Função",
     "rolePlaceholder": "ex.: Gerente de releases",
-    "description": "Descrição",
-    "descriptionPlaceholder": "ex.: Quebra pedidos grandes em tarefas e mantém você informado.",
-    "descriptionHint": "Uma frase. Aparece nos cards e quando alguém menciona o agente.",
     "look": "Visual",
     "surprise": "Me surpreenda"
   },
@@ -713,7 +709,6 @@
     "delete": "Excluir rotina"
   },
   "artifacts": {
-    "view": "Visualização",
     "grid": "Grade",
     "list": "Lista",
     "allTypes": "Todos os tipos",

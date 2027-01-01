@@ -351,12 +351,8 @@
   },
   "identity": {
     "name": "Name",
-    "namePlaceholder": "e.g. Iris",
     "role": "Role",
     "rolePlaceholder": "e.g. Release manager",
-    "description": "Description",
-    "descriptionPlaceholder": "e.g. Breaks big asks into tasks and keeps you posted.",
-    "descriptionHint": "One sentence. Shown on cards and when someone mentions the agent.",
     "look": "Look",
     "surprise": "Surprise me"
   },
@@ -713,7 +709,6 @@
     "delete": "Delete routine"
   },
   "artifacts": {
-    "view": "View",
     "grid": "Grid",
     "list": "List",
     "allTypes": "All types",
