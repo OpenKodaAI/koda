@@ -11,7 +11,7 @@ import { LEGS } from './transport';
 const MISSING: Record<string, (path: string) => boolean> = {
   mock: (path) => PHONE_ONLY.test(path),
 };
-const SERVED: Record<string, number> = { mock: 636, real: 642 };
+const SERVED: Record<string, number> = { mock: 637, real: 643 };
 const connections = new Set(Object.keys(connectionMeta));
 for (const leg of LEGS) {
   const missing = MISSING[leg.name];
@@ -28,7 +28,7 @@ for (const leg of LEGS) {
           contractVersion: CONTRACT_VERSION,
           client: { kind: 'dev', version: '1' },
         });
-        expect(Object.keys(meta)).toHaveLength(642);
+        expect(Object.keys(meta)).toHaveLength(643);
         expect(expected).toHaveLength(SERVED[leg.name] ?? 0);
         expect(m6.size).toBe(88);
         expect(
