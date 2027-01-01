@@ -48,15 +48,16 @@ design system follows [Nocthly](https://github.com/ryan-mf-eloy/nocthly) (MIT).
 
 ## The first two minutes
 
-1. Pick the language and the theme.
-2. Connect a model. Paste a key and Koda tests it at once, or pick Ollama and it looks for it on this computer.
-3. Choose the first teammates, and say hello.
+1. Meet your team: tap who starts with you.
+2. Connect a model. What Koda finds on this computer (a signed-in CLI, Ollama) takes one press. Else paste a
+   key or an address: Koda knows whose it is and tries it at once.
+3. Open Koda and say hello.
 
-Everything else can wait: other providers, integrations, phones and hosts are in the settings, twelve
-pages in all, and what few people change is folded away.
+Language and theme come from your system. Everything else can wait: other providers, integrations,
+phones and hosts are in the settings, and what few people change is folded away.
 
 <p align="center">
-  <img src="docs/screenshots/welcome-dark.png" alt="The first screen: the team, the language and the theme" width="49%" />
+  <img src="docs/screenshots/welcome-dark.png" alt="The first screen: choose the team that starts with you" width="49%" />
   <img src="docs/screenshots/settings-appearance-dark.png" alt="Settings: twelve pages, one surface" width="49%" />
 </p>
 
