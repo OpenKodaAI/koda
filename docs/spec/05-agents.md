@@ -38,8 +38,8 @@ One page with one column (560px): who the agent is, then what it does. Nothing e
 
 "Create agent" (`mod+Enter`) is in the header. With something missing it opens the line of the first
 error, scrolls to it and the mascot says oops. What is typed is kept as a draft ("Draft saved"); "Start
-over" empties it after a question. After creating, the mascot has its moment (~1.2s) and the page of the
-new agent opens. There is no describe-and-generate entry: agents are the only place with AI.
+over" empties it after a question. After creating, the mascot has its moment (~1.2s) and the conversation
+with the new agent opens: what a person wants then is to ask it something. There is no describe-and-generate entry: agents are the only place with AI.
 
 The character reacts to what the user does with one short gesture (`Mascot` `reaction`), at most one at
 a time, latest wins, ≥ 900ms apart, so typing never makes it twitch (logic: `lib/reactions.ts`,

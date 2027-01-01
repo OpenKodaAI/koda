@@ -197,11 +197,8 @@
     "startOverTitle": "Start over?",
     "startOverBody": "What you filled in goes away. This can’t be undone.",
     "create": "Create agent",
-    "toastTitle": "{{name}} is ready",
-    "toastBody": "Opening the editor so you can fine-tune it.",
     "success": {
-      "title": "Say hi to {{name}}",
-      "hint": "Setting up memory and tools…"
+      "title": "Say hi to {{name}}"
     },
     "preview": {
       "unnamed": "Your agent"

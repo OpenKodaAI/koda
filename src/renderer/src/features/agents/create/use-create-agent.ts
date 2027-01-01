@@ -15,7 +15,7 @@ import {
 } from '@/services';
 import type { CreationForm } from '../lib/creation';
 
-/** The success moment stays short: the editor opens right after. */
+/** The success moment stays short: the conversation opens right after. */
 const CELEBRATE_MS = 1200;
 /** The open draft is saved after this much idle time (L10 §4.2, L30 §5.9 row 7). */
 export const DRAFT_IDLE_MS = 1_000;
@@ -118,7 +118,8 @@ function useResumeDraft(
 }
 
 /**
- * Creates the agent in the Core (`agents.create`, L10 §5.2), plays the success moment, then opens its editor. The form is kept as a draft meanwhile.
+ * Creates the agent in the Core (`agents.create`, L10 §5.2), plays the success moment, then opens the
+ * conversation with it. The form is kept as a draft meanwhile.
  */
 export function useCreateAgent(
   form: CreationForm,
@@ -157,15 +158,7 @@ export function useCreateAgent(
     const id = legacyEntityId(row.id);
     const agent = toAgentView(row, agentExtras(row.id));
     setCreated(agent);
-    toast({
-      tone: 'success',
-      title: t('create.toastTitle', { name: agent.name }),
-      description: t('create.toastBody'),
-    });
-    timer.current = window.setTimeout(
-      () => void navigate(`/agents/${id}?section=overview`),
-      CELEBRATE_MS,
-    );
+    timer.current = window.setTimeout(() => void navigate(`/chat/dm-${id}`), CELEBRATE_MS);
   };
 
   useResumeDraft(draftIdRef, resume, () => setOpen(true));

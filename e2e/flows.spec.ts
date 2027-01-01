@@ -161,7 +161,8 @@ test.describe('agents', () => {
     await main(page)
       .getByRole('button', { name: /^Create agent/ })
       .click();
-    await expect(page).toHaveURL(/agents\/[^/?]+\?section=overview/);
+    await expect(page).toHaveURL(/chat\/cnv_/);
+    await expect(main(page).getByRole('textbox', { name: /^Message / })).toBeVisible();
   });
 });
 
@@ -509,10 +510,11 @@ test.describe('closing round', () => {
     await main(page)
       .getByRole('button', { name: /^Create agent/ })
       .click();
-    await expect(page).toHaveURL(/agents\/[^/?]+\?section=overview/);
-    await page.evaluate(() => {
-      window.location.hash = window.location.hash.replace('section=overview', 'section=knowledge');
-    });
+    // The conversation with the new agent opens; the name in its title leads to the agent.
+    await expect(page).toHaveURL(/chat\/cnv_/);
+    const name = main(page).locator('a[href^="#/agents/agt_"]').first();
+    const address = await name.getAttribute('href');
+    await page.evaluate((to) => void (window.location.hash = `${to}?section=knowledge`), address);
     const expectKnowledge = async () => {
       await expect(list).toContainText('notes.md');
       await expect(list).toContainText('example.test/reference');

@@ -197,11 +197,8 @@
     "startOverTitle": "Começar de novo?",
     "startOverBody": "O que você preencheu some. Isso não pode ser desfeito.",
     "create": "Criar agente",
-    "toastTitle": "{{name}} está pronto",
-    "toastBody": "Abrindo o editor para você fazer os ajustes finos.",
     "success": {
-      "title": "Diga oi para {{name}}",
-      "hint": "Preparando memória e ferramentas…"
+      "title": "Diga oi para {{name}}"
     },
     "preview": {
       "unnamed": "Seu agente"
