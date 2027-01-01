@@ -32,7 +32,7 @@ export function ModelsSection({ provider }: ModelsSectionProps) {
           <h3 id="provider-models" className="text-fg-muted">
             {t('models.title')}
           </h3>
-          <p className="truncate text-fg-faint">
+          <p className="truncate text-fg-muted">
             {usable
               ? t('models.enabledOf', {
                   enabled: enabledCount(provider),

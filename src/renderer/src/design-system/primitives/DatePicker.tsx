@@ -127,7 +127,7 @@ export function DatePicker({
             className,
           )}
         >
-          <span className={cn('truncate', !selected && 'text-fg-faint')}>
+          <span className={cn('truncate', !selected && 'text-fg-muted')}>
             {value ? dates.in('UTC').date(value) : placeholder}
           </span>
           <Calendar strokeWidth={1.75} aria-hidden className="size-3.5 shrink-0 text-fg-muted" />

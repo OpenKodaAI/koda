@@ -78,7 +78,7 @@ export function AskLine({ lead }: AskLineProps) {
         onChange={(event) => setText(event.target.value)}
         onKeyDown={onKeyDown}
         containerClassName="h-15 gap-3"
-        className="text-xl placeholder:text-fg-faint"
+        className="text-xl placeholder:text-fg-muted"
         leading={
           lead ? <AgentAvatar agent={lead} size={34} showStatus={false} label={null} /> : undefined
         }

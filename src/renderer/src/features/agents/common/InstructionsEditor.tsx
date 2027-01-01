@@ -66,7 +66,7 @@ export function InstructionsEditor({
             aria-invalid={isInvalid || undefined}
             aria-describedby={field?.describedBy}
             placeholder={t('instructions.placeholder')}
-            className="absolute inset-0 size-full resize-none bg-transparent px-4 py-3 font-mono text-xs leading-5 text-fg outline-none placeholder:text-fg-faint"
+            className="absolute inset-0 size-full resize-none bg-transparent px-4 py-3 font-mono text-xs leading-5 text-fg outline-none placeholder:text-fg-muted"
           />
         ) : (
           <div className="absolute inset-0 overflow-auto px-4 py-3">

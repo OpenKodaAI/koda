@@ -85,7 +85,7 @@ export function Select<V extends string = string>({
           variant === 'plain' &&
             '-mr-3 w-auto bg-transparent px-3 hover:bg-hover data-[state=open]:bg-active',
           'group flex items-center justify-between text-left font-medium disabled:pointer-events-none disabled:opacity-40',
-          'data-[placeholder]:text-fg-faint [&_svg]:shrink-0',
+          'data-[placeholder]:text-fg-muted [&_svg]:shrink-0',
           className,
         )}
       >

@@ -124,7 +124,7 @@ export function ModelSelect({
       <span className="truncate text-fg">{inherit.label}</span>
     </>
   ) : (
-    <span className="truncate text-fg-faint">{labels.placeholder}</span>
+    <span className="truncate text-fg-muted">{labels.placeholder}</span>
   );
 
   return (
@@ -193,7 +193,7 @@ export function ModelSelect({
               <Command.Input
                 autoFocus
                 placeholder={labels.search}
-                className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-fg-faint"
+                className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-fg-muted"
               />
             </div>
             <Command.List className="max-h-80 min-h-0 overflow-y-auto p-1">

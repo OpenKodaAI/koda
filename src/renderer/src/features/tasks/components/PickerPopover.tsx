@@ -68,7 +68,7 @@ export function PickerPopover({
             onValueChange={onQueryChange}
             placeholder={searchPlaceholder}
             aria-label={searchPlaceholder}
-            className="h-control-md min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-fg-faint"
+            className="h-control-md min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-fg-muted"
           />
         </div>
         <Command.List

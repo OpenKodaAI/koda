@@ -40,9 +40,9 @@ export function HostGrants({ id, account, owed }: Props) {
         <label className="flex items-center justify-between gap-3">
           <span className="flex flex-col gap-1">
             {t('core.allow')}
-            {localOnly ? <span className="text-fg-faint">{t('database.local')}</span> : null}
+            {localOnly ? <span className="text-fg-muted">{t('database.local')}</span> : null}
             {account.expiresAt ? (
-              <span className="text-fg-faint">{t('core.onlyEvents')}</span>
+              <span className="text-fg-muted">{t('core.onlyEvents')}</span>
             ) : null}
           </span>
           <Switch

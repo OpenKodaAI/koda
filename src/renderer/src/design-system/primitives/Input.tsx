@@ -109,7 +109,7 @@ export function Input({
         aria-invalid={isInvalid || undefined}
         aria-describedby={describedBy ?? field?.describedBy}
         className={cn(
-          'h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-fg-faint',
+          'h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-fg-muted',
           className,
         )}
         {...props}

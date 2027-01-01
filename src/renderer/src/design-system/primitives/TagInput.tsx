@@ -102,7 +102,7 @@ export function TagInput({
             commit(draft + text);
           }
         }}
-        className="h-5 min-w-20 flex-1 bg-transparent px-1 outline-none placeholder:text-fg-faint"
+        className="h-5 min-w-20 flex-1 bg-transparent px-1 outline-none placeholder:text-fg-muted"
       />
     </div>
   );

@@ -65,7 +65,7 @@ export function CommentBox({ onSubmit, agents, canReopen }: CommentBoxProps) {
         className="border-0 bg-transparent px-1.5 py-1 shadow-none focus-within:ring-0 hover:border-0 focus-visible:ring-0 focus-visible:outline-none"
       />
       <div className="flex items-center justify-between gap-2 pl-1.5">
-        <span className="text-2xs text-fg-faint">
+        <span className="text-2xs text-fg-muted">
           <Kbd keys={['enter']} bare /> {t('activity.toSend')}
         </span>
         <span className="flex-1" />

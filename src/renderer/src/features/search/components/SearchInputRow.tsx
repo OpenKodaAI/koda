@@ -53,7 +53,7 @@ export function SearchInputRow({
                   })
                 : t('placeholder')
         }
-        className="h-full min-w-0 flex-1 bg-transparent text-base text-fg outline-none placeholder:text-fg-faint"
+        className="h-full min-w-0 flex-1 bg-transparent text-base text-fg outline-none placeholder:text-fg-muted"
       />
       <Kbd keys={['esc']} />
     </div>

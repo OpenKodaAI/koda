@@ -74,7 +74,7 @@ export function Combobox<V extends string = string>({
         <span
           className={cn(
             'flex min-w-0 items-center gap-2 truncate [&_svg]:shrink-0 [&_svg]:text-fg-muted',
-            !current && 'text-fg-faint',
+            !current && 'text-fg-muted',
           )}
         >
           {current ? (current.triggerIcon ?? current.icon) : null}
@@ -98,7 +98,7 @@ export function Combobox<V extends string = string>({
               <Search strokeWidth={1.75} className="size-4 shrink-0 text-fg-muted" />
               <Command.Input
                 placeholder={searchPlaceholder}
-                className="h-control-md min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-fg-faint"
+                className="h-control-md min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-fg-muted"
               />
             </div>
             <Command.List className="max-h-64 overflow-y-auto p-1">

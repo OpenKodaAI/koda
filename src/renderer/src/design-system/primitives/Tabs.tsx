@@ -99,7 +99,14 @@ export function Tabs({ value, onValueChange, items, size = 'md', label, classNam
               {item.icon}
               {item.label}
               {item.count !== undefined ? (
-                <span className="text-xs font-normal text-fg-muted tabular">{item.count}</span>
+                <span
+                  className={cn(
+                    'text-xs font-normal tabular',
+                    selected ? 'text-fg-secondary' : 'text-fg-muted',
+                  )}
+                >
+                  {item.count}
+                </span>
               ) : null}
             </span>
           </button>

@@ -103,7 +103,7 @@ export function TaskSubtasks({ task }: TaskSubtasksProps) {
           onChange={(event) => setDraft(event.target.value)}
           placeholder={t('subtasks.add')}
           aria-label={t('subtasks.add')}
-          className="h-8 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-fg-faint"
+          className="h-8 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-fg-muted"
         />
       </form>
     </div>

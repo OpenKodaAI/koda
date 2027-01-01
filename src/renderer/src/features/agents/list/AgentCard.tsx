@@ -32,6 +32,7 @@ export function AgentCard({ agent, paused = false }: AgentCardProps) {
       : live.mood;
   const state = paused ? t('list.paused') : t(`common:mood.${live.mood}`);
   const telling = isBusyMood(live.mood) || live.mood === 'waiting' || live.mood === 'error';
+  const line = paused ? state : telling ? (live.activity ?? state) : roleLabel(agent.role);
 
   return (
     <article
@@ -55,18 +56,13 @@ export function AgentCard({ agent, paused = false }: AgentCardProps) {
           <span className="flex max-w-full items-center gap-2">
             <StatusDot
               tone={paused ? 'neutral' : moodTone[live.mood]}
-              label={state}
+              // The line under the name says it too when there is something to say.
+              label={line === state ? undefined : state}
               className="shrink-0"
             />
             <span className="truncate text-base font-medium text-fg">{agent.name}</span>
           </span>
-          <span className="line-clamp-2 text-sm text-balance text-fg-muted">
-            {paused || telling
-              ? paused
-                ? state
-                : (live.activity ?? state)
-              : roleLabel(agent.role)}
-          </span>
+          <span className="line-clamp-2 text-sm text-balance text-fg-muted">{line}</span>
         </span>
       </Link>
       <Tooltip content={t('list.chatWith', { name: agent.name })}>

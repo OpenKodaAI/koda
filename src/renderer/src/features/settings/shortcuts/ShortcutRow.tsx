@@ -89,7 +89,7 @@ export function ShortcutRow({
           ) : shortcut.keys.length ? (
             <Kbd keys={shortcut.keys} />
           ) : (
-            <span className="text-xs text-fg-faint">{t('shortcuts.unassigned')}</span>
+            <span className="text-xs text-fg-muted">{t('shortcuts.unassigned')}</span>
           )}
         </button>
       </div>
