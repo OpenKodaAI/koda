@@ -1,29 +1,32 @@
 # 01 — Shell
 
 The frame that never changes: title bar on top, sidebar left, page in the middle, optional
-contextual panel right, status bar at the bottom. Owner: `app/shell`.
+contextual panel right, and a strip at the bottom with the navigation between what the team does and
+what the day costs. Owner: `app/shell`.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ ● ● ●  ◧  ‹ ›  │ tab │ tab │ tab │ +                              ◨      │ title bar 40
+│ ● ● ●  ◧  ‹ ›  │ tab │ tab │ tab │ +                              ◨      │ title bar 44
 ├───────────┬──────────────────────────────────────────┬───────────────────┤
 │           │                                          │                   │
 │  sidebar  │                 page                     │   right panel     │
 │  280      │            (bg-canvas, rounded)          │   360             │
 │           │                                          │                   │
 ├───────────┴──────────────────────────────────────────┴───────────────────┤
-│ status bar 28                                                            │
+│ team, usage           ( ⌂  ✉  ✓  ⚙  ☺  ▤ )            day, machine, stop │ strip 56
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
 ## Layout
 
-- Window background is `frame`. The sidebar sits directly on the frame (no card). The page and the
-  right panel are `canvas` cards with `rounded-xl` and a hairline border, separated by a 4px gap that
-  hosts the resize handle. 4px gap between the cards and the status bar / window edge on the right.
+- Window background is `frame` with a still light in violet and rose (`ambient`), so the black of the
+  page reads as an object. The sidebar sits directly on the frame. The page and the right panel are
+  `canvas` with `rounded-panel`, with a gap between them that hosts the resize handle.
+- Below 768px the window is a phone: the sidebar is a sheet, the title bar names the page, and the
+  navigation is at the thumb in the places themselves. A conversation or a form takes its room.
 - Minimum window 960×600. Below 1240px wide the right panel overlays the page instead of pushing it.
 
-## Title bar (40px, drag region)
+## Title bar (44px, drag region)
 
 Left to right:
 
@@ -58,12 +61,12 @@ there is none; the arrows of the title bar go through the whole history (R5773).
 - Shows what the current page passes through `<RightPanelContent>` (agent home in chats, task
   detail, source control…). Hidden entirely when the page provides nothing.
 - Width 360 by default, resizable 280–640 by dragging its left edge; double-click resets.
-- Opens/closes with a 240ms width + fade transition; the page reflows smoothly.
+- Opens and closes with a spring; the page reflows smoothly.
 
 ## Sidebar docking
 
 - Resizable 220–420 by dragging its right edge; double-click resets to 280.
-- Collapses to a 52px icon rail (see 02). The transition is a 240ms width tween.
+- Collapses to a 52px icon rail (see 02). The width moves with a spring.
 
 ## Keyboard
 

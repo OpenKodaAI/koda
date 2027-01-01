@@ -42,12 +42,12 @@ Outside the renderer: `src/contracts` (types, Zod schemas, the oRPC contract), `
 
 ## Rules
 
-1. **Tokens only.** No hex colors, no `px` font sizes, no Tailwind palette colors (`bg-zinc-900` does not exist here). Use `bg-surface`, `text-fg-muted`, `border-line`, `rounded-lg`, `text-sm`… See `docs/design-system.md`.
+1. **Tokens only.** No hex colors, no `px` font sizes, no Tailwind palette colors (`bg-zinc-900` does not exist here). Use `bg-control`, `text-fg-muted`, `rounded-2xl`, `text-sm`… What a page says has no box and no line around it. See `docs/design-system.md`.
 2. **No hard-coded UI text.** Every string goes in the feature's `i18n/en.json` **and** `i18n/pt-BR.json` (same keys — a test checks). The manifest names the English file only; `app/portuguese.ts` finds the other one by its folder. Read with `useTranslation('<feature id>')`; shared words live in the `common` namespace (`t('common:actions.save')`).
 3. **Data comes from `@/services`.** Features never import `@/mocks`. Read with `useQuery` or `usePagedQuery`, render a skeleton while nothing has arrived, and write with `useCommand` or `runCommand`.
 4. **Reuse primitives.** Before writing a button, menu, dialog, badge or input, look in `design-system/primitives`. If something is missing and generic, add it there (with a gallery entry); don't build a one-off in a feature.
 5. **Every routed page calls `usePageTab({ title, icon })`** and gives contextual side content through `<RightPanelContent>`.
-6. **Motion** uses the presets in `design-system/motion` and durations from tokens. Nothing over 300ms except ambient loops. Honour `useReducedMotion()`.
+6. **Motion** uses the presets in `design-system/motion`, and the springs and durations from tokens. Nothing may wait for an animation, and only ambient loops go on. Honour `useReducedMotion()`.
 7. **Accessibility.** Real `<button>`s, labels on icon buttons (`aria-label`), visible focus, keyboard reachable, WCAG AA contrast in both themes.
 8. Format numbers, tokens and money with `shared/lib/format.ts`, and every date or time with `useDates()`.
 9. Components: one per file, PascalCase file name, named export, props interface above it, under ~200 lines — split when larger. No default exports. No `any`.

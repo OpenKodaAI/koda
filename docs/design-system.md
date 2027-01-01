@@ -1,25 +1,31 @@
 # Koda design system
 
-Professional, minimal, calm. Neutral surfaces carry the interface; color appears only when it
-means something. Motion is quick and quiet. Agents are the one playful element.
+One dark surface, big quiet type, motion that answers the hand. The system follows
+[Nocthly](https://github.com/ryan-mf-eloy/nocthly) (MIT), adapted to a desktop app where people and
+agents work for hours (ADR 0201). Agents are the one playful element.
 
 Live reference: run `pnpm dev:web` and open `/#/_ds`.
 
 ## Principles
 
-1. **Neutral first.** Black, greys and white do the work. The primary action is the inverse of the
-   canvas (white on dark, near-black on light) — there is no brand accent color.
-2. **Color is a signal.** Green = on/done/healthy, yellow = working/attention, red =
-   failed/destructive, blue = information/links, violet = AI/memory. Never decorative.
-   **Selection is neutral, state is coloured:** checkboxes, radios, sliders, segmented controls,
-   tabs and primary buttons use the neutral accent; only a Switch that is _on_ (and success states)
-   is green.
-3. **Dense where you work, airy where you read.** Lists, code and settings are compact (13px, 28–32px
-   rows). Chat and documents get more room (14px, 22px line height, 720px measure).
-4. **One level of depth.** Frame → canvas → surface. Borders are hairlines; shadows only on things
-   that float (menus, dialogs, toasts).
-5. **Fast, never flashy.** Feedback ≤ 180ms, layout ≤ 240ms, ease-out. Loops only for live state.
-6. **Unread is bold, not just badged.** State is always shown two ways (shape/weight + color).
+1. **One surface.** What a page says lies on the page itself: black on dark, white on light. Groups
+   are made with space. Only what can be pressed, typed in or picked up as a thing (a task, an
+   image, a message) has a fill. There is never a box in a box, and no line between rows.
+2. **One thing at a time.** A view has at most one primary button (white on dark). What few people
+   need is in the `Ellipsis` menu, behind a `Fold` or shows when the pointer is near.
+3. **Show it, do not explain it.** A mark, a picture, a preview or the real thing before a sentence.
+   Words name things.
+4. **Automatic first.** Koda finds, fills in and decides what it can, says what it did, and lets the
+   person change it. A question is asked only when the answer changes what happens.
+5. **Almost no colour.** Green = done/healthy, yellow = working/attention, red = failed/destructive,
+   blue = information, violet = Koda itself, its agents and what is live. Never decorative.
+   **Selection is neutral:** checkboxes, radios, switches, sliders, segmented controls, tabs and
+   primary buttons use the accent, which is the inverse of the page.
+6. **Size and opacity make the order, not weight.** A hero is large and regular, a section title is
+   small and quiet, a detail is muted. Bold is rare.
+7. **Things move like things.** What changes place glides with a spring, what arrives rises a little,
+   one after another. Nothing waits for an animation, and reduced motion stills all of it.
+8. **Unread is bold, not just badged.** State is always shown two ways (shape or weight + colour).
 
 ## Tokens
 
@@ -30,9 +36,11 @@ design system.
 
 | Utility suffix                                  | Role                                                                    |
 | ----------------------------------------------- | ----------------------------------------------------------------------- |
-| `frame`                                         | window background behind panels                                         |
+| `frame`                                         | window around the page; `ambient` puts a still violet light on it       |
 | `canvas`                                        | page background                                                         |
-| `surface`                                       | cards, inputs, sidebar rows on hover target                             |
+| `control` / `-hover` / `-press`                 | what can be pressed or typed in, and a thing on the page                |
+| `thumb`                                         | the chosen part of a segmented control or of the navigation             |
+| `surface`                                       | the composer and other solid fills                                      |
 | `raised`                                        | elements on top of a surface                                            |
 | `overlay`                                       | menus, popovers, dialogs                                                |
 | `inset`                                         | wells: code blocks, terminals, quiet insets                             |
@@ -40,7 +48,8 @@ design system.
 | `fg` / `fg-secondary` / `fg-muted` / `fg-faint` | text: primary / secondary / labels / disabled-placeholder               |
 | `line` / `line-strong`                          | hairline / emphasized border                                            |
 | `accent` / `accent-hover` / `accent-fg`         | primary action fill and its text                                        |
-| `success` `warning` `danger` `info` `ai`        | semantic foregrounds                                                    |
+| `success` `warning` `danger` `info` `ai`        | semantic words and icons                                                |
+| `success-mark` `warning-mark` `danger-mark`     | the same state as a dot, bar or ring; brighter than the words on light  |
 | `…-soft` / `…-line`                             | tinted background / border for each semantic color                      |
 | `…-solid` + `on-solid`                          | filled semantic surface with white text (switch on, solid badge); 4.5:1 |
 | `track`                                         | off track of a Switch                                                   |
@@ -59,28 +68,29 @@ Per-agent and categorical colors are **hues**, not tokens: build them with
 
 ### Type
 
-Inter Variable (UI) and JetBrains Mono Variable (code, paths, ids, numbers in tables).
+Geist Variable (UI) and Geist Mono Variable (code, paths, ids).
 
-| Utility                 | Size / line       | Use                                                                                                     |
-| ----------------------- | ----------------- | ------------------------------------------------------------------------------------------------------- |
-| `text-3xs`              | 10 / 12           | uppercase micro labels only (`EffortPill` sm, offline badges), always `font-medium`+ with wide tracking |
-| `text-2xs`              | 11 / 16           | section headers (uppercase off; use `font-medium text-fg-muted`), meta, badges                          |
-| `text-xs`               | 12 / 16           | secondary rows, captions, status bar, kbd                                                               |
-| `text-sm`               | 13 / 20           | **default UI text**: lists, buttons, inputs, menus                                                      |
-| `text-base`             | 14 / 22           | chat messages, document body                                                                            |
-| `text-lg`               | 16 / 24           | page titles in headers, dialog titles                                                                   |
-| `text-xl`               | 20 / 28           | section heroes, big numbers                                                                             |
-| `text-2xl` / `text-3xl` | 24 / 32 · 32 / 40 | empty states, onboarding, report totals                                                                 |
+| Utility     | Size / line | Use                                                                                            |
+| ----------- | ----------- | ---------------------------------------------------------------------------------------------- |
+| `text-3xs`  | 10 / 12     | `EffortPill` sm only                                                                           |
+| `text-2xs`  | 11 / 16     | times in the sidebar, keycaps                                                                  |
+| `text-xs`   | 12 / 16     | captions, field labels, status bar                                                             |
+| `text-sm`   | 13 / 20     | **default UI text**: lists, buttons, menus; the detail of a row; the title of a section, muted |
+| `text-base` | 14 / 22     | the name in a row, chat messages, document body                                                |
+| `text-lg`   | 16 / 24     | dialog titles                                                                                  |
+| `text-xl`   | 18 / 26     | the page inside a page (settings, agent)                                                       |
+| `text-2xl`  | 23 / 30     | numbers, greetings                                                                             |
+| `text-3xl`  | 36 / 42     | the one number or question of a page                                                           |
 
-Weights: 400 body, 500 labels/buttons/titles, 600 only for big numbers and h1. Use `tabular` for
-numbers that change or align.
+Weights: 400 for text and for everything large, 500 for names, labels and buttons; `semibold` is the
+same 500. Large text is set tighter by the token. Use `tabular` for numbers that change or align.
 
 ### Space, size, radius
 
 - 4px grid: `gap-1`=4, `gap-2`=8, `gap-3`=12, `gap-4`=16, `gap-6`=24, `gap-8`=32.
 - Control heights: `h-control-xs` 24 · `h-control-sm` 28 · `h-control-md` 32 (default) · `h-control-lg` 36 · `h-control-xl` 40. Rows: `h-row` (32, or 28 in compact density).
-- Radius: `rounded-xs` 4 (kbd, checkbox) · `rounded-sm` 6 (badges, xs buttons, menu items) · `rounded-md` 8 (sm/md controls, rows) · `rounded-lg` 10 (lg controls, cards) · `rounded-xl` 14 (panels, dialogs) · `rounded-2xl` 20 (composer, large cards) · `rounded-bubble` 18 (chat bubbles) · `rounded-full`.
-- Page padding 24px; card padding 16px; panel padding 12px; list row padding-x 8px.
+- Radius: `rounded-xs` 4 (checkbox) · `rounded-sm` 6 (keycaps) · `rounded-md` 10 (rows) · `rounded-lg` 12 (menu items) · `rounded-xl` 14 (popovers) · `rounded-2xl` 20 (things on the page, dialogs) · `rounded-3xl` 24 (composer) · `rounded-panel` 22 (the page) · `rounded-bubble` 18 (chat bubbles) · `rounded-full` (every button, pill and single-line control).
+- Page padding 24px; between sections 40–56px; rows 44–52px without lines. A row that answers the pointer reaches 12px over the edge of the text (`-mx-3 px-3 rounded-xl hover:bg-hover`), so its words stay aligned with the rest.
 - Icons: lucide, `strokeWidth={1.75}`, 16px in controls and rows (`size-4`), 14px in dense meta (`size-3.5`), 20px in the rail. See [Icons](#icons).
 
 ### Control scale
@@ -88,19 +98,22 @@ numbers that change or align.
 Every control — `Button`, `IconButton`, `Input`, `SearchInput`, `Textarea`, `Select`, `Combobox`,
 `SegmentedControl`, pill `Tabs` — shares one scale. Pick the size by context, never by eye:
 
-| Size | Height | Text        | Padding-x | Icon  | Radius       | Use                                                                 |
-| ---- | ------ | ----------- | --------- | ----- | ------------ | ------------------------------------------------------------------- |
-| `xs` | 24     | `text-xs`   | 8         | 14    | `rounded-sm` | Button/IconButton only: inline chrome in rows, code headers, toasts |
-| `sm` | 28     | `text-sm`   | 10        | 14–16 | `rounded-md` | dense toolbars, filters, table headers                              |
-| `md` | 32     | `text-sm`   | 12        | 16    | `rounded-md` | **default**: forms, dialogs, settings, page headers                 |
-| `lg` | 36     | `text-base` | 14–16     | 16–18 | `rounded-lg` | onboarding, empty-state actions, hero dialogs                       |
+| Size | Height | Text        | Padding-x | Icon | Use                                            |
+| ---- | ------ | ----------- | --------- | ---- | ---------------------------------------------- |
+| `xs` | 24     | `text-xs`   | 10        | 14   | Button/IconButton only: inline chrome, toasts  |
+| `sm` | 28     | `text-sm`   | 12        | 14   | page headers, toolbars, filters                |
+| `md` | 32     | `text-sm`   | 14        | 16   | **default**: forms, dialogs, settings          |
+| `lg` | 36     | `text-base` | 20        | 16   | first use, empty-state actions, the hero field |
 
-- Fields: label above in `text-sm font-medium text-fg-secondary`, 6px to the control, hint or error
+All of them are capsules. A text field is a line on the page that lights up from the left with the
+keyboard; search is a filled capsule; a `Textarea` is a filled box.
+
+- Fields: label above in `text-xs text-fg-muted`, 6px to the control, hint or error
   6px below in `text-xs`. Placeholders are always `text-fg-faint`.
 - `Textarea` auto-grows by default (3 → 12 rows); pass `autoGrow={false}` for a fixed, resizable box.
 - `Select`/`Combobox` options are 32px rows with the same text size and icon column as the
   trigger; the chosen option is `font-medium` with a check on the right. Action menus stay at 28px rows.
-- Custom control-like elements in features use `h-control-*` and `rounded-md` so they line up.
+- Custom control-like elements in features use `h-control-*` and `rounded-full` so they line up.
 
 ### Elevation
 
@@ -112,18 +125,22 @@ Floating surfaces use `bg-overlay` + shadow; the shadow already includes a hairl
 
 ### Motion
 
-| Token             | Value                          | Use                                            |
-| ----------------- | ------------------------------ | ---------------------------------------------- |
-| `--duration-fast` | 120ms                          | hover, press, color                            |
-| `--duration-base` | 180ms                          | menus, tooltips, toggles, collapsibles closing |
-| `--duration-slow` | 240ms                          | panels, dialogs, layout, collapsibles opening  |
-| `ease-out`        | `cubic-bezier(.23,1,.32,1)`    | default for everything entering                |
-| `ease-in-out`     | `cubic-bezier(.65,0,.35,1)`    | things that move across the screen             |
-| `ease-spring`     | `cubic-bezier(.34,1.56,.64,1)` | small playful pops (reactions, mascots)        |
+| Token             | Use                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| `--duration-fast` | 120ms: colour under the pointer                                                                              |
+| `--duration-base` | 180ms: fades                                                                                                 |
+| `--duration-slow` | 240ms: bars and charts that change their value                                                               |
+| `ease-out`        | default for fades and colour                                                                                 |
+| `ease-press` …    | the springs below as CSS curves, with their own durations (`--duration-press`, `-control`, `-page`, `-open`) |
 
-Press feedback: `active:scale-[0.94]` (built into `Button` and `IconButton`). Enter = fade + 4–6px rise or 0.96 scale; exit =
-fade only, faster. Lists stagger 20–30ms, max 8 items. Use the `design-system/motion` presets through
-`useVariants`, which makes them instant under reduced motion.
+Springs (`spring` in `tokens/index.ts`, for `motion/react`), each for one kind of movement: `press` a
+button under the pointer, `control` a selection, switch or menu, `page` one screen that gives way to
+another, `route` the navigation, `compact` a small thing that appears, `open` and `close` a panel.
+
+Press feedback is built into `Button` and `IconButton`. What arrives fades in and rises a few pixels,
+18ms after the one before it, eight at most; what leaves only fades, faster. A selection glides from
+the old place to the new one instead of blinking. Use the `design-system/motion` presets, which are
+instant under reduced motion.
 
 ## Components
 
@@ -136,38 +153,40 @@ translated strings for `label`, `closeLabel`, `clearLabel`, `removeLabel`…
 
 **Actions**
 
-- `Button` — `variant`: `primary | secondary | ghost | outline | danger` (default `secondary`); `size`: `xs | sm | md | lg` (24/28/32/36, default `md`); `icon`, `iconRight`, `loading`, `kbd` (key list), `asChild`. `buttonVariants` gives the classes for non-button elements.
+- `Button` — `variant`: `primary | secondary | ghost | outline | danger` (default `secondary`); `size`: `xs | sm | md | lg` (24/28/32/36, default `md`); `icon`, `iconRight`, `loading`, `kbd` (key list; not on a phone), `compact` (on a phone only the icon, with the same name), `asChild`. `buttonVariants` gives the classes for non-button elements.
 - `IconButton` — required `label` (aria-label + tooltip), icon as `children`; `size` `xs | sm | md | lg` (same heights as Button), `variant`, `active`.
 - `ButtonGroup` (`attached`), `SplitButton` (`options`, `onSelect`, `selected`, `menuLabel`), `Link` (`variant` `default | muted`, `external`, `asChild`).
 
 **Inputs** — controlled with `value` + `onValueChange` unless noted.
 
-- `Input` — native input props plus `size` (`sm | md | lg`, 28/32/36), `leading`, `trailing`, `invalid`, `containerClassName`. Give it a label (`Field`) or `aria-label`. Number fields are `type="number"` with the unit in `trailing`. `controlFrame` / `controlSize` give the same metrics to custom fields.
+- `Input` — native input props plus `size` (`sm | md | lg`; `lg` is for the one question of a page), `variant` (`line` default, `pill` for search and toolbars), `leading`, `trailing`, `invalid`, `containerClassName`. Give it a label (`Field`) or `aria-label`. Number fields are `type="number"` with the unit in `trailing`. `controlFrame` / `controlSize` give the same metrics to custom fields.
 - `Textarea` (`autoGrow` default **on**, `minRows` 3, `maxRows` 12, `invalid`), `SearchInput` (`value`, `onValueChange`, `clearLabel`, `kbd`; Esc clears).
-- `Select` and `Combobox` — `options: { value, label, description?, icon?, triggerIcon?, disabled? }[]`, `placeholder`, `size`, `invalid`; Combobox adds `searchPlaceholder`, `emptyText`. Option icons sit centred against the label and description. `triggerIcon` is what the closed control shows instead of `icon` when the list's visual would not fit the control height (agent pickers: `md` avatar in the list, `sm` in the trigger).
-- `Checkbox` and `Switch` — Radix props (`checked`, `onCheckedChange`) plus `label`, `description` (Checkbox) / `size` `sm | md` (Switch). Switch on = green track (`success-solid`), off = grey `track`, white thumb, focus ring; Checkbox checked = neutral accent.
+- `Select` and `Combobox` — `options: { value, label, description?, icon?, triggerIcon?, disabled? }[]`, `placeholder`, `size`, `invalid`, `variant` (`fill` default; `plain` is the value and its chevrons without a fill, for the right end of a `ControlRow`); Combobox adds `searchPlaceholder`, `emptyText`. Option icons sit centred against the label and description. `triggerIcon` is what the closed control shows instead of `icon` when the list's visual would not fit the control height (agent pickers: `md` avatar in the list, `sm` in the trigger).
+- `Checkbox` and `Switch` — Radix props (`checked`, `onCheckedChange`) plus `label`, `description` (Checkbox) / `size` `sm | md` (Switch). On and checked are the neutral accent, off is the grey `track`.
 - `RadioGroup` (`options`, `variant` `default | card`, `orientation`), `SegmentedControl` (`options` — each may be `disabled` with a `disabledHint` such as "Coming soon", shown as a tooltip and read with the option —, `size` `sm | md | lg`, `fullWidth`), `Slider` (`min`, `max`, `step`, `marks`, `getValueText`, `onValueCommit`).
-- `EffortSlider` (`value: ReasoningEffort`, `onValueChange`, `levels` of the model, `model?: { slug, provider }` for the drawing, `labels: Record<ReasoningEffort, string>`, `aria-label`, `disabled`) — the one reasoning-effort control, adapted from Nocthly (R5785). Black in both themes: a rounded plate with the name of the level, and under it a thin white line with a dot per level and a round white knob that slides and snaps with a spring. The whole of it is the slider: drag or click anywhere, arrows, Page Up/Down, Home/End; `role="slider"`, value spoken from `labels`. Levels are always those of the model; none or unknown renders nothing. At the last level of the model the plate becomes a coloured band with a drawing on the right (`EffortDrawing`), and below it there is none. Never use `Slider` or a `SegmentedControl` for effort.
+- `EffortSlider` (`value: ReasoningEffort`, `onValueChange`, `levels` of the model, `model?: { slug, provider }` for the drawing, `labels: Record<ReasoningEffort, string>`, `aria-label`, `disabled`) — the one reasoning-effort control, adapted from Nocthly (R5785). A rounded plate with the name of the level, and under it a thin line with a dot per level and a round knob, in the colours of the theme, that slides and snaps with a spring. The whole of it is the slider: drag or click anywhere, arrows, Page Up/Down, Home/End; `role="slider"`, value spoken from `labels`. Levels are always those of the model; none or unknown renders nothing. At the last level of the model the plate becomes a coloured band with a drawing on the right (`EffortDrawing`), and below it there is none. Never use `Slider` or a `SegmentedControl` for effort.
 - `EffortDrawing` (`model`, `look` `band | chip`; in `design-system/effort`) — the drawing of the last level, one per line of models: a mosaic with a face in the colour of each Claude line; ripple, rays, hills and moon in dots for GPT; Gemini by its name (Carbon lattice, Neon tubes, Helium bubbles, Hydrogen orbit, Flash streaks, Flash-Lite sparks, otherwise aurora); ripple for any other maker. Drawn frame by frame on a canvas with the formulas of the original, 30 times a second (16 in the chip), only while it is on screen and the window is visible; one still picture with reduced motion. Its colours are its own and not tokens, the one exception to neutral first. `/_ds?s=effort` shows all of them.
 - `EffortPill` (`effort`, `label`, `size` `sm | md`) — the effort shown in summaries (reviews, previews, headers, next to a model name): uppercase, wide tracking, stronger per level without a colour (quiet → medium → high on `selected` → max on the accent). Not for a model without levels. AA in both themes.
-- `ModelSelect` (`providers`, `value: string | null`, `onValueChange`, `labels: { placeholder, search, empty, context(tokens), price(input, output), tier, offline? }`, `inherit?: { label, description? }`, `variant` `field | ghost`, `size`, `side`, `align`, `footer?`, `triggerAddon?`, `runtimeInTrigger?` (`false` says what runs the model in the list only), `id`, `aria-label`, `disabled`, `contentClassName`) — the only way to pick a model. Popover + search; one group per provider with its logo; each option shows model icon, name, tier, context window and price, with the check on the right. Only connected providers and enabled models are offered; the current model stays listed (with an "offline" badge on its provider) if it is not. `inherit` adds a first option whose value is `null` ("Agent's model"). `field` matches `Select`; `ghost` is the compact toolbar button (the chat composer passes an `EffortSlider` as `footer` and the name of the level as `triggerAddon`). `atMaximumEffort` puts the drawing of the model behind the trigger, smaller and slower. Never render a plain list of model names.
+- `ModelSelect` (`providers`, `value: string | null`, `onValueChange`, `labels: { placeholder, search, empty, context(tokens), price(input, output), tier, offline? }`, `inherit?: { label, description? }`, `variant` `field | ghost | plain`, `size`, `side`, `align`, `footer?`, `triggerAddon?`, `runtimeInTrigger?` (`false` says what runs the model in the list only), `id`, `aria-label`, `disabled`, `contentClassName`) — the only way to pick a model. Popover + search; one group per provider with its logo; each option shows model icon, name, tier, context window and price, with the check on the right. Only connected providers and enabled models are offered; the current model stays listed (with "offline" next to its provider) if it is not. `inherit` adds a first option whose value is `null` ("Agent's model"). `field` matches `Select`; `ghost` is the compact toolbar button (the chat composer passes an `EffortSlider` as `footer` and the name of the level as `triggerAddon`). `atMaximumEffort` puts the drawing of the model behind the trigger, smaller and slower. Never render a plain list of model names.
 - `Field` — `label`, `hint`, `error`, `optional` + `optionalLabel`, `htmlFor`; wraps one control and wires ids (`useField` inside custom controls).
 - `DatePicker` (`value: 'YYYY-MM-DD'`, `onValueChange`, `placeholder`, `labels`, `clearable`, `locale`) — a field with its own month calendar; value, month and weekdays follow the app language. Use it instead of `<input type="date">`, which follows the operating system. Arrow keys move between days. For a time of day, use a `Select` of formatted times for the same reason.
+- `ControlRow` (`title`, `icon`, `description`, `info`, `control`) — a word on the left and its control on the right, straight on the page: the row of settings, agents and dialogs. `description` is what the reader must see; `info` is background behind a mark that shows when the row is under the pointer or has the keyboard.
+- `Fold` (`title`, `value`, `defaultOpen`, `level`) — what few people need, as one line that opens in place. `value` says what it holds now, such as how many things were changed.
 - `FileDrop` (`onFiles`, `title`, `hint`, `accept`, `multiple`), `TagInput` (`value: string[]`, `validate`, `max`, `removeLabel`).
 
 **Display**
 
-- `PageHeader` — `title`, `description`, `icon`, `actions` and `back` (`{ label, onClick }`): on a page below another, the way back takes the place of the icon.
 - `Badge` — `tone`: `neutral | success | warning | danger | info | ai`; `variant`: `quiet` (default: text, optional `dot` or icon, no box) `| soft` (tinted chip) `| solid` (filled, white text); `size` `sm | md`. With `dot`, quiet text stays neutral and the dot carries the tone.
 - `Tag` (`hue`, `variant` `quiet | chip`, `onRemove`, `removeLabel`) — quiet muted text by default, a chip when removable. `Kbd` (`keys`, renders `mod` per platform; `formatKeys` for strings), `CodeText`.
 - `Text` (`variant`: `heading | title | label | body | secondary | meta | overline | display`, `as`, `truncate`) and `textStyles` (the same recipes as class strings).
 - `Avatar` — people (initials from `name`, optional `src`, `size` `xs…xl`, `hue`). Agents use `AgentAvatar`.
-- `Card` (`interactive`, `variant` `outline | flat | ghost`) with `CardHeader`, `CardTitle` (title level), `CardDescription` (secondary level), `CardBody`, `CardFooter` (no divider). `Separator`, `KeyValue` (`items`, `divided`).
+- `Card` (`interactive`, `variant` `outline | flat | ghost`) with `CardHeader`, `CardTitle` (title level), `CardDescription` (secondary level), `CardBody`, `CardFooter`. A card is a thing that can be opened, moved or picked, never a frame around a part of a page. `Separator`, `KeyValue` (`items`).
 - `Progress` (`value` or indeterminate, `tone`), `Meter` (usage bar: `value` 0–100, `warnAt`, `criticalAt`, `valueText`), `RingProgress` (same thresholds, `size`, `children` in the middle).
 - `Skeleton` (`lines`; low-contrast blocks with a slow sheen), `Spinner` (`size`, `label`), `StatusDot` (`tone`, `size` 6/8, `pulse`, `label`), `StatusGlyph` (`status`: an `AgentStatus`, `label`).
 - `InfoTip` (`children`, `side`) — the explanation of a label behind a quiet mark: opens on hover, focus or a tap, and stays in the page for a screen reader. `Field` takes it as `info`.
 - `EmptyState` (`icon`, `title`, `description`, `action`, `size`), `Stat` (`label`, `value`, `hint`, `trend` shown as quiet coloured text, `invertTrend`), `AnimatedNumber` (`value`, `format`), `Timestamp` (`date`; relative, full date in `title`).
-- `DataTable` — `columns`, `rows`, `getRowId`, `onRowClick`, `selectedId`, `defaultSort`, `empty`, `density`. Sorting is built in (`sortRows`).
+- `DataTable` — `columns`, `rows`, `getRowId`, `onRowClick`, `selectedId`, `defaultSort`, `empty`, `density`. Sorting is built in (`sortRows`). No lines: a row answers the pointer with a round fill.
+- `Tick` (`size`, `label`) — a tick that draws itself when it appears. `StepDots` (`count`, `current`, `label`) — where a short sequence is, as one bar among dots.
 
 **Overlays**
 
@@ -179,8 +198,9 @@ translated strings for `label`, `closeLabel`, `clearLabel`, `removeLabel`…
 
 **Navigation & layout**
 
-- `Page` → `PageHeader` (`title`, `icon`, `description`, `count`, `actions`, `tabs`) → optional `PageToolbar` → `PageBody` (`padded`, `maxWidth`, `viewportRef`). Every routed page uses this frame.
-- `Tabs` (`items`, `value`, `onValueChange`, `variant` `underline | pill`, `size`, `label`) with `TabPanels`/`TabPanel`.
+- `Page` → `PageHeader` (`title`, `back` (`{ label, onClick }`), `mark`, `description`, `count`, `search`, `actions`, `tabs`; no icon, which the navigation already shows; on a phone the search has a line of its own) → optional `PageToolbar` → `PageBody` (`padded`, `maxWidth`, `viewportRef`). Every routed page uses this frame.
+- `Tabs` (`items`, `value`, `onValueChange`, `size`, `label`) with `TabPanels`/`TabPanel`: a capsule whose thumb glides to the chosen part.
+- `PageNav` (`items` — `id`, `label`, `apart?`, `faint?`, `mark?` —, `value`, `onSelect`, `label`, `compact`) — the pages inside a page (settings, an agent) as plain words; a small mark glides to the open one. `compact` is one line to swipe, for a narrow page.
 - `Collapsible` (`trigger` node or `(open) => node`), `Accordion` + `AccordionItem`, `ScrollArea` (`orientation`, `viewportRef`), `ResizeHandle` (`side`, `onResize`, `label`, keyboard steps via `min`/`max`/`step`).
 - `Breadcrumbs` (`items`), `Toolbar` (+ `ToolbarSeparator`, `ToolbarSpacer`), `ListRow` (`title`, `subtitle`, `leading`, `meta`, `trailing`, `trailingOnHover`, `selected`, `unread`, `size`), `SectionHeader` (`title`, `count`, `collapsed`, `onToggle`, `actions`), `Stepper` (`steps`, `current`, `onStepClick`).
 
@@ -411,9 +431,10 @@ Calm surfaces, few boxes, clear hierarchy. Feature screens follow these; reviewe
 
 **Type hierarchy (three levels per row)**
 
-- Title: `text-base font-medium text-fg` (`textStyles.title`; `label` = `text-sm font-medium` in dense lists).
-- Secondary: `text-sm text-fg-secondary` — one supporting sentence, never two.
+- Name: `text-base text-fg`; `font-medium` where the row is a thing with a name of its own.
+- Detail: `text-sm text-fg-muted` — one short line under or beside the name, never two.
 - Meta: `text-xs text-fg-muted` — counts, times, ids, joined with `·` on one line.
+- Title of a section: `text-sm text-fg-muted`, above its rows, without a line.
 - Don't add a fourth colour or size to a row; drop or merge information instead.
 
 **Pills and badges**
@@ -430,12 +451,12 @@ Calm surfaces, few boxes, clear hierarchy. Feature screens follow these; reviewe
 
 **Boxes and lines**
 
-- One container level: a bordered card may hold rows, not more bordered cards. Inside a panel use
-  `Card variant="flat"` or no card at all.
-- Separate with space first, a hairline second, a box last. Lists inside a card use dividers
-  (`divide-y divide-line`) or spacing, not per-row borders.
-- Card footers have no divider line; settings groups are one bordered card with hairline-divided
-  rows (label on the left, control on the right).
+- No box around a part of a page: not around settings, a list, a chart or a form. Space makes the
+  group, and its title says what it is.
+- A fill is for a thing: a task on the board, a template to pick, a message, a code block, a notice
+  that needs an answer. Inside it there are no more fills but those of its controls.
+- No line between rows, under a header, above a footer or beside a panel. The exceptions are the line
+  of a text field, the hunks of a diff and the connectors of a pipeline.
 - Icons in a row: one leading icon or avatar, at most two trailing actions (on hover when not
   primary).
 - Empty states: one illustration or icon, one title (`text-base`), at most one short sentence, one action. The same action is not in the header at the same time.
@@ -445,8 +466,8 @@ Calm surfaces, few boxes, clear hierarchy. Feature screens follow these; reviewe
 A screen is read by its shape first. Words name things; they do not explain the screen.
 
 - A section has a title and no subtitle. A row is a label and its control. The explanation, if one
-  is needed, goes into an `InfoTip` after the label (settings rows and groups, `SectionFrame` and
-  `Field` do this by themselves).
+  is needed, goes into an `InfoTip` after the label (`ControlRow`, `SettingRow` and `Field` do this by
+  themselves), and the mark of it shows when the row is under the pointer.
 - Always in sight, never in an `InfoTip`: a state, an error, a cost, a risk, what an action that
   cannot be undone does, and what the reader has to do next. `SettingRow` takes these as
   `description`, or keeps its text with `explain`.
@@ -467,10 +488,10 @@ A screen is read by its shape first. Words name things; they do not explain the 
 
 ## Patterns
 
-- **Lists**: row height `h-row`, `rounded-md`, hover `bg-hover`, selected `bg-selected` + `text-fg`. Trailing meta in `text-xs text-fg-muted tabular`.
-- **Section headers**: `text-2xs font-medium text-fg-muted`, chevron on hover, actions on hover.
-- **Cards**: `bg-surface border border-line rounded-lg`; no shadow; title `text-base`, description `text-sm text-fg-secondary`.
-- **Forms**: label above control (`text-sm font-medium text-fg-secondary`), hint below in `text-xs text-fg-muted`; `md` controls; settings rows are the label left (explanation in an `InfoTip`), control right.
+- **Lists**: rows of 44–60px on the page, `rounded-xl`, hover `bg-hover`, selected `bg-selected`. Actions of a row show on hover and with the keyboard; on a touch screen they are always there. Dense lists of code and menus keep `h-row`.
+- **Section headers**: `text-sm text-fg-muted`, with a quiet action at the right end when there is one.
+- **Cards**: `bg-control rounded-2xl`, hover `bg-control-hover`; no border, no shadow; name `text-base`, detail `text-sm text-fg-muted`.
+- **Forms**: one question as a large field when the page has one; the rest as `ControlRow`s; what has a good default goes into a `Fold` named "Advanced".
 - **Empty states**: mascot (`sleeping` or `idle`, `xl`), one-line title, one-line hint, one primary action.
 - **Loading**: calm skeletons that match the final layout (blocks for text lines, circles for avatars); `MascotLoader` (`page`, `inline`, `typing`) when an agent or Koda is doing the work; `Spinner` only for generic system waits.
 - **Destructive actions**: `danger` variant + `ConfirmDialog` naming the thing being removed.

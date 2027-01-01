@@ -10,17 +10,17 @@ and the workflow commands (L17 §3.3); task counts come from `tasks.counts`.
   Labels · Automations**; the open tab lives in the URL (`?tab=labels`, `?tab=automations`;
   Statuses is the default and has no parameter).
 - One centred column (max 760px), like the settings pages. No right panel.
-- Skeleton (headings + a card of rows) while the data loads.
+- Skeleton (headings + rows) while the data loads.
 - ⌘K: "Edit task workflow" (`tasks.workflow`, title `tasks:workflow.command`).
 
 ## Statuses
 
 - One line runs from the top to the bottom, through every kind in order: **Set by agents · Backlog ·
-  Unstarted · Started · In review · Completed · Cancelled**. On the line stands the kind with an info
-  tip on what it means and a `+` that adds a state to it; beside it (under it on a phone), the states.
+  Unstarted · Started · In review · Completed · Cancelled**. On the line stands the kind; an info
+  tip on what it means and a `+` that adds a state to it show when the pointer is near; beside it (under it on a phone), the states.
 - **Set by agents** has the fixed _Needs you_ state. Agents put a task there when they are blocked on
   the user; it has no menu and no `+`, and cannot be edited, moved or removed.
-- Row (44px, hairline-divided card): drag handle (in the gutter left of the card, on hover or
+- Row (44px, on the page): drag handle (in the gutter left of it, on hover or
   focus), `StateGlyph` in the state's colour, name, description (muted, truncated), task count
   ("3 tasks", hidden at zero) and `⋯` (Edit, Move up, Move down, Delete). Double-click also edits.
 - **Edit / add inline**: the row becomes a form — glyph preview, name, description, colour swatches

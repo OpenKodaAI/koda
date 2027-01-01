@@ -18,7 +18,7 @@ queues (L06), context accounting (L07), model profiles and fallback triggers (L0
 ledger and the token and cost fields of `AgentStats` (L21 §5.9.10).
 
 Screens served: `/agents` (grid and Templates tab), `/agents/new`, `/agents/:agentId` (every editor
-section), the Agent Home panel, `/welcome` step 3, every mascot avatar in the app (live mood).
+section), the Agent Home panel, `/welcome` step 1, every mascot avatar in the app (live mood).
 
 ## 2. Data model
 
@@ -1101,7 +1101,7 @@ The agent grid accepts files and folders via picker grants. The review dialog is
 | `live-store`, avatars                                    | `agents.live`                                                                                                                                     | `activity` rendered from a message ref                                                                                                                                                                    |
 | Agents grid                                              | `agents.list` (`AgentSummary`)                                                                                                                    | add a `modelStatus` warning on cards; new "Archived" filter not required (archived listed in Settings → Agents, L26)                                                                                      |
 | Agent menu                                               | `agents.export`, `agents.importStage/Commit`                                                                                                      | new: "Export…" in `⋯`; "Import agent" in the grid header menu with a review dialog                                                                                                                        |
-| `/welcome` step 3                                        | `onboarding.starterTeam`, `onboarding.createTeam`                                                                                                 | —                                                                                                                                                                                                         |
+| `/welcome` step 1                                        | `onboarding.starterTeam`, `onboarding.createTeam`                                                                                                 | —                                                                                                                                                                                                         |
 
 ## 10. Acceptance criteria
 

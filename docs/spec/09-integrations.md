@@ -4,28 +4,21 @@ Connect the tools agents can use. Owner: `features/integrations`.
 
 ## Page (`/integrations`)
 
-One scrolling catalog, no tabs and no side rail.
+One scrolling page, no tabs, no filters and no side rail. Header: the way back, "Integrations", search
+("Search apps and MCP servers", which also matches account names and handles) and `+`, "Add MCP
+server".
 
-- **Hero**: large title "Integrations" and, when anything is set up, a summary line "N connected"
-  with a row of logos and a chevron. It toggles the Connected list and reads as selected
-  while that list shows (no extra pill, so the pill row never wraps).
-- **Search**: one wide rounded field ("Search apps and MCP servers") with an "Add MCP server" pill
-  beside it (icon only when the page is narrow). Search also matches account names and handles.
-- **Filter pills** (one row): All · Code · Communication · Productivity · Project · MCP servers, then
-  "More" (menu: Data, Design & media).
-- **Sections** (filter All): "Recommended for you" (six recommended entries not yet set up; they
-  are not repeated in their category preview), "On this
-  computer" (local stdio MCP servers), one section per category (first 4 rows, quiet "View all"
-  switches to that category's pill), "Remote MCP servers". Other filters show one flat section;
-  search shows "Results".
-- **Rows** (two columns at wide widths, no borders or cards): the logo in its colours, without a tile, with the
-  real brand colour, name, what it brings in two to five words so that nothing is cut off (R5815), exactly one action:
-  - not connected → "Connect" ("Webhooks" opens a new automation with that trigger);
-  - connected → "✓ Connected" or "✓ 2 accounts" (opens the detail drawer);
-  - an account expired or errored → "Reconnect" (opens the connect dialog for that account).
-- MCP server rows use the same language: tile with a server glyph, name, transport · tools count,
-  and one action (Start, or a status label with a `⋯` menu: Stop, View log, Remove).
-- Loading uses `MascotLoader`; an empty filter uses `EmptyState` with the mascot.
+- **Connected** comes first: one row for each service and each MCP server that is set up, with the logo
+  in its colours and without a tile, the name, one line, and at most one action. A service that needs
+  the person says so in that line ("@maya needs attention") and offers "Reconnect"; one that works has
+  only a green dot. An MCP server says how many tools it has and how it starts, with "Start" or "Sign
+  in" when it waits for that. The row opens the details.
+- **Everything else** stands below as logos with their names, one group for each kind of work
+  (Recommended, Code, Communication, Productivity, Project, Data, Design): one press connects it
+  ("Webhooks" opens a new automation with that trigger). What an app brings is its tooltip, two to five
+  words (R5815).
+- Search shows one list, "Results".
+- Loading uses `MascotLoader`.
 
 Sample catalog: GitHub, GitLab, Linear, Jira, Slack, Discord, Gmail, Google Calendar, Google Drive,
 Notion, Figma, Sentry, Vercel, Postgres, Stripe, Telegram, Webhooks.
@@ -68,9 +61,12 @@ Modes: new, add account, reconnect account.
 
 ## MCP servers
 
-"Add MCP server" dialog: name, transport segmented control, command + args or URL, environment
-variables (key/value rows), "Test connection" (starts the server once and lists its tools, L15 §5.2). Errors show
-"View log" (log dialog).
+"Add MCP server" starts with one field that takes what the page of the server says to copy: an address,
+a command, or its JSON. Koda reads the name, the transport, the arguments and the variables from it and
+shows them to check. "Fill in by hand" opens the empty form, and a server can also come from the
+registry or from another app on this computer. The form has the name, where it runs, command or URL and
+the variables; what few need (times, calls at once, scripts, sandbox) is in "Advanced". "Test
+connection" starts the server once and lists its tools (L15 §5.2). Errors show "View log" (log dialog).
 
 ## Side panel
 

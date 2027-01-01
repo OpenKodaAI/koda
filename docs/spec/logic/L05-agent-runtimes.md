@@ -36,7 +36,7 @@ SSH connection. §5.14 is the full design; a runtime that cannot be mediated on 
 the modes §5.7 gives a runtime with mediation `none`, exactly as on the desktop.
 
 Screens served: agent editor Model and Permissions sections (runtime and guardrail labels), chat
-composer (model, effort, permission mode), Providers → Add provider ("Agent CLI" and "ACP agent"
+composer (model, effort, permission mode), Providers → Add ("Agent CLI" and "ACP agent"
 entries, CLI install/sign-in state), Settings → Labs (runtime flags and disclosure), onboarding's
 "Use my subscription" option (L26).
 
@@ -1726,7 +1726,7 @@ Finish an account check before allowing sign-in or removal in that row.
 - Chat header, sidebar row and approval details: the "Not enforced by Koda" marker of §5.15, fed
   by `SessionView.notEnforced: string[]` (view change, §11).
 - Full-access acknowledgement dialog (§5.15) opened from every permission-mode menu.
-- Providers → Add provider: "Claude subscription (Claude Code)", "ChatGPT (Codex)", "GitHub
+- Providers → Add: "Claude subscription (Claude Code)", "ChatGPT (Codex)", "GitHub
   Copilot", "Grok Build", "ACP agent…" entries, visible only with the flag on; each shows install
   state, version and "Sign in" / "Add account".
 - Settings → Labs: flags and disclosures (new rows).
@@ -1734,7 +1734,7 @@ Finish an account check before allowing sign-in or removal in that row.
 - `Provider.auth = 'subscription'` covers `cli` credentials (L04 §9).
 - Activity simulator moves to the mock Core only (M3); runtime events drive agent moods (L10).
 
-UI changes required: guarantee badge + popover component; Labs section in Settings; Add provider
+UI changes required: guarantee badge + popover component; Labs section in Settings; Add
 entries for CLI and ACP; disabled-mode reason in permission menus; "Install"/"Sign in" states, also
 per host; the acknowledgement dialog and the "Not enforced by Koda" marker; Labs line "Titles and
 summaries use a simple rule until Koda verifies {CLI}" (§5.13).

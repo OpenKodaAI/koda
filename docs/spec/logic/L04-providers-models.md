@@ -27,7 +27,7 @@ Out of scope: executing a turn (native loop and CLI runtimes, L05), runs, holds 
 rendering (L06), the ledger, plan cost in reports and usage alert rules (L21), the status bar (L22),
 budgets (L09), secret storage (L03), embedding space selection (L11, L13).
 
-Screens served: `/providers` (Providers, Models, Defaults tabs, Add provider dialog), every
+Screens served: `/providers` (Providers and Models tabs, the field that connects a provider), every
 `ModelSelect` and `EffortSlider` (agent editor Model section, agent creation, chat composer
 `ModelPicker`, home settings tab, automations advanced fields), status-bar usage chips (via L22),
 Reports Limits tab and plan tiles (via L21), onboarding "connect a provider" (L26).
@@ -513,7 +513,7 @@ credential and window, including after recovery (R3266).
 
 Google is `api-key` only; there is no `cli` credential for `google` (Gemini CLI and Antigravity
 terms forbid third-party use of their login; ADR 0003). This is a vendor-terms limit, not a design
-cut (R68): where the subscription option would appear for Google, the Add provider dialog shows the
+cut (R68): where the subscription option would appear for Google, its connection shows the
 key `providers.subscription_not_allowed` `{ brand }` saying the vendor's terms do not allow it and
 offering the API key path. Koda never handles a vendor's subscription tokens (ADR 0003).
 `supportsSubscription(brand)` becomes `anthropic | openai | xai | copilot`, and the `cli` option
@@ -734,7 +734,7 @@ Where it applies:
   target, for all its requests (Ollama's version probe and listing share it); on boot, when
   `/providers` opens, and every 60 s while that page is visible. A LAN server is added by hand as
   `local` with a URL and is probed with the same calls but a 3 s timeout.
-- A found server with no connection shows "Detected" in Add provider; Koda never creates a
+- A found server with no connection stands above the field on `/providers`, with "Use"; Koda never creates a
   connection without the user's click.
 - "Pull a model" (Ollama only): `POST /api/pull { model, stream: true }`; progress is relayed on
   `providers.pullProgress`; one pull at a time per server; on success a sync runs. Cancellable:
@@ -815,7 +815,7 @@ session's or agent's current model:
 
 1. A role model the user set explicitly for `fast` or `title` is the consent for that role and is
    used even when it is not reachable. `providers.setDefault` for these two roles is `local-only`
-   (§3), and the Defaults tab names the provider next to each ("Titles and summaries of every
+   (§3), and the page names the provider next to each ("Titles and summaries of every
    conversation are sent to {provider}", "Every agent's memory is consolidated by {provider}"; keys
    `providers.role_consent.title`, `providers.role_consent.fast`). For an attachment's transcript
    the consent is the user's "Transcribe with {provider}" on that attachment (L14 §5.4).
@@ -878,7 +878,7 @@ source (L21 `source`) and the target is on an `api-key` or `custom` credential (
 hop happens automatically only when the fallback that proposes it carries `allowCrossing = true`
 (workspace: `defaults.fallback.allowCrossing`; agent: L10's fallback consent column). The UI sets it
 with a switch labelled "May be billed, and may send this conversation to {provider}" next to each
-fallback picker (Defaults tab, agent Model section); default off. Without it the crossing hop is
+fallback picker (`/providers` → Models, agent Model section); default off. Without it the crossing hop is
 skipped exactly like a missing fallback. Credential rotation follows the same rule through
 `rotate_on_limit` (§5.2). Unattended runs (L09 §5.14) follow the same rule; there is no path by
 which an unattended run reaches a billed or different-provider model without that flag.
@@ -1256,7 +1256,7 @@ for local, and `null` when unknown (§9.1); `capabilities`: `vision` ⇐ `image 
    change (toast on adjustment).
 4. `ModelSelect` keeps unavailable or disabled selections visible, names the executor of CLI
    models when reported and shows "Price unknown" when prices are null.
-5. Connection card: the auth segmented control (Subscription / API key) shows for brands where
+5. Connection: the auth segmented control (Subscription / API key) shows for brands where
    `supportsSubscription(brand)`; "Subscription" is selectable only once the runtime flag is on
    with an accepted disclosure. The web and desktop controls both use the offered procedures.
    Keep existing CLI accounts accessible to manage sign-in or remove a login. A CLI-only brand
@@ -1269,11 +1269,11 @@ ownerId: credentialId })`), the Core asks main for the native confirm (L03 §5.3
    default radio, "Use when at limit" switch) shows under the key field when there is more than
    one credential; "Add key" / "Add account". A `disconnected` row whose default credential is
    `untested` (its key was tested at another address before a base-URL move, §4.1) keeps the
-   connection card with "Test connection"; only a row with no credential to test shows the
+   connection with "Test connection"; only a row with no credential to test shows the
    connect explainer.
 6. `simulateConnectionTest` → `providers.test`; `standInKey` removed; "Detected N models" and "Pull
    a model" call `providers.discoverLocal` / `providers.pullModel`.
-7. Defaults tab: `fallback` and `defaultEffort` move from `useProviders` local state to
+7. The roles on the Models tab: `fallback` and `defaultEffort` move from `useProviders` local state to
    `ModelDefaults`; `pickFallback` remains only as the initial suggestion when `fallback.modelId`
    is null. Next to the fallback picker (and the agent Model section's), the switch "May be billed,
    and may send this conversation to {provider}" (`allowCrossing`, default off) is shown whenever

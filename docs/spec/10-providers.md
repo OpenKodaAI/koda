@@ -5,23 +5,22 @@ Owner: `features/providers`.
 
 ## Page (`/providers`)
 
-Header: title "Models", "Add provider". Tabs: **Providers** · **Models** · **Defaults**. Same visual
-language as the integrations catalog: logos without tiles, quiet rows, one action per row.
+Header: title "Models". Tabs: **Providers** · **Models**.
 
 ### Providers
 
 The list, or the detail of one provider (no two-pane split). `?provider=<id>` opens a detail, which is
-how the logos in Settings lead here.
+how the rows in Settings lead here.
 
-- **Connected** — the rows below. **Defaults** — four tiles, one per kind of work, with its model;
-  each opens the Defaults tab. **Available** — logo, name and "Connect", in up to three columns
-  (R5816).
-
-- **Row** (no card borders): the provider logo in colour, without a tile, name, one
-  status line and exactly one action.
-  - Status line: "Max 20x · 12 models on", "API key · 8 models on", "Local · localhost:11434",
-    "Invalid API key" (danger). A plan with known limits has a `Meter` of the one that ends first.
-  - Action: "Connect" when not connected, "Fix" on error, otherwise a chevron that opens the detail.
+- **Connected** — a row for each: the logo in colour without a tile, the name, one status line, how
+  many of its models are on, and a chevron. Status line: "Max 20x plan · connected", "API key
+  sk-…9c1e", "Local · 127.0.0.1:11434", or what is wrong (danger) with its way out as the one button
+  ("Update key"). A plan with known limits has a `Meter` of the one that ends first.
+- **Add** — one field, "Paste a key or an address" (`QuickConnect`). Koda knows whose key it is by its
+  shape and tries it at once; it asks "Whose key is it?" only when several makers use that shape. An
+  address is a model server, with a key if it needs one. Above it stands what Koda found on this
+  computer (a signed-in CLI, a local server), with "Use". Under it are the logos of the providers, each
+  with the page where a key is made.
 - **Detail** ("All providers" back link):
   - Header: large logo, name, status line, `⋯` (Remove for custom providers).
   - **Connection**: auth method segmented control where applicable (Subscription sign-in / API key /
@@ -41,7 +40,8 @@ how the logos in Settings lead here.
 
 ### Models
 
-All models grouped by provider, quiet rows as above, with search and filters by provider and
+First **which model does what**: one row per role (see Defaults). Then all models grouped by provider,
+quiet rows as above, with search and one filter menu by provider and
 capability. "All models" are the models Koda holds (`providers.models`, L04 §2.3): a provider that
 was never connected has none, and the models it would bring show on its "Not connected" detail
 (`providers.catalogue`); a provider in error or disconnected after a sync keeps its rows, labelled
@@ -50,19 +50,14 @@ pricing, context, capabilities, "Used by" agents, "Set as default for…".
 
 ### Defaults
 
-Settings-group card with one row per role: **Chat**, **Coding**, **Fast tasks**, **Titles &
-summaries** — icon, label with its explanation behind the mark, price, who receives the text, and a `ModelSelect` (models grouped by provider with
+One row per role: **Chat**, **Coding**, **Fast tasks**, **Titles &
+summaries** — icon, label with its explanation behind the mark, price, who receives the text, and a plain `ModelSelect` (models grouped by provider with
 logos; each option shows model icon, name, tier, context window and price). Below: "Behaviour"
 group with the fallback model (`ModelSelect` + switch) and the default reasoning effort
 (`EffortSlider` with the levels of the chat model; without them the row is not there).
 
 Model selectors offer connected providers' enabled models; the current model stays visible even
 when its provider is offline.
-
-## Add provider dialog
-
-Grid of providers (logo + name; already added ones say "Added"), including "OpenAI-compatible
-endpoint" and "Local (Ollama / LM Studio)" → form (name, base URL, key) → test → done.
 
 ## Acceptance
 

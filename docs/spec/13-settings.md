@@ -2,10 +2,30 @@
 
 Owner: `features/settings`. Route `/settings/:section?` (default `general`).
 
-Layout: section nav left (220px, with a search field that filters settings and highlights matches), in
-four groups: You, Agents, Connections, Koda. Content right (max 760px), no side panel. An arrow leads
-back to the page the person came from. Each section is a list of **setting rows**: label on the left,
-control on the right, min height 44px, hairline between rows, grouped in cards. A description is in
+Layout: twelve pages as plain words on the left (`PageNav`), with a search field above them that finds a
+setting on any page and highlights the match. Content right (max 760px), no side panel. An arrow leads
+back to the page the person came from.
+
+| Page              | Sections, one under another |
+| ----------------- | --------------------------- |
+| **General**       | Profile, General, Language  |
+| **Appearance**    | Appearance                  |
+| **Notifications** | Notifications               |
+| **Shortcuts**     | Shortcuts                   |
+| **Agents**        | Agents, Memory, Automations |
+| **Safety**        | Permissions & safety        |
+| **Computer use**  | Computer use                |
+| **Providers**     | Providers, Labs             |
+| **Integrations**  | Integrations, Git, Tasks    |
+| **Devices**       | Hosts, Remote access        |
+| **Privacy**       | Privacy & data              |
+| **About**         | About                       |
+
+`/settings/:section` takes the name of a section: it opens the page that has it and scrolls to it, so a
+link stays right when a section moves (`lib/settings-index.ts`).
+
+A section is a list of **setting rows** on the page, without boxes and without lines: label on the left,
+control on the right, min height 44px. A description is in
 sight only for a risk, a cost, a loss or something to do first (`lib/in-sight.ts`, R5810); every other
 one is behind the mark after the label. A group has a title when it has more than one row or when the
 title says something that its row does not; without one the title is for screen readers only. Groups that few people change (limits, times,
