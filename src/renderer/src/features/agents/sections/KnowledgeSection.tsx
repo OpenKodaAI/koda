@@ -2,13 +2,13 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { useQuery } from '@/services';
-import { InfoTip, Skeleton, Switch } from '@/design-system/primitives';
-import { formatBytes } from '@/shared/lib/format';
+import { Skeleton, Switch } from '@/design-system/primitives';
 import { useDraft } from '../store/draft-context';
 import { KnowledgeBlock } from '../common/KnowledgeBlock';
 import { KnowledgeCitation } from '../common/KnowledgeCitation';
 import { Retry } from '../common/Retry';
 import { SectionFrame } from './SectionFrame';
+import { SettingRow } from './SettingRow';
 
 export function KnowledgeSection() {
   const { t } = useTranslation('agents');
@@ -17,25 +17,11 @@ export function KnowledgeSection() {
   const autoId = useId();
   const agentId = draft.coreId;
   const items = useQuery('knowledge.list', { agentId });
-  const storage = useQuery('agents.storage', { id: agentId });
   const [params] = useSearchParams();
   const item = params.get('item'),
     chunk = params.get('chunk');
   return (
-    <SectionFrame
-      section="knowledge"
-      actions={
-        <span className="flex items-center gap-2 text-sm text-fg-secondary">
-          <label htmlFor={autoId}>{t('indexing.auto')}</label>
-          <InfoTip>{t('indexing.autoHint')}</InfoTip>
-          <Switch
-            id={autoId}
-            checked={draft.knowledgeAutoInject ?? false}
-            onCheckedChange={(on) => set('knowledgeAutoInject', on)}
-          />
-        </span>
-      }
-    >
+    <SectionFrame section="knowledge">
       {item && chunk && /^\d+$/.test(chunk) && (
         <KnowledgeCitation
           key={item + ':' + chunk}
@@ -52,11 +38,17 @@ export function KnowledgeSection() {
       ) : (
         <Retry retry={items.refetch} />
       )}
-      {storage.data && storage.data.usedBytes !== null && storage.data.breakdown.knowledge > 0 && (
-        <p className="text-xs text-fg-muted">
-          {t('knowledge.storage')} · {formatBytes(storage.data.breakdown.knowledge)}
-        </p>
-      )}
+      <SettingRow
+        title={<label htmlFor={autoId}>{t('indexing.auto')}</label>}
+        info={t('indexing.autoHint')}
+        control={
+          <Switch
+            id={autoId}
+            checked={draft.knowledgeAutoInject ?? false}
+            onCheckedChange={(on) => set('knowledgeAutoInject', on)}
+          />
+        }
+      />
     </SectionFrame>
   );
 }

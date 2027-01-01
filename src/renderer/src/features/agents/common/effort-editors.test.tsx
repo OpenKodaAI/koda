@@ -6,7 +6,7 @@ import type { ReasoningEffort } from '@/domain';
 import { DataLayerProvider, loadAgentView, useProviderViews, type AgentView } from '@/services';
 import { setDataLayerForTests } from '@/services/data/runtime';
 import { createHarness, type Harness } from '@/services/data/test-harness';
-import { StepBrain } from '../create/StepBrain';
+import { MoreSettings } from '../create/MoreSettings';
 import { HomeSettingsTab } from '../home/HomeSettingsTab';
 import { emptyForm, type CreationForm } from '../lib/creation';
 import { ModelSection } from '../sections/ModelSection';
@@ -125,13 +125,14 @@ describe('ModelSection (agent editor) effort control', () => {
   });
 });
 
-describe('StepBrain (create agent) effort control', () => {
+describe('MoreSettings (create agent) effort control', () => {
   function Harnessed({ initial }: { initial: CreationForm }) {
     const [form, setForm] = useState(initial);
     return (
       <>
-        <StepBrain
+        <MoreSettings
           form={form}
+          instructions=""
           errors={{}}
           onChange={(changes) => setForm((current) => ({ ...current, ...changes }))}
         />
@@ -140,6 +141,10 @@ describe('StepBrain (create agent) effort control', () => {
     );
   }
 
+  const openModel = async () => {
+    fireEvent.click(screen.getByRole('button', { name: /^model\.model/ }));
+    await flush();
+  };
   const form = (modelId: string, effort: ReasoningEffort): CreationForm => ({
     ...emptyForm(nova.mascot),
     modelId,
@@ -149,6 +154,7 @@ describe('StepBrain (create agent) effort control', () => {
   it("shows exactly the model's levels and none for a model without reasoning control", async () => {
     wrap(<Harnessed initial={form('claude-opus-5-5', 'low')} />);
     await flush();
+    await openModel();
     expectLevels(6, 'low');
     await pick('qwen3-coder:32b');
     expect(slider()).toBeNull();
@@ -158,6 +164,7 @@ describe('StepBrain (create agent) effort control', () => {
   it('L04 AC 7: a model change that rounds saves the effective level and toasts', async () => {
     wrap(<Harnessed initial={form('claude-opus-5-5', 'max')} />);
     await flush();
+    await openModel();
     await pick('grok-4.7');
     expect(screen.getByTestId('saved')).toHaveTextContent('grok-4.7/high');
     expect(toast).toHaveBeenCalledTimes(1);

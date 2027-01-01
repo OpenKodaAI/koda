@@ -18,7 +18,7 @@ import {
 } from '../lib/settings-index';
 import { filterShortcuts } from '../lib/shortcuts';
 import { useShortcuts } from '../lib/use-shortcuts';
-import { useNarrow } from '../lib/use-narrow';
+import { useNarrow } from '@/shared/hooks/use-narrow';
 import { SettingsNav } from './SettingsNav';
 import { SettingsSearchResults } from './SettingsSearchResults';
 import { SettingsPageView } from './SettingsPageView';

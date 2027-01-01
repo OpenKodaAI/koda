@@ -17,10 +17,13 @@ export function EffortControl({ value, onChange, modelId }: EffortControlProps) 
   const labels = useEffortLabels();
   const { levels, drawing } = useModelEfforts(modelId);
   if (levels && levels.length === 0) {
-    return <p className="text-xs text-fg-muted">{t('providers:no_reasoning_control')}</p>;
+    return <p className="text-sm text-fg-muted">{t('providers:no_reasoning_control')}</p>;
   }
   return (
     <div className="flex flex-col gap-2.5">
+      <span aria-hidden className="text-sm text-fg-muted">
+        {t('model.effort')}
+      </span>
       <EffortSlider
         levels={levels}
         model={drawing}
@@ -29,7 +32,7 @@ export function EffortControl({ value, onChange, modelId }: EffortControlProps) 
         labels={labels}
         aria-label={t('model.effort')}
       />
-      <p className="text-xs text-fg-muted">{t(`model.efforts.${value}.description`)}</p>
+      <p className="text-sm text-fg-muted">{t(`model.efforts.${value}.description`)}</p>
     </div>
   );
 }

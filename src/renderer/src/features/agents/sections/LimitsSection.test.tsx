@@ -46,6 +46,7 @@ const show = () =>
       </TooltipProvider>
     </MemoryRouter>,
   );
+const openRun = () => fireEvent.click(screen.getByRole('button', { name: 'Work' }));
 const type = (name: string, value: string) =>
   fireEvent.change(screen.getByRole('textbox', { name }), { target: { value } });
 const budgets = async () =>
@@ -55,6 +56,7 @@ const budgets = async () =>
 
 it('L10 §9: the limits of a run are read, changed and sent with the other changes', async () => {
   show();
+  openRun();
   const steps = screen.getByRole('textbox', { name: 'Steps in one run' });
   expect(steps).toHaveValue(String(agent.limits.maxSteps));
   type('Steps in one run', '120');
@@ -67,6 +69,7 @@ it('L10 §9: the limits of a run are read, changed and sent with the other chang
 
 it('L10 §9: a number outside its range is said and does not reach the draft', () => {
   show();
+  openRun();
   const field = screen.getByRole('textbox', { name: 'Runs at the same time' });
   type('Runs at the same time', '9');
   expect(screen.getByRole('alert')).toHaveTextContent('Between 1 and 8.');
@@ -80,9 +83,9 @@ it('L10 §9: a number outside its range is said and does not reach the draft', (
 it('L10 AC 24: the daily budget writes the agent-day row of this agent and nothing in the agent', async () => {
   show();
   expect(await screen.findByText(/\$25\.00 a day, as every agent/)).toBeVisible();
-  type('Its own budget per day', '0');
+  type('Budget per day', '0');
   expect(screen.getByRole('button', { name: 'Save budget' })).toBeDisabled();
-  type('Its own budget per day', '12.50');
+  type('Budget per day', '12.50');
   fireEvent.click(screen.getByRole('button', { name: 'Save budget' }));
   expect(await screen.findByText(/\$12\.50 a day, only for this agent/)).toBeVisible();
   expect(await budgets()).toContainEqual(
@@ -103,5 +106,5 @@ it('L10 §9: a paired device reads the daily budget and is not offered to change
   show();
   expect(await screen.findByText(/as every agent/)).toBeVisible();
   expect(screen.getByText(/Only on the computer that runs Koda/)).toBeVisible();
-  expect(screen.queryByRole('textbox', { name: 'Its own budget per day' })).toBeNull();
+  expect(screen.queryByRole('textbox', { name: 'Budget per day' })).toBeNull();
 });

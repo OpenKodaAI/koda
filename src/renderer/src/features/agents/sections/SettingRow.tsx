@@ -14,7 +14,7 @@ export interface SettingRowProps {
   className?: string;
 }
 
-/** Label + description on the left, control on the right; min height 52px. */
+/** A word on the left and its control on the right, straight on the page. */
 export function SettingRow({
   title,
   icon,
@@ -24,18 +24,18 @@ export function SettingRow({
   className,
 }: SettingRowProps) {
   return (
-    <div className={cn('flex min-h-13 items-center gap-4 px-4 py-2.5', className)}>
+    <div data-tip-host className={cn('group/tip flex min-h-12 items-center gap-4 py-1', className)}>
       {icon ? (
-        <span aria-hidden className="flex shrink-0 text-fg-muted [&_svg]:size-4">
+        <span aria-hidden className="flex shrink-0 text-fg-muted [&_svg]:size-4.5">
           {icon}
         </span>
       ) : null}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex items-center gap-1.5 text-sm">
+        <span className="flex items-center gap-2 text-base">
           <span>{title}</span>
           <InfoTip>{info}</InfoTip>
         </span>
-        {description ? <span className="text-xs text-fg-muted">{description}</span> : null}
+        {description ? <span className="text-sm text-fg-muted">{description}</span> : null}
       </div>
       <div className="shrink-0">{control}</div>
     </div>

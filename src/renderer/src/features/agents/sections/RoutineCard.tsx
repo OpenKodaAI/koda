@@ -2,7 +2,6 @@ import { Copy, Ellipsis, FlaskConical, Pencil, Play, Trash2 } from 'lucide-react
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Button,
   ConfirmDialog,
   IconButton,
   Menu,
@@ -38,26 +37,21 @@ export function RoutineCard({ routine, agentName, onEdit }: RoutineCardProps) {
   const { trigger, enabled, lastRunAt, nextRunAt } = routine;
 
   return (
-    <article aria-label={routine.name} className="flex flex-col gap-3 px-4 py-3.5">
+    <article
+      aria-label={routine.name}
+      className="group -mx-3 flex flex-col gap-1.5 rounded-xl px-3 py-3 transition-colors duration-(--duration-fast) hover:bg-hover"
+    >
       <header className="flex items-start gap-3">
-        <span
-          className={cn(
-            'flex size-8 shrink-0 items-center justify-center rounded-full bg-inset',
-            enabled ? 'text-fg-secondary' : 'text-fg-faint',
-          )}
-        >
-          <TriggerIcon kind={trigger.kind} strokeWidth={1.75} className="size-4" />
-        </span>
+        <TriggerIcon
+          kind={trigger.kind}
+          strokeWidth={1.75}
+          className={cn('mt-0.5 size-4.5 shrink-0', enabled ? 'text-fg-muted' : 'text-fg-faint')}
+        />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h3
-            className={cn(
-              'truncate text-sm font-medium',
-              enabled ? 'text-fg' : 'text-fg-secondary',
-            )}
-          >
+          <h3 className={cn('truncate text-base', enabled ? 'text-fg' : 'text-fg-secondary')}>
             {routine.name}
           </h3>
-          <p className="text-xs text-fg-muted tabular sm:truncate">
+          <p className="text-sm text-fg-muted tabular sm:truncate">
             {[
               triggerLabel(routine),
               lastRunAt
@@ -72,19 +66,19 @@ export function RoutineCard({ routine, agentName, onEdit }: RoutineCardProps) {
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <Button
+          <IconButton
             size="sm"
-            variant="ghost"
-            icon={<Play strokeWidth={1.75} />}
-            loading={starting}
-            aria-label={t('routines.runNow')}
+            label={t('routines.runNow')}
+            title={t('routines.runNow')}
+            disabled={starting}
+            className="opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 max-sm:opacity-100"
             onClick={() => {
               setStarting(true);
               void runNow(routine).finally(() => setStarting(false));
             }}
           >
-            <span className="max-sm:hidden">{t('routines.runNow')}</span>
-          </Button>
+            <Play strokeWidth={1.75} />
+          </IconButton>
           <Menu
             align="end"
             trigger={
@@ -127,7 +121,7 @@ export function RoutineCard({ routine, agentName, onEdit }: RoutineCardProps) {
           agentName={agentName}
         />
       ) : null}
-      <p className="line-clamp-2 pl-11 text-sm text-fg-secondary">{routine.instruction}</p>
+      <p className="line-clamp-2 pl-7.5 text-sm text-fg-muted">{routine.instruction}</p>
       <HostOwedNote install={routine.hostInstall} />
       <ConfirmDialog
         open={confirming}

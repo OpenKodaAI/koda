@@ -1,14 +1,7 @@
 import { LayoutGrid, List, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ArtifactType } from '@/domain';
-import {
-  Button,
-  Checkbox,
-  IconButton,
-  SearchInput,
-  SegmentedControl,
-  Select,
-} from '@/design-system/primitives';
+import { Button, Checkbox, IconButton, SearchInput, Select } from '@/design-system/primitives';
 import { formatBytes } from '@/shared/lib/format';
 import { artifactSorts, type ArtifactSort } from '../lib/artifacts';
 
@@ -75,7 +68,7 @@ export function ArtifactsToolbar(props: ArtifactsToolbarProps) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <SearchInput
         size="sm"
         value={props.search}
@@ -85,50 +78,37 @@ export function ArtifactsToolbar(props: ArtifactsToolbarProps) {
         clearLabel={t('common:actions.clear')}
         containerClassName="w-full sm:w-56"
       />
-      <Select<ArtifactType | 'all'>
-        size="sm"
-        aria-label={t('artifacts.filterType')}
-        value={props.type}
-        onValueChange={props.onTypeChange}
-        options={[
-          { value: 'all', label: t('artifacts.allTypes') },
-          ...props.types.map((type) => ({ value: type, label: t(`artifacts.types.${type}`) })),
-        ]}
-        className="w-36"
-      />
+      <span className="flex-1" />
+      {/* With one kind of file there is nothing to filter. */}
+      {props.types.length > 1 || props.type !== 'all' ? (
+        <Select<ArtifactType | 'all'>
+          variant="plain"
+          size="sm"
+          aria-label={t('artifacts.filterType')}
+          value={props.type}
+          onValueChange={props.onTypeChange}
+          options={[
+            { value: 'all', label: t('artifacts.allTypes') },
+            ...props.types.map((type) => ({ value: type, label: t(`artifacts.types.${type}`) })),
+          ]}
+        />
+      ) : null}
       <Select<ArtifactSort>
+        variant="plain"
         size="sm"
         aria-label={t('common:actions.sort')}
         value={props.sort}
         onValueChange={props.onSortChange}
         options={artifactSorts.map((sort) => ({ value: sort, label: t(`artifacts.sort.${sort}`) }))}
-        className="w-48"
       />
-      <span className="flex-1" />
-      <SegmentedControl<ArtifactView>
+      <IconButton
         size="sm"
-        value={props.view}
-        onValueChange={props.onViewChange}
-        aria-label={t('artifacts.view')}
-        options={[
-          {
-            value: 'grid',
-            label: (
-              <LayoutGrid
-                strokeWidth={1.75}
-                className="size-3.5"
-                aria-label={t('artifacts.grid')}
-              />
-            ),
-          },
-          {
-            value: 'list',
-            label: (
-              <List strokeWidth={1.75} className="size-3.5" aria-label={t('artifacts.list')} />
-            ),
-          },
-        ]}
-      />
+        label={t(props.view === 'grid' ? 'artifacts.list' : 'artifacts.grid')}
+        title={t(props.view === 'grid' ? 'artifacts.list' : 'artifacts.grid')}
+        onClick={() => props.onViewChange(props.view === 'grid' ? 'list' : 'grid')}
+      >
+        {props.view === 'grid' ? <List strokeWidth={1.75} /> : <LayoutGrid strokeWidth={1.75} />}
+      </IconButton>
     </div>
   );
 }

@@ -49,12 +49,11 @@ export function KnowledgeBlock({
           size={size}
           add={add}
         />
-        {!agentId && <p className="text-xs text-fg-muted">{t('indexing.stagedHint')}</p>}
         <KnowledgeAdd agentId={agentId} add={add} />
       </div>
 
       <section className="flex flex-col gap-2" aria-labelledby={headingId}>
-        <p id={headingId} className="text-sm font-medium">
+        <p id={headingId} className="text-sm text-fg-muted">
           {t('knowledge.connect.title')}
         </p>
         <SourceTiles
@@ -69,7 +68,7 @@ export function KnowledgeBlock({
 
       {/* With nothing yet, the drop zone above says it already. */}
       {items.length === 0 ? null : (
-        <ul aria-label={t('knowledge.listLabel')} className="-mx-3 divide-y divide-line">
+        <ul aria-label={t('knowledge.listLabel')} className="flex flex-col">
           {items.map((item) => (
             <KnowledgeRow
               key={item.id}

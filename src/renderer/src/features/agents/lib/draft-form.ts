@@ -1,7 +1,7 @@
 import type { KnowledgeItem, MascotSpec, ReasoningEffort } from '@/domain';
 import { mascotAccessories, mascotHues, mascotShapes } from '@/design-system/mascots';
 import { legacyEntityId, type CoreAgentDraft } from '@/services';
-import { creationSteps, type CreationForm, type CreationStep } from './creation';
+import type { CreationForm } from './creation';
 import { knowledgeSources } from './knowledge';
 
 type DraftForm = CoreAgentDraft['form'];
@@ -63,9 +63,4 @@ export function formFromDraft(draft: DraftForm, fallback: CreationForm, now: str
     disabledSkills: [...draft.disabledSkills],
     knowledge: knowledgeOf(draft.knowledge, now),
   };
-}
-
-/** The steps a resumed draft has been through: every step up to the saved one. */
-export function visitedUpTo(step: CreationStep): Set<CreationStep> {
-  return new Set(creationSteps.slice(0, creationSteps.indexOf(step) + 1));
 }

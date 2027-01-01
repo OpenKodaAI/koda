@@ -1,15 +1,8 @@
-import { Bot, Pencil, Pin, Trash2, User } from 'lucide-react';
+import { Pencil, Pin, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { MemoryEntry } from '@/domain';
-import { Badge, IconButton, Timestamp, type BadgeTone } from '@/design-system/primitives';
+import { IconButton, Timestamp } from '@/design-system/primitives';
 import { cn } from '@/shared/lib/cn';
-
-const kindTone: Record<MemoryEntry['kind'], BadgeTone> = {
-  fact: 'info',
-  preference: 'ai',
-  project: 'neutral',
-  feedback: 'warning',
-};
 
 export interface MemoryRowProps {
   entry: MemoryEntry;
@@ -20,30 +13,24 @@ export interface MemoryRowProps {
 
 export function MemoryRow({ entry, onTogglePin, onEdit, onDelete }: MemoryRowProps) {
   const { t } = useTranslation('agents');
-  const SourceIcon = entry.source === 'user' ? User : Bot;
   return (
-    <li className="group flex gap-3 px-3 py-3">
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+    <li className="group -mx-3 flex gap-3 rounded-xl px-3 py-2.5 transition-colors duration-(--duration-fast) hover:bg-hover">
+      <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex min-w-0 items-center gap-2">
+          <span className="truncate text-base">{entry.title}</span>
           {entry.pinned ? (
             <Pin
               strokeWidth={1.75}
-              className="size-3.5 shrink-0 fill-current text-fg-secondary"
+              className="size-3.5 shrink-0 fill-current text-fg-muted"
               aria-label={t('memory.pinned')}
             />
           ) : null}
-          <span className="truncate text-sm font-medium">{entry.title}</span>
-          <Badge size="sm" tone={kindTone[entry.kind]}>
-            {t(`memory.kinds.${entry.kind}`)}
-          </Badge>
         </div>
-        <p className="line-clamp-2 text-sm text-fg-muted">{entry.content}</p>
-        <div className="flex items-center gap-2 text-xs text-fg-muted">
-          <SourceIcon strokeWidth={1.75} className="size-3" />
-          <span>{t(`memory.source.${entry.source}`)}</span>
-          <span aria-hidden>·</span>
+        <p className="line-clamp-2 text-sm text-fg-secondary">{entry.content}</p>
+        <p className="pt-0.5 text-sm text-fg-muted">
+          {t(`memory.kinds.${entry.kind}`)} · {t(`memory.source.${entry.source}`)} ·{' '}
           <Timestamp date={entry.updatedAt} />
-        </div>
+        </p>
       </div>
       <div className="flex shrink-0 items-start gap-0.5 opacity-0 transition-opacity duration-(--duration-fast) group-focus-within:opacity-100 group-hover:opacity-100">
         <IconButton

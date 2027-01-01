@@ -6,7 +6,6 @@ import { Button, EmptyState } from '@/design-system/primitives';
 import { Mascot } from '@/design-system/mascots';
 import { listItem, stagger, useVariants } from '@/design-system/motion';
 import { useFirstRows } from '@/shared/hooks/use-first-rows';
-import { useModelViews } from '@/services';
 import { useAgentList } from '../store/use-agents';
 import { AgentCard } from './AgentCard';
 import { AgentCardSkeleton } from './AgentCardSkeleton';
@@ -14,12 +13,11 @@ import { AgentCardSkeleton } from './AgentCardSkeleton';
 /** What a window of usual size shows. A larger one has the others a few frames later. */
 const FIRST_CARDS = 12;
 const gridStagger = stagger();
-const grid = 'grid grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-4';
+const grid = 'grid grid-cols-[repeat(auto-fill,minmax(min(190px,45%),1fr))] gap-x-2 gap-y-4';
 
 export function AgentGrid() {
   const { t } = useTranslation('agents');
   const agents = useAgentList();
-  const models = useModelViews();
   const container = useVariants(gridStagger);
   const item = useVariants(listItem);
   const total = agents.status === 'ready' ? agents.data.length : 0;
@@ -28,7 +26,7 @@ export function AgentGrid() {
   if (agents.status !== 'ready') {
     return (
       <div className={grid}>
-        {Array.from({ length: 6 }, (_, i) => (
+        {Array.from({ length: 8 }, (_, i) => (
           <AgentCardSkeleton key={i} />
         ))}
       </div>
@@ -56,8 +54,6 @@ export function AgentGrid() {
     );
   }
 
-  const modelName = (id: string) => models.data?.find((model) => model.id === id)?.name;
-
   return (
     <motion.div className={grid} variants={container} initial="hidden" animate="visible">
       {agents.data.slice(0, drawn).map((agent) => (
@@ -65,13 +61,9 @@ export function AgentGrid() {
           key={agent.id}
           variants={item}
           // A character out of view is not painted and stands still.
-          className="[contain-intrinsic-size:auto_130px] [content-visibility:auto] [overflow-clip-margin:4px]"
+          className="[contain-intrinsic-size:auto_240px] [content-visibility:auto] [overflow-clip-margin:4px]"
         >
-          <AgentCard
-            agent={agent}
-            modelName={modelName(agent.modelId)}
-            paused={agent.state === 'paused'}
-          />
+          <AgentCard agent={agent} paused={agent.state === 'paused'} />
         </motion.div>
       ))}
     </motion.div>

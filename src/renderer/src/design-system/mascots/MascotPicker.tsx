@@ -27,12 +27,12 @@ export interface MascotPickerProps {
 }
 
 const tile =
-  'flex items-center justify-center rounded-lg border border-transparent bg-inset transition-colors duration-[var(--duration-fast)] hover:bg-hover focus-visible:outline-2 aria-pressed:border-line-strong aria-pressed:bg-selected';
+  'flex items-center justify-center rounded-2xl transition-[background-color,transform] duration-(--duration-fast) hover:bg-hover active:scale-95 aria-pressed:bg-control-press';
 
 function Group({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div role="group" aria-label={label} className="flex flex-col gap-2">
-      <span className="text-xs font-medium text-fg-secondary">{label}</span>
+      <span className="text-sm text-fg-muted">{label}</span>
       {children}
     </div>
   );
@@ -104,7 +104,7 @@ export function MascotPicker({
                   title={names.hue(hue)}
                   aria-pressed={value.hue === hue}
                   onClick={() => set({ hue })}
-                  className="size-7 rounded-full ring-offset-2 ring-offset-surface transition-transform duration-[var(--duration-fast)] hover:scale-110 focus-visible:outline-2 aria-pressed:ring-2 aria-pressed:ring-fg"
+                  className="size-7 rounded-full ring-offset-2 ring-offset-canvas transition-transform duration-[var(--duration-fast)] hover:scale-110 focus-visible:outline-2 aria-pressed:ring-2 aria-pressed:ring-fg"
                   style={{
                     background: `radial-gradient(circle at 35% 30%, ${palette.light}, ${palette.base} 55%, ${palette.dark})`,
                   }}

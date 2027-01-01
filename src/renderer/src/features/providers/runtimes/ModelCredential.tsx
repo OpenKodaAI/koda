@@ -61,6 +61,8 @@ export function ModelCredential({ model, provider, value, onChange }: Props) {
   const options = accounts.map((c) => ({ value: c.id, label: c.label, disabled: false }));
   if (value && !options.some((o) => o.value === value))
     options.push({ value, label: t('model.unavailable'), disabled: true });
+  // With one account there is nothing to choose: the provider's default is that account.
+  if (!value && options.length < 2) return null;
   return (
     <Field label={t('model.credential')}>
       <Select

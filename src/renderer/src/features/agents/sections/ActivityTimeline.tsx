@@ -16,13 +16,13 @@ import { cn } from '@/shared/lib/cn';
 import { Retry } from '../common/Retry';
 import { useFeedText } from '../lib/feed-text';
 
-const icons: Record<AgentActivity['kind'], { icon: LucideIcon; className: string }> = {
-  message: { icon: MessageSquare, className: 'text-fg-secondary' },
-  task: { icon: ListChecks, className: 'text-success' },
-  routine: { icon: Repeat, className: 'text-info' },
-  memory: { icon: Brain, className: 'text-ai' },
-  error: { icon: CircleAlert, className: 'text-danger' },
-  tool: { icon: Wrench, className: 'text-fg-secondary' },
+const icons: Record<AgentActivity['kind'], LucideIcon> = {
+  message: MessageSquare,
+  task: ListChecks,
+  routine: Repeat,
+  memory: Brain,
+  error: CircleAlert,
+  tool: Wrench,
 };
 
 const PAGE = 10;
@@ -34,8 +34,8 @@ export function ActivityTimeline({ agentId }: { agentId: AgentView['coreId'] }) 
   const textOf = useFeedText();
   const { items } = feed;
   return (
-    <section aria-labelledby="agent-activity" className="flex flex-col gap-3">
-      <h3 id="agent-activity" className="text-sm font-medium">
+    <section aria-labelledby="agent-activity" className="mt-8 flex flex-col gap-2">
+      <h3 id="agent-activity" className="text-sm text-fg-muted">
         {t('overview.recent')}
       </h3>
       {feed.status === 'loading' ? <Skeleton lines={3} /> : null}
@@ -44,31 +44,34 @@ export function ActivityTimeline({ agentId }: { agentId: AgentView['coreId'] }) 
         <EmptyState size="sm" className="rounded-lg" title={t('overview.noActivity')} />
       ) : null}
       {items.length > 0 ? (
-        <ol className="relative flex flex-col">
-          {items.map((item, index) => {
-            const { icon: Icon, className } = icons[item.kind];
+        <ol className="flex flex-col">
+          {items.map((item) => {
+            const Icon = icons[item.kind];
             const { text, detail, href } = textOf(item);
             return (
-              <li key={item.id} className="relative flex gap-3 pb-4 last:pb-0">
-                {index < items.length - 1 ? (
-                  <span aria-hidden className="absolute top-7 bottom-0 left-3.5 w-px bg-line" />
-                ) : null}
-                <span className="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-surface">
-                  <Icon aria-hidden strokeWidth={1.75} className={cn('size-3.5', className)} />
-                </span>
-                <div className="flex min-w-0 flex-1 items-baseline gap-3 pt-1">
-                  <div className="flex min-w-0 flex-1 flex-col text-sm">
-                    {href ? (
-                      <Link to={href} className="self-start hover:underline">
-                        {text}
-                      </Link>
-                    ) : (
-                      <span>{text}</span>
-                    )}
-                    {detail ? <span className="text-xs text-fg-muted">{detail}</span> : null}
-                  </div>
-                  <Timestamp date={item.at} className="shrink-0 text-xs" />
+              <li key={item.id} className="flex min-h-12 items-center gap-3.5 py-1.5">
+                <Icon
+                  aria-hidden
+                  strokeWidth={1.75}
+                  className={cn(
+                    'size-4.5 shrink-0',
+                    item.kind === 'error' ? 'text-danger' : 'text-fg-muted',
+                  )}
+                />
+                <div className="flex min-w-0 flex-1 flex-col">
+                  {href ? (
+                    <Link
+                      to={href}
+                      className="max-w-full self-start truncate text-base hover:underline hover:underline-offset-4"
+                    >
+                      {text}
+                    </Link>
+                  ) : (
+                    <span className="truncate text-base">{text}</span>
+                  )}
+                  {detail ? <span className="truncate text-sm text-fg-muted">{detail}</span> : null}
                 </div>
+                <Timestamp date={item.at} className="shrink-0 text-sm" />
               </li>
             );
           })}

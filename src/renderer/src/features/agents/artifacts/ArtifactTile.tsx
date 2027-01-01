@@ -44,8 +44,8 @@ export function ArtifactTile({
           )}
         />
         <span className="flex min-w-0 flex-col gap-0.5 px-1">
-          <span className="truncate text-sm font-medium text-fg">{artifact.title}</span>
-          <span className="truncate text-xs text-fg-muted tabular">{meta(artifact)}</span>
+          <span className="truncate text-base text-fg">{artifact.title}</span>
+          <span className="truncate text-sm text-fg-muted tabular">{meta(artifact)}</span>
         </span>
       </button>
       <Checkbox

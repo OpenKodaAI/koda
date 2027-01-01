@@ -3,12 +3,12 @@ import type { AgentTemplate } from '@/domain';
 import {
   agentToTemplate,
   applyTemplate,
+  completeForm,
   emptyForm,
-  firstInvalidStep,
   formToAgent,
   formToTemplate,
-  isStepValid,
-  validateStep,
+  roleFrom,
+  validateForm,
 } from './creation';
 import { linkItem } from './knowledge';
 
@@ -20,33 +20,48 @@ const filled = () => ({
   instructions: '# Role\nYou review pull requests carefully.',
 });
 
-describe('validateStep', () => {
-  it('start is always valid: a blank agent or a template', () => {
-    expect(validateStep('start', emptyForm(mascot))).toEqual({});
-    expect(isStepValid('start', { ...emptyForm(mascot), templateId: 'tpl-review' })).toBe(true);
-  });
-  it('identity needs a unique name and a role', () => {
-    expect(validateStep('identity', { ...filled(), name: ' ', role: '' })).toEqual({
+describe('validateForm', () => {
+  it('needs a name that no other agent has, and what the agent does', () => {
+    expect(validateForm(emptyForm(mascot))).toEqual({
       name: 'nameRequired',
-      role: 'roleRequired',
+      description: 'whatRequired',
     });
-    expect(validateStep('identity', { ...filled(), name: 'x'.repeat(40) }).name).toBe('nameLong');
-    expect(validateStep('identity', filled(), ['Nova', 'iris']).name).toBe('nameTaken');
-    expect(isStepValid('identity', filled(), ['Nova'])).toBe(true);
+    const ready = { ...emptyForm(mascot), name: 'Iris', description: 'Reviews code' };
+    expect(validateForm(ready)).toEqual({});
+    expect(validateForm({ ...ready, name: 'x'.repeat(40) }).name).toBe('nameLong');
+    expect(validateForm(ready, ['Nova', 'iris']).name).toBe('nameTaken');
+    expect(validateForm({ ...ready, modelId: '' })).toEqual({ modelId: 'modelRequired' });
   });
-  it('brain needs a model and some instructions', () => {
-    expect(validateStep('brain', { ...filled(), modelId: '', instructions: 'Hi' })).toEqual({
-      modelId: 'modelRequired',
-      instructions: 'instructionsShort',
+  it('asks for no description once there are instructions', () => {
+    expect(validateForm(filled())).toEqual({});
+    expect(validateForm({ ...filled(), instructions: 'Hi' }).description).toBe('whatRequired');
+  });
+});
+
+describe('completeForm', () => {
+  const starters = { role: 'Assistant', instructions: (what: string) => `# Role\n${what}` };
+  it('writes the role and the instructions from what the agent does', () => {
+    const form = {
+      ...emptyForm(mascot),
+      description: 'reviews pull requests and explains what to fix',
+    };
+    expect(completeForm(form, starters)).toMatchObject({
+      role: 'Reviews pull requests',
+      instructions: '# Role\nreviews pull requests and explains what to fix',
     });
   });
-  it('abilities is always valid; review collects every earlier error', () => {
-    expect(isStepValid('abilities', emptyForm(mascot))).toBe(true);
-    expect(Object.keys(validateStep('review', emptyForm(mascot))).sort()).toEqual(
-      ['instructions', 'name', 'role'].sort(),
-    );
-    expect(firstInvalidStep({ ...filled(), role: '' })).toBe('identity');
-    expect(firstInvalidStep(filled())).toBeNull();
+  it('keeps what the user wrote, also when it is short', () => {
+    expect(completeForm(filled(), starters)).toMatchObject({
+      role: 'Reviewer',
+      instructions: filled().instructions,
+    });
+    const short = { ...emptyForm(mascot), description: 'Writes docs', instructions: 'Be brief.' };
+    expect(completeForm(short, starters).instructions).toBe('# Role\nWrites docs\n\nBe brief.');
+  });
+  it('has a role for an agent with neither', () => {
+    expect(completeForm({ ...filled(), role: '' }, starters).role).toBe('Assistant');
+    expect(roleFrom('Revisa código, explica')).toBe('Revisa código');
+    expect(roleFrom(`Sorts ${'very '.repeat(12)}old bugs`).length).toBeLessThanOrEqual(32);
   });
 });
 
@@ -60,7 +75,7 @@ describe('templates', () => {
     skills: ['code-review', 'security'],
     savedAt: '2026-12-01T00:00:00Z',
   };
-  it('applies identity, a starter brain and enables the template skills', () => {
+  it('applies identity, keeps the default model and enables the template skills', () => {
     const form = applyTemplate(emptyForm(mascot), template);
     expect(form.templateId).toBe('tpl-review');
     expect(form.name).toBe('PR reviewer');
@@ -71,7 +86,7 @@ describe('templates', () => {
     expect(form.skills.map((s) => s.name)).toEqual(['code-review', 'security']);
     expect(form.skills[1]?.title).toBe('Security');
     expect(form.disabledSkills).toEqual([]);
-    expect(isStepValid('brain', form)).toBe(true);
+    expect(validateForm(form)).toEqual({});
   });
   it('restores the saved brain and tools', () => {
     const tools = [{ integrationId: 'github', access: 'write' as const, requiresApproval: true }];

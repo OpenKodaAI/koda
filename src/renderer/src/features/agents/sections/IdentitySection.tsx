@@ -1,18 +1,17 @@
 import { useTranslation } from 'react-i18next';
 import { Field, Input, Textarea } from '@/design-system/primitives';
+import { LookChoice } from '../common/LookChoice';
 import { useDraft } from '../store/draft-context';
-import { MascotStudio } from '../common/MascotStudio';
 import { SectionFrame } from './SectionFrame';
 
 export function IdentitySection() {
   const { t } = useTranslation('agents');
   const draft = useDraft((state) => state.draft);
   const set = useDraft((state) => state.set);
-  const original = useDraft((state) => state.original);
 
   return (
-    <SectionFrame section="identity">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <SectionFrame section="identity" untitled>
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <Field
           label={t('identity.name')}
           error={draft.name.trim() ? undefined : t('create.errors.nameRequired')}
@@ -27,7 +26,7 @@ export function IdentitySection() {
           <Input value={draft.role} onChange={(event) => set('role', event.target.value)} />
         </Field>
       </div>
-      <Field label={t('identity.description')} info={t('identity.descriptionHint')}>
+      <Field label={t('create.what')}>
         <Textarea
           autoGrow
           minRows={2}
@@ -36,15 +35,7 @@ export function IdentitySection() {
         />
       </Field>
 
-      <div className="flex flex-col gap-3">
-        <h3 className="text-sm font-medium">{t('identity.look')}</h3>
-        <MascotStudio
-          value={draft.mascot}
-          onChange={(mascot) => set('mascot', mascot)}
-          name={draft.name}
-          agent={original}
-        />
-      </div>
+      <LookChoice value={draft.mascot} onChange={(mascot) => set('mascot', mascot)} />
     </SectionFrame>
   );
 }

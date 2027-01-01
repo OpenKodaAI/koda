@@ -73,6 +73,7 @@ export * from './Collapsible';
 export * from './Fold';
 export * from './ListRow';
 export * from './Page';
+export * from './PageNav';
 export * from './ResizeHandle';
 export * from './ScrollArea';
 export * from './SectionHeader';

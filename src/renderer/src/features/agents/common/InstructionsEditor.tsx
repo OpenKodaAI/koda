@@ -34,11 +34,11 @@ export function InstructionsEditor({
   return (
     <div
       className={cn(
-        'flex flex-col overflow-hidden rounded-lg border bg-surface transition-colors duration-(--duration-fast)',
-        isInvalid ? 'border-danger-line' : 'border-line focus-within:border-line-strong',
+        'flex flex-col overflow-hidden rounded-2xl border border-transparent bg-control transition-colors duration-(--duration-fast)',
+        isInvalid ? 'border-danger-line' : 'focus-within:border-ring',
       )}
     >
-      <div className="flex h-10 shrink-0 items-center gap-2 px-2">
+      <div className="flex h-12 shrink-0 items-center gap-3 px-2.5">
         <SegmentedControl
           size="sm"
           value={mode}

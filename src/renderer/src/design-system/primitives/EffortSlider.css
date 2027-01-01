@@ -1,26 +1,23 @@
 /*
  * The look of the effort control of Nocthly (Theme/NTheme.swift, Models/NEffortSlider.swift and
- * Controls/NStepSlider.swift; MIT, see ../effort/LICENSE-nocthly.txt). It is black in both themes,
- * so its colours are its own and not tokens: white at the strengths of the original.
+ * Controls/NStepSlider.swift; MIT, see ../effort/LICENSE-nocthly.txt), in the ink of the theme. The
+ * drawing of the last level is black in both themes, and the name over it is white.
  */
 .effort-slider {
-  --effort-ink: rgb(255 255 255);
-  --effort-plate: rgb(255 255 255 / 0.08);
-  --effort-line: rgb(255 255 255 / 0.15);
-  /* A level that was not reached: white 0.36, opaque over the line. */
-  --effort-ahead: rgb(92 92 92);
+  --effort-ink: var(--fg);
+  --effort-plate: color-mix(in oklab, var(--fg) 8%, transparent);
+  --effort-line: color-mix(in oklab, var(--fg) 15%, transparent);
+  /* A level that was not reached: opaque over the line. */
+  --effort-ahead: color-mix(in oklab, var(--fg) 36%, var(--bg-canvas));
   --effort-knob: 16px;
 
-  background: rgb(0 0 0);
   color: var(--effort-ink);
-  border-radius: 14px;
-  padding: 12px;
 }
 
 @media (prefers-contrast: more) {
   .effort-slider {
-    --effort-plate: rgb(255 255 255 / 0.16);
-    --effort-line: rgb(255 255 255 / 0.5);
+    --effort-plate: color-mix(in oklab, var(--fg) 16%, transparent);
+    --effort-line: color-mix(in oklab, var(--fg) 50%, transparent);
   }
 }
 
@@ -37,6 +34,10 @@
   font-size: 13.5px;
   font-weight: 500;
   letter-spacing: -0.11px;
+}
+
+.effort-slider[data-maximum] .effort-name {
+  color: rgb(255 255 255);
 }
 
 .effort-steps {
@@ -75,6 +76,6 @@
 }
 
 .effort-thumb:focus-visible {
-  outline: 1.5px solid rgb(255 255 255 / 0.7);
+  outline: 1.5px solid var(--ring);
   outline-offset: 1.75px;
 }

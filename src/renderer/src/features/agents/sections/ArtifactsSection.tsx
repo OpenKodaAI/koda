@@ -138,7 +138,7 @@ export function ArtifactsSection() {
               className={cn(
                 view === 'grid'
                   ? 'grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-x-5 gap-y-7'
-                  : '-mx-3 divide-y divide-line',
+                  : '-mx-3 flex flex-col',
               )}
             >
               {visible.map((artifact) =>
@@ -166,7 +166,13 @@ export function ArtifactsSection() {
         </div>
       )}
       {page.hasMore && (
-        <Button disabled={page.refetching} onClick={page.fetchNext}>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="self-start"
+          disabled={page.refetching}
+          onClick={page.fetchNext}
+        >
           {t('recall.more')}
         </Button>
       )}

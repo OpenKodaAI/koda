@@ -7,20 +7,18 @@ import type { AgentTemplate } from '@/domain';
 import { Button, ConfirmDialog, EmptyState, Skeleton, toast } from '@/design-system/primitives';
 import { Mascot } from '@/design-system/mascots';
 import { listItem, stagger, useVariants } from '@/design-system/motion';
-import { useModelViews } from '@/services';
 import { deleteTemplate, renameTemplate, restoreTemplate } from '../store/templates-store';
 import { useTemplates } from '../store/use-templates';
 import { TemplateCard } from './TemplateCard';
 import { TemplateNameDialog } from './TemplateNameDialog';
 
-const grid = 'grid grid-cols-[repeat(auto-fill,minmax(400px,1fr))] gap-3';
+const grid = 'mx-auto flex max-w-[720px] flex-col';
 const gridStagger = stagger();
 
 /** The Templates tab of /agents: the user's saved templates, newest first. */
 export function TemplateGallery() {
   const { t } = useTranslation('agents');
   const templates = useTemplates();
-  const models = useModelViews();
   // The target outlives `open` so dialogs keep their text while they animate out.
   const [target, setTarget] = useState<AgentTemplate | null>(null);
   const [dialog, setDialog] = useState<'rename' | 'delete' | null>(null);
@@ -36,7 +34,7 @@ export function TemplateGallery() {
     return (
       <div className={grid}>
         {Array.from({ length: 2 }, (_, i) => (
-          <Skeleton key={i} className="h-24 rounded-xl" />
+          <Skeleton key={i} className="my-2 h-14 rounded-2xl" />
         ))}
       </div>
     );
@@ -54,9 +52,6 @@ export function TemplateGallery() {
       });
     void deleteTemplate(removed.id).then(done, () => undefined);
   };
-
-  const modelName = (id: string | undefined) =>
-    id ? models.data?.find((model) => model.id === id)?.name : undefined;
 
   return (
     <>
@@ -89,7 +84,6 @@ export function TemplateGallery() {
             <motion.li key={template.id} variants={item} layout="position">
               <TemplateCard
                 template={template}
-                modelName={modelName(template.modelId)}
                 now={now}
                 onRename={() => openDialog('rename', template)}
                 onDelete={() => openDialog('delete', template)}

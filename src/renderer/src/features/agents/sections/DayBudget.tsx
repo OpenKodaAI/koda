@@ -1,8 +1,6 @@
-import { Wallet } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link as RouterLink } from 'react-router';
-import { Button, InfoTip, Input, Link, Meter, Skeleton, toast } from '@/design-system/primitives';
+import { Button, InfoTip, Input, Meter, Skeleton, toast } from '@/design-system/primitives';
 import { useCommand, useDataLayer, useQuery } from '@/services';
 import { translateMessage } from '@/shared/i18n/translate-message';
 import { formatAmount, formatCost, parseAmount } from '@/shared/lib/format';
@@ -59,12 +57,6 @@ export function DayBudget() {
 
   return (
     <section className="flex flex-col gap-2" aria-label={t('limits.day.title')}>
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-sm font-medium">{t('limits.day.title')}</h3>
-        <Link asChild variant="muted" className="text-xs">
-          <RouterLink to="/settings/safety">{t('limits.day.settings')}</RouterLink>
-        </Link>
-      </div>
       {query.status === 'loading' ? (
         <Skeleton lines={2} />
       ) : !query.data ? (
@@ -76,39 +68,17 @@ export function DayBudget() {
         </div>
       ) : (
         <form
-          className="flex flex-col gap-3 rounded-lg bg-surface px-4 py-3.5"
+          className="flex flex-col gap-3"
           onSubmit={(event) => {
             event.preventDefault();
             void submit();
           }}
         >
-          <div className="flex flex-col gap-2">
-            <p className="flex items-center gap-4 text-sm">
-              <Wallet aria-hidden strokeWidth={1.75} className="size-4 shrink-0 text-fg-muted" />
-              <span className="flex-1">
-                {!row
-                  ? t('limits.day.none')
-                  : !row.enabled
-                    ? t('limits.day.off')
-                    : t(own ? 'limits.day.own' : 'limits.day.common', {
-                        amount: money(row.limitMicroUsd),
-                      })}
-              </span>
-              {row && row.spentMicroUsd !== null ? (
-                <span className="shrink-0 text-fg-secondary tabular">
-                  {t('limits.day.spent', { amount: money(row.spentMicroUsd) })}
-                </span>
-              ) : null}
-            </p>
-            {row?.enabled && row.spentMicroUsd !== null && row.limitMicroUsd > 0 ? (
-              <Meter value={row.spentMicroUsd / row.limitMicroUsd} size="md" />
-            ) : null}
-          </div>
           {local ? (
             <>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <span className="flex min-w-40 flex-1 items-center gap-1.5 text-sm">
-                  <label htmlFor={id}>{t('limits.day.amount')}</label>
+              <div className="group/tip flex min-h-12 flex-wrap items-center gap-x-4 gap-y-2">
+                <span className="flex min-w-40 flex-1 items-center gap-2 text-base">
+                  <label htmlFor={id}>{t('limits.day.title')}</label>
                   <InfoTip>{t('limits.day.saveNow')}</InfoTip>
                 </span>
                 {own ? (
@@ -121,26 +91,29 @@ export function DayBudget() {
                     {t('limits.day.remove')}
                   </Button>
                 ) : null}
-                <div className="flex items-center gap-2">
-                  <Input
-                    id={id}
-                    inputMode="decimal"
-                    autoComplete="off"
-                    value={text}
-                    invalid={outside}
-                    trailing={<span className="text-xs text-fg-muted">USD</span>}
-                    containerClassName="w-36"
-                    onChange={(event) => setTyped(event.target.value)}
-                  />
+                <Input
+                  id={id}
+                  inputMode="decimal"
+                  autoComplete="off"
+                  value={text}
+                  invalid={outside}
+                  placeholder={t('limits.day.placeholder')}
+                  trailing={<span className="text-sm text-fg-muted">USD</span>}
+                  containerClassName="w-32"
+                  onChange={(event) => setTyped(event.target.value)}
+                />
+                {/* Saved by itself, so its button comes with a new amount. */}
+                {text !== '' && (text !== stored || !own?.enabled) ? (
                   <Button
                     type="submit"
+                    size="sm"
                     variant="secondary"
                     aria-label={t('limits.day.save')}
-                    disabled={!valid || pending || (text === stored && own?.enabled)}
+                    disabled={!valid || pending}
                   >
                     {t('common:actions.save')}
                   </Button>
-                </div>
+                ) : null}
               </div>
               {outside ? (
                 <p role="alert" className="text-xs text-danger">
@@ -157,8 +130,29 @@ export function DayBudget() {
               ) : null}
             </>
           ) : (
-            <p className="text-xs text-fg-muted">{t('limits.day.localOnly')}</p>
+            <p className="text-sm text-fg-muted">{t('limits.day.localOnly')}</p>
           )}
+          <div className="flex flex-col gap-2 text-sm text-fg-muted">
+            <p className="flex items-baseline gap-4">
+              <span className="flex-1">
+                {!row
+                  ? t('limits.day.none')
+                  : !row.enabled
+                    ? t('limits.day.off')
+                    : t(own ? 'limits.day.own' : 'limits.day.common', {
+                        amount: money(row.limitMicroUsd),
+                      })}
+              </span>
+              {row && row.spentMicroUsd !== null ? (
+                <span className="shrink-0 tabular">
+                  {t('limits.day.spent', { amount: money(row.spentMicroUsd) })}
+                </span>
+              ) : null}
+            </p>
+            {row?.enabled && row.spentMicroUsd !== null && row.limitMicroUsd > 0 ? (
+              <Meter value={row.spentMicroUsd / row.limitMicroUsd} size="sm" />
+            ) : null}
+          </div>
         </form>
       )}
     </section>

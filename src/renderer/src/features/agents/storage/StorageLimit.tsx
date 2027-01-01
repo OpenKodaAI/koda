@@ -31,7 +31,7 @@ export function StorageLimit({ storage, onLimitChange }: StorageLimitProps) {
   };
 
   return (
-    <div className="rounded-lg bg-surface">
+    <div>
       <SettingRow
         title={t('storage.limit')}
         info={t('storage.limitHint')}
@@ -44,7 +44,7 @@ export function StorageLimit({ storage, onLimitChange }: StorageLimitProps) {
         }
       />
       {limit !== null ? (
-        <div className="flex flex-wrap items-center gap-3 px-4 pb-3.5">
+        <div className="flex flex-wrap items-center gap-3 pb-3">
           <SegmentedControl<string>
             size="sm"
             aria-label={t('storage.limitSize')}
@@ -82,7 +82,7 @@ export function StorageLimit({ storage, onLimitChange }: StorageLimitProps) {
               />
             </div>
           ) : null}
-          <p className="text-xs text-fg-muted tabular">
+          <p className="text-sm text-fg-muted tabular">
             {free !== null && free > 0
               ? t('storage.freeAfter', { free: formatBytes(free) })
               : t('storage.overBy', { over: formatBytes(storage.usedBytes - limit) })}

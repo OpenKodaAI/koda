@@ -10,7 +10,7 @@ import en from '../i18n/en.json';
 import pt from '../i18n/pt-BR.json';
 import { DraftProvider } from '../store/draft-context';
 import { createDraftStore } from '../store/draft-store';
-import { DangerSection } from './DangerSection';
+import { ArchiveAgentDialog } from './ArchiveAgentDialog';
 
 let h: Harness;
 afterEach(() => {
@@ -37,13 +37,12 @@ async function show(working: boolean) {
       <TooltipProvider>
         <DataLayerProvider layer={h.layer}>
           <DraftProvider store={createDraftStore(agent)}>
-            <DangerSection />
+            <ArchiveAgentDialog open onOpenChange={() => undefined} />
           </DraftProvider>
         </DataLayerProvider>
       </TooltipProvider>
     </MemoryRouter>,
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Archive' }));
   return agent.coreId;
 }

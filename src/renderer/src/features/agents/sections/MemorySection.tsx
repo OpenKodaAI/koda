@@ -11,18 +11,22 @@ import {
   ConfirmDialog,
   Button,
   EmptyState,
+  IconButton,
   SearchInput,
+  Select,
   Switch,
   Tabs,
 } from '@/design-system/primitives';
-import { Mascot } from '@/design-system/mascots';
-
 import { memoryKinds, type MemoryFilter } from '../lib/memory';
 import { useDraft } from '../store/draft-context';
 import { MemoryDialog } from './MemoryDialog';
+import { MemoryMenu } from './MemoryMenu';
 import { PendingMemoryRow } from './PendingMemoryRow';
 import { MemoryRow } from './MemoryRow';
 import { SectionFrame } from './SectionFrame';
+
+/** From this many entries on there is a search and a filter. */
+const FILTER_FROM = 6;
 
 type Scope = 'agent' | 'workspace' | 'pending';
 function useSelectedEntry(agentId: string, local: MemoryEntry | 'new' | null) {
@@ -52,6 +56,7 @@ export function MemorySection() {
   const { t } = useTranslation('agents');
   const draft = useDraft((state) => state.draft);
   const set = useDraft((state) => state.set);
+  const saved = useDraft((state) => state.original.name);
   const [filter, setFilter] = useState<MemoryFilter>({ query: '', kind: 'all' });
   const [local, setEditing] = useState<MemoryEntry | 'new' | null>(null);
   const agentId = draft.coreId;
@@ -69,21 +74,20 @@ export function MemorySection() {
     !entries.length &&
     !filter.query &&
     filter.kind === 'all';
+  /** A handful is read faster than searched. */
+  const filterable =
+    !empty && (entries.length >= FILTER_FROM || !!filter.query || filter.kind !== 'all');
   return (
     <SectionFrame
       section="memory"
       actions={
         <>
           {draft.memoryEnabled && !empty ? (
-            <Button
-              size="sm"
-              variant="secondary"
-              icon={<Plus strokeWidth={1.75} />}
-              onClick={() => setEditing('new')}
-            >
-              {t('memory.add')}
-            </Button>
+            <IconButton label={t('memory.add')} onClick={() => setEditing('new')}>
+              <Plus strokeWidth={1.75} />
+            </IconButton>
           ) : null}
+          <MemoryMenu agentId={agentId} name={draft.name} confirmName={saved} counts={counts} />
           <Switch
             className="ml-1.5"
             checked={draft.memoryEnabled}
@@ -94,61 +98,48 @@ export function MemorySection() {
       }
     >
       {!draft.memoryEnabled ? (
-        <EmptyState
-          icon={<Mascot spec={draft.mascot} mood="sleeping" size="xl" />}
-          title={t('memory.disabledTitle')}
-          description={t('memory.disabledHint', { name: draft.name })}
-          action={
-            <Button variant="secondary" onClick={() => set('memoryEnabled', true)}>
-              {t('memory.turnOn')}
-            </Button>
-          }
-        />
+        <p className="text-sm text-fg-muted">{t('memory.disabledHint', { name: draft.name })}</p>
       ) : (
         <div className="flex flex-col gap-3">
-          <Tabs
-            label={t('recall.scope')}
-            value={scope}
-            onValueChange={(v) => changeScope(v as typeof scope)}
-            items={[
-              { value: 'agent', label: draft.name, count: counts?.all },
-              { value: 'workspace', label: t('recall.workspace') },
-              { value: 'pending', label: t('recall.pending'), count: counts?.pending },
-            ]}
-          />
-          {!empty && (
-            <div className="flex flex-wrap items-center gap-3">
-              <SearchInput
-                containerClassName="w-56"
-                value={filter.query}
-                onValueChange={(query) => setFilter((current) => ({ ...current, query }))}
-                placeholder={t('memory.search')}
-              />
-              <Tabs
-                size="sm"
-                label={t('memory.kindFilter')}
-                value={filter.kind}
-                onValueChange={(kind) =>
-                  setFilter((current) => ({ ...current, kind: kind as MemoryFilter['kind'] }))
-                }
-                items={(['all', ...memoryKinds] as const).map((kind) => ({
-                  value: kind,
-                  label: t(`memory.kinds.${kind}`),
-                  ...(!counts || scope !== 'agent' ? {} : { count: counts[kind] }),
-                }))}
-              />
-              <Button
-                size="sm"
-                variant="ghost"
-                className="ml-auto"
-                onClick={() =>
-                  void runCommand('memory.consolidateNow', { agentId }).catch(() => undefined)
-                }
-              >
-                {t('recall.merge')}
-              </Button>
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Tabs
+              label={t('recall.scope')}
+              size="sm"
+              value={scope}
+              onValueChange={(v) => changeScope(v as typeof scope)}
+              items={[
+                { value: 'agent', label: draft.name, count: counts?.all },
+                { value: 'workspace', label: t('recall.workspace') },
+                // Something to accept or not: it is there while it waits.
+                ...(counts?.pending || scope === 'pending'
+                  ? [{ value: 'pending', label: t('recall.pending'), count: counts?.pending }]
+                  : []),
+              ]}
+            />
+            {filterable ? (
+              <div className="ml-auto flex items-center gap-2">
+                <Select<MemoryFilter['kind']>
+                  variant="plain"
+                  size="sm"
+                  aria-label={t('memory.kindFilter')}
+                  value={filter.kind}
+                  onValueChange={(kind) => setFilter((current) => ({ ...current, kind }))}
+                  options={(['all', ...memoryKinds] as const).map((kind) => ({
+                    value: kind,
+                    label: t(`memory.kinds.${kind}`),
+                  }))}
+                />
+                <SearchInput
+                  size="sm"
+                  containerClassName="w-44"
+                  value={filter.query}
+                  onValueChange={(query) => setFilter((current) => ({ ...current, query }))}
+                  placeholder={t('memory.search')}
+                  aria-label={t('memory.search')}
+                />
+              </div>
+            ) : null}
+          </div>
           {page.failed ? (
             <Retry retry={page.refetch} />
           ) : page.status === 'loading' ? (
@@ -157,11 +148,11 @@ export function MemorySection() {
             <EmptyState size="sm" title={t('recall.nonePending')} />
           ) : empty ? (
             <EmptyState
-              icon={<Mascot spec={draft.mascot} mood="idle" size="xl" />}
+              size="sm"
               title={t('memory.emptyTitle')}
               description={t('memory.emptyHint', { name: draft.name })}
               action={
-                <Button variant="primary" onClick={() => setEditing('new')}>
+                <Button size="sm" variant="secondary" onClick={() => setEditing('new')}>
                   {t('memory.add')}
                 </Button>
               }
@@ -173,7 +164,7 @@ export function MemorySection() {
               description={t('memory.noMatchHint')}
             />
           ) : (
-            <ul className="-mx-3 flex flex-col divide-y divide-line">
+            <ul className="flex flex-col">
               {entries.map((entry) =>
                 scope === 'pending' ? (
                   <PendingMemoryRow key={entry.id} entry={entry} refresh={page.refetch} />
@@ -195,7 +186,13 @@ export function MemorySection() {
             </ul>
           )}
           {page.hasMore && (
-            <Button size="sm" disabled={page.refetching} onClick={() => void page.fetchNext()}>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="self-start"
+              disabled={page.refetching}
+              onClick={() => void page.fetchNext()}
+            >
               {t('recall.more')}
             </Button>
           )}

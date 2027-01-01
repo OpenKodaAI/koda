@@ -28,7 +28,7 @@ export function PermissionScale({ value, onValueChange, reasonOf }: PermissionSc
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-lg bg-surface p-4">
+    <div className="flex flex-col gap-4 py-2">
       <RadioGroup.Root
         value={value}
         onValueChange={(mode) => onValueChange(mode as PermissionMode)}
@@ -37,7 +37,7 @@ export function PermissionScale({ value, onValueChange, reasonOf }: PermissionSc
         className="relative grid grid-cols-4"
       >
         {/* From the middle of the first stop to the middle of the last one. */}
-        <span aria-hidden className="absolute top-5 right-[12.5%] left-[12.5%] h-0.5 bg-line">
+        <span aria-hidden className="absolute top-5.5 right-[12.5%] left-[12.5%] h-0.5 bg-line">
           <span
             className={cn(
               'block h-full transition-[width] duration-(--duration-slow) ease-out',
@@ -57,10 +57,10 @@ export function PermissionScale({ value, onValueChange, reasonOf }: PermissionSc
               className="group relative flex min-w-0 flex-col items-center gap-2 rounded-lg px-1 text-center outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring disabled:opacity-50"
             >
               {/* The tints are see-through: this keeps the track behind the stop. */}
-              <span className="rounded-full bg-surface">
+              <span className="rounded-full bg-canvas">
                 <span
                   className={cn(
-                    'flex size-10 items-center justify-center rounded-full border transition-colors duration-(--duration-fast)',
+                    'flex size-11 items-center justify-center rounded-full border transition-colors duration-(--duration-fast)',
                     chosen
                       ? risky
                         ? 'border-warning bg-warning-soft text-warning'
@@ -76,7 +76,7 @@ export function PermissionScale({ value, onValueChange, reasonOf }: PermissionSc
               </span>
               <span
                 className={cn(
-                  'text-xs text-balance',
+                  'text-sm text-balance',
                   chosen ? 'font-medium text-fg' : 'text-fg-muted',
                 )}
               >
@@ -88,23 +88,17 @@ export function PermissionScale({ value, onValueChange, reasonOf }: PermissionSc
       </RadioGroup.Root>
       <p
         className={cn(
-          'flex items-start justify-center gap-2 text-sm',
-          risky
-            ? 'rounded-md bg-warning-soft px-3 py-2.5 text-fg'
-            : 'text-center text-fg-secondary',
+          'flex items-start justify-center gap-2 text-center text-sm',
+          risky ? 'text-warning' : 'text-fg-muted',
         )}
       >
         {risky ? (
-          <TriangleAlert
-            aria-hidden
-            strokeWidth={1.75}
-            className="mt-0.5 size-4 shrink-0 text-warning"
-          />
+          <TriangleAlert aria-hidden strokeWidth={1.75} className="mt-0.5 size-4 shrink-0" />
         ) : null}
         {risky ? t('permissions.fullAccessWarning') : t(`permissions.modes.${value}.description`)}
       </p>
       {[...reasons].map(([reason, modes]) => (
-        <p key={reason} className="text-center text-xs text-fg-secondary">
+        <p key={reason} className="text-center text-sm text-fg-muted">
           {/* A reason that stops every mode names none of them. */}
           {modes.length < permissionModes.length ? (
             <span className="font-medium">

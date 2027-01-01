@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { conceptIcons } from '@/design-system/icons';
-import { Mascot } from '@/design-system/mascots';
 import { Button, SearchInput, Skeleton } from '@/design-system/primitives';
 import { librarySkills, ownSkills } from '../lib/skills';
 import { runCommand, useQuery } from '@/services';
@@ -84,21 +83,17 @@ export function SkillsSection() {
               placeholder={t('skills.searchAgent')}
               aria-label={t('skills.searchAgent')}
               clearLabel={t('common:actions.clear')}
-              containerClassName="-mt-2"
             />
           ) : null}
 
-          <section aria-labelledby="skills-own" className="flex flex-col gap-2">
-            <h3 id="skills-own" className="text-sm font-medium">
+          <section aria-labelledby="skills-own" className="flex flex-col gap-1">
+            <h4 id="skills-own" className="text-base">
               {t('skills.groups.own', { name: draft.name })}
-            </h3>
+            </h4>
             {own.length === 0 ? (
-              <p className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-fg-muted">
-                <Mascot spec={draft.mascot} mood="idle" size="md" />
-                {t('skills.emptyHint')}
-              </p>
+              <p className="text-sm text-fg-muted">{t('skills.emptyHint')}</p>
             ) : (
-              <ul className="-mx-3 divide-y divide-line">
+              <ul className="flex flex-col">
                 {visible(own).map((skill) => (
                   <AgentSkillRow key={skill.id} skill={skill} onOpen={() => openSkill(skill.id)} />
                 ))}
@@ -108,14 +103,14 @@ export function SkillsSection() {
 
           <section aria-labelledby="skills-library" className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-3">
-              <h3 id="skills-library" className="text-sm font-medium">
+              <h4 id="skills-library" className="text-base">
                 {t('skills.groups.library')}
-              </h3>
-              <span className="text-xs text-fg-muted tabular">
+              </h4>
+              <span className="text-sm text-fg-muted tabular">
                 {t('skills.enabledCount', { count: enabledCount, total: library.length })}
               </span>
             </div>
-            <ul className="-mx-3 divide-y divide-line">
+            <ul className="flex flex-col">
               {visible(library).map((skill) => (
                 <AgentSkillRow
                   key={skill.id}
