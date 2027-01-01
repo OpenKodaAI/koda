@@ -31,7 +31,7 @@ export function StorageLimit({ storage, onLimitChange }: StorageLimitProps) {
   };
 
   return (
-    <div className="rounded-lg border border-line bg-surface">
+    <div className="rounded-lg bg-surface">
       <SettingRow
         title={t('storage.limit')}
         info={t('storage.limitHint')}

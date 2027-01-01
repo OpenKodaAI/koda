@@ -63,7 +63,7 @@ export function ConversationTab({ pr, userName, timeline: page }: ConversationTa
           {t('pulls.mergedEvent', { branch: pr.targetBranch })}
         </div>
       ) : null}
-      <div className="mt-2 border-t border-line pt-5">
+      <div className="mt-2 pt-5">
         <CommentBox
           headSha={pr.headSha}
           repoId={pr.repoId}

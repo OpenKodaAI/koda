@@ -19,7 +19,7 @@ export function ChatHeader() {
   const { conversation } = useChat();
   const target = useChatTarget();
   return (
-    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-line pr-3 pl-5">
+    <header className="flex h-12 shrink-0 items-center gap-3 pr-3 pl-5">
       <div className="@container flex min-w-0 flex-1 items-center gap-2.5">
         {conversation.kind === 'dm' ? <DmTitle /> : null}
         {conversation.kind === 'channel' ? <ChannelTitle /> : null}

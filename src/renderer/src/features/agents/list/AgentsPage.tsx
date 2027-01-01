@@ -27,7 +27,6 @@ export function AgentsPage() {
     <Page>
       <PageHeader
         title={t('title')}
-        icon={<Bot strokeWidth={1.75} />}
         actions={
           <>
             <Button asChild variant="ghost" size="sm" icon={<SkillIcon strokeWidth={1.75} />}>

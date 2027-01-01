@@ -36,7 +36,7 @@ export function AgentCard({ agent, modelName, paused = false }: AgentCardProps) 
     <article
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
-      className="group relative h-full rounded-xl border border-line bg-surface transition-colors duration-(--duration-fast) ease-out hover:border-line-strong"
+      className="group relative h-full rounded-xl bg-surface transition-colors duration-(--duration-fast) ease-out hover:bg-raised"
     >
       <Link
         to={`/agents/${agent.id}`}

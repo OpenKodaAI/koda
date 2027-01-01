@@ -94,7 +94,7 @@ export function EditorHeader({ onSelectSection }: EditorHeaderProps) {
   };
 
   return (
-    <header className="flex shrink-0 items-center gap-4 border-b border-line px-6 py-4 max-sm:gap-3">
+    <header className="flex shrink-0 items-center gap-4 px-6 py-4 max-sm:gap-3">
       <Tooltip content={t('editor.backToAgents')} side="bottom">
         <IconButton
           label={t('editor.backToAgents')}

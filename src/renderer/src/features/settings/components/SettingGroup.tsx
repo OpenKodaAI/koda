@@ -22,7 +22,7 @@ export interface SettingGroupProps {
   className?: string;
 }
 
-/** Titled card of setting rows, separated by hairlines. Hidden when search matches none of them. */
+/** Setting rows under a quiet title, straight on the page. Hidden when search matches none of them. */
 export function SettingGroup({
   id,
   untitled = false,
@@ -42,10 +42,11 @@ export function SettingGroup({
 
   return (
     <section
-      className={cn('flex flex-col gap-2', className)}
+      className={cn('flex flex-col gap-1', className)}
+      data-tip-host
       aria-labelledby={`settings-group-${id}`}
     >
-      <div className={untitled ? 'sr-only' : 'flex min-h-6 items-center gap-3 px-1'}>
+      <div className={untitled ? 'sr-only' : 'group/tip flex min-h-7 items-center gap-3'}>
         <div className="flex min-w-0 flex-1 items-center gap-1.5">
           <h3
             id={`settings-group-${id}`}
@@ -77,14 +78,7 @@ export function SettingGroup({
         {action && shown ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
       </div>
       {shown ? (
-        <div
-          className={cn(
-            'flex flex-col rounded-lg border border-line bg-surface px-4 [&>*+*]:border-t [&>*+*]:border-line',
-            tone === 'danger' && 'border-danger-line',
-          )}
-        >
-          {children}
-        </div>
+        <div className="flex flex-col [&>*+*]:border-t [&>*+*]:border-line">{children}</div>
       ) : null}
     </section>
   );

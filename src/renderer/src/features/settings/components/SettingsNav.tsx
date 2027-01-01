@@ -36,7 +36,7 @@ export function SettingsNav({
     <nav
       aria-label={t('title')}
       className={cn(
-        'flex shrink-0 flex-col gap-3 border-r border-line p-3 text-sm',
+        'flex shrink-0 flex-col gap-3 p-3 text-sm',
         // Width in em so the nav grows with the user's font size and the search hint fits.
         compact ? 'w-14 items-center' : 'w-[17em]',
       )}

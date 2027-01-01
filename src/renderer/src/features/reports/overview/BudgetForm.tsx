@@ -104,7 +104,7 @@ export function BudgetForm({ budget, onDone }: BudgetFormProps) {
           {translateMessage(save.error.messageRef)}
         </p>
       ) : null}
-      <div className="-mx-5 mt-1 flex gap-2 border-t border-line px-5 pt-3">
+      <div className="-mx-5 mt-1 flex gap-2 px-5 pt-3">
         {current === null ? null : (
           <Button
             type="button"

@@ -22,7 +22,7 @@ export function PhoneScreen({
       <div className="m-auto flex w-full max-w-sm animate-fade-up flex-col items-center gap-6 px-6 py-12 text-center">
         <span
           aria-hidden
-          className="flex size-14 items-center justify-center rounded-xl border border-line bg-surface text-fg-secondary [&_svg]:size-6"
+          className="flex size-14 items-center justify-center rounded-xl bg-surface text-fg-secondary [&_svg]:size-6"
         >
           {icon}
         </span>

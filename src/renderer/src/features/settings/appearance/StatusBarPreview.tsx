@@ -21,7 +21,7 @@ export function StatusBarPreview() {
   return (
     <div
       aria-hidden
-      className="flex h-7 items-center gap-3 overflow-x-auto rounded-md border border-line bg-frame px-2.5 text-xs whitespace-nowrap text-fg-muted"
+      className="flex h-7 items-center gap-3 overflow-x-auto rounded-md bg-frame px-2.5 text-xs whitespace-nowrap text-fg-muted"
     >
       <span className="flex items-center gap-1.5">
         <CircleDot strokeWidth={1.75} className="size-3 text-warning" />

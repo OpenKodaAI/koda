@@ -43,7 +43,7 @@ export function ActivityTimeline({ agentId }: { agentId: AgentView['coreId'] }) 
       {feed.status === 'ready' && items.length === 0 ? (
         <EmptyState
           size="sm"
-          className="rounded-lg border border-dashed border-line"
+          className="rounded-lg"
           title={t('overview.noActivity')}
         />
       ) : null}
@@ -57,7 +57,7 @@ export function ActivityTimeline({ agentId }: { agentId: AgentView['coreId'] }) 
                 {index < items.length - 1 ? (
                   <span aria-hidden className="absolute top-7 bottom-0 left-3.5 w-px bg-line" />
                 ) : null}
-                <span className="relative flex size-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface">
+                <span className="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-surface">
                   <Icon aria-hidden strokeWidth={1.75} className={cn('size-3.5', className)} />
                 </span>
                 <div className="flex min-w-0 flex-1 items-baseline gap-3 pt-1">

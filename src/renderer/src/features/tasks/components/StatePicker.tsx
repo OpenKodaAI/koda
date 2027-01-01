@@ -60,7 +60,7 @@ export function StatePicker({ value, onChange, trigger, align }: StatePickerProp
           <Command.Group
             key={category}
             // A hairline between kinds; while searching the list is short enough without it.
-            className={first || query ? undefined : '-mx-1 mt-1 border-t border-line px-1 pt-1'}
+            className={first || query ? undefined : '-mx-1 mt-1 px-1 pt-1'}
           >
             {group.map((state) => (
               <PickerItem

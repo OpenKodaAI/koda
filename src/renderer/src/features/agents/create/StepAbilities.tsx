@@ -36,7 +36,7 @@ export function StepAbilities({ form, onChange }: StepAbilitiesProps) {
       <StepHeading title={t('create.abilities.title')} />
       <div className="flex flex-col gap-8">
         <Group title={t('sections.tools')}>
-          <div className="divide-y divide-line rounded-lg border border-line bg-surface">
+          <div className="-mx-3 divide-y divide-line">
             {form.tools.map((grant, index) => (
               <ToolGrantRow
                 key={grant.integrationId}
@@ -53,7 +53,7 @@ export function StepAbilities({ form, onChange }: StepAbilitiesProps) {
           <p className="-mt-1 text-xs text-fg-muted">{t('skills.createHint')}</p>
           <ul
             className={cn(
-              'divide-y divide-line rounded-lg border border-line bg-surface',
+              '-mx-3 divide-y divide-line',
               // Skills arriving later (e.g. from a template) fade in instead of popping.
               !reduced && '[&>li]:animate-fade-in',
             )}

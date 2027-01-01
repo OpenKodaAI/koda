@@ -54,7 +54,7 @@ export function AgentHomePanel({ agentId, contextUsage, sharedFiles }: AgentHome
 
   return (
     <div className="@container flex h-full min-h-0 flex-col">
-      <div className="shrink-0 border-b border-line px-3">
+      <div className="shrink-0 px-3">
         <Tabs
           size="sm"
           value={tab}

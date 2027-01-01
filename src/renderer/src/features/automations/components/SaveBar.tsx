@@ -28,7 +28,7 @@ export function SaveBar({ dirty, problem, note, saving, onSave, onDiscard }: Sav
           animate="visible"
           exit="exit"
           role="status"
-          className="sticky bottom-4 z-10 mt-6 flex items-center gap-2 rounded-xl border border-line bg-overlay py-2 pr-2 pl-4 shadow-md"
+          className="sticky bottom-4 z-10 mt-6 flex items-center gap-2 rounded-xl bg-overlay py-2 pr-2 pl-4 shadow-md"
         >
           <span className="size-1.5 rounded-full bg-warning" aria-hidden />
           <span className="flex-1 text-sm text-fg-secondary">

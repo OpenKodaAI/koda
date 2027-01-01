@@ -25,7 +25,7 @@ export function NoteComposer({ userName, line, onSubmit, onPublish, onCancel }: 
     }
   }
   return (
-    <div className="flex animate-fade-up gap-2.5 rounded-lg border border-line-strong bg-surface p-3 font-sans shadow-sm">
+    <div className="flex animate-fade-up gap-2.5 rounded-lg bg-surface p-3 font-sans shadow-sm">
       <Avatar name={userName} size="sm" className="mt-1" />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <Textarea

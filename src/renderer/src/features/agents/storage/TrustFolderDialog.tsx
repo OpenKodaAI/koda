@@ -40,7 +40,7 @@ export function TrustFolderDialog({ path, files, onTrusted, onClose }: TrustFold
       }
     >
       <div className="flex flex-col gap-3 text-sm text-fg-secondary">
-        <p className="rounded-md border border-line bg-inset px-2.5 py-2 font-mono text-xs break-all text-fg">
+        <p className="rounded-md bg-inset px-2.5 py-2 font-mono text-xs break-all text-fg">
           {path}
         </p>
         {files ? (

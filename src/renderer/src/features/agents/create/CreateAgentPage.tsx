@@ -140,7 +140,6 @@ export function CreateAgentPage() {
     <Page className="relative">
       <PageHeader
         title={t('create.title')}
-        icon={<Bot strokeWidth={1.75} />}
         actions={
           <>
             {hasDraft && !created && (
@@ -181,7 +180,7 @@ export function CreateAgentPage() {
             />
             <div
               ref={footer}
-              className="sticky bottom-0 z-10 flex items-center gap-2 border-t border-line bg-canvas py-4"
+              className="sticky bottom-0 z-10 flex items-center gap-2 bg-canvas py-4"
             >
               {index > 0 ? (
                 <Button

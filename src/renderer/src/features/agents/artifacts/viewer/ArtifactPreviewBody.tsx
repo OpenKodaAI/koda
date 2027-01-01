@@ -81,7 +81,7 @@ export function ArtifactPreviewBody({ artifact, mascot, onDownload }: ArtifactPr
     case 'markdown':
       return (
         <div className="min-h-0 flex-1 overflow-auto bg-inset p-6">
-          <article className="mx-auto max-w-3xl rounded-lg border border-line bg-raised px-10 py-8 [&_h1]:text-2xl">
+          <article className="mx-auto max-w-3xl rounded-lg bg-raised px-10 py-8 [&_h1]:text-2xl">
             <Markdown>{data.markdown}</Markdown>
           </article>
         </div>

@@ -61,7 +61,7 @@ export function PermissionsSection({
 
       <div className="flex flex-col gap-2">
         <h3 className="text-sm font-medium">{t('permissions.sensitive')}</h3>
-        <div className="@container rounded-lg border border-line bg-surface">
+        <div className="@container rounded-lg bg-surface">
           <div className="grid divide-y divide-line @md:grid-cols-2 @md:gap-px @md:divide-y-0 @md:overflow-hidden @md:rounded-lg @md:bg-line">
             {permissionSwitches.map((key) => {
               const Icon = switchIcons[key];

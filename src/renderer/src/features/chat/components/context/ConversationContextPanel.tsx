@@ -100,7 +100,7 @@ export function ConversationContextPanel({
           <LastSummary conversationId={conversation.id} compactionId={usage.lastCompaction.id} />
         ) : null}
         {heading === false ? null : (
-          <ContextModelLine runtime={!usage.managedBy} className="border-t border-line pt-3" />
+          <ContextModelLine runtime={!usage.managedBy} className="pt-3" />
         )}
       </div>
       {onRequestClear ? null : (

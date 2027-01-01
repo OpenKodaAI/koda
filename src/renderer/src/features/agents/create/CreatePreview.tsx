@@ -47,9 +47,9 @@ export function CreatePreview({ form, reaction }: CreatePreviewProps) {
       className="w-full min-w-0 lg:sticky lg:top-0 lg:w-[400px] lg:shrink-0"
       aria-label={t('create.preview.label')}
     >
-      <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <div className="overflow-hidden rounded-2xl bg-surface">
         <PreviewStage spec={form.mascot} mood={mood} reaction={reaction} label={name} />
-        <div className="flex flex-col gap-4 border-t border-line p-5">
+        <div className="flex flex-col gap-4 p-5">
           <div className="flex flex-col items-center gap-0.5 text-center">
             <h2 className="max-w-full truncate text-xl font-semibold tracking-tight">{name}</h2>
             <p className="max-w-full truncate text-sm text-fg-muted">

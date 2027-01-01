@@ -52,7 +52,7 @@ export function SourceTiles({ connected, onConnect, showMore = false }: SourceTi
         return (
           <li key={brand}>
             {on ? (
-              <div className="flex h-12 items-center gap-2.5 rounded-lg border border-line bg-surface px-2.5">
+              <div className="flex h-12 items-center gap-2.5 rounded-lg bg-surface px-2.5">
                 {body}
               </div>
             ) : (
@@ -60,7 +60,7 @@ export function SourceTiles({ connected, onConnect, showMore = false }: SourceTi
                 type="button"
                 onClick={() => onConnect(brand)}
                 className={cn(
-                  'group flex h-12 w-full items-center gap-2.5 rounded-lg border border-line bg-surface px-2.5 text-left outline-none',
+                  'group flex h-12 w-full items-center gap-2.5 rounded-lg bg-surface px-2.5 text-left outline-none',
                   'transition-colors duration-(--duration-fast) hover:border-line-strong hover:bg-hover',
                   'focus-visible:outline-2 focus-visible:outline-ring',
                 )}
@@ -76,7 +76,7 @@ export function SourceTiles({ connected, onConnect, showMore = false }: SourceTi
           <Link
             to="/integrations"
             className={cn(
-              'flex h-12 items-center gap-2.5 rounded-lg border border-dashed border-line px-2.5 outline-none',
+              'flex h-12 items-center gap-2.5 rounded-lg px-2.5 outline-none',
               'transition-colors duration-(--duration-fast) hover:border-line-strong hover:bg-hover',
               'focus-visible:outline-2 focus-visible:outline-ring',
             )}

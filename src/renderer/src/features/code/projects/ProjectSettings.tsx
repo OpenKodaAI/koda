@@ -77,7 +77,7 @@ function ProjectOptions({
     void navigate('/code');
   }
   return (
-    <section className="flex flex-col gap-3 border-t border-line pt-4">
+    <section className="flex flex-col gap-3 pt-4">
       <AgentChoice
         label={t('projects.reviewer')}
         disabled={pending}

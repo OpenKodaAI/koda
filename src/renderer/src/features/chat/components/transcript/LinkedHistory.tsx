@@ -29,7 +29,7 @@ function MissingLink({ children }: LinkProps) {
     <>
       <div
         role="status"
-        className="flex items-center justify-between gap-3 border-b border-line px-4 py-2 text-sm text-fg-muted"
+        className="flex items-center justify-between gap-3 px-4 py-2 text-sm text-fg-muted"
       >
         <span>{t('transcript.historyNotFound')}</span>
         <BackToChat />
@@ -44,7 +44,7 @@ function ReadOnlyHistory({ children }: LinkProps) {
   const chat = useChat();
   return (
     <ChatContext value={{ ...chat, readOnly: true }}>
-      <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2">
+      <div className="flex items-center justify-between gap-3 px-4 py-2">
         <span className="truncate text-sm text-fg-muted">
           {t('transcript.readOnly', { name: chat.conversation.title })}
         </span>

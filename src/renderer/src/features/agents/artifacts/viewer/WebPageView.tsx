@@ -40,7 +40,7 @@ export function WebPageView({ id, version, url, blocks, blobId, omitted }: WebPa
     <div className="flex min-h-0 flex-1 items-start justify-center overflow-auto bg-inset p-6">
       <div
         className={cn(
-          'flex w-full max-w-4xl flex-col border border-line bg-raised shadow-md',
+          'flex w-full max-w-4xl flex-col bg-raised shadow-md',
           // Chromium with the profile of a phone hands no touch to a frame inside a round clip.
           !phone && 'overflow-hidden rounded-lg',
         )}

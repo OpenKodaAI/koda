@@ -54,7 +54,7 @@ export function MascotStudio({ value, onChange, name, agent, preview = true }: M
     <div className="flex flex-col gap-5">
       {preview ? (
         <div
-          className="relative flex h-72 items-center justify-center overflow-hidden rounded-xl border border-line bg-surface"
+          className="relative flex h-72 items-center justify-center overflow-hidden rounded-xl bg-surface"
           style={{
             background: `radial-gradient(circle at 50% 55%, ${palette.soft}, transparent 68%)`,
           }}

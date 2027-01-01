@@ -26,7 +26,7 @@ export function TemplateCard({ template, modelName, now, onRename, onDelete }: T
   const ago = savedAgo(template.savedAt, now, i18n.language || 'en');
 
   return (
-    <article className="flex h-full items-center gap-4 rounded-xl border border-line bg-surface p-4 transition-colors duration-(--duration-fast) ease-out hover:border-line-strong">
+    <article className="flex h-full items-center gap-4 rounded-xl bg-surface p-4 transition-colors duration-(--duration-fast) ease-out hover:bg-raised">
       <span
         aria-hidden
         className="flex size-16 shrink-0 items-center justify-center rounded-2xl"

@@ -14,7 +14,7 @@ export interface SkillRowProps {
 export function SkillRow({ skill, users, onOpen }: SkillRowProps) {
   const { t } = useTranslation('agents');
   return (
-    <div className="relative flex h-full min-w-0 items-start gap-3.5 rounded-xl border border-line bg-surface p-4 transition-colors duration-(--duration-fast) hover:border-line-strong hover:bg-hover">
+    <div className="relative flex h-full min-w-0 items-start gap-3.5 rounded-xl bg-surface p-4 transition-colors duration-(--duration-fast) hover:bg-raised">
       <SkillTile skill={skill} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <button

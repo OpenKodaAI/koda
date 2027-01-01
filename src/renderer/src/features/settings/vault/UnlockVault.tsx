@@ -94,7 +94,7 @@ function ResetVault() {
     if (done) toast({ title: t('vault.resetDone', { count: done.orphaned }), tone: 'warning' });
   };
   return (
-    <div className="flex flex-col items-start gap-2 border-t border-line pt-3">
+    <div className="flex flex-col items-start gap-2 pt-3">
       <p className="text-xs text-fg-muted">{t('vault.resetHint')}</p>
       <Button
         size="sm"

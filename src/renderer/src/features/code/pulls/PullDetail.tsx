@@ -30,7 +30,7 @@ export function PullDetail({ pr, repo, timeline, tab, tabs, userName }: PullDeta
   const head = (
     <>
       <PullHeader pr={pr} repo={repo} />
-      <div className="flex h-10 shrink-0 items-end border-b border-line px-6">{tabs}</div>
+      <div className="flex h-10 shrink-0 items-end px-6">{tabs}</div>
     </>
   );
   if (files) {

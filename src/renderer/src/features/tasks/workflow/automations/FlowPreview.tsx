@@ -22,7 +22,7 @@ export function FlowPreview() {
   return (
     <section
       aria-labelledby="workflow-flow"
-      className="flex flex-col gap-3 rounded-lg border border-line bg-surface px-4 pt-3 pb-4"
+      className="flex flex-col gap-3 rounded-lg bg-surface px-4 pt-3 pb-4"
     >
       <h2
         id="workflow-flow"

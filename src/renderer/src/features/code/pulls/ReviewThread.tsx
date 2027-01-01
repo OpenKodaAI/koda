@@ -51,7 +51,7 @@ export function ReviewThread({ thread, subject, context, cacheKey, userName }: R
   return (
     <article
       className={cn(
-        'overflow-hidden rounded-lg border border-line bg-surface font-sans',
+        'overflow-hidden rounded-lg bg-surface font-sans',
         resolved && 'bg-canvas',
       )}
     >

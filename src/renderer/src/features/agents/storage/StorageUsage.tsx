@@ -35,7 +35,7 @@ export function StorageUsage({
   const colors = storageCategories.map((_, i) => chartSeries[i % chartSeries.length]!);
 
   return (
-    <div className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-4">
+    <div className="flex flex-col gap-5 rounded-lg bg-surface p-4">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <div className="flex flex-col gap-0.5">
           <span className="text-2xl font-semibold tracking-tight tabular">

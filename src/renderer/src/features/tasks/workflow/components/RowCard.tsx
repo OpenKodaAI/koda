@@ -15,7 +15,7 @@ export function RowCard({ children, className, ref, ...props }: RowCardProps) {
       ref={ref}
       {...props}
       className={cn(
-        'flex flex-col rounded-lg border border-line bg-surface p-1 [&>li+li]:border-t [&>li+li]:border-line',
+        'flex flex-col rounded-lg bg-surface p-1 [&>li+li]:border-t [&>li+li]:border-line',
         className,
       )}
     >

@@ -20,7 +20,7 @@ export function ReplyingTo() {
       ? (agentById(original.author.agentId)?.name ?? '')
       : t('common:you');
   return (
-    <div className="flex items-center gap-2 border-b border-line px-3 py-1.5 text-xs">
+    <div className="flex items-center gap-2 px-3 py-1.5 text-xs">
       <CornerUpLeft strokeWidth={1.75} className="size-3.5 shrink-0 text-fg-muted" />
       <span className="shrink-0 text-fg-muted">{t('composer.replyingTo', { name })}</span>
       <span className="min-w-0 flex-1 truncate text-fg-secondary">

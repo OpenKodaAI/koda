@@ -64,7 +64,7 @@ export function PermissionsPanel({ automationId, agent }: PermissionsPanelProps)
       ) : own.status === 'ready' && mine.length === 0 && inherited.length === 0 ? (
         <p className="text-sm text-fg-muted">{t('permissions.none')}</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
+        <ul className="flex flex-col -mx-3 divide-y divide-line">
           {mine.map((rule) => (
             <li key={rule.id} className="flex items-center gap-2 px-3 py-1.5 text-sm">
               <span className="min-w-0 flex-1 truncate">{translateMessage(rule.preview)}</span>

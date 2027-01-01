@@ -10,7 +10,7 @@ export function WorkflowSkeleton() {
             <Skeleton className="h-3 w-24" />
             <Skeleton className="h-3 w-64" />
           </div>
-          <div className="flex flex-col rounded-lg border border-line bg-surface p-1">
+          <div className="flex flex-col rounded-lg bg-surface p-1">
             {Array.from({ length: rows }, (_, row) => (
               <div key={row} className="flex h-11 items-center gap-2.5 px-3">
                 <Skeleton className="size-3.5 rounded-full" />

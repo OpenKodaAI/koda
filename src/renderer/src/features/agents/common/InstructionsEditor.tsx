@@ -38,7 +38,7 @@ export function InstructionsEditor({
         isInvalid ? 'border-danger-line' : 'border-line focus-within:border-line-strong',
       )}
     >
-      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-line px-2">
+      <div className="flex h-10 shrink-0 items-center gap-2 px-2">
         <SegmentedControl
           size="sm"
           value={mode}

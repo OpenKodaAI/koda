@@ -35,7 +35,7 @@ export function BrowserProfileSelect({
       label: t(profiles.data ? 'permissions.browser.gone' : 'permissions.browser.unknown'),
     });
   return (
-    <div className="rounded-lg border border-line bg-surface">
+    <div className="rounded-lg bg-surface">
       <SettingRow
         // On a phone the note has the width of the row and the choice comes under it.
         className="max-sm:flex-wrap max-sm:[&>div:first-of-type]:basis-[calc(100%-2rem)] max-sm:[&>div:last-of-type]:pl-8"

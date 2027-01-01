@@ -93,12 +93,12 @@ export function SkillsSection() {
               {t('skills.groups.own', { name: draft.name })}
             </h3>
             {own.length === 0 ? (
-              <p className="flex items-center gap-3 rounded-lg border border-dashed border-line px-4 py-3 text-sm text-fg-muted">
+              <p className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-fg-muted">
                 <Mascot spec={draft.mascot} mood="idle" size="md" />
                 {t('skills.emptyHint')}
               </p>
             ) : (
-              <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
+              <ul className="-mx-3 divide-y divide-line">
                 {visible(own).map((skill) => (
                   <AgentSkillRow key={skill.id} skill={skill} onOpen={() => openSkill(skill.id)} />
                 ))}
@@ -115,7 +115,7 @@ export function SkillsSection() {
                 {t('skills.enabledCount', { count: enabledCount, total: library.length })}
               </span>
             </div>
-            <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
+            <ul className="-mx-3 divide-y divide-line">
               {visible(library).map((skill) => (
                 <AgentSkillRow
                   key={skill.id}

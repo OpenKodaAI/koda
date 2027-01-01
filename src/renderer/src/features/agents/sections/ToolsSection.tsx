@@ -55,7 +55,7 @@ export function ToolsSection() {
       ) : (
         <div className="@container">
           <ToolGrantHeadings />
-          <div className="divide-y divide-line rounded-lg border border-line bg-surface">
+          <div className="-mx-3 divide-y divide-line">
             {rows.map((grant) => {
               const integration = byId.get(grant.integrationId);
               return (
@@ -83,7 +83,7 @@ export function ToolsSection() {
       )}
       <Link
         to="/integrations"
-        className="-mt-3 flex items-center gap-3 rounded-lg border border-dashed border-line px-3 py-2.5 text-sm text-fg-secondary transition-colors duration-(--duration-fast) outline-none hover:border-line-strong hover:bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-ring"
+        className="-mt-3 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-fg-secondary transition-colors duration-(--duration-fast) outline-none hover:text-fg focus-visible:outline-2 focus-visible:outline-ring bg-control hover:bg-control-hover"
       >
         <Plus aria-hidden strokeWidth={1.75} className="mx-1 size-4 shrink-0" />
         <span className="flex-1">
@@ -112,11 +112,11 @@ export function ToolsSection() {
         ) : servers.status === 'loading' ? (
           <Skeleton lines={2} />
         ) : servers.data.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-line px-3 py-4 text-center text-sm text-fg-muted">
+          <p className="rounded-lg px-3 py-4 text-center text-sm text-fg-muted">
             {t('tools.noMcp')}
           </p>
         ) : (
-          <div className="divide-y divide-line rounded-lg border border-line bg-surface">
+          <div className="-mx-3 divide-y divide-line">
             {(servers.data ?? []).map((server) => (
               <div key={server.id} className="flex min-h-13 items-center gap-3 px-3 py-2">
                 <McpServerIcon name={server.name} />

@@ -82,7 +82,7 @@ export function TerminalSessions({ worktree }: { worktree: Checkout }) {
   return (
     <>
       <div
-        className="flex h-10 shrink-0 items-center gap-1 border-b border-line px-3"
+        className="flex h-10 shrink-0 items-center gap-1 px-3"
         role="group"
         aria-label={t('terminal.sessions')}
       >

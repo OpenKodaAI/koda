@@ -15,7 +15,7 @@ export interface DecisionAnsweredProps {
 export function DecisionAnswered({ approvalId, label, onUndo }: DecisionAnsweredProps) {
   const { t } = useTranslation('inbox');
   return (
-    <div className="flex h-11 animate-fade-in items-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm">
+    <div className="flex h-11 animate-fade-in items-center gap-2 rounded-lg bg-surface px-4 text-sm">
       <Check strokeWidth={1.75} className="size-4 text-success" />
       <span role="status" className="text-fg-secondary">
         {t('decision.youChose')} <strong className="font-medium text-fg">{label}</strong>

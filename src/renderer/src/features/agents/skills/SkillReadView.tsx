@@ -35,7 +35,7 @@ export function SkillReadView({ skill }: SkillReadViewProps) {
         <p className="text-sm text-fg">{skill.description}</p>
       </Block>
       <Block title={t('skills.editor.instructions')}>
-        <div className="rounded-md border border-line bg-surface px-3.5 py-2.5">
+        <div className="rounded-md bg-surface px-3.5 py-2.5">
           <Markdown>{skill.instructions}</Markdown>
         </div>
       </Block>

@@ -27,7 +27,7 @@ export function ProjectCard({ repo, to, live }: ProjectCardProps) {
   const { shown, more } = firstWorktrees(repo.worktrees, ROWS);
   const served = live && repo.host !== 'local';
   return (
-    <article className="flex h-full flex-col rounded-lg border border-line bg-surface">
+    <article className="flex h-full flex-col rounded-lg bg-surface">
       <Link
         to={to}
         className="flex flex-col gap-3 rounded-lg p-4 transition-colors duration-(--duration-fast) outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
@@ -65,7 +65,7 @@ export function ProjectCard({ repo, to, live }: ProjectCardProps) {
           ) : null}
         </span>
       </Link>
-      <ul aria-label={t('header.worktrees')} className="border-t border-line p-1.5">
+      <ul aria-label={t('header.worktrees')} className="p-1.5">
         {shown.map((tree) => (
           <li key={tree.id}>
             <Link

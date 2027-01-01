@@ -53,7 +53,7 @@ export function HostPanel({ automation, hostId }: HostPanelProps) {
   return (
     <section
       aria-labelledby={title}
-      className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-3"
+      className="flex flex-col gap-3 rounded-lg bg-surface p-3"
     >
       <h3 id={title} className="text-sm font-medium">
         {t('host.title')}

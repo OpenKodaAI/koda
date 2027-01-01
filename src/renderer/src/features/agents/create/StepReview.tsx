@@ -36,8 +36,8 @@ function Block({
 }) {
   const { t } = useTranslation('agents');
   return (
-    <section className="rounded-lg border border-line bg-surface">
-      <header className="flex h-10 items-center justify-between border-b border-line pr-1.5 pl-3">
+    <section className="rounded-lg bg-surface">
+      <header className="flex h-10 items-center justify-between pr-1.5 pl-3">
         <h3 className="text-sm font-medium">{title}</h3>
         <Button
           size="sm"

@@ -138,7 +138,7 @@ export function ArtifactsSection() {
               className={cn(
                 view === 'grid'
                   ? 'grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-x-5 gap-y-7'
-                  : 'divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface',
+                  : '-mx-3 divide-y divide-line',
               )}
             >
               {visible.map((artifact) =>

@@ -18,7 +18,7 @@ export function FormSection({ title, mark, children }: FormSectionProps) {
       <h3 className="flex min-h-9 items-center text-sm font-medium text-fg">
         <span
           aria-hidden
-          className="absolute top-0 left-0 flex size-9 items-center justify-center rounded-full border border-line bg-surface text-fg-secondary [&_svg:not(.km)]:size-4"
+          className="absolute top-0 left-0 flex size-9 items-center justify-center rounded-full bg-surface text-fg-secondary [&_svg:not(.km)]:size-4"
         >
           {mark}
         </span>

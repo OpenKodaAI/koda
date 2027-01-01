@@ -84,7 +84,7 @@ export function ForgeNotice({ repo }: { repo: Project<RepoDetails> }) {
   if (state === 'ok' || repo.host === 'local') return null;
   return (
     <div
-      className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-1 text-xs text-fg-muted"
+      className="flex flex-wrap items-center gap-2 px-4 py-1 text-xs text-fg-muted"
       role="status"
     >
       <span className="rounded-full bg-hover px-2 py-1">{t(`forge.${state}`)}</span>

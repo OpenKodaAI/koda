@@ -44,7 +44,7 @@ export function TaskList({ tasks, lists, agents, agentOrder, selectedId, onOpen 
       <div
         className={cn(
           listGrid,
-          'sticky top-0 z-10 h-8 border-b border-line bg-canvas px-3 text-2xs font-medium text-fg-muted',
+          'sticky top-0 z-10 h-8 bg-canvas px-3 text-2xs font-medium text-fg-muted',
         )}
         aria-hidden
       >

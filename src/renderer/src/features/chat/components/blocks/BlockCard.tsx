@@ -65,7 +65,7 @@ export function BlockCardHeader({
       className={cn(
         'flex min-w-0 items-center gap-2',
         variant === 'bar'
-          ? 'h-10 border-b border-line pr-1.5 pl-3.5 text-xs'
+          ? 'h-10 pr-1.5 pl-3.5 text-xs'
           : 'min-h-7 px-4 pt-3 text-sm',
         className,
       )}

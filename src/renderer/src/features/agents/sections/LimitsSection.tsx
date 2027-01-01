@@ -23,7 +23,7 @@ export function LimitsSection() {
     <SectionFrame section="limits">
       <div className="flex flex-col gap-2">
         <h3 className="text-sm font-medium">{t('limits.run')}</h3>
-        <div className="divide-y divide-line rounded-lg border border-line bg-surface">
+        <div className="-mx-3 divide-y divide-line">
           {limits.map((name) => (
             <LimitRow key={name} name={name} />
           ))}

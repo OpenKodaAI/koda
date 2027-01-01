@@ -15,7 +15,7 @@ export function ChartView({ name, labels, series }: ChartViewProps) {
   const grand = totals.reduce((sum, value) => sum + value, 0);
   return (
     <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-inset p-8">
-      <div className="flex w-full max-w-4xl flex-col gap-6 rounded-lg border border-line bg-surface p-6 md:flex-row">
+      <div className="flex w-full max-w-4xl flex-col gap-6 rounded-lg bg-surface p-6 md:flex-row">
         <div className="min-w-0 flex-1">
           <BarChart
             stacked

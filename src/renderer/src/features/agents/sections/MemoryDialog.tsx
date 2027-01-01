@@ -124,7 +124,7 @@ function MemoryForm({
           options={memoryKinds.map((value) => ({ value, label: t(`memory.kinds.${value}`) }))}
         />
       </Field>
-      <div className="-mx-5 mt-1 flex justify-end gap-2 border-t border-line px-5 pt-3">
+      <div className="-mx-5 mt-1 flex justify-end gap-2 px-5 pt-3">
         <Button variant="ghost" onClick={onCancel}>
           {t('common:actions.cancel')}
         </Button>

@@ -182,7 +182,7 @@ export function BoardColumn({
       >
         {items}
         {onShowClosed && !over ? (
-          <div className="flex flex-col items-center gap-1 rounded-lg border border-dashed border-line p-3 text-center text-xs text-fg-muted">
+          <div className="flex flex-col items-center gap-1 rounded-lg p-3 text-center text-xs text-fg-muted">
             {total === undefined
               ? t('column.closedHidden')
               : t('column.closedCount', { count: total })}
@@ -191,7 +191,7 @@ export function BoardColumn({
             </Button>
           </div>
         ) : visible.length === 0 && !over ? (
-          <div className="flex h-20 items-center justify-center rounded-lg border border-dashed border-line text-xs text-fg-muted">
+          <div className="flex h-20 items-center justify-center rounded-lg text-xs text-fg-muted">
             {t('column.empty')}
           </div>
         ) : null}

@@ -52,7 +52,7 @@ export function TaskCard({
       data-task-id={task.id}
       onPointerDown={onPointerDown}
       className={cn(
-        'group relative flex touch-none flex-col gap-2 rounded-lg border border-line bg-surface p-3 select-none',
+        'group relative flex touch-none flex-col gap-2 rounded-lg bg-surface p-3 select-none',
         'transition-[border-color,background-color] duration-(--duration-fast) ease-out',
         lifted
           ? 'cursor-grabbing border-line-strong shadow-lg'

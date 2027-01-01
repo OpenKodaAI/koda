@@ -38,7 +38,7 @@ export function TemplateGrid({ onPick }: TemplateGridProps) {
               <button
                 type="button"
                 onClick={() => onPick(id)}
-                className="flex h-full w-full items-start gap-3 rounded-lg border border-line bg-surface p-3 text-left transition-colors duration-(--duration-fast) outline-none hover:border-line-strong hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
+                className="flex h-full w-full items-start gap-3 rounded-lg bg-surface p-3 text-left transition-colors duration-(--duration-fast) outline-none hover:bg-raised focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-hover text-fg-secondary">
                   <Icon strokeWidth={1.75} className="size-4" />

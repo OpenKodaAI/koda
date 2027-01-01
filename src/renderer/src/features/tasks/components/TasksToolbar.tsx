@@ -95,7 +95,7 @@ export function TasksToolbar({ labels, agents }: TasksToolbarProps) {
       </PageToolbar>
 
       {active > 0 ? (
-        <div className="flex min-h-10 shrink-0 flex-wrap items-center gap-1.5 border-b border-line px-6 py-2">
+        <div className="flex min-h-10 shrink-0 flex-wrap items-center gap-1.5 px-6 py-2">
           {filterKeys.flatMap((key) =>
             view.filters[key].map((value) => {
               const option = options[key].find((item) => item.value === value);

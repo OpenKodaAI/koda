@@ -48,7 +48,7 @@ export function CommentBox({ onSubmit, agents, canReopen }: CommentBoxProps) {
   return (
     <form
       onSubmit={submit}
-      className="flex w-full flex-col gap-1 rounded-lg border border-line bg-surface p-1.5 focus-within:border-line-strong"
+      className="flex w-full flex-col gap-1 rounded-lg bg-surface p-1.5 focus-within:border-line-strong"
     >
       <MentionTextarea
         value={text}

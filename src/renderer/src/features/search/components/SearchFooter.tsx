@@ -11,7 +11,7 @@ export function SearchFooter() {
     { keys: ['tab'], label: t('footer.filter') },
   ];
   return (
-    <div className="flex h-8 shrink-0 items-center gap-4 border-t border-line px-4 text-xs text-fg-muted">
+    <div className="flex h-8 shrink-0 items-center gap-4 px-4 text-xs text-fg-muted">
       {hints.map((hint) => (
         <span key={hint.label} className="flex items-center gap-1.5">
           <Kbd keys={hint.keys} />

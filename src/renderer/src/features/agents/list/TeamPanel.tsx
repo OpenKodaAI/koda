@@ -44,12 +44,12 @@ export function TeamPanel() {
       <h2 className="px-2 text-sm font-medium">{t('team.title')}</h2>
       <div className="grid grid-cols-2 gap-2">
         <Stat
-          className="rounded-lg border border-line bg-surface p-3"
+          className="rounded-lg bg-surface p-3"
           label={t('team.tokens')}
           value={countText(totals?.tokens ?? null, (value) => formatTokens(value, i18n.language))}
         />
         <CostStat
-          className="rounded-lg border border-line bg-surface p-3"
+          className="rounded-lg bg-surface p-3"
           label={t('team.cost')}
           cost={totals && { ...totals, partial: totals.unpricedRequests > 0 }}
         />

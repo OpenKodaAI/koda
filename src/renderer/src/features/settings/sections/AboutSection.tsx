@@ -22,7 +22,7 @@ export function AboutSection() {
   return (
     <>
       {search.matches === null ? (
-        <div className="flex flex-col items-center gap-3 rounded-lg border border-line bg-surface px-6 py-8 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-lg bg-surface px-6 py-8 text-center">
           <img src={logo} alt="" className="size-20" />
           <div className="flex flex-col gap-1">
             <h3 className="text-2xl font-semibold tracking-tight text-fg">Koda</h3>

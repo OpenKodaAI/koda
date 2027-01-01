@@ -81,7 +81,7 @@ export function TasksPage() {
     // This Core does not serve tasks (L30 §5.3).
     return (
       <Page>
-        <PageHeader title={t('title')} icon={<ListChecks strokeWidth={1.75} />} />
+        <PageHeader title={t('title')} />
         <ComingSoon fill />
       </Page>
     );
@@ -139,7 +139,6 @@ export function TasksPage() {
     <Page>
       <PageHeader
         title={t('title')}
-        icon={<ListChecks strokeWidth={1.75} />}
         count={counts?.open}
         actions={
           <>
@@ -179,7 +178,7 @@ export function TasksPage() {
       {missing ? (
         <p
           role="alert"
-          className="mx-4 mb-2 flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg-secondary"
+          className="mx-4 mb-2 flex items-center gap-2 rounded-lg bg-surface px-3 py-2 text-sm text-fg-secondary"
         >
           <span className="flex-1">
             {opened.error ? translateMessage(opened.error.messageRef) : t('loadFailed')}

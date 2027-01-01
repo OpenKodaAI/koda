@@ -77,7 +77,7 @@ function ExternalEdit({
   return (
     <section
       aria-label={t('skills.external.title')}
-      className="mb-4 flex flex-col gap-2 rounded-md border border-line bg-surface p-3 text-sm"
+      className="mb-4 flex flex-col gap-2 rounded-md bg-surface p-3 text-sm"
     >
       <p className="font-medium">{t('skills.external.title')}</p>
       <p className="break-words text-fg-secondary">

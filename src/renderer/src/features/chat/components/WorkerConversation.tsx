@@ -28,7 +28,7 @@ export function WorkerConversation({
   return (
     <ChatContext value={value}>
       {worker ? (
-        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-2">
+        <div className="flex items-center justify-between gap-3 px-5 py-2">
           <span className="truncate text-sm text-fg-muted">{t('worker.readOnly')}</span>
           {row.parentConversationId ? <BackToOrigin id={row.parentConversationId} /> : null}
         </div>

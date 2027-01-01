@@ -41,7 +41,7 @@ export function HomeOverviewTab({ agent, tasks, contextUsage }: HomeOverviewTabP
           {tasks.open.length + tasks.closed.length === 0 ? (
             <EmptyState
               size="sm"
-              className="rounded-lg border border-dashed border-line py-5"
+              className="rounded-lg py-5"
               icon={<ListChecks strokeWidth={1.75} className="size-5" />}
               title={t('home.noTasks')}
               description={t('home.noTasksHint', { name: agent.name })}
@@ -120,7 +120,7 @@ export function HomeOverviewTab({ agent, tasks, contextUsage }: HomeOverviewTabP
               <span
                 role="img"
                 aria-label={brandLabel(tool.integrationId)}
-                className="flex size-8 items-center justify-center rounded-md border border-line bg-surface text-fg-secondary"
+                className="flex size-8 items-center justify-center rounded-md bg-surface text-fg-secondary"
               >
                 <BrandIcon brand={tool.integrationId} size={16} />
               </span>

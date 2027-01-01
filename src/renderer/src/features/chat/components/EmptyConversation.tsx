@@ -58,7 +58,7 @@ export function EmptyConversation() {
                 key={key}
                 type="button"
                 onClick={() => fill(text)}
-                className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm text-fg-secondary transition-[background-color,color,transform] duration-(--duration-fast) hover:bg-hover hover:text-fg active:scale-[0.97]"
+                className="rounded-full bg-surface px-3.5 py-1.5 text-sm text-fg-secondary transition-[background-color,color,transform] duration-(--duration-fast) hover:bg-raised hover:text-fg active:scale-[0.97]"
               >
                 {text}
               </button>

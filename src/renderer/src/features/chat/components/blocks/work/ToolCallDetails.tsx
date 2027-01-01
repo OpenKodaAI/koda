@@ -18,7 +18,7 @@ type Record = OutputOf<'toolCalls.get'>;
 type StepId = Record['stepId'];
 const PAGE_BYTES = 65_536;
 const MONO =
-  'max-h-80 overflow-auto rounded-md border border-line bg-inset px-3 py-2 font-mono text-xs leading-5 break-words whitespace-pre-wrap text-fg-secondary';
+  'max-h-80 overflow-auto rounded-md bg-inset px-3 py-2 font-mono text-xs leading-5 break-words whitespace-pre-wrap text-fg-secondary';
 
 /** The record of one tool call (L08 §3.1): what was asked, who allowed it, and all it answered. */
 export function ToolCallDetails({ call, close }: { call: ToolCall; close: () => void }) {

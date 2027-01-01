@@ -50,7 +50,7 @@ export function UinputRow({ on }: { on: unknown }) {
       below={
         <div className="flex flex-col items-start gap-2 text-xs text-fg-secondary">
           <p>{t('computer.uinput.rule', { file: UINPUT_RULE_FILE })}</p>
-          <code className="w-full rounded-md border border-line bg-inset px-2.5 py-2 font-mono text-xs wrap-anywhere text-fg-secondary select-all">
+          <code className="w-full rounded-md bg-inset px-2.5 py-2 font-mono text-xs wrap-anywhere text-fg-secondary select-all">
             {UINPUT_RULE}
           </code>
           <Button size="sm" icon={<Copy strokeWidth={1.75} />} onClick={() => void copy()}>

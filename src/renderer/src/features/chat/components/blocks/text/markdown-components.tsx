@@ -100,7 +100,7 @@ export const markdownComponents: Components = {
   ),
   hr: () => <hr className="my-4 border-line" />,
   code: ({ children }) => (
-    <code className="rounded-xs border border-line bg-inset px-1 py-px font-mono [font-feature-settings:normal] text-[0.86em] text-fg [font-variant-ligatures:none]">
+    <code className="rounded-xs bg-inset px-1 py-px font-mono [font-feature-settings:normal] text-[0.86em] text-fg [font-variant-ligatures:none]">
       {children}
     </code>
   ),

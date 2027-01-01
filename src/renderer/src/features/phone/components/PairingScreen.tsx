@@ -49,7 +49,7 @@ export function PairingScreen({ pairing }: { pairing: PairingView }) {
           {t('pwa.pair.biometricSet')}
         </p>
       ) : (
-        <div className="flex flex-col items-center gap-2 border-t border-line pt-6">
+        <div className="flex flex-col items-center gap-2 pt-6">
           <Button
             size="lg"
             icon={<Fingerprint strokeWidth={1.75} />}

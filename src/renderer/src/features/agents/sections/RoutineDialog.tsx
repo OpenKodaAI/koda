@@ -182,7 +182,7 @@ function RoutineForm({ agentId, routine, onClose, onCreated }: RoutineFormProps)
           {t('automations:form.triggerReplaced')}
         </p>
       ) : null}
-      <div className="-mx-5 flex justify-end gap-2 border-t border-line px-5 pt-3">
+      <div className="-mx-5 flex justify-end gap-2 px-5 pt-3">
         <Button variant="ghost" onClick={onClose}>
           {t('common:actions.cancel')}
         </Button>

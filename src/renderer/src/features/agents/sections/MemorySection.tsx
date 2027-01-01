@@ -125,7 +125,6 @@ export function MemorySection() {
                 placeholder={t('memory.search')}
               />
               <Tabs
-                variant="pill"
                 size="sm"
                 label={t('memory.kindFilter')}
                 value={filter.kind}
@@ -174,7 +173,7 @@ export function MemorySection() {
               description={t('memory.noMatchHint')}
             />
           ) : (
-            <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
+            <ul className="flex flex-col -mx-3 divide-y divide-line">
               {entries.map((entry) =>
                 scope === 'pending' ? (
                   <PendingMemoryRow key={entry.id} entry={entry} refresh={page.refetch} />

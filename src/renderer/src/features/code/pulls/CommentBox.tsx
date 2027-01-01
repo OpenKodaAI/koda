@@ -77,7 +77,7 @@ export function CommentBox({ repoId, number, userName, disabled, headSha }: Comm
   return (
     <div className="flex gap-3">
       <Avatar name={userName || ' '} size="lg" className="mt-1" />
-      <div className="flex min-w-0 flex-1 flex-col gap-2 rounded-lg border border-line bg-surface p-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-2 rounded-lg bg-surface p-3">
         <CodeQueryState query={notes} />
         {all.length > 0 && (
           <fieldset disabled={busy || notes.refetching || !!notes.error} className="space-y-2">

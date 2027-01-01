@@ -32,7 +32,7 @@ export function PreviewAction({ item, onOpen }: PreviewActionProps) {
           className={cn(
             quote
               ? 'border-l-2 border-info-line pl-4 text-base text-fg'
-              : 'rounded-lg border border-line bg-surface p-4',
+              : 'rounded-lg bg-surface p-4',
           )}
         >
           {quote ? null : (

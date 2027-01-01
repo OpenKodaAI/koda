@@ -35,7 +35,7 @@ function RemoteInput({ session, refresh }: Pick<PaneProps, 'session' | 'refresh'
     if (await end.run({ terminalId: session.id })) void refresh();
   }
   return (
-    <div className="border-b border-line bg-inset px-3 py-2">
+    <div className="bg-inset px-3 py-2">
       <div
         className="flex flex-wrap items-center justify-between gap-2 text-xs text-warning"
         role="status"
@@ -125,7 +125,7 @@ function TerminalActions({
   }
   return (
     <>
-      <div className="flex items-center gap-1 border-b border-line px-2 py-1 text-xs text-fg-muted">
+      <div className="flex items-center gap-1 px-2 py-1 text-xs text-fg-muted">
         {named ? <span className="truncate pl-1 text-fg-secondary">{session.title}</span> : null}
         <span className="flex min-w-0 items-center gap-1.5 px-1" role="status">
           <StatusDot tone={dot} size={6} />

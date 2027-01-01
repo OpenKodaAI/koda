@@ -26,7 +26,7 @@ export function QueuedMessages() {
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="flex h-9 items-center gap-2 rounded-lg border border-line bg-surface pr-1 pl-3 text-sm"
+            className="flex h-9 items-center gap-2 rounded-lg bg-surface pr-1 pl-3 text-sm"
           >
             <Clock3 strokeWidth={1.75} className="size-3.5 shrink-0 text-fg-muted" />
             <span className="shrink-0 text-xs text-fg-muted">{t('composer.queued')}</span>

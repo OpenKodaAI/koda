@@ -61,7 +61,7 @@ export function PickerPopover({
       className={cn('w-64 overflow-hidden p-0', className)}
     >
       <Command loop label={label} filter={contains}>
-        <div className="flex items-center gap-2 border-b border-line px-3">
+        <div className="flex items-center gap-2 px-3">
           <Search strokeWidth={1.75} className="size-4 shrink-0 text-fg-muted" aria-hidden />
           <Command.Input
             value={query}

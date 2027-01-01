@@ -91,7 +91,7 @@ export function HomeSettingsTab({ agent }: HomeSettingsTabProps) {
         />
       </label>
 
-      <div className="flex items-center justify-between gap-3 rounded-lg border border-line bg-surface px-3 py-2.5">
+      <div className="flex items-center justify-between gap-3 rounded-lg bg-surface px-3 py-2.5">
         <div className="flex min-w-0 flex-col">
           <span className="text-sm">{t('memory.enabled')}</span>
           <span className="text-xs text-fg-muted">

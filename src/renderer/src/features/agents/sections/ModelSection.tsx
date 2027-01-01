@@ -104,7 +104,7 @@ export function ModelSection() {
         />
       </div>
 
-      <div className="divide-y divide-line rounded-lg border border-line bg-surface">
+      <div className="-mx-3 divide-y divide-line">
         <SettingRow
           title={t('model.fallback')}
           info={t('model.fallbackHint')}

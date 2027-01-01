@@ -19,7 +19,7 @@ export function AuthorNote({ agentName, ...routine }: AuthorNoteProps) {
   const { t } = useTranslation('automations');
   const [open, setOpen] = useState(false);
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm">
+    <div className="flex flex-wrap items-center gap-2 rounded-lg bg-surface px-3 py-2 text-sm">
       <Bot strokeWidth={1.75} aria-hidden className="size-4 shrink-0 text-fg-muted" />
       <span className="min-w-0 flex-1">
         {agentName ? t('author.agentNamed', { name: agentName }) : t('author.agent')}

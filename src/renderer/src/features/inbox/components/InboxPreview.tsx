@@ -35,7 +35,7 @@ export function InboxPreview({
   const variants = useVariants(fade);
   return (
     <div className="flex h-full min-w-0 flex-1 flex-col">
-      <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-line px-4">
+      <div className="flex h-10 shrink-0 items-center justify-between gap-2 px-4">
         <span className="flex min-w-0 items-center gap-2 text-xs text-fg-muted">
           <KindGlyph kind={item.kind} size="sm" />
           <span className="font-medium text-fg-secondary">{t(`kinds.${item.kind}`)}</span>

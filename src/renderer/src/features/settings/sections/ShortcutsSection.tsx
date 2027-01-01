@@ -67,7 +67,7 @@ export function ShortcutsSection() {
             <h3 className="px-1 text-xs font-medium text-fg-muted">
               {t(`shortcutGroups.${group}`)}
             </h3>
-            <div className="flex flex-col rounded-lg border border-line bg-surface px-4 [&>*+*]:border-t [&>*+*]:border-line">
+            <div className="flex flex-col rounded-lg bg-surface px-4 [&>*+*]:border-t [&>*+*]:border-line">
               {rows.map((shortcut) => (
                 <ShortcutRow
                   key={shortcut.id}

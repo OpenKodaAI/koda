@@ -29,7 +29,7 @@ export function InlineName({ value, onChange }: InlineNameProps) {
           if (event.key === 'Enter') commit();
           if (event.key === 'Escape') setEditing(null);
         }}
-        className="h-8 w-56 rounded-md border border-line-strong bg-surface px-2 text-xl font-semibold tracking-tight outline-none"
+        className="h-8 w-56 rounded-md bg-surface px-2 text-xl font-semibold tracking-tight outline-none"
       />
     );
   }

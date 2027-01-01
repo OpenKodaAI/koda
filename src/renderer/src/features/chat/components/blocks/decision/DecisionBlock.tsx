@@ -205,7 +205,7 @@ export function DecisionBlock({
       {rows.length ? (
         <dl
           className={cn(
-            'grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 border-t border-line',
+            'grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5',
             compact ? 'pt-2.5 text-xs' : 'pt-3 text-sm',
           )}
         >

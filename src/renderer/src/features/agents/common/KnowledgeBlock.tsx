@@ -71,7 +71,7 @@ export function KnowledgeBlock({
       {items.length === 0 ? null : (
         <ul
           aria-label={t('knowledge.listLabel')}
-          className="divide-y divide-line rounded-lg border border-line bg-surface"
+          className="-mx-3 divide-y divide-line"
         >
           {items.map((item) => (
             <KnowledgeRow

@@ -23,10 +23,10 @@ export function SearchInputRow({
 }: SearchInputRowProps) {
   const { t, i18n } = useTranslation('search');
   return (
-    <div className="flex h-12 shrink-0 items-center gap-2.5 border-b border-line px-4">
+    <div className="flex h-12 shrink-0 items-center gap-2.5 px-4">
       <Search strokeWidth={1.75} className="size-4 shrink-0 text-fg-muted" />
       {scope ? (
-        <span className="inline-flex h-6 shrink-0 animate-scale-in items-center gap-1 rounded-sm border border-line-strong bg-raised pr-0.5 pl-2 text-xs font-medium text-fg">
+        <span className="inline-flex h-6 shrink-0 animate-scale-in items-center gap-1 rounded-sm bg-raised pr-0.5 pl-2 text-xs font-medium text-fg">
           {t(`scopes.${scope}`)}
           <button
             type="button"

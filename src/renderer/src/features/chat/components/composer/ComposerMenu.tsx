@@ -93,7 +93,7 @@ export function ComposerMenu({
           );
         })}
       </div>
-      <div className="mt-1 flex h-7 items-center gap-4 border-t border-line px-2 text-xs text-fg-muted">
+      <div className="mt-1 flex h-7 items-center gap-4 px-2 text-xs text-fg-muted">
         {hints.map((hint) => (
           <span key={hint.label} className="flex items-center gap-1.5">
             <Kbd keys={hint.keys} />

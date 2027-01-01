@@ -10,7 +10,7 @@ export interface CardTileProps {
 /** One card of a cards block: cover image or visual tile, title, one sentence, meta and action. */
 export function CardTile({ card }: CardTileProps) {
   return (
-    <article className="flex w-full min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface">
+    <article className="flex w-full min-w-0 flex-col overflow-hidden rounded-xl bg-surface">
       {card.image ? (
         <img src={card.image} alt="" className="aspect-[16/10] w-full bg-inset object-cover" />
       ) : card.remoteImage ? (

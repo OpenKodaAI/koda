@@ -126,7 +126,7 @@ function AudioPlayer({ block, reference }: { block: BlockOf<'audio'>; reference?
         </button>
       </div>
       {block.transcript ? (
-        <div className="mt-2 border-t border-line pt-2">
+        <div className="mt-2 pt-2">
           <button
             type="button"
             aria-expanded={showTranscript}

@@ -1,4 +1,3 @@
-import { FolderGit2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -36,7 +35,7 @@ export function CodeFrame({ repoId, tab, worktreeId, children }: CodeFrameProps)
   if (unavailable) {
     return (
       <Page>
-        <PageHeader icon={<FolderGit2 strokeWidth={1.75} />} title={t('title')} />
+        <PageHeader title={t('title')} />
         <ComingSoon fill />
       </Page>
     );
@@ -73,7 +72,7 @@ export function CodeFrame({ repoId, tab, worktreeId, children }: CodeFrameProps)
   return (
     <Page className="@container/code">
       <PageHeader
-        icon={repo ? <HostMark repo={repo} /> : <FolderGit2 strokeWidth={1.75} />}
+        mark={repo ? <HostMark repo={repo} /> : undefined}
         title={
           repo ? (
             <span>

@@ -58,7 +58,6 @@ export function ReportsPage() {
     <Page className="@container/reports">
       <PageHeader
         title={t('title')}
-        icon={<ChartColumn strokeWidth={1.75} />}
         actions={<ReportsActions report={report} pending={query.refetching} />}
         tabs={
           <Tabs

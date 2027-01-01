@@ -28,7 +28,7 @@ export function PermissionScale({ value, onValueChange, reasonOf }: PermissionSc
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4">
+    <div className="flex flex-col gap-4 rounded-lg bg-surface p-4">
       <RadioGroup.Root
         value={value}
         onValueChange={(mode) => onValueChange(mode as PermissionMode)}

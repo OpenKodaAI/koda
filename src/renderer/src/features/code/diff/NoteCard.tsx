@@ -18,7 +18,7 @@ export interface NoteCardProps {
 export function NoteCard({ note, agentName, sent, onSend, onDelete }: NoteCardProps) {
   const { t } = useTranslation('code');
   return (
-    <article className="animate-fade-up rounded-lg border border-line bg-surface p-3 font-sans shadow-sm">
+    <article className="animate-fade-up rounded-lg bg-surface p-3 font-sans shadow-sm">
       <header className="mb-1.5 flex items-center gap-2">
         <AuthorAvatar author={note.author} size="sm" />
         <span className="text-sm font-medium text-fg">{note.author.name}</span>

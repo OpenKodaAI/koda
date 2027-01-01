@@ -62,7 +62,7 @@ export function NewPermission({ automationId, onClose }: NewPermissionProps) {
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-3">
+    <div className="flex flex-col gap-3 rounded-lg bg-surface p-3">
       <SegmentedControl
         size="sm"
         aria-label={t('permissions.kind')}
