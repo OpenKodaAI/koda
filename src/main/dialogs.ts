@@ -78,7 +78,7 @@ export function supervisorUi(
         `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" ` +
         `content="default-src 'none'; style-src 'unsafe-inline'">` +
         `<body style="margin:0;display:grid;place-items:center;height:100vh;font:14px system-ui;` +
-        `background:#0b0b0c;color:#e4e4e7">${text}</body>`;
+        `background:#0f0f14;color:#e4e4e7">${text}</body>`;
       void updating.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
     },
     failed(error: KodaErrorData | undefined): void {

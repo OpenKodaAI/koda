@@ -41,7 +41,7 @@ export function Sidebar({ width, handle, expanded = false }: SidebarProps) {
             className="absolute inset-y-0 left-0"
             style={{ width: collapsed ? undefined : width }}
           >
-            {collapsed ? <SidebarRail /> : <SidebarExpanded />}
+            {collapsed ? <SidebarRail /> : <SidebarExpanded places={expanded} />}
           </motion.div>
         </AnimatePresence>
         {handle}

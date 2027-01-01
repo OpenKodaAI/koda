@@ -2,6 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { TooltipProvider } from '@/design-system/primitives';
 import { DataLayerProvider } from '@/services';
 import { createHarness, createMockCore, type Harness } from '@/services/data/test-harness';
 import { SidebarFooter } from './SidebarFooter';
@@ -11,13 +12,17 @@ let harness: Harness;
 function renderFooter() {
   return render(
     <DataLayerProvider layer={harness.layer}>
-      <MemoryRouter>
-        <SidebarFooter />
-      </MemoryRouter>
+      <TooltipProvider>
+        <MemoryRouter>
+          <SidebarFooter />
+        </MemoryRouter>
+      </TooltipProvider>
     </DataLayerProvider>,
   );
 }
 
+/** The account; the gear next to it is the other button. */
+const account = () => screen.getByRole('button', { name: /footer\.account/ });
 const flush = () => act(() => vi.advanceTimersByTimeAsync(0));
 
 beforeEach(() => {
@@ -38,9 +43,7 @@ describe('user menu reads profile.get (L26 §5.3, §11)', () => {
     if (!profile.email) return;
     // The address is in the menu, not on screen all day.
     expect(screen.queryByText(profile.email)).toBeNull();
-    await userEvent
-      .setup({ advanceTimers: vi.advanceTimersByTime })
-      .click(screen.getByRole('button'));
+    await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(account());
     expect(await screen.findByText(profile.email)).toBeInTheDocument();
   });
 
@@ -64,9 +67,7 @@ describe('user menu reads profile.get (L26 §5.3, §11)', () => {
     renderFooter();
     await flush();
     expect(screen.getByText(profile.name)).toBeInTheDocument();
-    await userEvent
-      .setup({ advanceTimers: vi.advanceTimersByTime })
-      .click(screen.getByRole('button'));
+    await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(account());
     await screen.findByRole('menuitem', { name: /footer\.quit/ });
     expect(screen.queryByText(/@/)).not.toBeInTheDocument();
   });
@@ -75,9 +76,7 @@ describe('user menu reads profile.get (L26 §5.3, §11)', () => {
     const close = vi.spyOn(window, 'close').mockImplementation(() => {});
     renderFooter();
     await flush();
-    await userEvent
-      .setup({ advanceTimers: vi.advanceTimersByTime })
-      .click(screen.getByRole('button'));
+    await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(account());
     const quit = await screen.findByRole('menuitem', { name: /footer\.quit/ });
     expect(screen.queryByText(/signOut/)).not.toBeInTheDocument();
     await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(quit);
@@ -93,7 +92,7 @@ describe('user menu reads profile.get (L26 §5.3, §11)', () => {
       renderFooter();
       await flush();
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-      await user.click(screen.getByRole('button'));
+      await user.click(account());
       await user.click(await screen.findByRole('menuitem', { name: /footer\.quit/ }));
       expect(quit).toHaveBeenCalledTimes(1);
       expect(close).not.toHaveBeenCalled();

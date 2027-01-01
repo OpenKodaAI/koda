@@ -1,32 +1,38 @@
-import { ChevronsUpDown } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Avatar } from '@/design-system/primitives';
+import { Avatar, IconButton, Tooltip } from '@/design-system/primitives';
+import { useSidebarNav } from '../hooks/use-sidebar-nav';
 import { useSidebarProfile } from '../hooks/use-sidebar-profile';
 import { UserMenu } from './UserMenu';
 
-/** Bottom of the expanded sidebar: the user's photo and name; the address and workspace utilities live in its menu. */
+/** Bottom of the expanded sidebar: the account, and the settings one press away. */
 export function SidebarFooter() {
   const { t } = useTranslation('sidebar');
   const { user, photo } = useSidebarProfile();
+  const { go } = useSidebarNav();
 
   return (
-    <div className="border-t border-line p-2">
+    <div className="flex items-center gap-1 px-3 pt-1 pb-2">
       <UserMenu
         email={user?.email ?? null}
         trigger={
           <button
             type="button"
-            className="flex h-10 w-full items-center gap-2.5 rounded-md px-2 text-left transition-colors duration-(--duration-fast) outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-hover"
+            className="flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded-full pr-3 pl-1.5 text-left transition-colors duration-(--duration-fast) outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-hover"
           >
             <span className="sr-only">{t('footer.account')}</span>
-            <Avatar key={photo} src={photo} name={user?.name ?? ' '} size="lg" hue={300} />
+            <Avatar key={photo} src={photo} name={user?.name ?? ' '} size="md" hue={300} />
             <span className="min-w-0 flex-1 truncate text-sm font-medium text-fg">
               {user?.name}
             </span>
-            <ChevronsUpDown strokeWidth={1.75} className="size-3.5 shrink-0 text-fg-muted" />
           </button>
         }
       />
+      <Tooltip content={t('footer.settings')} kbd={['mod', ',']} side="top">
+        <IconButton label={t('footer.settings')} onClick={(event) => go('/settings', event)}>
+          <Settings strokeWidth={1.75} />
+        </IconButton>
+      </Tooltip>
     </div>
   );
 }

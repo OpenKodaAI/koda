@@ -1,7 +1,7 @@
 import { motion } from 'motion/react';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
-import { duration, ease } from '@/design-system/tokens';
+import { spring } from '@/design-system/tokens';
 import { Sidebar } from '@/features/sidebar';
 import { useLayout } from '@/shared/layout';
 import { cn } from '@/shared/lib/cn';
@@ -28,7 +28,7 @@ export function SidebarSheet() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, setOpen]);
-  const transition = { duration: reduced ? 0 : duration.slow, ease: ease.out };
+  const transition = reduced ? { duration: 0 } : spring.page;
 
   return (
     <>
@@ -50,7 +50,7 @@ export function SidebarSheet() {
         transition={transition}
         style={{ width }}
         className={cn(
-          'absolute inset-y-0 left-0 z-40 rounded-r-xl bg-frame',
+          'absolute inset-y-0 left-0 z-40 rounded-r-2xl bg-frame',
           open ? 'shadow-lg' : 'invisible',
         )}
       >

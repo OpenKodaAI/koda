@@ -74,7 +74,9 @@ it('R4730: a stream opened again on a live connection says what the window shows
 
 it('R4730: a stream opened again says that the memory popover is open', async () => {
   const harness = await bar('/chat/dm-nova');
-  fireEvent.click(screen.getByRole('button', { name: /Memory|RAM/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^System/ }));
+  await advance(500);
+  fireEvent.click(screen.getByRole('button', { name: /^Memory/ }));
   await advance(500);
   const told = () => harness.callsTo('status.setVisibility').length;
   const before = told();

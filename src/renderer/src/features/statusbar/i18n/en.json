@@ -171,15 +171,11 @@
       "catalogue": "Model list"
     }
   },
-  "notifications": {
-    "label": "Notifications",
-    "unread": "{{count}} unread notifications",
-    "title": "Notifications",
-    "empty": "You're all caught up.",
-    "all": "Open inbox"
+  "system": {
+    "title": "System",
+    "attention": "System: something needs a look"
   },
   "commands": {
-    "toggleDetail": "Status bar: switch compact / detailed",
     "toggleUsage": "Status bar: show usage used / remaining"
   },
   "killSwitch": {

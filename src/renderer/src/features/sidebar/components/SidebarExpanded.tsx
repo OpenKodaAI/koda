@@ -7,16 +7,21 @@ import { SidebarFooter } from './SidebarFooter';
 import { SidebarHeader } from './SidebarHeader';
 import { SidebarSkeleton } from './SidebarSkeleton';
 
-/** Full sidebar: search, destinations, user sections, footer. */
-export function SidebarExpanded() {
+export interface SidebarExpandedProps {
+  /** List the places of the workspace too: a narrow window does not always show its navigation. */
+  places?: boolean;
+}
+
+/** Full sidebar: search, user sections, account. The places are in the navigation under the page. */
+export function SidebarExpanded({ places }: SidebarExpandedProps) {
   const { ready } = useSidebarContext();
   const sections = useSidebarStore((state) => state.sections);
 
   return (
     <div className="@container flex h-full min-w-0 flex-col">
       <SidebarHeader />
-      <Destinations />
-      <ScrollArea className="mt-1 min-h-0 flex-1" viewportClassName="px-2 pb-3">
+      {places ? <Destinations /> : null}
+      <ScrollArea className="min-h-0 flex-1" viewportClassName="px-2 pb-3">
         {ready && sections ? <SectionList sections={sections} /> : <SidebarSkeleton />}
       </ScrollArea>
       <SidebarFooter />

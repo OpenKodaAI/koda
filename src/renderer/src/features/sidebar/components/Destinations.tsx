@@ -39,7 +39,7 @@ export function Destinations() {
                 }
                 className={cn(
                   'flex items-center gap-1.5 text-xs tabular',
-                  tone === 'warning' ? 'font-medium text-fg' : 'text-fg-muted',
+                  tone === 'warning' ? 'text-fg' : 'text-fg-muted',
                 )}
               >
                 {tone === 'warning' ? (

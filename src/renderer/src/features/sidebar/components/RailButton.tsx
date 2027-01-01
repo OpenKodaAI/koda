@@ -34,7 +34,7 @@ export function RailButton({
         onClick={onClick}
         onAuxClick={(event) => event.button === 1 && onClick?.(event)}
         className={cn(
-          'relative flex size-9 shrink-0 items-center justify-center rounded-lg text-fg-muted outline-none',
+          'relative flex size-9 shrink-0 items-center justify-center rounded-full text-fg-muted outline-none',
           'transition-[background-color,color,transform] duration-(--duration-fast) ease-out active:scale-[0.94]',
           'hover:bg-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-ring',
           '[&_svg:not([class*=size-])]:size-5',
@@ -48,7 +48,7 @@ export function RailButton({
             aria-hidden
             className={cn(
               'absolute top-1.5 right-1.5 size-2 rounded-full ring-2 ring-frame',
-              dot === 'warning' ? 'bg-warning' : 'bg-fg',
+              dot === 'warning' ? 'bg-warning' : 'bg-ai',
             )}
           />
         ) : null}

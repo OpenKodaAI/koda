@@ -6,7 +6,7 @@ import { fixtureId } from '@/services/data/test-harness';
 import { initI18n } from '@/shared/i18n';
 import en from '../i18n/en.json';
 import ptBR from '../i18n/pt-BR.json';
-import { advance, mountFixedBar } from './status-test-kit';
+import { advance, mountFixedBar, openSystem } from './status-test-kit';
 
 initI18n({ statusbar: { en, 'pt-BR': ptBR }, hosts: hostsFeature.locales }, 'en');
 beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
@@ -15,6 +15,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 const open = async (name: RegExp) => {
+  await openSystem();
   fireEvent.click(await screen.findByRole('button', { name }));
   await advance(300);
   return within(screen.getByRole('dialog'));
@@ -42,12 +43,15 @@ const remote = { enabled: true, devicesConnected: 1, state: 'listening' as const
 
 it('shows remote access only while it is on, and says when it does not work', async () => {
   const bar = await mountFixedBar({ remote: { ...remote, enabled: false, state: 'off' } });
+  await openSystem();
   expect(screen.queryByRole('button', { name: /device/ })).toBeNull();
   await bar.patch({ remote });
   await waitFor(() => expect(screen.getByRole('button', { name: /1 device/ })).toBeVisible());
   await bar.patch({ remote: { ...remote, devicesConnected: 0, state: 'error' } });
-  const popover = await open(/0 devices/);
-  expect(popover.getByText('Remote access does not work now.')).toBeVisible();
+  fireEvent.click(await screen.findByRole('button', { name: /0 devices/ }));
+  await advance(300);
+  const popover = within(screen.getByRole('dialog'));
+  expect(popover.getAllByText('Remote access does not work now.').at(-1)).toBeVisible();
   expect(await popover.findByText('iPhone 17')).toBeVisible();
 });
 

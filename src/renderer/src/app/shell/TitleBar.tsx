@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight, PanelLeft, PanelRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { IconButton, Tooltip } from '@/design-system/primitives';
-import { duration, ease } from '@/design-system/tokens';
+import { spring } from '@/design-system/tokens';
 import { isPanelOpen, useHasRightPanel, useLayout } from '@/shared/layout';
 import { useReducedMotion } from '@/shared/preferences';
 import { TabStrip } from './TabStrip';
@@ -10,8 +10,9 @@ import { useHistoryNav } from './use-history-nav';
 import { WindowControls } from './WindowControls';
 
 /**
- * 40px drag region: window controls gap, sidebar toggle, back/forward, tabs, right panel toggle.
- * With the sidebar open the left cluster spans its width, so tabs line up with the page card.
+ * Drag region: window controls gap, sidebar toggle, back/forward, the open pages when there is more
+ * than one, right panel toggle. With the sidebar open the left cluster spans its width, so tabs
+ * line up with the page.
  */
 export function TitleBar() {
   const { t } = useTranslation('sidebar');
@@ -29,14 +30,13 @@ export function TitleBar() {
         className="flex h-full shrink-0 items-center"
         initial={false}
         animate={{ width: collapsed ? 'auto' : sidebarWidth }}
-        transition={{ duration: reduced ? 0 : duration.slow, ease: ease.out }}
+        transition={reduced ? { duration: 0 } : spring.page}
       >
         <WindowControls side="left" />
-        <div className="flex items-center gap-0.5 pl-1.5 no-drag">
+        <div className="flex items-center gap-0.5 pl-2.5 no-drag">
           <Tooltip content={t('shell.toggleSidebar')} kbd={['mod', 'B']} side="bottom">
             <IconButton
               label={t('shell.toggleSidebar')}
-              active={!collapsed}
               aria-expanded={!collapsed}
               onClick={toggleSidebar}
             >
@@ -55,7 +55,7 @@ export function TitleBar() {
           </Tooltip>
         </div>
       </motion.div>
-      <div className="flex h-full min-w-0 flex-1 items-center gap-1 pr-1.5 pl-1">
+      <div className="flex h-full min-w-0 flex-1 items-center gap-1 pr-2 pl-1">
         <TabStrip />
         {hasRightPanel ? (
           <Tooltip content={t('shell.toggleRightPanel')} kbd={['mod', '.']} side="bottom">

@@ -41,19 +41,17 @@ export function resetText(window: { resetsAt: string | null }, now: number): str
 }
 
 /**
- * `[logo] [mini bar] 83% 4d 6h` for one provider: only its tightest window, so several providers
- * fit without a wall of numbers. A provider that reports nothing shows "?", never 0%.
+ * `[logo] [mini bar] 83%` for one provider: only its tightest window; the time of its reset is in
+ * the popover. A provider that reports nothing shows "?", never 0%.
  */
 export function UsageChip({ limits, now, level, measure }: UsageChipProps) {
   const { t } = useTranslation('statusbar');
   const dates = useDates();
   const usageLabel = useUsageLabel();
   const mode = usePreferences((state) => state.usageDisplay);
-  const compact = usePreferences((state) => state.statusBarDetail === 'compact');
   const known = knownLimits(limits);
   const tightest = known[0];
   const tone = usageTone(tightest?.used ?? 0);
-  const reset = tightest && level !== 'no-label' && !compact ? resetText(tightest, now) : null;
   const readAt = observedAt(limits);
   const description = tightest
     ? [
@@ -80,11 +78,11 @@ export function UsageChip({ limits, now, level, measure }: UsageChipProps) {
           value={tightest.used}
           warnAt={WARN_AT}
           criticalAt={CRITICAL_AT}
-          className="w-6 bg-line-strong"
+          className="w-5 bg-line-strong"
         />
       ) : null}
       {tightest ? (
-        <span className="flex items-center gap-1 tabular">
+        <span className="tabular">
           {measure ? (
             <span className={cn('tabular', toneText[tone])}>
               {formatPercent(displayRatio(tightest.used, mode))}
@@ -95,8 +93,7 @@ export function UsageChip({ limits, now, level, measure }: UsageChipProps) {
               format={percent}
               className={toneText[tone]}
             />
-          )}{' '}
-          {reset ? <span>{reset}</span> : null}
+          )}
         </span>
       ) : (
         <span>?</span>

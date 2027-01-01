@@ -1,4 +1,4 @@
-import { act, render } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router';
 import { vi } from 'vitest';
 import { TooltipProvider } from '@/design-system/primitives';
@@ -23,6 +23,12 @@ export interface FixedBar {
 const Path = () => <output data-testid="path">{useLocation().pathname}</output>;
 
 export const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+/** Opens the list of what this computer and its services do. */
+export async function openSystem() {
+  fireEvent.click(await screen.findByRole('button', { name: /^System/ }));
+  await advance(300);
+}
 
 export async function mountFixedBar(
   fields: Partial<StatusSnapshotEntity>,

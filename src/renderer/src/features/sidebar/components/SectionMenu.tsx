@@ -1,4 +1,4 @@
-import { ChevronsDownUp, ListFilter, Pencil, Trash2 } from 'lucide-react';
+import { ArrowDownUp, ChevronsDownUp, ListFilter, Pencil, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   MenuItem,
@@ -43,7 +43,7 @@ export function SectionMenu({ section, onRename }: SectionMenuProps) {
       <MenuItem icon={<Pencil {...icon} />} onSelect={onRename}>
         {t('section.rename')}
       </MenuItem>
-      <MenuSub label={t('section.sortBy')} icon={<ListFilter {...icon} />}>
+      <MenuSub label={t('section.sortBy')} icon={<ArrowDownUp {...icon} />}>
         <MenuRadioGroup
           value={section.sort ?? 'manual'}
           onValueChange={(value) => store().setSort(section.id, value as SectionSort)}
@@ -60,6 +60,12 @@ export function SectionMenu({ section, onRename }: SectionMenuProps) {
         onSelect={() => store().collapseOthers(section.id)}
       >
         {t('section.collapseOthers')}
+      </MenuItem>
+      <MenuItem
+        icon={<ListFilter {...icon} />}
+        onSelect={() => store().setUnreadOnly(!store().unreadOnly)}
+      >
+        {store().unreadOnly ? t('showAll') : t('unreadOnly')}
       </MenuItem>
       {section.kind === 'custom' ? (
         <>

@@ -96,7 +96,7 @@ export function MemoryPopover({ sample, note, onOpenChange }: MemoryPopoverProps
         </div>
       ) : null}
       {largest.length > 0 ? (
-        <section className="flex flex-col gap-1 border-t border-line pt-2">
+        <section className="flex flex-col gap-1 pt-2">
           <h4 className="text-2xs font-medium text-fg-muted">{t('memory.largest')}</h4>
           <ul className="flex flex-col">
             {largest.map((row) => (

@@ -1,6 +1,8 @@
-import { useId, type ReactNode } from 'react';
+import { use, useId, type ReactNode } from 'react';
 import { Popover } from '@/design-system/primitives';
 import { cn } from '@/shared/lib/cn';
+import { StatusLayoutContext } from './status-layout';
+import { StatusRow } from './StatusRow';
 
 export type StatusTone = 'neutral' | 'warning' | 'danger';
 
@@ -28,7 +30,7 @@ export interface StatusItemProps {
 }
 
 const base =
-  'inline-flex h-6 shrink-0 items-center gap-1.5 rounded-sm px-1.5 text-xs whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0';
+  'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2 text-xs whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0';
 
 // Calm by design: no tinted blocks. Tones only change the text weight and colour; the glyph,
 // dot or meter inside the item carries the signal colour.
@@ -40,20 +42,21 @@ const tones: Record<StatusTone, string> = {
 };
 
 /**
- * Text read by screen readers only, part of an item's accessible name. `space` puts a plain
- * space next to it, outside the hidden span, so every name computation keeps the words apart.
+ * Part of an item's accessible name that the bar has no room for; a row shows it. `space` puts a
+ * plain space next to it, outside the span, so every name computation keeps the words apart.
  */
 export function Hidden({ children, space }: { children: ReactNode; space: 'before' | 'after' }) {
+  const rows = use(StatusLayoutContext) === 'rows';
   return (
     <>
       {space === 'before' ? ' ' : null}
-      <span className="sr-only">{children}</span>
+      <span className={rows ? undefined : 'sr-only'}>{children}</span>
       {space === 'after' ? ' ' : null}
     </>
   );
 }
 
-/** One status bar entry: a quiet button that opens a popover above it. */
+/** One status bar entry: a quiet button that opens a popover above it, or a row that unfolds. */
 export function StatusItem({
   iconLabel,
   description,
@@ -67,7 +70,14 @@ export function StatusItem({
   children,
 }: StatusItemProps) {
   const descriptionId = useId();
+  const layout = use(StatusLayoutContext);
   if (measure) return <span className={cn(base, className)}>{children}</span>;
+  if (layout === 'rows')
+    return (
+      <StatusRow label={iconLabel} description={description} tooltip={tooltip} details={popover}>
+        {children}
+      </StatusRow>
+    );
 
   const button = (
     <button
@@ -97,9 +107,9 @@ export function StatusItem({
       trigger={button}
       side="top"
       align={align}
-      sideOffset={6}
+      sideOffset={12}
       focusPanel
-      className={cn('w-80 p-0', popoverClassName)}
+      className={cn('w-84 p-0', popoverClassName)}
     >
       {popover}
     </Popover>
