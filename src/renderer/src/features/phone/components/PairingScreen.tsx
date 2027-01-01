@@ -38,7 +38,7 @@ export function PairingScreen({ pairing }: { pairing: PairingView }) {
         {[sas.slice(0, 3), sas.slice(3)].map((half, index) => (
           <span
             key={index}
-            className="text-4xl rounded-2xl bg-surface px-4 py-3 font-medium tracking-[0.15em]"
+            className="rounded-2xl bg-surface px-5 py-4 text-3xl font-medium tracking-[0.15em]"
           >
             {half}
           </span>

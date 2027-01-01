@@ -23,7 +23,8 @@ export function RemoteSection() {
   if (!status) return <QueryNotice query={remote.query} />;
   const base = values?.['automations.webhookBaseUrl'];
   return (
-    <LocalOnly>
+    // The computers over SSH are above it on the same page.
+    <LocalOnly said>
       <WayIn status={status} remote={remote} />
       <Devices status={status} configure={remote.configure} />
       {values ? (
