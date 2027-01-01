@@ -32,10 +32,9 @@ One page with one column (560px): who the agent is, then what it does. Nothing e
    does" is the one thing that only the person knows, and it has the keyboard first. Under it are
    starting points that fill it: the saved templates, then four ideas (Review code, Triage bugs, Write
    docs, Research). They leave once there is text.
-3. **The rest** — model with effort, instructions, tools, skills, knowledge, limits: one line each, with
-   its value, that opens in place. Koda fills them in: the model is the one of the team, the role and
-   the instructions are written from "What it does" ("Written for you") until the person writes their
-   own. "Save as a template" is the last line.
+3. **The rest** — model with effort, instructions, tools, skills, knowledge: one line each, with its
+   value, that opens in place. Koda fills them in: the model is the one of the team, the role and the
+   instructions are written from "What it does" ("Written for you") until the person writes their own.
 
 "Create agent" (`mod+Enter`) is in the header. With something missing it opens the line of the first
 error, scrolls to it and the mascot says oops. What is typed is kept as a draft ("Draft saved"); "Start

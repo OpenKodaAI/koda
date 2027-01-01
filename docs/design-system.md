@@ -34,33 +34,33 @@ design system.
 
 ### Color
 
-| Utility suffix                                  | Role                                                                    |
-| ----------------------------------------------- | ----------------------------------------------------------------------- |
-| `frame`                                         | window around the page; `ambient` puts a still violet light on it       |
-| `canvas`                                        | page background                                                         |
-| `control` / `-hover` / `-press`                 | what can be pressed or typed in, and a thing on the page                |
-| `thumb`                                         | the chosen part of a segmented control or of the navigation             |
-| `surface`                                       | the composer and other solid fills                                      |
-| `raised`                                        | elements on top of a surface                                            |
-| `overlay`                                       | menus, popovers, dialogs                                                |
-| `inset`                                         | wells: code blocks, terminals, quiet insets                             |
-| `hover` / `active` / `selected`                 | translucent state layers (stack on any surface)                         |
-| `fg` / `fg-secondary` / `fg-muted` / `fg-faint` | text: primary / secondary / labels / disabled-placeholder               |
-| `line` / `line-strong`                          | hairline / emphasized border                                            |
-| `accent` / `accent-hover` / `accent-fg`         | primary action fill and its text                                        |
-| `success` `warning` `danger` `info` `ai`        | semantic words and icons                                                |
-| `success-mark` `warning-mark` `danger-mark`     | the same state as a dot, bar or ring; brighter than the words on light  |
-| `…-soft` / `…-line`                             | tinted background / border for each semantic color                      |
-| `…-solid` + `on-solid`                          | filled semantic surface with white text (switch on, solid badge); 4.5:1 |
-| `track`                                         | off track of a Switch                                                   |
-| `diff-add` `diff-del` (+ `-strong`)             | diff line / word backgrounds                                            |
+| Utility suffix                                  | Role                                                                     |
+| ----------------------------------------------- | ------------------------------------------------------------------------ |
+| `frame`                                         | window around the page; `ambient` puts a still violet light on it        |
+| `canvas`                                        | page background                                                          |
+| `control` / `-hover` / `-press`                 | what can be pressed or typed in, and a thing on the page                 |
+| `thumb`                                         | the chosen part of a segmented control or of the navigation              |
+| `surface`                                       | the composer and other solid fills                                       |
+| `raised`                                        | elements on top of a surface                                             |
+| `overlay`                                       | menus, popovers, dialogs                                                 |
+| `inset`                                         | wells: code blocks, terminals, quiet insets                              |
+| `hover` / `active` / `selected`                 | translucent state layers (stack on any surface)                          |
+| `fg` / `fg-secondary` / `fg-muted` / `fg-faint` | text: primary / secondary / labels and placeholders / marks and disabled |
+| `line` / `line-strong`                          | hairline / emphasized border                                             |
+| `accent` / `accent-hover` / `accent-fg`         | primary action fill and its text                                         |
+| `success` `warning` `danger` `info` `ai`        | semantic words and icons                                                 |
+| `success-mark` `warning-mark` `danger-mark`     | the same state as a dot, bar or ring; brighter than the words on light   |
+| `…-soft` / `…-line`                             | tinted background / border for each semantic color                       |
+| `…-solid` + `on-solid`                          | filled semantic surface with white text (switch on, solid badge); 4.5:1  |
+| `track`                                         | off track of a Switch                                                    |
+| `diff-add` `diff-del` (+ `-strong`)             | diff line / word backgrounds                                             |
 
 The diff tints are tuned against the GitHub high-contrast Shiki themes used by the highlighter:
 every token colour keeps 4.5:1 on the row and on the changed-word highlight stacked over it, on
 `canvas` and `surface`. In light theme this holds once the theme's comment grey (`#66707b`) is
 replaced with its darker `#4b535d` (Shiki `colorReplacements`).
 
-`fg-faint` is for placeholders and disabled text only — it does not pass AA for body copy.
+`fg-faint` is for chevrons, line numbers and disabled text only — in a filled field it does not pass AA.
 
 Per-agent and categorical colors are **hues**, not tokens: build them with
 `oklch(L C <hue>)` via helpers in `design-system/mascots/color.ts` and `tokens/index.ts`
@@ -109,7 +109,7 @@ All of them are capsules. A text field is a line on the page that lights up from
 keyboard; search is a filled capsule; a `Textarea` is a filled box.
 
 - Fields: label above in `text-xs text-fg-muted`, 6px to the control, hint or error
-  6px below in `text-xs`. Placeholders are always `text-fg-faint`.
+  6px below in `text-xs`. Placeholders are always `text-fg-muted`.
 - `Textarea` auto-grows by default (3 → 12 rows); pass `autoGrow={false}` for a fixed, resizable box.
 - `Select`/`Combobox` options are 32px rows with the same text size and icon column as the
   trigger; the chosen option is `font-medium` with a check on the right. Action menus stay at 28px rows.

@@ -105,8 +105,8 @@ started. The height of a bar is the duration, its colour the result.
 name, duration. Selecting a job shows its log below (mono, line numbers, ANSI-like coloring, error
 lines highlighted, auto-scroll for running jobs). Actions beside the title: "Fix with an agent" is the one
 filled button of a failed run; "Re-run failed" has "Re-run all jobs" in its menu; Cancel while it runs.
-Under the facts, one quiet link: "Ask Bolt to explain" (Bolt's summary appears under it), or the saved
-explanation while no agent is chosen.
+Under the facts, quiet links: "Ask Bolt to explain" (Bolt's summary appears under them) and the saved
+explanation when there is one. While no agent is chosen, a saved explanation stands alone.
 
 ## Terminal (tab)
 
