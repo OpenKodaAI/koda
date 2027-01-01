@@ -30,4 +30,5 @@ it('L24 §9: says that the access ends in its last three days', () => {
   expect(at('2027-01-01T00:00:00.000Z')).toBe(3);
   expect(at('2027-01-03T12:00:00.000Z')).toBe(1);
   expect(at('2027-01-05T00:00:00.000Z')).toBe(0);
+  expect(daysLeft({ expiresAt: null }, Date.parse('2099-01-01T00:00:00.000Z'))).toBeUndefined();
 });

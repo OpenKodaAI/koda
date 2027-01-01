@@ -1,7 +1,5 @@
 {
   "unnamed": "Dispositivo sem nome",
-  "days_one": "{{count}} dia",
-  "days_other": "{{count}} dias",
   "addresses": "Endereços para os seus dispositivos",
   "awake": "Os dispositivos só alcançam o Koda enquanto este computador está acordado.",
   "connections_one": "{{count}} dispositivo conectado",
@@ -48,6 +46,12 @@
     "readHostHint": "Ver as execuções deste host e o que elas pedem. Sempre ligado.",
     "approveHostHint": "Responder ao que elas pedem e parar tudo neste host."
   },
+  "lifetime": {
+    "label": "A conexão expira",
+    "never": "Nunca",
+    "after_one": "Depois de {{count}} dia",
+    "after_other": "Depois de {{count}} dias"
+  },
   "pair": {
     "button": "Parear dispositivo",
     "title": "Parear um dispositivo",
@@ -61,7 +65,6 @@
     "copied": "Link copiado",
     "private": "Quem tiver este link pode pedir acesso. Você ainda decide aqui.",
     "digits": "Números {{digits}}",
-    "lifetime": "Fica pareado por",
     "allow": "Permitir",
     "deny": "Negar",
     "again": "Novo código",
@@ -85,17 +88,18 @@
     "registered": "Biometria pronta",
     "lastSeen": "Visto por último",
     "neverSeen": "Nunca conectou",
-    "until": "até",
+    "until": "expira em {{date}}",
     "stranded": "O endereço do Koda mudou. Pareie este dispositivo de novo.",
     "menuOf": "Mais ações para {{name}}",
     "rename": "Renomear",
     "access": "Mudar acesso",
-    "renew": "Renovar",
+    "renew": "Mudar expiração",
     "confirmOnDevice": "Confirmar no dispositivo",
     "register": "Permitir configurar biometria",
     "clear": "Limpar biometria",
     "revoke": "Revogar acesso",
-    "ofHost": "Responde a {{name}}"
+    "ofHost": "Responde a {{name}}",
+    "noEnd": "não expira"
   },
   "push": {
     "test": "Enviar notificação de teste",
@@ -107,10 +111,9 @@
     "rename": "Renomear",
     "accessTitle": "Acesso de {{name}}",
     "access": "Salvar acesso",
-    "renewTitle": "Renovar {{name}}",
-    "renew": "Renovar",
-    "name": "Nome",
-    "from": "A partir de hoje por"
+    "renewTitle": "Quando {{name}} expira",
+    "renew": "Salvar",
+    "name": "Nome"
   },
   "ask": {
     "revoke": "Revogar acesso",

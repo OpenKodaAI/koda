@@ -30,6 +30,7 @@ async function paired() {
   const key = newKeyPair(testRandom);
   await devices.write({ key, coreKey: fake.key.publicKey, state: 'paired', deviceId: 'dev_1' });
   const clearPage = vi.fn(() => Promise.resolve());
+  const persist = vi.fn();
   const runtime = createPhoneRuntime({
     place: { id: ORIGIN, origin: ORIGIN, socketUrl: 'wss://koda.test/rpc' },
     keep,
@@ -38,14 +39,17 @@ async function paired() {
     openSocket: fake.openSocket,
     describe: () => ({ name: 'Pixel', platform: 'android' }),
     clearPage,
+    persist,
   });
-  return { fake, devices, keep, clearPage, runtime };
+  return { fake, devices, keep, clearPage, persist, runtime };
 }
 
 it('L24 §5.4: a paired phone keeps its access, whatever code it is opened with', async () => {
-  const { devices, runtime } = await paired();
+  const { devices, persist, runtime } = await paired();
   await runtime.start(code);
   expect(runtime.store.get().view).toEqual({ at: 'app' });
+  // Its key must not go when the browser cleans up.
+  expect(persist).toHaveBeenCalledOnce();
   expect(await devices.read()).toMatchObject({ state: 'paired', deviceId: 'dev_1' });
 });
 

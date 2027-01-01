@@ -6,9 +6,8 @@ import type { InputOf } from '../../procedures';
 import { roomView } from '../hosts/autonomy';
 import { deviceView } from './devices';
 import { ROOM_ID } from './server';
+import { endAfter } from './devices';
 import { checkScopes, CLAIM_MS, isFinal, PAIRING_MS, type MockPairing } from './state';
-
-const DAY = 86_400_000;
 
 function live(input: Record<string, unknown>, { state }: MockContext): MockPairing {
   return state.remote.pairings.get(str(input, 'pairingId')) ?? fail('remote.pairing_invalid');
@@ -103,7 +102,7 @@ export const pairingHandlers: MockHandlers = {
       pairedAt: ctx.kernel.iso(),
       lastSeenAt: null,
       lastSource: null,
-      expiresAt: new Date(ctx.kernel.now() + expiresInDays * DAY).toISOString(),
+      expiresAt: endAfter(ctx.kernel.now(), expiresInDays),
       origin: row.origin,
       ...(row.hostId ? { hostId: row.hostId } : {}),
     });

@@ -55,7 +55,7 @@ export function deviceRig(t: TestKernel, participants: DeviceParticipant[] = [])
     const started = pairing.start({ scopes }, place, 'local-desktop');
     return { ...started, token: tokenOf(started.url) };
   };
-  const pair = (peer: ProvenPeer, scopes = DEFAULT_SCOPES, days = 30) => {
+  const pair = (peer: ProvenPeer, scopes = DEFAULT_SCOPES, days: number | null = 30) => {
     const { token } = start(scopes);
     const { pairingId } = pairing.claim({ token, name: 'Phone', platform: 'ios' }, peer);
     return pairing.approve({ pairingId, scopes, expiresInDays: days }, 'local-desktop');

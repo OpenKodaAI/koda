@@ -2,7 +2,7 @@ import { eventIterator, oc } from '@orpc/contract';
 import * as z from 'zod';
 import { HostIdSchema } from '../entities/automation-runs';
 import {
-  DeviceDaysSchema,
+  DeviceLifetimeSchema,
   DeviceIdSchema,
   DeviceNameSchema,
   DeviceScopesSchema,
@@ -60,7 +60,7 @@ export const remoteContract = {
       .input(
         commandInput({
           scopes: DeviceScopesSchema,
-          expiresInDays: DeviceDaysSchema.optional(),
+          expiresInDays: DeviceLifetimeSchema.optional(),
           hostId: HostIdSchema.optional(),
         }),
       )
@@ -95,7 +95,7 @@ export const remoteContract = {
           pairingId,
           sasConfirmed: z.literal(true),
           scopes: DeviceScopesSchema,
-          expiresInDays: DeviceDaysSchema,
+          expiresInDays: DeviceLifetimeSchema,
         }),
       )
       .output(device),
@@ -124,7 +124,7 @@ export const remoteContract = {
       )
       .output(device),
     /** Errors: `remote.device_not_found`, `remote.device_revoked`. */
-    renew: oc.input(commandInput({ id, days: DeviceDaysSchema.optional() })).output(device),
+    renew: oc.input(commandInput({ id, days: DeviceLifetimeSchema.optional() })).output(device),
     /** Errors: `remote.device_not_found`. */
     revoke: oc.input(commandInput({ id })).output(OkResultSchema),
     /** Errors: `remote.webauthn_invalid`, `remote.webauthn_exists`, `remote.webauthn_not_allowed`. */

@@ -5,6 +5,7 @@ import type { DevicePlatform } from '@koda/contracts/views/remote';
 import type { Principal } from '@koda/contracts/principal';
 import type { Db, WriteTx } from '../db';
 import { toIso } from '../kernel';
+import { shownEnd } from './lifetime';
 import { standsAt } from './addresses';
 import type { DeviceRecord } from './ports';
 
@@ -174,7 +175,7 @@ export function deviceView(device: DeviceRecord, caller: Principal, places: Plac
     pairedAt: toIso(device.pairedAt),
     lastSeenAt: device.lastSeenAt === null ? null : toIso(device.lastSeenAt),
     lastSource: device.lastSource,
-    expiresAt: toIso(device.expiresAt),
+    expiresAt: shownEnd(device.expiresAt),
     current: caller === `device:${device.id}`,
     ...(moved ? { stranded: true } : {}),
     ...(device.hostId === null ? {} : { hostId: device.hostId }),

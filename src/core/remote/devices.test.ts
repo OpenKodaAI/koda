@@ -52,6 +52,21 @@ describe('the registry of devices', () => {
     ]);
   });
 
+  it('L24 AC 11: a device without an end is there ten years later, and can get one', () => {
+    const { devices, pair, closed } = deviceRig(t);
+    const { id } = pair(peerOf(1), DEFAULT_SCOPES, null);
+    t.clock.advance(3_650 * DAY);
+    expect(devices.byKey(peerOf(1).key)?.state).toBe('active');
+    expect(devices.scopesOf(`device:${id}`)).toEqual([...DEFAULT_SCOPES]);
+    devices.renew(id, 1, 'local-desktop');
+    t.clock.advance(DAY);
+    expect(devices.get(id)?.state).toBe('expired');
+    expect(devices.renew(id, null, 'local-desktop').state).toBe('active');
+    t.clock.advance(3_650 * DAY);
+    expect(devices.get(id)?.state).toBe('active');
+    expect(closed).toEqual([`expired ${id}`]);
+  });
+
   it('says who removed the device, deletes its subscription and tells the other owners', () => {
     const revoked = vi.fn();
     const ended = vi.fn();

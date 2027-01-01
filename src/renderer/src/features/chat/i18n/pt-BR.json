@@ -135,7 +135,7 @@
     "more": "Mostrar mais recursos"
   },
   "composer": {
-    "readOnlyPhone": "Este celular só pode ler. No seu computador, Configurações → Acesso remoto decide se ele pode escrever.",
+    "readOnlyPhone": "Este celular só pode ler. No seu computador, Configurações → Dispositivos decide se ele pode escrever.",
     "placeholderDm": "Mensagem para {{name}}…",
     "placeholderChannel": "Mensagem em #{{name}} — @ para mencionar um agente",
     "placeholderSession": "Pergunte o que quiser, @ para citar arquivos, / para comandos",

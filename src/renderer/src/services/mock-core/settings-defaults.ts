@@ -141,7 +141,7 @@ export const MOCK_SETTING_DEFAULTS: Record<string, MockSettingDef> = {
   'remote.tunnelClientHeader': { scope: 'workspace', default: null },
   'remote.relay.url': { scope: 'workspace', default: null },
   'remote.keepAwake': { scope: 'workspace', default: false },
-  'remote.deviceLifetimeDays': { scope: 'workspace', default: 30 },
+  'remote.deviceLifetimeDays': { scope: 'workspace', default: null },
   'diagnostics.crashUpload.enabled': { scope: 'workspace', default: false },
   'diagnostics.crashUpload.endpoint': { scope: 'workspace', default: '' },
 };

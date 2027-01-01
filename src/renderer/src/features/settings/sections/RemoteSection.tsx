@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DeviceList, PairButton, RemoteState } from '@/features/remote';
+import { DeviceList, LifetimeChoice, PairButton, RemoteState } from '@/features/remote';
 import { useCommand, type RemoteReach, type RemoteStatus } from '@/services';
 import { Button } from '@/design-system/primitives';
 import { translateMessage } from '@/shared/i18n/translate-message';
 import { LocalOnly } from '../components/LocalOnly';
-import { NumberSetting } from '../components/NumberSetting';
 import { QueryNotice } from '../components/QueryNotice';
 import { SettingGroup } from '../components/SettingGroup';
 import { SettingRow } from '../components/SettingRow';
@@ -116,14 +115,15 @@ function Devices({ status, configure }: { status: RemoteStatus; configure: Confi
       description={listening ? undefined : t('remoteAccess.pairNeedsOn')}
       action={<PairButton days={status.deviceLifetimeDays} disabled={!listening} />}
     >
-      <NumberSetting
-        id="deviceLifetime"
-        value={status.deviceLifetimeDays}
-        min={1}
-        max={365}
-        unit={t('units.days', { count: status.deviceLifetimeDays })}
-        onSave={(deviceLifetimeDays) => configure('deviceLifetime', { deviceLifetimeDays })}
-      />
+      <SettingRow id="deviceLifetime">
+        <LifetimeChoice
+          label={t('rows.deviceLifetime.label')}
+          value={status.deviceLifetimeDays}
+          onChange={(deviceLifetimeDays) =>
+            void configure('deviceLifetime', { deviceLifetimeDays })
+          }
+        />
+      </SettingRow>
       <SettingRow
         id="remoteDeviceList"
         below={

@@ -832,8 +832,8 @@
       "description": "A closed laptop lid still wins."
     },
     "deviceLifetime": {
-      "label": "Devices stay paired for",
-      "description": "After this time a device has to be paired or renewed."
+      "label": "Connections expire",
+      "description": "Never: a device stays until you remove it."
     },
     "remoteDeviceList": {
       "label": "Paired devices"

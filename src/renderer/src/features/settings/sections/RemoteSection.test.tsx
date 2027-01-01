@@ -98,7 +98,7 @@ it('pairs a device: code, digits, scopes and lifetime, then Allow', async () => 
   expect(h.callsTo('remote.pairing.approve')[0]?.input).toMatchObject({
     sasConfirmed: true,
     scopes: ['read', 'chat', 'approve'],
-    expiresInDays: 30,
+    expiresInDays: null,
   });
 }, 60_000);
 

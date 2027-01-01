@@ -23,6 +23,7 @@ export async function readOwnDevice(client: KodaClient, id: string): Promise<Own
 
 /** Days that are left, or undefined while there is no reason to say anything. */
 export function daysLeft(own: Pick<OwnDevice, 'expiresAt'>, now: number): number | undefined {
+  if (own.expiresAt === null) return undefined;
   const left = Date.parse(own.expiresAt) - now;
   if (!(left <= EXPIRY_NOTICE_MS)) return undefined;
   return Math.max(0, Math.ceil(left / (24 * 60 * 60_000)));

@@ -135,7 +135,7 @@
     "more": "Show more resources"
   },
   "composer": {
-    "readOnlyPhone": "This phone may only read. On your computer, Settings → Remote access decides whether it may write.",
+    "readOnlyPhone": "This phone may only read. On your computer, Settings → Devices decides whether it may write.",
     "placeholderDm": "Message {{name}}…",
     "placeholderChannel": "Message #{{name}} — @ to mention an agent",
     "placeholderSession": "Ask anything, @ to mention files, / for commands",

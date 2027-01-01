@@ -90,7 +90,10 @@ export function DeviceRow({ device, biometrics, onAction }: DeviceRowProps) {
             {live ? (
               <>
                 {' '}
-                · {t('devices.until')} {dates.date(device.expiresAt)}
+                ·{' '}
+                {device.expiresAt === null
+                  ? t('devices.noEnd')
+                  : t('devices.until', { date: dates.date(device.expiresAt) })}
               </>
             ) : null}
           </p>

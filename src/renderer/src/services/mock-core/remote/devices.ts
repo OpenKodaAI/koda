@@ -5,13 +5,16 @@ import type { InputOf } from '../../procedures';
 import { checkScopes, type MockDevice } from './state';
 
 const DAY = 86_400_000;
+/** Null is a device without an end. */
+export const endAfter = (now: number, days: number | null): string | null =>
+  days === null ? null : new Date(now + days * DAY).toISOString();
 
 const find = ({ state }: MockContext, id: string): MockDevice =>
   state.remote.devices.get(id) ?? fail('remote.device_not_found');
 
 export function deviceView(ctx: MockContext, id: string): DeviceView {
   const { revoked, origin, ...row } = find(ctx, id);
-  const expired = Date.parse(row.expiresAt) <= ctx.kernel.now();
+  const expired = row.expiresAt !== null && Date.parse(row.expiresAt) <= ctx.kernel.now();
   const state = revoked ? 'revoked' : expired ? 'expired' : 'active';
   const here = ctx.state.remote.origin;
   return {
@@ -52,8 +55,8 @@ export const deviceHandlers: MockHandlers = {
     'remote.devices.renew',
     (device, input: InputOf<'remote.devices.renew'>, ctx) => {
       if (device.revoked) fail('remote.device_revoked');
-      const days = input.days ?? ctx.state.remote.values().deviceLifetimeDays;
-      device.expiresAt = new Date(ctx.kernel.now() + days * DAY).toISOString();
+      const usual = ctx.state.remote.values().deviceLifetimeDays;
+      device.expiresAt = endAfter(ctx.kernel.now(), input.days === undefined ? usual : input.days);
     },
   ),
   'remote.devices.revoke': (input, ctx) => {

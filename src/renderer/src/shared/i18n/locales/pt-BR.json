@@ -960,14 +960,14 @@
     "needs_you": "O Koda precisa de você",
     "pair": {
       "title": "Parear este celular",
-      "body": "No computador, abra Configurações, depois Acesso remoto, e escolha Parear um dispositivo. Leia o código com a câmera deste celular.",
+      "body": "No computador, abra Configurações → Dispositivos → Parear um dispositivo. Depois aponte a câmera deste celular para o código.",
       "installed": "Abriu pela tela inicial? Copie o endereço do código e cole aqui.",
       "address": "Endereço do código",
       "submit": "Parear",
       "again": "Começar de novo",
       "why": {
         "revoked": "O acesso deste celular foi removido no computador. Tudo o que ele guardava foi apagado.",
-        "listed": "O computador não soube que você saiu, então ainda mostra este celular. No computador, abra Configurações, depois Acesso remoto, e revogue o acesso dele. Este celular não tem mais a chave.",
+        "listed": "O computador não soube que você saiu. Remova este celular lá, em Configurações → Dispositivos. Ele não tem mais a chave.",
         "unreadable": "Este endereço não tem um código que este app consiga ler. Mostre um código novo no computador.",
         "storage": "Este navegador não guarda nada aqui, então não pode manter uma chave. Saia da janela anônima e tente de novo."
       },
@@ -986,7 +986,7 @@
     },
     "expired": {
       "title": "O acesso deste celular venceu",
-      "body": "Renove no computador, em Configurações, depois Acesso remoto. Você também pode parear este celular de novo.",
+      "body": "Mude a expiração no computador, em Configurações → Dispositivos, ou pareie este celular de novo.",
       "retry": "Tentar de novo",
       "pair": "Parear de novo"
     },

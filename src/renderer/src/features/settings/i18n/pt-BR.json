@@ -832,8 +832,8 @@
       "description": "A tampa fechada do notebook ainda vence."
     },
     "deviceLifetime": {
-      "label": "Os dispositivos ficam pareados por",
-      "description": "Depois desse tempo, um dispositivo precisa ser pareado ou renovado."
+      "label": "As conexões expiram",
+      "description": "Nunca: o dispositivo fica até você o remover."
     },
     "remoteDeviceList": {
       "label": "Dispositivos pareados"

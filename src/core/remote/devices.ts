@@ -2,14 +2,14 @@ import type { DeviceScope } from '@koda/contracts/procedure-meta';
 import type { Principal } from '@koda/contracts/principal';
 import { DeviceIdSchema } from '@koda/contracts/entities/remote';
 import { publishEvent, type ChangeFeed, type Db, type EventPublisher, type WriteTx } from '../db';
-import { KodaError, toIso, type Clock } from '../kernel';
+import { KodaError, type Clock } from '../kernel';
+import { endAfter, shownEnd } from './lifetime';
 import { createDeviceRooms } from './device-rooms';
 import { createDeviceRows } from './device-rows';
 import type { DeviceParticipant, DeviceRecord, DeviceRegistry } from './ports';
 
 /** The paired devices: who they are and what each may do (L24 §4.3, §5.6). */
 
-const DAY_MS = 86_400_000;
 const SEEN_EVERY_MS = 60_000;
 
 export interface DevicesDeps extends EventPublisher {
@@ -143,13 +143,13 @@ export function createDevices(deps: DevicesDeps) {
       });
       return next;
     },
-    renew(id: string, days: number, by: Principal): DeviceRecord {
+    renew(id: string, days: number | null, by: Principal): DeviceRecord {
       const old = find(id);
       if (old.state === 'revoked') throw new KodaError('remote.device_revoked');
-      const next = { ...old, state: 'active' as const, expiresAt: clock.now() + days * DAY_MS };
+      const next = { ...old, state: 'active' as const, expiresAt: endAfter(clock.now(), days) };
       db.write((tx) => {
         rows.save(tx, next);
-        const payload = { deviceId: eventId(id), expiresAt: toIso(next.expiresAt) };
+        const payload = { deviceId: eventId(id), expiresAt: shownEnd(next.expiresAt) };
         publishEvent(deps, tx, 'remote.device_renewed', by, payload, entity(id));
         changed(tx, id);
       });
