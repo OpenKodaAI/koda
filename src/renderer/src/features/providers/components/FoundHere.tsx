@@ -5,7 +5,6 @@ import { Button, toast } from '@/design-system/primitives';
 import type { ProviderBrand } from '@/domain';
 import { connectServer, type LocalServer } from '../lib/connect';
 import { useProviderList } from '../lib/data';
-import { useLocalServers } from '../lib/use-local-servers';
 import { useComputerAccounts } from '../runtimes/use-computer-accounts';
 
 interface Found {
@@ -17,14 +16,18 @@ interface Found {
   use: () => void;
 }
 
+export interface FoundHereProps {
+  /** The model servers that answer; `undefined` until the first answer. */
+  servers: readonly LocalServer[] | undefined;
+}
+
 /**
  * What this computer already has and Koda does not use yet: the accounts of the vendors' own
  * programs and the model servers that answer. One press puts each to work.
  */
-export function FoundHere() {
+export function FoundHere({ servers }: FoundHereProps) {
   const { t } = useTranslation('providers');
   const providers = useProviderList();
-  const { servers } = useLocalServers();
   const [using, setUsing] = useState<string>();
   const [failed, setFailed] = useState(false);
   const connected = (name: string) =>

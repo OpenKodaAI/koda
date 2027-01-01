@@ -18,9 +18,9 @@ how the rows in Settings lead here.
   ("Update key"). A plan with known limits has a `Meter` of the one that ends first.
 - **Add** — one field, "Paste a key or an address" (`QuickConnect`). Koda knows whose key it is by its
   shape and tries it at once; it asks "Whose key is it?" only when several makers use that shape. An
-  address is a model server, with a key if it needs one. Above it stands what Koda found on this
-  computer (a signed-in CLI, a local server), with "Use". Under it are the logos of the providers, each
-  with the page where a key is made.
+  address is a model server, with a key if it needs one. Under it stands what Koda found on this
+  computer (a signed-in CLI, a local server), with "Use". Then come the logos of the providers, each
+  with the page where a key is made; an Ollama that was found is not shown again there.
 - **Detail** ("All providers" back link):
   - Header: large logo, name, status line, `⋯` (Remove for custom providers).
   - **Connection**: auth method segmented control where applicable (Subscription sign-in / API key /
