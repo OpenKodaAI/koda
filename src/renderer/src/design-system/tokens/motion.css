@@ -1,0 +1,85 @@
+/*
+ * Motion tokens and shared keyframes.
+ * Rule of thumb: UI feedback ≤ 180ms, layout ≤ 240ms, nothing above 300ms
+ * except ambient loops (mascots, shimmer), which pause under reduced motion.
+ */
+:root {
+  --duration-instant: 80ms;
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 240ms;
+}
+
+@theme {
+  --animate-fade-in: fade-in var(--duration-base) var(--ease-out) both;
+  --animate-fade-up: fade-up var(--duration-slow) var(--ease-out) both;
+  --animate-scale-in: scale-in var(--duration-base) var(--ease-out) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-shimmer-soft: shimmer 2.4s var(--ease-in-out) infinite;
+  --animate-pulse-soft: pulse-soft 2s var(--ease-in-out) infinite;
+  --animate-spin: spin 0.9s linear infinite;
+  --animate-caret: caret 1s steps(1) infinite;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes pulse-soft {
+    50% {
+      opacity: 0.45;
+    }
+  }
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+/*
+ * Reduced motion: the OS setting and Koda's own "Reduce motion" preference
+ * (`data-motion='reduced'` on <html>, set by PreferencesEffects) behave the same.
+ * Animations jump to their end state, loops stop, transitions are instant: any length above zero
+ * shows the old value for one more frame, on every element, because `all` is the initial property.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root[data-motion='reduced'],
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+}

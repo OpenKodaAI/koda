@@ -1,0 +1,110 @@
+{
+  "title": "Boas-vindas",
+  "skip": "Pular",
+  "continue": "Continuar",
+  "progress": "Progresso da configuração",
+  "stepOf": "Etapa {{current}} de {{total}}",
+  "welcome": {
+    "title": "Conheça sua equipe",
+    "pitch": "Ela planeja, constrói e revisa. Você decide.",
+    "start": "Começar"
+  },
+  "left": {
+    "title": "O Koda não conseguiu apagar tudo",
+    "host": "Ainda há dados em {{name}}. Apague lá a pasta ~/.koda.",
+    "hook": "Pode ainda existir um webhook do Koda em {{name}}. Apague-o lá.",
+    "access": "O Koda pode ainda ter acesso em {{name}}. Revogue-o lá.",
+    "server": "O servidor MCP {{name}} pode ainda aceitar o login do Koda. Revogue-o lá.",
+    "copy": "A cópia de trabalho {{name}} ainda está na sua pasta de trabalho.",
+    "login": "O Koda pode ainda abrir quando você entra no sistema. Desative isso nas configurações do sistema.",
+    "wake": "Este computador pode ainda acordar uma vez para o Koda.",
+    "keychain": "Uma entrada do Koda ainda está no chaveiro do sistema.",
+    "file": "{{name}} ainda está na pasta de dados do Koda.",
+    "open": "Abrir a página"
+  },
+  "connect": {
+    "title": "Conecte um modelo",
+    "description": "Cole uma chave. O Koda confere.",
+    "other": "Outro",
+    "keyLabel": "Chave de API da {{name}}",
+    "keyHint": "Fica no chaveiro do sistema",
+    "keyPlaceholder": "Cole sua chave da {{name}}",
+    "test": "Testar",
+    "invalid": "Essa chave não parece certa. Confira e tente de novo.",
+    "detect": "Detectar Ollama",
+    "later": "Faço isso depois",
+    "error": "Não foi possível acessar {{name}}. Verifique sua conexão e tente de novo.",
+    "retry": "Tentar de novo",
+    "cli_in_labs": "Usa uma assinatura via CLI? Ative em Configurações → Labs.",
+    "ollama_not_running": "O Ollama não está em execução.",
+    "detected_one": "Ollama encontrado com {{count}} modelo local.",
+    "detected_other": "Ollama encontrado com {{count}} modelos locais.",
+    "connected_models_one": "Conectado · {{count}} modelo",
+    "connected_models_other": "Conectado · {{count}} modelos",
+    "baseUrl": "URL base",
+    "otherKey": "Chave de API, se precisar"
+  },
+  "vault": {
+    "title": "Escolha uma frase secreta",
+    "description": "O Koda não consegue usar o chaveiro do sistema. Escolha uma frase secreta para proteger suas chaves.",
+    "passphrase": "Frase secreta",
+    "hint": "Pelo menos {{count}} caracteres.",
+    "confirm": "Confirme a frase secreta",
+    "tooShort": "Use pelo menos {{count}} caracteres.",
+    "mismatch": "As frases secretas não coincidem.",
+    "set": "Definir frase secreta"
+  },
+  "vault_later_permissions": "Até você escolher uma frase secreta, o Koda não consegue guardar chaves nem conceder permissões como confiar em uma pasta, “Sempre permitir” ou elevar um modo. Você pode escolher uma depois em Configurações.",
+  "team": {
+    "title": "Quem começa com você?",
+    "continue_one": "Continuar com {{count}} colega",
+    "continue_other": "Continuar com {{count}} colegas",
+    "skip": "Continuar sem equipe",
+    "starters": {
+      "lead": {
+        "name": "Líder de equipe",
+        "role": "Coordenador"
+      },
+      "builder": {
+        "name": "Construtor",
+        "role": "Engenheiro"
+      },
+      "reviewer": {
+        "name": "Revisor",
+        "role": "Revisão de código"
+      },
+      "ci": {
+        "name": "Vigia de CI",
+        "role": "Pipelines"
+      },
+      "researcher": {
+        "name": "Pesquisador",
+        "role": "Pesquisa"
+      },
+      "analyst": {
+        "name": "Analista",
+        "role": "Dados"
+      }
+    }
+  },
+  "style": {
+    "theme": "Tema",
+    "language": "Idioma",
+    "themes": {
+      "dark": "Escuro",
+      "light": "Claro",
+      "system": "Igual ao sistema"
+    }
+  },
+  "ready": {
+    "title": "Sua equipe está pronta",
+    "titleAlone": "Tudo pronto",
+    "descriptionAlone": "Adicione colegas quando quiser, em Agentes.",
+    "open": "Abrir o Koda",
+    "description": "Dê um oi."
+  },
+  "commands": {
+    "welcome": "Ver o tour de boas-vindas"
+  },
+  "extras": "Mais opções"
+}

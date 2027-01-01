@@ -1,0 +1,288 @@
+From f025039fd8721df9affd7bcb6450fc848e1361700a83aabd95b02267efecfae5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 10:55:22 +0000
+Subject: [PATCH 1/7] renderer/agents: unknown context usage on drafts, no
+ invented "0 memories" on desktop
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+A creation draft has no session, so contextUsage is null. The memory count of an agent screen is "—" while the list has no source (desktop until M4), not the Core literal 0.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MNYTM7HbQfKgFzUSZ5fi31
+---
+ .../agents/editor/EditorPreviewPanel.tsx      |  3 +-
+ .../features/agents/home/HomeSettingsTab.tsx  |  3 +-
+ src/renderer/src/features/agents/i18n/en.json |  2 +
+ .../src/features/agents/i18n/pt-BR.json       |  2 +
+ .../agents/lib/counts.desktop.test.tsx        | 62 +++++++++++++++++++
+ .../src/features/agents/lib/counts.ts         | 19 ++++++
+ .../src/features/agents/lib/creation.test.ts  |  4 ++
+ .../src/features/agents/lib/creation.ts       |  3 +-
+ .../agents/sections/DangerSection.tsx         | 14 ++++-
+ .../agents/sections/MemorySection.tsx         |  3 +-
+ 10 files changed, 109 insertions(+), 6 deletions(-)
+ create mode 100644 src/renderer/src/features/agents/lib/counts.desktop.test.tsx
+ create mode 100644 src/renderer/src/features/agents/lib/counts.ts
+
+diff --git a/src/renderer/src/features/agents/editor/EditorPreviewPanel.tsx b/src/renderer/src/features/agents/editor/EditorPreviewPanel.tsx
+index 82e834b..fb4f411 100644
+--- a/src/renderer/src/features/agents/editor/EditorPreviewPanel.tsx
++++ b/src/renderer/src/features/agents/editor/EditorPreviewPanel.tsx
+@@ -4,6 +4,7 @@ import { Mascot, mascotPalette } from '@/design-system/mascots';
+ import { useModelViews } from '@/services';
+ import { useAgentContextUsage, useLiveMood } from '@/shared/agents';
+ import { formatBytes, formatPercent, formatTokens } from '@/shared/lib/format';
++import { memoryCountLabel } from '../lib/counts';
+ import { useDraft } from '../store/draft-context';
+ import { AgentEffortPill } from '../common/AgentEffortPill';
+ import { AgentModelIcon } from '../common/AgentModelIcon';
+@@ -54,7 +55,7 @@ export function EditorPreviewPanel() {
+             ),
+           },
+           { label: t('model.effort'), value: <AgentEffortPill effort={draft.effort} /> },
+-          { label: t('sections.memory'), value: t('memory.count', { count: draft.memory.length }) },
++          { label: t('sections.memory'), value: memoryCountLabel(t, draft.memory) },
+           // Usage is unknown until the Core measures it (L02, M4): no made-up figure.
+           ...(draft.usageKnown
+             ? [
+diff --git a/src/renderer/src/features/agents/home/HomeSettingsTab.tsx b/src/renderer/src/features/agents/home/HomeSettingsTab.tsx
+index ff11e8c..ea75d14 100644
+--- a/src/renderer/src/features/agents/home/HomeSettingsTab.tsx
++++ b/src/renderer/src/features/agents/home/HomeSettingsTab.tsx
+@@ -4,6 +4,7 @@ import { Link } from 'react-router';
+ import type { Agent, PermissionMode } from '@/domain';
+ import type { AgentView } from '@/services';
+ import { Button, EffortSlider, Field, Select, Switch } from '@/design-system/primitives';
++import { memoryCountLabel } from '../lib/counts';
+ import { applyAgentEdit } from '../store/agent-writes';
+ import { permissionModes } from '../lib/permissions';
+ import { AgentEffortPill } from '../common/AgentEffortPill';
+@@ -76,7 +77,7 @@ export function HomeSettingsTab({ agent }: HomeSettingsTabProps) {
+         <div className="flex min-w-0 flex-col">
+           <span className="text-sm">{t('memory.enabled')}</span>
+           <span className="text-xs text-fg-muted">
+-            {t('memory.count', { count: agent.memory.length })}
++            {memoryCountLabel(t, agent.memory)}
+           </span>
+         </div>
+         <Switch
+diff --git a/src/renderer/src/features/agents/i18n/en.json b/src/renderer/src/features/agents/i18n/en.json
+index ebe5d6e..c60c3af 100644
+--- a/src/renderer/src/features/agents/i18n/en.json
++++ b/src/renderer/src/features/agents/i18n/en.json
+@@ -843,6 +843,8 @@
+     "resetHint_one": "Forget {{count}} memory. Instructions and knowledge stay.",
+     "resetHint_other": "Forget all {{count}} memories. Instructions and knowledge stay.",
+     "resetHint_zero": "Forget all {{count}} memories. Instructions and knowledge stay.",
++    "resetHintUnknown": "Forget everything it remembers. Instructions and knowledge stay.",
++    "resetConfirmHintUnknown": "Everything it remembers will be forgotten.",
+     "resetAction": "Reset memory",
+     "resetConfirm": "Reset {{name}}'s memory?",
+     "resetConfirmHint_one": "{{count}} memory will be forgotten.",
+diff --git a/src/renderer/src/features/agents/i18n/pt-BR.json b/src/renderer/src/features/agents/i18n/pt-BR.json
+index 2accc74..eef1e98 100644
+--- a/src/renderer/src/features/agents/i18n/pt-BR.json
++++ b/src/renderer/src/features/agents/i18n/pt-BR.json
+@@ -843,6 +843,8 @@
+     "resetHint_one": "Esquecer {{count}} memória. Instruções e conhecimento continuam.",
+     "resetHint_other": "Esquecer todas as {{count}} memórias. Instruções e conhecimento continuam.",
+     "resetHint_zero": "Esquecer todas as {{count}} memórias. Instruções e conhecimento continuam.",
++    "resetHintUnknown": "Esquecer tudo o que ele lembra. Instruções e conhecimento continuam.",
++    "resetConfirmHintUnknown": "Tudo o que ele lembra será esquecido.",
+     "resetAction": "Apagar memória",
+     "resetConfirm": "Apagar a memória de {{name}}?",
+     "resetConfirmHint_one": "{{count}} memória será esquecida.",
+diff --git a/src/renderer/src/features/agents/lib/counts.desktop.test.tsx b/src/renderer/src/features/agents/lib/counts.desktop.test.tsx
+new file mode 100644
+index 0000000..0297e6f
+--- /dev/null
++++ b/src/renderer/src/features/agents/lib/counts.desktop.test.tsx
+@@ -0,0 +1,62 @@
++import { render, screen } from '@testing-library/react';
++import { describe, expect, it, vi } from 'vitest';
++import type * as TargetModule from '@/services/target';
++import { TooltipProvider } from '@/design-system/primitives';
++import type { AgentView } from '@/services';
++import { initI18n } from '@/shared/i18n';
++import en from '../i18n/en.json';
++import ptBR from '../i18n/pt-BR.json';
++import { EditorPreviewPanel } from '../editor/EditorPreviewPanel';
++import { DraftProvider } from '../store/draft-context';
++import { createDraftStore } from '../store/draft-store';
++import { knownMemoryCount, memoryCountLabel } from './counts';
++
++/**
++ * The desktop build has no memory list yet (L11, M4); the Core's `counts.memory` is a literal 0.
++ * No screen may print "0 memories" for it (adv-m3 round 2, N15; AGENTS.md rule 12).
++ */
++vi.mock('@/services/target', async (original) => ({
++  ...(await original<typeof TargetModule>()),
++  KODA_TARGET: 'desktop',
++}));
++
++initI18n({ agents: { en, 'pt-BR': ptBR } }, 'en');
++
++const MASCOT = { seed: 's', shape: 'circle', hue: 'coral', accessory: 'none' } as const;
++const view = {
++  id: 'nova',
++  name: 'Nova',
++  role: 'Researcher',
++  description: '',
++  mascot: MASCOT,
++  mood: 'idle',
++  providerId: 'anthropic',
++  modelId: 'claude-sonnet-5-5',
++  effort: 'medium',
++  memory: [],
++  contextUsage: null,
++  storage: { usedBytes: 0, limitBytes: null, breakdown: {} },
++  coreId: 'agt_01JM0CK0000000000000000001',
++  rev: 1,
++  state: 'active',
++  usageKnown: false,
++} as unknown as AgentView;
++
++describe('memory count without a source (desktop)', () => {
++  it('is unknown for an empty list and the length for a filled one', () => {
++    expect(knownMemoryCount([])).toBeNull();
++    expect(knownMemoryCount([{}])).toBe(1);
++    expect(memoryCountLabel((k) => k, [])).toBe('—');
++  });
++  it('shows "—" on the editor preview, not "0 memories"', () => {
++    render(
++      <TooltipProvider>
++        <DraftProvider store={createDraftStore(view)}>
++          <EditorPreviewPanel />
++        </DraftProvider>
++      </TooltipProvider>,
++    );
++    expect(screen.queryByText(/0 memories/)).toBeNull();
++    expect(screen.getByText('Memory').parentElement?.textContent).toContain('—');
++  });
++});
+diff --git a/src/renderer/src/features/agents/lib/counts.ts b/src/renderer/src/features/agents/lib/counts.ts
+new file mode 100644
+index 0000000..af723fa
+--- /dev/null
++++ b/src/renderer/src/features/agents/lib/counts.ts
+@@ -0,0 +1,19 @@
++import { AGENT_EXTRAS_SERVED } from '@/services';
++
++/**
++ * How many memories an agent screen may print: the length of the list, or null while the list has
++ * no source (the desktop build until L11, M4: the Core's `counts.memory` is a literal 0 there).
++ * A null is shown as "—" or left out, never as "0" (AGENTS.md rule 12).
++ */
++export function knownMemoryCount(memory: readonly unknown[]): number | null {
++  return AGENT_EXTRAS_SERVED || memory.length > 0 ? memory.length : null;
++}
++
++/** "3 memories", or "—" while the count is unknown. */
++export function memoryCountLabel(
++  t: (key: string, options?: Record<string, unknown>) => string,
++  memory: readonly unknown[],
++): string {
++  const count = knownMemoryCount(memory);
++  return count === null ? '—' : t('memory.count', { count });
++}
+diff --git a/src/renderer/src/features/agents/lib/creation.test.ts b/src/renderer/src/features/agents/lib/creation.test.ts
+index 92fe0e5..d6dc161 100644
+--- a/src/renderer/src/features/agents/lib/creation.test.ts
++++ b/src/renderer/src/features/agents/lib/creation.test.ts
+@@ -144,6 +144,10 @@ describe('templates', () => {
+     expect(agentToTemplate(agent, 'now', ['a', 'a', 'b']).skills).toEqual(['a', 'b']);
+     expect(agentToTemplate({ ...agent, name: '  Iris ' }, 'now').name).toBe('Iris');
+   });
++  it('builds a draft with no context usage: unknown, never 0% (adv-m3 r2 #1)', () => {
++    const agent = formToAgent(filled(), 'iris', '2026-12-10T00:00:00Z');
++    expect(agent.contextUsage).toBeNull();
++  });
+   it('builds an agent with ids derived from its own id', () => {
+     const agent = formToAgent(
+       {
+diff --git a/src/renderer/src/features/agents/lib/creation.ts b/src/renderer/src/features/agents/lib/creation.ts
+index 006afa3..be2c807 100644
+--- a/src/renderer/src/features/agents/lib/creation.ts
++++ b/src/renderer/src/features/agents/lib/creation.ts
+@@ -237,7 +237,8 @@ export function formToAgent(form: CreationForm, id: string, now: string): Agent
+       audience: 'only-me',
+     },
+     recentActivity: [],
+-    contextUsage: 0,
++    // A draft has no session: unknown, not 0% (AGENTS.md rule 12).
++    contextUsage: null,
+     workingCount: 0,
+     createdAt: now,
+   };
+diff --git a/src/renderer/src/features/agents/sections/DangerSection.tsx b/src/renderer/src/features/agents/sections/DangerSection.tsx
+index fbc0fb0..8b9c6df 100644
+--- a/src/renderer/src/features/agents/sections/DangerSection.tsx
++++ b/src/renderer/src/features/agents/sections/DangerSection.tsx
+@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
+ import { useNavigate } from 'react-router';
+ import { Button, ConfirmDialog, toast } from '@/design-system/primitives';
+ import { runCommand } from '@/services';
++import { knownMemoryCount } from '../lib/counts';
+ import { useDraft } from '../store/draft-context';
+ import { DeleteAgentDialog } from './DeleteAgentDialog';
+ import { SectionFrame } from './SectionFrame';
+@@ -33,6 +34,7 @@ export function DangerSection() {
+   const navigate = useNavigate();
+   const draft = useDraft((state) => state.draft);
+   const set = useDraft((state) => state.set);
++  const memoryCount = knownMemoryCount(draft.memory);
+   const [dialog, setDialog] = useState<'reset' | 'archive' | 'delete' | null>(null);
+ 
+   return (
+@@ -40,7 +42,11 @@ export function DangerSection() {
+       <div className="divide-y divide-danger-line rounded-lg border border-danger-line">
+         <DangerRow
+           title={t('danger.reset')}
+-          description={t('danger.resetHint', { count: draft.memory.length })}
++          description={
++            memoryCount === null
++              ? t('danger.resetHintUnknown')
++              : t('danger.resetHint', { count: memoryCount })
++          }
+           action={
+             <Button
+               variant="outline"
+@@ -83,7 +89,11 @@ export function DangerSection() {
+         open={dialog === 'reset'}
+         onOpenChange={(open) => !open && setDialog(null)}
+         title={t('danger.resetConfirm', { name: draft.name })}
+-        description={t('danger.resetConfirmHint', { count: draft.memory.length })}
++        description={
++          memoryCount === null
++            ? t('danger.resetConfirmHintUnknown')
++            : t('danger.resetConfirmHint', { count: memoryCount })
++        }
+         confirmLabel={t('danger.resetAction')}
+         cancelLabel={t('common:actions.cancel')}
+         onConfirm={() => {
+diff --git a/src/renderer/src/features/agents/sections/MemorySection.tsx b/src/renderer/src/features/agents/sections/MemorySection.tsx
+index 871398c..83e8d9f 100644
+--- a/src/renderer/src/features/agents/sections/MemorySection.tsx
++++ b/src/renderer/src/features/agents/sections/MemorySection.tsx
+@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
+ import type { MemoryEntry } from '@/domain';
+ import { Button, EmptyState, SearchInput, Switch, Tabs } from '@/design-system/primitives';
+ import { Mascot } from '@/design-system/mascots';
++import { knownMemoryCount } from '../lib/counts';
+ import { countByKind, filterMemory, memoryKinds, type MemoryFilter } from '../lib/memory';
+ import { useDraft } from '../store/draft-context';
+ import { MemoryDialog } from './MemoryDialog';
+@@ -87,7 +88,7 @@ export function MemorySection() {
+               items={(['all', ...memoryKinds] as const).map((kind) => ({
+                 value: kind,
+                 label: t(`memory.kinds.${kind}`),
+-                count: counts[kind],
++                ...(knownMemoryCount(draft.memory) === null ? {} : { count: counts[kind] }),
+               }))}
+             />
+           </div>
+-- 
+2.43.0
+

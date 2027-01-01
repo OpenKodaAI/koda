@@ -1,0 +1,96 @@
+{
+  "title": "Caixa de entrada",
+  "filtersLabel": "Filtrar caixa de entrada",
+  "markAllRead": "Marcar tudo como lido",
+  "system": "Koda",
+  "filters": {
+    "all": "Tudo",
+    "needs-you": "Precisa de você",
+    "mentions": "Menções",
+    "finished": "Concluídos",
+    "failed": "Com falha"
+  },
+  "kinds": {
+    "decision": "Decisão",
+    "mention": "Menção",
+    "finished": "Concluído",
+    "failed": "Falhou",
+    "automation": "Automação",
+    "review": "Revisão",
+    "notice": "Aviso"
+  },
+  "actions": {
+    "markRead": "Marcar como lido",
+    "markUnread": "Marcar como não lido",
+    "snooze": "Adiar até amanhã",
+    "done": "Feito: {{action}}"
+  },
+  "snoozed": {
+    "title": "Adiado até {{time}}"
+  },
+  "open": {
+    "review": "Revisar",
+    "conversation": "Abrir conversa",
+    "task": "Abrir tarefa",
+    "pullRequest": "Abrir pull request",
+    "pipeline": "Abrir pipeline",
+    "automation": "Abrir automação",
+    "item": "Abrir",
+    "skill": "Abrir habilidade",
+    "agent": "Abrir agente",
+    "integrations": "Abrir integrações",
+    "providers": "Abrir modelos",
+    "settings": "Abrir configurações",
+    "reports": "Abrir relatórios"
+  },
+  "decision": {
+    "willHappen": "O que vai acontecer",
+    "youChose": "Você escolheu",
+    "target": "Alvo",
+    "host": "Host",
+    "expires": "Expira em",
+    "noSandbox": "Executa sem sandbox",
+    "elsewhere": "Este dispositivo não pode responder a este pedido. Responda no Koda do seu computador.",
+    "option": {
+      "allow-once": "Permitir uma vez",
+      "allow-session": "Permitir nesta sessão",
+      "always-allow": "Sempre permitir",
+      "always-allow-host": "Permitir nesta execução em {{host}}",
+      "deny": "Negar",
+      "continue": "Continuar",
+      "stop": "Parar",
+      "extend": "Aumentar o limite",
+      "happened": "Aconteceu",
+      "run_again": "Executar de novo",
+      "skip": "Pular"
+    }
+  },
+  "failure": {
+    "output": "Saída do erro"
+  },
+  "preview": {
+    "summary": "Resumo",
+    "review": "Comentário da revisão",
+    "reply": "Responder na conversa",
+    "details": "Detalhes"
+  },
+  "empty": {
+    "title": "Tudo em dia por aqui",
+    "description": "Decisões, menções e resultados chegam aqui.",
+    "showRead": "Mostrar anteriores"
+  },
+  "commands": {
+    "goTo": "Ir para a caixa de entrada",
+    "markAllRead": "Marcar tudo da caixa de entrada como lido"
+  },
+  "loading": "Organizando sua caixa de entrada…",
+  "times_one": "Aconteceu {{count}} vez",
+  "times_other": "Aconteceu {{count}} vezes",
+  "loadFailed": "O Koda não conseguiu carregar sua caixa de entrada.",
+  "groups": {
+    "needs-you": "Precisa de você",
+    "failed": "Falhou",
+    "news": "Novidades",
+    "earlier": "Anteriores"
+  }
+}

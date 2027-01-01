@@ -1,0 +1,94 @@
+{
+  "title": "Buscar",
+  "resultsLabel": "Resultados",
+  "placeholder": "Busque ou digite um comando…",
+  "placeholderScoped": "Buscar em {{scope}}…",
+  "placeholderNewChat": "Com quem você quer conversar?",
+  "placeholderNewTab": "Abra qualquer coisa em uma nova aba…",
+  "clearScope": "Limpar filtro",
+  "tabToFilter": "para filtrar",
+  "showAll": "Ver todos os {{count}}",
+  "settingsSubtitle": "Configurações",
+  "scopes": {
+    "agents": "Agentes",
+    "channels": "Canais",
+    "conversations": "Conversas",
+    "tasks": "Tarefas",
+    "automations": "Automações",
+    "projects": "Projetos",
+    "commands": "Comandos",
+    "settings": "Configurações",
+    "artifacts": "Artefatos"
+  },
+  "groups": {
+    "agents": "Agentes",
+    "conversations": "Conversas",
+    "tasks": "Tarefas",
+    "automations": "Automações",
+    "projects": "Projetos e pull requests",
+    "commands": "Comandos",
+    "settings": "Configurações",
+    "needsYou": "Precisa de você",
+    "recent": "Recentes",
+    "suggested": "Ações sugeridas",
+    "artifacts": "Artefatos"
+  },
+  "footer": {
+    "navigate": "navegar",
+    "open": "abrir",
+    "newTab": "abrir em nova aba",
+    "filter": "filtrar"
+  },
+  "hints": {
+    "type": "Digite"
+  },
+  "noResults": {
+    "title": "Nada encontrado para “{{query}}”",
+    "hint": "Tente menos letras ou pergunte ao líder da equipe.",
+    "askLead": "Perguntar para {{name}}",
+    "newChat": "Perguntar a um agente",
+    "hintNoLead": "Tente menos letras ou pergunte a um agente."
+  },
+  "commandGroups": {
+    "navigation": "Ir para",
+    "create": "Criar",
+    "appearance": "Aparência",
+    "actions": "Janela"
+  },
+  "commands": {
+    "newChat": "Nova conversa",
+    "newAgent": "Novo agente",
+    "newTask": "Nova tarefa",
+    "newAutomation": "Nova automação",
+    "themeDark": "Tema: Escuro",
+    "themeLight": "Tema: Claro",
+    "themeSystem": "Tema: Igual ao sistema",
+    "toggleTheme": "Alternar tema",
+    "languageEn": "Idioma: English",
+    "languagePt": "Idioma: Português (Brasil)",
+    "toggleSidebar": "Mostrar/ocultar barra lateral",
+    "toggleRightPanel": "Mostrar/ocultar painel direito",
+    "goInbox": "Ir para a caixa de entrada",
+    "welcome": "Ver o tour de boas-vindas",
+    "configureAgent": "Configurar {{name}}"
+  },
+  "settings": {
+    "general": "Geral",
+    "appearance": "Aparência",
+    "language": "Idioma e região",
+    "notifications": "Notificações",
+    "shortcuts": "Atalhos de teclado",
+    "providers": "Provedores",
+    "integrations": "Integrações",
+    "git": "Git",
+    "privacy": "Privacidade e dados",
+    "about": "Sobre o Koda"
+  },
+  "providerStatus": {
+    "connected": "Provedor de modelos · Conectado",
+    "disconnected": "Provedor de modelos · Não conectado",
+    "error": "Provedor de modelos · Requer atenção"
+  },
+  "unavailable": "Não foi possível pesquisar no espaço de trabalho.",
+  "typeToSearch": "Digite para pesquisar em {{scope}}."
+}

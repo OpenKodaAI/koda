@@ -1,0 +1,33 @@
+const ns = (last: string) => `01J000000000000000000000${last}`;
+
+/** The smallest valid row of each M10 table (L24 §2, L24b §2). */
+export const M10_ROWS: Record<string, string> = {
+  remote_devices: `insert into remote_devices (id, name, platform, public_key, origin, scopes, paired_at, expires_at) values ('dev_1', 'Phone', 'ios', zeroblob(32), 'http://127.0.0.1:7317', '["read"]', 0, 1)`,
+  remote_pairings: `insert into remote_pairings (id, token_hash, scopes, created_at, expires_at) values ('pai_1', zeroblob(32), '["read"]', 0, 1)`,
+  remote_push_subscriptions: `insert into remote_push_subscriptions (device_id, endpoint, p256dh, auth, created_at) values ('dev_1', 'https://push.test/1', zeroblob(65), zeroblob(16), 0)`,
+  remote_blocks: `insert into remote_blocks (subject, until, reason) values ('src:192.0.2.1', 1, 'handshake_failures')`,
+  hosts: `insert into hosts (id, name, kind, address, namespace, created_at, updated_at) values ('hst_1', 'mini', 'ssh', 'mini.test', '${ns('1A')}', 0, 0)`,
+  host_forwards: `insert into host_forwards (id, host_id, remote_port, local_port, created_by, created_at) values ('pfw_1', 'hst_1', 3000, 3000, 'local-desktop', 0)`,
+  host_sync: `insert into host_sync (host_id) values ('hst_1')`,
+  host_runs: `insert into host_runs (run_id, host_id, session_id, root_run_id, grants_run_id, run_cap_micro_usd, cap_basis, created_at) values ('run_1', 'hst_1', 'ses_1', 'run_1', 'run_1', 1, 'billed', 0)`,
+  host_approvals: `insert into host_approvals (approval_id, host_id, run_id, created_at, updated_at) values ('apr_1', 'hst_1', 'run_1', 0, 0)`,
+  host_delegations: `insert into host_delegations (call_id, host_id, root_run_id, caller_run_id, state, created_at) values ('call_1', 'hst_1', 'run_1', 'run_1', 'running', 0)`,
+  host_home_calls: `insert into host_home_calls (host_id, call_id, service, root_run_id, run_id, outcome, at) values ('hst_1', 'call_1', 'memory.write', 'run_1', 'run_1', 'applied', 0)`,
+  host_installs: `insert into host_installs (install_id, automation_id, host_id, rev_wanted, resume_after, updated_at) values ('01J', 'aut_1', 'hst_1', 1, 0, 0)`,
+  host_vault_index: `insert into host_vault_index (host_id, ref, kind, scope_json, state, grant_id) values ('hst_1', 'secret://sec_1', 'provider', '["aut_1"]', 'put_owed', 'ihg_1')`,
+  link_state: `insert into link_state (key, value) values ('lastLinkedAt', '0')`,
+  link_tombstones: `insert into link_tombstones (run_id, at) values ('run_1', 0)`,
+  link_dedupe: `insert into link_dedupe (kind, id, result_json, at) values ('runs.control', 'c1', '{}', 0)`,
+  deferred_home_calls: `insert into deferred_home_calls (call_id, seq, root_run_id, run_id, service, input_json, recorded_at, taint_state, instruction_source, unattended, chain_depth, mode) values ('call_1', 1, 'run_1', 'run_1', 'memory.write', '{}', 0, 'clean', 'user', 0, 0, 'ask')`,
+  worker_results: `insert into worker_results (call_id, worker_run_id, result_json, at) values ('call_1', 'run_2', '{}', 0)`,
+  host_vault: `insert into host_vault (ref, kind, key_id, nonce, ciphertext, scope_json, updated_at) values ('secret://sec_1', 'provider', zeroblob(16), zeroblob(12), zeroblob(16), '["aut_1"]', 0)`,
+  autonomy_state: `insert into autonomy_state (key, value) values ('enabled', '1')`,
+  host_oauth_grants: `insert into host_oauth_grants (ref, grant_id, token_url, client_json) values ('secret://sec_1', 'ihg_1', 'https://as.test/token', '{}')`,
+  link_installs: `insert into link_installs (install_id, automation_id, generation, desired, rev, resume_after, applied_at) values ('01J', 'aut_1', 1, 'installed', 1, 0, 0)`,
+  install_tombstones: `insert into install_tombstones (install_id, automation_id, generation, intake_json, at) values ('01J', 'aut_1', 1, '{}', 0)`,
+  link_runs: `insert into link_runs (run_id, session_id, kind, created_at) values ('run_1', 'ses_1', 'root', 0)`,
+  link_sessions: `insert into link_sessions (session_id) values ('ses_1')`,
+  link_templates: `insert into link_templates (install_id, rev, sha256, at) values ('01J', 1, '${'0'.repeat(64)}', 0)`,
+  link_automation_runs: `insert into link_automation_runs (arn_id, install_id, generation) values ('arn_1', '01J', 1)`,
+  mirror_blobs: `insert into mirror_blobs (message_id, blob_id) values ('msg_1', 'blb_${'0'.repeat(64)}')`,
+};

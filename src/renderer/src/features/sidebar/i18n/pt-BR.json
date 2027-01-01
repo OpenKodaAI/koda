@@ -1,0 +1,143 @@
+{
+  "title": "Barra lateral",
+  "label": "Espaço de trabalho",
+  "search": "Buscar",
+  "searchHint": "Buscar…",
+  "create": "Criar",
+  "filter": "Filtrar",
+  "unreadOnly": "Só não lidas",
+  "showAll": "Mostrar tudo",
+  "new": {
+    "chat": "Nova conversa",
+    "agent": "Novo agente",
+    "channel": "Novo canal",
+    "task": "Nova tarefa",
+    "automation": "Nova automação",
+    "project": "Adicionar projeto",
+    "session": "Nova conversa em um host"
+  },
+  "destinations": {
+    "home": "Início",
+    "inbox": "Caixa de entrada",
+    "tasks": "Tarefas",
+    "automations": "Automações",
+    "agents": "Agentes",
+    "reports": "Relatórios",
+    "unread": "{{count}} não lidas",
+    "needsYou": "{{count}} esperando você"
+  },
+  "section": {
+    "toggle": "Abrir ou fechar {{name}}",
+    "add": "Adicionar em {{name}}",
+    "actions": "Ações de {{name}}",
+    "rename": "Renomear",
+    "sortBy": "Ordenar por",
+    "sort": {
+      "manual": "Manual",
+      "recent": "Mais recentes",
+      "unread": "Não lidas primeiro",
+      "name": "Nome"
+    },
+    "collapseOthers": "Recolher as outras",
+    "delete": "Excluir seção",
+    "deleted": "Seção “{{name}}” excluída",
+    "hasUnread": "Tem itens não lidos",
+    "empty": "Arraste uma conversa para cá",
+    "emptyFiltered": "Nada por ler",
+    "new": "Nova seção",
+    "newName": "Nome da seção",
+    "defaultName": "Nova seção",
+    "dragHandle": "Arraste para reordenar",
+    "builtIn": {
+      "agents": "Agentes",
+      "channels": "Canais",
+      "projects": "Projetos"
+    }
+  },
+  "row": {
+    "actions": "Mais ações",
+    "pin": "Fixar",
+    "unpin": "Desafixar",
+    "markRead": "Marcar como lida",
+    "markUnread": "Marcar como não lida",
+    "mute": "Silenciar",
+    "unmute": "Reativar som",
+    "moveTo": "Mover para a seção",
+    "openNewTab": "Abrir em nova aba",
+    "archive": "Arquivar",
+    "archived": "“{{name}}” arquivada",
+    "pinned": "Fixada",
+    "unread": "{{count}} não lidas",
+    "primary": "principal",
+    "checksFailing": "Verificações falhando"
+  },
+  "status": {
+    "working": "Trabalhando",
+    "needs-you": "Esperando você",
+    "done": "Concluído",
+    "failed": "Falhou",
+    "idle": "Parado",
+    "queued": "Aguardando"
+  },
+  "footer": {
+    "integrations": "Integrações",
+    "models": "Modelos",
+    "settings": "Configurações",
+    "help": "Ajuda",
+    "account": "Conta",
+    "profile": "Perfil",
+    "theme": "Tema",
+    "themes": {
+      "dark": "Escuro",
+      "light": "Claro",
+      "system": "Do sistema"
+    },
+    "language": "Idioma",
+    "languages": {
+      "en": "English",
+      "pt-BR": "Português (Brasil)"
+    },
+    "shortcuts": "Atalhos de teclado",
+    "quit": "Sair do Koda"
+  },
+  "rail": {
+    "more": "Mais {{count}} conversas"
+  },
+  "dialog": {
+    "channelTitle": "Novo canal",
+    "projectTitle": "Adicionar projeto",
+    "projectDescription": "Aponte o Koda para um repositório git. Cada agente trabalha na própria worktree.",
+    "projectSource": "URL do repositório ou caminho local",
+    "projectPlaceholder": "git@github.com:acme/mobile.git",
+    "projectAdded": "Clonando {{name}}…",
+    "projectAddedHint": "Ele aparece em Projetos quando o clone terminar.",
+    "sessionTitle": "Nova conversa em um host"
+  },
+  "commands": {
+    "toggle": "Mostrar ou esconder a barra lateral",
+    "unreadOnly": "Barra lateral: só não lidas"
+  },
+  "shell": {
+    "toggleSidebar": "Mostrar ou esconder a barra lateral",
+    "back": "Voltar",
+    "forward": "Avançar",
+    "tabs": "Páginas abertas",
+    "newTab": "Nova aba",
+    "closeTab": "Fechar aba",
+    "toggleRightPanel": "Mostrar ou esconder o painel lateral",
+    "resizeSidebar": "Redimensionar a barra lateral",
+    "resizePanel": "Redimensionar o painel lateral",
+    "untitled": "Nova aba",
+    "minimize": "Minimizar",
+    "maximize": "Maximizar",
+    "close": "Fechar janela",
+    "page": "Página",
+    "panel": "Painel lateral",
+    "state": {
+      "working": "Trabalhando",
+      "needs-you": "Esperando você",
+      "done": "Concluído",
+      "failed": "Falhou"
+    }
+  }
+}

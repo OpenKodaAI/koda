@@ -1,0 +1,1022 @@
+{
+  "app": {
+    "name": "Koda",
+    "tagline": "Seu time de agentes de IA"
+  },
+  "newSession": "Nova sessão",
+  "actions": {
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "delete": "Excluir",
+    "remove": "Remover",
+    "edit": "Editar",
+    "create": "Criar",
+    "add": "Adicionar",
+    "close": "Fechar",
+    "back": "Voltar",
+    "next": "Avançar",
+    "done": "Concluir",
+    "confirm": "Confirmar",
+    "retry": "Tentar de novo",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "search": "Buscar",
+    "filter": "Filtrar",
+    "sort": "Ordenar",
+    "more": "Mais",
+    "open": "Abrir",
+    "connect": "Conectar",
+    "disconnect": "Desconectar",
+    "enable": "Ativar",
+    "disable": "Desativar",
+    "approve": "Aprovar",
+    "deny": "Negar",
+    "discard": "Descartar",
+    "send": "Enviar",
+    "stop": "Parar",
+    "rename": "Renomear",
+    "duplicate": "Duplicar",
+    "export": "Exportar",
+    "refresh": "Atualizar",
+    "showMore": "Mostrar mais",
+    "showLess": "Mostrar menos",
+    "viewAll": "Ver tudo",
+    "learnMore": "Saiba mais",
+    "upload": "Enviar arquivo",
+    "download": "Baixar",
+    "pause": "Pausar",
+    "resume": "Retomar",
+    "expand": "Expandir",
+    "collapse": "Recolher",
+    "clear": "Limpar",
+    "apply": "Aplicar",
+    "undo": "Desfazer",
+    "explain": "O que é isto?"
+  },
+  "nav": {
+    "home": "Início",
+    "inbox": "Caixa de entrada",
+    "tasks": "Tarefas",
+    "automations": "Automações",
+    "agents": "Agentes",
+    "integrations": "Integrações",
+    "providers": "Modelos",
+    "reports": "Relatórios",
+    "settings": "Configurações",
+    "code": "Código",
+    "search": "Buscar",
+    "help": "Ajuda"
+  },
+  "mood": {
+    "idle": "Ocioso",
+    "thinking": "Pensando",
+    "working": "Trabalhando",
+    "speaking": "Respondendo",
+    "success": "Concluído",
+    "error": "Falhou",
+    "waiting": "Precisa de você",
+    "sleeping": "Dormindo"
+  },
+  "mascot": {
+    "shape": "Forma",
+    "color": "Cor",
+    "accessory": "Acessório",
+    "surprise": "Surpreenda-me",
+    "loading": "Carregando…",
+    "shapes": {
+      "circle": "Círculo",
+      "square": "Quadrado",
+      "diamond": "Losango",
+      "cloud": "Nuvem",
+      "drop": "Gota",
+      "capsule": "Cápsula",
+      "star": "Estrela",
+      "bean": "Feijão"
+    },
+    "hues": {
+      "coral": "Coral",
+      "tangerine": "Tangerina",
+      "honey": "Mel",
+      "moss": "Musgo",
+      "mint": "Menta",
+      "lagoon": "Lagoa",
+      "sky": "Céu",
+      "iris": "Íris",
+      "orchid": "Orquídea",
+      "cocoa": "Cacau",
+      "fog": "Névoa"
+    },
+    "accessories": {
+      "none": "Nenhum",
+      "cap": "Boné",
+      "beanie": "Gorro",
+      "tophat": "Cartola",
+      "crown": "Coroa",
+      "tuft": "Topete",
+      "headphones": "Fones",
+      "glasses": "Óculos",
+      "sunglasses": "Óculos escuros",
+      "monocle": "Monóculo",
+      "moustache": "Bigode",
+      "cigar": "Charuto",
+      "earring": "Brinco",
+      "bowtie": "Gravata-borboleta",
+      "scarf": "Cachecol"
+    }
+  },
+  "status": {
+    "connected": "Conectado",
+    "disconnected": "Não conectado",
+    "error": "Erro",
+    "running": "Em execução",
+    "queued": "Na fila",
+    "success": "Passou",
+    "failure": "Falhou",
+    "skipped": "Ignorado",
+    "cancelled": "Cancelado",
+    "pending": "Pendente",
+    "online": "Online",
+    "offline": "Offline",
+    "enabled": "Ativado",
+    "disabled": "Desativado",
+    "today_excludes_host": "Não inclui o trabalho em {{host}} desde {{since}}"
+  },
+  "effort": {
+    "low": "Baixo",
+    "medium": "Médio",
+    "high": "Alto",
+    "max": "Máximo",
+    "none": "Nenhum",
+    "minimal": "Mínimo",
+    "xhigh": "Extra alto",
+    "adjusted": "Esforço ajustado para {{to}}: {{model}} não oferece {{from}}."
+  },
+  "model": {
+    "placeholder": "Escolha um modelo",
+    "search": "Buscar modelos",
+    "empty": "Nenhum modelo encontrado",
+    "context": "{{tokens}} de contexto",
+    "price": "{{input}} / {{output}} por 1M",
+    "free": "grátis",
+    "tier": {
+      "flagship": "Topo de linha",
+      "balanced": "Equilibrado",
+      "fast": "Rápido",
+      "local": "Local"
+    },
+    "offline": "Não conectado",
+    "priceUnknown": "Preço desconhecido"
+  },
+  "permission": {
+    "ask": "Perguntar antes",
+    "auto-edit": "Editar sozinho",
+    "full-access": "Acesso total",
+    "plan": "Só planejar"
+  },
+  "time": {
+    "now": "agora",
+    "today": "Hoje",
+    "yesterday": "Ontem"
+  },
+  "state": {
+    "loading": "Carregando…",
+    "empty": "Nada por aqui ainda",
+    "error": "Algo deu errado",
+    "noResults": "Nenhum resultado"
+  },
+  "you": "Você",
+  "optional": "Opcional",
+  "required": "Obrigatório",
+  "roles": {
+    "team-lead": "Líder do time",
+    "builder": "Desenvolvedor",
+    "research": "Pesquisa",
+    "reviewer": "Revisor",
+    "design": "Design",
+    "docs": "Documentação",
+    "ci-watch": "Monitor de CI",
+    "engineering": "Engenharia"
+  },
+  "calendar": {
+    "previousMonth": "Mês anterior",
+    "nextMonth": "Próximo mês",
+    "today": "Hoje",
+    "clear": "Limpar"
+  },
+  "offline_action_failed": "Não foi possível falar com o Koda. Sua alteração não foi salva.",
+  "changed_elsewhere": "Isto mudou em outro lugar. Mostrando a versão mais recente.",
+  "local_only": "Faça isso no seu computador.",
+  "core_reconnecting": "Reconectando ao Koda…",
+  "coming_soon": "Em breve",
+  "core_last_seen": "Última conexão {{time}}",
+  "shell": {
+    "quit": {
+      "title": "Os agentes ainda estão trabalhando",
+      "detail": "Sair vai interrompê-los. Você pode manter o Koda rodando em segundo plano.",
+      "stop": "Parar agentes e sair",
+      "keepRunning": "Manter em segundo plano",
+      "cancel": "Cancelar",
+      "answersUnconfirmed": "O Koda não conseguiu confirmar o envio. As respostas pendentes podem ser perdidas.",
+      "leaveAnyway": "Sair mesmo assim"
+    },
+    "confirm": {
+      "yes": "Continuar",
+      "no": "Cancelar"
+    },
+    "updating": "Atualizando seus dados…",
+    "windowFailed": {
+      "title": "A janela do Koda fecha sozinha",
+      "detail": "Seus agentes e seus dados não foram afetados. Se acontecer de novo, reinicie o computador ou instale a versão mais nova do Koda.",
+      "open": "Abrir de novo",
+      "quit": "Sair"
+    },
+    "noSandbox": {
+      "title": "O Koda não consegue iniciar com segurança aqui",
+      "detail": "Este sistema não deixa o AppImage do Koda criar namespaces de usuário. Sem eles, as páginas do Koda rodariam sem sandbox. Instale o pacote .deb ou adicione um perfil do AppArmor para este arquivo.",
+      "open": "Abrir as instruções"
+    },
+    "coreFailed": {
+      "title": "O Koda não conseguiu iniciar",
+      "detail": "O motor do Koda parou de funcionar ({{code}}). Você pode tentar de novo.",
+      "detailNoRetry": "O motor do Koda não conseguiu iniciar ({{code}}). Tentar de novo não vai resolver; os registros têm os detalhes.",
+      "restart": "Reiniciar",
+      "restore": "Restaurar backup",
+      "openLogs": "Abrir registros",
+      "quit": "Sair",
+      "goBack": "Voltar ao Koda {{version}}"
+    },
+    "blocked": {
+      "title": "Esta pasta de dados está em uso",
+      "detail": "Esta pasta de dados está em uso pelo koda-core (pid {{pid}}).",
+      "retry": "Tentar de novo",
+      "stop": "Parar koda-core",
+      "quit": "Sair",
+      "stopConfirm": "Parar o koda-core (pid {{pid}})? Os clientes dele serão desconectados."
+    },
+    "goBack": {
+      "title": "Voltar ao Koda {{version}}?",
+      "detail": "Você perde tudo o que foi escrito desde {{date}}: mensagens, execuções, tarefas e configurações. O Koda usa a cópia que fez antes da atualização ({{size}}) e guarda os dados atuais como backup. Depois disso, você instala o Koda {{version}} de novo.",
+      "confirm": "Voltar",
+      "failed": "O Koda não conseguiu voltar",
+      "failedDetail": "Seus dados estão como antes. Os registros têm os detalhes.",
+      "stepsTitle": "Instale a versão anterior para continuar",
+      "stepsDarwin": "Seus dados estão como antes da atualização. Baixe o Koda {{version}}, arraste-o para Aplicativos no lugar desta versão e abra-o.",
+      "stepsWin32": "Seus dados estão como antes da atualização. Baixe o instalador do Koda {{version}} e execute-o. Ele substitui esta versão.",
+      "stepsAppImage": "Seus dados estão como antes da atualização. Baixe o AppImage do Koda {{version}}, torne-o executável e inicie-o no lugar deste.",
+      "stepsDeb": "Seus dados estão como antes da atualização. Baixe o pacote do Koda {{version}} e instale-o com “sudo apt install --allow-downgrades ./<arquivo>”.",
+      "open": "Abrir página de download",
+      "stay": "Manter esta versão"
+    },
+    "tray": {
+      "idle": "Nenhum agente está trabalhando",
+      "running_one": "{{count}} execução em andamento",
+      "running_other": "{{count}} execuções em andamento",
+      "waiting_one": "{{count}} execução espera por você",
+      "waiting_other": "{{count}} execuções esperam por você",
+      "paused": "Interruptor ligado: todos os agentes estão pausados",
+      "controlling": "Um agente controla este computador",
+      "open": "Abrir o Koda",
+      "pause": "Pausar todos os agentes",
+      "quit": "Sair do Koda"
+    },
+    "stillRunning": {
+      "title": "O Koda continua aberto",
+      "detail": "Seus agentes e automações continuam em segundo plano. Abra o Koda ou saia dele pelo ícone ao lado do relógio."
+    }
+  },
+  "artifact": {
+    "save": {
+      "title": "Salvar uma cópia"
+    },
+    "confirm": {
+      "page": {
+        "title": "Abrir {{path}} no navegador?",
+        "detail": "Esta página será executada fora do Koda, com acesso à rede."
+      },
+      "workbook": {
+        "title": "Abrir esta planilha em outro aplicativo?",
+        "detail": "Este arquivo pode conter macros. Abra apenas se você confia na origem."
+      }
+    }
+  },
+  "storage": {
+    "confirm": {
+      "restore": {
+        "title": "Restaurar este backup?",
+        "detail": "O Koda reinicia e substitui seus dados atuais pelo backup. Você perderá as alterações feitas desde o backup. Será preciso conceder as permissões novamente para pastas confiáveis, regras de permissão permanente e confirmações de segurança."
+      },
+      "restore_kept": {
+        "detail": "O Koda reinicia e substitui seus dados atuais pelo backup. Você perderá as alterações feitas desde o backup. Suas permissões voltam a ser as do momento do backup. Nenhuma delas permite mais do que agora. Dispositivos para parear novamente: {{devices}}."
+      },
+      "restore_wider": {
+        "detail": "O Koda reinicia e substitui seus dados atuais pelo backup. Você perderá as alterações feitas desde o backup. Suas permissões voltam a ser as do momento do backup, e estas permitem mais do que agora.\nRegras de permissão permanente: {{rules}}\nPastas confiáveis: {{folders}}\nOutras configurações: {{other}}\nDispositivos para parear novamente: {{devices}}"
+      },
+      "delete_backup": {
+        "title": "Excluir este backup?",
+        "detail": "O arquivo de backup é removido deste computador. Não é possível desfazer."
+      },
+      "export": {
+        "title": "Exportar todos os seus dados?",
+        "detail": "O arquivo contém suas conversas, que podem incluir segredos que você colou. Guarde-o em um lugar seguro."
+      },
+      "import": {
+        "title": "Importar este arquivo?",
+        "detail": "O Koda reinicia e substitui seus dados atuais pelo conteúdo do arquivo."
+      },
+      "wipe": {
+        "title": "Excluir todos os dados do Koda?",
+        "detail": "Todos os agentes, conversas, configurações e segredos são excluídos deste computador e o Koda recomeça do zero. Não é possível desfazer."
+      }
+    },
+    "import": {
+      "will_migrate": "Este arquivo vem de uma versão mais antiga do Koda. Ele será atualizado ao ser importado.",
+      "trust_cleared": "Confiança na pasta removida; confie na pasta de novo para usá-la.",
+      "media_removed": "Servidor de imagens removido da lista de permitidos.",
+      "job_removed": "Tarefa em segundo plano na fila removida.",
+      "table_emptied": "Dados não trazidos do arquivo.",
+      "file_skipped": "Arquivo ignorado: o caminho aponta para fora da pasta dos agentes.",
+      "automation_paused": "Automação ou rotina pausada. Revise antes de ativar.",
+      "task_source_paused": "Sincronização de tarefas pausada. Ative de novo para importar e enviar alterações.",
+      "subscription_removed": "Webhook de um app conectado removido. Ele pertencia ao outro computador.",
+      "work_cancelled": "Trabalho pendente do banco de dados anterior cancelado.",
+      "host_untrusted": "Host marcado como não confiável. Conecte de novo e confirme a chave dele.",
+      "covered_reset": "Uma permissão do arquivo foi redefinida para o padrão.",
+      "bridge_pair_again": "Pareie de novo as pessoas desta conexão de chat",
+      "setting_reset": "Configuração não trazida do arquivo. Ela fica no padrão até você mudar.",
+      "setting_local": "Isto pertence ao computador. O valor do arquivo não foi usado: o Koda usa o que estava definido aqui ou o padrão.",
+      "skill_scripts_untrusted": "Os scripts de uma skill não são executados até você confiar neles de novo."
+    },
+    "integrity_failed": "O Koda encontrou um problema no banco de dados. Restaure um backup para corrigir.",
+    "wipe": {
+      "interrupted": "A última redefinição foi interrompida. O Koda terminou de apagar os dados ao iniciar.",
+      "hook_left": "Remova este webhook no próprio serviço. O Koda não conseguiu confirmar a remoção."
+    }
+  },
+  "vault": {
+    "reset": {
+      "confirm_title": "Redefinir o cofre?",
+      "confirm_detail": "Todos os segredos salvos ficam inutilizáveis e precisam ser informados de novo. Não é possível desfazer."
+    }
+  },
+  "secrets": {
+    "reveal": {
+      "confirm_title": "Mostrar este segredo?",
+      "confirm_detail": "O valor aparece na tela. Confira se ninguém está olhando."
+    },
+    "copy": {
+      "confirm_title": "Copiar este segredo?",
+      "confirm_detail": "O valor é copiado para a área de transferência e apagado dela pouco depois."
+    }
+  },
+  "agent": {
+    "activity": {
+      "waiting": "Esperando por você: {{title}}",
+      "replying": "Respondendo",
+      "tool": "Usando {{tool}}",
+      "thinking": "Pensando",
+      "task": "Trabalhando em {{key}}: {{title}}"
+    },
+    "feed": {
+      "replied": "Respondeu em {{conversation}}",
+      "run_failed": "Uma execução falhou em {{conversation}}",
+      "tool": "Usou {{tool}}",
+      "task_moved": "{{key}} passou para {{status}}",
+      "routine_ran": "Executou a rotina {{routine}}: {{outcome}}",
+      "routine_written": "Escreveu a rotina {{routine}}",
+      "remembered": "Memorizou “{{title}}”"
+    },
+    "import": {
+      "restricted": "Agentes importados começam com permissões restritas. Revise os acessos antes de usar o agente.",
+      "modelUnavailable": "Um modelo deste pacote está indisponível. Escolha um modelo conectado.",
+      "untrustedKnowledge": "Revise as fontes importadas antes de confiar no conteúdo.",
+      "redacted": "Informações sensíveis foram removidas da importação.",
+      "nameTaken": "Já existe um agente com esse nome. Escolha outro.",
+      "pausedRoutines": "As rotinas importadas ficam pausadas até você ativá-las.",
+      "missingDisabledSkill": "A skill desativada “{{name}}” não existe nesta biblioteca. Esta configuração será ignorada.",
+      "pendingMemory": "As memórias importadas aguardam sua revisão."
+    }
+  },
+  "tool": {
+    "label": {
+      "thought": "Pensou",
+      "read": "Leu",
+      "searched": "Pesquisou",
+      "created": "Criou",
+      "edited": "Editou",
+      "deleted": "Excluiu",
+      "ran": "Executou",
+      "running": "Executando",
+      "fetched": "Buscou",
+      "searched_web": "Pesquisou na web",
+      "used": "Usou {{tool}}",
+      "deferred": "Guardado para quando seu computador estiver conectado: {{tool}}"
+    },
+    "activity": {
+      "reading": "Lendo {{target}}",
+      "searching": "Pesquisando {{target}}",
+      "creating": "Criando {{target}}",
+      "editing": "Editando {{target}}",
+      "deleting": "Excluindo {{target}}",
+      "running": "Executando {{target}}",
+      "fetching": "Buscando {{target}}",
+      "searching_web": "Pesquisando na web por {{target}}",
+      "using": "Usando {{tool}}"
+    },
+    "state": {
+      "cancelled": "Parado antes de terminar.",
+      "skipped": "Não foi executado.",
+      "unknown": "O Koda foi fechado durante a execução. Não dá para saber se terminou."
+    }
+  },
+  "inbox": {
+    "decision": {
+      "tool": "{{agent}} pede para usar uma ferramenta: {{title}}",
+      "fill": "{{agent}} pede para preencher um login salvo: {{title}}",
+      "screen": "{{agent}} pede para assumir o controle da tela",
+      "instructions": {
+        "write": "{{agent}} pede para mudar as próprias instruções: {{title}}"
+      },
+      "egress": "{{agent}} pede acesso à rede: {{title}}",
+      "limit": "{{agent}} atingiu um limite: {{title}}",
+      "budget": "{{agent}} atingiu um orçamento: {{title}}",
+      "memory": {
+        "write": "{{agent}} pede para salvar uma memória: {{title}}",
+        "delete": "{{agent}} pede para excluir uma memória: {{title}}"
+      },
+      "skill": {
+        "write": "{{agent}} pede para mudar uma habilidade: {{title}}"
+      },
+      "remote_call": "Um dispositivo pede para agir por você: {{title}}",
+      "outcome_unknown": "{{agent}} precisa que você confira o que aconteceu: {{title}}"
+    },
+    "approval_expired": "O pedido de {{agent}} expirou antes de alguém responder",
+    "computer_permission": "O Koda não consegue usar a tela: este computador ainda não permitiu",
+    "form": "{{agent}} está esperando a sua resposta",
+    "account_expired": "Reconecte a conta {{account}} em {{integration}}",
+    "revoke_failed": "O Koda não conseguiu confirmar a revogação em {{integration}}",
+    "revocation_guide": "Revogue a credencial no provedor. Consulte {{url}}",
+    "account_error": "Verifique a conexão da conta {{account}} em {{integration}}",
+    "external_runtime_unacknowledged": "Revise {{runtime}} em {{target}} para que {{agent}} possa agir sobre mensagens externas",
+    "cli_signed_out": "Entre novamente em {{runtime}} pela tela de Provedores",
+    "runtime_blocked": "A política atual desativou {{runtime}}",
+    "token_expiring": "O token da conta {{account}} em {{integration}} vence em breve",
+    "mcp_failed": "O servidor MCP {{server}} parou após várias falhas",
+    "mcp_auth_required": "Entre novamente no servidor MCP {{server}}",
+    "mcp_runtime_failed": "Não foi possível instalar o ambiente de execução {{kind}}",
+    "run_failed": "A execução de {{agent}} falhou",
+    "run_interrupted": "A execução de {{agent}} foi interrompida e precisa de você",
+    "run_unknown": "{{agent}} precisa que você confira o que aconteceu",
+    "run_held": {
+      "credentials": "{{agent}} está em espera: falta um login ou uma chave",
+      "runtime-unavailable": "{{agent}} está em espera: o runtime não está disponível",
+      "storage": "{{agent}} está em espera: o armazenamento está cheio ou indisponível",
+      "budget": "{{agent}} está em espera: um orçamento foi atingido",
+      "usage-limit": "{{agent}} está em espera: o limite de uso do provedor foi atingido"
+    },
+    "deferred_needs_user": "Uma alteração de {{host}} espera por você",
+    "deferred_worker": "{{host}} pediu um worker enquanto estava sem conexão. Executar agora?",
+    "task_push_pending": "Alterações em {{key}} esperam por você antes de o Koda enviá-las para {{source}}",
+    "task_push_dropped": "O Koda descartou alterações em {{key}} que esperaram 30 dias por {{source}}",
+    "task_sync_conflict": "{{key}} mudou no Koda e em {{source}}",
+    "task_handoff": "{{agent}} recebeu {{key}} e espera que você inicie",
+    "task_assigned_on_import": "{{key}} de {{source}} foi atribuída a {{agent}}",
+    "routing_failed": "O Koda não conseguiu escolher um agente para {{key}}. Abra a tarefa e atribua um.",
+    "task_source_removed": "A sincronização de tarefas com {{source}} para {{scope}} acabou junto com a conta. Alterações não enviadas: {{count}}",
+    "task_source_stopped": "A sincronização de tarefas com {{source}} parou para {{scope}}",
+    "mention": "{{agent}} mencionou você em {{place}}",
+    "task_mention": "{{agent}} mencionou você em um comentário em {{key}}",
+    "rule_pending": "Confirme a regra para {{agent}} que um dispositivo pediu",
+    "run_finished": "{{agent}} terminou",
+    "detached_worker_finished": "Um worker em segundo plano de {{agent}} terminou",
+    "automation_failed": "{{automation}} falhou",
+    "automation_paused": "{{automation}} está em pausa até você conferir",
+    "automation_result": "{{automation}} terminou",
+    "listener_failed": "O Koda não conseguiu abrir a porta dos webhooks. Escolha outra porta nas Configurações",
+    "events_failing": "O Koda não consegue receber eventos de {{resource}} de {{integration}}",
+    "subscription_failing": "A assinatura de eventos de {{resource}} em {{integration}} está falhando",
+    "routine_written": "{{agent}} escreveu a rotina {{routine}}",
+    "budget_warned": {
+      "run": "Uma execução de {{agent}} está perto do orçamento",
+      "agent-day": "{{agent}} está perto do orçamento de hoje",
+      "workspace-month": "O Koda está perto do orçamento deste mês"
+    },
+    "usage_mirror_flagged": {
+      "model_not_in_bundle": "{{host}} usou {{model}}, que não fazia parte desta execução",
+      "cost_mismatch": "{{host}} informou um custo para {{model}} que não bate com o preço"
+    },
+    "usage_alert": "Você usou {{percent}}% de um limite de uso de {{provider}}",
+    "defaults_changed": {
+      "chat": "O modelo padrão para conversas mudou de {{from}} para {{to}}",
+      "coding": "O modelo padrão para programação mudou de {{from}} para {{to}}",
+      "fast": "O modelo rápido mudou de {{from}} para {{to}}",
+      "title": "O modelo dos títulos mudou de {{from}} para {{to}}"
+    },
+    "defaults_cleared": {
+      "chat": "{{from}} não está mais disponível, e nenhum outro modelo pode ser o padrão para conversas",
+      "coding": "{{from}} não está mais disponível, e nenhum outro modelo pode ser o padrão para programação",
+      "fast": "{{from}} não está mais disponível. O Koda agora escolhe o modelo rápido de cada tarefa",
+      "title": "{{from}} não está mais disponível. O Koda agora escolhe o modelo dos títulos"
+    },
+    "skill_external_edit": "Os arquivos da habilidade {{skill}} foram alterados fora do Koda",
+    "budget_reached": {
+      "agent-day": "{{agent}} atingiu o orçamento de hoje",
+      "workspace-month": "O Koda atingiu o orçamento deste mês"
+    },
+    "provider_auth": "{{provider}} não aceita mais a chave ou o login",
+    "index_failed": "O Koda não conseguiu indexar uma fonte de conhecimento de {{agent}}",
+    "knowledge_paused": "A indexação de uma fonte de conhecimento de {{agent}} espera por você",
+    "embedding_paused": {
+      "confirm": "O Koda precisa da sua confirmação para refazer o índice de busca",
+      "budget": "Um orçamento parou a reconstrução do índice de busca"
+    },
+    "storage_warning": "O armazenamento de {{agent}} está quase cheio",
+    "storage_exceeded": "O armazenamento de {{agent}} está cheio",
+    "storage_dir_unavailable": "O Koda não consegue abrir a pasta de saída de {{agent}}",
+    "disk_low": "O disco com os dados do Koda está quase cheio",
+    "storage_integrity": "O Koda encontrou um problema no banco de dados. Restaure um backup para corrigir.",
+    "backup_failed": "O Koda não conseguiu fazer o backup diário",
+    "import_report": "Itens que a importação desligou para você conferir: {{count}}",
+    "integrity_failed": "Dados que protegem você foram alterados fora do Koda, e o Koda voltou ao valor seguro",
+    "worktree_setup_failed": "O script de preparo de uma worktree de {{repo}} falhou",
+    "worktree_cleanup": "O Koda vai remover uma worktree sem uso de {{repo}}",
+    "review_requested": "Pediram sua revisão no pull request #{{number}}",
+    "changes_requested": "{{reviewer}} pediu mudanças no pull request #{{number}}",
+    "pr_merged": "O pull request #{{number}} foi mesclado",
+    "action": {
+      "open": "Abrir",
+      "open_budgets": "Abrir orçamentos",
+      "review": "Revisar",
+      "retry": "Tentar de novo",
+      "continue_without": "Continuar sem isso",
+      "resume": "Retomar",
+      "stop": "Parar",
+      "send_all": "Enviar tudo",
+      "discard_all": "Descartar tudo",
+      "apply": "Aplicar agora",
+      "discard": "Descartar",
+      "run_now": "Executar agora"
+    },
+    "bridge_reply_held": "Uma resposta de {{agent}} no WhatsApp está esperando. Escolha um modelo para responder depois de 24 horas.",
+    "host_offline": "{{host}} está offline",
+    "host_key_mismatch": "A chave de {{host}} mudou. Confira antes de conectar",
+    "host_cleanup_owed": "O Koda ainda tem arquivos em {{host}}. Ele os remove quando o host responder",
+    "host_install_waiting": {
+      "install": "{{host}} ainda não iniciou {{automation}}. O Koda tenta de novo quando ele se conectar",
+      "update": "{{host}} ainda executa uma versão antiga de {{automation}}",
+      "pause": "{{host}} ainda não pausou {{automation}}",
+      "resume": "{{host}} ainda não retomou {{automation}}",
+      "uninstall": "{{host}} ainda não removeu {{automation}} e pode continuar executando"
+    },
+    "host_install_lost": "{{host}} não tinha mais {{automation}}. O Koda instala de novo lá",
+    "host_grant_reauthorize": "{{host}} precisa de um novo login para uma das contas",
+    "host_runs_synced": "{{host}} enviou execuções antigas das suas automações: {{count}}. Elas estão no histórico",
+    "host_autonomy_resumed": "{{host}} voltou. Ele tinha parado as automações porque ficou longe por tempo demais",
+    "host_vault_orphan_deleted": "{{host}} apagou as credenciais guardadas depois de muito tempo sem este computador. O Koda as envia de novo",
+    "mirror_detached": "Uma conversa em {{host}} não pode mais ser acompanhada. Abra para continuar aqui",
+    "push_test": "As notificações do Koda funcionam neste dispositivo"
+  },
+  "notify": {
+    "many": "Mais atualizações na sua caixa de entrada: {{count}}",
+    "test": {
+      "needs_you": "Teste: um agente precisa de você",
+      "finished": "Teste: trabalho concluído",
+      "failed": "Teste: algo falhou",
+      "mentions": "Teste: você foi mencionado"
+    }
+  },
+  "skills": {
+    "materialize_failed": "A sessão começou sem esta skill. Não foi possível preparar os arquivos."
+  },
+  "approval": {
+    "skill": {
+      "name": "Skill",
+      "reason": "Motivo"
+    },
+    "memory": {
+      "title": "Título",
+      "content": "Conteúdo",
+      "source": "Origem",
+      "pin": "Fixar esta memória",
+      "result": "Resultado",
+      "pinLimit": "Memória salva sem fixar. As 20 vagas de fixação estão ocupadas."
+    },
+    "remote": {
+      "device": "Dispositivo",
+      "action": "Ação",
+      "input": "Enviado",
+      "hidden": "Não exibido",
+      "bytes": "Bytes a digitar",
+      "truncated": "Encurtado"
+    }
+  },
+  "approvals": {
+    "rule_not_saved_vault_locked": "Regra não salva: o cofre está trancado. Só desta vez.",
+    "detail": {
+      "target": "Alvo"
+    },
+    "outcomeUnknown": {
+      "runAgainRefused": "Executar de novo não rodou"
+    }
+  },
+  "guardrails": {
+    "unsandboxed": {
+      "ack": "Sem sandbox, um comando que você aprova roda com todos os seus direitos. Ele pode ler ou mudar tudo o que sua conta pode, inclusive os dados do próprio Koda e estas proteções."
+    },
+    "sandbox": {
+      "ubuntu_userns": "O Ubuntu restringe os namespaces de usuário de que o sandbox precisa. Instale o perfil AppArmor do Koda (o pacote .deb faz isso) ou aplique a configuração sysctl documentada, ou continue sem sandbox.",
+      "reason": {
+        "bwrap_missing": "O sandbox precisa do bubblewrap (bwrap). Instale-o pelo gerenciador de pacotes ou continue sem sandbox.",
+        "socat_missing": "O sandbox precisa do socat para acesso à rede. Instale-o pelo gerenciador de pacotes ou continue sem sandbox.",
+        "rg_missing": "O sandbox precisa do ripgrep (rg) e não o encontrou. Reinstale o Koda ou continue sem sandbox.",
+        "userns_restricted": "Este sistema não permite os namespaces de usuário de que o sandbox precisa. Permita-os ou continue sem sandbox.",
+        "helper_failed": "Uma parte do sandbox não pôde iniciar. Reinstale o Koda ou continue sem sandbox.",
+        "seatbelt_failed": "O sandbox do macOS não pôde iniciar. Reinicie o Koda ou continue sem sandbox.",
+        "start_failed": "O sandbox deste host não iniciou no último comando. Teste o host de novo ou continue sem sandbox.",
+        "host_unsupported": "O Koda não tem um sandbox para o sistema deste host. Os comandos só podem rodar nele sem sandbox, se você permitir."
+      }
+    },
+    "anchor_unconfirmed": {
+      "title": "Confirme estas permissões",
+      "stricter_removed": "Configurações mais rígidas que o padrão (um interruptor de emergência ligado, regras de perguntar, modos e orçamentos menores, caminhos extras bloqueados) podem ter sido removidas; confira."
+    },
+    "reply_in_place_risk": "{{agent}} pode responder na conversa que escreveu para ele sem perguntar a você toda vez.",
+    "reason": {
+      "killed": "O interruptor de emergência está ligado.",
+      "not_exposed": "Esta ferramenta não está disponível para o agente.",
+      "audience": "O destino não aceita trabalho deste agente.",
+      "denylisted_path": "O caminho está na lista protegida.",
+      "git_internal": "Arquivos dentro de uma pasta .git são protegidos.",
+      "outside_scope": "O caminho está fora das pastas do agente.",
+      "grant_read_only": "O agente só pode ler por esta conexão.",
+      "storage_full": "O armazenamento do agente está cheio.",
+      "sandbox_unavailable": "O sandbox não inicia, e comandos sem ele estão desligados.",
+      "preauthorised_send": "Uma resposta onde a mensagem chegou.",
+      "rule_ask": "Uma das suas regras pergunta antes.",
+      "grant_ask_first": "Esta conexão está configurada para perguntar antes.",
+      "sql_write_review": "Esta operação SQL pode excluir dados. Revise esta chamada.",
+      "spend": "Gasta dinheiro.",
+      "tainted_sensitive": "A conversa leu conteúdo de fora; ações arriscadas perguntam antes.",
+      "tainted_persistent": "A conversa leu conteúdo de fora; mudanças duradouras perguntam antes.",
+      "protected_record": "Muda um registro que você protege.",
+      "pin_request": "Fixa uma memória.",
+      "persistent_instructions": "Muda instruções ou uma rotina que continuam rodando.",
+      "sensitive_file": "Lê um arquivo sensível.",
+      "new_recipient": "Um destinatário para quem o agente ainda não escreveu.",
+      "bulk_delete": "Exclui muitos arquivos.",
+      "dangerous_command": "O comando corresponde a um padrão perigoso.",
+      "unattended_sensitive": "Ninguém está acompanhando esta execução.",
+      "tainted_new_url": "Um endereço que a conversa não recebeu de você nem de uma pesquisa.",
+      "host_network": "Este host não tem como passar pelo filtro do Koda. Só este comando usaria toda a rede do host.",
+      "grant_borrowed": "Usa uma conexão que o agente que chamou não tem.",
+      "external_read": "Lê a conta que escreveu para o agente.",
+      "rule_allow": "Uma das suas regras permite.",
+      "session_grant": "Você permitiu isto para a sessão.",
+      "computer_action": "Esta ação pergunta sempre.",
+      "first_use": "A primeira vez que este agente usa esta ferramenta assim.",
+      "too_many_approvals": "Há pedidos demais esperando nesta execução.",
+      "decision_timeout": "A verificação demorou demais.",
+      "flag_send": "Enviar mensagens está desligado para este agente.",
+      "flag_spend": "Gastar dinheiro está desligado para este agente.",
+      "flag_delete": "Excluir arquivos está desligado para este agente.",
+      "flag_publish": "Publicar está desligado para este agente.",
+      "mode_plan": "O modo Planejar só lê.",
+      "mode_ask": "O modo Perguntar pede antes de mudanças.",
+      "mode_auto-edit": "O modo Edição automática pede antes de comandos e envios."
+    },
+    "rule": {
+      "preview": {
+        "command": "Executar {{program}} {{args}}",
+        "path": "{{access}} {{glob}}",
+        "file": "{{access}} o arquivo {{path}}",
+        "directory": "{{access}} no diretório {{path}}",
+        "host": "Conectar a {{host}}",
+        "recipient": "Enviar para {{target}}",
+        "tool": "Usar {{toolName}}"
+      },
+      "access": {
+        "read": "Ler",
+        "write": "Gravar",
+        "delete": "Excluir"
+      },
+      "proposed": {
+        "agent": "“Sempre permitir” salva uma regra para este agente: {{rule}}",
+        "agentAny": "“Sempre permitir” salva uma regra para este agente: {{rule}}, com quaisquer outros argumentos",
+        "everyone": "“Sempre permitir” salva uma regra para todos os agentes: {{rule}}",
+        "everyoneAny": "“Sempre permitir” salva uma regra para todos os agentes: {{rule}}, com quaisquer outros argumentos"
+      },
+      "notSaved": "Permitido só desta vez. O Koda não pôde salvar a regra porque o cofre está bloqueado.",
+      "toConfirm": "Permitido só desta vez. A regra vale depois que você a confirmar no computador."
+    },
+    "detail": {
+      "reviewFiles": "O comando terminou. Permitir que o Koda leia estas versões dos arquivos de instruções e de CI alterados? Total de arquivos",
+      "tool": "Ferramenta",
+      "target": "Alvo",
+      "command": "Comando",
+      "url": "Endereço",
+      "host": "Host",
+      "nonAtomicHead": "Se a branch mudar, o Bitbucket pode mesclar um commit mais recente.",
+      "recipient": "Destinatário"
+    }
+  },
+  "pageFailed": {
+    "title": "Esta página parou de funcionar",
+    "detail": "Algo nela não pôde ser mostrado. O resto do Koda continua.",
+    "again": "Tentar de novo",
+    "reload": "Recarregar"
+  },
+  "run": {
+    "answer_failed": "A resposta falhou.",
+    "notice": {
+      "model_switched": "Trocou para {{model}}",
+      "model_retry": "A resposta foi interrompida. Tentando novamente.",
+      "model_fallback": "{{from}} estava indisponível; continuou com {{to}}",
+      "model_effort_adjusted": "{{model}} não aceita esforço {{from}}; usou {{to}}",
+      "model_fallback_blocked": "Não trocou para {{to}}: é de outro provedor",
+      "bridge_forward_refused": "{{runtime}} roda sem as ferramentas do Koda aqui: o servidor SSH do host recusa o encaminhamento remoto. Defina AllowStreamLocalForwarding ou AllowTcpForwarding como yes no sshd_config para usá-las",
+      "helper_unavailable": "{{runtime}} roda sem as ferramentas do Koda aqui: não há auxiliar do Koda para este host",
+      "queue_paused": "A fila está pausada depois de uma execução que falhou",
+      "context_cleared": "Contexto limpo",
+      "context_compacted": "As mensagens anteriores foram resumidas",
+      "context_compaction_failed": "Não foi possível resumir as mensagens anteriores",
+      "context_window_exceeded": "A conversa não cabe mais no modelo. Limpe-a para continuar.",
+      "runtime_full_access_capped": "{{runtime}} roda sem acesso total aqui: este host garante menos do que você aceitou",
+      "forked_from": "Ramificado de {{title}}",
+      "context_truncated": "As mensagens mais antigas ficaram fora do contexto do modelo. Você ainda pode lê-las aqui.",
+      "context_pruned": "Os resultados anteriores das ferramentas foram reduzidos para liberar espaço no contexto do modelo.",
+      "model_fallback_unreachable": "Este host não alcança {{to}}, que não será usado"
+    }
+  },
+  "chat": {
+    "slash": {
+      "clear": "Começar uma sessão nova; a conversa continua",
+      "model": "Trocar o modelo da próxima resposta",
+      "fork": "Continuar a partir daqui em uma nova conversa",
+      "plan": "Só planejar: o agente propõe, nada é alterado",
+      "export": "Exportar esta conversa em Markdown",
+      "help": "Mostrar os comandos que você pode usar aqui",
+      "compact": "Resumir mensagens anteriores para liberar espaço na conversa",
+      "remember": "Salvar uma memória para este agente"
+    }
+  },
+  "secure_form": {
+    "purpose": {
+      "agent_request": "Um agente pediu um segredo",
+      "host_question": "Um host pede um acesso"
+    }
+  },
+  "answers": {
+    "dropped": "Este pedido foi encerrado antes de a sua resposta sair, então ela não foi enviada."
+  },
+  "named": {
+    "provider": {
+      "rate_limited": "{{provider}} está limitando as requisições agora. O Koda vai tentar de novo.",
+      "overloaded": "{{provider}} está sobrecarregado agora. O Koda vai tentar de novo.",
+      "timeout": "{{provider}} demorou demais para responder.",
+      "unreachable": "Não foi possível acessar {{host}}.",
+      "bad_response": "Resposta inesperada de {{provider}}.",
+      "billing": "Sem crédito em {{provider}}.",
+      "usage_limit": "Você atingiu o limite do seu plano em {{provider}}.",
+      "limit_reached": "Você atingiu o número máximo para isto ({{limit}})."
+    },
+    "run": {
+      "notice": {
+        "model_switched": "Trocou de {{from}} para {{model}}"
+      }
+    },
+    "agent": {
+      "activity": {
+        "replying": "Respondendo em {{conversation}}",
+        "thinking": "Pensando em {{conversation}}"
+      }
+    }
+  },
+  "partial": {
+    "forge": {
+      "action_unsupported": "O Koda reiniciou {{done}} de {{total}} jobs. Depois disso, o serviço recusou continuar."
+    },
+    "run": {
+      "outcome_unknown": "O Koda reiniciou {{done}} de {{total}} jobs e não sabe se o próximo foi iniciado. Confira o pipeline antes de tentar de novo."
+    }
+  },
+  "runLimit": {
+    "max_output_tokens": "A resposta foi cortada: atingiu o limite de saída do modelo.",
+    "loop_detected": "Esta execução parou porque ficou repetindo o mesmo passo."
+  },
+  "mcp": {
+    "review_tools": "Revisar alterações nas ferramentas de {{name}}",
+    "tool_limit": "Apenas as 200 primeiras ferramentas em ordem alfabética estão disponíveis.",
+    "app_available_off": "Há um app interativo disponível. Ative os apps MCP para usá-lo.",
+    "consent": {
+      "runs_shell": "Este servidor executa um shell. Os comandos podem carregar código que muda depois da aprovação.",
+      "unsandboxed": "Este processo será executado sem o isolamento do sistema operacional.",
+      "install_scripts": "Os scripts de instalação podem executar código destes pacotes.",
+      "missing_value": "Preencha os valores ausentes antes de iniciar o servidor."
+    },
+    "oauth": {
+      "private_issuer_risk": "Este servidor quer iniciar o acesso em um endereço privado ou uma porta fora do padrão. Continue apenas se confiar no site."
+    },
+    "elicitation": {
+      "title": "Um servidor precisa da sua resposta",
+      "submit": "Enviar resposta",
+      "open": "Abrir link",
+      "decline": "Recusar"
+    },
+    "app_unavailable": "Este app interativo está indisponível.",
+    "app_confirm_link": "Abrir o link deste app no navegador?",
+    "import_parse_failed": "O Koda não conseguiu ler a configuração deste servidor. Confira o arquivo de origem."
+  },
+  "integrations": {
+    "revoke_manually": "Revogue ou substitua a credencial nas configurações do provedor.",
+    "account_exists": "Esta conta já estava conectada. A autorização foi atualizada.",
+    "unverified_notice": "Este método de conexão ainda não foi verificado. Confira as orientações do provedor antes de continuar.",
+    "postgres_tls_risk": "Esta opção pode expor credenciais e consultas do banco. Use apenas em uma rede confiável.",
+    "host_token_risk": "O host pode receber uma cópia desta credencial. Se o host for comprometido, essa cópia poderá ser usada até que você troque ou revogue a credencial. O Koda não pode revogar um token de app OAuth do GitHub. Revogue o token nas configurações do GitHub.",
+    "registration_missing": "Este método de acesso exige o registro de um aplicativo.",
+    "cli_missing": "Instale a ferramenta de linha de comando necessária para usar este método.",
+    "delivery_pending": "Esta conexão estará disponível em breve.",
+    "vendor_auth_changed": "O provedor mudou os requisitos de acesso. Consulte o guia atualizado.",
+    "field": "{{name}}",
+    "token_expiring": "Esta credencial expira em breve. Reconecte a conta para continuar usando o serviço.",
+    "sso_required": "Sua organização exige login único (SSO).",
+    "unreachable": "Não foi possível acessar o provedor.",
+    "cli_logged_out": "Entre novamente pela linha de comando.",
+    "secrets_unreadable": "O Koda não conseguiu ler as credenciais desta conta.",
+    "missing_scope": "Falta uma permissão necessária para usar esta conta.",
+    "token_rejected": "O provedor recusou esta credencial.",
+    "suspended": "O provedor suspendeu esta conta.",
+    "refresh_failed": "O Koda não conseguiu renovar o acesso a esta conta.",
+    "apiCredential": "Salvar uma credencial de API",
+    "client": "Usar seu próprio app OAuth",
+    "connect": "Conectar uma conta"
+  },
+  "integration": {
+    "activity": {
+      "connected": "Conta conectada",
+      "refresh_failed": "Falha ao renovar o acesso à conta",
+      "revoked": "Tentativa de revogação",
+      "tool_call": "Chamou {{title}}",
+      "pr_opened": "Abriu uma solicitação de alteração com {{title}}",
+      "pushed": "Enviou um branch com {{title}}",
+      "review_submitted": "Enviou uma revisão com {{title}}",
+      "job_rerun": "Executou um job novamente com {{title}}"
+    }
+  },
+  "bridge": {
+    "slow_down": "Você está enviando mensagens rápido demais. Espere um pouco e envie sua mensagem de novo.",
+    "paused_notice": "Todos os agentes estão parados agora. Ninguém vai responder a esta mensagem. Envie de novo mais tarde.",
+    "voice_not_transcribed": "{{name}} não foi transcrito. O agente recebeu apenas o arquivo de áudio.",
+    "file_too_large": "{{name}} é grande demais, por isso o agente não recebeu o arquivo.",
+    "file_no_space": "Não há espaço para {{name}}, por isso o agente não recebeu o arquivo.",
+    "file_unavailable": "Não foi possível baixar {{name}}, por isso o agente não recebeu o arquivo.",
+    "paired": "Agora você pode falar com {{agent}} por aqui.",
+    "code_exposed": "Este código não funciona mais, porque todos aqui podem ler. Crie outro código no Koda e envie para mim em uma conversa privada.",
+    "send_refused": "A conversa não aceitou a resposta de {{agent}}.",
+    "message_lost": "Uma mensagem de uma conversa não chegou a {{agent}}. Peça à pessoa para enviar de novo.",
+    "send_uncertain": "Verifique se a resposta de {{agent}} chegou à conversa. O Koda não a enviou de novo."
+  },
+  "refused": {
+    "browser": {
+      "page_failed": {
+        "proxy": "Uma política deste computador faz o navegador passar por outro proxy, por isso o Koda não o abriu. Escolha o Chromium nas configurações ou fale com quem administra este computador."
+      }
+    },
+    "guardrail": {
+      "denied": {
+        "routine_owner": "Um agente só pode mudar as próprias rotinas.",
+        "routine_limit": "O agente criou tantas rotinas quanto uma execução permite.",
+        "chain_depth": "Agentes e automações se iniciaram vezes demais em sequência.",
+        "routine_on_host": "Esta rotina executa em um host, então um agente neste computador não pode iniciá-la."
+      }
+    },
+    "automation": {
+      "not_installable": {
+        "desktop_events": "Um host não vê o que acontece dentro do Koda. Mantenha esta automação neste computador.",
+        "runtime_unavailable": "O host não tem o que este agente usa para executar.",
+        "provider_unreachable": "O host não alcança o modelo desta automação.",
+        "integration_not_allowed_on_host": "Uma conta usada por esta automação não pode ir para hosts. Permita nas configurações da integração.",
+        "precheck_path": "A pasta da verificação que executa primeiro não existe no host.",
+        "not_confirmed": "Ligue a automação antes de movê-la para um host.",
+        "installed_elsewhere": "Ela já executa em outro host. Traga-a de volta primeiro.",
+        "removal_owed": "O host ainda não confirmou a última remoção. Tente de novo quando ele estiver online."
+      }
+    },
+    "computer": {
+      "unsupported": {
+        "uinput_missing": "Este sistema não tem /dev/uinput. Carregue antes o módulo uinput do kernel.",
+        "uinput_no_access": "Sua conta não tem acesso a /dev/uinput. Configurações → Geral mostra a regra que dá esse acesso."
+      }
+    }
+  },
+  "computer": {
+    "desktop": {
+      "start_warning": "Controle total deste computador, sem sandbox: o agente pode abrir um terminal ou um navegador e fazer tudo o que sua conta pode, o que inclui ler ~/.ssh e os dados do Koda e usar todo site em que você está conectado",
+      "start_warning_host": "Controle total daquele computador, sem sandbox: o agente pode abrir um terminal ou um navegador nele e fazer tudo o que a sua conta nele pode, o que inclui ler o ~/.ssh dele e usar todo site em que essa conta está conectada",
+      "start_asks_every_action": "Esta tarefa já leu conteúdo de fora, então cada clique e cada tecla pede permissão antes",
+      "controlling": "{{agent}} controla este computador",
+      "action": {
+        "observe": "Olha",
+        "pointer": "Usa o ponteiro",
+        "keyboard": "Digita",
+        "system": "Usa o sistema"
+      },
+      "stop": "Parar",
+      "stop_hint": "ou pressione {{keys}}",
+      "uinput_title": "Permitir que o Koda controle este computador sem a janela de permissão do ambiente gráfico?",
+      "uinput_warning": "O Koda cria um mouse e um teclado virtuais. O que eles enviam chega a todas as janelas, inclusive pedidos de senha e a tela de bloqueio. O Koda precisa de acesso a /dev/uinput e não altera suas permissões.",
+      "approval_title": "{{agent}} pergunta antes de continuar",
+      "approval_failed": "Sua resposta não chegou. Clique de novo."
+    },
+    "takeover": {
+      "captcha": "{{agent}} precisa que você resolva uma verificação que só uma pessoa pode fazer",
+      "sign_in": "{{agent}} precisa que você entre na conta",
+      "passkey": "{{agent}} precisa da sua chave de acesso",
+      "payment": "{{agent}} precisa que você conclua um pagamento",
+      "other": "{{agent}} precisa que você faça uma etapa na página"
+    }
+  },
+  "onHost": {
+    "git": {
+      "ssh_auth_failed": "Ative o encaminhamento do agente SSH neste host ou use um remoto HTTPS."
+    }
+  },
+  "remote": {
+    "restore_revokes_one": "O Koda reinicia e substitui seus dados atuais pelo backup. Você perderá as alterações feitas desde o backup. Será preciso conceder as permissões novamente para pastas confiáveis, regras de permissão permanente e confirmações de segurança. {{count}} dispositivo precisará ser pareado novamente.",
+    "restore_revokes_other": "O Koda reinicia e substitui seus dados atuais pelo backup. Você perderá as alterações feitas desde o backup. Será preciso conceder as permissões novamente para pastas confiáveis, regras de permissão permanente e confirmações de segurança. {{count}} dispositivos precisarão ser pareados novamente."
+  },
+  "pwa": {
+    "app_network": "O acesso deste app à rede funciona só no seu computador.",
+    "needs_you": "O Koda precisa de você",
+    "pair": {
+      "title": "Parear este celular",
+      "body": "No computador, abra Configurações, depois Acesso remoto, e escolha Parear um dispositivo. Leia o código com a câmera deste celular.",
+      "installed": "Abriu pela tela inicial? Copie o endereço do código e cole aqui.",
+      "address": "Endereço do código",
+      "submit": "Parear",
+      "again": "Começar de novo",
+      "why": {
+        "revoked": "O acesso deste celular foi removido no computador. Tudo o que ele guardava foi apagado.",
+        "listed": "O computador não soube que você saiu, então ainda mostra este celular. No computador, abra Configurações, depois Acesso remoto, e revogue o acesso dele. Este celular não tem mais a chave.",
+        "unreadable": "Este endereço não tem um código que este app consiga ler. Mostre um código novo no computador.",
+        "storage": "Este navegador não guarda nada aqui, então não pode manter uma chave. Saia da janela anônima e tente de novo."
+      },
+      "connecting": "Conectando ao computador…",
+      "compare": "Compare os dígitos",
+      "compareBody": "O computador mostra os mesmos seis dígitos. Permita este celular lá só se forem iguais.",
+      "digits": "Dígitos para comparar",
+      "approved": "Pareado",
+      "waiting": "Aguardando o computador…",
+      "rejected": "O computador recusou este celular.",
+      "expired": "O código venceu. Mostre um novo no computador.",
+      "failed": "O pareamento não funcionou. Mostre um código novo no computador.",
+      "biometric": "Configurar confirmação biométrica",
+      "biometricBody": "Opcional. Com ela você confirma ações sensíveis neste celular com o rosto ou o dedo.",
+      "biometricSet": "A confirmação biométrica está configurada"
+    },
+    "expired": {
+      "title": "O acesso deste celular venceu",
+      "body": "Renove no computador, em Configurações, depois Acesso remoto. Você também pode parear este celular de novo.",
+      "retry": "Tentar de novo",
+      "pair": "Parear de novo"
+    },
+    "incompatible": {
+      "relay": "Atualize o relay",
+      "computer": "Atualize o Koda no computador",
+      "device": "Atualize o Koda neste dispositivo",
+      "body": "Este app e o computador usam versões que não se entendem.",
+      "retry": "Tentar de novo"
+    },
+    "lock": {
+      "title": "O Koda está bloqueado",
+      "body": "Confirme que é você para continuar.",
+      "unlock": "Desbloquear",
+      "failed": "Não funcionou. Tente de novo."
+    },
+    "expiry_one": "O acesso deste celular termina em {{count}} dia. Renove no computador.",
+    "expiry_other": "O acesso deste celular termina em {{count}} dias. Renove no computador.",
+    "expiry_today": "O acesso deste celular termina hoje. Renove no computador.",
+    "menu": {
+      "biometric": "Configurar confirmação biométrica",
+      "biometricDone": "A confirmação biométrica está configurada",
+      "biometricFailed": "A confirmação biométrica não foi configurada. Primeiro permita isso para este dispositivo no computador.",
+      "pushOn": "Ativar notificações",
+      "pushOff": "Desativar notificações",
+      "pushBlocked": "As notificações estão bloqueadas para este site",
+      "pushFailed": "Não foi possível mudar as notificações",
+      "signOut": "Sair",
+      "signOutTitle": "Sair deste celular?",
+      "signOutBody": "O computador esquece este celular, e este celular esquece tudo o que guardava. Para voltar, pareie de novo."
+    },
+    "answer": {
+      "computer": "Confirme no computador",
+      "unreachable": "Você pode responder quando o Koda estiver conectado de novo.",
+      "biometric": "O celular pede seu rosto, seu dedo ou o código dele.",
+      "failed": "Não confirmado. Tente de novo.",
+      "by": {
+        "here": "Respondido neste celular",
+        "computer": "Respondido no computador",
+        "device": "Respondido em {{name}}",
+        "otherDevice": "Respondido em outro dispositivo"
+      }
+    }
+  }
+}

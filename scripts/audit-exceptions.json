@@ -1,0 +1,9 @@
+[
+  {
+    "advisory": "GHSA-mrhx-c7xc-m3w5",
+    "package": "zod",
+    "path": ".>@anthropic-ai/sandbox-runtime>zod",
+    "reason": "Koda uses the library and not its command line, and only the command line gives this copy something to check.",
+    "until": "2027-03-30"
+  }
+]

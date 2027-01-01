@@ -1,0 +1,129 @@
+{
+  "unnamed": "Dispositivo sem nome",
+  "days_one": "{{count}} dia",
+  "days_other": "{{count}} dias",
+  "addresses": "Endereços para os seus dispositivos",
+  "awake": "Os dispositivos só alcançam o Koda enquanto este computador está acordado.",
+  "connections_one": "{{count}} dispositivo conectado",
+  "connections_other": "{{count}} dispositivos conectados",
+  "state": {
+    "off": "Desligado. Nenhum dispositivo pode conectar.",
+    "starting": "Iniciando",
+    "listening": "Pronto",
+    "error": "Não funciona",
+    "stopping": "Parando"
+  },
+  "relayState": {
+    "off": "Sem conexão com o relay.",
+    "connecting": "Conectando ao relay.",
+    "error": "O relay não responde. O Koda continua tentando."
+  },
+  "relay": {
+    "noRoom": "A sala deste computador ainda não é conhecida.",
+    "command": "O relay só atende as salas que recebeu. Inicie o seu com este comando:",
+    "copy": "Copiar comando",
+    "copied": "Comando copiado",
+    "notCopied": "Não foi possível copiar o comando"
+  },
+  "platform": {
+    "ios": "iPhone ou iPad",
+    "android": "Android",
+    "macos": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "other": "Outro dispositivo"
+  },
+  "scopes": {
+    "title": "O que ele pode fazer",
+    "read": "Ler",
+    "readHint": "Ver conversas, tarefas e atividade. Sempre ligado.",
+    "chat": "Conversar",
+    "chatHint": "Enviar mensagens, o que pode iniciar agentes.",
+    "approve": "Aprovar",
+    "approveHint": "Responder ao que os agentes pedem.",
+    "manage": "Gerenciar",
+    "manageHint": "Mudar tarefas, agentes e automações.",
+    "observe": "Ver a tela",
+    "observeHint": "Ver o navegador e a tela que os agentes usam.",
+    "readHostHint": "Ver as execuções deste host e o que elas pedem. Sempre ligado.",
+    "approveHostHint": "Responder ao que elas pedem e parar tudo neste host."
+  },
+  "pair": {
+    "button": "Parear dispositivo",
+    "title": "Parear um dispositivo",
+    "text": "Leia este código com a câmera do seu celular.",
+    "compareTitle": "Este é o seu dispositivo?",
+    "compareText": "Permita só se ele mostrar os mesmos números.",
+    "qr": "Código QR para parear um dispositivo",
+    "scan": "O Koda abre no navegador do celular.",
+    "expires": "Expira em {{time}}",
+    "copy": "Copiar link",
+    "copied": "Link copiado",
+    "private": "Quem tiver este link pode pedir acesso. Você ainda decide aqui.",
+    "digits": "Números {{digits}}",
+    "lifetime": "Fica pareado por",
+    "allow": "Permitir",
+    "deny": "Negar",
+    "again": "Novo código",
+    "done": "{{name}} foi pareado",
+    "over": {
+      "approved": "O dispositivo foi pareado.",
+      "rejected": "O dispositivo foi negado.",
+      "expired": "O código expirou."
+    },
+    "hostTitle": "Parear um dispositivo com {{name}}",
+    "hostButton": "Parear dispositivo com {{name}}"
+  },
+  "devices": {
+    "failed": "Não foi possível ler os dispositivos.",
+    "retry": "Tentar de novo",
+    "empty": "Nenhum dispositivo pareado.",
+    "expired": "Expirado",
+    "revoked": "Revogado",
+    "current": "Este dispositivo",
+    "confirms": "Confirma com biometria",
+    "registered": "Biometria pronta",
+    "lastSeen": "Visto por último",
+    "neverSeen": "Nunca conectou",
+    "until": "até",
+    "stranded": "O endereço do Koda mudou. Pareie este dispositivo de novo.",
+    "menuOf": "Mais ações para {{name}}",
+    "rename": "Renomear",
+    "access": "Mudar acesso",
+    "renew": "Renovar",
+    "confirmOnDevice": "Confirmar no dispositivo",
+    "register": "Permitir configurar biometria",
+    "clear": "Limpar biometria",
+    "revoke": "Revogar acesso",
+    "ofHost": "Responde a {{name}}"
+  },
+  "push": {
+    "test": "Enviar notificação de teste",
+    "sent": "O teste foi enviado para {{name}}",
+    "notSent": "{{name}} não recebeu o teste"
+  },
+  "edit": {
+    "renameTitle": "Renomear {{name}}",
+    "rename": "Renomear",
+    "accessTitle": "Acesso de {{name}}",
+    "access": "Salvar acesso",
+    "renewTitle": "Renovar {{name}}",
+    "renew": "Renovar",
+    "name": "Nome",
+    "from": "A partir de hoje por"
+  },
+  "ask": {
+    "revoke": "Revogar acesso",
+    "revokeTitle": "Revogar {{name}}?",
+    "revokeText": "Ele é desconectado na hora. Para usar de novo, pareie de novo.",
+    "revokeDone": "{{name}} foi revogado",
+    "register": "Permitir por 5 minutos",
+    "registerTitle": "Deixar {{name}} configurar a biometria?",
+    "registerText": "Abra o Koda no dispositivo nos próximos 5 minutos e configure lá a confirmação por biometria. Vale uma vez.",
+    "registerDone": "{{name}} já pode configurar a biometria",
+    "clear": "Limpar biometria",
+    "clearTitle": "Limpar a biometria de {{name}}?",
+    "clearText": "O dispositivo não poderá mais confirmar ações. Depois disso você pode permitir uma nova configuração.",
+    "clearDone": "A biometria de {{name}} foi limpa"
+  }
+}

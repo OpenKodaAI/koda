@@ -1,0 +1,118 @@
+{
+  "unknownAgent": "An agent",
+  "stop": {
+    "label": "Stop",
+    "done": "Session stopped",
+    "already": "The session had already ended"
+  },
+  "approval": {
+    "pointerOnly": "{{agent}} controls the screen and can press keys. Only a click with the mouse or trackpad answers, so that no agent answers for you.",
+    "otherWay": "No mouse or trackpad? End the session, then answer with the keyboard.",
+    "short": "Only a click with the pointer answers now",
+    "end": "End the session",
+    "blocked": "Not sent. Click the answer, or end the session first."
+  },
+  "card": {
+    "browser": "{{agent}} · browser",
+    "desktop": "{{agent}} · screen of this computer",
+    "onHost": {
+      "browser": "{{agent}} · browser on {{host}}",
+      "desktop": "{{agent}} · screen of {{host}}"
+    },
+    "resume": "Resume"
+  },
+  "state": {
+    "starting": "Starting",
+    "active": "Working",
+    "awaiting_approval": "Waiting for your answer",
+    "taken_over": "Your turn",
+    "paused": "Paused",
+    "ended": "Ended"
+  },
+  "paused": {
+    "user_input": "You moved the mouse or pressed a key, so the agent stopped. Resume when you are finished.",
+    "display_changed": "The screens of this computer changed. Resume to look at them again."
+  },
+  "ended": {
+    "completed": "The agent finished.",
+    "stopped_by_user": "You stopped it.",
+    "hotkey": "You stopped it with the shortcut.",
+    "user_input": "It ended because you used the computer.",
+    "timeout": "Its time ran out.",
+    "action_limit": "It reached the limit of actions.",
+    "failed": "It ended with an error.",
+    "run_ended": "It ended with the run of the agent."
+  },
+  "class": {
+    "observe": "Looks",
+    "navigate": "Goes to a page",
+    "pointer": "Uses the pointer",
+    "keyboard": "Types",
+    "credential": "Fills in a sign-in",
+    "upload": "Uploads a file",
+    "download": "Downloads a file",
+    "system": "Uses the system",
+    "takeover": "Asks for you"
+  },
+  "result": {
+    "denied": "not allowed",
+    "error": "failed"
+  },
+  "live": {
+    "open": "Watch",
+    "close": "Stop watching",
+    "title": "What {{agent}} sees",
+    "alt": {
+      "browser": "The page that {{agent}} has open",
+      "desktop": "The screen that {{agent}} controls"
+    },
+    "waiting": "Waiting for a picture…",
+    "over": "The session ended.",
+    "failed": "No picture is available now.",
+    "pictureAt": "Picture of {{time}}",
+    "next": "Show the newest picture",
+    "state": "State",
+    "lastAction": "Last action",
+    "noAction": "None yet",
+    "unknown": "Not known",
+    "address": "Address",
+    "addressUnknown": "Address not known"
+  },
+  "frame": {
+    "alt": "Picture after this action",
+    "gone": "The picture is no longer kept."
+  },
+  "takeover": {
+    "title": "The page, for you",
+    "open": "Open the page",
+    "close": "Close the page",
+    "done": "I’m done",
+    "until": "Koda waits until {{time}}.",
+    "reports": "The page is on {{host}}, which gives this address:",
+    "reconnecting": "No connection to {{host}} now. The page stays open there, and Koda tries to connect again.",
+    "records": "Koda records nothing that you type or see here.",
+    "keyboard": "Your keys go to the page. To leave it, press",
+    "chord": "Shift and Escape",
+    "surface": "Page. Your keys and clicks go to it.",
+    "elsewhere": "This page is open in another window, so it shows no picture here. Last picture: {{time}}.",
+    "dialog": {
+      "page": "The page asks",
+      "leaves": "The page asks before it closes",
+      "leave": "Leave the page",
+      "stay": "Stay",
+      "ok": "OK",
+      "cancel": "Cancel",
+      "answer": "Your answer",
+      "noText": "The page gave no text."
+    },
+    "fileRefused": "The page asked for a file and got none. Files can be given only through the agent: ask it to upload one."
+  },
+  "vault_on_host_title": "Let your hosts use the sign-in “{{label}}”?",
+  "vault_on_host_risk": "A host that is compromised can keep this password. Turn this on only for hosts you control.",
+  "fill": {
+    "site": "Site",
+    "username": "Fills in the user name of",
+    "password": "Fills in the password of",
+    "totp": "Fills in a one-time code of"
+  }
+}

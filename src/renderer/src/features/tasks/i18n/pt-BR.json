@@ -1,0 +1,430 @@
+{
+  "title": "Tarefas",
+  "unassigned": "Sem responsável",
+  "unknownAgent": "Agente",
+  "status": {
+    "backlog": "Backlog",
+    "needs-you": "Precisa de você",
+    "planned": "Planejadas",
+    "in-progress": "Em andamento",
+    "in-review": "Em revisão",
+    "done": "Concluídas",
+    "cancelled": "Canceladas"
+  },
+  "priority": {
+    "urgent": "Urgente",
+    "high": "Alta",
+    "medium": "Média",
+    "low": "Baixa",
+    "none": "Sem prioridade"
+  },
+  "source": {
+    "koda": "Koda",
+    "github": "GitHub",
+    "gitlab": "GitLab",
+    "linear": "Linear",
+    "jira": "Jira",
+    "from": "Veio do {{source}}"
+  },
+  "due": {
+    "today": "Hoje",
+    "tomorrow": "Amanhã",
+    "yesterday": "Ontem",
+    "on": "Prazo: {{date}}",
+    "overdueOn": "Atrasada desde {{date}}"
+  },
+  "card": {
+    "menu": "Ações de {{key}}",
+    "moveTo": "Mover para",
+    "subtasks": "{{done}} de {{total}} subtarefas feitas",
+    "moveHint": "entre colunas"
+  },
+  "links": {
+    "title": "Vínculos",
+    "pull-request": "Pull request",
+    "conversation": "Conversa",
+    "issue": "Issue",
+    "url": "Link",
+    "add": "Adicionar link",
+    "remove": "Remover {{name}}",
+    "address": "Endereço da web",
+    "name": "Nome"
+  },
+  "toast": {
+    "linkCopied": "Link de {{key}} copiado",
+    "created": "{{key}} criada"
+  },
+  "actions": {
+    "copyLink": "Copiar link",
+    "cancelTask": "Cancelar tarefa"
+  },
+  "fields": {
+    "title": "Título",
+    "description": "Descrição",
+    "status": "Status",
+    "assignee": "Responsável",
+    "priority": "Prioridade",
+    "labels": "Etiquetas",
+    "noDue": "Sem prazo",
+    "due": "Prazo",
+    "searchAgents": "Buscar agentes…",
+    "addLabel": "Adicionar etiqueta…",
+    "openAgent": "Abrir {{name}}"
+  },
+  "column": {
+    "add": "Nova tarefa em {{status}}",
+    "empty": "Solte tarefas aqui",
+    "expand": "Expandir",
+    "collapse": "Recolher {{status}}",
+    "closedHidden": "As tarefas fechadas estão ocultas.",
+    "closedCount_one": "{{count}} tarefa fechada está oculta.",
+    "closedCount_other": "{{count}} tarefas fechadas estão ocultas."
+  },
+  "view": {
+    "label": "Visualização",
+    "board": "Quadro",
+    "list": "Lista"
+  },
+  "columns": {
+    "key": "ID",
+    "title": "Título",
+    "updated": "Atualizada"
+  },
+  "groupBy": {
+    "status": "Status",
+    "assignee": "Responsável",
+    "priority": "Prioridade"
+  },
+  "toolbar": {
+    "search": "Buscar tarefas",
+    "groupBy": "Agrupar: {{group}}",
+    "showClosed": "Mostrar fechadas"
+  },
+  "filters": {
+    "assignees": "Responsável",
+    "priorities": "Prioridade",
+    "labels": "Etiqueta",
+    "sources": "Origem",
+    "remove": "Remover {{value}}",
+    "clear": "Limpar",
+    "clearAll": "Limpar filtros",
+    "states": "Status"
+  },
+  "waiting": {
+    "title": "Aguardando você",
+    "titleAgent": "{{name}} está esperando você",
+    "fallback": "Um agente precisa de uma decisão para continuar.",
+    "chainLimit": "Os agentes iniciaram uns aos outros vezes demais seguidas. Inicie esta tarefa você mesmo para continuar.",
+    "reply": "Responder em {{name}}",
+    "unblock": "Desbloquear e seguir"
+  },
+  "drawer": {
+    "noDescription": "Ainda sem descrição.",
+    "noLinks": "Nada vinculado ainda.",
+    "editDescription": "Editar descrição",
+    "changedElsewhere": "Isto mudou em outro lugar enquanto você editava. Salve de novo para substituir. {{value}}"
+  },
+  "subtasks": {
+    "title": "Subtarefas",
+    "progress": "{{done}} de {{total}} subtarefas feitas",
+    "add": "Adicionar subtarefa",
+    "menu": "Ações de {{name}}",
+    "rename": "Renomear {{name}}"
+  },
+  "activity": {
+    "title": "Atividade",
+    "created": "criou a tarefa",
+    "priority": "mudou a prioridade para {{priority}}",
+    "assigned": "atribuiu a {{name}}",
+    "unassigned": "removeu o responsável",
+    "placeholder": "Comente ou diga ao agente o que fazer…",
+    "toSend": "para enviar",
+    "send": "Enviar comentário",
+    "movedTo": "moveu para",
+    "autoMovedTo": "Movida para",
+    "automatic": "Automático",
+    "koda": "Koda",
+    "imported": "importou de {{source}}",
+    "removedState": "um status que foi removido",
+    "formerAgent": "um agente removido",
+    "dueCleared": "removeu o prazo",
+    "due": "definiu o prazo para {{date}}",
+    "labelsAdded": "adicionou {{names}}",
+    "labelsRemoved": "removeu {{names}}",
+    "run": {
+      "started": "começou a trabalhar",
+      "finished": "terminou a execução",
+      "failed": "parou com um erro",
+      "stopped": "foi interrompido"
+    },
+    "branch": "vinculou o branch {{name}}",
+    "pull": "vinculou o pull request #{{number}}",
+    "resumed": "voltou ao trabalho",
+    "routing-failed": "não conseguiu escolher um agente para esta tarefa",
+    "renamed": "mudou o título",
+    "unknown": "mudou a tarefa",
+    "external": {
+      "updated": "atualizou a issue",
+      "closed": "fechou a issue",
+      "reopened": "reabriu a issue",
+      "deleted": "excluiu a issue",
+      "conflict": "também mudou: {{field}}. O outro valor ficou registrado aqui",
+      "pushed": "enviou para a issue: {{field}}",
+      "held": "espera por você antes de enviar: {{field}}",
+      "linked": "vinculou a issue",
+      "unlinked": "desvinculou a issue"
+    },
+    "older": "Mostrar atividade anterior",
+    "reopenAndStart": "Reabrir e iniciar"
+  },
+  "newTask": {
+    "button": "Nova tarefa",
+    "title": "Nova tarefa",
+    "description": "Passe um trabalho para um agente. Dá para mudar tudo depois.",
+    "titlePlaceholder": "O que precisa acontecer?",
+    "titleRequired": "Dê um título para a tarefa.",
+    "descriptionPlaceholder": "Contexto, links, como fica quando estiver pronto… Aceita Markdown.",
+    "create": "Criar",
+    "createAndStart": "Criar e começar",
+    "letLead": "Deixar {{name}} decidir",
+    "letLeadHint": "{{name}} escolhe o melhor agente",
+    "mode": "Como adicionar a tarefa",
+    "write": "Escrever",
+    "import": "Importar",
+    "startNeedsAgent": "Escolha um agente para iniciar agora."
+  },
+  "empty": {
+    "title": "Nenhuma tarefa ainda",
+    "hint": "Crie uma ou peça para {{name}} planejar sua semana.",
+    "create": "Criar tarefa",
+    "filteredTitle": "Nenhuma tarefa encontrada",
+    "filteredHint": "Tente menos filtros ou outra busca.",
+    "hintNoLead": "Crie uma ou importe uma issue que você já tem.",
+    "askLead": "Pedir para {{name}} planejar sua semana"
+  },
+  "panel": {
+    "overview": "Visão geral",
+    "waiting": "Aguardando você",
+    "nothingWaiting": "Nada está travado em você.",
+    "workload": "Tarefas abertas por agente",
+    "openTasks": "tarefas abertas"
+  },
+  "commands": {
+    "go": "Ir para Tarefas",
+    "new": "Nova tarefa"
+  },
+  "board": {
+    "keyboardHint": "Alt mais seta para a esquerda ou direita move o cartão para outra coluna. Alt mais seta para cima ou para baixo muda a ordem.",
+    "moved": "{{key}} movida para {{status}}, posição {{position}} de {{total}}.",
+    "reordered": "{{key}} movida para a posição {{position}} de {{total}}.",
+    "next": "Próximas colunas",
+    "previous": "Colunas anteriores"
+  },
+  "loading": "Reunindo tarefas…",
+  "workflowLink": "Fluxo de trabalho",
+  "kind": {
+    "backlog": "Backlog",
+    "needs-you": "Esperando você",
+    "planned": "Não iniciadas",
+    "in-progress": "Iniciadas",
+    "in-review": "Revisão",
+    "done": "Concluídas",
+    "cancelled": "Encerradas"
+  },
+  "picker": {
+    "searchStates": "Mudar status…",
+    "noStates": "Nenhum status encontrado",
+    "searchLabels": "Adicionar etiquetas…",
+    "noLabels": "Nenhuma etiqueta encontrada",
+    "createLabel": "Criar etiqueta “{{name}}”"
+  },
+  "pull": {
+    "stage": {
+      "draft": "Rascunho",
+      "open": "Aberto",
+      "review-requested": "Revisão solicitada",
+      "changes-requested": "Mudanças solicitadas",
+      "approved": "Aprovado",
+      "merged": "Mesclado",
+      "closed": "Fechado"
+    },
+    "checks": {
+      "passing": "Verificações ok",
+      "failing": "Verificações falhando",
+      "running": "Verificações rodando"
+    }
+  },
+  "dev": {
+    "title": "Desenvolvimento",
+    "empty": "Nenhuma branch ou pull request ainda.",
+    "createBranch": "Criar branch",
+    "branchCopied": "Nome da branch copiado: {{name}}",
+    "copyBranch": "Copiar nome da branch",
+    "commits_one": "{{count}} commit",
+    "commits_other": "{{count}} commits",
+    "diff": "{{additions}} linhas adicionadas, {{deletions}} removidas",
+    "run": {
+      "working": "trabalhando",
+      "waiting": "esperando você",
+      "queued": "na fila",
+      "held": "em espera",
+      "paused": "em pausa",
+      "interrupted": "interrompida",
+      "finished": "terminou",
+      "failed": "falhou",
+      "stopped": "parou"
+    },
+    "branchCreated": "Branch criado: {{name}}",
+    "chooseProject": "Criar em",
+    "runLine": {
+      "working": "Trabalhando nisto agora",
+      "waiting": "Parado até você responder",
+      "queued": "Começa quando chegar a vez",
+      "held": "Em espera; a conversa diz o motivo",
+      "paused": "Em pausa até você retomar",
+      "interrupted": "Execução interrompida; você pode retomar na conversa",
+      "finished": "Terminou o trabalho",
+      "failed": "Parou com um erro",
+      "stopped": "Parou antes de terminar"
+    }
+  },
+  "automation": {
+    "when": "Quando {{event}}",
+    "movesTo": "move para",
+    "none": "Nenhuma regra vai mover esta tarefa agora.",
+    "edit": "Editar fluxo",
+    "moved": "Movida para {{state}} — {{event}}",
+    "undo": "Desfazer"
+  },
+  "trigger": {
+    "agent-started": "o agente começar",
+    "agent-question": "o agente fizer uma pergunta",
+    "agent-finished": "o agente terminar",
+    "agent-failed": "o agente falhar",
+    "branch-created": "uma branch for criada",
+    "pr-draft": "um pull request em rascunho for aberto",
+    "pr-opened": "o pull request for aberto",
+    "review-requested": "uma revisão for solicitada",
+    "changes-requested": "mudanças forem solicitadas",
+    "pr-approved": "o pull request for aprovado",
+    "checks-failed": "as verificações falharem",
+    "pr-merged": "o pull request for mesclado",
+    "pr-closed": "o pull request for fechado"
+  },
+  "via": {
+    "agent-started": "agente começou",
+    "agent-question": "agente fez uma pergunta",
+    "agent-finished": "agente terminou",
+    "agent-failed": "agente falhou",
+    "branch-created": "branch criada",
+    "pr-draft": "pull request em rascunho aberto",
+    "pr-opened": "pull request aberto",
+    "review-requested": "revisão solicitada",
+    "changes-requested": "mudanças solicitadas",
+    "pr-approved": "pull request aprovado",
+    "checks-failed": "verificações falharam",
+    "pr-merged": "pull request mesclado",
+    "pr-closed": "pull request fechado",
+    "external": "sincronizado"
+  },
+  "mentions": {
+    "menu": "Mencionar um agente",
+    "pick": "para mencionar",
+    "dismiss": "para fechar",
+    "notified_one": "{{names}} foi avisado",
+    "notified_other": "{{names}} foram avisados"
+  },
+  "loadFailed": "O Koda não conseguiu carregar isto",
+  "more": {
+    "load": "Carregar mais",
+    "failed": "Não foi possível carregar o restante."
+  },
+  "run": {
+    "start": "Iniciar",
+    "working": "{{name}} está trabalhando nisto.",
+    "waiting": "{{name}} está esperando sua resposta.",
+    "queued": "{{name}} começa quando chegar a vez.",
+    "held": "{{name}} está em espera. A conversa diz o motivo.",
+    "paused": "{{name}} está em pausa.",
+    "interrupted": "O trabalho de {{name}} foi interrompido.",
+    "idle": "{{name}} está com esta tarefa, mas não está trabalhando nela.",
+    "nobody": "Ninguém está com esta tarefa. Escolha um agente para iniciar.",
+    "routingFailed": "O líder não conseguiu escolher um agente. Escolha você ou peça de novo."
+  },
+  "suggestion": {
+    "title": "Vínculos sugeridos",
+    "branch": {
+      "branch": "Um branch de outra pessoa cita esta tarefa.",
+      "title": "Um branch de outra pessoa cita esta tarefa.",
+      "body": "Um branch de outra pessoa cita esta tarefa."
+    },
+    "pull": {
+      "branch": "Um pull request de outra pessoa cita esta tarefa no branch.",
+      "title": "Um pull request de outra pessoa cita esta tarefa no título.",
+      "body": "Um pull request de outra pessoa cita esta tarefa na descrição."
+    },
+    "accept": "Aceitar",
+    "dismiss": "Dispensar"
+  },
+  "import": {
+    "from": "De",
+    "search": "Encontrar uma issue",
+    "forgeHint": "Título ou número…",
+    "trackerHint": "Chave, link ou palavras…",
+    "nowhere": "Adicione um projeto de código ou conecte o Linear ou o Jira em Integrações para importar issues.",
+    "results": "Issues",
+    "action": "Importar",
+    "one": "Importar {{key}}",
+    "open": "Abrir a tarefa de {{key}}",
+    "byNumber": "Importar este número",
+    "none": "Nenhuma issue encontrada.",
+    "typeFirst": "Digite uma chave, um link ou palavras do título.",
+    "searching": "Buscando…"
+  },
+  "sync": {
+    "state": {
+      "synced": "Sincronizado",
+      "pending": "Enviando mudanças",
+      "held": "Esperando você enviar",
+      "conflict": "Mudou nos dois lados",
+      "disconnected": "Sem sincronização",
+      "imported": "Importado de {{source}}"
+    },
+    "field": {
+      "title": "Título",
+      "description": "Descrição",
+      "state": "Status",
+      "priority": "Prioridade",
+      "due": "Prazo",
+      "labels": "Etiquetas",
+      "assignee": "Responsável",
+      "comment": "Comentário"
+    },
+    "push": {
+      "pending": "ainda não enviado",
+      "awaiting-user": "esperando você",
+      "sending": "enviando",
+      "conflict": "mudou nos dois lados",
+      "refused": "não aceito por lá"
+    },
+    "reason": {
+      "held_text": "Um agente escreveu isto depois de ler conteúdo externo. Confira antes de publicar no {{source}}.",
+      "other_issue": "Um agente mudou isto enquanto trabalhava em outra tarefa.",
+      "agent_comment": "Comentários de agentes não são publicados no {{source}} a menos que você envie."
+    },
+    "sources": "O que o agente tinha lido:",
+    "empty": "Vazio",
+    "editAndSend": "Editar e enviar",
+    "matchStates": "Associar os status",
+    "pushMine": "Enviar a minha",
+    "keepTheirs": "Manter a deles",
+    "sendAll": "Enviar todas ({{count}})",
+    "discardAll": "Descartar todas",
+    "waiting": "Mudanças que ainda não estão no {{source}}",
+    "assignedTo": "Com {{name}} no {{source}}",
+    "disconnected": "O {{source}} está desconectado, então nada é sincronizado. Entre de novo em Integrações.",
+    "unlink": "Desvincular",
+    "unlinkTitle": "Desvincular {{key}}?",
+    "unlinkHint": "A tarefa continua no Koda. As mudanças não enviadas ao {{source}} são descartadas e a sincronização para."
+  }
+}

@@ -1,0 +1,20 @@
+# Asana setup
+
+Register an application in the Asana developer console. Enter its ID and secret using the secure form. Use a separate API application to receive events.
+
+[Vendor instructions](https://developers.asana.com/docs/using-asanas-mcp-server) · [Evidence and open checks](../asana.md)
+
+Review the connection methods in order. `byo-oauth`.
+
+Register the supported loopback callbacks exactly. Confirm vendor support before entering credentials.
+
+- `http://127.0.0.1:47613/oauth/callback`
+- `http://127.0.0.1:47614/oauth/callback`
+- `http://127.0.0.1:47615/oauth/callback`
+
+## Permissions to review
+
+- Read data (read). `asana_search_tasks`, `asana_get_task`, `asana_get_project`
+- Make changes (write). `asana_create_task`, `asana_update_task`
+
+[manual] Confirm identity, granted permissions and actual tools on a controlled account. Check disconnect and rotation separately. No authenticated smoke is recorded here.

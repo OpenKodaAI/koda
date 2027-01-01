@@ -1,0 +1,854 @@
+From 33426a9e0d2d625e6124861a483417571a3f876c613d4579884de4a56509ee9b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 21:26:22 +0000
+Subject: [PATCH 4/4] wip: round-2 fix in progress, unverified
+
+The agent stopped on a usage limit before finishing and verifying this work.
+Typecheck and tests were not run on this commit.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MNYTM7HbQfKgFzUSZ5fi31
+---
+ src/core/api/compose/covered.ts               |   3 +
+ src/core/api/compose/guardrails-safety.ts     |   1 +
+ src/core/api/compose/guardrails.ts            |   1 +
+ src/core/api/compose/m3.ts                    |   1 +
+ src/core/api/compose/processes.ts             |  13 ++
+ src/core/guardrails/budgets/context.ts        |   4 +-
+ src/core/guardrails/budgets/store.ts          |  67 ++++--
+ src/core/guardrails/ports.ts                  |   6 +
+ src/core/guardrails/rules/queries.ts          |  13 +-
+ src/core/sandbox/unsandboxed-targets.ts       |  17 +-
+ src/core/secrets/ports.ts                     |   5 +
+ src/core/secrets/row-mac/deleted.test.ts      | 191 ++++++++++++++++++
+ .../secrets/row-mac/entries/guardrails.ts     |  25 +++
+ src/core/secrets/row-mac/entries/others.ts    |  10 +
+ src/core/secrets/row-mac/load.ts              |  17 +-
+ src/core/secrets/row-mac/plan.ts              |  11 +-
+ src/core/secrets/row-mac/reader.ts            |  62 +++++-
+ src/core/secrets/row-mac/types.ts             |  11 +
+ src/core/secrets/vault.ts                     |   1 +
+ 19 files changed, 439 insertions(+), 20 deletions(-)
+ create mode 100644 src/core/secrets/row-mac/deleted.test.ts
+
+diff --git a/src/core/api/compose/covered.ts b/src/core/api/compose/covered.ts
+index d684bd8..b8b1898 100644
+--- a/src/core/api/compose/covered.ts
++++ b/src/core/api/compose/covered.ts
+@@ -53,6 +53,8 @@ export interface CoveredSigning {
+    * its reset; `null` when it grants nothing (revoked, a failing grant). `undefined`: no row.
+    */
+   effective(table: string, key: string): Row | null | undefined;
++  /** Rows verified or signed earlier and deleted since (N9), at their last verified values. */
++  missing(table: string): Row[];
+   /** The stored row under `key` as found (no verification); `undefined` when there is none. */
+   stored(table: string, key: string): Row | undefined;
+   /** A narrowing while locked: one overlay row per covered column of `values` (§5.14 item 1). */
+@@ -183,6 +185,7 @@ export function createCoveredSigning(deps: {
+       }
+     },
+     stored: (table, key) => readRow(deps.db.conn, entryOf(registry, table), key),
++    missing: (table) => vault.missingCovered(table),
+     effective(table, key) {
+       const entry = entryOf(registry, table);
+       const row = readRow(deps.db.conn, entry, key);
+diff --git a/src/core/api/compose/guardrails-safety.ts b/src/core/api/compose/guardrails-safety.ts
+index 12b7e28..ee6d906 100644
+--- a/src/core/api/compose/guardrails-safety.ts
++++ b/src/core/api/compose/guardrails-safety.ts
+@@ -93,6 +93,7 @@ export function buildSafety(k: Kernel, deps: SafetyDeps): SafetyArea {
+     cost: deps.cost,
+     spend: deps.spend,
+     verified: (id) => deps.signing.effective('budgets', id),
++    missing: () => deps.signing.missing('budgets'),
+     zone: {
+       zone: () => {
+         const value = k.settings.get('timezone');
+diff --git a/src/core/api/compose/guardrails.ts b/src/core/api/compose/guardrails.ts
+index 3f2f5a8..03518e0 100644
+--- a/src/core/api/compose/guardrails.ts
++++ b/src/core/api/compose/guardrails.ts
+@@ -46,6 +46,7 @@ export function coveredRowsOf(vault: Secrets['vault'], signing: CoveredSigning):
+     verify: (table, key) => holds(signing, table, key),
+     apply: (tx, ticket) => vault.applyCovered(tx, ticket),
+     revoke: (tx, table, key, by) => vault.revokeCovered(tx, table, key, by),
++    missing: (table) => signing.missing(table),
+   };
+ }
+ 
+diff --git a/src/core/api/compose/m3.ts b/src/core/api/compose/m3.ts
+index 6340e79..63a7216 100644
+--- a/src/core/api/compose/m3.ts
++++ b/src/core/api/compose/m3.ts
+@@ -104,6 +104,7 @@ export function buildM3(
+   const procs = buildProcesses(k, {
+     signing,
+     effective: (row) => secrets.rowMac.reader.effective('unsandboxed_targets', row),
++    absent: (row) => secrets.rowMac.reader.absent('unsandboxed_targets', row),
+     denylist,
+     egressPolicy: egressPolicyOf(k, policyLate, killEngaged),
+     // A's `egress` approval through the runner's step (N, step 9); refused until it is wired.
+diff --git a/src/core/api/compose/processes.ts b/src/core/api/compose/processes.ts
+index 8b14e4a..89b604c 100644
+--- a/src/core/api/compose/processes.ts
++++ b/src/core/api/compose/processes.ts
+@@ -64,6 +64,7 @@ export interface ProcessesDeps {
+   signing: CoveredSigning;
+   /** M's reader over `unsandboxed_targets` (overlay and locked-vault narrowing). */
+   effective: (row: Record<string, string | number | null>) => Record<string, unknown> | null;
++  absent?: (row: Record<string, string | number | null>) => Record<string, unknown> | null;
+   /** G's built-in denylist plus `guardrails.denylistExtra`, expanded (L09 §5.9, §5.10). */
+   denylist: () => readonly string[];
+   /** G's per-run host lists (L09 §5.11), late: G is composed after P. */
+@@ -134,6 +135,7 @@ export function buildProcesses(k: Kernel, deps: ProcessesDeps): ProcessesArea {
+     hosts: { status: () => null },
+     covered: coveredWriter(k, deps.signing),
+     feed: k.feed,
++    absent: (row) => (deps.absent ? asTarget(deps.absent({ ...row })) : null),
+     effective: (row) => {
+       const out = deps.effective({ ...row });
+       return out === null
+@@ -244,3 +246,14 @@ export function sandboxFacade(deps: {
+     },
+   };
+ }
++
++/** M's read of an `unsandboxed_targets` row as the switch's row shape. */
++function asTarget(out: Record<string, unknown> | null) {
++  return out === null
++    ? null
++    : {
++        allow_unsandboxed: Number(out.allow_unsandboxed ?? 0),
++        ack_at: typeof out.ack_at === 'number' ? out.ack_at : null,
++        ack_source: typeof out.ack_source === 'string' ? out.ack_source : null,
++      };
++}
+diff --git a/src/core/guardrails/budgets/context.ts b/src/core/guardrails/budgets/context.ts
+index 49118ca..229db4e 100644
+--- a/src/core/guardrails/budgets/context.ts
++++ b/src/core/guardrails/budgets/context.ts
+@@ -30,6 +30,8 @@ export interface BudgetsDeps {
+    * the narrower of found, default and the last verified value. Absent in tests without a row MAC.
+    */
+   verified?: (id: string) => Record<string, unknown> | null | undefined;
++  /** M's budgets deleted after the load, at their last verified values (round 2 N9). */
++  missing?: () => readonly Record<string, unknown>[];
+ }
+ 
+ type BudgetEvent = 'budget.warned' | 'budget.exceeded' | 'budget.changed';
+@@ -73,7 +75,7 @@ export function createBudgetsContext(deps: BudgetsDeps): BudgetsContext {
+   };
+   return {
+     ...deps,
+-    store: createBudgetStore(deps.db, narrowings, deps.verified),
++    store: createBudgetStore(deps.db, narrowings, deps.verified, deps.missing),
+     narrowings,
+     emit(tx, name, principal, payload) {
+       const parsed = parseEventPayload(name, payload);
+diff --git a/src/core/guardrails/budgets/store.ts b/src/core/guardrails/budgets/store.ts
+index bae9875..9f2b21e 100644
+--- a/src/core/guardrails/budgets/store.ts
++++ b/src/core/guardrails/budgets/store.ts
+@@ -94,10 +94,41 @@ export interface BudgetStore {
+   effective(scope: BudgetScope, agentId: string): BudgetRow | undefined;
+ }
+ 
++/** The seeded limits of L09 §5.13 by scope: the strict side a malformed merged row falls to. */
++const SEEDED_LIMITS: Partial<Record<BudgetScope, { micro: number; tokens: number | null }>> = {
++  run: { micro: 5_000_000, tokens: 2_000_000 },
++  'agent-day': { micro: 25_000_000, tokens: null },
++};
++
++/**
++ * A stored row whose verified read does not parse (adv-m3 round 2 tools #2, N13): never the raw
++ * row, but the narrower of it and its scope's seeded row — enabled, the lower limits, the
++ * narrower basis and warn ratio.
++ */
++function strictOf(found: z.infer<typeof RawRow>): z.infer<typeof RawRow> {
++  const seeded = SEEDED_LIMITS[found.scope] ?? {
++    micro: found.limit_micro_usd,
++    tokens: found.limit_tokens,
++  };
++  return {
++    ...found,
++    limit_micro_usd: Math.min(found.limit_micro_usd, seeded.micro),
++    limit_tokens: lowerOrSet(found.limit_tokens, seeded.tokens),
++    basis: 'equivalent',
++    warn_ratio: Math.min(found.warn_ratio, 0.8),
++    enabled: 1,
++  };
++}
++
+ export function createBudgetStore(
+   db: Db,
+   narrowings: Narrowings,
+   verified?: (id: string) => Record<string, unknown> | null | undefined,
++  /**
++   * M's rows verified or signed earlier and deleted since (adv-m3 round 2 tools N9): a budget
++   * deleted after the load keeps limiting at its last verified values until the load restores it.
++   */
++  missing?: () => readonly Record<string, unknown>[],
+ ): BudgetStore {
+   const c = db.conn;
+   const getStmt = c.prepare(`select ${COLUMNS} from budgets where id = ?`);
+@@ -105,13 +136,7 @@ export function createBudgetStore(
+   const ownStmt = c.prepare(
+     `select ${COLUMNS} from budgets where scope = ? and ifnull(agent_id, '') = ?`,
+   );
+-  const read = (raw: unknown): BudgetRow | undefined => {
+-    if (raw === undefined) return undefined;
+-    const found = RawRow.parse(raw);
+-    // A row changed in the database after the load is read as M's reset of it (adv-m3 tools #2).
+-    const checked = verified?.(found.id);
+-    const parsed = checked ? RawRow.safeParse({ ...found, ...checked }) : undefined;
+-    const r = parsed?.success ? parsed.data : found;
++  const toRow = (r: z.infer<typeof RawRow>): BudgetRow => {
+     let row: BudgetRow = {
+       id: r.id,
+       scope: r.scope,
+@@ -125,15 +150,33 @@ export function createBudgetStore(
+     for (const n of narrowings.of(BUDGETS_TABLE, row.id)) row = narrowBudget(row, n.col, n.value);
+     return row;
+   };
++  const read = (raw: unknown): BudgetRow | undefined => {
++    if (raw === undefined) return undefined;
++    const found = RawRow.parse(raw);
++    // A row changed in the database after the load is read as M's reset of it (adv-m3 tools #2).
++    const checked = verified?.(found.id);
++    if (!checked) return toRow(found);
++    const parsed = RawRow.safeParse({ ...found, ...checked });
++    return toRow(parsed.success ? parsed.data : strictOf(found));
++  };
++  const deleted = (): BudgetRow[] =>
++    (missing?.() ?? []).flatMap((m) => {
++      const parsed = RawRow.safeParse(m);
++      return parsed.success ? [toRow(parsed.data)] : [];
++    });
+   const own = (scope: BudgetScope, agentId: string | null) =>
+-    read(ownStmt.get(scope, agentId ?? ''));
++    read(ownStmt.get(scope, agentId ?? '')) ??
++    deleted().find((r) => r.scope === scope && r.agentId === agentId);
+   return {
+-    get: (id) => read(getStmt.get(id)),
+-    all: () =>
+-      allStmt
++    get: (id) => read(getStmt.get(id)) ?? deleted().find((r) => r.id === id),
++    all: () => {
++      const rows = allStmt
+         .all()
+         .map((raw) => read(raw))
+-        .filter((r): r is BudgetRow => r !== undefined),
++        .filter((r): r is BudgetRow => r !== undefined);
++      const ids = new Set(rows.map((r) => r.id));
++      return [...rows, ...deleted().filter((r) => !ids.has(r.id))];
++    },
+     own,
+     effective: (scope, agentId) => own(scope, agentId) ?? own(scope, null),
+   };
+diff --git a/src/core/guardrails/ports.ts b/src/core/guardrails/ports.ts
+index 781114b..241952c 100644
+--- a/src/core/guardrails/ports.ts
++++ b/src/core/guardrails/ports.ts
+@@ -125,6 +125,12 @@ export interface CoveredRows {
+   apply(tx: WriteTx, ticket: unknown): void;
+   /** A revocation recorded in the overlay while locked (M `revokeCovered`, §5.14 item 1). */
+   revoke(tx: WriteTx, table: string, key: string, by: Principal): void;
++  /**
++   * Rows verified or signed earlier and deleted since (adv-m3 round 2 tools N9), at their last
++   * verified covered values plus the key: a deleted `ask` rule or budget keeps applying until the
++   * load restores it. Absent in unit tests.
++   */
++  missing?(table: string): Record<string, string | number | null>[];
+ }
+ 
+ export interface CoveredRowChange {
+diff --git a/src/core/guardrails/rules/queries.ts b/src/core/guardrails/rules/queries.ts
+index f4994b5..0e39669 100644
+--- a/src/core/guardrails/rules/queries.ts
++++ b/src/core/guardrails/rules/queries.ts
+@@ -62,7 +62,18 @@ export function compiledRules(
+     )
+     .all(agentId, automationId ?? '') as RuleRow[];
+   const unlocked = covered.unlocked();
+-  return rows
++  // An `ask` rule deleted after the load keeps applying until the load restores it (N9).
++  const deleted = (covered.missing?.('guardrail_rules') ?? [])
++    .map((r) => ({ ...r, mac: 'unsigned' }) as unknown as RuleRow)
++    .filter(
++      (r) =>
++        r.effect === 'ask' &&
++        r.enabled === 1 &&
++        r.status === 'active' &&
++        (r.agent_id === null || r.agent_id === agentId) &&
++        (r.automation_id === null || r.automation_id === (automationId ?? '')),
++    );
++  return [...rows, ...deleted]
+     .filter((row) => {
+       if (row.effect === 'ask') return true;
+       if (!unlocked || row.mac === 'unsigned' || revoked(db, row.id)) return false;
+diff --git a/src/core/sandbox/unsandboxed-targets.ts b/src/core/sandbox/unsandboxed-targets.ts
+index 561580a..c1b3492 100644
+--- a/src/core/sandbox/unsandboxed-targets.ts
++++ b/src/core/sandbox/unsandboxed-targets.ts
+@@ -46,6 +46,11 @@ export function createUnsandboxedTargets(deps: {
+    * row narrowed to its default until the vault is unlocked and verified. Absent in unit tests.
+    */
+   effective?: (row: Row & { target_key: string }) => Row | null;
++  /**
++   * M's read of a target with no row (its default): overlay narrowings applied, and a row this
++   * process verified and that was deleted since read at its last verified values (round 2 N9).
++   */
++  absent?: (row: Row & { target_key: string }) => Row | null;
+ }): UnsandboxedTargets {
+   const read = (target: TargetKey): Row | undefined => {
+     const row = deps.db.conn
+@@ -54,7 +59,17 @@ export function createUnsandboxedTargets(deps: {
+           WHERE target_key = ?`,
+       )
+       .get(target) as (Row & { target_key: string }) | undefined;
+-    if (!row || !deps.effective) return row;
++    if (!row) {
++      if (!deps.absent) return undefined;
++      const dflt = {
++        target_key: target,
++        allow_unsandboxed: target === 'local' && deps.platform === 'win32' ? 1 : 0,
++        ack_at: null,
++        ack_source: null,
++      };
++      return deps.absent(dflt) ?? undefined;
++    }
++    if (!deps.effective) return row;
+     return deps.effective(row) ?? undefined;
+   };
+ 
+diff --git a/src/core/secrets/ports.ts b/src/core/secrets/ports.ts
+index 13cf374..e717a72 100644
+--- a/src/core/secrets/ports.ts
++++ b/src/core/secrets/ports.ts
+@@ -122,6 +122,11 @@ export interface VaultInfo {
+     table: string,
+     row: Readonly<Record<string, CoveredValue>>,
+   ): Record<string, CoveredValue> | null;
++  /**
++   * Rows of `table` this process verified or signed that are gone now (adv-m3 round 2 tools N9),
++   * at their last verified values; finding any caps at `ask` and re-runs the load.
++   */
++  missingCovered(table: string): Record<string, CoveredValue>[];
+   /** For a change set with no signed row (deletes only, `guardrail_state` only). */
+   applyCovered(tx: WriteTx, ticket: unknown): void;
+   /** §5.14 item 1: a narrowing of a covered column in the overlay, in the caller's transaction. */
+diff --git a/src/core/secrets/row-mac/deleted.test.ts b/src/core/secrets/row-mac/deleted.test.ts
+new file mode 100644
+index 0000000..2e70c65
+--- /dev/null
++++ b/src/core/secrets/row-mac/deleted.test.ts
+@@ -0,0 +1,191 @@
++import { afterEach, describe, expect, it } from 'vitest';
++import { migratedTestDb, type MigratedTestDb } from '../../db/testing';
++import { canonicalRow, derivedSelect, keyOf, macColumnOf } from '../covered-rows';
++import type { Secrets } from '../create-secrets';
++import { boot, insertRule, seedBootFacts, setUp, signedWrite } from './test-harness';
++import type { Row } from './types';
++
++/**
++ * adv-m3 round 2 tools N9 (L03 §5.14 "Verification at each read"): a covered row this process
++ * verified or signed and that is then deleted outside a covered write must not widen. A reader
++ * that finds it absent reads its last verified values (budget, `guardrails.*` setting, `ask`
++ * rule, `unsandboxed_targets`), signals unverified (cap at `ask`, the load runs again) and the
++ * load restores and reports it. A row whose absence only narrows (an egress host, a tool
++ * override, an agent, the R102 consents) is reported and stays absent.
++ */
++
++let t: MigratedTestDb | undefined;
++let s: Secrets | undefined;
++afterEach(() => {
++  s?.close();
++  t?.close();
++  s = undefined;
++  t = undefined;
++});
++
++async function start(platform = 'linux') {
++  t = migratedTestDb();
++  seedBootFacts(t.db);
++  s = await boot(t, { platform });
++  await setUp(s);
++  return { t, s };
++}
++
++function stored(secrets: Secrets, db: MigratedTestDb, table: string, key: string): Row | undefined {
++  const entry = secrets.coveredRows.get(table);
++  if (!entry) throw new Error(table);
++  return db.db.conn
++    .prepare(
++      `select t.*${derivedSelect(entry)} from ${table} t where t.${entry.key[0] ?? 'id'} = ?`,
++    )
++    .get(key) as Row | undefined;
++}
++
++/** The owner's signed write of `values` on the row under `key`. */
++async function ownerWrite(
++  secrets: Secrets,
++  db: MigratedTestDb,
++  table: string,
++  key: string,
++  values: Row,
++) {
++  const entry = secrets.coveredRows.get(table);
++  const found = stored(secrets, db, table, key);
++  if (!entry || !found) throw new Error(`${table} ${key}`);
++  const row = { ...found, ...values };
++  expect(keyOf(entry, row)).toBe(key);
++  await signedWrite(secrets, db.db, table, row, (conn, mac) => {
++    const sets = Object.keys(values).map((c) => `${c} = ?`);
++    conn
++      .prepare(
++        `update ${table} set ${[...sets, `${macColumnOf(entry)} = ?`].join(', ')} where ${
++          entry.key[0] ?? 'id'
++        } = ?`,
++      )
++      .run(...Object.values(values), mac, key);
++  });
++}
++
++/** A delete as any process that can open `koda.db` would make it. */
++function foreignDelete(secrets: Secrets, db: MigratedTestDb, table: string, key: string) {
++  const entry = secrets.coveredRows.get(table);
++  if (!entry) throw new Error(table);
++  db.db.conn.prepare(`delete from ${table} where ${entry.key[0] ?? 'id'} = ?`).run(key);
++}
++
++function verified(secrets: Secrets, db: MigratedTestDb, table: string, key: string): boolean {
++  const entry = secrets.coveredRows.get(table);
++  const row = stored(secrets, db, table, key);
++  if (!entry || !row) return false;
++  return secrets.vault.verifyRowMac(table, key, canonicalRow(entry, row), String(row.mac));
++}
++
++const resetsOf = (secrets: Secrets) => secrets.rowMac.integrity.view().resets;
++
++describe('a covered row deleted after unlock does not widen (round 2 tools N9)', () => {
++  it('budgets: a lowered seeded budget keeps limiting, and the load restores it lowered', async () => {
++    const { t, s } = await start();
++    const key = 'bud_00000000000000000000000001';
++    await ownerWrite(s, t, 'budgets', key, { limit_micro_usd: 1_000_000 });
++    foreignDelete(s, t, 'budgets', key);
++    const missing = s.rowMac.reader.missing('budgets');
++    expect(missing).toEqual([expect.objectContaining({ id: key, limit_micro_usd: 1_000_000 })]);
++    expect(s.rowMac.reader.capAtAsk()).toBe(true);
++    await s.rowMac.load();
++    // Restored at its last verified value (not re-seeded at the wider 5 USD), signed, reported.
++    expect(stored(s, t, 'budgets', key)).toMatchObject({
++      limit_micro_usd: 1_000_000,
++      scope: 'run',
++    });
++    expect(verified(s, t, 'budgets', key)).toBe(true);
++    expect(resetsOf(s)).toEqual([{ table: 'budgets', id: key, cause: 'deleted' }]);
++    expect(s.rowMac.reader.missing('budgets')).toEqual([]);
++  });
++
++  it('settings: a guardrails.* value deleted reads as its last value, then is restored', async () => {
++    const { t, s } = await start();
++    const key = 'guardrails.denylistExtra';
++    t.db.conn
++      .prepare(
++        "insert into settings (key, value, updated_at, updated_by) values (?, '[]', 0, 'local-desktop')",
++      )
++      .run(key);
++    await ownerWrite(s, t, 'settings', key, { value: '["~/secret"]' });
++    foreignDelete(s, t, 'settings', key);
++    // Absent reads as the default ([]) narrowed by the last verified value.
++    expect(s.rowMac.reader.absent('settings', { key, value: '[]' })).toMatchObject({
++      value: '["~/secret"]',
++    });
++    expect(s.rowMac.reader.capAtAsk()).toBe(true);
++    await s.rowMac.load();
++    expect(stored(s, t, 'settings', key)).toMatchObject({ value: '["~/secret"]' });
++    expect(verified(s, t, 'settings', key)).toBe(true);
++  });
++
++  it('guardrail_rules: a deleted ask rule keeps applying and is restored', async () => {
++    const { t, s } = await start();
++    insertRule(t.db, 'rul_ask', 'ask');
++    await ownerWrite(s, t, 'guardrail_rules', 'rul_ask', { enabled: 1 });
++    foreignDelete(s, t, 'guardrail_rules', 'rul_ask');
++    expect(s.rowMac.reader.missing('guardrail_rules')).toEqual([
++      expect.objectContaining({ id: 'rul_ask', effect: 'ask', matcher: '{"kind":"tool"}' }),
++    ]);
++    await s.rowMac.load();
++    expect(stored(s, t, 'guardrail_rules', 'rul_ask')).toMatchObject({ effect: 'ask' });
++    expect(verified(s, t, 'guardrail_rules', 'rul_ask')).toBe(true);
++  });
++
++  it('guardrail_rules: a deleted allow rule is not brought back (its absence only narrows)', async () => {
++    const { t, s } = await start();
++    insertRule(t.db, 'rul_allow', 'allow');
++    await ownerWrite(s, t, 'guardrail_rules', 'rul_allow', { enabled: 1 });
++    foreignDelete(s, t, 'guardrail_rules', 'rul_allow');
++    expect(s.rowMac.reader.missing('guardrail_rules')).toEqual([]);
++    await s.rowMac.load();
++    expect(stored(s, t, 'guardrail_rules', 'rul_allow')).toBeUndefined();
++    expect(resetsOf(s)).toEqual([{ table: 'guardrail_rules', id: 'rul_allow', cause: 'deleted' }]);
++  });
++
++  it('unsandboxed_targets (win32): a deleted "keep the sandbox" row does not fall back to allowed', async () => {
++    const { t, s } = await start('win32');
++    t.db.conn
++      .prepare(
++        "insert into unsandboxed_targets (target_key, allow_unsandboxed) values ('local', 1)",
++      )
++      .run();
++    await ownerWrite(s, t, 'unsandboxed_targets', 'local', { allow_unsandboxed: 0 });
++    foreignDelete(s, t, 'unsandboxed_targets', 'local');
++    const dflt = { target_key: 'local', allow_unsandboxed: 1, ack_at: null, ack_source: null };
++    expect(s.rowMac.reader.absent('unsandboxed_targets', dflt)).toMatchObject({
++      allow_unsandboxed: 0,
++    });
++    await s.rowMac.load();
++    expect(stored(s, t, 'unsandboxed_targets', 'local')).toMatchObject({ allow_unsandboxed: 0 });
++  });
++
++  it('egress_hosts: a deleted host is gone (narrower) and reported', async () => {
++    const { t, s } = await start();
++    t.db.conn
++      .prepare(
++        `insert into egress_hosts (id, host, class, scope, scope_id, source, created_at)
++         values (1000, 'example.org', 'fetch-only', 'global', null, 'user', 0)`,
++      )
++      .run();
++    await ownerWrite(s, t, 'egress_hosts', '1000', { class: 'fetch-only' });
++    foreignDelete(s, t, 'egress_hosts', '1000');
++    expect(s.rowMac.reader.missing('egress_hosts')).toEqual([]);
++    await s.rowMac.load();
++    expect(stored(s, t, 'egress_hosts', '1000')).toBeUndefined();
++    expect(resetsOf(s)).toEqual([{ table: 'egress_hosts', id: '1000', cause: 'deleted' }]);
++  });
++
++  it('model_defaults / provider_credentials consents: a deleted row is consent withheld', async () => {
++    const { t, s } = await start();
++    await ownerWrite(s, t, 'model_defaults', '1', { fallback_allow_crossing: 0 });
++    foreignDelete(s, t, 'model_defaults', '1');
++    expect(s.rowMac.reader.missing('model_defaults')).toEqual([]);
++    await s.rowMac.load();
++    expect(stored(s, t, 'model_defaults', '1')).toBeUndefined();
++    expect(resetsOf(s)).toEqual([{ table: 'model_defaults', id: '1', cause: 'deleted' }]);
++  });
++});
+diff --git a/src/core/secrets/row-mac/entries/guardrails.ts b/src/core/secrets/row-mac/entries/guardrails.ts
+index 53b04e6..4446bb1 100644
+--- a/src/core/secrets/row-mac/entries/guardrails.ts
++++ b/src/core/secrets/row-mac/entries/guardrails.ts
+@@ -1,3 +1,4 @@
++import type Database from 'better-sqlite3';
+ import type { CoveredEntry, CoveredValue, Row } from '../types';
+ import { byOrder, defaultEntry, grantEntry, lowerNumber } from './helpers';
+ 
+@@ -38,6 +39,10 @@ export const guardrailRulesEntry: CoveredEntry = grantEntry({
+   // An `ask` rule can only narrow: kept (and signed) by every reset (core5#11).
+   keep: (row) => row.effect === 'ask',
+ });
++// Deleted after the load (N9): an `ask` rule keeps applying and is restored; an `allow` is gone.
++guardrailRulesEntry.restoresDeleted = (row) => row.effect === 'ask';
++guardrailRulesEntry.restoreRow = (conn, known) =>
++  known.effect === 'ask' && agentExists(conn, known.agent_id ?? null) ? { ...known } : null;
+ 
+ /** L09 §5.11 compiled default egress list (the seeded rows of `20261221000400`). */
+ export const DEFAULT_EGRESS: ReadonlyMap<string, 'fetch-only' | 'write-capable'> = new Map([
+@@ -69,6 +74,8 @@ const egressBase = grantEntry({
+ 
+ export const egressHostsEntry: CoveredEntry = {
+   ...egressBase,
++  // A grant: a deleted host only narrows (N9); the load reports it.
++  restoresDeleted: () => false,
+   // User rows deleted; `default` rows reset to the compiled list (L03 §5.14 table).
+   sanitize(found) {
+     const compiled =
+@@ -153,6 +160,22 @@ export const budgetsEntry: CoveredEntry = defaultEntry({
+   },
+   seeded: () => SEEDED_BUDGETS,
+ });
++// A budget deleted after the load is restored at its last verified values (N9), unless its
++// agent is gone (a cascade) or another row now holds its scope.
++budgetsEntry.restoreRow = (conn, known) => {
++  const agentId = known.agent_id ?? null;
++  if (!agentExists(conn, agentId)) return null;
++  const taken = conn
++    .prepare("select 1 from budgets where scope = ? and ifnull(agent_id, '') = ?")
++    .get(known.scope ?? null, agentId ?? '');
++  return taken === undefined ? { ...known, created_at: 0, updated_at: 0 } : null;
++};
++
++/** A row naming an agent can only be restored while the agent exists (its FK). */
++function agentExists(conn: Database.Database, agentId: CoveredValue): boolean {
++  if (agentId === null) return true;
++  return conn.prepare('select 1 from agents where id = ?').get(agentId) !== undefined;
++}
+ 
+ export function unsandboxedTargetsEntry(platform: string): CoveredEntry {
+   return defaultEntry({
+@@ -170,6 +193,8 @@ export function unsandboxedTargetsEntry(platform: string): CoveredEntry {
+       ack_source: null,
+     }),
+     deleteAtDefault: true,
++    // A non-default row deleted after the load is restored (N9): all its columns are covered.
++    restoreRow: (_conn, known) => ({ ...known }),
+   });
+ }
+ 
+diff --git a/src/core/secrets/row-mac/entries/others.ts b/src/core/secrets/row-mac/entries/others.ts
+index e98df6b..d411d59 100644
+--- a/src/core/secrets/row-mac/entries/others.ts
++++ b/src/core/secrets/row-mac/entries/others.ts
+@@ -123,6 +123,8 @@ export const agentsEntry: CoveredEntry = defaultEntry({
+   columns: Object.keys(AGENT_DEFAULTS),
+   macColumn: 'perm_mac',
+   defaults: AGENT_DEFAULTS,
++  // A deleted agent grants nothing (N9): reported by the load, never restored.
++  restoresDeleted: () => false,
+   derived: { extra_dirs: extraDirsColumn },
+   narrower(column, a, b) {
+     switch (column) {
+@@ -166,6 +168,8 @@ const toolsBase = defaultEntry({
+   columns: ['classes_override', 'enabled'],
+   context: ['classes', 'origin'],
+   defaults: { classes_override: null, enabled: 1 },
++  // A deleted definition is not exposed (the registry reads no row as disabled; N9).
++  restoresDeleted: () => false,
+   narrower(column, a, b) {
+     if (column === 'enabled') return lowerFlag(a, b);
+     // More effective classes allow less: compared as sets, the union narrows (adv-m3 tools #1,
+@@ -219,6 +223,8 @@ export const guardrailSettingsEntry: CoveredEntry = defaultEntry({
+   narrower: (_column, a) => a,
+   narrowerAt: (key, _column, a, b) => narrowerSetting(key, a, b),
+   defaultFor: (row) => ({ key: row.key ?? null, value: settingDefault(String(row.key ?? '')) }),
++  // A `guardrails.*` row deleted after the load reads and is restored as its last value (N9).
++  restoreRow: (_conn, known) => ({ ...known, updated_at: 0, updated_by: 'system' }),
+ });
+ 
+ /**
+@@ -231,6 +237,8 @@ export const modelDefaultsEntry: CoveredEntry = defaultEntry({
+   key: ['id'],
+   columns: ['fallback_allow_crossing'],
+   defaults: { fallback_allow_crossing: 0 },
++  // A deleted row reads as consent withheld (N9).
++  restoresDeleted: () => false,
+   narrower: (_column, a, b) => lowerFlag(a, b),
+ });
+ 
+@@ -240,5 +248,7 @@ export const providerCredentialsEntry: CoveredEntry = defaultEntry({
+   key: ['id'],
+   columns: ['rotate_on_limit'],
+   defaults: { rotate_on_limit: 0 },
++  // A deleted row reads as consent withheld (N9).
++  restoresDeleted: () => false,
+   narrower: (_column, a, b) => lowerFlag(a, b),
+ });
+diff --git a/src/core/secrets/row-mac/load.ts b/src/core/secrets/row-mac/load.ts
+index 758e7ce..cb9221b 100644
+--- a/src/core/secrets/row-mac/load.ts
++++ b/src/core/secrets/row-mac/load.ts
+@@ -19,7 +19,7 @@ import { dataEpochOf } from './seal';
+ import { deleteCovered, insertRow, updateCovered } from './sql';
+ import { STATE_TABLE, readState, stateHash, stateMacValid } from './state';
+ import type { Trusted } from './trusted';
+-import type { Anchor, CoveredChangeInput, StateRow } from './types';
++import type { Anchor, CoveredChangeInput, CoveredEntry, Row, StateRow } from './types';
+ 
+ /**
+  * Verification at load (L03 §5.14; cache build and `vault.unlocked`). `guardrail_state` has two
+@@ -194,6 +194,7 @@ export async function runLoad(deps: LoadDeps): Promise<LoadStatus> {
+     overlay,
+     state,
+     merge: true,
++    restore: (entry, key) => restorable(deps, entry, key),
+   });
+   if (!isEmptyPlan(plan, state)) {
+     // The commit records the signed state as what decisions verify against.
+@@ -215,6 +216,20 @@ export async function runLoad(deps: LoadDeps): Promise<LoadStatus> {
+   return verdict.status;
+ }
+ 
++/**
++ * A covered row deleted after this process verified or signed it, restored at its last verified
++ * values when its entry can rebuild the full row (adv-m3 round 2 tools N9): a deleted budget, an
++ * `ask` rule, a `guardrails.*` setting, an `unsandboxed_targets` row.
++ */
++function restorable(deps: LoadDeps, entry: CoveredEntry, key: string): Row | undefined {
++  const known = deps.trusted.known(entry.table, key);
++  if (known === undefined || !entry.restoreRow) return undefined;
++  const keyColumn = entry.key[0] ?? 'id';
++  const withKey: Row = { ...known, [keyColumn]: key };
++  if (!(entry.restoresDeleted?.(withKey) ?? entry.kind === 'default')) return undefined;
++  return entry.restoreRow(deps.db.conn, withKey) ?? undefined;
++}
++
+ /** The covered values of every row the load found verified (adv-m3 tools #2). */
+ function rememberVerified(deps: LoadDeps, findings: readonly Finding[]) {
+   for (const f of findings) {
+diff --git a/src/core/secrets/row-mac/plan.ts b/src/core/secrets/row-mac/plan.ts
+index f2a5512..487597a 100644
+--- a/src/core/secrets/row-mac/plan.ts
++++ b/src/core/secrets/row-mac/plan.ts
+@@ -53,6 +53,11 @@ export function buildPlan(input: {
+   state: StateRow;
+   /** Merge the overlay (unlocked with the anchor reachable). */
+   merge: boolean;
++  /**
++   * The full row a deleted row is restored as (its last verified values, adv-m3 round 2 tools
++   * N9), or `undefined` when it cannot be (only reported).
++   */
++  restore?(entry: CoveredEntry, key: string): Row | undefined;
+ }): Plan {
+   const { registry, judgement, findings } = input;
+   const signAll = judgement.mode === 'reset_case' || judgement.mode === 'full_failure';
+@@ -68,15 +73,17 @@ export function buildPlan(input: {
+         ops.set(k, { kind: 'forget', entry: f.entry, key: f.key });
+         continue;
+       }
++      // Restored at its last verified values (N9) where its entry can rebuild it, else reported.
++      const restored = input.restore?.(f.entry, f.key);
+       resets.push({
+         table: f.entry.table,
+         key: f.key,
+         cause: 'deleted',
+-        action: 'removed',
++        action: restored ? 'kept_narrower' : 'removed',
+         found: {},
+         caps: true,
+       });
+-      const seeded = f.entry.seeded?.().find((s) => keyOf(f.entry, s) === f.key);
++      const seeded = restored ?? f.entry.seeded?.().find((s) => keyOf(f.entry, s) === f.key);
+       if (seeded) {
+         ops.set(k, { kind: 'insert', entry: f.entry, key: f.key, row: { ...seeded } });
+         live.set(k, seeded);
+diff --git a/src/core/secrets/row-mac/reader.ts b/src/core/secrets/row-mac/reader.ts
+index 9bc8ac8..eca9a00 100644
+--- a/src/core/secrets/row-mac/reader.ts
++++ b/src/core/secrets/row-mac/reader.ts
+@@ -4,7 +4,7 @@ import type { Db } from '../../db';
+ import type { CoveredRows } from '../covered-rows';
+ import { canonicalRow, keyOf, macColumnOf, narrowerOf } from '../covered-rows';
+ import type { Integrity } from './integrity';
+-import { applyOverlay, readOverlay } from './overlay';
++import { applyOverlay, isRevoked, readOverlay } from './overlay';
+ import { stateMacValid, readState } from './state';
+ import type { Trusted } from './trusted';
+ import type { CoveredEntry, Row } from './types';
+@@ -27,6 +27,13 @@ export interface CoveredReader {
+    * `unsandboxed_targets` row): `row` holds the default; only the overlay can narrow it.
+    */
+   absent(table: string, row: Row): Row | null;
++  /**
++   * Rows this process verified or signed that are gone from the table now (adv-m3 round 2 tools
++   * N9): a covered row deleted after the load must not widen. Each is the last verified covered
++   * values plus its key, only for rows whose presence narrows (`restoresDeleted`); finding any
++   * signals unverified (cap at `ask`, re-run the load, which restores and reports them).
++   */
++  missing(table: string): Row[];
+   /** True while every effective mode is capped at `ask` (L09 §5.1, §5.19). */
+   capAtAsk(): boolean;
+   /** True once grant rows may apply (unlocked and verified). */
+@@ -60,6 +67,24 @@ export function createCoveredReader(deps: {
+     return typeof mac === 'string' ? mac : undefined;
+   }
+ 
++  /** True when this process verified or signed a row under `key` (it should exist). */
++  function recorded(entry: CoveredEntry, key: string): boolean {
++    if (!loaded() || entry.role === 'state') return false;
++    const snap = deps.trusted.get();
++    return snap?.mode === 'versions' && snap.versions[entry.table]?.[key] !== undefined;
++  }
++
++  function exists(entry: CoveredEntry, key: string): boolean {
++    const keyColumn = entry.key[0] ?? 'id';
++    return (
++      deps.db.conn
++        .prepare(
++          `select 1 from ${entry.table} where ${keyColumn} = ?${entry.where ? ` and (${entry.where})` : ''}`,
++        )
++        .get(key) !== undefined
++    );
++  }
++
+   /** `guardrail_state`: the narrower of the stored row and what this process verified last. */
+   function stateRow(entry: CoveredEntry, narrowed: Row): Row {
+     const snap = deps.trusted.get();
+@@ -112,7 +137,40 @@ export function createCoveredReader(deps: {
+     absent(table, row) {
+       const entry = deps.registry.get(table);
+       if (!entry) return row;
+-      return applyOverlay(deps.registry, readOverlay(deps.db.conn), table, keyOf(entry, row), row);
++      const key = keyOf(entry, row);
++      const overlay = readOverlay(deps.db.conn);
++      const narrowed = applyOverlay(deps.registry, overlay, table, key, row);
++      // A row this process verified or signed and that is gone now was deleted after the load
++      // (N9): read as the narrower of the default and its last verified values, and reload.
++      if (narrowed === null || !recorded(entry, key) || isRevoked(overlay, table, key)) {
++        return narrowed;
++      }
++      deps.onUnverified();
++      const known = deps.trusted.known(table, key);
++      if (known === undefined) return narrowed;
++      const out: Row = { ...narrowed };
++      for (const column of entry.columns) {
++        out[column] = narrowerOf(entry, key, column, narrowed[column] ?? null, known[column] ?? null);
++      }
++      return out;
++    },
++    missing(table) {
++      const entry = deps.registry.get(table);
++      const snap = deps.trusted.get();
++      if (!entry || !loaded() || snap?.mode !== 'versions') return [];
++      const keyColumn = entry.key[0] ?? 'id';
++      const overlay = readOverlay(deps.db.conn);
++      const out: Row[] = [];
++      for (const key of Object.keys(snap.versions[table] ?? {})) {
++        if (exists(entry, key) || isRevoked(overlay, table, key)) continue;
++        const known = deps.trusted.known(table, key);
++        if (known === undefined) continue;
++        const row: Row = { ...known, [keyColumn]: key };
++        if (!(entry.restoresDeleted?.(row) ?? entry.kind === 'default')) continue;
++        out.push(applyOverlay(deps.registry, overlay, table, key, row) ?? row);
++      }
++      if (out.length > 0) deps.onUnverified();
++      return out;
+     },
+     capAtAsk: () => deps.integrity.capped() || deps.suspect(),
+     grantsApply: loaded,
+diff --git a/src/core/secrets/row-mac/types.ts b/src/core/secrets/row-mac/types.ts
+index cff08a9..708fb04 100644
+--- a/src/core/secrets/row-mac/types.ts
++++ b/src/core/secrets/row-mac/types.ts
+@@ -39,6 +39,17 @@ export interface CoveredEntry extends CoveredEntryShape<Row> {
+    * as a new row holding the narrowed default.
+    */
+   absentIsDefault?: boolean;
++  /**
++   * A row verified or signed and then deleted outside a covered write (adv-m3 round 2 tools N9):
++   * true when its presence narrows (a `default` row unless said otherwise; an `ask` rule), so
++   * readers keep reading its last verified values until the load restores it.
++   */
++  restoresDeleted?(row: Row): boolean;
++  /**
++   * The full insertable row the load restores a deleted row as (its last verified covered values
++   * plus the key are in `known`); `null` or absent: the load only reports it.
++   */
++  restoreRow?(conn: Database.Database, known: Row): Row | null;
+   /** `guardrail_state`: holds the epoch and `row_versions`; verified first, never in them. */
+   role?: 'state';
+   /**
+diff --git a/src/core/secrets/vault.ts b/src/core/secrets/vault.ts
+index e68ce90..078177e 100644
+--- a/src/core/secrets/vault.ts
++++ b/src/core/secrets/vault.ts
+@@ -131,6 +131,7 @@ export function createVault(deps: VaultDeps): Vault {
+     verifyRowMac: (table, key, canonical, mac) => bound().verifyRowMac(table, key, canonical, mac),
+     effectiveCovered: (table, row) => bound().reader.effective(table, { ...row }),
+     absentCovered: (table, row) => bound().reader.absent(table, { ...row }),
++    missingCovered: (table) => (rowMac ? rowMac.reader.missing(table) : []),
+     applyCovered: (tx, ticket) => bound().applyCovered(tx, ticket),
+     narrowCovered: (tx, table, key, column, value, by) =>
+       bound().narrow(tx, table, key, column, value, by),
+-- 
+2.43.0
+

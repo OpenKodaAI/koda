@@ -1,0 +1,31 @@
+From 74b0e10132b3e8e9a15304e329ca02c10f391f358cba2daccacc0ff0258d589d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 11:01:40 +0000
+Subject: [PATCH 2/6] core/engine: format the run watch (adv-m3 r2 N1)
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MNYTM7HbQfKgFzUSZ5fi31
+---
+ src/core/engine/runner/watch.ts | 6 +-----
+ 1 file changed, 1 insertion(+), 5 deletions(-)
+
+diff --git a/src/core/engine/runner/watch.ts b/src/core/engine/runner/watch.ts
+index d1b91c5..be6ebeb 100644
+--- a/src/core/engine/runner/watch.ts
++++ b/src/core/engine/runner/watch.ts
+@@ -82,11 +82,7 @@ export function createRunWatch(ctx: EngineCtx, commits: RunnerCommits): RunWatch
+   return {
+     settled: (runId, signal) => waitFor(runId, signal, (state) => !WAITING.has(state)),
+     async untilRunning(runId, signal) {
+-      const state = await waitFor(
+-        runId,
+-        signal,
+-        (s) => s === 'running' || TERMINAL.has(s),
+-      );
++      const state = await waitFor(runId, signal, (s) => s === 'running' || TERMINAL.has(s));
+       return state === 'aborted' ? 'aborted' : state === 'running' ? 'running' : 'ended';
+     },
+     steers(runId, onSteer) {
+-- 
+2.43.0
+

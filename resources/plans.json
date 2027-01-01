@@ -1,0 +1,23 @@
+[
+  {
+    "key": "claude-pro",
+    "brand": "anthropic",
+    "name": "Claude Pro",
+    "listMonthlyMicro": 20000000,
+    "effectiveFrom": "2026-12-11"
+  },
+  {
+    "key": "claude-max",
+    "brand": "anthropic",
+    "name": "Claude Max",
+    "listMonthlyMicro": 100000000,
+    "effectiveFrom": "2026-12-11"
+  },
+  {
+    "key": "claude-ultra",
+    "brand": "anthropic",
+    "name": "Claude Ultra",
+    "listMonthlyMicro": 200000000,
+    "effectiveFrom": "2026-12-11"
+  }
+]

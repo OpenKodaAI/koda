@@ -1,0 +1,59 @@
+{
+  "status": {
+    "off": "As atualizações ficam desligadas em versões de desenvolvimento.",
+    "idle": "O Koda procura uma nova versão a cada seis horas.",
+    "checking": "Verificando atualizações…",
+    "current": "Você está em dia — o Koda {{version}} é a versão mais recente.",
+    "available": "O Koda {{version}} está disponível.",
+    "availableSize": "O Koda {{version}} está disponível ({{size}}).",
+    "downloading": "Baixando o Koda {{version}}: {{pct}}%",
+    "ready": "O Koda {{version}} está pronto. Reinicie o Koda para usá-lo.",
+    "waiting": "O Koda {{version}} entra assim que nenhum agente estiver trabalhando.",
+    "checkFailed": "Não foi possível verificar atualizações.",
+    "verifyFailed": "A atualização falhou na verificação.",
+    "stale": "As informações de atualização podem estar desatualizadas.",
+    "rolledBack": "O Koda {{version}} foi revertido neste computador."
+  },
+  "firstStart": {
+    "darwin": "Esta cópia não é assinada. Depois de instalar, o macOS recusa a primeira abertura: abra Ajustes do Sistema, Privacidade e Segurança, e escolha “Abrir Mesmo Assim”.",
+    "win32": "Esta cópia não é assinada. O Windows pode avisar na primeira abertura: escolha “Mais informações” e depois “Executar assim mesmo”."
+  },
+  "actions": {
+    "check": "Verificar agora",
+    "retry": "Tentar de novo",
+    "download": "Baixar",
+    "notes": "Novidades",
+    "restart": "Reiniciar para atualizar",
+    "installAnyway": "Instalar mesmo assim",
+    "cancelWait": "Não reiniciar sozinho"
+  },
+  "gate": {
+    "title_one": "{{count}} agente está trabalhando",
+    "title_other": "{{count}} agentes estão trabalhando",
+    "title_unknown": "Os agentes ainda estão trabalhando",
+    "text": "O Koda precisa reiniciar para atualizar. O que os agentes fazem agora para, e você pode retomar depois.",
+    "force": "Parar agentes e atualizar",
+    "idle": "Reiniciar quando estiver livre",
+    "cancel": "Cancelar"
+  },
+  "toast": {
+    "ready": "Atualização pronta",
+    "readyText": "O Koda {{version}} foi baixado.",
+    "restart": "Reiniciar agora",
+    "whenIdle": "Há agentes trabalhando. O Koda pode reiniciar quando terminarem.",
+    "available": "O Koda {{version}} está disponível",
+    "download": "Baixar",
+    "updated": "Atualizado para o Koda {{version}}",
+    "whatsNew": "Novidades",
+    "idle": "Reiniciar quando estiver livre"
+  },
+  "safe": {
+    "region": "Modo de segurança",
+    "text": "O Koda está no modo de segurança, porque parou várias vezes. Automações, acesso remoto e conexões estão desligados. Seus dados estão aqui.",
+    "restart": "Reiniciar normalmente",
+    "export": "Exportar diagnóstico"
+  },
+  "goBack": {
+    "button": "Voltar ao Koda {{version}}"
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "title": "Barra de status",
+  "usage": {
+    "chip": "Uso de {{provider}}",
+    "more": "Mais {{count}} provedores",
+    "used": "{{percent}} usado",
+    "left": "{{percent}} restante",
+    "resetsIn": "Renova em {{time}}",
+    "plan": "Plano {{plan}}",
+    "warning": "Perto do limite",
+    "critical": "Quase no fim: os agentes param em 100%",
+    "refresh": "Atualizar",
+    "refreshed": "Uso atualizado",
+    "manage": "Gerenciar provedores",
+    "showUsed": "Mostrar usado",
+    "showRemaining": "Mostrar restante",
+    "moreSuffix": "provedores a mais",
+    "asOf": "Última leitura: {{time}}",
+    "unknown": "Esta CLI não informa os limites de uso.",
+    "unknownShort": "Não informado"
+  },
+  "agents": {
+    "label": "{{count}} em execução",
+    "title": "Agentes trabalhando",
+    "none": "Ninguém está trabalhando agora.",
+    "stop": "Parar",
+    "stopped": "{{name}} parou",
+    "elapsed": "há {{time}}",
+    "running": "em execução",
+    "unnamed": "Um agente",
+    "screen": "controlando a tela",
+    "browser": "usando o navegador"
+  },
+  "needsYou": {
+    "title": "Esperando por você",
+    "open": "Abrir",
+    "inbox": "Abrir caixa de entrada",
+    "suffix": "esperando você",
+    "more_one": "mais {{count}} na caixa de entrada",
+    "more_other": "mais {{count}} na caixa de entrada"
+  },
+  "today": {
+    "label": "Hoje",
+    "title": "Hoje até agora",
+    "tokens": "tok",
+    "input": "Entrada",
+    "output": "Saída",
+    "cached": "Em cache",
+    "topModels": "Modelos mais usados",
+    "reports": "Abrir relatórios",
+    "equivalent": "{{cost}} a preços de API (estimativa)",
+    "partial_one": "Parcial: {{count}} chamada ainda sem preço",
+    "partial_other": "Parcial: {{count}} chamadas ainda sem preço",
+    "cliTurns_one": "{{count}} turno de CLI",
+    "cliTurns_other": "{{count}} turnos de CLI",
+    "noModels": "Nenhuma chamada de modelo hoje.",
+    "partialShort": "No mínimo:",
+    "estimatedShort": "inclui estimativas",
+    "estimated_one": "{{count}} requisição é uma estimativa (o provedor não informou o uso)",
+    "estimated_other": "{{count}} requisições são estimativas (o provedor não informou o uso)",
+    "equivalentUnknown": "O trabalho da assinatura não tem preço de API conhecido.",
+    "excludesHostNever": "Não inclui o trabalho em {{host}}."
+  },
+  "branch": {
+    "ahead": "{{count}} à frente",
+    "behind": "{{count}} atrás",
+    "ci": {
+      "passing": "Verificações passando",
+      "failing": "Verificações falhando",
+      "pending": "Verificações rodando",
+      "unknown": "Verificações desconhecidas"
+    },
+    "open": "Abrir alterações",
+    "prefix": "Branch"
+  },
+  "terminals": {
+    "title": "Terminais",
+    "running": "Rodando",
+    "idle": "Parado",
+    "none": "Nenhuma sessão de terminal.",
+    "unit": "terminais"
+  },
+  "ports": {
+    "title": "Portas abertas",
+    "open": "Abrir",
+    "unit": "portas",
+    "openPort": "Abrir a porta {{port}}"
+  },
+  "memory": {
+    "title": "Memória",
+    "process": {
+      "renderer": "Interface",
+      "main": "Processo do app",
+      "agents": "Runtime dos agentes",
+      "terminals": "Terminais",
+      "core": "Core"
+    },
+    "names": {
+      "app": "App do Koda",
+      "window": "Janela",
+      "graphics": "Gráficos",
+      "utility": "Serviços do app",
+      "launcher": "Inicializador de processos",
+      "sandbox": "Auxiliar da sandbox",
+      "plugin": "Plugin",
+      "unknown": "Outro processo",
+      "core": "Koda Core",
+      "runtime": "Runtime de agente",
+      "mcp": "Servidor MCP",
+      "browser": "Navegador dos agentes",
+      "tool": "Comando de agente",
+      "terminal": "Terminal",
+      "git": "Git",
+      "embedder": "Indexação de texto",
+      "lsp": "Servidor de linguagem de código"
+    },
+    "resident": "Memória",
+    "unavailable": "Não disponível neste sistema",
+    "staleAt": "Sem medição desde {{time}}",
+    "cpu": "{{percent}} de CPU",
+    "count_one": "{{count}} processo",
+    "count_other": "{{count}} processos",
+    "largest": "Maiores processos",
+    "columns": {
+      "group": "Parte do Koda",
+      "count": "Processos",
+      "cpu": "Processador",
+      "memory": "Memória"
+    }
+  },
+  "hosts": {
+    "label": "{{online}} hosts online, {{total}} no total",
+    "short_one": "{{count}} host",
+    "short_other": "{{count}} hosts",
+    "title": "Hosts",
+    "own": {
+      "linked_one": "{{count}} automação instalada",
+      "linked_other": "{{count}} automações instaladas",
+      "running-on-its-own_one": "Executa {{count}} automação por conta própria · última sincronização {{time}}",
+      "running-on-its-own_other": "Executa {{count}} automações por conta própria · última sincronização {{time}}",
+      "likely-stopped-offline-limit": "Provavelmente parou (limite sem conexão atingido {{time}})",
+      "paused-envelope": "Em pausa: orçamento de autonomia esgotado"
+    },
+    "raise": "Aumentar",
+    "raiseLabel": "Aumentar o orçamento de autonomia de {{name}}",
+    "manage": "Gerenciar hosts",
+    "lastSeen": "Visto {{time}}",
+    "runs_one": "{{count}} execução",
+    "runs_other": "{{count}} execuções"
+  },
+  "sync": {
+    "label": "Sincronização: {{state}}",
+    "title": "Sincronização",
+    "state": {
+      "synced": "Em dia",
+      "syncing": "Sincronizando…",
+      "offline": "Offline"
+    },
+    "last": "Última sincronização {{time}}",
+    "now": "Sincronizar agora",
+    "failing_one": "{{count}} com falha",
+    "failing_other": "{{count}} com falha",
+    "never": "nunca",
+    "kind": {
+      "forge": "Pull requests e verificações",
+      "knowledge": "Fontes de conhecimento",
+      "integration-events": "Eventos de integrações",
+      "task-sync": "Tarefas",
+      "host-log": "Atividade dos hosts",
+      "host-autonomy": "Trabalho feito nos hosts",
+      "catalogue": "Lista de modelos"
+    }
+  },
+  "notifications": {
+    "label": "Notificações",
+    "unread": "{{count}} notificações não lidas",
+    "title": "Notificações",
+    "empty": "Tudo em dia por aqui.",
+    "all": "Abrir caixa de entrada"
+  },
+  "commands": {
+    "toggleDetail": "Barra de status: alternar compacta / detalhada",
+    "toggleUsage": "Barra de status: mostrar uso usado / restante"
+  },
+  "killSwitch": {
+    "label": "Interruptor de emergência",
+    "title": "Interruptor de emergência",
+    "on": "Interruptor ligado",
+    "hint": "Pausa todos os agentes. Nada se perde.",
+    "engagedHint": "Todos os agentes estão pausados. Soltar não retoma nada sozinho.",
+    "engage": "Pausar tudo",
+    "release": "Soltar",
+    "engaged": "Interruptor ligado: todos os agentes estão pausados",
+    "released": "Interruptor solto",
+    "releaseTitle": "Soltar o interruptor de emergência?",
+    "releaseBody": "Nada retoma sozinho. Estas execuções continuam pausadas até você retomá-las:",
+    "releaseBodyNone": "Nada retoma sozinho. Nenhuma execução está pausada.",
+    "sandbox": "Sandbox: {{status}}",
+    "sandboxStatus": {
+      "active": "ligado",
+      "unavailable": "indisponível",
+      "unsandboxed": "desligado",
+      "not_applicable": "não necessário aqui"
+    },
+    "owed": {
+      "kill-switch": "Vai parar o trabalho em {{name}} quando reconectar",
+      "uninstall_one": "{{name}} ainda pode executar {{count}} automação até reconectar",
+      "uninstall_other": "{{name}} ainda pode executar {{count}} automações até reconectar",
+      "pause_one": "{{name}} ainda pode executar {{count}} automação em pausa até reconectar",
+      "pause_other": "{{name}} ainda pode executar {{count}} automações em pausa até reconectar",
+      "control_one": "{{count}} mudança chegará a {{name}} quando reconectar",
+      "control_other": "{{count}} mudanças chegarão a {{name}} quando reconectar"
+    }
+  },
+  "list": {
+    "failed": "Não foi possível carregar a lista."
+  },
+  "today_excludes_host": "Não inclui o trabalho em {{host}} desde a última sincronização ({{time}}).",
+  "remote": {
+    "label": "O acesso remoto está ligado",
+    "broken": "O acesso remoto não funciona agora.",
+    "devices_one": "{{count}} dispositivo",
+    "devices_other": "{{count}} dispositivos",
+    "none": "Nenhum dispositivo pareado.",
+    "manage": "Gerenciar dispositivos",
+    "paired": "Dispositivos pareados",
+    "seen": "Visto {{time}}",
+    "never": "Nunca conectou",
+    "connected_one": "{{count}} conectado",
+    "connected_other": "{{count}} conectados"
+  }
+}

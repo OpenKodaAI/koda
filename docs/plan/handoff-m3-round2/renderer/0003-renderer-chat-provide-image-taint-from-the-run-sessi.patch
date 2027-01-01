@@ -1,0 +1,218 @@
+From 5fd2626ddc1116e2bfee83f5913f510270eaa5d25cc56068214c100f6fc68d56 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 10:59:39 +0000
+Subject: [PATCH 3/7] renderer/chat: provide image taint from the run
+ sessionTaint so "Always load from this host" takes effect
+
+The mock Core serves sessionTaint (clean). Absent or not clean keeps the click. media.listHosts is not in the contract: the allowed hosts stay the result of media.addHost in this window.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MNYTM7HbQfKgFzUSZ5fi31
+---
+ .../src/features/chat/components/ChatView.tsx |  5 +-
+ .../components/ConversationTaint.test.tsx     | 97 +++++++++++++++++++
+ .../chat/components/ConversationTaint.tsx     | 36 +++++++
+ .../components/blocks/media/RemoteImage.tsx   |  6 +-
+ .../src/services/mock-core/simulator/runs.ts  |  2 +
+ 5 files changed, 142 insertions(+), 4 deletions(-)
+ create mode 100644 src/renderer/src/features/chat/components/ConversationTaint.test.tsx
+ create mode 100644 src/renderer/src/features/chat/components/ConversationTaint.tsx
+
+diff --git a/src/renderer/src/features/chat/components/ChatView.tsx b/src/renderer/src/features/chat/components/ChatView.tsx
+index e431b8b..d80f0eb 100644
+--- a/src/renderer/src/features/chat/components/ChatView.tsx
++++ b/src/renderer/src/features/chat/components/ChatView.tsx
+@@ -1,3 +1,4 @@
++import { ConversationTaint } from './ConversationTaint';
+ import { useMemo } from 'react';
+ import type {
+   Agent,
+@@ -116,7 +117,9 @@ export function ChatView({
+           <ChatSession conversationId={conversation.id} />
+           <ChatHeader />
+           <div className="relative flex min-h-0 flex-1 flex-col">
+-            {empty ? <EmptyConversation /> : <Transcript />}
++            <ConversationTaint conversationId={conversation.id}>
++              {empty ? <EmptyConversation /> : <Transcript />}
++            </ConversationTaint>
+           </div>
+           <ComposerDock />
+           <ChatRightPanel />
+diff --git a/src/renderer/src/features/chat/components/ConversationTaint.test.tsx b/src/renderer/src/features/chat/components/ConversationTaint.test.tsx
+new file mode 100644
+index 0000000..b088c01
+--- /dev/null
++++ b/src/renderer/src/features/chat/components/ConversationTaint.test.tsx
+@@ -0,0 +1,97 @@
++import { act, fireEvent, render, screen } from '@testing-library/react';
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import { TooltipProvider } from '@/design-system/primitives';
++import { DataLayerProvider } from '@/services';
++import { setDataLayerForTests } from '@/services/data/runtime';
++import { createHarness, wrapClient, type Harness } from '@/services/data/test-harness';
++import { initI18n } from '@/shared/i18n';
++import { RemoteImage } from './blocks/media/RemoteImage';
++import { resetRemoteImages } from './blocks/media/remote-images';
++import { useChatStore } from '../store/chat-store';
++import { ConversationTaint, imageTaint } from './ConversationTaint';
++
++initI18n({}, 'en');
++
++const RUN = 'run_01JM0CK0000000000000000001';
++const first = { url: 'https://img.example.com/a.png', host: 'img.example.com' };
++const second = { url: 'https://img.example.com/b.png', host: 'img.example.com' };
++let harness: Harness;
++
++function start(sessionTaint: 'clean' | 'exposed' | 'tainted' | undefined) {
++  harness = createHarness({
++    target: 'web',
++    params: 'live=off',
++    client: (core) =>
++      wrapClient(core.client, (path, call) =>
++        path === 'runs.get'
++          ? () => Promise.resolve(sessionTaint === undefined ? {} : { sessionTaint })
++          : call,
++      ),
++  });
++  setDataLayerForTests(harness.layer);
++  useChatStore.setState({
++    chats: {
++      cnv_a: { transcript: { runs: { [RUN]: { state: 'completed' } } } } as never,
++    },
++  });
++}
++
++beforeEach(() => {
++  vi.useFakeTimers({ shouldAdvanceTime: true });
++  resetRemoteImages();
++});
++afterEach(() => {
++  setDataLayerForTests(undefined);
++  useChatStore.setState({ chats: {} });
++  vi.useRealTimers();
++});
++
++const settle = () => act(() => vi.advanceTimersByTimeAsync(500));
++const show = (node: React.ReactNode) =>
++  render(
++    <TooltipProvider>
++      <DataLayerProvider layer={harness.layer}>{node}</DataLayerProvider>
++    </TooltipProvider>,
++  );
++
++async function allowHostThenShowSecond() {
++  const one = show(<RemoteImage remote={first} alt="A" />);
++  fireEvent.click(screen.getByRole('button', { name: 'Always load from img.example.com' }));
++  fireEvent.click(await screen.findByRole('button', { name: 'Always load' }));
++  await settle();
++  one.unmount();
++  const two = show(
++    <ConversationTaint conversationId="cnv_a">
++      <RemoteImage remote={second} alt="B" />
++    </ConversationTaint>,
++  );
++  await settle();
++  return two;
++}
++
++describe('imageTaint', () => {
++  it('only "clean" is clean; absent is unknown, never clean', () => {
++    expect(imageTaint('clean')).toBe('clean');
++    expect(imageTaint('exposed')).toBe('tainted');
++    expect(imageTaint('tainted')).toBe('tainted');
++    expect(imageTaint(undefined)).toBe('unknown');
++  });
++});
++
++describe('"Always load from this host" has a visible effect (adv-m3 round 2 N6)', () => {
++  it('another image of that host loads without a click in a clean run', async () => {
++    start('clean');
++    const { container } = await allowHostThenShowSecond();
++    expect(container.querySelector('img')).not.toBeNull();
++  });
++
++  it('but still asks in a tainted run', async () => {
++    start('tainted');
++    expect((await allowHostThenShowSecond()).container.querySelector('img')).toBeNull();
++  });
++
++  it('and when the Core does not say (an older Core)', async () => {
++    start(undefined);
++    expect((await allowHostThenShowSecond()).container.querySelector('img')).toBeNull();
++  });
++});
+diff --git a/src/renderer/src/features/chat/components/ConversationTaint.tsx b/src/renderer/src/features/chat/components/ConversationTaint.tsx
+new file mode 100644
+index 0000000..b996129
+--- /dev/null
++++ b/src/renderer/src/features/chat/components/ConversationTaint.tsx
+@@ -0,0 +1,36 @@
++import type { ReactNode } from 'react';
++import { useQuery } from '@/services';
++import { useChatStore } from '../store/chat-store';
++import { ImageTaintContext } from './blocks/media/RemoteImage';
++
++type Taint = 'unknown' | 'clean' | 'tainted';
++
++/**
++ * What a remote image may do without a click depends on the taint of the session that wrote it
++ * (L03 §5.10, L09 §5.15). Only a `clean` session counts as clean; `exposed` and `tainted` do not,
++ * and a Core that does not say (absent) is not clean either.
++ */
++export function imageTaint(sessionTaint: 'clean' | 'exposed' | 'tainted' | undefined): Taint {
++  if (sessionTaint === undefined) return 'unknown';
++  return sessionTaint === 'clean' ? 'clean' : 'tainted';
++}
++
++/** Provides `ImageTaintContext` from the newest run of the conversation (`RunView.sessionTaint`). */
++export function ConversationTaint({
++  conversationId,
++  children,
++}: {
++  conversationId: string;
++  children: ReactNode;
++}) {
++  const runId = useChatStore((state) => {
++    const ids = Object.keys(state.chats[conversationId]?.transcript.runs ?? {});
++    return ids[ids.length - 1];
++  });
++  const run = useQuery(
++    'runs.get',
++    { id: (runId ?? 'run_') as `run_${string}` },
++    { enabled: runId !== undefined },
++  );
++  return <ImageTaintContext value={imageTaint(run.data?.sessionTaint)}>{children}</ImageTaintContext>;
++}
+diff --git a/src/renderer/src/features/chat/components/blocks/media/RemoteImage.tsx b/src/renderer/src/features/chat/components/blocks/media/RemoteImage.tsx
+index 6e1ff16..147310d 100644
+--- a/src/renderer/src/features/chat/components/blocks/media/RemoteImage.tsx
++++ b/src/renderer/src/features/chat/components/blocks/media/RemoteImage.tsx
+@@ -7,9 +7,9 @@ import { alwaysLoadHost, loadOnce, proxyUrl, useRemoteImages } from './remote-im
+ 
+ /**
+  * Whether the run that wrote the content is known to be clean (L09 taint). In a tainted run even an
+- * allow-listed image needs a click (L03 §5.10); the Core does not tell the renderer a run's taint
+- * yet, so the default is "unknown", which counts as tainted: an image loads without a click only
+- * where the content is known clean.
++ * allow-listed image needs a click (L03 §5.10). `ConversationTaint` provides it from the newest
++ * run's `sessionTaint`; where it is absent the value is "unknown", which counts as tainted: an
++ * image loads without a click only where the content is known clean.
+  */
+ export const ImageTaintContext = createContext<'unknown' | 'clean' | 'tainted'>('unknown');
+ 
+diff --git a/src/renderer/src/services/mock-core/simulator/runs.ts b/src/renderer/src/services/mock-core/simulator/runs.ts
+index 67c6ec3..e6d230e 100644
+--- a/src/renderer/src/services/mock-core/simulator/runs.ts
++++ b/src/renderer/src/services/mock-core/simulator/runs.ts
+@@ -93,6 +93,8 @@ export class MockRuns {
+       startedAt: null,
+       endedAt: null,
+       updatedAt: at,
++      // The mock replies from fixtures, never from fetched content: its session is clean.
++      sessionTaint: 'clean',
+     };
+     this.deps.sessions.putRun(log, run);
+     this.replies.set(id, reply);
+-- 
+2.43.0
+

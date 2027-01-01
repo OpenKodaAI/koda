@@ -1,0 +1,30 @@
+/*
+ * What stands on a drawing. Adapted from Nocthly (https://github.com/ryan-mf-eloy/nocthly),
+ * Models/ModelChip.swift. MIT, see ./LICENSE-nocthly.txt. The ground is dark in both themes, so
+ * the ink is white in both and not a token.
+ */
+.effort-ink {
+  color: rgb(255 255 255);
+}
+
+.effort-ink-quiet {
+  color: rgb(255 255 255 / 0.6);
+}
+
+/* Over the drawing and under the name. */
+.effort-chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  transition: background 0.12s ease-out;
+}
+
+.effort-chip:hover::before {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.effort-chip[data-state='open']::before {
+  background: rgb(255 255 255 / 0.12);
+}

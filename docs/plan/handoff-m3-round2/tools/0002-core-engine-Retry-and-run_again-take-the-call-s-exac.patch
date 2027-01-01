@@ -1,0 +1,185 @@
+From 0db6eccb081efa2fbfda1c4d058f92b96b935656adfad0c14f78355571c77bd2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 11:10:48 +0000
+Subject: [PATCH 2/4] core/engine: Retry and run_again take the call's exact
+ args (round 2 N7)
+
+The one edit in call-approvals.ts: the resolver offers replayArgs (T's sealed
+copy). A Retry grant runs the exact args instead of the redacted args_json; an
+allow with no waiter (Retry) and a run_again answer are refused in the answer's
+transaction with vault.locked / vault.unreadable when the exact args cannot be
+read, so the card stays and "it happened" / "skip" remain. decideAgain is left
+to the guardrails fixer (it reads the same replayArgs accessor).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MNYTM7HbQfKgFzUSZ5fi31
+---
+ src/core/api/compose/runner.ts                |  1 +
+ src/core/engine/runner/call-approvals.test.ts | 53 ++++++++++++++++++-
+ src/core/engine/runner/call-approvals.ts      | 28 ++++++++--
+ 3 files changed, 78 insertions(+), 4 deletions(-)
+
+diff --git a/src/core/api/compose/runner.ts b/src/core/api/compose/runner.ts
+index d90e10d..f283642 100644
+--- a/src/core/api/compose/runner.ts
++++ b/src/core/api/compose/runner.ts
+@@ -140,6 +140,7 @@ export function buildRunner(
+         results.set(call.stepId, outcome);
+         return outcome;
+       },
++      replayArgs: (stepId) => pipeline().replayArgs(stepId),
+     }),
+     logger: k.logger,
+   });
+diff --git a/src/core/engine/runner/call-approvals.test.ts b/src/core/engine/runner/call-approvals.test.ts
+index 25f6e5d..578a13f 100644
+--- a/src/core/engine/runner/call-approvals.test.ts
++++ b/src/core/engine/runner/call-approvals.test.ts
+@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+ import type { Approvals } from '../../guardrails';
+ import { migratedTestDb } from '../../db/testing';
+ import { engineHarness, type EngineHarness } from '../runs/testing';
+-import { createCallApprovals } from './call-approvals';
++import { createCallApprovals, type UnknownResolver as UnknownResolverOf } from './call-approvals';
+ 
+ /** The call side of approvals (L06 row 13) over S's real engine core (temp database). */
+ 
+@@ -135,3 +135,54 @@ describe('call approvals: Retry grants (adv-m3 engine #1)', () => {
+     expect(seen).toEqual([facts, facts]);
+   });
+ });
++
++describe('call approvals: replay uses the exact args (adv-m3 round 2 tools N7)', () => {
++  const EXACT = { path: '/out/a.md', content: 'Authorization: Bearer abcdefghijklmnop' };
++
++  function withReplay(replay: () => ReturnType<NonNullable<UnknownResolverOf['replayArgs']>>) {
++    const ran: unknown[] = [];
++    const calls = createCallApprovals({
++      ctx: h.ctx,
++      transitions: h.core.transitions,
++      approvals: {} as Approvals,
++      decide: () => ({ decision: 'ask', reasonCodes: [] }) as never,
++      unknown: () => ({
++        resolveUnknown: () => undefined,
++        runAgain: (call) => {
++          ran.push(call);
++          return Promise.resolve(undefined);
++        },
++        replayArgs: replay,
++      }),
++    });
++    return { calls, ran };
++  }
++
++  it('a Retry grant runs the exact args, not the stored copy', () => {
++    const { conversationId } = h.addAgent('Ada');
++    const { runId } = h.send(conversationId, 'write it');
++    const stepId = waitingCall(runId);
++    const { calls } = withReplay(() => ({ kind: 'ok', args: EXACT }));
++    h.db.write((tx) => calls.calls.settle(stepId, { kind: 'allow' }, tx));
++    expect(calls.takeGrants(runId)[0]?.args).toEqual(EXACT);
++  });
++
++  it('Retry and run_again are refused with the catalogued code when the args cannot be read', () => {
++    const { conversationId } = h.addAgent('Ada');
++    const { runId } = h.send(conversationId, 'write it');
++    const stepId = waitingCall(runId);
++    const { calls, ran } = withReplay(() => ({ kind: 'unavailable', code: 'vault.locked' }));
++    expect(() => h.db.write((tx) => calls.calls.settle(stepId, { kind: 'allow' }, tx))).toThrow(
++      expect.objectContaining({ code: 'vault.locked' }),
++    );
++    expect(calls.takeGrants(runId)).toEqual([]);
++    expect(() => h.db.write((tx) => calls.calls.resolveUnknown(stepId, 'run_again', tx))).toThrow(
++      expect.objectContaining({ code: 'vault.locked' }),
++    );
++    expect(ran).toEqual([]);
++    // "It happened" and "skip" never need the args.
++    expect(() =>
++      h.db.write((tx) => calls.calls.resolveUnknown(stepId, 'happened', tx)),
++    ).not.toThrow();
++  });
++});
+diff --git a/src/core/engine/runner/call-approvals.ts b/src/core/engine/runner/call-approvals.ts
+index c2784f1..6149492 100644
+--- a/src/core/engine/runner/call-approvals.ts
++++ b/src/core/engine/runner/call-approvals.ts
+@@ -10,8 +10,8 @@ import type {
+   DecisionInput,
+   RaiseApprovalInput,
+ } from '../../guardrails';
+-import type { Logger } from '../../kernel';
+-import type { ToolApprovals, ToolCallRequest } from '../../tools';
++import { KodaError, type Logger } from '../../kernel';
++import type { ReplayArgs, ToolApprovals, ToolCallRequest } from '../../tools';
+ import type { EngineCtx } from '../runs/context';
+ import type { RunTransitions } from '../runs/ports';
+ 
+@@ -29,6 +29,11 @@ type WaitResult = ApprovalAnswer | 'expired' | 'cancelled';
+ export interface UnknownResolver {
+   resolveUnknown(stepId: string, answer: 'happened' | 'skip'): unknown;
+   runAgain(call: ToolCallRequest, signal: AbortSignal): Promise<unknown>;
++  /**
++   * The exact args of a recorded call (T's sealed copy, never the redacted `args_json`; adv-m3
++   * round 2 tools N7). A resolver without it (engine unit tests) replays `args_json`.
++   */
++  replayArgs?(stepId: string): ReplayArgs;
+ }
+ 
+ export interface CallApprovals {
+@@ -119,6 +124,14 @@ export function createCallApprovals(deps: {
+     const parsed = ClassesSchema.safeParse(JSON.parse(r.classes));
+     return parsed.success ? parsed.data : [];
+   };
++  /** A replay needs the call's exact args: refused with their code when they cannot be read. */
++  const replayOf = (stepId: string, r: CallRow): ReplayArgs =>
++    deps.unknown().replayArgs?.(stepId) ?? { kind: 'ok', args: argsOf(r) };
++  const exactArgs = (stepId: string, r: CallRow): Record<string, unknown> => {
++    const exact = replayOf(stepId, r);
++    if (exact.kind === 'ok') return exact.args;
++    throw new KodaError(exact.code, { params: { reason: 'call_args' } });
++  };
+   const argsOf = (r: CallRow): Record<string, unknown> => {
+     const parsed = z.record(z.string(), z.unknown()).safeParse(JSON.parse(r.args_json));
+     return parsed.success ? parsed.data : {};
+@@ -210,6 +223,7 @@ export function createCallApprovals(deps: {
+         // grant exists only once the answer commits: a rolled-back answer grants nothing.
+         const r = row(stepId);
+         if (r) {
++          exactArgs(stepId, r);
+           tx.afterCommit(() => {
+             const set = grants.get(r.run_id) ?? new Set<string>();
+             set.add(stepId);
+@@ -220,6 +234,9 @@ export function createCallApprovals(deps: {
+       resolve(stepId, result, tx);
+     },
+     resolveUnknown(stepId, resolution, tx) {
++      // `run_again` only with the exact args; else the answer is refused and the card stays.
++      const r0 = resolution === 'run_again' ? row(stepId) : undefined;
++      if (r0) exactArgs(stepId, r0);
+       tx.afterCommit(() => {
+         const resolver = deps.unknown();
+         if (resolution === 'run_again') {
+@@ -298,6 +315,11 @@ export function createCallApprovals(deps: {
+       for (const stepId of set ?? []) {
+         const r = row(stepId);
+         if (!r) continue;
++        const exact = replayOf(stepId, r);
++        if (exact.kind !== 'ok') {
++          deps.logger?.warn('retry grant without its exact args', { stepId, code: exact.code });
++          continue;
++        }
+         const next = ctx.ids.next('stp');
+         allowed.set(next, { toolName: r.tool_name, argsDigest: r.args_digest });
+         out.push({
+@@ -308,7 +330,7 @@ export function createCallApprovals(deps: {
+           toolName: r.tool_name,
+           // A new call of the run: keyed by its own step id in the history (L07 §5.1).
+           providerCallId: null,
+-          args: argsOf(r),
++          args: exact.args,
+         });
+       }
+       return out;
+-- 
+2.43.0
+

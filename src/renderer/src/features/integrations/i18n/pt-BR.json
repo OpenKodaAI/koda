@@ -1,0 +1,1120 @@
+{
+  "core": {
+    "identity": "Verificando a identidade da conta…",
+    "starting": "Iniciando…",
+    "webhooks": "Nova automação",
+    "method": "Método de conexão",
+    "guide": "Abrir guia de configuração",
+    "manifest": "Copiar manifesto do Slack",
+    "copy": "Copiar código",
+    "open": "Abrir {{host}}",
+    "expires": "Expira em",
+    "region": "Região",
+    "name": "Nome da conta",
+    "handle": "Identificador ou e-mail",
+    "later": "Disponível em uma atualização futura",
+    "failed": "A verificação falhou. Revise o serviço antes de conectar.",
+    "github": "O Koda remove o acesso local. Revogue o aplicativo OAuth ou o token no GitHub. Seu login na CLI continua ativo.",
+    "tools": "Ferramentas aprovadas",
+    "uncovered": "Ferramentas fora destas permissões",
+    "check": "Verificar conexão",
+    "allow": "Permitir em hosts",
+    "onlyEvents": "Só a chave de API para eventos vai para um host. O login fica neste computador.",
+    "revoke": "Revogar",
+    "revoked": "Já revoguei",
+    "hosts": "Hosts",
+    "manual": "Abrir página de revogação",
+    "events": "Chave de API para eventos",
+    "clear": "Remover chave",
+    "reply": "Permitir respostas na mesma conversa sem aprovação",
+    "attention": "{{name}} · {{account}} precisa de atenção",
+    "cancelled": "Conexão cancelada",
+    "failedFlow": "Conexão interrompida. Tente novamente.",
+    "baseUrl": "URL do servidor ou site",
+    "copied": "Copiado",
+    "copyFailed": "Não foi possível copiar",
+    "pending": "Conectando…",
+    "sync": "Sincronizar",
+    "retry": "Tentar novamente",
+    "client": "ID do cliente do aplicativo",
+    "clientSecret": "Segredo do cliente (opcional)",
+    "authorize": "Autorizar novamente",
+    "unavailableMethod": "Indisponível para esta conexão",
+    "status": {
+      "active": "Ativo",
+      "push_owed": "Envio pendente",
+      "needs_reauthorize": "Requer autorização",
+      "revoke_owed": "Revogação pendente",
+      "revoked": "Revogado"
+    },
+    "applicationKey": "com chave de aplicativo",
+    "ownApiKey": "com sua própria chave de API",
+    "methods": {
+      "oauth-mcp": "Login MCP",
+      "device": "Código de dispositivo",
+      "oauth-pkce": "Login no navegador",
+      "byo-oauth": "Seu aplicativo OAuth",
+      "token": "Token de API",
+      "secret-url": "URL privada",
+      "connection-string": "String de conexão",
+      "cli": "CLI local",
+      "none": "Conexão local",
+      "authorize-token": "Autorizar token",
+      "client-credentials": "Credenciais de cliente"
+    },
+    "accountAttention": "{{account}} precisa de atenção"
+  },
+  "credentials": {
+    "shop": "Subdomínio da loja",
+    "shopHint": "Digite a parte antes de .myshopify.com.",
+    "token": "Token de acesso",
+    "apiKey": "Chave de API",
+    "email": "E-mail da conta",
+    "accountId": "ID da conta",
+    "clientSecret": "Segredo do cliente",
+    "phoneNumberId": "ID do número de telefone",
+    "phoneNumberIdHint": "Um número longo, não o próprio telefone. No Meta for Developers, abra seu app e depois WhatsApp > Configuração da API.",
+    "appSecret": "Chave secreta do app",
+    "appSecretHint": "No Meta for Developers, abra seu app e depois Configurações do app > Básico. O Koda a usa para conferir se as mensagens vêm da Meta.",
+    "site": "Site do Jira",
+    "siteHint": "Um site para eventos, sincronização de tarefas e as ferramentas dos agentes. Se sua conta tem vários sites, informe aqui qual usar.",
+    "siteInvalid": "Digite o nome de um site do Jira Cloud, como acme.atlassian.net.",
+    "jiraEmailHint": "O e-mail da conta Atlassian que criou o token.",
+    "jiraToken": "Token de API"
+  },
+  "database": {
+    "local": "A conexão PostgreSQL fica neste computador porque outros hosts não podem aplicar estas configurações de TLS.",
+    "uri": "String de conexão do banco de dados",
+    "tls": "Segurança da conexão",
+    "mode": {
+      "verify-full": "TLS com verificação do servidor (verify-full)",
+      "require": "TLS sem verificar o servidor (require)",
+      "disable": "Sem TLS (disable)"
+    },
+    "timeout": "Tempo limite da consulta (segundos)",
+    "timeoutHint": "Digite um número inteiro de 1 a 300.",
+    "risk": {
+      "require": "Sem verificar o certificado do servidor, você pode enviar credenciais e consultas a um impostor.",
+      "disable": "Sem criptografia, outras pessoas na rede podem ler credenciais, consultas e resultados."
+    },
+    "host": "Servidor do banco de dados",
+    "hostHint": "Digite só o nome do servidor ou o endereço IP.",
+    "port": "Porta",
+    "accept": "Aceito o risco de usar {{tls}} em {{host}} na porta {{port}}.",
+    "enterTarget": "Informe o servidor e a porta para confirmar o risco.",
+    "duration": "Tempo limite de {{seconds}} s",
+    "role": {
+      "write": "O papel permite gravação",
+      "read": "O papel não permite gravação",
+      "unknown": "Permissão de gravação do papel desconhecida"
+    },
+    "invalid": "Confira a string de conexão, o modo TLS, o servidor e a porta antes de tentar de novo."
+  },
+  "title": "Integrações",
+  "search": "Buscar apps e servidores MCP",
+  "addMcp": "Novo servidor MCP",
+  "risky": "Sensível",
+  "status": {
+    "connected": "Conectada"
+  },
+  "noResults": {
+    "title": "Nenhuma integração chamada “{{query}}”",
+    "description": "Peça para a gente incluir ou conecte você mesmo por um servidor MCP.",
+    "request": "Pedir integração",
+    "addMcp": "Adicionar como servidor MCP",
+    "requested": "Pedido de “{{query}}” enviado",
+    "requestedHint": "Avisamos quando ela entrar no catálogo."
+  },
+  "emptyConnected": {
+    "title": "Nada conectado ainda",
+    "description": "Conecte uma ferramenta do catálogo para seus agentes usarem."
+  },
+  "emptyCategory": {
+    "title": "Nada por aqui ainda",
+    "description": "Nenhuma integração desta categoria corresponde aos filtros."
+  },
+  "access": {
+    "off": "Sem acesso",
+    "read": "Leitura",
+    "write": "Leitura e escrita"
+  },
+  "result": {
+    "success": "Concluída",
+    "failure": "Falhou",
+    "pending": "Aguardando aprovação"
+  },
+  "drawer": {
+    "permissions": "Permissões",
+    "permissionsCount": "{{granted}} de {{total}} ativas",
+    "agents": "Agentes",
+    "agentsCount_one": "{{count}} com acesso",
+    "agentsCount_other": "{{count}} com acesso",
+    "agentsCount_zero": "{{count}} com acesso",
+    "accessFor": "Acesso de {{name}}",
+    "askFirst": "Pedir confirmação antes de agir",
+    "activity": "Atividade recente",
+    "noActivity": "Nenhuma chamada de ferramenta ainda.",
+    "summary": "{{accounts}} · {{agents}}",
+    "disconnectAll": "Desconectar todas as contas"
+  },
+  "attention": {
+    "title": "O login expirou",
+    "description": "O Koda não consegue acessar {{account}} até você entrar de novo. Os agentes que dependem dela estão pausados.",
+    "reconnect": "Reconectar"
+  },
+  "disconnectConfirm": {
+    "title": "Desconectar {{name}}?",
+    "description": "Os agentes perdem o acesso na hora. Rotinas e automações que a usam vão falhar até você conectar de novo."
+  },
+  "connect": {
+    "title": "Conectar {{name}}",
+    "successTitle": "{{name}} conectado",
+    "willBeAble": "O Koda vai poder",
+    "continueWith": "Continuar com {{name}}",
+    "apiKey": "Chave de API",
+    "apiKeyHint": "Guardada no chaveiro do sistema. Ela nunca sai deste computador.",
+    "apiKeyPlaceholder": "Cole sua chave do {{name}}",
+    "changeLater": "Você pode desligar permissões específicas depois.",
+    "waiting": "Aguardando {{name}}…",
+    "waitingHint": "Termine o login na janela do navegador que abriu.",
+    "verifying": "Verificando a chave…",
+    "verifyingHint": "Fazendo uma chamada de teste para {{name}}.",
+    "connectedAs": "Conectado como {{account}}",
+    "connectedHint": "A chave funciona.",
+    "chooseAgents": "Escolha quais agentes podem usar",
+    "selected_one": "{{count}} selecionado",
+    "selected_other": "{{count}} selecionados",
+    "selected_zero": "{{count}} selecionados",
+    "titles": {
+      "new": "Conectar {{name}}",
+      "add": "Adicionar conta do {{name}}",
+      "reconnect": "Reconectar {{name}}"
+    },
+    "accountAddedTitle": "Conta do {{name}} adicionada"
+  },
+  "mcp": {
+    "viewLog": "Ver log",
+    "restart": "Reiniciar",
+    "copyEndpoint": "Copiar endpoint",
+    "actions": "Ações de {{name}}",
+    "logTitle": "Log · {{name}}",
+    "removeTitle": "Remover {{name}}?",
+    "removeDescription": "Os agentes perdem as ferramentas que este servidor oferece.",
+    "status": {
+      "running": "Rodando",
+      "error": "Erro"
+    }
+  },
+  "mcpManage": {
+    "manageAccount": "Gerenciar conta",
+    "noServers": "Nenhum servidor MCP para esta integração.",
+    "missingAccount": "Conta indisponível. Atualize a integração para tentar novamente.",
+    "restoreAccount": "Reconecte a conta para restaurar o acesso ao servidor.",
+    "secret": "Valor secreto",
+    "set": "Definido",
+    "replace": "Substituir",
+    "headers": "Cabeçalhos HTTP",
+    "header": "Cabeçalho {{index}}",
+    "value": "Segredo {{index}}",
+    "scope": "Disponível para",
+    "workspace": "Espaço de trabalho",
+    "agent": "Agente",
+    "project": "Projeto",
+    "launch": "Executar com",
+    "binary": "Executável",
+    "npm": "npm",
+    "pypi": "PyPI",
+    "oci": "Docker",
+    "version": "Versão",
+    "package": "Pacote ou imagem",
+    "digest": "Digest da imagem",
+    "bin": "Nome do executável",
+    "auth": "Autenticação",
+    "none": "Nenhuma",
+    "oauth": "OAuth",
+    "arg": "Argumento {{index}}",
+    "addArg": "Adicionar argumento",
+    "addHeader": "Adicionar cabeçalho",
+    "isSecret": "Secreto",
+    "argHint": "Use um campo por argumento. Marque os segredos antes de digitá-los.",
+    "sandbox": "Executar em ambiente isolado",
+    "consent": "Revisar acesso",
+    "confirmTest": "Permitir um teste",
+    "fields": "Preencha cada segredo novo ou substituído.",
+    "failed": "Não foi possível concluir. Verifique as configurações e tente novamente.",
+    "cwd": "Diretório de trabalho",
+    "sandboxHosts": "Hosts permitidos",
+    "appOrigins": "Origens de apps",
+    "integrity": "Integridade",
+    "lockHash": "Hash do arquivo de dependências",
+    "lockedDependencies": "Dependências fixadas",
+    "authOrigins": "Origens aprovadas para autenticação",
+    "unsandboxed": "Sem isolamento",
+    "offline": "Reconecte-se ao Koda para continuar.",
+    "more": "Mostrar mais",
+    "changed": "Configuração alterada. Reabra o editor para carregar a versão atual.",
+    "allow": "Permitir esta configuração",
+    "preview": "Pré-visualizar ferramentas",
+    "previewHint": "A prévia inicia o servidor uma vez. Ao ativá-lo, você aprova as ferramentas exibidas abaixo.",
+    "noTools": "Nenhuma ferramenta disponível.",
+    "before": "Aprovado anteriormente",
+    "after": "Definição atual",
+    "tool-pending": "Pendente",
+    "tool-approved": "Aprovada",
+    "tool-changed": "Alterada",
+    "tool-rejected": "Recusada",
+    "tool-removed": "Removida",
+    "risk-read": "Ler",
+    "risk-write": "Gravar",
+    "risk-execute": "Executar",
+    "risk-network": "Rede",
+    "risk-send": "Enviar",
+    "risk-spend": "Gastar",
+    "risk-delete": "Excluir",
+    "risk-publish": "Publicar",
+    "risk-computer": "Computador",
+    "classes": {
+      "change": "Mudar",
+      "title": "O que esta ferramenta faz",
+      "hint": "O Koda usa isto para decidir quando um agente pergunta antes. Menos marcas, menos perguntas.",
+      "reset": "Usar o que o servidor diz",
+      "kept": "O servidor diz que a ferramenta também faz isto, então continua valendo: {{classes}}."
+    },
+    "starting": "Iniciando…",
+    "emptyLog": "Ainda não há registros.",
+    "ended": "Transmissão encerrada.",
+    "edit": "Editar servidor",
+    "review": "Revisar",
+    "runtime": "Programas para servidores MCP",
+    "disabled": "Desativado",
+    "signIn": "Entrar",
+    "clientId": "ID do cliente OAuth",
+    "clientSecret": "Segredo do cliente (opcional)",
+    "site": "Confirme o site de acesso",
+    "auth-discovering": "Buscando opções de acesso…",
+    "auth-registering": "Registrando o app…",
+    "auth-confirming-issuer": "Verifique as origens do servidor e do acesso.",
+    "auth-needs-client": "Use seu próprio app OAuth neste site.",
+    "auth-awaiting-browser": "Conclua o acesso no navegador.",
+    "auth-exchanging": "Verificando autorização…",
+    "auth-failed": "Falha ao entrar.",
+    "auth-denied": "Acesso negado.",
+    "auth-cancelled": "Acesso cancelado.",
+    "auth-timed-out": "O acesso expirou.",
+    "auth-completed": "Conectado.",
+    "serverOrigin": "Servidor",
+    "issuerOrigin": "Site de acesso",
+    "cancelAuth": "Cancelar acesso",
+    "manual": "Configurar",
+    "registry": "Explorar registro",
+    "import": "Importar servidores",
+    "scan": "Buscar neste computador",
+    "hint": "Do Claude, Codex e Cursor. Os importados ficam desativados até sua aprovação.",
+    "apply": "Importar selecionados",
+    "importSecrets": "Importar valores para o cofre",
+    "noItems": "Nenhum servidor encontrado.",
+    "age": "Resultados de {{age}} ms atrás.",
+    "flag-unpinned": "Escolha uma versão fixa",
+    "flag-runs-shell": "Executa um shell",
+    "flag-windows-shim": "Script do Windows",
+    "flag-has-secrets": "Contém segredos",
+    "flag-duplicate": "Já adicionado",
+    "mark": "Marque os argumentos secretos",
+    "selectLimit": "Selecione até 100 servidores por vez.",
+    "unsupported": "Transporte incompatível",
+    "scanAgain": "Buscar novamente",
+    "preferManaged": "Preferir os instalados pelo Koda",
+    "node": "Node.js",
+    "uv": "uv",
+    "source-system": "Sistema",
+    "source-managed": "Gerenciado pelo Koda",
+    "source-none": "Não instalado",
+    "install": "Instalar {{name}} para o Koda",
+    "installHint": "O Koda atualiza esta instalação com o app. Uma nova versão principal exige sua aprovação.",
+    "remove": "Remover {{name}} do Koda?",
+    "removeHint": "Os servidores que o usam param, e a instalação do Koda é excluída.",
+    "unavailable": "Sem download para este sistema",
+    "step-download": "Baixando",
+    "step-verify": "Verificando",
+    "step-unpack": "Extraindo",
+    "step-check": "Verificando a versão",
+    "stopped": "Servidores interrompidos",
+    "enabled": "Ativado"
+  },
+  "mcpDialog": {
+    "title": "Adicionar servidor MCP",
+    "description": "Conecte qualquer servidor Model Context Protocol para os agentes usarem as ferramentas dele.",
+    "name": "Nome",
+    "nameError": "Use letras minúsculas, números e hífens.",
+    "transport": "Transporte",
+    "stdio": "Comando local",
+    "http": "URL remota",
+    "command": "Comando",
+    "args": "Argumentos",
+    "url": "URL",
+    "urlError": "Informe uma URL http(s) completa.",
+    "env": "Variáveis de ambiente",
+    "envHint": "O Koda envia esses valores ao servidor pelo cofre.",
+    "envKey": "Nome da variável {{index}}",
+    "envValue": "Valor da variável {{index}}",
+    "valuePlaceholder": "Valor",
+    "addVar": "Adicionar variável",
+    "removeVar": "Remover variável",
+    "test": "Testar conexão",
+    "testing": "Testando…",
+    "testOk_one": "Conectado · {{ms}} ms · {{count}} ferramenta",
+    "testOk_other": "Conectado · {{ms}} ms · {{count}} ferramentas",
+    "testOk_zero": "Conectado · {{ms}} ms · {{count}} ferramentas",
+    "testFailed": "Não foi possível conectar",
+    "testSaid": "Últimas linhas do servidor",
+    "add": "Adicionar servidor"
+  },
+  "panel": {
+    "connected": "Conectadas",
+    "ofTotal": "de {{total}} no catálogo",
+    "mcpServers": "Servidores MCP",
+    "running_one": "{{count}} rodando",
+    "running_other": "{{count}} rodando",
+    "running_zero": "{{count}} rodando",
+    "attention": "Precisa de atenção",
+    "tokenExpired": "{{name}} · {{account}} expirou",
+    "serverError": "{{name}} não conecta",
+    "activity": "Chamadas recentes"
+  },
+  "toast": {
+    "connected": "{{name}} conectado",
+    "reconnected": "{{name}} reconectado",
+    "disconnected": "{{name}} desconectado",
+    "mcpAdded": "{{name}} adicionado",
+    "mcpRemoved": "{{name}} removido",
+    "mcpRestarted": "{{name}} reiniciado",
+    "copied": "Endpoint copiado",
+    "mcpStarted": "{{name}} iniciado",
+    "accountRemoved": "{{account}} desconectada",
+    "defaultSet": "{{account}} agora é a conta padrão",
+    "accountAdded": "{{account}} adicionada"
+  },
+  "commands": {
+    "go": "Ir para Integrações",
+    "addMcp": "Adicionar servidor MCP"
+  },
+  "catalog": {
+    "github": {
+      "description": "Repositórios, PRs, issues e Actions",
+      "scopes": {
+        "repo_read": {
+          "label": "Ler repositórios",
+          "description": "Clonar, navegar pelos arquivos e ler o histórico de commits."
+        },
+        "pr_write": {
+          "label": "Abrir pull requests",
+          "description": "Enviar branches e abrir ou atualizar pull requests."
+        },
+        "issues_write": {
+          "label": "Comentar em issues",
+          "description": "Responder issues e adicionar labels."
+        },
+        "pr_merge": {
+          "label": "Fazer merge de pull requests",
+          "description": "Fazer merge em branches protegidas quando os checks passarem."
+        },
+        "actions_write": {
+          "label": "Reexecutar workflows",
+          "description": "Tentar de novo jobs do GitHub Actions que falharam."
+        }
+      }
+    },
+    "gitlab": {
+      "description": "Merge requests, pipelines e issues",
+      "scopes": {
+        "read_repository": {
+          "label": "Ler repositórios",
+          "description": "Navegar por arquivos e histórico."
+        },
+        "write_repository": {
+          "label": "Enviar branches",
+          "description": "Enviar commits para branches não protegidas."
+        },
+        "api": {
+          "label": "Acesso total à API",
+          "description": "Merge requests, pipelines e configurações."
+        }
+      }
+    },
+    "linear": {
+      "description": "Issues, projetos e ciclos",
+      "scopes": {
+        "read": {
+          "label": "Ler issues",
+          "description": "Issues, projetos, ciclos e comentários."
+        },
+        "write": {
+          "label": "Criar e atualizar issues",
+          "description": "Mudar status, responsável e labels."
+        },
+        "comments": {
+          "label": "Comentar",
+          "description": "Publicar comentários como Koda."
+        },
+        "admin": {
+          "label": "Gerenciar workflows",
+          "description": "Editar times, estados e modelos."
+        }
+      }
+    },
+    "jira": {
+      "description": "Issues, sprints e transições",
+      "scopes": {
+        "read_jira-work": {
+          "label": "Ler issues",
+          "description": "Issues, sprints e quadros."
+        },
+        "write_jira-work": {
+          "label": "Atualizar issues",
+          "description": "Mover issues entre estados e adicionar comentários."
+        }
+      }
+    },
+    "slack": {
+      "description": "Ler canais e responder menções",
+      "scopes": {
+        "channels_read": {
+          "label": "Ler canais",
+          "description": "Canais públicos em que o app foi adicionado."
+        },
+        "chat_write": {
+          "label": "Enviar mensagens",
+          "description": "Enviar mensagens como Koda."
+        },
+        "reactions_write": {
+          "label": "Adicionar reações",
+          "description": "Reagir a mensagens para confirmar que foram vistas."
+        },
+        "im_read": {
+          "label": "Ler mensagens diretas",
+          "description": "DMs enviadas para o Koda."
+        }
+      }
+    },
+    "discord": {
+      "description": "Responder dúvidas no seu servidor",
+      "scopes": {
+        "messages_read": {
+          "label": "Ler mensagens",
+          "description": "Canais que o bot consegue ver."
+        },
+        "messages_write": {
+          "label": "Enviar mensagens",
+          "description": "Responder em threads e canais."
+        }
+      }
+    },
+    "gmail": {
+      "description": "Organizar e rascunhar e-mails",
+      "scopes": {
+        "gmail_readonly": {
+          "label": "Ler e-mails",
+          "description": "Mensagens e conversas da sua caixa de entrada."
+        },
+        "gmail_compose": {
+          "label": "Rascunhar respostas",
+          "description": "Criar rascunhos sem enviar."
+        },
+        "gmail_send": {
+          "label": "Enviar e-mails",
+          "description": "Enviar mensagens em seu nome."
+        }
+      }
+    },
+    "google-calendar": {
+      "description": "Agenda, reuniões e pautas",
+      "scopes": {
+        "calendar_readonly": {
+          "label": "Ler eventos",
+          "description": "Eventos e horários livres/ocupados."
+        },
+        "calendar_events": {
+          "label": "Criar eventos",
+          "description": "Adicionar e atualizar reuniões."
+        }
+      }
+    },
+    "google-drive": {
+      "description": "Documentos e planilhas",
+      "scopes": {
+        "drive_readonly": {
+          "label": "Ler arquivos",
+          "description": "Docs, Planilhas e PDFs que você pode abrir."
+        },
+        "drive_file": {
+          "label": "Criar arquivos",
+          "description": "Salvar relatórios e exportações no Drive."
+        }
+      }
+    },
+    "notion": {
+      "description": "Páginas, specs e wikis",
+      "scopes": {
+        "read_content": {
+          "label": "Ler páginas",
+          "description": "Páginas e bancos de dados compartilhados com o Koda."
+        },
+        "update_content": {
+          "label": "Editar páginas",
+          "description": "Atualizar textos e linhas de bancos de dados."
+        }
+      }
+    },
+    "figma": {
+      "description": "Frames, comentários e variáveis",
+      "scopes": {
+        "file_read": {
+          "label": "Ler arquivos",
+          "description": "Frames, componentes e variáveis."
+        },
+        "comments": {
+          "label": "Publicar comentários",
+          "description": "Deixar feedback de design nos frames."
+        }
+      }
+    },
+    "sentry": {
+      "description": "Erros e sua origem",
+      "scopes": {
+        "event_read": {
+          "label": "Ler issues e eventos",
+          "description": "Erros, stack traces e releases."
+        },
+        "event_write": {
+          "label": "Resolver issues",
+          "description": "Marcar issues como resolvidas ou ignoradas."
+        }
+      }
+    },
+    "vercel": {
+      "description": "Deploys, logs e variáveis",
+      "scopes": {
+        "deployments_read": {
+          "label": "Ler deploys",
+          "description": "Status, logs e URLs de preview."
+        },
+        "deployments_write": {
+          "label": "Promover deploys",
+          "description": "Promover e reverter."
+        }
+      }
+    },
+    "postgres": {
+      "description": "Esquemas e consultas, como você permitir",
+      "scopes": {
+        "select": {
+          "label": "Executar consultas de leitura",
+          "description": "SELECT nos schemas que você permitir."
+        },
+        "write": {
+          "label": "Gravar dados",
+          "description": "INSERT, UPDATE e DELETE."
+        }
+      }
+    },
+    "stripe": {
+      "description": "Clientes, faturas e promoções",
+      "scopes": {
+        "read": {
+          "label": "Ler dados de cobrança",
+          "description": "Clientes, faturas, preços e cupons."
+        },
+        "coupons_write": {
+          "label": "Criar códigos promocionais",
+          "description": "Criar e expirar cupons."
+        }
+      }
+    },
+    "telegram": {
+      "description": "Falar com os agentes por um bot",
+      "scopes": {
+        "messages": {
+          "label": "Enviar e receber mensagens",
+          "description": "Conversas com o bot."
+        },
+        "groups": {
+          "label": "Entrar em grupos",
+          "description": "Responder quando for mencionado em grupos."
+        }
+      }
+    },
+    "webhook": {
+      "description": "Iniciar automações de qualquer serviço",
+      "scopes": {
+        "receive": {
+          "label": "Receber eventos",
+          "description": "Aceitar requisições POST assinadas."
+        },
+        "send": {
+          "label": "Enviar requisições",
+          "description": "Chamar URLs externas a partir de automações."
+        }
+      }
+    },
+    "supabase": {
+      "description": "Tabelas, migrações e logs",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "cloudflare": {
+      "description": "Workers, métricas e DNS",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "datadog": {
+      "description": "Logs, métricas e monitores",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "hugging-face": {
+      "description": "Modelos, datasets e inferência",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "docker": {
+      "description": "Containers, imagens e logs",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "bitbucket": {
+      "description": "Repositórios, PRs e pipelines",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "asana": {
+      "description": "Tarefas e cronogramas",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "trello": {
+      "description": "Quadros, cartões e checklists",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "clickup": {
+      "description": "Tarefas, docs e sprints",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "confluence": {
+      "description": "Páginas da wiki do time",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "dropbox": {
+      "description": "Encontrar, ler e salvar arquivos",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "airtable": {
+      "description": "Registros das suas bases",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "zoom": {
+      "description": "Reuniões, gravações e transcrições",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "whatsapp": {
+      "description": "Falar com os agentes pelo WhatsApp",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "intercom": {
+      "description": "Conversas e respostas a clientes",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "pagerduty": {
+      "description": "Plantões e incidentes",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "mongodb": {
+      "description": "Consultas só de leitura",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "redis": {
+      "description": "Chaves e filas",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "shopify": {
+      "description": "Pedidos, produtos e descontos",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "hubspot": {
+      "description": "Contatos, negócios e campanhas",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "youtube": {
+      "description": "Detalhes e transcrições de vídeos",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    },
+    "zapier": {
+      "description": "Zaps e milhares de outros apps",
+      "scopes": {
+        "read": {
+          "label": "Ler dados",
+          "description": "Ler o que o app expõe para a sua conta."
+        },
+        "write": {
+          "label": "Fazer alterações",
+          "description": "Criar e atualizar itens em seu nome."
+        }
+      }
+    }
+  },
+  "loading": "Carregando o catálogo…",
+  "hero": {
+    "title": "Conecte suas ferramentas"
+  },
+  "summary": {
+    "connected_one": "{{count}} conectado",
+    "connected_other": "{{count}} conectados"
+  },
+  "filters": {
+    "label": "Filtrar por categoria",
+    "all": "Tudo",
+    "connected": "Conectados",
+    "code": "Código",
+    "communication": "Comunicação",
+    "productivity": "Produtividade",
+    "project": "Projetos",
+    "data": "Dados",
+    "design": "Design e mídia",
+    "mcp": "Servidores MCP",
+    "more": "Mais",
+    "showAll": "Mostrar tudo"
+  },
+  "sections": {
+    "results": "Resultados",
+    "recommended": "Recomendados para você",
+    "connected": "Conectados",
+    "local": "Neste computador",
+    "remote": "Servidores MCP remotos"
+  },
+  "viewAll": "Ver todos",
+  "viewAllLabel": "Ver todos os {{count}} em {{section}}",
+  "row": {
+    "expired": "{{account}} precisa entrar de novo",
+    "accounts_one": "{{count}} conta",
+    "accounts_other": "{{count}} contas",
+    "connectLabel": "Conectar {{name}}",
+    "reconnectLabel": "Reconectar {{name}}"
+  },
+  "mcpRow": {
+    "running_one": "{{count}} ferramenta · {{endpoint}}",
+    "running_other": "{{count}} ferramentas · {{endpoint}}",
+    "stopped": "Parado · {{endpoint}}",
+    "start": "Iniciar",
+    "stop": "Parar",
+    "startLabel": "Iniciar {{name}}",
+    "openLabel": "Log de {{name}}",
+    "onHost": "{{host}} · {{endpoint}}"
+  },
+  "accounts": {
+    "title": "Contas",
+    "count_one": "{{count}} conta",
+    "count_other": "{{count}} contas",
+    "default": "Padrão",
+    "since": "desde",
+    "status": {
+      "expired": "Login expirado",
+      "error": "Recusada pelo serviço"
+    },
+    "agentsLabel_one": "{{count}} agente usa {{account}}. Escolher agentes",
+    "agentsLabel_other": "{{count}} agentes usam {{account}}. Escolher agentes",
+    "noAgents": "Escolher agentes",
+    "actions": "Ações de {{account}}",
+    "setDefault": "Tornar padrão",
+    "chooseAgents": "Escolher agentes…",
+    "disconnect": "Desconectar conta",
+    "agentsTitle": "Agentes que podem usar esta conta",
+    "add": "Adicionar conta",
+    "disconnectTitle": "Desconectar {{account}}?",
+    "disconnectDescription": "Os agentes que usam esta conta perdem o acesso a ela. As outras contas continuam conectadas."
+  },
+  "bridge": {
+    "title": "Conversa com seu agente",
+    "titleOf": "Conversa com seu agente · {{account}}",
+    "agent": "{{agent}} responde aqui.",
+    "openAgent": "Abrir agente",
+    "agentArchived": "Agente arquivado. As mensagens são descartadas até você escolher outro agente.",
+    "state": {
+      "off": "Desligado",
+      "connecting": "Conectando",
+      "online": "Conectado",
+      "conflict": "Em uso em outro lugar",
+      "no-address": "Só envia",
+      "failed": "Sem conexão"
+    },
+    "wayOut": {
+      "off": "A conta não está conectada. Reconecte para receber mensagens.",
+      "noAgent": "Escolha o agente que responde no menu da conta.",
+      "conflict": "Outro programa lê as mensagens deste bot. Pare-o lá, ou crie um novo token para o bot e reconecte.",
+      "no-address": "O WhatsApp não alcança este computador, então seu agente envia mas não recebe. Três formas de ter um endereço:",
+      "failed": "O serviço recusou o bot. Confira o token e as permissões e reconecte a conta."
+    },
+    "address": {
+      "tunnel": "Aponte um túnel, como Tailscale Funnel ou Cloudflare Tunnel, para este computador e informe o endereço.",
+      "settings": "Configurações, Automações",
+      "relay": "Receber pelo relay do Koda. Ainda não disponível.",
+      "host": "Executar em um host com endereço próprio. Ainda não disponível.",
+      "setUp": "Configurar o webhook na Meta"
+    },
+    "privacyMode": "Este bot não vê as outras mensagens de um grupo. Para mudar, desligue o modo de privacidade no @BotFather e adicione-o ao grupo de novo.",
+    "people": "Pessoas",
+    "nobody": "Ninguém está pareado. Mensagens de quem não está pareado são descartadas.",
+    "pair": "Parear uma pessoa",
+    "pairAtComputer": "Só no computador em que o Koda executa.",
+    "pairedAt": "Pareado",
+    "me": "Sou eu",
+    "someoneElse": "Outra pessoa",
+    "meHint": "Suas mensagens valem como instruções suas.",
+    "elseHint": "As mensagens dessa pessoa são tratadas como externas.",
+    "who": "Quem vai enviar o código",
+    "pairDescription": "Quem enviar o código ao bot fica pareado. Compartilhe só com essa pessoa.",
+    "makeCode": "Criar código",
+    "sendThis": "Envie esta mensagem ao bot pela conta que será pareada:",
+    "expiresIn": "Válido por {{time}}. Funciona uma vez.",
+    "codeExpired": "Este código não vale mais.",
+    "audienceFirst": "{{agent}} responde só a você, então as mensagens dessa pessoa serão descartadas. Mude quem pode falar com o agente antes de compartilhar o código.",
+    "openAudience": "Mudar quem pode falar com ele",
+    "showAnyway": "Mostrar o código mesmo assim",
+    "unpair": "Desparear",
+    "unpairName": "Desparear {{name}}",
+    "unpairTitle": "Desparear {{name}}?",
+    "unpairDescription": "O Koda descarta as mensagens a partir de agora. A conversa é arquivada.",
+    "dropped": "Mensagens descartadas",
+    "reason": {
+      "unpaired": "de pessoas não pareadas",
+      "audience": "porque o agente responde só a você",
+      "rate": "acima do limite por pessoa",
+      "agent-archived": "enquanto o agente estava arquivado",
+      "kill-switch": "enquanto todos os agentes estavam parados"
+    },
+    "senderHourlyLimit": "Mensagens por pessoa por hora",
+    "senderQueueLimit": "Mensagens de uma pessoa em espera",
+    "range": "De {{min}} a {{max}}.",
+    "voice": "Transcrever mensagens de voz",
+    "voiceSentTo": "O áudio é enviado para {{provider}}.",
+    "voiceSent": "O áudio é enviado para um provedor.",
+    "voiceMissing": "Primeiro conecte um modelo que transcreva fala. Até lá seu agente recebe o arquivo de áudio.",
+    "voiceTitle": "Enviar mensagens de voz a um provedor?",
+    "voiceConfirm": "As mensagens de voz de todas as pessoas pareadas saem deste computador e vão para {{provider}} ({{model}}). Se o modelo mudar, o Koda pergunta de novo.",
+    "voiceAccept": "Enviar e transcrever",
+    "template": "Modelo após 24 horas",
+    "templateNone": "O WhatsApp só aceita um modelo aprovado quando a pessoa ficou 24 horas sem escrever. Sem um, as respostas esperam até ela escrever de novo.",
+    "templateHint": "O Koda o envia quando a pessoa ficou 24 horas sem escrever, se a Meta o aprovou.",
+    "templateName": "Nome do modelo",
+    "templateLanguage": "Idioma",
+    "templateInvalid": "Digite o nome como na Meta (letras minúsculas, números e _) e um idioma como en ou pt_BR."
+  },
+  "mcpPlace": {
+    "label": "Roda em",
+    "onHostHint": "O comando, seus arquivos e a pasta de trabalho são os de {{host}}. Coloque um segredo em uma variável: outros usuários de {{host}} podem ler os argumentos.",
+    "noSandbox": "Não há sandbox aqui.",
+    "noSandboxWindows": "O Koda não tem sandbox para Windows.",
+    "useDocker": "Uma imagem Docker também fica isolada.",
+    "reachHint": "O que o servidor pode acessar de dentro. Sem nenhuma entrada, ele fica sem rede.",
+    "removeEntry": "Remover {{name}}",
+    "noRuntime": "{{host}} não tem um Node ou uv que este servidor possa usar. Instale-o lá e tente de novo.",
+    "noDocker": "Não há Docker nem Podman que o Koda possa usar em {{place}}. O Koda não instala um.",
+    "noProjects": "Adicione primeiro um projeto em Código."
+  },
+  "mcpAdvanced": {
+    "title": "Avançado",
+    "callSeconds": "Tempo de uma chamada (segundos)",
+    "callSecondsHint": "O Koda encerra uma chamada que demora mais.",
+    "idleMinutes": "Parar sem uso (minutos)",
+    "idleMinutesHint": "A próxima chamada inicia o servidor de novo. 0 o mantém rodando.",
+    "concurrency": "Chamadas ao mesmo tempo",
+    "concurrencyHint": "As outras chamadas esperam a vez.",
+    "range": "Digite um número de {{min}} a {{max}}.",
+    "rangeOrZero": "Digite 0 ou um número de {{min}} a {{max}}.",
+    "scripts": "Rodar scripts de instalação",
+    "scriptsHint": "Alguns pacotes precisam deles. Eles rodam código do pacote durante a instalação.",
+    "changes": "Aceitar descrições de ferramentas alteradas",
+    "changesHint": "O Koda pergunta mesmo assim quando uma ferramenta alterada pode fazer mais do que antes.",
+    "originsHint": "O que as páginas que este servidor mostra em um chat podem acessar."
+  }
+}

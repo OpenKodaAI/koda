@@ -1,0 +1,238 @@
+From ab2c1203ded517d623598176d973c2bcfcfac5c094fa31f893445f0de6579929 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 11:01:49 +0000
+Subject: [PATCH 4/7] test/contract: honest-number cases for null contextUsage,
+ RunView.sessionTaint and tool.output on mock and real
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MNYTM7HbQfKgFzUSZ5fi31
+---
+ test/contract/m3-renderer-numbers.contract.ts | 216 ++++++++++++++++++
+ 1 file changed, 216 insertions(+)
+ create mode 100644 test/contract/m3-renderer-numbers.contract.ts
+
+diff --git a/test/contract/m3-renderer-numbers.contract.ts b/test/contract/m3-renderer-numbers.contract.ts
+new file mode 100644
+index 0000000..dccb69d
+--- /dev/null
++++ b/test/contract/m3-renderer-numbers.contract.ts
+@@ -0,0 +1,216 @@
++import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
++import type { CreationForm } from '@koda/contracts/entities/agent';
++import type { SessionStreamItem } from '@koda/contracts/entities/session-events';
++import type { KodaClient } from '@koda/contracts/rpc';
++import { RUN_FIXTURES } from '../fixtures/runs';
++import { LEGS, loadMockCore, type ContractBackend } from './transport';
++import { validatingClient } from './validating-client';
++
++/**
++ * Contract cases for what the renderer's honest numbers rely on (adv-m3 round 2, N11), so the mock
++ * Core and a real Core cannot drift: a null `AgentSummary.contextUsage` for an agent with no
++ * session (both legs), `RunView.sessionTaint` (the mock serves `clean`; a real Core reports the
++ * session's taint) and the ephemeral `tool.output` items of a running shell call (L08 §3.4). The
++ * mock leg plays its scripted runs on fake time; the real leg drives the fake model through
++ * `test.fakeModel.*` and skips when the Core was not built with it. Every call goes through the
++ * validating client.
++ */
++
++let keys = 0;
++const key = () => `01JM0CK${String(++keys).padStart(19, '0')}`;
++
++const form = (model: { providerId: string; modelId: string }, name: string): CreationForm => ({
++  templateId: null,
++  name,
++  role: 'Helper',
++  description: '',
++  mascot: { seed: 'numbers', shape: 'cloud', hue: 'moss', accessory: 'none' },
++  providerId: model.providerId,
++  modelId: model.modelId,
++  effort: 'medium',
++  instructions: 'Answer every question briefly and plainly, in one or two sentences.',
++  tools: [],
++  skills: [],
++  disabledSkills: [],
++  knowledge: [],
++  permissions: {
++    mode: 'ask',
++    canSendMessages: false,
++    canSpendMoney: false,
++    canDeleteFiles: false,
++    canPublish: false,
++    audience: 'only-me',
++  },
++});
++
++for (const leg of LEGS) {
++  describe.skipIf(!leg.enabled)(`honest numbers on the ${leg.name} Core (adv-m3 round 2)`, () => {
++    let backend: ContractBackend | undefined;
++    const ready = (): ContractBackend => {
++      if (!backend) throw new Error(`the ${leg.name} backend did not start`);
++      return backend;
++    };
++    const client = (): KodaClient => ready().client;
++
++    beforeAll(async () => {
++      backend = await leg.factory('team');
++    }, 60_000);
++    afterAll(async () => {
++      await backend?.close();
++      backend = undefined;
++    });
++
++    it('agents.list: an agent that never ran has no context usage: null, not 0', async (ctx) => {
++      if (!ready().inScope('agents.list')) ctx.skip();
++      const page = await client().agents.list({});
++      expect(page.items.length).toBeGreaterThan(0);
++      for (const agent of page.items) expect(agent.contextUsage).toBeNull();
++    });
++
++    it('runs.get: a run of a clean session reports sessionTaint "clean"', async (ctx) => {
++      const paths = ['agents.create', 'conversations.create', 'sessions.send', 'runs.get'];
++      if (leg.name !== 'real' || !paths.every((p) => ready().inScope(p)) || !ready().model)
++        ctx.skip();
++      const model = ready().model;
++      if (!model) return;
++      const loaded = await client().test.fakeModel.load({
++        connectionId: model.providerId,
++        script: RUN_FIXTURES.textReply,
++      });
++      if (!loaded) return;
++      const agent = (
++        await client().agents.create({ form: form(model, 'Taint bot'), idempotencyKey: key() })
++      ).value;
++      const dm = (await client().conversations.create({ kind: 'dm', agentIds: [agent.id] })).value;
++      const sent = await client().sessions.send({
++        conversationId: dm.id,
++        text: 'hello',
++        uploadIds: [],
++        delivery: 'queue',
++        idempotencyKey: key(),
++      });
++      await expect
++        .poll(async () => (await client().runs.get({ id: sent.value.runId })).state, {
++          timeout: 15_000,
++        })
++        .toBe('completed');
++      expect((await client().runs.get({ id: sent.value.runId })).sessionTaint).toBe('clean');
++    });
++
++    it('sessions.events: a running shell call streams tool.output items before it ends', async (ctx) => {
++      const paths = ['agents.create', 'conversations.create', 'sessions.send', 'sessions.events'];
++      if (leg.name !== 'real' || !paths.every((p) => ready().inScope(p)) || !ready().model)
++        ctx.skip();
++      const model = ready().model;
++      if (!model) return;
++      await client().test.fakeModel.load({
++        connectionId: model.providerId,
++        script: RUN_FIXTURES.shellCall,
++      });
++      const agent = (
++        await client().agents.create({ form: form(model, 'Shell bot'), idempotencyKey: key() })
++      ).value;
++      const dm = (await client().conversations.create({ kind: 'dm', agentIds: [agent.id] })).value;
++      const items: SessionStreamItem[] = [];
++      const controller = new AbortController();
++      const stream = await client().sessions.events(
++        { conversationId: dm.id },
++        { signal: controller.signal },
++      );
++      const reading = (async () => {
++        for await (const item of stream) items.push(item);
++      })().catch(() => undefined);
++      try {
++        const sent = await client().sessions.send({
++          conversationId: dm.id,
++          text: 'run it',
++          uploadIds: [],
++          delivery: 'queue',
++          idempotencyKey: key(),
++        });
++        // Whether the shell call asks first depends on the Core's guardrails: answer if it does.
++        await expect
++          .poll(
++            async () => {
++              const pending = await client().approvals.list({ state: 'pending' });
++              for (const approval of pending.items) {
++                if (approval.runId !== sent.value.runId) continue;
++                await client().approvals.answer({ approvalId: approval.id, answer: 'allow-once' });
++              }
++              return (await client().runs.get({ id: sent.value.runId })).state;
++            },
++            { timeout: 20_000 },
++          )
++          .toBe('completed');
++        const output = items.filter((item) => item.kind === 'tool.output');
++        expect(output.length).toBeGreaterThan(0);
++        expect(
++          output.map((item) => (item.kind === 'tool.output' ? item.text : '')).join(''),
++        ).toContain('hi');
++      } finally {
++        controller.abort();
++        await reading;
++      }
++    }, 45_000);
++  });
++}
++
++describe('honest numbers on the mock Core, scripted runs (adv-m3 round 2)', () => {
++  beforeEach(() => {
++    vi.useFakeTimers();
++  });
++  afterEach(() => {
++    vi.useRealTimers();
++  });
++
++  it('runs.get serves sessionTaint "clean" and a shell call streams tool.output items', async () => {
++    const mock = (await loadMockCore()) as unknown as {
++      createMockCore(options: { params: URLSearchParams }): { client: KodaClient; dispose(): void };
++      fixtureId(prefix: string, slug: string): string;
++    };
++    const core = mock.createMockCore({ params: new URLSearchParams('live=on') });
++    const { client } = validatingClient(core.client);
++    const conversationId = mock.fixtureId('cnv', 'dm-nova') as `cnv_${string}`;
++    const items: SessionStreamItem[] = [];
++    const errors: unknown[] = [];
++    const controller = new AbortController();
++    const stream = await client.sessions.events({ conversationId }, { signal: controller.signal });
++    const reading = (async () => {
++      for await (const item of stream) items.push(item);
++    })().catch((error: unknown) => {
++      if (!controller.signal.aborted) errors.push(error);
++    });
++
++    const send = (text: string) =>
++      client.sessions.send({
++        conversationId,
++        text,
++        uploadIds: [],
++        delivery: 'queue',
++        idempotencyKey: key(),
++      });
++    const reply = await send('fixture:textReply');
++    expect((await client.runs.get({ id: reply.value.runId })).sessionTaint).toBe('clean');
++
++    await vi.advanceTimersByTimeAsync(20_000);
++    await send('fixture:shellCall');
++    await vi.advanceTimersByTimeAsync(10_000);
++    const [approval] = (await client.approvals.list({ state: 'pending' })).items;
++    if (approval) {
++      await client.approvals.answer({
++        approvalId: approval.id,
++        answer: 'allow-once',
++        idempotencyKey: key(),
++      });
++    }
++    await vi.advanceTimersByTimeAsync(30_000);
++
++    controller.abort();
++    await vi.advanceTimersByTimeAsync(20_000);
++    await reading;
++    core.dispose();
++    expect(errors).toEqual([]);
++    const output = items.find((item) => item.kind === 'tool.output');
++    expect(output).toMatchObject({ kind: 'tool.output', offset: 0, text: '$ echo hi\n' });
++  });
++});
+-- 
+2.43.0
+

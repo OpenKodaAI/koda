@@ -1,0 +1,183 @@
+From 730207f0ae0dd5562639a85c2879d971dc182bca043a297b8707adb7c3be19e8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 11:03:44 +0000
+Subject: [PATCH 3/6] core/engine: resumed calls run under a per-run controller
+ (adv-m3 r2 N2)
+
+Calls the rehydration wrapper resumes (parked after a restart, or answered
+while the run was not driven) ran under the wrapper's closing signal only,
+so runs.stop and the kill switch never reached them. Each run's resumed
+calls now run under a controller that stop, abortAll (the kill switch,
+wired from recovery) and the quit drain abort.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MNYTM7HbQfKgFzUSZ5fi31
+---
+ docs/spec/logic/L06-sessions-runs.md  |  5 +++-
+ src/core/api/compose/recovery.test.ts | 24 +++++++++++++++++++
+ src/core/api/compose/recovery.ts      |  2 ++
+ src/core/engine/recovery/ports.ts     |  2 ++
+ src/core/engine/recovery/rehydrate.ts | 33 ++++++++++++++++++++++++---
+ 5 files changed, 62 insertions(+), 4 deletions(-)
+
+diff --git a/docs/spec/logic/L06-sessions-runs.md b/docs/spec/logic/L06-sessions-runs.md
+index a5effce..d0be684 100644
+--- a/docs/spec/logic/L06-sessions-runs.md
++++ b/docs/spec/logic/L06-sessions-runs.md
+@@ -1248,7 +1248,10 @@ L01's drain on graceful quit calls `interrupt(reason: 'shutdown')` on every runn
+ the abort and the row-32 transition within its deadline minus 3 s (L01 §5.5). The scheduler stops
+ at the start of the drain, so no queued or held run is started only to be interrupted (adv-m3
+ engine #19). A `run_again` execution (§6.2) runs under its run: a stop, the kill switch and the
+-quit cut it, and the drain waits for it like any call in flight (adv-m3 engine #10).
++quit cut it, and the drain waits for it like any call in flight (adv-m3 engine #10). The same
++holds for a call step 6 resumes (a parked call after a restart, or one answered while its run was
++not driven): it runs under a controller of its run that a stop, the kill switch and the quit abort
++(adv-m3 r2 N2).
+ 
+ ### 6.2 Outcome unknown
+ 
+diff --git a/src/core/api/compose/recovery.test.ts b/src/core/api/compose/recovery.test.ts
+index d1ad9b3..5f1bcea 100644
+--- a/src/core/api/compose/recovery.test.ts
++++ b/src/core/api/compose/recovery.test.ts
+@@ -383,6 +383,30 @@ describe('kill and reboot (composed Core, L06 §6.1)', { timeout: 30_000 }, () =
+     ).toEqual({ n: 1 });
+   });
+ 
++  for (const how of ['stop', 'kill switch'] as const) {
++    it(`adv-m3 r2 N2: a call the restarted Core resumes is cut by ${how}`, async () => {
++      const { first, conversationId } = await setup();
++      replies.push(toolCall('fixture_send_slow', { to: 'ops' }));
++      const runId = await send(first.client, conversationId, 'send the note');
++      await expect.poll(() => status(first.t, runId), { timeout: 10_000 }).toBe('waiting_approval');
++      const second = await reboot(first.t);
++      const [approval] = (await second.client.approvals.list({ kind: 'tool' })).items;
++      if (!approval) throw new Error('no tool approval');
++      await second.client.approvals.answer({ approvalId: approval.id, answer: 'allow-once' });
++      // The parked call runs (it sleeps 60 s on the Core clock).
++      const callStatus = () =>
++        row(second.t, 'select status from tool_calls where step_id = ?', approval.stepId)?.[
++          'status'
++        ];
++      await expect.poll(callStatus, { timeout: 10_000 }).toBe('running');
++      if (how === 'stop') await second.client.runs.stop({ runId });
++      else await second.client.guardrails.engageKillSwitch({});
++      // Cut at once, without the clock moving: the call no longer runs.
++      await expect.poll(callStatus, { timeout: 5_000 }).not.toBe('running');
++      expect(status(second.t, runId)).toBe(how === 'stop' ? 'cancelled' : 'paused');
++    });
++  }
++
+   it('adv-m3 engine #2: a native run waiting on a `limit` approval (no step) survives; `continue` after the restart drives it to the end', async () => {
+     const { first, agentId, conversationId } = await setup('full-access');
+     first.t.core.db.write((tx) =>
+diff --git a/src/core/api/compose/recovery.ts b/src/core/api/compose/recovery.ts
+index edcdcfe..edfc98f 100644
+--- a/src/core/api/compose/recovery.ts
++++ b/src/core/api/compose/recovery.ts
+@@ -95,6 +95,8 @@ export function buildRecovery(
+   });
+   // The scheduler starts runs through the wrapper, so a run first finishes its parked calls.
+   engineRuns.attachDriver(rehydration);
++  // Row 19 (adv-m3 r2 N2): the kill switch also cuts the calls the wrapper resumes.
++  m3.runner.abortAll.set(() => rehydration.abortAll('kill'));
+   const boot = createBootRecovery({
+     ctx: engineRuns.ctx,
+     transitions: engineRuns.transitions,
+diff --git a/src/core/engine/recovery/ports.ts b/src/core/engine/recovery/ports.ts
+index 242479c..3df4dec 100644
+--- a/src/core/engine/recovery/ports.ts
++++ b/src/core/engine/recovery/ports.ts
+@@ -82,6 +82,8 @@ export interface CallRunner {
+ export interface DriverHandle {
+   start(runId: string): Promise<void> | void;
+   abort(runId: string, reason: 'stop' | 'kill' | 'quit'): void;
++  /** The kill switch and quit: every driven run is cut. */
++  abortAll?(reason: 'kill' | 'quit'): void;
+   driving(): readonly string[];
+   quit(): Promise<void>;
+   /** Rows 16, 16a: a steer that arrived while no driver watched the run closes its requests. */
+diff --git a/src/core/engine/recovery/rehydrate.ts b/src/core/engine/recovery/rehydrate.ts
+index 82b4320..5352fa6 100644
+--- a/src/core/engine/recovery/rehydrate.ts
++++ b/src/core/engine/recovery/rehydrate.ts
+@@ -37,6 +37,11 @@ type Parked = z.infer<typeof CallSchema> & { ctl: AbortController };
+ export interface Rehydration extends RunDriverPort {
+   /** Step 6: parks every orphan waiting call; returns the runs they belong to. */
+   park(): string[];
++  /**
++   * The kill switch (row 19) and quit: cuts every call being resumed here and every driven run
++   * (adv-m3 r2 N2). `abort(runId)` (stop) cuts one run's.
++   */
++  abortAll(reason: 'kill' | 'quit'): void;
+   /**
+    * L01 §5.5: from now on a dispatched run is interrupted instead of driven; calls being resumed
+    * are cut (`quit`) and their runs interrupted (row 32). Settles when those calls have ended.
+@@ -61,6 +66,18 @@ export function createRehydration(deps: RehydrationDeps): Rehydration {
+   const taken = new Set<string>();
+   const busy = new Map<string, Promise<void>>();
+   const closing = new AbortController();
++  /**
++   * The controller each run's resumed calls run under (adv-m3 r2 N2): stop, the kill switch and
++   * quit abort it, as they abort the driver's own (the same guarantee `run_again` has).
++   */
++  const controllers = new Map<string, AbortController>();
++  const controllerOf = (runId: string) => {
++    const current = controllers.get(runId);
++    if (current && !current.signal.aborted) return current;
++    const next = new AbortController();
++    controllers.set(runId, next);
++    return next;
++  };
+   let draining = false;
+   const status = (runId: string) =>
+     ctx.db.conn.prepare('select status from runs where id = ?').pluck().get(runId) as
+@@ -82,6 +99,8 @@ export function createRehydration(deps: RehydrationDeps): Rehydration {
+   /** Takes the run's parked calls through the pipeline, oldest first. */
+   async function settleCalls(runId: string): Promise<void> {
+     const calls = [...parked.values()].filter((c) => c.run_id === runId);
++    const ctl = controllerOf(runId);
++    const signal = AbortSignal.any([closing.signal, ctl.signal]);
+     for (const call of calls) {
+       call.ctl.abort('handover');
+       parked.delete(call.step_id);
+@@ -94,8 +113,8 @@ export function createRehydration(deps: RehydrationDeps): Rehydration {
+       if (state === 'pending' && status(runId) === 'running') {
+         transitions.apply(runId, 'approval_requested', 'system');
+       }
+-      await deps.calls.run(request(call), closing.signal);
+-      if (closing.signal.aborted) return;
++      await deps.calls.run(request(call), signal);
++      if (signal.aborted) return;
+     }
+   }
+ 
+@@ -140,7 +159,10 @@ export function createRehydration(deps: RehydrationDeps): Rehydration {
+     driver.catchUp?.(runId);
+     const work = settleCalls(runId)
+       .catch((error: unknown) => deps.logger?.warn('waiting calls not resumed', { runId, error }))
+-      .finally(() => busy.delete(runId));
++      .finally(() => {
++        busy.delete(runId);
++        controllers.delete(runId);
++      });
+     busy.set(runId, work);
+     return work.then(() => {
+       if (!closing.signal.aborted && status(runId) === 'running') return start(runId);
+@@ -184,8 +206,13 @@ export function createRehydration(deps: RehydrationDeps): Rehydration {
+     },
+     start,
+     abort(runId, reason) {
++      controllers.get(runId)?.abort(reason);
+       driver.abort(runId, reason);
+     },
++    abortAll(reason) {
++      for (const ctl of controllers.values()) ctl.abort(reason);
++      driver.abortAll?.(reason);
++    },
+     async drain() {
+       draining = true;
+       closing.abort('quit');
+-- 
+2.43.0
+

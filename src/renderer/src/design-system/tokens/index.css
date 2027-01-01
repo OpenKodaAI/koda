@@ -1,0 +1,378 @@
+/*
+ * Koda design tokens — the single source of truth for every visual value.
+ *
+ * Layer 1 (this file, :root / [data-theme]) defines raw semantic CSS variables.
+ * Layer 2 (@theme) exposes them to Tailwind as utilities (bg-surface, text-fg-muted, …).
+ * Components must only use the utilities or var(--…) — never literal colors or sizes.
+ * See docs/design-system.md.
+ */
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+@import './motion.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
+@custom-variant mac (&:where([data-platform='mac'], [data-platform='mac'] *));
+@custom-variant win (&:where([data-platform='win'], [data-platform='win'] *));
+/* `motion-reduce:` / `motion-safe:` also follow the in-app "Reduce motion" preference. */
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) {
+    @slot;
+  }
+  &:where([data-motion='reduced'], [data-motion='reduced'] *) {
+    @slot;
+  }
+}
+@custom-variant motion-safe {
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(:where([data-motion='reduced'], [data-motion='reduced'] *)) {
+      @slot;
+    }
+  }
+}
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces, darkest to lightest */
+  --bg-frame: #0b0b0c;
+  --bg-canvas: #111112;
+  --bg-surface: #171718;
+  --bg-raised: #1d1d1f;
+  --bg-overlay: #232325;
+  --bg-inset: #0d0d0e;
+  --bg-hover: rgb(255 255 255 / 0.05);
+  --bg-active: rgb(255 255 255 / 0.08);
+  --bg-selected: rgb(255 255 255 / 0.1);
+  --bg-scrim: rgb(0 0 0 / 0.6);
+
+  /* Text */
+  --fg: #f2f2f3;
+  --fg-secondary: #b6b6bb;
+  --fg-muted: #96969d;
+  --fg-faint: #828289;
+
+  /* Lines */
+  --line: rgb(255 255 255 / 0.07);
+  --line-strong: rgb(255 255 255 / 0.12);
+  --ring: rgb(255 255 255 / 0.32);
+
+  /* Neutral accent: the primary action is the inverse of the canvas */
+  --accent: #f2f2f3;
+  --accent-hover: #ffffff;
+  --accent-fg: #0b0b0c;
+
+  /* Semantic colors */
+  --success: #4ade80;
+  --warning: #eab308;
+  --danger: #ff787a;
+  --info: #5aa2ff;
+  --ai: #a78bfa;
+
+  /* Solid fills for the rare element that must shout (switch on, solid badges).
+     Each passes 4.5:1 against --on-solid and 3:1 against the surfaces. */
+  --on-solid: #ffffff;
+  --success-solid: #178246;
+  --warning-solid: #a35f00;
+  --danger-solid: #d63a3e;
+  --info-solid: #2f6fe0;
+  --ai-solid: #7c4ee0;
+  /* Off track of switches: visible against every surface, white thumb on top. */
+  --track: #5c5c63;
+  /* Big white thumbs (effort slider). */
+  --effort-thumb-bg: #ffffff;
+  --effort-thumb-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 2px 8px rgb(0 0 0 / 0.35);
+
+  /* Diff. Deep tints keep every syntax colour (github-dark-high-contrast) at 4.5:1 or more on
+     the row and on the changed-word highlight stacked over it, on canvas and surface. */
+  --diff-add-bg: rgb(22 163 74 / 0.16);
+  --diff-add-strong: rgb(22 163 74 / 0.22);
+  --diff-del-bg: rgb(220 47 51 / 0.18);
+  --diff-del-strong: rgb(220 47 51 / 0.28);
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 6px 20px -4px rgb(0 0 0 / 0.5), 0 0 0 1px var(--line);
+  /* Lifts a borderless card (a request in the chat): the shadow is its only edge. */
+  --shadow-float: 0 1px 3px rgb(0 0 0 / 0.35), 0 8px 24px -6px rgb(0 0 0 / 0.55);
+  --shadow-lg: 0 20px 48px -12px rgb(0 0 0 / 0.7), 0 0 0 1px var(--line-strong);
+
+  /* Semantic tint strength (mixed with transparent) */
+  --tint-soft: 14%;
+  --tint-line: 32%;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg-frame: #ececee;
+  --bg-canvas: #f6f6f7;
+  --bg-surface: #ffffff;
+  --bg-raised: #ffffff;
+  --bg-overlay: #ffffff;
+  --bg-inset: #f0f0f2;
+  --bg-hover: rgb(0 0 0 / 0.04);
+  --bg-active: rgb(0 0 0 / 0.07);
+  --bg-selected: rgb(0 0 0 / 0.08);
+  --bg-scrim: rgb(0 0 0 / 0.32);
+
+  --fg: #111113;
+  --fg-secondary: #45454b;
+  --fg-muted: #5c5c64;
+  --fg-faint: #6f6f77;
+
+  --line: rgb(0 0 0 / 0.08);
+  --line-strong: rgb(0 0 0 / 0.14);
+  --ring: rgb(0 0 0 / 0.4);
+
+  --accent: #111113;
+  --accent-hover: #2a2a2e;
+  --accent-fg: #ffffff;
+
+  --success: #0f7032;
+  --warning: #855800;
+  --danger: #b01e22;
+  --info: #1a5fd0;
+  --ai: #6c3fcf;
+
+  --success-solid: #15803d;
+  --warning-solid: #a35f00;
+  --danger-solid: #c0262a;
+  --info-solid: #1a5fd0;
+  --ai-solid: #6c3fcf;
+  --track: #b4b4bb;
+  --effort-thumb-bg: #ffffff;
+  --effort-thumb-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.16), 0 2px 8px rgb(0 0 0 / 0.12);
+
+  /* Every syntax colour of github-light-high-contrast passes 4.5:1 on these except its comment
+     grey (#66707b), which the highlighter replaces with the theme's darker #4b535d. */
+  --diff-add-bg: rgb(22 163 74 / 0.1);
+  --diff-add-strong: rgb(22 163 74 / 0.22);
+  --diff-del-bg: rgb(220 47 51 / 0.09);
+  --diff-del-strong: rgb(220 47 51 / 0.2);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
+  --shadow-md: 0 6px 20px -4px rgb(0 0 0 / 0.12), 0 0 0 1px var(--line);
+  --shadow-float: 0 1px 3px rgb(0 0 0 / 0.08), 0 8px 24px -6px rgb(0 0 0 / 0.16);
+  --shadow-lg: 0 20px 48px -12px rgb(0 0 0 / 0.22), 0 0 0 1px var(--line);
+
+  --tint-soft: 12%;
+  --tint-line: 36%;
+}
+
+:root {
+  /* Layout */
+  --titlebar-height: 40px;
+  --statusbar-height: 28px;
+  --sidebar-rail-width: 52px;
+
+  /* Density: [data-density='compact'] tightens rows */
+  --row-height: 32px;
+  /* One scale for every control (buttons, inputs, selects, segmented, tabs-as-pills).
+     xs is for inline chrome only (copy buttons, chips inside rows); forms default to md. */
+  --control-xs: 24px;
+  --control-sm: 28px;
+  --control-md: 32px;
+  --control-lg: 36px;
+  --control-xl: 40px;
+}
+
+[data-density='compact'] {
+  --row-height: 28px;
+}
+
+/* `inline` so utilities read the raw token and re-theme inside a nested [data-theme]. */
+@theme inline {
+  /* Reset Tailwind palettes: only tokens are allowed. */
+  --color-*: initial;
+
+  /* A QR code is dark on light in every theme: many phones cannot read an inverted one. */
+  --color-qr-light: #ffffff;
+  --color-qr-dark: #000000;
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-frame: var(--bg-frame);
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-raised: var(--bg-raised);
+  --color-overlay: var(--bg-overlay);
+  --color-inset: var(--bg-inset);
+  --color-hover: var(--bg-hover);
+  --color-active: var(--bg-active);
+  --color-selected: var(--bg-selected);
+  --color-scrim: var(--bg-scrim);
+
+  --color-fg: var(--fg);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-faint: var(--fg-faint);
+
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ring: var(--ring);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+
+  --color-on-solid: var(--on-solid);
+  --color-track: var(--track);
+  --color-success-solid: var(--success-solid);
+  --color-warning-solid: var(--warning-solid);
+  --color-danger-solid: var(--danger-solid);
+  --color-info-solid: var(--info-solid);
+  --color-ai-solid: var(--ai-solid);
+
+  --color-success: var(--success);
+  --color-success-soft: color-mix(in oklab, var(--success) var(--tint-soft), transparent);
+  --color-success-line: color-mix(in oklab, var(--success) var(--tint-line), transparent);
+  --color-warning: var(--warning);
+  --color-warning-soft: color-mix(in oklab, var(--warning) var(--tint-soft), transparent);
+  --color-warning-line: color-mix(in oklab, var(--warning) var(--tint-line), transparent);
+  --color-danger: var(--danger);
+  --color-danger-soft: color-mix(in oklab, var(--danger) var(--tint-soft), transparent);
+  --color-danger-line: color-mix(in oklab, var(--danger) var(--tint-line), transparent);
+  --color-info: var(--info);
+  --color-info-soft: color-mix(in oklab, var(--info) var(--tint-soft), transparent);
+  --color-info-line: color-mix(in oklab, var(--info) var(--tint-line), transparent);
+  --color-ai: var(--ai);
+  --color-ai-soft: color-mix(in oklab, var(--ai) var(--tint-soft), transparent);
+  --color-ai-line: color-mix(in oklab, var(--ai) var(--tint-line), transparent);
+
+  --color-diff-add: var(--diff-add-bg);
+  --color-diff-add-strong: var(--diff-add-strong);
+  --color-diff-del: var(--diff-del-bg);
+  --color-diff-del-strong: var(--diff-del-strong);
+}
+
+@theme {
+  /* Typography */
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono:
+    'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, monospace;
+
+  --text-*: initial;
+  --text-3xs: 10px;
+  --text-3xs--line-height: 12px;
+  --text-2xs: 11px;
+  --text-2xs--line-height: 16px;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 20px;
+  --text-base: 14px;
+  --text-base--line-height: 22px;
+  --text-lg: 16px;
+  --text-lg--line-height: 24px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 32px;
+  --text-3xl--line-height: 40px;
+
+  /* Radii */
+  --radius-*: initial;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
+  --radius-bubble: 18px;
+  --radius-full: 999px;
+
+  /* Elevation */
+  --shadow-*: initial;
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-float: var(--shadow-float);
+  --shadow-lg: var(--shadow-lg);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Sizing helpers */
+  --spacing-titlebar: var(--titlebar-height);
+  --spacing-statusbar: var(--statusbar-height);
+  --spacing-row: var(--row-height);
+  --spacing-control-xs: var(--control-xs);
+  --spacing-control-sm: var(--control-sm);
+  --spacing-control-md: var(--control-md);
+  --spacing-control-lg: var(--control-lg);
+  --spacing-control-xl: var(--control-xl);
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--bg-frame);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 20px;
+    font-feature-settings: 'cv11', 'ss01', 'calt';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    user-select: none;
+  }
+
+  /* Text content is selectable; chrome is not. */
+  [data-selectable],
+  input,
+  textarea,
+  pre,
+  code {
+    user-select: text;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--info) 36%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+
+  button,
+  [role='button'] {
+    cursor: default;
+  }
+
+  /* Thin, unobtrusive scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+}
+
+@utility drag-region {
+  -webkit-app-region: drag;
+}
+
+@utility no-drag {
+  -webkit-app-region: no-drag;
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}

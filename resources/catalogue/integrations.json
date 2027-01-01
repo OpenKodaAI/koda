@@ -1,0 +1,4857 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "github",
+      "name": "GitHub",
+      "brand": "github",
+      "category": "code",
+      "description": "Browse repositories, pull requests, issues and Actions.",
+      "kind": "native",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "native",
+      "evidence": "integrations/github.md",
+      "scopes": [
+        {
+          "id": "repo:read",
+          "label": "Read repositories",
+          "description": "Clone, browse files and read commit history.",
+          "access": "read",
+          "tools": [
+            "list_repositories",
+            "list_pull_requests",
+            "list_issues",
+            "get_diff",
+            "get_file",
+            "list_workflows"
+          ],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "pr:write",
+          "label": "Open pull requests",
+          "description": "Push branches and open or update pull requests.",
+          "access": "write",
+          "tools": ["create_pull_request", "update_pull_request", "review_pull_request"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        },
+        {
+          "id": "issues:write",
+          "label": "Comment on issues",
+          "description": "Reply to issues and add labels.",
+          "access": "write",
+          "tools": ["comment_issue", "add_label"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        },
+        {
+          "id": "pr:merge",
+          "label": "Merge pull requests",
+          "description": "Merge into protected branches once checks pass.",
+          "access": "write",
+          "tools": ["merge_pull_request"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        },
+        {
+          "id": "actions:write",
+          "label": "Re-run workflows",
+          "description": "Retry failed GitHub Actions jobs.",
+          "access": "write",
+          "tools": ["rerun_workflow"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "list_repositories",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_pull_requests",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_issues",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_diff",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_file",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_workflows",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "create_pull_request",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "update_pull_request",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "review_pull_request",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "comment_issue",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["issueId"]
+        },
+        {
+          "match": "add_label",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "merge_pull_request",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "rerun_workflow",
+          "classes": ["write", "execute", "publish", "spend"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "cli",
+          "guideUrl": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+          "binary": "gh"
+        },
+        {
+          "type": "device",
+          "guideUrl": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+          "deviceUrl": "https://github.com/login/device/code",
+          "tokenUrl": "https://github.com/login/oauth/access_token",
+          "scopes": ["repo", "read:org", "workflow", "user:email"]
+        },
+        {
+          "type": "token",
+          "guideUrl": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+          "header": "Authorization",
+          "prefix": "Bearer "
+        }
+      ],
+      "connector": "github",
+      "native": {
+        "apiHosts": ["api.github.com"],
+        "tools": [
+          {
+            "name": "list_repositories",
+            "scope": "repo:read",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_pull_requests",
+            "scope": "repo:read",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_issues",
+            "scope": "repo:read",
+            "classes": ["read"]
+          },
+          {
+            "name": "get_diff",
+            "scope": "repo:read",
+            "classes": ["read"]
+          },
+          {
+            "name": "get_file",
+            "scope": "repo:read",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_workflows",
+            "scope": "repo:read",
+            "classes": ["read"]
+          },
+          {
+            "name": "create_pull_request",
+            "scope": "pr:write",
+            "classes": ["write"]
+          },
+          {
+            "name": "update_pull_request",
+            "scope": "pr:write",
+            "classes": ["write"]
+          },
+          {
+            "name": "review_pull_request",
+            "scope": "pr:write",
+            "classes": ["write"]
+          },
+          {
+            "name": "comment_issue",
+            "scope": "issues:write",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "add_label",
+            "scope": "issues:write",
+            "classes": ["write"]
+          },
+          {
+            "name": "merge_pull_request",
+            "scope": "pr:merge",
+            "classes": ["write"]
+          },
+          {
+            "name": "rerun_workflow",
+            "scope": "actions:write",
+            "classes": ["write", "execute", "publish", "spend"]
+          }
+        ]
+      },
+      "events": {
+        "source": "github",
+        "credential": "account"
+      }
+    },
+    {
+      "id": "gitlab",
+      "name": "GitLab",
+      "brand": "gitlab",
+      "category": "code",
+      "description": "Merge requests, pipelines and issues on GitLab.com or self-managed.",
+      "kind": "native",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "native",
+      "evidence": "integrations/gitlab.md",
+      "scopes": [
+        {
+          "id": "read_repository",
+          "label": "Read repositories",
+          "description": "Browse files and history.",
+          "access": "read",
+          "tools": [
+            "list_repositories",
+            "list_merge_requests",
+            "list_issues",
+            "get_diff",
+            "list_pipelines",
+            "get_file"
+          ],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write_repository",
+          "label": "Push branches",
+          "description": "Push commits to non-protected branches.",
+          "access": "write",
+          "tools": ["push_branch"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        },
+        {
+          "id": "api",
+          "label": "Full API access",
+          "description": "Merge requests, pipelines and settings.",
+          "access": "write",
+          "tools": [
+            "create_merge_request",
+            "update_merge_request",
+            "comment_issue",
+            "review_merge_request",
+            "rerun_pipeline"
+          ],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "list_repositories",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_merge_requests",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_issues",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_diff",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_pipelines",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_file",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "push_branch",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "create_merge_request",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "update_merge_request",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "comment_issue",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["issueId"]
+        },
+        {
+          "match": "review_merge_request",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "rerun_pipeline",
+          "classes": ["write", "execute", "publish", "spend"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "cli",
+          "guideUrl": "https://docs.gitlab.com/api/oauth2/",
+          "binary": "glab"
+        },
+        {
+          "type": "device",
+          "guideUrl": "https://docs.gitlab.com/api/oauth2/",
+          "deviceUrl": "https://gitlab.com/oauth/authorize_device",
+          "tokenUrl": "https://gitlab.com/oauth/token",
+          "scopes": ["api", "read_user"],
+          "revokeUrl": "https://gitlab.com/oauth/revoke"
+        },
+        {
+          "type": "token",
+          "guideUrl": "https://docs.gitlab.com/api/oauth2/",
+          "header": "PRIVATE-TOKEN",
+          "prefix": ""
+        }
+      ],
+      "connector": "gitlab",
+      "native": {
+        "apiHosts": ["gitlab.com"],
+        "tools": [
+          {
+            "name": "list_repositories",
+            "scope": "read_repository",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_merge_requests",
+            "scope": "read_repository",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_issues",
+            "scope": "read_repository",
+            "classes": ["read"]
+          },
+          {
+            "name": "get_diff",
+            "scope": "read_repository",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_pipelines",
+            "scope": "read_repository",
+            "classes": ["read"]
+          },
+          {
+            "name": "get_file",
+            "scope": "read_repository",
+            "classes": ["read"]
+          },
+          {
+            "name": "push_branch",
+            "scope": "write_repository",
+            "classes": ["write"]
+          },
+          {
+            "name": "create_merge_request",
+            "scope": "api",
+            "classes": ["write"]
+          },
+          {
+            "name": "update_merge_request",
+            "scope": "api",
+            "classes": ["write"]
+          },
+          {
+            "name": "comment_issue",
+            "scope": "api",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "review_merge_request",
+            "scope": "api",
+            "classes": ["write"]
+          },
+          {
+            "name": "rerun_pipeline",
+            "scope": "api",
+            "classes": ["write", "execute", "publish", "spend"]
+          }
+        ]
+      },
+      "events": {
+        "source": "gitlab",
+        "credential": "account"
+      }
+    },
+    {
+      "id": "linear",
+      "name": "Linear",
+      "brand": "linear",
+      "category": "project",
+      "description": "Create, triage and update issues and cycles.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "recommended": true,
+      "gate": "m5-verify",
+      "evidence": "integrations/linear.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read issues",
+          "description": "Issues, projects, cycles and comments.",
+          "access": "read",
+          "tools": [
+            "list_issues",
+            "get_issue",
+            "list_projects",
+            "list_cycles",
+            "list_comments",
+            "search_issues",
+            "list_teams"
+          ],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Create and update issues",
+          "description": "Change status, assignee and labels.",
+          "access": "write",
+          "tools": ["create_issue", "update_issue", "save_issue"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        },
+        {
+          "id": "comments",
+          "label": "Comment",
+          "description": "Post comments as Koda.",
+          "access": "write",
+          "tools": ["create_comment"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        },
+        {
+          "id": "admin",
+          "label": "Manage workflows",
+          "description": "Edit teams, states and templates.",
+          "access": "write",
+          "tools": ["update_team", "update_template"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "list_issues",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_issue",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_projects",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_cycles",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_comments",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "search_issues",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_teams",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "create_issue",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "update_issue",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "save_issue",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "create_comment",
+          "classes": ["write", "send"],
+          "taints": true,
+          "createdIdPath": "id",
+          "recipientArgs": ["issueId"]
+        },
+        {
+          "match": "update_team",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "update_template",
+          "classes": ["write"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://linear.app/docs/mcp",
+          "issuer": "https://mcp.linear.app",
+          "revokeUrl": "https://mcp.linear.app/token"
+        },
+        {
+          "type": "token",
+          "guideUrl": "https://linear.app/docs/mcp",
+          "header": "Authorization",
+          "prefix": "Bearer "
+        }
+      ],
+      "mcp": {
+        "url": "https://mcp.linear.app/mcp"
+      },
+      "events": {
+        "source": "linear",
+        "credential": "api"
+      }
+    },
+    {
+      "id": "jira",
+      "name": "Jira",
+      "brand": "jira",
+      "category": "project",
+      "description": "Sync issues, sprints and transitions from Jira Cloud.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/jira.md",
+      "scopes": [
+        {
+          "id": "read:jira-work",
+          "label": "Read issues",
+          "description": "Issues, sprints and boards.",
+          "access": "read",
+          "tools": [
+            "getAccessibleAtlassianResources",
+            "getJiraIssue",
+            "searchJiraIssuesUsingJql",
+            "listJiraIssueComments",
+            "listJiraProjects",
+            "listJiraProjectIssueTypesMetadata",
+            "listJiraIssueTransitions"
+          ],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write:jira-work",
+          "label": "Update issues",
+          "description": "Transition issues and add comments.",
+          "access": "write",
+          "tools": [
+            "createJiraIssue",
+            "editJiraIssue",
+            "transitionJiraIssue",
+            "addOrEditJiraIssueComment"
+          ],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "getAccessibleAtlassianResources",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "getJiraIssue",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "searchJiraIssuesUsingJql",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "listJiraIssueComments",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "listJiraProjects",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "listJiraProjectIssueTypesMetadata",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "listJiraIssueTransitions",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "createJiraIssue",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "editJiraIssue",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "transitionJiraIssue",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "addOrEditJiraIssueComment",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["issueIdOrKey"]
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://support.atlassian.com/atlassian-ai-gateway/docs/how-to-upgrade-from-atlassian-mcp-v1-to-atlassian-mcp-v2",
+          "issuer": "https://auth.atlassian.com/VCeDsk8ZHncYF1g234fKtc4lNipbBhu3",
+          "revokeUrl": "https://auth.atlassian.com/oauth/revoke"
+        }
+      ],
+      "mcp": {
+        "url": "https://mcp.atlassian.com/v2/mcp?tools=all",
+        "toolPrefix": [
+          "getAccessibleAtlassianResources",
+          "getJiraIssue",
+          "searchJiraIssuesUsingJql",
+          "listJiraIssueComments",
+          "listJiraProjects",
+          "listJiraProjectIssueTypesMetadata",
+          "listJiraIssueTransitions",
+          "createJiraIssue",
+          "editJiraIssue",
+          "transitionJiraIssue",
+          "addOrEditJiraIssueComment"
+        ]
+      },
+      "events": {
+        "source": "jira",
+        "credential": "api"
+      }
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "brand": "slack",
+      "category": "communication",
+      "description": "Read channels, post updates and answer mentions.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/slack.md",
+      "scopes": [
+        {
+          "id": "channels:read",
+          "label": "Read channels",
+          "description": "Public channels the app is added to.",
+          "access": "read",
+          "tools": ["slack_read_channel", "slack_search_public", "messages_history"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"],
+          "oauthScopes": ["channels:read", "channels:history", "groups:history"]
+        },
+        {
+          "id": "chat:write",
+          "label": "Post messages",
+          "description": "Send messages as Koda.",
+          "access": "write",
+          "tools": ["slack_send_message", "chat_postMessage"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["chat:write"],
+          "risky": true
+        },
+        {
+          "id": "reactions:write",
+          "label": "Add reactions",
+          "description": "React to messages to acknowledge them.",
+          "access": "write",
+          "tools": ["slack_add_reaction", "reactions_add"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["reactions:write"],
+          "risky": true
+        },
+        {
+          "id": "im:read",
+          "label": "Read direct messages",
+          "description": "DMs sent to Koda.",
+          "access": "read",
+          "tools": ["slack_read_dm"],
+          "defaultEnabled": false,
+          "riskClasses": ["read"],
+          "oauthScopes": ["im:read", "im:history"]
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "slack_read_channel",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "slack_search_public",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "messages_history",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "slack_send_message",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["channel"],
+          "replyTool": true,
+          "suppressPreview": {
+            "arg": "unfurl_links",
+            "value": false,
+            "also": [
+              {
+                "arg": "unfurl_media",
+                "value": false
+              }
+            ]
+          }
+        },
+        {
+          "match": "chat_postMessage",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["channel"],
+          "suppressPreview": {
+            "arg": "unfurl_links",
+            "value": false,
+            "also": [
+              {
+                "arg": "unfurl_media",
+                "value": false
+              }
+            ]
+          }
+        },
+        {
+          "match": "slack_add_reaction",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "reactions_add",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "slack_read_dm",
+          "classes": ["read"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "byo-oauth",
+          "guideUrl": "https://docs.slack.dev/ai/slack-mcp-server/",
+          "confidential": true,
+          "issuer": "https://mcp.slack.com",
+          "authorizeUrl": "https://slack.com/oauth/v2_user/authorize",
+          "tokenUrl": "https://slack.com/api/oauth.v2.user.access",
+          "scopes": ["channels:read", "channels:history", "groups:history"],
+          "manifest": "{\"display_information\": {\"name\": \"Koda\"}, \"oauth_config\": {\"scopes\": {\"user\": [\"channels:read\", \"channels:history\", \"groups:history\"]}, \"redirect_urls\": [\"http://127.0.0.1:47613/oauth/callback\", \"http://127.0.0.1:47614/oauth/callback\", \"http://127.0.0.1:47615/oauth/callback\"]}, \"settings\": {\"token_rotation_enabled\": false, \"is_mcp_enabled\": true}}"
+        },
+        {
+          "type": "token",
+          "guideUrl": "https://docs.slack.dev/ai/slack-mcp-server/",
+          "header": "Authorization",
+          "prefix": "Bearer "
+        }
+      ],
+      "mcp": {
+        "url": "https://mcp.slack.com/mcp"
+      },
+      "events": {
+        "source": "slack",
+        "credential": "account"
+      }
+    },
+    {
+      "id": "discord",
+      "name": "Discord",
+      "brand": "discord",
+      "category": "communication",
+      "description": "Answer questions in your community server and route bugs to tasks.",
+      "kind": "bridge",
+      "delivery": "m7",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "native",
+      "gate": "m5-verify",
+      "evidence": "integrations/discord.md",
+      "scopes": [
+        {
+          "id": "messages.read",
+          "label": "Read messages",
+          "description": "Channels the bot can see.",
+          "access": "read",
+          "tools": ["list_guilds", "list_channels", "read_messages"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "messages.write",
+          "label": "Send messages",
+          "description": "Reply in threads and channels.",
+          "access": "write",
+          "tools": ["send_message", "reply", "add_reaction"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "list_guilds",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_channels",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "read_messages",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "send_message",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["channel_id"],
+          "suppressPreview": {
+            "arg": "flags",
+            "value": 4
+          }
+        },
+        {
+          "match": "reply",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["channel_id"],
+          "replyTool": true,
+          "suppressPreview": {
+            "arg": "flags",
+            "value": 4
+          }
+        },
+        {
+          "match": "add_reaction",
+          "classes": ["write"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "token",
+          "guideUrl": "https://docs.discord.com/developers/quick-start/getting-started",
+          "header": "Authorization",
+          "prefix": "Bot "
+        }
+      ],
+      "connector": "discord",
+      "native": {
+        "apiHosts": ["discord.com", "gateway.discord.gg"],
+        "tools": [
+          {
+            "name": "list_guilds",
+            "scope": "messages.read",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_channels",
+            "scope": "messages.read",
+            "classes": ["read"]
+          },
+          {
+            "name": "read_messages",
+            "scope": "messages.read",
+            "classes": ["read"]
+          },
+          {
+            "name": "send_message",
+            "scope": "messages.write",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "reply",
+            "scope": "messages.write",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "add_reaction",
+            "scope": "messages.write",
+            "classes": ["write"]
+          }
+        ]
+      },
+      "events": {
+        "source": "discord",
+        "credential": "account"
+      }
+    },
+    {
+      "id": "gmail",
+      "name": "Gmail",
+      "brand": "gmail",
+      "category": "communication",
+      "description": "Triage the inbox, draft replies and send follow-ups after approval.",
+      "kind": "native",
+      "delivery": "m6",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "native",
+      "gate": "m5-verify",
+      "evidence": "integrations/gmail.md",
+      "scopes": [
+        {
+          "id": "gmail.readonly",
+          "label": "Read email",
+          "description": "Messages and threads in your inbox.",
+          "access": "read",
+          "tools": ["search_threads", "read_message", "list_labels"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"],
+          "oauthScopes": ["https://www.googleapis.com/auth/gmail.readonly"]
+        },
+        {
+          "id": "gmail.compose",
+          "label": "Draft replies",
+          "description": "Create drafts without sending.",
+          "access": "write",
+          "tools": ["create_draft"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["https://www.googleapis.com/auth/gmail.compose"],
+          "risky": true
+        },
+        {
+          "id": "gmail.send",
+          "label": "Send email",
+          "description": "Send messages on your behalf.",
+          "access": "write",
+          "tools": ["send_draft", "reply"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["https://www.googleapis.com/auth/gmail.send"],
+          "risky": true
+        },
+        {
+          "id": "gmail.modify",
+          "label": "Label and archive messages",
+          "description": "Label and archive messages.",
+          "access": "write",
+          "tools": ["label", "archive"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["https://www.googleapis.com/auth/gmail.modify"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "search_threads",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "read_message",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_labels",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "create_draft",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "send_draft",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["to", "cc", "bcc"]
+        },
+        {
+          "match": "reply",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["to", "cc", "bcc"],
+          "replyTool": true
+        },
+        {
+          "match": "label",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "archive",
+          "classes": ["write"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-pkce",
+          "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
+          "issuer": "https://accounts.google.com",
+          "revokeUrl": "https://oauth2.googleapis.com/revoke",
+          "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+          "tokenUrl": "https://oauth2.googleapis.com/token",
+          "scopes": ["https://www.googleapis.com/auth/gmail.readonly"],
+          "extraParams": {
+            "access_type": "offline"
+          }
+        },
+        {
+          "type": "byo-oauth",
+          "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
+          "confidential": false,
+          "issuer": "https://accounts.google.com",
+          "revokeUrl": "https://oauth2.googleapis.com/revoke",
+          "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+          "tokenUrl": "https://oauth2.googleapis.com/token",
+          "scopes": ["https://www.googleapis.com/auth/gmail.readonly"],
+          "extraParams": {
+            "access_type": "offline"
+          }
+        }
+      ],
+      "connector": "google",
+      "native": {
+        "apiHosts": ["gmail.googleapis.com"],
+        "tools": [
+          {
+            "name": "search_threads",
+            "scope": "gmail.readonly",
+            "classes": ["read"]
+          },
+          {
+            "name": "read_message",
+            "scope": "gmail.readonly",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_labels",
+            "scope": "gmail.readonly",
+            "classes": ["read"]
+          },
+          {
+            "name": "create_draft",
+            "scope": "gmail.compose",
+            "classes": ["write"]
+          },
+          {
+            "name": "send_draft",
+            "scope": "gmail.send",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "reply",
+            "scope": "gmail.send",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "label",
+            "scope": "gmail.modify",
+            "classes": ["write"]
+          },
+          {
+            "name": "archive",
+            "scope": "gmail.modify",
+            "classes": ["write"]
+          }
+        ]
+      },
+      "events": {
+        "source": "gmail",
+        "credential": "account"
+      }
+    },
+    {
+      "id": "google-calendar",
+      "name": "Google Calendar",
+      "brand": "google-calendar",
+      "category": "productivity",
+      "description": "Check availability, schedule meetings and prepare agendas.",
+      "kind": "native",
+      "delivery": "m6",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "native",
+      "gate": "m5-verify",
+      "evidence": "integrations/google-calendar.md",
+      "scopes": [
+        {
+          "id": "calendar.readonly",
+          "label": "Read events",
+          "description": "Events and free/busy times.",
+          "access": "read",
+          "tools": ["list_calendars", "list_events", "free_busy"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"],
+          "oauthScopes": ["https://www.googleapis.com/auth/calendar.readonly"]
+        },
+        {
+          "id": "calendar.events",
+          "label": "Create events",
+          "description": "Add and update meetings.",
+          "access": "write",
+          "tools": ["create_event", "update_event", "delete_event"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["https://www.googleapis.com/auth/calendar.events"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "list_calendars",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_events",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "free_busy",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "create_event",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["attendees"]
+        },
+        {
+          "match": "update_event",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["attendees"]
+        },
+        {
+          "match": "delete_event",
+          "classes": ["write", "delete"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-pkce",
+          "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
+          "issuer": "https://accounts.google.com",
+          "revokeUrl": "https://oauth2.googleapis.com/revoke",
+          "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+          "tokenUrl": "https://oauth2.googleapis.com/token",
+          "scopes": ["https://www.googleapis.com/auth/calendar.readonly"],
+          "extraParams": {
+            "access_type": "offline"
+          }
+        },
+        {
+          "type": "byo-oauth",
+          "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
+          "confidential": false,
+          "issuer": "https://accounts.google.com",
+          "revokeUrl": "https://oauth2.googleapis.com/revoke",
+          "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+          "tokenUrl": "https://oauth2.googleapis.com/token",
+          "scopes": ["https://www.googleapis.com/auth/calendar.readonly"],
+          "extraParams": {
+            "access_type": "offline"
+          }
+        }
+      ],
+      "connector": "google",
+      "native": {
+        "apiHosts": ["www.googleapis.com"],
+        "tools": [
+          {
+            "name": "list_calendars",
+            "scope": "calendar.readonly",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_events",
+            "scope": "calendar.readonly",
+            "classes": ["read"]
+          },
+          {
+            "name": "free_busy",
+            "scope": "calendar.readonly",
+            "classes": ["read"]
+          },
+          {
+            "name": "create_event",
+            "scope": "calendar.events",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "update_event",
+            "scope": "calendar.events",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "delete_event",
+            "scope": "calendar.events",
+            "classes": ["write", "delete"]
+          }
+        ]
+      },
+      "events": {
+        "source": "google-calendar",
+        "credential": "account"
+      }
+    },
+    {
+      "id": "google-drive",
+      "name": "Google Drive",
+      "brand": "google-drive",
+      "category": "productivity",
+      "description": "Search docs and sheets and use them as agent knowledge.",
+      "kind": "native",
+      "delivery": "m6",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "native",
+      "gate": "m5-verify",
+      "evidence": "integrations/google-drive.md",
+      "scopes": [
+        {
+          "id": "drive.readonly",
+          "label": "Read files",
+          "description": "Docs, Sheets and PDFs you can open.",
+          "access": "read",
+          "tools": ["search", "read_file", "list_folder"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"],
+          "oauthScopes": ["https://www.googleapis.com/auth/drive.readonly"]
+        },
+        {
+          "id": "drive.file",
+          "label": "Create files",
+          "description": "Save reports and exports to Drive.",
+          "access": "write",
+          "tools": ["upload_file", "update_file", "share"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["https://www.googleapis.com/auth/drive.file"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "search",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "read_file",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_folder",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "upload_file",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "update_file",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "share",
+          "classes": ["write", "publish"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-pkce",
+          "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
+          "issuer": "https://accounts.google.com",
+          "revokeUrl": "https://oauth2.googleapis.com/revoke",
+          "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+          "tokenUrl": "https://oauth2.googleapis.com/token",
+          "scopes": ["https://www.googleapis.com/auth/drive.readonly"],
+          "extraParams": {
+            "access_type": "offline"
+          }
+        },
+        {
+          "type": "byo-oauth",
+          "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
+          "confidential": false,
+          "issuer": "https://accounts.google.com",
+          "revokeUrl": "https://oauth2.googleapis.com/revoke",
+          "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+          "tokenUrl": "https://oauth2.googleapis.com/token",
+          "scopes": ["https://www.googleapis.com/auth/drive.readonly"],
+          "extraParams": {
+            "access_type": "offline"
+          }
+        }
+      ],
+      "connector": "google",
+      "native": {
+        "apiHosts": ["www.googleapis.com"],
+        "tools": [
+          {
+            "name": "search",
+            "scope": "drive.readonly",
+            "classes": ["read"]
+          },
+          {
+            "name": "read_file",
+            "scope": "drive.readonly",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_folder",
+            "scope": "drive.readonly",
+            "classes": ["read"]
+          },
+          {
+            "name": "upload_file",
+            "scope": "drive.file",
+            "classes": ["write"]
+          },
+          {
+            "name": "update_file",
+            "scope": "drive.file",
+            "classes": ["write"]
+          },
+          {
+            "name": "share",
+            "scope": "drive.file",
+            "classes": ["write", "publish"]
+          }
+        ]
+      },
+      "events": {
+        "source": "google-drive",
+        "credential": "account"
+      }
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "brand": "notion",
+      "category": "productivity",
+      "description": "Read specs and wikis, and keep pages like the launch plan up to date.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "recommended": true,
+      "gate": "m5-verify",
+      "evidence": "integrations/notion.md",
+      "scopes": [
+        {
+          "id": "read_content",
+          "label": "Read pages",
+          "description": "Pages and databases shared with Koda.",
+          "access": "read",
+          "tools": ["notion-search", "notion-fetch", "notion-get-comments"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "update_content",
+          "label": "Edit pages",
+          "description": "Update text and database rows.",
+          "access": "write",
+          "tools": ["notion-create-pages", "notion-update-page", "notion-create-comment"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "notion-search",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "notion-fetch",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "notion-get-comments",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "notion-create-pages",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "notion-update-page",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "notion-create-comment",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["issueId"]
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://developers.notion.com/guides/mcp/get-started-with-mcp",
+          "issuer": "https://mcp.notion.com",
+          "revokeUrl": "https://mcp.notion.com/token"
+        }
+      ],
+      "mcp": {
+        "url": "https://mcp.notion.com/mcp"
+      },
+      "events": {
+        "source": "notion",
+        "credential": "api"
+      }
+    },
+    {
+      "id": "figma",
+      "name": "Figma",
+      "brand": "figma",
+      "category": "design",
+      "description": "Read frames, comments and variables to critique and implement designs.",
+      "kind": "local-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": false,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/figma.md",
+      "scopes": [
+        {
+          "id": "file_read",
+          "label": "Read files",
+          "description": "Frames, components and variables.",
+          "access": "read",
+          "tools": ["get_design_context", "get_metadata", "get_screenshot", "get_variable_defs"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "comments",
+          "label": "Post comments",
+          "description": "Leave design feedback on frames.",
+          "access": "write",
+          "tools": ["post_comment"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "get_design_context",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_metadata",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_screenshot",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_variable_defs",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "post_comment",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["issueId"]
+        }
+      ],
+      "auth": [
+        {
+          "type": "none",
+          "guideUrl": "https://developers.figma.com/docs/figma-mcp-server/local-server-installation/"
+        }
+      ],
+      "mcp": {
+        "url": "http://127.0.0.1:3845/mcp"
+      }
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry",
+      "brand": "sentry",
+      "category": "code",
+      "description": "Investigate errors and link stack traces to the code that caused them.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "recommended": true,
+      "gate": "m5-verify",
+      "evidence": "integrations/sentry.md",
+      "scopes": [
+        {
+          "id": "event:read",
+          "label": "Read issues and events",
+          "description": "Errors, stack traces and releases.",
+          "access": "read",
+          "tools": ["search_issues", "search_events", "get_issue_details", "get_event_details"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "event:write",
+          "label": "Resolve issues",
+          "description": "Mark issues resolved or ignored.",
+          "access": "write",
+          "tools": ["update_issue"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "search_issues",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "search_events",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_issue_details",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_event_details",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "update_issue",
+          "classes": ["write"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://github.com/getsentry/sentry-mcp",
+          "issuer": "https://mcp.sentry.dev",
+          "revokeUrl": "https://mcp.sentry.dev/oauth/token"
+        },
+        {
+          "type": "token",
+          "guideUrl": "https://github.com/getsentry/sentry-mcp",
+          "header": "Authorization",
+          "prefix": "Sentry-Bearer "
+        }
+      ],
+      "mcp": {
+        "url": "https://mcp.sentry.dev/mcp"
+      },
+      "events": {
+        "source": "sentry",
+        "credential": "api"
+      }
+    },
+    {
+      "id": "vercel",
+      "name": "Vercel",
+      "brand": "vercel",
+      "category": "code",
+      "description": "Preview deployments, build logs and environment variables.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "recommended": true,
+      "gate": "m5-verify",
+      "evidence": "integrations/vercel.md",
+      "scopes": [
+        {
+          "id": "deployments:read",
+          "label": "Read deployments",
+          "description": "Status, logs and preview URLs.",
+          "access": "read",
+          "tools": [
+            "list_projects",
+            "list_deployments",
+            "get_deployment",
+            "get_build_logs",
+            "get_runtime_logs",
+            "list_env_names"
+          ],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "deployments:write",
+          "label": "Promote deployments",
+          "description": "Promote and roll back.",
+          "access": "write",
+          "tools": ["redeploy", "promote", "set_env"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "list_projects",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_deployments",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_deployment",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_build_logs",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_runtime_logs",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_env_names",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "redeploy",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "promote",
+          "classes": ["write", "publish"],
+          "taints": true
+        },
+        {
+          "match": "set_env",
+          "classes": ["write"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://vercel.com/docs/agent-resources/vercel-mcp",
+          "issuer": "https://vercel.com",
+          "revokeUrl": "https://api.vercel.com/login/oauth/token/revoke"
+        },
+        {
+          "type": "token",
+          "guideUrl": "https://vercel.com/docs/agent-resources/vercel-mcp",
+          "header": "Authorization",
+          "prefix": "Bearer "
+        }
+      ],
+      "connector": "vercel",
+      "native": {
+        "apiHosts": ["api.vercel.com"],
+        "tools": [
+          {
+            "name": "list_projects",
+            "scope": "deployments:read",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_deployments",
+            "scope": "deployments:read",
+            "classes": ["read"]
+          },
+          {
+            "name": "get_deployment",
+            "scope": "deployments:read",
+            "classes": ["read"]
+          },
+          {
+            "name": "get_build_logs",
+            "scope": "deployments:read",
+            "classes": ["read"]
+          },
+          {
+            "name": "get_runtime_logs",
+            "scope": "deployments:read",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_env_names",
+            "scope": "deployments:read",
+            "classes": ["read"]
+          },
+          {
+            "name": "redeploy",
+            "scope": "deployments:write",
+            "classes": ["write"]
+          },
+          {
+            "name": "promote",
+            "scope": "deployments:write",
+            "classes": ["write", "publish"]
+          },
+          {
+            "name": "set_env",
+            "scope": "deployments:write",
+            "classes": ["write"]
+          }
+        ]
+      },
+      "mcp": {
+        "url": "https://mcp.vercel.com"
+      },
+      "events": {
+        "source": "vercel",
+        "credential": "api"
+      }
+    },
+    {
+      "id": "postgres",
+      "name": "Postgres",
+      "brand": "postgres",
+      "category": "data",
+      "description": "Query a database with a read-only role to answer data questions.",
+      "kind": "native",
+      "delivery": "m6",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "native",
+      "evidence": "integrations/postgres.md",
+      "scopes": [
+        {
+          "id": "select",
+          "label": "Run read queries",
+          "description": "SELECT on the schemas you allow.",
+          "access": "read",
+          "tools": ["list_schemas", "list_tables", "describe_table", "query", "explain"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Write data",
+          "description": "INSERT, UPDATE and DELETE.",
+          "access": "write",
+          "tools": ["execute"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "list_schemas",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_tables",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "describe_table",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "query",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "explain",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "execute",
+          "classes": ["write", "delete"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "connection-string",
+          "guideUrl": "https://www.postgresql.org/docs/current/libpq-ssl.html"
+        }
+      ],
+      "connector": "postgres",
+      "native": {
+        "apiHosts": ["{account-host}"],
+        "tools": [
+          {
+            "name": "list_schemas",
+            "scope": "select",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_tables",
+            "scope": "select",
+            "classes": ["read"]
+          },
+          {
+            "name": "describe_table",
+            "scope": "select",
+            "classes": ["read"]
+          },
+          {
+            "name": "query",
+            "scope": "select",
+            "classes": ["read"]
+          },
+          {
+            "name": "explain",
+            "scope": "select",
+            "classes": ["read"]
+          },
+          {
+            "name": "execute",
+            "scope": "write",
+            "classes": ["write", "delete"]
+          }
+        ]
+      },
+      "events": {
+        "source": "postgres",
+        "credential": "account"
+      }
+    },
+    {
+      "id": "stripe",
+      "name": "Stripe",
+      "brand": "stripe",
+      "category": "data",
+      "description": "Look up customers, invoices and promo codes for pricing work.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/stripe.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read billing data",
+          "description": "Customers, invoices, prices and coupons.",
+          "access": "read",
+          "tools": ["list_customers", "list_invoices", "list_prices", "list_coupons"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "coupons:write",
+          "label": "Create promo codes",
+          "description": "Create and expire coupons.",
+          "access": "write",
+          "tools": ["create_coupon", "expire_coupon"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "list_customers",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_invoices",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_prices",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_coupons",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "create_coupon",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "expire_coupon",
+          "classes": ["write"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://docs.stripe.com/mcp",
+          "issuer": "https://access.stripe.com/mcp",
+          "revokeUrl": "https://access.stripe.com/mcp/oauth2/revoke"
+        },
+        {
+          "type": "token",
+          "guideUrl": "https://docs.stripe.com/mcp",
+          "header": "Authorization",
+          "prefix": "Bearer "
+        }
+      ],
+      "mcp": {
+        "url": "https://mcp.stripe.com"
+      },
+      "events": {
+        "source": "stripe",
+        "credential": "api"
+      }
+    },
+    {
+      "id": "telegram",
+      "name": "Telegram",
+      "brand": "telegram",
+      "category": "communication",
+      "description": "Talk to your agents from your phone through a Telegram bot.",
+      "kind": "bridge",
+      "delivery": "m7",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "native",
+      "evidence": "integrations/telegram.md",
+      "scopes": [
+        {
+          "id": "messages",
+          "label": "Send and receive messages",
+          "description": "Chats with the bot.",
+          "access": "write",
+          "tools": ["send_message", "reply"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        },
+        {
+          "id": "groups",
+          "label": "Join groups",
+          "description": "Answer when mentioned in groups.",
+          "access": "write",
+          "tools": ["reply_group"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "send_message",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["chat_id"],
+          "suppressPreview": {
+            "arg": "link_preview_options",
+            "value": {
+              "is_disabled": true
+            }
+          }
+        },
+        {
+          "match": "reply",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["chat_id"],
+          "replyTool": true,
+          "suppressPreview": {
+            "arg": "link_preview_options",
+            "value": {
+              "is_disabled": true
+            }
+          }
+        },
+        {
+          "match": "reply_group",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["chat_id"],
+          "replyTool": true,
+          "suppressPreview": {
+            "arg": "link_preview_options",
+            "value": {
+              "is_disabled": true
+            }
+          }
+        }
+      ],
+      "auth": [
+        {
+          "type": "token",
+          "transport": "telegram-path",
+          "guideUrl": "https://core.telegram.org/bots/api"
+        }
+      ],
+      "connector": "telegram",
+      "native": {
+        "apiHosts": ["api.telegram.org"],
+        "tools": [
+          {
+            "name": "send_message",
+            "scope": "messages",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "reply",
+            "scope": "messages",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "reply_group",
+            "scope": "groups",
+            "classes": ["write", "send"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "supabase",
+      "name": "Supabase",
+      "brand": "supabase",
+      "category": "data",
+      "description": "Query tables, run migrations and read logs of a Supabase project.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "recommended": true,
+      "gate": "m5-verify",
+      "evidence": "integrations/supabase.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": ["list_tables", "get_logs", "list_migrations"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["execute_sql", "apply_migration"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "list_tables",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_logs",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_migrations",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "execute_sql",
+          "classes": ["write", "delete"],
+          "taints": true
+        },
+        {
+          "match": "apply_migration",
+          "classes": ["write", "delete"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://supabase.com/docs/guides/getting-started/mcp",
+          "issuer": "https://api.supabase.com"
+        },
+        {
+          "type": "token",
+          "guideUrl": "https://supabase.com/docs/guides/getting-started/mcp",
+          "header": "Authorization",
+          "prefix": "Bearer "
+        }
+      ],
+      "mcp": {
+        "url": "https://mcp.supabase.com/mcp?read_only=true"
+      },
+      "events": {
+        "source": "supabase",
+        "credential": "api"
+      }
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "brand": "cloudflare",
+      "category": "code",
+      "description": "Deploy workers, read analytics and manage DNS records.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/cloudflare.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": [
+            "workers_list",
+            "workers_get_worker",
+            "dns_analytics_query",
+            "observability_query"
+          ],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["workers_deploy"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "workers_list",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "workers_get_worker",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "dns_analytics_query",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "observability_query",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "workers_deploy",
+          "classes": ["write", "execute", "publish", "spend"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://github.com/cloudflare/mcp-server-cloudflare",
+          "issuer": "https://mcp.cloudflare.com",
+          "revokeUrl": "https://mcp.cloudflare.com/token"
+        },
+        {
+          "type": "token",
+          "guideUrl": "https://github.com/cloudflare/mcp-server-cloudflare",
+          "header": "Authorization",
+          "prefix": "Bearer "
+        }
+      ],
+      "mcp": {
+        "url": "https://mcp.cloudflare.com/mcp",
+        "servers": [
+          "https://bindings.mcp.cloudflare.com/mcp",
+          "https://observability.mcp.cloudflare.com/mcp",
+          "https://dns-analytics.mcp.cloudflare.com/mcp"
+        ]
+      },
+      "events": {
+        "source": "cloudflare",
+        "credential": "api"
+      }
+    },
+    {
+      "id": "datadog",
+      "name": "Datadog",
+      "brand": "datadog",
+      "category": "code",
+      "description": "Query logs, metrics and monitors when something breaks.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "recommended": true,
+      "gate": "m5-verify",
+      "evidence": "integrations/datadog.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": ["search_datadog_logs", "search_datadog_metrics", "get_datadog_monitor"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["create_datadog_monitor", "update_datadog_monitor"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "search_datadog_logs",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "search_datadog_metrics",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_datadog_monitor",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "create_datadog_monitor",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "update_datadog_monitor",
+          "classes": ["write"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://docs.datadoghq.com/mcp_server/setup/",
+          "issuer": "https://mcp.datadoghq.com/v1/mcp"
+        },
+        {
+          "type": "token",
+          "guideUrl": "https://docs.datadoghq.com/mcp_server/setup/",
+          "header": "Authorization",
+          "prefix": "Bearer "
+        },
+        {
+          "type": "token",
+          "guideUrl": "https://docs.datadoghq.com/mcp_server/setup/",
+          "header": "dd-api-key",
+          "prefix": "",
+          "extraHeaders": {
+            "dd-application-key": "applicationKey"
+          }
+        }
+      ],
+      "mcp": {
+        "url": "https://mcp.datadoghq.com/v1/mcp"
+      },
+      "regions": [
+        {
+          "id": "us1",
+          "label": "US1",
+          "apiBase": "https://api.datadoghq.com",
+          "mcpUrl": "https://mcp.datadoghq.com/v1/mcp"
+        },
+        {
+          "id": "us3",
+          "label": "US3",
+          "apiBase": "https://api.us3.datadoghq.com",
+          "mcpUrl": "https://mcp.us3.datadoghq.com/v1/mcp"
+        },
+        {
+          "id": "us5",
+          "label": "US5",
+          "apiBase": "https://api.us5.datadoghq.com",
+          "mcpUrl": "https://mcp.us5.datadoghq.com/v1/mcp"
+        },
+        {
+          "id": "eu1",
+          "label": "EU1",
+          "apiBase": "https://api.datadoghq.eu",
+          "mcpUrl": "https://mcp.datadoghq.eu/v1/mcp"
+        },
+        {
+          "id": "uk1",
+          "label": "UK1",
+          "apiBase": "https://api.uk1.datadoghq.com",
+          "mcpUrl": "https://mcp.uk1.datadoghq.com/v1/mcp"
+        },
+        {
+          "id": "ap1",
+          "label": "AP1",
+          "apiBase": "https://api.ap1.datadoghq.com",
+          "mcpUrl": "https://mcp.ap1.datadoghq.com/v1/mcp"
+        },
+        {
+          "id": "ap2",
+          "label": "AP2",
+          "apiBase": "https://api.ap2.datadoghq.com",
+          "mcpUrl": "https://mcp.ap2.datadoghq.com/v1/mcp"
+        }
+      ],
+      "events": {
+        "source": "datadog",
+        "credential": "api"
+      }
+    },
+    {
+      "id": "hugging-face",
+      "name": "Hugging Face",
+      "brand": "hugging-face",
+      "category": "data",
+      "description": "Search models and datasets, and run inference endpoints.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/hugging-face.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": ["model_search", "dataset_search", "hub_repo_details"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["run_inference"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "model_search",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "dataset_search",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "hub_repo_details",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "run_inference",
+          "classes": ["write", "spend"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "token",
+          "guideUrl": "https://huggingface.co/docs/hub/agents-mcp",
+          "header": "Authorization",
+          "prefix": "Bearer "
+        }
+      ],
+      "mcp": {
+        "url": "https://huggingface.co/mcp"
+      },
+      "events": {
+        "source": "huggingface",
+        "credential": "api"
+      }
+    },
+    {
+      "id": "docker",
+      "name": "Docker",
+      "brand": "docker",
+      "category": "code",
+      "description": "List containers and images, read logs and restart services.",
+      "kind": "local-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": false,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/docker.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": ["list_containers", "list_images", "get_logs"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["restart_container"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "list_containers",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_images",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_logs",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "restart_container",
+          "classes": ["write"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "none",
+          "guideUrl": "https://docs.docker.com/reference/cli/docker/mcp/gateway/run/"
+        }
+      ],
+      "mcp": {
+        "launch": {
+          "kind": "system",
+          "name": "docker",
+          "args": ["mcp", "gateway", "run"]
+        }
+      }
+    },
+    {
+      "id": "bitbucket",
+      "name": "Bitbucket",
+      "brand": "bitbucket",
+      "category": "code",
+      "description": "Repositories, pull requests and pipelines on Bitbucket.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/bitbucket.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": [
+            "list_repositories",
+            "list_pull_requests",
+            "list_pipelines",
+            "get_diff",
+            "getAccessibleAtlassianResources",
+            "getBitbucketRepository",
+            "listBitbucketRepositories",
+            "listBitbucketWorkspaces",
+            "listBitbucketRepoPullRequests",
+            "getBitbucketRepoPullRequest",
+            "getBitbucketRepoPullRequestDiff",
+            "listBitbucketRepoPipelines"
+          ],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": [
+            "create_pull_request",
+            "update_pull_request",
+            "comment",
+            "review_pull_request",
+            "rerun_pipeline",
+            "createBitbucketRepoPullRequest",
+            "addBitbucketRepoPullRequestComment"
+          ],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "list_repositories",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_pull_requests",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_pipelines",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_diff",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "create_pull_request",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "update_pull_request",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "comment",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["issueId"]
+        },
+        {
+          "match": "review_pull_request",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "rerun_pipeline",
+          "classes": ["write", "execute", "publish", "spend"],
+          "taints": true
+        },
+        {
+          "match": "getAccessibleAtlassianResources",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "getBitbucketRepository",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "listBitbucketRepositories",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "listBitbucketWorkspaces",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "listBitbucketRepoPullRequests",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "getBitbucketRepoPullRequest",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "getBitbucketRepoPullRequestDiff",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "listBitbucketRepoPipelines",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "createBitbucketRepoPullRequest",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "addBitbucketRepoPullRequestComment",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["pullRequestId"]
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://support.atlassian.com/bitbucket-cloud/docs/use-oauth-on-bitbucket-cloud/",
+          "issuer": "https://auth.atlassian.com/VCeDsk8ZHncYF1g234fKtc4lNipbBhu3",
+          "revokeUrl": "https://auth.atlassian.com/oauth/revoke"
+        },
+        {
+          "type": "byo-oauth",
+          "guideUrl": "https://support.atlassian.com/bitbucket-cloud/docs/use-oauth-on-bitbucket-cloud/",
+          "authorizeUrl": "https://bitbucket.org/site/oauth2/authorize",
+          "tokenUrl": "https://bitbucket.org/site/oauth2/access_token",
+          "confidential": true
+        },
+        {
+          "type": "token",
+          "guideUrl": "https://support.atlassian.com/bitbucket-cloud/docs/use-oauth-on-bitbucket-cloud/",
+          "header": "Authorization",
+          "prefix": "Basic "
+        }
+      ],
+      "connector": "bitbucket",
+      "native": {
+        "apiHosts": ["api.bitbucket.org"],
+        "tools": [
+          {
+            "name": "list_repositories",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_pull_requests",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_pipelines",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "get_diff",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "create_pull_request",
+            "scope": "write",
+            "classes": ["write"]
+          },
+          {
+            "name": "update_pull_request",
+            "scope": "write",
+            "classes": ["write"]
+          },
+          {
+            "name": "comment",
+            "scope": "write",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "review_pull_request",
+            "scope": "write",
+            "classes": ["write"]
+          },
+          {
+            "name": "rerun_pipeline",
+            "scope": "write",
+            "classes": ["write", "execute", "publish", "spend"]
+          }
+        ]
+      },
+      "mcp": {
+        "url": "https://mcp.atlassian.com/v2/mcp?tools=all",
+        "toolPrefix": [
+          "getAccessibleAtlassianResources",
+          "getBitbucketRepository",
+          "listBitbucketRepositories",
+          "listBitbucketWorkspaces",
+          "listBitbucketRepoPullRequests",
+          "getBitbucketRepoPullRequest",
+          "getBitbucketRepoPullRequestDiff",
+          "listBitbucketRepoPipelines",
+          "createBitbucketRepoPullRequest",
+          "addBitbucketRepoPullRequestComment"
+        ]
+      },
+      "events": {
+        "source": "bitbucket",
+        "credential": "account"
+      }
+    },
+    {
+      "id": "asana",
+      "name": "Asana",
+      "brand": "asana",
+      "category": "project",
+      "description": "Create and update tasks, and follow project timelines.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/asana.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": ["asana_search_tasks", "asana_get_task", "asana_get_project"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["asana_create_task", "asana_update_task"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "asana_search_tasks",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "asana_get_task",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "asana_get_project",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "asana_create_task",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "asana_update_task",
+          "classes": ["write"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "byo-oauth",
+          "guideUrl": "https://developers.asana.com/docs/using-asanas-mcp-server",
+          "confidential": true,
+          "issuer": "https://app.asana.com",
+          "revokeUrl": "https://app.asana.com/-/oauth_revoke",
+          "authorizeUrl": "https://app.asana.com/-/oauth_authorize",
+          "tokenUrl": "https://app.asana.com/-/oauth_token",
+          "scopes": []
+        }
+      ],
+      "mcp": {
+        "url": "https://mcp.asana.com/v2/mcp"
+      },
+      "events": {
+        "source": "asana",
+        "credential": "api"
+      }
+    },
+    {
+      "id": "trello",
+      "name": "Trello",
+      "brand": "trello",
+      "category": "project",
+      "description": "Move cards across boards and keep checklists up to date.",
+      "kind": "native",
+      "delivery": "m6",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "native",
+      "gate": "m5-verify",
+      "evidence": "integrations/trello.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": ["list_boards", "list_lists", "list_cards", "list_comments", "search"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["create_card", "move_card", "update_card", "comment", "archive_card"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "list_boards",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_lists",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_cards",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_comments",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "search",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "create_card",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "move_card",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "update_card",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "comment",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["issueId"]
+        },
+        {
+          "match": "archive_card",
+          "classes": ["write", "delete"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "authorize-token",
+          "guideUrl": "https://developer.atlassian.com/cloud/trello/guides/rest-api/authorization/",
+          "keyOwner": "koda",
+          "authorizeUrl": "https://trello.com/1/authorize",
+          "scopes": ["read"]
+        },
+        {
+          "type": "authorize-token",
+          "guideUrl": "https://developer.atlassian.com/cloud/trello/guides/rest-api/authorization/",
+          "keyOwner": "byo",
+          "authorizeUrl": "https://trello.com/1/authorize",
+          "scopes": ["read"]
+        }
+      ],
+      "connector": "trello",
+      "native": {
+        "apiHosts": ["api.trello.com"],
+        "tools": [
+          {
+            "name": "list_boards",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_lists",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_cards",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_comments",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "search",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "create_card",
+            "scope": "write",
+            "classes": ["write"]
+          },
+          {
+            "name": "move_card",
+            "scope": "write",
+            "classes": ["write"]
+          },
+          {
+            "name": "update_card",
+            "scope": "write",
+            "classes": ["write"]
+          },
+          {
+            "name": "comment",
+            "scope": "write",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "archive_card",
+            "scope": "write",
+            "classes": ["write", "delete"]
+          }
+        ]
+      },
+      "events": {
+        "source": "trello",
+        "credential": "account"
+      }
+    },
+    {
+      "id": "clickup",
+      "name": "ClickUp",
+      "brand": "clickup",
+      "category": "project",
+      "description": "Tasks, docs and sprints in your ClickUp workspace.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/clickup.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": ["clickup_search", "clickup_get_task", "clickup_get_document"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["clickup_create_task", "clickup_update_task"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "clickup_search",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "clickup_get_task",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "clickup_get_document",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "clickup_create_task",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "clickup_update_task",
+          "classes": ["write"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server",
+          "issuer": "https://mcp.clickup.com"
+        }
+      ],
+      "mcp": {
+        "url": "https://mcp.clickup.com/mcp"
+      },
+      "events": {
+        "source": "clickup",
+        "credential": "api"
+      }
+    },
+    {
+      "id": "confluence",
+      "name": "Confluence",
+      "brand": "confluence",
+      "category": "productivity",
+      "description": "Read and draft pages in your team wiki.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/confluence.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": [
+            "getAccessibleAtlassianResources",
+            "searchConfluence",
+            "getConfluenceContent",
+            "listConfluenceContent",
+            "listConfluenceSpaces",
+            "listConfluenceComments"
+          ],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": [
+            "createConfluenceContent",
+            "updateConfluenceContent",
+            "createConfluenceComment"
+          ],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "getAccessibleAtlassianResources",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "searchConfluence",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "getConfluenceContent",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "listConfluenceContent",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "listConfluenceSpaces",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "listConfluenceComments",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "createConfluenceContent",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "updateConfluenceContent",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "createConfluenceComment",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["contentId"]
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://support.atlassian.com/atlassian-ai-gateway/docs/how-to-upgrade-from-atlassian-mcp-v1-to-atlassian-mcp-v2",
+          "issuer": "https://auth.atlassian.com/VCeDsk8ZHncYF1g234fKtc4lNipbBhu3",
+          "revokeUrl": "https://auth.atlassian.com/oauth/revoke"
+        }
+      ],
+      "mcp": {
+        "url": "https://mcp.atlassian.com/v2/mcp?tools=all",
+        "toolPrefix": [
+          "getAccessibleAtlassianResources",
+          "searchConfluence",
+          "getConfluenceContent",
+          "listConfluenceContent",
+          "listConfluenceSpaces",
+          "listConfluenceComments",
+          "createConfluenceContent",
+          "updateConfluenceContent",
+          "createConfluenceComment"
+        ]
+      }
+    },
+    {
+      "id": "dropbox",
+      "name": "Dropbox",
+      "brand": "dropbox",
+      "category": "productivity",
+      "description": "Find, read and save files in your Dropbox.",
+      "kind": "native",
+      "delivery": "m6",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "native",
+      "gate": "m5-verify",
+      "evidence": "integrations/dropbox.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": ["search", "list_folder", "read_file"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"],
+          "oauthScopes": ["account_info.read", "files.metadata.read", "files.content.read"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["upload", "create_shared_link", "delete"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["files.content.write", "sharing.write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "search",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_folder",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "read_file",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "upload",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "create_shared_link",
+          "classes": ["write", "publish"],
+          "taints": true
+        },
+        {
+          "match": "delete",
+          "classes": ["write", "delete"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-pkce",
+          "guideUrl": "https://developers.dropbox.com/oauth-guide",
+          "issuer": "https://www.dropbox.com",
+          "authorizeUrl": "https://www.dropbox.com/oauth2/authorize",
+          "tokenUrl": "https://api.dropboxapi.com/oauth2/token",
+          "scopes": ["account_info.read", "files.metadata.read", "files.content.read"],
+          "extraParams": {
+            "token_access_type": "offline"
+          },
+          "revokeUrl": "https://api.dropboxapi.com/2/auth/token/revoke"
+        },
+        {
+          "type": "byo-oauth",
+          "guideUrl": "https://developers.dropbox.com/oauth-guide",
+          "confidential": false,
+          "issuer": "https://www.dropbox.com",
+          "authorizeUrl": "https://www.dropbox.com/oauth2/authorize",
+          "tokenUrl": "https://api.dropboxapi.com/oauth2/token",
+          "scopes": ["account_info.read", "files.metadata.read", "files.content.read"],
+          "extraParams": {
+            "token_access_type": "offline"
+          },
+          "revokeUrl": "https://api.dropboxapi.com/2/auth/token/revoke"
+        }
+      ],
+      "connector": "dropbox",
+      "native": {
+        "apiHosts": ["api.dropboxapi.com", "content.dropboxapi.com", "notify.dropboxapi.com"],
+        "tools": [
+          {
+            "name": "search",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_folder",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "read_file",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "upload",
+            "scope": "write",
+            "classes": ["write"]
+          },
+          {
+            "name": "create_shared_link",
+            "scope": "write",
+            "classes": ["write", "publish"]
+          },
+          {
+            "name": "delete",
+            "scope": "write",
+            "classes": ["write", "delete"]
+          }
+        ]
+      },
+      "events": {
+        "source": "dropbox",
+        "credential": "account"
+      }
+    },
+    {
+      "id": "airtable",
+      "name": "Airtable",
+      "brand": "airtable",
+      "category": "data",
+      "description": "Read and update records in your bases.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/airtable.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": ["list_bases", "list_records", "get_record"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["create_record", "update_records"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "list_bases",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_records",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_record",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "create_record",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "update_records",
+          "classes": ["write"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://support.airtable.com/articles/9897799762-Using-the-Airtable-MCP-server",
+          "issuer": "https://airtable.com/oauth2/v1"
+        },
+        {
+          "type": "token",
+          "guideUrl": "https://support.airtable.com/articles/9897799762-Using-the-Airtable-MCP-server",
+          "header": "Authorization",
+          "prefix": "Bearer "
+        }
+      ],
+      "mcp": {
+        "url": "https://mcp.airtable.com/mcp"
+      },
+      "events": {
+        "source": "airtable",
+        "credential": "api"
+      }
+    },
+    {
+      "id": "zoom",
+      "name": "Zoom",
+      "brand": "zoom",
+      "category": "communication",
+      "description": "Schedule meetings and fetch recordings and transcripts.",
+      "kind": "native",
+      "delivery": "m6",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "native",
+      "gate": "m5-verify",
+      "evidence": "integrations/zoom.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": ["list_meetings", "list_recordings"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"],
+          "oauthScopes": ["meeting:read:list_meetings", "cloud_recording:read:list_user_recordings"]
+        },
+        {
+          "id": "transcripts",
+          "label": "Read meeting transcripts",
+          "description": "Read meeting transcripts.",
+          "access": "read",
+          "tools": ["get_transcript"],
+          "defaultEnabled": false,
+          "riskClasses": ["read"],
+          "oauthScopes": ["cloud_recording:read:meeting_transcript"]
+        },
+        {
+          "id": "meeting_details",
+          "label": "Read meeting details",
+          "description": "Read meeting details.",
+          "access": "read",
+          "tools": ["get_meeting"],
+          "defaultEnabled": false,
+          "riskClasses": ["read"],
+          "oauthScopes": ["meeting:read:meeting"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["create_meeting", "update_meeting"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["meeting:write:meeting", "meeting:update:meeting"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "list_meetings",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_meeting",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_recordings",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_transcript",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "create_meeting",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["invitees"]
+        },
+        {
+          "match": "update_meeting",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["invitees"]
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-pkce",
+          "guideUrl": "https://developers.zoom.us/docs/integrations/oauth/",
+          "issuer": "https://zoom.us",
+          "revokeUrl": "https://zoom.us/oauth/revoke",
+          "authorizeUrl": "https://zoom.us/oauth/authorize",
+          "tokenUrl": "https://zoom.us/oauth/token",
+          "scopes": [
+            "user:read:user",
+            "meeting:read:list_meetings",
+            "cloud_recording:read:list_user_recordings"
+          ]
+        },
+        {
+          "type": "byo-oauth",
+          "guideUrl": "https://developers.zoom.us/docs/integrations/oauth/",
+          "confidential": false,
+          "issuer": "https://zoom.us",
+          "revokeUrl": "https://zoom.us/oauth/revoke",
+          "authorizeUrl": "https://zoom.us/oauth/authorize",
+          "tokenUrl": "https://zoom.us/oauth/token",
+          "scopes": [
+            "user:read:user",
+            "meeting:read:list_meetings",
+            "cloud_recording:read:list_user_recordings"
+          ]
+        },
+        {
+          "type": "client-credentials",
+          "guideUrl": "https://developers.zoom.us/docs/integrations/oauth/",
+          "tokenUrl": "https://zoom.us/oauth/token",
+          "fields": ["accountId", "clientId", "clientSecret"]
+        }
+      ],
+      "connector": "zoom",
+      "native": {
+        "apiHosts": ["api.zoom.us"],
+        "tools": [
+          {
+            "name": "list_meetings",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "get_meeting",
+            "scope": "meeting_details",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_recordings",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "get_transcript",
+            "scope": "transcripts",
+            "classes": ["read"]
+          },
+          {
+            "name": "create_meeting",
+            "scope": "write",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "update_meeting",
+            "scope": "write",
+            "classes": ["write", "send"]
+          }
+        ]
+      },
+      "events": {
+        "source": "zoom",
+        "credential": "account"
+      }
+    },
+    {
+      "id": "whatsapp",
+      "name": "WhatsApp",
+      "brand": "whatsapp",
+      "category": "communication",
+      "description": "Message your agents from WhatsApp.",
+      "kind": "bridge",
+      "delivery": "m7",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "native",
+      "gate": "m5-verify",
+      "evidence": "integrations/whatsapp.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": ["list_conversations", "list_templates"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["send_text", "send_template"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "list_conversations",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_templates",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "send_text",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["to"],
+          "replyTool": true,
+          "suppressPreview": {
+            "arg": "preview_url",
+            "value": false
+          }
+        },
+        {
+          "match": "send_template",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["to"],
+          "suppressPreview": {
+            "arg": "preview_url",
+            "value": false
+          }
+        }
+      ],
+      "auth": [
+        {
+          "type": "token",
+          "guideUrl": "https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started",
+          "header": "Authorization",
+          "prefix": "Bearer "
+        }
+      ],
+      "connector": "whatsapp",
+      "native": {
+        "apiHosts": ["graph.facebook.com"],
+        "tools": [
+          {
+            "name": "list_conversations",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_templates",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "send_text",
+            "scope": "write",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "send_template",
+            "scope": "write",
+            "classes": ["write", "send"]
+          }
+        ]
+      },
+      "events": {
+        "source": "whatsapp",
+        "credential": "account"
+      }
+    },
+    {
+      "id": "intercom",
+      "name": "Intercom",
+      "brand": "intercom",
+      "category": "communication",
+      "description": "Read conversations and draft replies to customers.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/intercom.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": ["search_conversations", "search_contacts", "search_articles"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["reply", "add_note"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "search_conversations",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "search_contacts",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "search_articles",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "reply",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["conversation_id"],
+          "replyTool": true
+        },
+        {
+          "match": "add_note",
+          "classes": ["write"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://developers.intercom.com/docs/guides/mcp",
+          "issuer": "https://mcp.intercom.com",
+          "revokeUrl": "https://mcp.intercom.com/token"
+        },
+        {
+          "type": "byo-oauth",
+          "guideUrl": "https://developers.intercom.com/docs/guides/mcp",
+          "confidential": true
+        },
+        {
+          "type": "token",
+          "guideUrl": "https://developers.intercom.com/docs/guides/mcp",
+          "header": "Authorization",
+          "prefix": "Bearer "
+        }
+      ],
+      "connector": "intercom-rest",
+      "native": {
+        "apiHosts": ["api.eu.intercom.io", "api.au.intercom.io"],
+        "tools": [
+          {
+            "name": "search_conversations",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "search_contacts",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "search_articles",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "reply",
+            "scope": "write",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "add_note",
+            "scope": "write",
+            "classes": ["write"]
+          }
+        ]
+      },
+      "mcp": {
+        "url": "https://mcp.intercom.com/mcp"
+      },
+      "regions": [
+        {
+          "id": "us",
+          "label": "US",
+          "mcpUrl": "https://mcp.intercom.com/mcp",
+          "apiBase": "https://api.intercom.io"
+        },
+        {
+          "id": "eu",
+          "label": "EU",
+          "apiBase": "https://api.eu.intercom.io"
+        },
+        {
+          "id": "au",
+          "label": "AU",
+          "apiBase": "https://api.au.intercom.io"
+        }
+      ],
+      "events": {
+        "source": "intercom",
+        "credential": "api"
+      }
+    },
+    {
+      "id": "pagerduty",
+      "name": "PagerDuty",
+      "brand": "pagerduty",
+      "category": "code",
+      "description": "See who is on call and acknowledge incidents.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/pagerduty.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": ["list_incidents", "list_oncalls", "get_incident"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["acknowledge_incident"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "list_incidents",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_oncalls",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_incident",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "acknowledge_incident",
+          "classes": ["write"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://docs.pagerduty.com/ai-automation/advance/pagerduty-mcp-server",
+          "issuer": "https://app.pagerduty.com/global/oauth/anonymous",
+          "revokeUrl": "https://app.pagerduty.com/global/oauth/revoke"
+        },
+        {
+          "type": "token",
+          "guideUrl": "https://docs.pagerduty.com/ai-automation/advance/pagerduty-mcp-server",
+          "header": "Authorization",
+          "prefix": "Token token="
+        }
+      ],
+      "mcp": {
+        "url": "https://mcp.pagerduty.com/mcp"
+      },
+      "regions": [
+        {
+          "id": "us",
+          "label": "US",
+          "mcpUrl": "https://mcp.pagerduty.com/mcp",
+          "apiBase": "https://api.pagerduty.com"
+        },
+        {
+          "id": "eu",
+          "label": "EU",
+          "mcpUrl": "https://mcp.eu.pagerduty.com/mcp",
+          "apiBase": "https://api.eu.pagerduty.com"
+        }
+      ],
+      "events": {
+        "source": "pagerduty",
+        "credential": "api"
+      }
+    },
+    {
+      "id": "mongodb",
+      "name": "MongoDB",
+      "brand": "mongodb",
+      "category": "data",
+      "description": "Run read queries on collections you allow.",
+      "kind": "local-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": false,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/mongodb.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": ["list-databases", "list-collections", "find", "count", "collection-schema"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["insert-many", "update-many", "delete-many"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "list-databases",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list-collections",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "find",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "count",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "collection-schema",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "insert-many",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "update-many",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "delete-many",
+          "classes": ["write", "delete"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "connection-string",
+          "guideUrl": "https://github.com/mongodb-js/mongodb-mcp-server",
+          "envKey": "MDB_MCP_CONNECTION_STRING"
+        }
+      ],
+      "mcp": {
+        "launch": {
+          "kind": "npm",
+          "name": "mongodb-mcp-server",
+          "version": "3.6.0",
+          "integrity": "sha512-2V/Vziicf/Vg7C1I3GCtpJ0k6GQFay4QkzU4NqFfM1B4Qhz4n+Rs8S7MEVYUCbW7TKfBeYoU4jDo1Mg88Kvrrg==",
+          "args": ["--readOnly"],
+          "envKey": "MDB_MCP_CONNECTION_STRING"
+        }
+      }
+    },
+    {
+      "id": "redis",
+      "name": "Redis",
+      "brand": "redis",
+      "category": "data",
+      "description": "Inspect keys and queues in a Redis instance.",
+      "kind": "local-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": false,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/redis.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": ["get", "hget", "lrange", "scan"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["set", "hset", "del"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "get",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "hget",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "lrange",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "scan",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "set",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "hset",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "del",
+          "classes": ["write", "delete"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "connection-string",
+          "guideUrl": "https://github.com/redis/mcp-redis",
+          "envKey": "REDIS_URL"
+        }
+      ],
+      "mcp": {
+        "launch": {
+          "kind": "pypi",
+          "name": "redis-mcp-server",
+          "version": "0.5.1",
+          "integrity": "sha256:335d9089d4c87a055b362effa7fd718334ccd88b2545d93c4ed9bc2b738b3ed8",
+          "args": [],
+          "envKey": "REDIS_URL"
+        }
+      }
+    },
+    {
+      "id": "shopify",
+      "name": "Shopify",
+      "brand": "shopify",
+      "category": "data",
+      "description": "Look up orders, products and discounts in your store.",
+      "kind": "native",
+      "delivery": "m6",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "native",
+      "gate": "m5-verify",
+      "evidence": "integrations/shopify.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read products",
+          "description": "Read products in this store.",
+          "access": "read",
+          "tools": ["list_products"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"],
+          "oauthScopes": ["read_products"]
+        },
+        {
+          "id": "write",
+          "label": "Update products",
+          "description": "Update products in this store.",
+          "access": "write",
+          "tools": ["update_product"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["write_products"],
+          "risky": true
+        },
+        {
+          "id": "inventory",
+          "label": "Read inventory",
+          "description": "Read inventory.",
+          "access": "read",
+          "tools": ["list_inventory"],
+          "defaultEnabled": false,
+          "riskClasses": ["read"],
+          "oauthScopes": ["read_inventory"]
+        },
+        {
+          "id": "orders",
+          "label": "Read orders",
+          "description": "Read orders.",
+          "access": "read",
+          "tools": ["list_orders"],
+          "defaultEnabled": false,
+          "riskClasses": ["read"],
+          "oauthScopes": ["read_orders"]
+        },
+        {
+          "id": "customers",
+          "label": "Read customers",
+          "description": "Read customers.",
+          "access": "read",
+          "tools": ["list_customers"],
+          "defaultEnabled": false,
+          "riskClasses": ["read"],
+          "oauthScopes": ["read_customers"]
+        },
+        {
+          "id": "inventory_write",
+          "label": "Update inventory",
+          "description": "Update inventory.",
+          "access": "write",
+          "tools": ["update_inventory"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["write_inventory"],
+          "risky": true
+        },
+        {
+          "id": "orders_write",
+          "label": "Fulfil orders and issue refunds",
+          "description": "Fulfil orders and issue refunds.",
+          "access": "write",
+          "tools": ["fulfil_order", "refund"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["write_orders"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "list_products",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "update_product",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "list_inventory",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_orders",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_customers",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "update_inventory",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "fulfil_order",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "refund",
+          "classes": ["write", "spend"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "client-credentials",
+          "guideUrl": "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/client-credentials-grant",
+          "tokenUrl": "https://{shop}.myshopify.com/admin/oauth/access_token",
+          "fields": ["clientId", "clientSecret"]
+        },
+        {
+          "type": "token",
+          "guideUrl": "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/client-credentials-grant",
+          "header": "X-Shopify-Access-Token",
+          "prefix": ""
+        }
+      ],
+      "connector": "shopify",
+      "native": {
+        "apiHosts": ["{shop}.myshopify.com"],
+        "tools": [
+          {
+            "name": "list_products",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "update_product",
+            "scope": "write",
+            "classes": ["write"]
+          },
+          {
+            "name": "list_inventory",
+            "scope": "inventory",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_orders",
+            "scope": "orders",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_customers",
+            "scope": "customers",
+            "classes": ["read"]
+          },
+          {
+            "name": "update_inventory",
+            "scope": "inventory_write",
+            "classes": ["write"]
+          },
+          {
+            "name": "fulfil_order",
+            "scope": "orders_write",
+            "classes": ["write"]
+          },
+          {
+            "name": "refund",
+            "scope": "orders_write",
+            "classes": ["write", "spend"]
+          }
+        ]
+      },
+      "events": {
+        "source": "shopify",
+        "credential": "account"
+      }
+    },
+    {
+      "id": "hubspot",
+      "name": "HubSpot",
+      "brand": "hubspot",
+      "category": "data",
+      "description": "Contacts, deals and campaigns in your CRM.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/hubspot.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": ["search_crm_objects", "get_crm_objects"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["create_crm_object", "update_crm_object"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "search_crm_objects",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_crm_objects",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "create_crm_object",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "update_crm_object",
+          "classes": ["write"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "byo-oauth",
+          "guideUrl": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server",
+          "confidential": true,
+          "issuer": "https://mcp.hubspot.com",
+          "authorizeUrl": "https://mcp.hubspot.com/oauth/authorize/user",
+          "tokenUrl": "https://mcp.hubspot.com/oauth/v3/token",
+          "scopes": []
+        }
+      ],
+      "mcp": {
+        "url": "https://mcp.hubspot.com"
+      },
+      "events": {
+        "source": "hubspot",
+        "credential": "api"
+      }
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "brand": "youtube",
+      "category": "design",
+      "description": "Fetch video details and transcripts for research.",
+      "kind": "native",
+      "delivery": "m6",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "native",
+      "gate": "m5-verify",
+      "evidence": "integrations/youtube.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": ["search", "get_video", "get_channel", "list_playlist_items"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"],
+          "oauthScopes": ["https://www.googleapis.com/auth/youtube.readonly"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["update_video"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["https://www.googleapis.com/auth/youtube.force-ssl"],
+          "risky": true
+        },
+        {
+          "id": "captions",
+          "label": "Read captions of owned videos",
+          "description": "Read captions of owned videos.",
+          "access": "read",
+          "tools": ["get_captions"],
+          "defaultEnabled": false,
+          "riskClasses": ["read"],
+          "oauthScopes": ["https://www.googleapis.com/auth/youtube.force-ssl"]
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "search",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_video",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_channel",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_playlist_items",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "update_video",
+          "classes": ["write", "publish"],
+          "taints": true
+        },
+        {
+          "match": "get_captions",
+          "classes": ["read"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-pkce",
+          "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
+          "issuer": "https://accounts.google.com",
+          "revokeUrl": "https://oauth2.googleapis.com/revoke",
+          "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+          "tokenUrl": "https://oauth2.googleapis.com/token",
+          "scopes": ["https://www.googleapis.com/auth/youtube.readonly"],
+          "extraParams": {
+            "access_type": "offline"
+          }
+        },
+        {
+          "type": "byo-oauth",
+          "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
+          "confidential": false,
+          "issuer": "https://accounts.google.com",
+          "revokeUrl": "https://oauth2.googleapis.com/revoke",
+          "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+          "tokenUrl": "https://oauth2.googleapis.com/token",
+          "scopes": ["https://www.googleapis.com/auth/youtube.readonly"],
+          "extraParams": {
+            "access_type": "offline"
+          }
+        },
+        {
+          "type": "token",
+          "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
+          "header": "X-Goog-Api-Key",
+          "prefix": ""
+        }
+      ],
+      "connector": "google",
+      "native": {
+        "apiHosts": ["www.googleapis.com"],
+        "tools": [
+          {
+            "name": "search",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "get_video",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "get_channel",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_playlist_items",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "update_video",
+            "scope": "write",
+            "classes": ["write", "publish"]
+          },
+          {
+            "name": "get_captions",
+            "scope": "captions",
+            "classes": ["read"]
+          }
+        ]
+      },
+      "events": {
+        "source": "youtube",
+        "credential": "account"
+      }
+    },
+    {
+      "id": "zapier",
+      "name": "Zapier",
+      "brand": "zapier",
+      "category": "productivity",
+      "description": "Trigger zaps and connect thousands of other apps.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/zapier.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": ["list_zaps", "get_zap"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["trigger_zap"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "list_zaps",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "get_zap",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "trigger_zap",
+          "classes": ["write", "execute", "publish", "spend"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://zapier.com/mcp",
+          "issuer": "https://mcp.zapier.com",
+          "revokeUrl": "https://mcp.zapier.com/api/v1/oauth/revoke"
+        },
+        {
+          "type": "secret-url",
+          "guideUrl": "https://zapier.com/mcp"
+        }
+      ],
+      "mcp": {
+        "url": "https://mcp.zapier.com/api/v1/connect"
+      },
+      "events": {
+        "source": "zapier",
+        "credential": "api"
+      }
+    },
+    {
+      "id": "webhook",
+      "name": "Webhooks",
+      "brand": "webhook",
+      "category": "data",
+      "description": "Trigger automations from any service with a signed HTTPS endpoint.",
+      "kind": "link",
+      "delivery": "m7",
+      "verification": "unverified",
+      "multiAccount": false,
+      "identity": "ask",
+      "link": {
+        "target": "automations.webhookTrigger"
+      },
+      "scopes": [],
+      "auth": []
+    },
+    {
+      "id": "microsoft",
+      "name": "Microsoft",
+      "brand": "microsoft",
+      "category": "productivity",
+      "description": "Search OneDrive files and SharePoint sites.",
+      "kind": "native",
+      "delivery": "m6",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "native",
+      "gate": "m5-verify",
+      "evidence": "integrations/microsoft.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Read data",
+          "description": "Read what the app exposes to your account.",
+          "access": "read",
+          "tools": ["search", "list_drive_folder", "list_site_folder", "read_file"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"],
+          "oauthScopes": ["Files.Read.All", "Sites.Read.All", "offline_access"]
+        },
+        {
+          "id": "write",
+          "label": "Make changes",
+          "description": "Create and update items on your behalf.",
+          "access": "write",
+          "tools": ["upload", "create_sharing_link", "delete"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["Files.ReadWrite.All"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "search",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_drive_folder",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_site_folder",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "read_file",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "upload",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "create_sharing_link",
+          "classes": ["write", "publish"],
+          "taints": true
+        },
+        {
+          "match": "delete",
+          "classes": ["write", "delete"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-pkce",
+          "guideUrl": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow",
+          "issuer": "https://login.microsoftonline.com/{tenantid}/v2.0",
+          "authorizeUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+          "tokenUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+          "scopes": ["Files.Read.All", "Sites.Read.All", "offline_access"]
+        },
+        {
+          "type": "byo-oauth",
+          "guideUrl": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow",
+          "confidential": false,
+          "issuer": "https://login.microsoftonline.com/{tenantid}/v2.0",
+          "authorizeUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+          "tokenUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+          "scopes": ["Files.Read.All", "Sites.Read.All", "offline_access"]
+        }
+      ],
+      "connector": "microsoft",
+      "native": {
+        "apiHosts": ["graph.microsoft.com"],
+        "tools": [
+          {
+            "name": "search",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_drive_folder",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_site_folder",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "read_file",
+            "scope": "read",
+            "classes": ["read"]
+          },
+          {
+            "name": "upload",
+            "scope": "write",
+            "classes": ["write"]
+          },
+          {
+            "name": "create_sharing_link",
+            "scope": "write",
+            "classes": ["write", "publish"]
+          },
+          {
+            "name": "delete",
+            "scope": "write",
+            "classes": ["write", "delete"]
+          }
+        ]
+      }
+    }
+  ]
+}

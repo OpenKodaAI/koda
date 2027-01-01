@@ -1,0 +1,9 @@
+node_modules
+out
+dist-web
+/release
+pnpm-lock.yaml
+test-results
+test-results-electron
+playwright-report
+e2e/__screenshots__

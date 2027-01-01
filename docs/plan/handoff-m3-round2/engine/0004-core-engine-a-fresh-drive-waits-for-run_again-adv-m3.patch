@@ -1,0 +1,95 @@
+From ded14563df14eb5d1799ad44f7abd6b854ce018c26728353667b372b78c50427 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 11:04:16 +0000
+Subject: [PATCH 4/6] core/engine: a fresh drive waits for run_again (adv-m3 r2
+ N3)
+
+A run answered run_again while nobody drove it (paused, interrupted) went
+straight to the model step, which saw a placeholder while the tool still
+ran. drive() now awaits retries.settled before its loop.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MNYTM7HbQfKgFzUSZ5fi31
+---
+ docs/spec/logic/L06-sessions-runs.md  |  4 +++-
+ src/core/engine/runner/driver.test.ts | 22 ++++++++++++++++++++++
+ src/core/engine/runner/driver.ts      |  3 +++
+ 3 files changed, 28 insertions(+), 1 deletion(-)
+
+diff --git a/docs/spec/logic/L06-sessions-runs.md b/docs/spec/logic/L06-sessions-runs.md
+index d0be684..a62aa38 100644
+--- a/docs/spec/logic/L06-sessions-runs.md
++++ b/docs/spec/logic/L06-sessions-runs.md
+@@ -548,7 +548,9 @@ Core restarted while it waited on an approval that has no step (`limit`, `budget
+ transition therefore starts the driver after its commit; starting a run already driven is a no-op.
+ A driver that starts a run afresh first applies what happened while nobody drove it: a `continue`
+ answer to the run's last `limit` approval that no model step has used yet grants the next batch,
+-and a steer newer than a still-open request closes it as `superseded` (row 16; row 16a keeps it).
++and a steer newer than a still-open request closes it as `superseded` (row 16; row 16a keeps it);
++before its first model step it waits for a `run_again` of the run still executing (§6.2), so the
++model sees that result and never a placeholder (adv-m3 r2 N3).
+ "Superseded = deny" holds for the run's own approvals too: a steer during a `limit` or `budget`
+ approval grants nothing, and the limit or budget is evaluated again before the next model call.
+ Row 20's guard "the request is still open" is a pending blocking approval or a pending agent input
+diff --git a/src/core/engine/runner/driver.test.ts b/src/core/engine/runner/driver.test.ts
+index 490eec2..55a6235 100644
+--- a/src/core/engine/runner/driver.test.ts
++++ b/src/core/engine/runner/driver.test.ts
+@@ -163,6 +163,8 @@ function setup(
+     steerWaits?: boolean;
+     /** The agent facts throw (a failure before the driver's loop, adv-m3 engine #12). */
+     agentsThrow?: boolean;
++    /** A's `run_again` executions in flight for the run (adv-m3 r2 N3). */
++    againSettled?: () => Promise<void>;
+   } = {},
+ ) {
+   const t = migratedTestDb();
+@@ -247,6 +249,9 @@ function setup(
+     },
+     killSwitch: { isEngaged: () => false },
+     commits: { onCommit: (listener) => t.bus.on('feed.appended', listener) },
++    ...(options.againSettled
++      ? { retries: { takeGrants: () => [], settled: options.againSettled } }
++      : {}),
+   };
+   const driver = createRunDriver({
+     ctx: harness.ctx,
+@@ -733,4 +738,21 @@ describe('run driver (L06 §5 with L05 §5.2)', () => {
+       .get(sent.runId);
+     expect(first).toEqual({ status: 'cancelled', usage_event_id: useId(42) });
+   });
++
++  it('adv-m3 r2 N3: a fresh drive waits for a pending `run_again` before the next model step', async () => {
++    let finish: () => void = () => undefined;
++    const again = new Promise<void>((resolve) => {
++      finish = resolve;
++    });
++    const s = setup([{ text: ['after the rerun'] }], { againSettled: () => again });
++    const sent = s.h.send(s.conversationId, 'go on');
++    const driving = s.driver.start(sent.runId);
++    for (let i = 0; i < 20; i += 1) await tick();
++    // The re-execution is still running: the model is not called with a placeholder.
++    expect(s.script.count()).toBe(0);
++    finish();
++    await driving;
++    expect(s.script.count()).toBe(1);
++    expect(s.h.status(sent.runId)).toBe('completed');
++  });
+ });
+diff --git a/src/core/engine/runner/driver.ts b/src/core/engine/runner/driver.ts
+index 34ade20..91e60e6 100644
+--- a/src/core/engine/runner/driver.ts
++++ b/src/core/engine/runner/driver.ts
+@@ -288,6 +288,9 @@ export function createRunDriver(deps: DriverDeps): RunDriver & {
+       ports.limits.enterRunning(runId);
+       offSteer = watch.steers(runId, () => onSteer(runId));
+       catchUp(runId, true);
++      // §6.2 (adv-m3 r2 N3): a `run_again` answered while nobody drove the run (paused, held,
++      // interrupted) may still execute; the model sees its result, never a placeholder.
++      await ports.retries?.settled?.(runId);
+       await loop(st, run);
+     } catch (error) {
+       // A Core that closed under the run (quit, test teardown) has no database to record it in:
+-- 
+2.43.0
+

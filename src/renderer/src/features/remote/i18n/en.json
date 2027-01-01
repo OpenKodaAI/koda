@@ -1,0 +1,129 @@
+{
+  "unnamed": "Unnamed device",
+  "days_one": "{{count}} day",
+  "days_other": "{{count}} days",
+  "addresses": "Addresses for your devices",
+  "awake": "Devices reach Koda only while this computer is awake.",
+  "connections_one": "{{count}} device connected",
+  "connections_other": "{{count}} devices connected",
+  "state": {
+    "off": "Off. No device can connect.",
+    "starting": "Starting",
+    "listening": "Ready",
+    "error": "Not working",
+    "stopping": "Stopping"
+  },
+  "relayState": {
+    "off": "Not connected to the relay.",
+    "connecting": "Connecting to the relay.",
+    "error": "The relay does not answer. Koda keeps trying."
+  },
+  "relay": {
+    "noRoom": "The room of this computer is not known yet.",
+    "command": "The relay serves only the rooms it was given. Start yours with this command:",
+    "copy": "Copy command",
+    "copied": "Command copied",
+    "notCopied": "The command could not be copied"
+  },
+  "platform": {
+    "ios": "iPhone or iPad",
+    "android": "Android",
+    "macos": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "other": "Other device"
+  },
+  "scopes": {
+    "title": "What it may do",
+    "read": "Read",
+    "readHint": "See conversations, tasks and activity. Always on.",
+    "chat": "Chat",
+    "chatHint": "Send messages, which can start agents.",
+    "approve": "Approve",
+    "approveHint": "Answer what agents ask for.",
+    "manage": "Manage",
+    "manageHint": "Change tasks, agents and automations.",
+    "observe": "Watch the screen",
+    "observeHint": "See the browser and the screen that agents use.",
+    "readHostHint": "See the runs of this host and what they ask. Always on.",
+    "approveHostHint": "Answer what they ask, and stop everything on this host."
+  },
+  "pair": {
+    "button": "Pair a device",
+    "title": "Pair a device",
+    "text": "Scan this code with the camera of your phone.",
+    "compareTitle": "Is this your device?",
+    "compareText": "Allow it only if it shows the same digits.",
+    "qr": "QR code to pair a device",
+    "scan": "Koda opens in the browser of the phone.",
+    "expires": "Expires in {{time}}",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "private": "Whoever has this link can ask for access. You still decide here.",
+    "digits": "Digits {{digits}}",
+    "lifetime": "Stays paired for",
+    "allow": "Allow",
+    "deny": "Deny",
+    "again": "New code",
+    "done": "{{name}} is paired",
+    "over": {
+      "approved": "The device is paired.",
+      "rejected": "The device was denied.",
+      "expired": "The code expired."
+    },
+    "hostTitle": "Pair a device with {{name}}",
+    "hostButton": "Pair a device with {{name}}"
+  },
+  "devices": {
+    "failed": "The devices could not be read.",
+    "retry": "Try again",
+    "empty": "No device is paired.",
+    "expired": "Expired",
+    "revoked": "Revoked",
+    "current": "This device",
+    "confirms": "Confirms with biometrics",
+    "registered": "Biometrics ready",
+    "lastSeen": "Last seen",
+    "neverSeen": "Never connected",
+    "until": "until",
+    "stranded": "The address of Koda changed. Pair this device again.",
+    "menuOf": "More actions for {{name}}",
+    "rename": "Rename",
+    "access": "Change access",
+    "renew": "Renew",
+    "confirmOnDevice": "Confirm on device",
+    "register": "Allow biometric setup",
+    "clear": "Clear biometrics",
+    "revoke": "Revoke access",
+    "ofHost": "Answers {{name}}"
+  },
+  "push": {
+    "test": "Send test notification",
+    "sent": "The test was sent to {{name}}",
+    "notSent": "{{name}} did not take the test"
+  },
+  "edit": {
+    "renameTitle": "Rename {{name}}",
+    "rename": "Rename",
+    "accessTitle": "Access of {{name}}",
+    "access": "Save access",
+    "renewTitle": "Renew {{name}}",
+    "renew": "Renew",
+    "name": "Name",
+    "from": "From today for"
+  },
+  "ask": {
+    "revoke": "Revoke access",
+    "revokeTitle": "Revoke {{name}}?",
+    "revokeText": "It is disconnected at once. To use it again, pair it again.",
+    "revokeDone": "{{name}} was revoked",
+    "register": "Allow for 5 minutes",
+    "registerTitle": "Let {{name}} set up biometrics?",
+    "registerText": "Open Koda on the device in the next 5 minutes and set up biometric confirmation there. It works once.",
+    "registerDone": "{{name}} can set up biometrics now",
+    "clear": "Clear biometrics",
+    "clearTitle": "Clear the biometrics of {{name}}?",
+    "clearText": "The device can no longer confirm actions. You can allow a new setup after this.",
+    "clearDone": "The biometrics of {{name}} were cleared"
+  }
+}

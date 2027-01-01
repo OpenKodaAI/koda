@@ -1,0 +1,128 @@
+# Who gets a version, and the monthly signature of the feeds (L29 §4.2, §5.7). It changes the feeds and
+# nothing else of a release. When a person publishes a draft, it also builds the image of the relay and
+# proposes the cask.
+name: rollout
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The newest version of its channel, such as 1.2.3
+        required: true
+      percentage:
+        description: How many of a hundred installations get it. 0 stops it, 100 is everybody
+        required: true
+  release:
+    types: [published]
+  schedule:
+    - cron: '17 6 3 * *'
+
+# By event: a run of the schedule that waits for its approval must not hold back a stop.
+concurrency:
+  group: rollout-${{ github.event_name }}
+  cancel-in-progress: false
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  KODA_RELEASE_PUBLIC_KEY: ${{ vars.KODA_RELEASE_PUBLIC_KEY }}
+
+jobs:
+  feeds:
+    if: github.event_name != 'release' || startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.published.outputs.version }}
+      channel: ${{ steps.published.outputs.channel }}
+    steps:
+      - &checkout
+        name: Check out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
+          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+          export GIT_CONFIG_VALUE_0
+          git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
+      - &pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - &install-quiet
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: sudo apt-get update && sudo apt-get install -y minisign
+      # The draft can be days old, and a feed that is older than the last one is refused.
+      - id: published
+        if: github.event_name == 'release'
+        run: node --experimental-strip-types --no-warnings scripts/release/index.ts published
+        env: &signing
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+          RELEASE_SIGNING_PASSWORD: ${{ secrets.RELEASE_SIGNING_PASSWORD }}
+      - if: github.event_name == 'schedule'
+        run: node --experimental-strip-types --no-warnings scripts/release/index.ts resign
+        env: *signing
+      - if: github.event_name == 'workflow_dispatch'
+        run: node --experimental-strip-types --no-warnings scripts/release/index.ts rollout
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+          RELEASE_SIGNING_PASSWORD: ${{ secrets.RELEASE_SIGNING_PASSWORD }}
+          VERSION: ${{ inputs.version }}
+          PERCENTAGE: ${{ inputs.percentage }}
+
+  relay-image:
+    needs: feeds
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install-quiet
+      - run: node --experimental-strip-types --no-warnings scripts/release/index.ts relay out/relay
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: out/relay
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/koda-relay:${{ needs.feeds.outputs.version }}
+            ghcr.io/${{ github.repository_owner }}/koda-relay:${{ needs.feeds.outputs.channel }}
+
+  cask:
+    needs: feeds
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install-quiet
+      - run: node --experimental-strip-types --no-warnings scripts/release/index.ts cask
+        env:
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}

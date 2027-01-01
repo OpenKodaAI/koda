@@ -1,0 +1,465 @@
+/*
+ * Mascot body motion. The eyes are animated by the eye driver (springs, in JS); everything here
+ * is transform/opacity only, gated by data-animate, and pauses offscreen or when the user has
+ * been still for a while (except for moods that show work in progress).
+ */
+.km {
+  overflow: visible;
+  /*
+   * The size comes from the `size` prop only. Containers that size every svg inside them
+   * (`[&_svg]:size-4` on menu items, tiles, badges) must not shrink a mascot, so the drawn size
+   * is pinned here; this unlayered rule wins over Tailwind's layered utilities.
+   */
+  width: var(--km-size);
+  height: var(--km-size);
+}
+
+.km .km-body,
+.km .km-react,
+.km .km-ground,
+.km .km-shadow,
+.km .km-fringe,
+.km .km-pop,
+.km .km-badge,
+.km .km-z,
+.km .km-ember,
+.km .km-smoke,
+.km .km-earring {
+  transform-box: fill-box;
+}
+
+.km .km-body,
+.km .km-react,
+.km .km-fringe {
+  transform-origin: 50% 100%;
+}
+
+.km .km-ground,
+.km .km-shadow,
+.km .km-pop,
+.km .km-badge,
+.km .km-ember {
+  transform-origin: 50% 50%;
+}
+
+.km .km-earring {
+  transform-origin: 50% 0%;
+}
+
+/* ---- Resting poses (also what reduced motion shows) ---- */
+.km[data-mood='sleeping'] .km-body {
+  transform: scale(1.04, 0.94);
+}
+.km[data-mood='error'] .km-body {
+  transform: scale(1.02, 0.96);
+}
+.km[data-mood='waiting'] .km-body {
+  transform: rotate(-3deg);
+}
+.km[data-animate='false'] .km-pop {
+  opacity: 0.9;
+}
+.km[data-animate='false'] .km-smoke {
+  opacity: 0.4;
+}
+
+.km[data-animate='true'] {
+  &[data-mood='idle'] .km-body {
+    animation: km-breathe 4.2s var(--ease-in-out) infinite;
+  }
+  &[data-mood='idle'] .km-fringe,
+  &[data-mood='speaking'] .km-fringe {
+    animation: km-fur-sway 3.4s var(--ease-in-out) infinite alternate;
+  }
+  &[data-mood='thinking'] .km-body {
+    animation: km-ponder 5s var(--ease-in-out) infinite;
+  }
+  &[data-mood='working'] .km-body {
+    animation: km-bob 0.62s var(--ease-in-out) infinite alternate;
+  }
+  &[data-mood='working'] .km-shadow {
+    animation: km-bob-shadow 0.62s var(--ease-in-out) infinite alternate;
+  }
+  &[data-mood='speaking'] .km-body {
+    animation: km-speak 3.6s var(--km-ease-sine) infinite;
+  }
+  &[data-mood='speaking'] .km-shadow {
+    animation: km-speak-shadow 3.6s var(--km-ease-sine) infinite;
+  }
+  &[data-mood='success'] .km-body {
+    animation: km-hop 3.2s var(--ease-out) infinite;
+  }
+  &[data-mood='success'] .km-shadow {
+    animation: km-hop-shadow 3.2s var(--ease-out) infinite;
+  }
+  &[data-mood='error'] .km-body {
+    animation: km-shake 0.6s var(--ease-out) both;
+  }
+  &[data-mood='waiting'] .km-body {
+    animation: km-wave 2.6s var(--ease-in-out) infinite;
+  }
+  &[data-mood='sleeping'] .km-body {
+    animation: km-deep-breath 4.8s var(--ease-in-out) infinite;
+  }
+  &[data-mood='connecting'] .km-body {
+    animation: km-breathe 1.44s var(--ease-in-out) infinite;
+  }
+
+  & .km-pop {
+    animation: km-confetti 2.4s var(--ease-out) infinite;
+  }
+  & .km-badge {
+    animation: km-pulse 1.8s var(--ease-in-out) infinite;
+  }
+  & .km-z {
+    animation: km-float 3.2s var(--ease-out) infinite;
+  }
+  & .km-ember {
+    animation: km-ember 2.2s var(--ease-in-out) infinite;
+  }
+  & .km-smoke {
+    animation: km-smoke 3.6s var(--ease-out) infinite;
+  }
+  & .km-earring {
+    animation: km-swing 2.8s var(--ease-in-out) infinite alternate;
+  }
+
+  /* After a mood change the new loop starts once the body has glided into place (body-motion.ts). */
+  &[data-mood] .km-body,
+  &[data-mood] .km-shadow {
+    animation-delay: var(--km-settle, 0ms);
+    animation-fill-mode: both;
+  }
+
+  /* Same busy set as the eye driver (BUSY in eye-driver.ts): body and eyes rest together. */
+  &[data-offscreen='true'] *,
+  &[data-still='true']:not(
+      [data-mood='working'],
+      [data-mood='thinking'],
+      [data-mood='speaking'],
+      [data-mood='connecting']
+    )
+    * {
+    animation-play-state: paused;
+  }
+}
+
+.km {
+  /* Sine-like easing for ambient loops: no stop-and-go at each keyframe. */
+  --km-ease-sine: cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+@keyframes km-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.015, 1.03);
+  }
+}
+
+@keyframes km-fur-sway {
+  from {
+    transform: skewX(-0.8deg);
+  }
+  to {
+    transform: skewX(0.8deg);
+  }
+}
+
+@keyframes km-ponder {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg) translateY(-0.6px);
+  }
+}
+
+@keyframes km-bob {
+  from {
+    transform: translateY(0) scale(1.02, 0.98);
+  }
+  to {
+    transform: translateY(-3%) scale(0.99, 1.02);
+  }
+}
+
+@keyframes km-bob-shadow {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(0.9);
+    opacity: 0.8;
+  }
+}
+
+/*
+ * Speaking: a small nod and tilt with a short breath, uneven on purpose so it never reads as a
+ * metronome. Starts and ends at rest so it blends in and out of other moods.
+ */
+@keyframes km-speak {
+  0%,
+  100% {
+    transform: none;
+  }
+  14% {
+    transform: translateY(-1%) rotate(-1.6deg) scale(1.01, 1.022);
+  }
+  30% {
+    transform: translateY(0.5%) rotate(-0.4deg) scale(1.012, 0.992);
+  }
+  47% {
+    transform: translateY(-1.2%) rotate(1.4deg) scale(1.008, 1.026);
+  }
+  58% {
+    transform: translateY(0.3%) rotate(0.5deg) scale(1.008, 0.996);
+  }
+  76% {
+    transform: translateY(-0.6%) rotate(-0.8deg) scale(1.006, 1.014);
+  }
+  88% {
+    transform: translateY(0.2%) rotate(0deg) scale(1.004, 0.998);
+  }
+}
+
+@keyframes km-speak-shadow {
+  0%,
+  100% {
+    transform: none;
+  }
+  14%,
+  47% {
+    transform: scale(0.97);
+  }
+  30%,
+  58% {
+    transform: scale(1.01);
+  }
+  76% {
+    transform: scale(0.985);
+  }
+}
+
+@keyframes km-hop {
+  0%,
+  30%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  5% {
+    transform: translateY(0) scale(1.07, 0.92);
+  }
+  13% {
+    transform: translateY(-12%) scale(0.95, 1.06);
+  }
+  21% {
+    transform: translateY(0) scale(1.05, 0.95);
+  }
+  26% {
+    transform: translateY(0) scale(0.99, 1.01);
+  }
+}
+
+@keyframes km-hop-shadow {
+  0%,
+  30%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  13% {
+    transform: scale(0.72);
+    opacity: 0.5;
+  }
+}
+
+@keyframes km-shake {
+  0% {
+    transform: translateX(0);
+  }
+  15% {
+    transform: translateX(-3%) rotate(-3deg);
+  }
+  35% {
+    transform: translateX(3%) rotate(3deg);
+  }
+  55% {
+    transform: translateX(-2%) rotate(-1.5deg);
+  }
+  75% {
+    transform: translateX(1%) rotate(0.5deg);
+  }
+  100% {
+    transform: scale(1.02, 0.96);
+  }
+}
+
+@keyframes km-wave {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  20% {
+    transform: rotate(4deg);
+  }
+  35% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+  70% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes km-deep-breath {
+  0%,
+  100% {
+    transform: scale(1.04, 0.94);
+  }
+  45% {
+    transform: scale(1.06, 0.98);
+  }
+}
+
+/* Success: a small ring pops open and three confetti flecks fly out, then fade. */
+@keyframes km-confetti {
+  0%,
+  100% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  45% {
+    transform: scale(1.15);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+
+@keyframes km-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes km-float {
+  0% {
+    transform: translate(0, 3px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(6px, -10px);
+    opacity: 0;
+  }
+}
+
+@keyframes km-ember {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes km-smoke {
+  0% {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  30% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes km-swing {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+/* ---- AgentAvatar status dots ---- */
+.km-dot-think {
+  animation: km-dot-fade 1.6s var(--ease-in-out) infinite;
+}
+.km-dot-work {
+  animation: km-dot-wave 0.96s var(--ease-in-out) infinite;
+}
+.km-dot-talk {
+  animation: km-dot-flow 1.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+@keyframes km-dot-fade {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes km-dot-wave {
+  0%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0.55;
+  }
+  35% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+/* A continuous wave: each dot rises and falls on a sine, a third of a cycle after its neighbour. */
+@keyframes km-dot-flow {
+  0%,
+  100% {
+    transform: translateY(22%);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(-28%);
+    opacity: 1;
+  }
+}
+
+/* The success dot fades away after 3s. */
+.km-status-fade {
+  animation: km-status-fade 240ms var(--ease-out) 3s forwards;
+}
+
+@keyframes km-status-fade {
+  to {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}

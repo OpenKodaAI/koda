@@ -1,0 +1,143 @@
+{
+  "title": "Sidebar",
+  "label": "Workspace",
+  "search": "Search",
+  "searchHint": "Search…",
+  "create": "Create",
+  "filter": "Filter",
+  "unreadOnly": "Unread only",
+  "showAll": "Show everything",
+  "new": {
+    "chat": "New chat",
+    "agent": "New agent",
+    "channel": "New channel",
+    "task": "New task",
+    "automation": "New automation",
+    "project": "Add project",
+    "session": "New chat on a host"
+  },
+  "destinations": {
+    "home": "Home",
+    "inbox": "Inbox",
+    "tasks": "Tasks",
+    "automations": "Automations",
+    "agents": "Agents",
+    "reports": "Reports",
+    "unread": "{{count}} unread",
+    "needsYou": "{{count}} need you"
+  },
+  "section": {
+    "toggle": "Toggle {{name}}",
+    "add": "Add to {{name}}",
+    "actions": "{{name}} actions",
+    "rename": "Rename",
+    "sortBy": "Sort by",
+    "sort": {
+      "manual": "Manual",
+      "recent": "Recent",
+      "unread": "Unread first",
+      "name": "Name"
+    },
+    "collapseOthers": "Collapse others",
+    "delete": "Delete section",
+    "deleted": "Section “{{name}}” deleted",
+    "hasUnread": "Has unread items",
+    "empty": "Drag a conversation here",
+    "emptyFiltered": "Nothing unread",
+    "new": "New section",
+    "newName": "Section name",
+    "defaultName": "New section",
+    "dragHandle": "Drag to reorder",
+    "builtIn": {
+      "agents": "Agents",
+      "channels": "Channels",
+      "projects": "Projects"
+    }
+  },
+  "row": {
+    "actions": "More actions",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "markRead": "Mark as read",
+    "markUnread": "Mark as unread",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "moveTo": "Move to section",
+    "openNewTab": "Open in new tab",
+    "archive": "Archive",
+    "archived": "“{{name}}” archived",
+    "pinned": "Pinned",
+    "unread": "{{count}} unread",
+    "primary": "primary",
+    "checksFailing": "Checks failing"
+  },
+  "status": {
+    "working": "Working",
+    "needs-you": "Needs you",
+    "done": "Done",
+    "failed": "Failed",
+    "idle": "Idle",
+    "queued": "Waiting"
+  },
+  "footer": {
+    "integrations": "Integrations",
+    "models": "Models",
+    "settings": "Settings",
+    "help": "Help",
+    "account": "Account",
+    "profile": "Profile",
+    "theme": "Theme",
+    "themes": {
+      "dark": "Dark",
+      "light": "Light",
+      "system": "System"
+    },
+    "language": "Language",
+    "languages": {
+      "en": "English",
+      "pt-BR": "Português (Brasil)"
+    },
+    "shortcuts": "Keyboard shortcuts",
+    "quit": "Quit Koda"
+  },
+  "rail": {
+    "more": "{{count}} more conversations"
+  },
+  "dialog": {
+    "channelTitle": "New channel",
+    "projectTitle": "Add project",
+    "projectDescription": "Point Koda at a git repository. Agents work in their own worktrees.",
+    "projectSource": "Repository URL or local path",
+    "projectPlaceholder": "git@github.com:acme/mobile.git",
+    "projectAdded": "Cloning {{name}}…",
+    "projectAddedHint": "It shows up under Projects when the clone finishes.",
+    "sessionTitle": "New chat on a host"
+  },
+  "commands": {
+    "toggle": "Toggle sidebar",
+    "unreadOnly": "Sidebar: show unread only"
+  },
+  "shell": {
+    "toggleSidebar": "Toggle sidebar",
+    "back": "Back",
+    "forward": "Forward",
+    "tabs": "Open pages",
+    "newTab": "New tab",
+    "closeTab": "Close tab",
+    "toggleRightPanel": "Toggle side panel",
+    "resizeSidebar": "Resize sidebar",
+    "resizePanel": "Resize side panel",
+    "untitled": "New tab",
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "close": "Close window",
+    "page": "Page",
+    "panel": "Side panel",
+    "state": {
+      "working": "Working",
+      "needs-you": "Needs you",
+      "done": "Done",
+      "failed": "Failed"
+    }
+  }
+}

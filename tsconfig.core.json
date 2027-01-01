@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "exactOptionalPropertyTypes": true,
+    "paths": {
+      "@koda/contracts": ["./src/contracts/index.ts"],
+      "@koda/contracts/*": ["./src/contracts/*"]
+    }
+  },
+  "include": ["src/core", "src/contracts", "test", "perf"],
+  "exclude": ["perf/electron", "perf/*.config.ts"]
+}

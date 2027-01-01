@@ -1,0 +1,59 @@
+{
+  "status": {
+    "off": "Updates are off in development builds.",
+    "idle": "Koda looks for a new version every six hours.",
+    "checking": "Checking for updates…",
+    "current": "You’re up to date — Koda {{version}} is the latest version.",
+    "available": "Koda {{version}} is available.",
+    "availableSize": "Koda {{version}} is available ({{size}}).",
+    "downloading": "Downloading Koda {{version}}: {{pct}}%",
+    "ready": "Koda {{version}} is ready. Restart Koda to use it.",
+    "waiting": "Koda {{version}} goes in as soon as no agent works.",
+    "checkFailed": "Couldn’t check for updates.",
+    "verifyFailed": "Update failed verification.",
+    "stale": "Update information may be out of date.",
+    "rolledBack": "Koda {{version}} was rolled back on this computer."
+  },
+  "firstStart": {
+    "darwin": "This copy is not signed. After you install it, macOS refuses the first start: open System Settings, Privacy & Security, and choose “Open Anyway”.",
+    "win32": "This copy is not signed. Windows can warn at the first start: choose “More info”, then “Run anyway”."
+  },
+  "actions": {
+    "check": "Check now",
+    "retry": "Try again",
+    "download": "Download",
+    "notes": "What’s new",
+    "restart": "Restart to update",
+    "installAnyway": "Install anyway",
+    "cancelWait": "Don’t restart by itself"
+  },
+  "gate": {
+    "title_one": "{{count}} agent is working",
+    "title_other": "{{count}} agents are working",
+    "title_unknown": "Agents are still working",
+    "text": "Koda has to restart for the update. What agents do now stops, and you can resume it afterwards.",
+    "force": "Stop agents and update",
+    "idle": "Restart when idle",
+    "cancel": "Cancel"
+  },
+  "toast": {
+    "ready": "Update ready",
+    "readyText": "Koda {{version}} was downloaded.",
+    "restart": "Restart now",
+    "whenIdle": "Agents are working. Koda can restart when they finish.",
+    "available": "Koda {{version}} is available",
+    "download": "Download",
+    "updated": "Updated to Koda {{version}}",
+    "whatsNew": "What’s new",
+    "idle": "Restart when idle"
+  },
+  "safe": {
+    "region": "Safe mode",
+    "text": "Koda is in safe mode, because it stopped several times. Automations, remote access and connections are off. Your data is here.",
+    "restart": "Restart normally",
+    "export": "Export diagnostics"
+  },
+  "goBack": {
+    "button": "Go back to Koda {{version}}"
+  }
+}

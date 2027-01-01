@@ -1,0 +1,670 @@
+{
+  "title": "Automações",
+  "newButton": "Nova automação",
+  "tabs": {
+    "label": "Filtrar automações",
+    "all": "Todas",
+    "scheduled": "Agendadas",
+    "event": "Por evento",
+    "paused": "Pausadas"
+  },
+  "stats": {
+    "active": "Ativas",
+    "activeHint": "de {{total}}",
+    "runsWeek": "Execuções na semana",
+    "successRate": "Taxa de sucesso",
+    "successHint": "últimos 7 dias",
+    "noData": "—",
+    "lastRuns_one": "última execução",
+    "lastRuns_many": "últimas {{count}}",
+    "lastRuns_other": "últimas {{count}}"
+  },
+  "upcoming": {
+    "title": "Próximas",
+    "needsRunning": "Um horário agendado passou enquanto o Koda não estava aberto, nos últimos 7 dias.",
+    "keepRunning": "Manter o Koda aberto",
+    "none": "Nada agendado. Ative uma automação agendada para ver as próximas execuções aqui."
+  },
+  "sentence": {
+    "hourly": "Executa a cada hora, no minuto {{minute}}",
+    "daily": "Executa todo dia às {{time}} ({{zone}})",
+    "weekdays": "Executa em dias úteis às {{time}} ({{zone}})",
+    "weekly": "Executa toda {{day}} às {{time}} ({{zone}})",
+    "custom": "Executa {{days}} às {{time}} ({{zone}})",
+    "noDays": "Escolha pelo menos um dia",
+    "cron": "Executa na agenda {{cron}} ({{zone}})"
+  },
+  "chip": {
+    "hourly": "De hora em hora, :{{minute}}",
+    "daily": "Diário {{time}}",
+    "weekdays": "Dias úteis {{time}}",
+    "weekly": "{{day}} {{time}}",
+    "custom": "{{days}} {{time}}",
+    "webhook": "Webhook de entrada"
+  },
+  "nextRun": {
+    "in": "em {{value}}",
+    "now": "agora",
+    "none": "—",
+    "onEvent": "Por evento",
+    "paused": "Pausada"
+  },
+  "run": {
+    "success": "Concluída",
+    "failed": "Falhou",
+    "running": "Executando",
+    "skipped": "Pulada",
+    "never": "Nunca executou",
+    "queued": "Aguardando para executar",
+    "cancelled": "Cancelada",
+    "cancel": "Parar execução",
+    "noText": "Terminou sem texto"
+  },
+  "row": {
+    "nextRun": "Próxima execução",
+    "history": "Últimas {{count}} execuções: {{success}} com sucesso, {{failed}} com falha",
+    "enable": "Ativar {{name}}",
+    "menu": "Ações de {{name}}"
+  },
+  "menu": {
+    "runNow": "Executar agora",
+    "edit": "Editar",
+    "duplicate": "Duplicar",
+    "delete": "Excluir",
+    "test": "Testar"
+  },
+  "confirmDelete": {
+    "title": "Excluir “{{name}}”?",
+    "description": "Ela para de executar e o histórico é apagado. Não dá para desfazer.",
+    "confirm": "Excluir automação"
+  },
+  "toast": {
+    "runStarted": "{{name}} está executando",
+    "saved": "Alterações salvas",
+    "created": "{{name}} criada",
+    "duplicated": "Duplicada como “{{name}}”",
+    "deleted": "{{name}} excluída",
+    "enabled": "{{name}} ativada",
+    "paused": "{{name}} pausada",
+    "copied": "Copiado para a área de transferência",
+    "copyName": "{{name}} (cópia)",
+    "testStarted": "Testando {{name}}",
+    "fresh": "A próxima execução começa sem as notas anteriores",
+    "secretSaved": "Segredo de assinatura salvo"
+  },
+  "trigger": {
+    "label": "Tipo de gatilho",
+    "schedule": "Agenda",
+    "event": "Evento",
+    "webhook": "Webhook"
+  },
+  "presets": {
+    "hourly": "A cada hora",
+    "daily": "Diário",
+    "weekdays": "Dias úteis",
+    "weekly": "Semanal",
+    "custom": "Personalizado",
+    "cron": "Cron"
+  },
+  "form": {
+    "when": "Quando",
+    "who": "Quem",
+    "what": "O quê",
+    "where": "Onde",
+    "advanced": "Avançado",
+    "name": "Nome",
+    "description": "Descrição",
+    "descriptionPlaceholder": "Uma linha sobre o que ela faz",
+    "preset": "Repetir",
+    "time": "Horário",
+    "minute": "No minuto",
+    "days": "Dias",
+    "timezone": "Fuso horário",
+    "integration": "Integração",
+    "event": "Evento",
+    "filter": "Filtro",
+    "filterPlaceholder": "ex.: label:bug branch:main",
+    "filterHint": "Só executa quando o evento bate com o filtro.",
+    "url": "URL do webhook",
+    "secret": "Segredo de assinatura",
+    "reveal": "Mostrar segredo",
+    "hide": "Ocultar segredo",
+    "copy": "Copiar",
+    "webhookHint": "Envie um POST com JSON para esta URL. O corpo fica disponível no prompt como {{payload}}.",
+    "prompt": "Instruções",
+    "promptPlaceholder": "O que o agente deve fazer a cada execução?",
+    "variables": "Inserir variável",
+    "conversation": "Uma conversa",
+    "inbox": "Caixa de entrada",
+    "none": "Lugar nenhum (silenciosa)",
+    "conversationLabel": "Conversa",
+    "noneHint": "Executa em silêncio. Os resultados ficam no histórico.",
+    "inboxHint": "Cada resultado chega na sua caixa de entrada.",
+    "model": "Modelo",
+    "modelDefault": "Modelo do agente",
+    "maxRun": "Tempo máximo",
+    "minutes": "{{count}} min",
+    "skip": "Pular se nada mudou",
+    "skipHint": "Não executa quando a verificação imprime o mesmo da última vez.",
+    "unsaved": "Alterações não salvas",
+    "triggerReplaced": "Outra janela mudou o que inicia isto. Suas alterações foram mantidas: salve de novo para substituir ou descarte para ver.",
+    "save": "Salvar alterações",
+    "modelInheritHint": "Usa o modelo definido no agente",
+    "modelInheritNamed": "{{agent}} usa {{model}}",
+    "cron": "Expressão cron",
+    "cronInvalid": "Esta não é uma agenda que o Koda consiga executar.",
+    "cronNever": "Esta agenda não tem próximo horário.",
+    "search": "Buscar…",
+    "noMatch": "Nada encontrado",
+    "missed": "Se um horário foi perdido",
+    "catchUpMax": "Máximo de execuções a recuperar",
+    "overlap": "Se a anterior ainda estiver executando",
+    "maxRunsPerHour": "Máximo de execuções por hora",
+    "sourceKoda": "Koda",
+    "account": "Conta",
+    "accountDefault": "Conta padrão",
+    "eventName": "Nome do evento",
+    "eventNameHint": "Qualquer nome de evento que a Stripe envia funciona aqui.",
+    "filterFields": "Só executa quando corresponde. Campos: {{fields}}.",
+    "webhookFilterPlaceholder": "ex.: action:opened",
+    "scope": {
+      "repository": "Repositórios",
+      "repositoryHint": "Ids dos repositórios a observar.",
+      "project": "Projetos",
+      "projectHint": "Ids dos projetos a observar.",
+      "team": "Times",
+      "teamHint": "Ids dos times. Deixe vazio para todos.",
+      "channel": "Canais",
+      "channelHint": "Ids dos canais, como C0123ABCD. O Koda não consegue listar os canais do Slack.",
+      "organization": "Organização",
+      "organizationHint": "O nome curto no endereço da organização. Deixe vazio para todas.",
+      "label": "Marcadores",
+      "labelHint": "Ids dos marcadores. Deixe vazio para a caixa de entrada.",
+      "account": "Contas",
+      "accountHint": "Ids das contas a observar.",
+      "resource": "O que observar",
+      "resourceHint": "Ids como o serviço os nomeia.",
+      "query": "Busca do Gmail",
+      "remove": "Remover {{name}}",
+      "empty": "O Koda ainda não tem nenhum.",
+      "all": "Nenhum escolhido: todos os que o Koda tem.",
+      "count_one": "{{count}} escolhido",
+      "count_many": "{{count}} escolhidos",
+      "count_other": "{{count}} escolhidos"
+    },
+    "delivery": "Como os eventos chegam",
+    "payload": {
+      "event": "Tratar o evento como o pedido",
+      "eventHint": "O texto do evento diz ao agente o que fazer, em vez de só informá-lo.",
+      "webhook": "Tratar o conteúdo como o pedido",
+      "webhookHint": "O texto que chega diz ao agente o que fazer, em vez de só informá-lo.",
+      "risk": "Quem puder escrever ali poderá dar ordens a este agente."
+    },
+    "webhookAfterSave": "Salve a automação para obter o endereço e o segredo de assinatura.",
+    "secretHidden": "Oculto",
+    "secretHint": "Assina cada entrega. Volta a ficar oculto depois de 30 segundos.",
+    "rotate": "Novo segredo",
+    "scheme": "Assinatura",
+    "senderSecret": "Usar o segredo do remetente",
+    "senderSecretHint": "Cole o segredo que o remetente mostra.",
+    "saveSecret": "Salvar segredo",
+    "sendTest": "Enviar teste",
+    "precheck": "Verificar antes de executar",
+    "precheckHint": "Um comando que decide se executa. Código 0 executa o agente; a saída é {{output}} nas instruções.",
+    "precheckCwd": "Pasta do comando",
+    "skipNeedsCheck": "Precisa de uma verificação antes de executar para comparar.",
+    "agentMissing": "Sem agente",
+    "problem": {
+      "name": "Dê um nome para salvar",
+      "agent": "Escolha o agente que executa",
+      "prompt": "Escreva as instruções primeiro",
+      "conversation": "Escolha a conversa para os resultados",
+      "precheck": "Adicione a verificação ou desligue “Pular se nada mudou”"
+    },
+    "noAgents": "Ainda não há nenhum agente.",
+    "openAgents": "Criar um",
+    "copyOf": "Copiar: {{name}}"
+  },
+  "detail": {
+    "back": "Automações",
+    "runs": "Execuções",
+    "notFound": "Automação não encontrada",
+    "notFoundHint": "Talvez tenha sido excluída.",
+    "openConversation": "Abrir conversa",
+    "noRuns": "Nenhuma execução ainda",
+    "noRunsHint": "Use Executar agora para testar.",
+    "tokens": "{{value}} tokens",
+    "started": "Começou {{time}}",
+    "missed_one": "Representa {{count}} horário perdido",
+    "missed_many": "Representa {{count}} horários perdidos",
+    "missed_other": "Representa {{count}} horários perdidos",
+    "costUnknown": "Custo desconhecido",
+    "equivalent": "≈ {{cost}} a preços de API",
+    "onHost": "Executou em {{host}}",
+    "alsoOnHost": "Também executou em {{host}}",
+    "fresh": "Começar do zero",
+    "freshHint": "A próxima execução não recebe as notas da anterior",
+    "moreRuns": "Mostrar execuções mais antigas"
+  },
+  "summary": {
+    "successRate": "Sucesso",
+    "avgDuration": "Duração média",
+    "avgCost": "Custo médio",
+    "shown_one": "Sobre a execução mostrada",
+    "shown_many": "Sobre as {{count}} execuções mostradas",
+    "shown_other": "Sobre as {{count}} execuções mostradas"
+  },
+  "events": {
+    "github": {
+      "issues_opened": "Nova issue no GitHub",
+      "pull_request_opened": "Pull request aberto",
+      "pull_request_review_requested": "Revisão solicitada",
+      "workflow_run_failed": "Execução da CI falha",
+      "release_published": "Release publicada",
+      "issues_closed": "Issue do GitHub fechada",
+      "pull_request_merged": "Pull request mesclado"
+    },
+    "linear": {
+      "issue_created": "Nova issue no Linear",
+      "issue_status_changed": "Issue do Linear muda de status",
+      "issue_assigned": "Issue do Linear atribuída",
+      "comment_created": "Novo comentário no Linear"
+    },
+    "slack": {
+      "app_mention": "Koda mencionado no Slack",
+      "message_channels": "Nova mensagem em um canal"
+    },
+    "sentry": {
+      "issue_created": "Novo erro no Sentry",
+      "issue_regressed": "Erro do Sentry voltou",
+      "issue_resolved": "Erro do Sentry resolvido"
+    },
+    "gmail": {
+      "message_received": "Novo e-mail"
+    },
+    "stripe": {
+      "invoice_payment_failed": "Pagamento falhou",
+      "customer_subscription_deleted": "Assinatura cancelada"
+    },
+    "koda": {
+      "task_created": "Tarefa criada",
+      "task_status_changed": "Tarefa muda de status",
+      "task_assigned": "Tarefa atribuída",
+      "run_failed": "Execução de um agente falha",
+      "automation_run_failed": "Uma automação falha",
+      "integration_account_expired": "Uma conta precisa entrar de novo"
+    },
+    "gitlab": {
+      "issue_opened": "Nova issue no GitLab",
+      "merge_request_opened": "Merge request aberto",
+      "merge_request_merged": "Merge request mesclado",
+      "pipeline_failed": "Pipeline falha"
+    },
+    "bitbucket": {
+      "pullrequest_created": "Pull request aberto",
+      "pullrequest_fulfilled": "Pull request mesclado"
+    }
+  },
+  "templates": {
+    "title": "Comece por um modelo",
+    "hint": "Escolha um e ajuste, ou comece do zero.",
+    "digest": {
+      "name": "Resumo da manhã",
+      "description": "O que mudou durante a noite e o que precisa de você hoje.",
+      "prompt": "Resuma o que mudou desde {{last_run}} nas minhas conversas, pull requests e tarefas. Comece pelo que precisa de mim hoje."
+    },
+    "triage": {
+      "name": "Triagem de issues",
+      "description": "Etiquete, encontre duplicadas e encaminhe cada issue nova.",
+      "prompt": "Uma issue nova foi aberta: {{event.title}}. Adicione etiquetas, vincule duplicadas e sugira um responsável."
+    },
+    "report": {
+      "name": "Relatório semanal",
+      "description": "Uso, custo e destaques toda segunda.",
+      "prompt": "Escreva o relatório semanal de {{date}}: tokens e custo por agente, destaques e uma nota de tendência."
+    },
+    "ci": {
+      "name": "Vigiar a CI",
+      "description": "Achar a causa quando um pipeline falha na main.",
+      "prompt": "O pipeline {{event.title}} falhou. Leia os logs, decida se é instável ou real e abra uma tarefa com as evidências."
+    },
+    "deps": {
+      "name": "Atualizar dependências",
+      "description": "Juntar atualizações seguras em um único pull request.",
+      "prompt": "Procure dependências desatualizadas, junte as atualizações patch e minor em um pull request e rode os testes."
+    },
+    "blank": {
+      "name": "Em branco",
+      "description": "Comece com o formulário vazio."
+    }
+  },
+  "newDialog": {
+    "title": "Nova automação",
+    "back": "Modelos",
+    "create": "Criar automação",
+    "untitled": "Automação sem nome"
+  },
+  "empty": {
+    "title": "Nada automatizado ainda",
+    "hint": "Comece por um modelo — dá para mudar tudo depois.",
+    "tab": "Nada por aqui"
+  },
+  "panel": {
+    "thisWeek": "Esta semana",
+    "tokens": "Tokens",
+    "cost": "Custo",
+    "failures": "Falhas recentes",
+    "noFailures": "Nenhuma falha nos últimos 7 dias.",
+    "instructions": "Instruções",
+    "runsWith": "Executa com",
+    "model": "Modelo",
+    "effort": "Esforço"
+  },
+  "commands": {
+    "go": "Ir para Automações",
+    "new": "Nova automação",
+    "newWebhook": "Nova automação com webhook"
+  },
+  "loading": "Reunindo automações…",
+  "mentions": {
+    "hint": "Digite @ para mencionar um agente ou adicionar uma habilidade.",
+    "menu": "Agentes e habilidades",
+    "agents": "Agentes",
+    "skills": "Habilidades",
+    "mentionAgent": "Mencionar agente",
+    "addSkill": "Adicionar habilidade",
+    "move": "mover",
+    "pick": "inserir",
+    "dismiss": "fechar"
+  },
+  "changes_from_second_observation": "As mudanças contam a partir da segunda observação de um item",
+  "failed": "Não foi possível carregar as automações",
+  "localOnly": "Só no computador que executa o Koda. Um dispositivo pareado não pode mudar isto.",
+  "skip": {
+    "precheck": "Pulada: a verificação disse para não executar",
+    "unchanged": "Pulada: nada mudou desde a última execução",
+    "no-update": "Nada a relatar",
+    "overlap": "Pulada: a execução anterior ainda não tinha terminado",
+    "missed_one": "Perdida enquanto o Koda estava desligado",
+    "missed_many": "{{count}} execuções perdidas enquanto o Koda estava desligado",
+    "missed_other": "{{count}} execuções perdidas enquanto o Koda estava desligado",
+    "rate-limit": "Pulada: execuções demais na última hora",
+    "loop": "Pulada: ela iniciaria a si mesma de novo",
+    "agent-paused": "Pulada: o agente está pausado",
+    "kill-switch": "Pulada: todos os agentes estavam parados",
+    "audience": "Pulada: o agente não aceita pedidos deste remetente"
+  },
+  "cause": {
+    "schedule": "Pela agenda",
+    "event": "Por um evento",
+    "webhook": "Por webhook",
+    "manual": "Executar agora",
+    "test": "Teste",
+    "catch-up": "Recuperada depois de ficar desligado"
+  },
+  "missed": {
+    "run-once": "Executar uma vez ao voltar",
+    "catch-up": "Executar cada horário perdido",
+    "skip": "Pular"
+  },
+  "overlap": {
+    "skip": "Pular a nova",
+    "queue": "Esperar e executar"
+  },
+  "delivery": {
+    "auto": "Automático",
+    "poll": "Consulta periódica",
+    "webhook": "Webhook"
+  },
+  "latency": {
+    "instant": "Chega em segundos.",
+    "poll": "O Koda consulta a cada {{seconds}} segundos.",
+    "pollOwnPace": "O host consulta no ritmo dele.",
+    "unknown": "O atraso aparece aqui quando a automação estiver salva e os eventos chegarem."
+  },
+  "needs": {
+    "account": "Conecte uma conta para receber eventos.",
+    "api-credential": "Adicione uma chave de API para receber eventos.",
+    "reachable-address": "Os eventos precisam de um endereço acessível pela internet.",
+    "accountShort": "Não conectado",
+    "api-credentialShort": "Precisa de chave de API",
+    "reachable-addressShort": "Precisa de endereço acessível",
+    "open": "Abrir integração",
+    "openSettings": "Abrir configurações"
+  },
+  "rotate": {
+    "title": "Gerar um novo segredo de assinatura?",
+    "description": "O antigo para de funcionar na hora. Os remetentes são recusados até receberem o novo."
+  },
+  "scheme": {
+    "koda": "Koda",
+    "kodaHint": "Cabeçalhos Koda-Signature e Koda-Delivery, HMAC SHA-256.",
+    "standard": "Standard Webhooks",
+    "standardHint": "Cabeçalhos webhook-id, webhook-timestamp e webhook-signature.",
+    "github": "GitHub",
+    "githubHint": "Cabeçalho X-Hub-Signature-256."
+  },
+  "reach": {
+    "local": "Só programas neste computador alcançam este endereço.",
+    "tunnel": "Qualquer pessoa na internet com este endereço o alcança, pelo seu túnel.",
+    "relay": "Qualquer pessoa na internet com este endereço o alcança, pelo relay.",
+    "host": "O host responde neste endereço, mesmo com este computador desligado."
+  },
+  "testDelivery": {
+    "matched": "Respondeu {{status}}: iniciaria uma execução.",
+    "refused": "Respondeu {{status}}: {{reason}}",
+    "step": {
+      "0": "o teste não foi aceito.",
+      "1": "a automação está desligada ou sem segredo.",
+      "2": "requisições demais no último minuto.",
+      "5": "a assinatura não está certa.",
+      "8": "todos os agentes estão parados.",
+      "10": "o filtro não corresponde ao exemplo."
+    }
+  },
+  "author": {
+    "agent": "Escrita por um agente",
+    "agentNamed": "Escrita por {{name}}",
+    "review": "Revisar e confirmar"
+  },
+  "confirmAuthor": {
+    "title": "Confirmar “{{name}}”",
+    "description": "Leia o texto inteiro. Ao confirmar, ele executa como instrução sua.",
+    "confirm": "Confirmar como minha"
+  },
+  "confirm_inbound_risk": "Quem puder alcançar esta fonte de eventos ou este endereço poderá iniciá-la.",
+  "permissions": {
+    "title": "Permitido sem perguntar",
+    "hint": "Ninguém responde a perguntas enquanto isto executa sozinho. O que não está aqui espera ou é recusado.",
+    "none": "Nada ainda. O que precisar de permissão espera ou é recusado.",
+    "fromAgent": "Do agente",
+    "add": "Permitir algo",
+    "remove": "Remover “{{rule}}”",
+    "kind": "O que permitir",
+    "command": "Comando",
+    "commandHint": "Exatamente este comando, com estes argumentos.",
+    "recipient": "Destinatário",
+    "pickAccount": "Escolha uma conta",
+    "target": "Enviar para",
+    "targetHint": "Id de canal, id de conversa ou endereço, como o serviço nomeia.",
+    "allow": "Permitir"
+  },
+  "host_needs_desktop": "Executa neste computador, enquanto o Koda está aberto.",
+  "host_needs_desktop_there": "Executa em {{host}}, enquanto este computador está ligado e o Koda aberto.",
+  "host_offline_tools": "Ferramentas que precisam deste computador esperam até ele voltar.",
+  "pause_owed": "A pausa chega a {{host}} na próxima conexão.",
+  "start_fresh_owed": "Sua mudança chega a {{host}} na próxima conexão.",
+  "install_owed": "Vai para {{host}} na próxima conexão.",
+  "removal_owed": "A remoção chega a {{host}} na próxima conexão.",
+  "force_takeover_risk": "Este computador volta a iniciá-la agora. Até {{host}} voltar e saber disso, os dois podem executá-la, e o mesmo trabalho pode acontecer duas vezes.",
+  "ran_on_host": "Executou em {{host}} em {{time}}",
+  "host": {
+    "title": "Executa em um host",
+    "state": "Cópia",
+    "desired": "Você pediu",
+    "observed": "O host diz",
+    "same": "Nada diferente",
+    "lastRun": "Última execução lá",
+    "lease": "Executa lá até",
+    "noLease": "Você mudar",
+    "takeOver": "Assumir agora",
+    "states": {
+      "installing": "Sendo instalada",
+      "installed": "Instalada",
+      "uninstall_owed": "Aguardando remoção",
+      "desktop": "Só neste computador"
+    },
+    "wanted": {
+      "installed": "Em execução",
+      "paused": "Pausada",
+      "removed": "Removida"
+    },
+    "switch": "Executar em {{host}} mesmo com este computador desligado",
+    "switchHint": "Antes, você vê o que vai para lá.",
+    "saveFirst": "Salve primeiro. Depois ela pode executar em {{host}} com este computador desligado.",
+    "turnOn": "Permitir que {{host}} funcione sozinho",
+    "lastSync": "Última sincronização",
+    "neverSynced": "Ainda não",
+    "failed": "A versão mais nova não chegou a {{host}}.",
+    "runHere": "Executar neste computador",
+    "pick": "Host"
+  },
+  "takeOver": {
+    "title": "Executar “{{name}}” neste computador?",
+    "never": "{{host}} nunca a recebeu, então nada executa duas vezes. A partir de agora, este computador a inicia."
+  },
+  "host_copies": {
+    "title": "Executar “{{name}}” em {{host}}",
+    "lease_one": "{{host}} a executa por até {{count}} dia sem este computador. Isto é o que vai para lá.",
+    "lease_many": "{{host}} a executa por até {{count}} dias sem este computador. Isto é o que vai para lá.",
+    "lease_other": "{{host}} a executa por até {{count}} dias sem este computador. Isto é o que vai para lá.",
+    "noLease": "{{host}} a executa até você mudar. Isto é o que vai para lá.",
+    "confirm": "Executar lá",
+    "memory": "Memória",
+    "noMemory": "O agente não tem notas.",
+    "notes_one": "{{count}} nota, {{size}}",
+    "notes_many": "{{count}} notas, {{size}}",
+    "notes_other": "{{count}} notas, {{size}}",
+    "knowledge": "Conhecimento",
+    "knowledgeHint": "Só o que você marcar é copiado para hosts.",
+    "accounts": "Contas",
+    "openAccount": "Abrir a conta",
+    "way": {
+      "grant": "{{host}} tem o próprio login.",
+      "copy": "Uma cópia da chave vai para {{host}}.",
+      "allow": "Ainda não permitida em hosts.",
+      "sign-in": "{{host}} precisa de um login próprio.",
+      "here": "As ferramentas dela esperam por este computador.",
+      "never": "Não funciona em um host que está sozinho."
+    },
+    "servers": "Servidores MCP que ficam aqui",
+    "serversHint": "As ferramentas deles esperam por este computador.",
+    "models": "Modelos que ficam aqui",
+    "modelsHint": "{{host}} não consegue acessá-los, então eles não assumem lá.",
+    "unknownModel": "Um modelo que não existe mais",
+    "refusal": {
+      "desktop_events": "Ela reage ao que acontece neste app, então só pode executar aqui.",
+      "runtime_unavailable": "O programa que o agente usa não está pronto em {{host}}.",
+      "provider_unreachable": "{{host}} não consegue acessar o modelo do agente.",
+      "integration_not_allowed_on_host": "Uma conta de que ela precisa ainda não pode ser usada em {{host}}.",
+      "precheck_path": "O programa ou a pasta da verificação dela não está em {{host}}.",
+      "not_confirmed": "Ative-a primeiro.",
+      "installed_elsewhere": "Outro host está com ela. Traga-a de volta de lá primeiro.",
+      "removal_owed": "Ela ainda está sendo removida de um host. Tente de novo depois da próxima conexão."
+    }
+  },
+  "paused": {
+    "failures": {
+      "title": "Falhou várias vezes seguidas",
+      "hint": "O Koda a pausou. Corrija a causa e ative de novo.",
+      "short": "Falhando"
+    },
+    "agent-missing": {
+      "title": "O agente não existe mais",
+      "hint": "Escolha outro agente e ative de novo.",
+      "short": "Sem agente"
+    },
+    "agent-archived": {
+      "title": "O agente está arquivado",
+      "hint": "Restaure o agente ou escolha outro e ative de novo.",
+      "short": "Agente arquivado"
+    },
+    "needs-confirmation": {
+      "title": "Aguardando sua revisão",
+      "hint": "Um agente a escreveu. Ela começa depois que você ler e confirmar.",
+      "short": "A revisar"
+    },
+    "integration": {
+      "title": "A conta precisa de atenção",
+      "hint": "Conecte a conta de novo e ative.",
+      "short": "Conta"
+    },
+    "secret": {
+      "title": "O segredo de assinatura não existe",
+      "hint": "Gere um novo segredo e ative de novo.",
+      "short": "Sem segredo"
+    },
+    "import": {
+      "title": "Veio de uma importação",
+      "hint": "Leia as instruções e a verificação aqui e então ative.",
+      "short": "Importada"
+    },
+    "user": {
+      "title": "Pausada",
+      "hint": "Você a pausou.",
+      "short": "Pausada"
+    }
+  },
+  "subscription": {
+    "state": {
+      "pending": "Aguardando uma entrega",
+      "verified": "Recebendo",
+      "failing": "Falhando"
+    },
+    "title": "Receber eventos de {{name}} na hora",
+    "description": "Um webhook no serviço avisa o Koda de cada evento. Até funcionar, o Koda continua verificando onde for possível.",
+    "who": "Quem cria o webhook",
+    "by": {
+      "koda": "O Koda cria",
+      "kodaHint": "Precisa da permissão para gerenciar webhooks em {{name}}.",
+      "manual": "Eu crio",
+      "manualHint": "O Koda mostra o que colar nas configurações de {{name}}."
+    },
+    "start": "Configurar",
+    "tryManual": "O Koda não conseguiu criar o webhook. Escolha “Eu crio” e cole o endereço você mesmo.",
+    "failed": "O webhook não foi configurado.",
+    "pasteThis": "Cole estes dados nas configurações de webhook do serviço.",
+    "koda": "O Koda criou o webhook no serviço.",
+    "noAddress": "Nenhum endereço alcança este computador. Defina um em Configurações, Automações.",
+    "url": "Endereço",
+    "verifyToken": "Token de verificação",
+    "verifyTokenHint": "A Meta pede este valor junto com o endereço.",
+    "events": "Eventos para marcar lá",
+    "verify": "Verificar entrega",
+    "verifyHint": "Envie um teste pelo serviço e verifique.",
+    "waiting": "Aguardando uma entrega assinada por até 10 minutos…",
+    "receive": "Receber na hora",
+    "listLabel": "Webhooks dos apps conectados",
+    "none": "Nenhum app conectado envia eventos para cá ainda.",
+    "loadFailed": "Não foi possível carregar os webhooks.",
+    "usedBy_one": "Usado por {{count}} automação ou fonte de tarefas",
+    "usedBy_other": "Usado por {{count}} automações ou fontes de tarefas",
+    "show": "Detalhes",
+    "removeTitle": "Remover este webhook?",
+    "removeManual": "O Koda deixa de aceitar os eventos. Apague você mesmo o webhook no serviço.",
+    "removeKoda": "O Koda apaga o webhook no serviço e volta a verificar os eventos onde for possível.",
+    "lastDelivery": "Última entrega em {{date}}"
+  },
+  "loginOffer": {
+    "title": "Abrir o Koda ao iniciar a sessão para os agendamentos executarem?",
+    "description": "Um agendamento só executa com o Koda aberto.",
+    "accept": "Abrir ao iniciar"
+  },
+  "runs": {
+    "when": "Quando",
+    "duration": "Duração",
+    "tokens": "Tokens",
+    "cost": "Custo",
+    "result": "Resultado"
+  }
+}

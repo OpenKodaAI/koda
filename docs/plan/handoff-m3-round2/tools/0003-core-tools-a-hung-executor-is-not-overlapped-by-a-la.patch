@@ -1,0 +1,289 @@
+From a975cb3f2a6a9f2bce52fda36c71c2965100c1e68528aede9afe9d3be67140c7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 11:12:16 +0000
+Subject: [PATCH 3/4] core/tools: a hung executor is not overlapped by a later
+ call on its target (round 2 #10)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+After the 5 s abort grace only run_again waited for an executor that ignored its
+abort; the model's retry (a new step id) of the same tool on the same target
+started beside it. In-flight executors are now also keyed by what they touch
+(resolved file paths and the tool's target) until they really settle; a later
+call that would touch the same path or target waits for them, bounded by its
+own timeout, and otherwise fails tool.timeout without running. L08 §5.6.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MNYTM7HbQfKgFzUSZ5fi31
+---
+ docs/spec/logic/L08-tools.md         |  7 ++-
+ src/core/tools/pipeline/execute.ts   | 39 +++++++++---
+ src/core/tools/pipeline/pipeline.ts  | 37 +++++++++++-
+ src/core/tools/pipeline/step.test.ts | 90 ++++++++++++++++++++++++++++
+ 4 files changed, 162 insertions(+), 11 deletions(-)
+
+diff --git a/docs/spec/logic/L08-tools.md b/docs/spec/logic/L08-tools.md
+index 52cd1ae..ba0b655 100644
+--- a/docs/spec/logic/L08-tools.md
++++ b/docs/spec/logic/L08-tools.md
+@@ -524,7 +524,12 @@ the call ends per §4.1 once its executor has observed the abort — the pipelin
+ (longer than the 3 s SIGKILL grace) before concluding, so the model's retry never overlaps the
+ call; an executor still running after that stays tracked, and `run_again` waits for it (bounded by
+ the call's timeout; still running → the user is asked again) and never runs other arguments than the
+-call's `args_digest` (adv-m3 tools #10): process set → `cancelled` with `tool.terminated` and the output so far;
++call's `args_digest` (adv-m3 tools #10). It is also tracked by what it touches — each resolved path
++of a file tool and the tool's target (a shell's command line, a URL) — until it really settles: a
++later call of any step (the model's retry has a new step id) that would touch the same path or
++target waits for it before it starts, bounded by its own timeout, and if it is still running then
++fails `tool.timeout` with "an earlier call on the same target is still running" without running
++(adv-m3 round 2 tools #10). Process set → `cancelled` with `tool.terminated` and the output so far;
+ remote-effect set → `unknown`; others → `failed` with `tool.timeout` and the output so far (plus the
+ "may still be running remotely" notice for an `execute`-class call outside the process set).
+ Background jobs: max 8 running per session and 32 per workspace (one more fails `tool.unavailable`
+diff --git a/src/core/tools/pipeline/execute.ts b/src/core/tools/pipeline/execute.ts
+index 4b1f530..d8eb0fd 100644
+--- a/src/core/tools/pipeline/execute.ts
++++ b/src/core/tools/pipeline/execute.ts
+@@ -42,29 +42,52 @@ export type ExecOutcome =
+       untrusted: UntrustedMark | null;
+     };
+ 
+-/** Executors that have not settled yet, by step id (a call that outlived its abort). */
++/**
++ * Executors that have not settled yet (a call that outlived its abort), by step id and by what
++ * they touch: the paths of a file tool and the tool's target (a shell's command line, a URL), so
++ * a later call — the model's retry has a new step id — that would touch the same thing waits for
++ * the hung one instead of overlapping it (adv-m3 round 2 tools #10).
++ */
+ export interface InFlight {
+   /** Resolves when the step's executor has settled (at once when none is running). */
+   settled(stepId: string): Promise<void>;
+   running(stepId: string): boolean;
+-  add(stepId: string, done: Promise<unknown>): void;
++  add(stepId: string, done: Promise<unknown>, keys?: readonly string[]): void;
++  /** Resolves when every executor touching any of `keys` has settled; `null` when none runs. */
++  touching(keys: readonly string[]): Promise<void> | null;
++}
++
++/** What a call touches, as `InFlight` keys: its resolved paths and its tool's target. */
++export function touchKeys(prepared: PreparedCall): string[] {
++  const keys = (prepared.facts.paths ?? []).map((p) => `path:${p.path}`);
++  if (prepared.target !== null) keys.push(`target:${prepared.spec.name}:${prepared.target}`);
++  return keys;
+ }
+ 
+ export function createInFlight(): InFlight {
+-  const map = new Map<string, Promise<void>>();
++  const map = new Map<string, { settled: Promise<void>; keys: readonly string[] }>();
+   return {
+-    settled: (stepId) => map.get(stepId) ?? Promise.resolve(),
++    settled: (stepId) => map.get(stepId)?.settled ?? Promise.resolve(),
+     running: (stepId) => map.has(stepId),
+-    add(stepId, done) {
++    add(stepId, done, keys = []) {
+       const settled = done.then(
+         () => undefined,
+         () => undefined,
+       );
+-      map.set(stepId, settled);
++      const entry = { settled, keys };
++      map.set(stepId, entry);
+       void settled.then(() => {
+-        if (map.get(stepId) === settled) map.delete(stepId);
++        if (map.get(stepId) === entry) map.delete(stepId);
+       });
+     },
++    touching(keys) {
++      if (keys.length === 0) return null;
++      const wanted = new Set(keys);
++      const busy = [...map.values()].filter((e) => e.keys.some((k) => wanted.has(k)));
++      return busy.length === 0
++        ? null
++        : Promise.all(busy.map((e) => e.settled)).then(() => undefined);
++    },
+   };
+ }
+ 
+@@ -160,7 +183,7 @@ export async function executeCall(
+       });
+       const settled = await Promise.race([run.then(() => 'settled' as const), grace]);
+       cancelGrace?.();
+-      if (settled === 'grace') deps.inFlight?.add(call.stepId, run);
++      if (settled === 'grace') deps.inFlight?.add(call.stepId, run, touchKeys(prepared));
+       return {
+         kind: 'aborted',
+         cause: cause ?? 'stop',
+diff --git a/src/core/tools/pipeline/pipeline.ts b/src/core/tools/pipeline/pipeline.ts
+index 61e8d30..fe207b6 100644
+--- a/src/core/tools/pipeline/pipeline.ts
++++ b/src/core/tools/pipeline/pipeline.ts
+@@ -21,7 +21,7 @@ import type { Registry } from '../registry/registry';
+ import type { ResultStore } from '../result-store/result-store';
+ import { event, readCall, setStatus, type CallRow } from './calls';
+ import { conclude, markUnknown, type ConcludeDeps } from './conclude';
+-import { createInFlight, executeCall } from './execute';
++import { createInFlight, executeCall, touchKeys } from './execute';
+ import { asKodaError } from '../../kernel';
+ import { prepareCall, type PreparedCall } from './prepare';
+ import { recordDecision, recordFailed } from './record';
+@@ -78,7 +78,6 @@ export interface Pipeline extends ToolPipeline {
+   replayArgs(stepId: string): ReplayArgs;
+ }
+ 
+-
+ export function createToolPipeline(deps: PipelineDeps): Pipeline {
+   const replay = createReplayStore(deps);
+   const cd: ConcludeDeps = { ...deps, replayable: (stepId) => replay.available(stepId) };
+@@ -130,6 +129,13 @@ export function createToolPipeline(deps: PipelineDeps): Pipeline {
+         `Cancelled (${reason}).`,
+       );
+     }
++    // A hung executor of an earlier call on the same path or target (its abort grace over) is
++    // never overlapped: wait for it, bounded by this call's timeout, else fail (round 2 #10).
++    const busy = inFlight.touching(touchKeys(prepared));
++    if (busy && !(await settledWithin(busy, prepared.timeoutMs))) {
++      admitted?.();
++      return failBusy(call, prepared);
++    }
+     const write = prepared.unknownSet
+       ? deps.db.writeDurable.bind(deps.db)
+       : deps.db.write.bind(deps.db);
+@@ -150,6 +156,33 @@ export function createToolPipeline(deps: PipelineDeps): Pipeline {
+     return conclude(cd, call, prepared, scope, outcome);
+   }
+ 
++  async function settledWithin(busy: Promise<void>, ms: number): Promise<boolean> {
++    let cancel: (() => void) | undefined;
++    const bound = new Promise<false>((resolve) => {
++      cancel = deps.clock.setTimer(ms, () => resolve(false));
++    });
++    const done = await Promise.race([busy.then(() => true as const), bound]);
++    cancel?.();
++    return done;
++  }
++
++  function failBusy(call: ToolCallRequest, prepared: PreparedCall): ToolCallOutcome {
++    const seconds = Math.round(prepared.timeoutMs / 1000);
++    const text = `Error tool.timeout: an earlier call on the same target is still running after ${seconds} s; this call did not run. Re-check its state before retrying.`;
++    deps.db.write((tx) => {
++      setStatus(deps.log, tx, call.stepId, 'failed', deps.clock.now(), {
++        error_code: 'tool.timeout',
++        result_preview: text,
++      });
++      event(deps.log, tx, call, 'tool.failed', {
++        stepId: call.stepId,
++        runId: call.runId,
++        errorCode: 'tool.timeout',
++      });
++    });
++    return { status: 'failed', modelResult: text, errorCode: 'tool.timeout' };
++  }
++
+   async function afterApproval(
+     call: ToolCallRequest,
+     prepared: PreparedCall,
+diff --git a/src/core/tools/pipeline/step.test.ts b/src/core/tools/pipeline/step.test.ts
+index cb001e4..8629dba 100644
+--- a/src/core/tools/pipeline/step.test.ts
++++ b/src/core/tools/pipeline/step.test.ts
+@@ -274,6 +274,96 @@ describe('an aborted call never overlaps its own retry (adv-m3 tools #10)', () =
+   });
+ });
+ 
++describe('a hung executor is never overlapped by a later call on the same target (round 2 #10)', () => {
++  function hungTool(started: string[], finish: Map<string, () => void>) {
++    return defineTool({
++      name: 'hung_write',
++      group: 'meta',
++      origin: 'native',
++      description: 'test tool',
++      classes: ['write'],
++      taints: false,
++      timeout: { defaultMs: 30_000, maxMs: 120_000 },
++      maxResultTokens: 1_000,
++      deferred: false,
++      available: () => true,
++      input: z.object({ id: z.string() }).strict(),
++      concurrency: 'serial',
++      view: {
++        kind: 'tool',
++        labelKey: 'tool.label.used',
++        activityKey: 'tool.activity.using',
++        target: (input) => input.id,
++      },
++      // Ignores its abort signal: still writing after the call ended.
++      execute: (input) => {
++        started.push(input.id);
++        return new Promise<ToolResult>((resolve) => {
++          finish.set(input.id, () => resolve({ output: 'ok' }));
++        });
++      },
++    });
++  }
++
++  async function hangFirst(h: ReturnType<typeof toolHarness>, started: string[]) {
++    const ac = new AbortController();
++    const first = h.pipeline.run(h.call('hung_write', { id: 'out.md' }), ac.signal);
++    await vi.waitFor(() => expect(started).toEqual(['out.md']));
++    ac.abort('stop');
++    await ticks();
++    t.clock.advance(5_000); // the grace ends with the executor still running
++    expect(await first).toMatchObject({ status: 'cancelled' });
++  }
++
++  it('the model retry (a new step id) waits until the hung executor settles', async () => {
++    const started: string[] = [];
++    const finish = new Map<string, () => void>();
++    const h = toolHarness(t, { specs: [hungTool(started, finish)] });
++    await hangFirst(h, started);
++    const retry = h.pipeline.run(
++      h.call('hung_write', { id: 'out.md' }),
++      new AbortController().signal,
++    );
++    await ticks();
++    expect(started).toEqual(['out.md']); // not started beside the hung one
++    finish.get('out.md')?.();
++    await vi.waitFor(() => expect(started).toEqual(['out.md', 'out.md']));
++    finish.get('out.md')?.();
++    expect(await retry).toMatchObject({ status: 'done' });
++  });
++
++  it('still running after the retry`s timeout: the retry fails tool.timeout and never runs', async () => {
++    const started: string[] = [];
++    const finish = new Map<string, () => void>();
++    const h = toolHarness(t, { specs: [hungTool(started, finish)] });
++    await hangFirst(h, started);
++    const retry = h.pipeline.run(
++      h.call('hung_write', { id: 'out.md' }),
++      new AbortController().signal,
++    );
++    await ticks();
++    t.clock.advance(30_000);
++    const outcome = await retry;
++    expect(outcome).toMatchObject({ status: 'failed', errorCode: 'tool.timeout' });
++    expect(outcome.modelResult).toContain('still running');
++    expect(started).toEqual(['out.md']);
++  });
++
++  it('a call on another target is not held', async () => {
++    const started: string[] = [];
++    const finish = new Map<string, () => void>();
++    const h = toolHarness(t, { specs: [hungTool(started, finish)] });
++    await hangFirst(h, started);
++    const other = h.pipeline.run(
++      h.call('hung_write', { id: 'other.md' }),
++      new AbortController().signal,
++    );
++    await vi.waitFor(() => expect(started).toEqual(['out.md', 'other.md']));
++    finish.get('other.md')?.();
++    expect(await other).toMatchObject({ status: 'done' });
++  });
++});
++
+ function toolHarnessReboot(h: ReturnType<typeof toolHarness>) {
+   return h.pipeline.recoverInterrupted();
+ }
+-- 
+2.43.0
+

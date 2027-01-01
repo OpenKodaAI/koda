@@ -1,0 +1,232 @@
+{
+  "title": "Status bar",
+  "usage": {
+    "chip": "{{provider}} usage",
+    "more": "{{count}} more providers",
+    "used": "{{percent}} used",
+    "left": "{{percent}} left",
+    "resetsIn": "Resets in {{time}}",
+    "plan": "{{plan}} plan",
+    "warning": "Close to the limit",
+    "critical": "Almost out: agents stop at 100%",
+    "refresh": "Refresh",
+    "refreshed": "Usage refreshed",
+    "manage": "Manage providers",
+    "showUsed": "Show used",
+    "showRemaining": "Show remaining",
+    "moreSuffix": "more providers",
+    "asOf": "As of {{time}}",
+    "unknown": "This CLI does not report its usage limits.",
+    "unknownShort": "Not reported"
+  },
+  "agents": {
+    "label": "{{count}} running",
+    "title": "Running agents",
+    "none": "Nobody is working right now.",
+    "stop": "Stop",
+    "stopped": "{{name}} stopped",
+    "elapsed": "for {{time}}",
+    "running": "running",
+    "unnamed": "An agent",
+    "screen": "controlling the screen",
+    "browser": "using the browser"
+  },
+  "needsYou": {
+    "title": "Waiting on you",
+    "open": "Open",
+    "inbox": "Open inbox",
+    "suffix": "need you",
+    "more_one": "{{count}} more in the inbox",
+    "more_other": "{{count}} more in the inbox"
+  },
+  "today": {
+    "label": "Today",
+    "title": "Today so far",
+    "tokens": "tok",
+    "input": "Input",
+    "output": "Output",
+    "cached": "Cached",
+    "topModels": "Top models",
+    "reports": "Open reports",
+    "equivalent": "{{cost}} at API prices (estimate)",
+    "partial_one": "Partial: {{count}} request has no price yet",
+    "partial_other": "Partial: {{count}} requests have no price yet",
+    "cliTurns_one": "{{count}} CLI turn",
+    "cliTurns_other": "{{count}} CLI turns",
+    "noModels": "No model calls today.",
+    "partialShort": "At least:",
+    "estimatedShort": "includes estimates",
+    "estimated_one": "{{count}} request is an estimate (the provider reported no usage)",
+    "estimated_other": "{{count}} requests are estimates (the provider reported no usage)",
+    "equivalentUnknown": "Subscription work has no known API price.",
+    "excludesHostNever": "Does not include work on {{host}}."
+  },
+  "branch": {
+    "ahead": "{{count}} ahead",
+    "behind": "{{count}} behind",
+    "ci": {
+      "passing": "Checks passing",
+      "failing": "Checks failing",
+      "pending": "Checks running",
+      "unknown": "Checks unknown"
+    },
+    "open": "Open changes",
+    "prefix": "Branch"
+  },
+  "terminals": {
+    "title": "Terminals",
+    "running": "Running",
+    "idle": "Idle",
+    "none": "No terminal sessions.",
+    "unit": "terminals"
+  },
+  "ports": {
+    "title": "Open ports",
+    "open": "Open",
+    "unit": "ports",
+    "openPort": "Open port {{port}}"
+  },
+  "memory": {
+    "title": "Memory",
+    "process": {
+      "renderer": "Interface",
+      "main": "App process",
+      "agents": "Agent runtime",
+      "terminals": "Terminals",
+      "core": "Core"
+    },
+    "names": {
+      "app": "Koda app",
+      "window": "Window",
+      "graphics": "Graphics",
+      "utility": "App services",
+      "launcher": "Process launcher",
+      "sandbox": "Sandbox helper",
+      "plugin": "Plugin",
+      "unknown": "Other process",
+      "core": "Koda Core",
+      "runtime": "Agent runtime",
+      "mcp": "MCP server",
+      "browser": "Agent browser",
+      "tool": "Agent command",
+      "terminal": "Terminal",
+      "git": "Git",
+      "embedder": "Text indexing",
+      "lsp": "Code language server"
+    },
+    "resident": "Memory",
+    "unavailable": "Not available on this system",
+    "staleAt": "Not measured since {{time}}",
+    "cpu": "{{percent}} CPU",
+    "count_one": "{{count}} process",
+    "count_other": "{{count}} processes",
+    "largest": "Largest processes",
+    "columns": {
+      "group": "Part of Koda",
+      "count": "Processes",
+      "cpu": "Processor",
+      "memory": "Memory"
+    }
+  },
+  "hosts": {
+    "label": "{{online}} hosts online, {{total}} total",
+    "short_one": "{{count}} host",
+    "short_other": "{{count}} hosts",
+    "title": "Hosts",
+    "own": {
+      "linked_one": "{{count}} automation installed",
+      "linked_other": "{{count}} automations installed",
+      "running-on-its-own_one": "Runs {{count}} automation on its own · last synced {{time}}",
+      "running-on-its-own_other": "Runs {{count}} automations on its own · last synced {{time}}",
+      "likely-stopped-offline-limit": "Has likely stopped (offline limit reached {{time}})",
+      "paused-envelope": "Paused: autonomy budget used up"
+    },
+    "raise": "Raise",
+    "raiseLabel": "Raise the autonomy budget of {{name}}",
+    "manage": "Manage hosts",
+    "lastSeen": "Last seen {{time}}",
+    "runs_one": "{{count}} run",
+    "runs_other": "{{count}} runs"
+  },
+  "sync": {
+    "label": "Sync: {{state}}",
+    "title": "Sync",
+    "state": {
+      "synced": "Up to date",
+      "syncing": "Syncing…",
+      "offline": "Offline"
+    },
+    "last": "Last synced {{time}}",
+    "now": "Sync now",
+    "failing_one": "{{count}} failing",
+    "failing_other": "{{count}} failing",
+    "never": "never",
+    "kind": {
+      "forge": "Pull requests and checks",
+      "knowledge": "Knowledge sources",
+      "integration-events": "Integration events",
+      "task-sync": "Tasks",
+      "host-log": "Host activity",
+      "host-autonomy": "Work done on hosts",
+      "catalogue": "Model list"
+    }
+  },
+  "notifications": {
+    "label": "Notifications",
+    "unread": "{{count}} unread notifications",
+    "title": "Notifications",
+    "empty": "You're all caught up.",
+    "all": "Open inbox"
+  },
+  "commands": {
+    "toggleDetail": "Status bar: switch compact / detailed",
+    "toggleUsage": "Status bar: show usage used / remaining"
+  },
+  "killSwitch": {
+    "label": "Kill switch",
+    "title": "Kill switch",
+    "on": "Kill switch on",
+    "hint": "Pauses every agent. Nothing is lost.",
+    "engagedHint": "Every agent is paused. Releasing resumes nothing by itself.",
+    "engage": "Pause everything",
+    "release": "Release",
+    "engaged": "Kill switch on: every agent is paused",
+    "released": "Kill switch released",
+    "releaseTitle": "Release the kill switch?",
+    "releaseBody": "Nothing resumes by itself. These runs stay paused until you resume them:",
+    "releaseBodyNone": "Nothing resumes by itself. No run is paused.",
+    "sandbox": "Sandbox: {{status}}",
+    "sandboxStatus": {
+      "active": "on",
+      "unavailable": "unavailable",
+      "unsandboxed": "off",
+      "not_applicable": "not needed here"
+    },
+    "owed": {
+      "kill-switch": "Will stop work on {{name}} when it reconnects",
+      "uninstall_one": "{{name}} may still run {{count}} automation until it reconnects",
+      "uninstall_other": "{{name}} may still run {{count}} automations until it reconnects",
+      "pause_one": "{{name}} may still run {{count}} paused automation until it reconnects",
+      "pause_other": "{{name}} may still run {{count}} paused automations until it reconnects",
+      "control_one": "{{count}} change will reach {{name}} when it reconnects",
+      "control_other": "{{count}} changes will reach {{name}} when it reconnects"
+    }
+  },
+  "list": {
+    "failed": "The list could not be loaded."
+  },
+  "today_excludes_host": "Does not include work on {{host}} since the last sync ({{time}}).",
+  "remote": {
+    "label": "Remote access is on",
+    "broken": "Remote access does not work now.",
+    "devices_one": "{{count}} device",
+    "devices_other": "{{count}} devices",
+    "none": "No device is paired.",
+    "manage": "Manage devices",
+    "paired": "Paired devices",
+    "seen": "Last seen {{time}}",
+    "never": "Never connected",
+    "connected_one": "{{count}} connected",
+    "connected_other": "{{count}} connected"
+  }
+}

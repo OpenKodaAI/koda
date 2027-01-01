@@ -1,0 +1,140 @@
+import * as z from 'zod';
+import type { ToolClass } from '@koda/contracts/entities/tool';
+import { resolvePath, type DecisionFacts } from '../../guardrails';
+import { KodaError } from '../../kernel';
+import type { ExternalKind, ExternalStart } from '../ports';
+
+export function kindOf(start: ExternalStart): ExternalKind {
+  switch (start.installation) {
+    case 'claude-cli':
+    case 'copilot':
+    case 'codex':
+      return start.installation;
+    default:
+      return 'acp';
+  }
+}
+const mapping: Record<ExternalKind, Readonly<Record<string, ToolClass | null>>> = {
+  'claude-cli': {
+    Read: 'read',
+    Glob: 'read',
+    Grep: 'read',
+    LS: 'read',
+    Write: 'write',
+    Edit: 'write',
+    MultiEdit: 'write',
+    NotebookEdit: 'write',
+    Bash: 'execute',
+    WebFetch: 'network',
+    WebSearch: 'network',
+  },
+  codex: { commandExecution: 'execute', fileChange: 'write' },
+  copilot: { shell: 'execute', write: 'write', read: 'read', url: 'network' },
+  acp: {
+    read: 'read',
+    search: 'read',
+    edit: 'write',
+    move: 'write',
+    delete: 'delete',
+    execute: 'execute',
+    fetch: 'network',
+    think: null,
+  },
+};
+export const knownTool = (kind: ExternalKind, tool: string) => Object.hasOwn(mapping[kind], tool);
+const args = z.record(z.string(), z.unknown());
+const text = z.string().min(1).max(4096);
+export const requestSchema = z.object({
+  pid: z.int().positive(),
+  callId: z.string().min(1).max(128),
+  tool: z.string().min(1).max(128),
+  input: args,
+});
+export type RequestInput = Omit<z.input<typeof requestSchema>, 'input'> & { input: unknown };
+export function bridged(kind: ExternalKind, tool: string, input: unknown) {
+  if (kind === 'claude-cli' && tool.startsWith('mcp__koda__'))
+    return tool.slice('mcp__koda__'.length);
+  if (kind === 'copilot' && tool === 'mcp')
+    return z.object({ serverName: z.literal('koda'), toolName: text }).safeParse(input).data
+      ?.toolName;
+  return undefined;
+}
+export function riskClasses(
+  kind: ExternalKind,
+  tool: string,
+  input: unknown,
+  lookup?: (name: string) => readonly ToolClass[] | undefined,
+): ToolClass[] {
+  const name = bridged(kind, tool, input);
+  const resolved = name && lookup?.(name);
+  if (resolved) return [...resolved];
+  const column = mapping[kind];
+  if (!knownTool(kind, tool)) return ['execute', 'write', 'network'];
+  const cls = column[tool];
+  return cls ? [cls] : [];
+}
+const file = z.object({ path: text });
+const edits = z.array(z.object({ before: file.optional(), after: file.optional() })).max(128);
+function pathInputs(kind: ExternalKind, tool: string, a: Record<string, unknown>) {
+  if (kind === 'claude-cli' && ['Glob', 'Grep', 'LS'].includes(tool))
+    return [text.parse(a.path ?? '.')];
+  if (kind === 'claude-cli')
+    return [text.parse(tool === 'NotebookEdit' ? a.notebook_path : a.file_path)];
+  if (kind === 'copilot' && tool === 'write') {
+    const targets = edits
+      .parse(a.fileEdits ?? [])
+      .flatMap((x) => [x.before?.path, x.after?.path])
+      .filter((p): p is string => !!p);
+    return [text.parse(a.fileName), ...targets];
+  }
+  if (kind === 'codex') return a.path ? [text.parse(a.path)] : [];
+  if (kind === 'acp' && tool === 'move') return [text.parse(a.from), text.parse(a.to)];
+  return [text.parse(a.path)];
+}
+
+async function target(start: ExternalStart, value: string) {
+  const { workspace, cwd } = start;
+  const flavour = workspace.platform === 'win32' ? 'win32' : 'posix';
+  const absolute = resolvePath(value, { flavour, cwd, realpath: (p) => p });
+  return workspace.realpath(absolute);
+}
+function assertSandbox(a: Record<string, unknown>) {
+  if (
+    a.requestSandboxBypass ||
+    a.requestSandboxPermissive ||
+    a.sandboxPathGrant ||
+    a.managedApprovalRequired
+  )
+    throw new KodaError('runtime.blocked_by_policy');
+}
+async function commandFacts(start: ExternalStart, kind: ExternalKind, a: Record<string, unknown>) {
+  const line = z
+    .string()
+    .min(1)
+    .max(1_048_576)
+    .parse(kind === 'copilot' ? a.fullCommandText : a.command);
+  const cwd = await target(start, text.parse(a.resolvedWorkingDirectory ?? a.cwd ?? start.cwd));
+  return { shell: { line, cwd, env: Object.keys(args.parse(a.env ?? {})) } };
+}
+export async function requestFacts(
+  start: ExternalStart,
+  tool: string,
+  input: Record<string, unknown>,
+  classes: ToolClass[],
+): Promise<DecisionFacts> {
+  const kind = kindOf(start);
+  const a = kind === 'acp' ? args.parse(input.rawInput ?? input) : input;
+  assertSandbox(a);
+  if (classes.length !== 1 || !knownTool(kind, tool)) return {};
+  const access = classes[0];
+  if (access === 'read' || access === 'write' || access === 'delete') {
+    const targets = new Set(pathInputs(kind, tool, a));
+    const paths = await Promise.all(
+      [...targets].map(async (p) => ({ path: await target(start, p), access })),
+    );
+    return { paths, fileTool: true };
+  }
+  if (access === 'execute') return commandFacts(start, kind, a);
+  if (access === 'network' && tool !== 'WebSearch') return { urls: [z.url().parse(a.url)] };
+  return {};
+}

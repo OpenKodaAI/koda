@@ -1,0 +1,36 @@
+/* Mount animations for charts. Applied only when motion is allowed. */
+.kc-draw {
+  stroke-dasharray: 1;
+  animation: kc-draw 420ms var(--ease-out) both;
+}
+
+.kc-fade {
+  animation: kc-fade 420ms var(--ease-out) both;
+}
+
+.kc-grow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: kc-grow 400ms var(--ease-out) both;
+}
+
+@keyframes kc-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes kc-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes kc-grow {
+  from {
+    transform: scaleY(0);
+  }
+}

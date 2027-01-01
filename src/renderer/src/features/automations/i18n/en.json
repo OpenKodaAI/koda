@@ -1,0 +1,670 @@
+{
+  "title": "Automations",
+  "newButton": "New automation",
+  "tabs": {
+    "label": "Filter automations",
+    "all": "All",
+    "scheduled": "Scheduled",
+    "event": "Event-driven",
+    "paused": "Paused"
+  },
+  "stats": {
+    "active": "Active",
+    "activeHint": "of {{total}}",
+    "runsWeek": "Runs this week",
+    "successRate": "Success rate",
+    "successHint": "last 7 days",
+    "noData": "—",
+    "lastRuns_one": "last run",
+    "lastRuns_many": "last {{count}}",
+    "lastRuns_other": "last {{count}}"
+  },
+  "upcoming": {
+    "title": "Upcoming",
+    "needsRunning": "A scheduled time passed while Koda was not running in the last 7 days.",
+    "keepRunning": "Keep Koda running",
+    "none": "Nothing scheduled. Turn on a scheduled automation to see its next runs here."
+  },
+  "sentence": {
+    "hourly": "Runs every hour at :{{minute}}",
+    "daily": "Runs every day at {{time}} ({{zone}})",
+    "weekdays": "Runs on weekdays at {{time}} ({{zone}})",
+    "weekly": "Runs every {{day}} at {{time}} ({{zone}})",
+    "custom": "Runs on {{days}} at {{time}} ({{zone}})",
+    "noDays": "Pick at least one day",
+    "cron": "Runs on the schedule {{cron}} ({{zone}})"
+  },
+  "chip": {
+    "hourly": "Hourly at :{{minute}}",
+    "daily": "Daily {{time}}",
+    "weekdays": "Weekdays {{time}}",
+    "weekly": "{{day}} {{time}}",
+    "custom": "{{days}} {{time}}",
+    "webhook": "Incoming webhook"
+  },
+  "nextRun": {
+    "in": "in {{value}}",
+    "now": "now",
+    "none": "—",
+    "onEvent": "On event",
+    "paused": "Paused"
+  },
+  "run": {
+    "success": "Succeeded",
+    "failed": "Failed",
+    "running": "Running",
+    "skipped": "Skipped",
+    "never": "Never ran",
+    "queued": "Waiting to run",
+    "cancelled": "Cancelled",
+    "cancel": "Stop run",
+    "noText": "Finished with no text"
+  },
+  "row": {
+    "nextRun": "Next run",
+    "history": "Last {{count}} runs: {{success}} succeeded, {{failed}} failed",
+    "enable": "Enable {{name}}",
+    "menu": "Actions for {{name}}"
+  },
+  "menu": {
+    "runNow": "Run now",
+    "edit": "Edit",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "test": "Test"
+  },
+  "confirmDelete": {
+    "title": "Delete “{{name}}”?",
+    "description": "It stops running and its run history is removed. This can't be undone.",
+    "confirm": "Delete automation"
+  },
+  "toast": {
+    "runStarted": "{{name}} is running",
+    "saved": "Changes saved",
+    "created": "{{name}} created",
+    "duplicated": "Duplicated as “{{name}}”",
+    "deleted": "{{name}} deleted",
+    "enabled": "{{name}} is on",
+    "paused": "{{name}} is paused",
+    "copied": "Copied to clipboard",
+    "copyName": "{{name}} (copy)",
+    "testStarted": "Testing {{name}}",
+    "fresh": "The next run starts without earlier notes",
+    "secretSaved": "Signing secret saved"
+  },
+  "trigger": {
+    "label": "Trigger type",
+    "schedule": "Schedule",
+    "event": "Event",
+    "webhook": "Webhook"
+  },
+  "presets": {
+    "hourly": "Every hour",
+    "daily": "Daily",
+    "weekdays": "Weekdays",
+    "weekly": "Weekly",
+    "custom": "Custom",
+    "cron": "Cron"
+  },
+  "form": {
+    "when": "When",
+    "who": "Who",
+    "what": "What",
+    "where": "Where",
+    "advanced": "Advanced",
+    "name": "Name",
+    "description": "Description",
+    "descriptionPlaceholder": "One line about what it does",
+    "preset": "Repeat",
+    "time": "Time",
+    "minute": "At minute",
+    "days": "Days",
+    "timezone": "Time zone",
+    "integration": "Integration",
+    "event": "Event",
+    "filter": "Filter",
+    "filterPlaceholder": "e.g. label:bug branch:main",
+    "filterHint": "Only run when the event matches.",
+    "url": "Webhook URL",
+    "secret": "Signing secret",
+    "reveal": "Show secret",
+    "hide": "Hide secret",
+    "copy": "Copy",
+    "webhookHint": "POST JSON to this URL. The body is available to the prompt as {{payload}}.",
+    "prompt": "Instructions",
+    "promptPlaceholder": "What should the agent do each time it runs?",
+    "variables": "Insert variable",
+    "conversation": "A conversation",
+    "inbox": "Inbox",
+    "none": "Nowhere (silent)",
+    "conversationLabel": "Conversation",
+    "noneHint": "Runs quietly. Results stay in the run history.",
+    "inboxHint": "Each result lands in your Inbox.",
+    "model": "Model",
+    "modelDefault": "Agent's model",
+    "maxRun": "Max run time",
+    "minutes": "{{count}} min",
+    "skip": "Skip if nothing changed",
+    "skipHint": "Doesn't run when the check prints the same as last time.",
+    "unsaved": "Unsaved changes",
+    "triggerReplaced": "Another window changed what starts this. Your changes are kept: save again to replace it, or discard to see it.",
+    "save": "Save changes",
+    "modelInheritHint": "Uses the model set on the agent",
+    "modelInheritNamed": "{{agent}} uses {{model}}",
+    "cron": "Cron expression",
+    "cronInvalid": "This isn't a schedule Koda can run.",
+    "cronNever": "This schedule has no next time.",
+    "search": "Search…",
+    "noMatch": "Nothing matches",
+    "missed": "If a time was missed",
+    "catchUpMax": "Runs to catch up at most",
+    "overlap": "If the last run is still going",
+    "maxRunsPerHour": "Runs per hour at most",
+    "sourceKoda": "Koda",
+    "account": "Account",
+    "accountDefault": "Default account",
+    "eventName": "Event name",
+    "eventNameHint": "Any event name that Stripe sends works here.",
+    "filterFields": "Only runs when it matches. Fields: {{fields}}.",
+    "webhookFilterPlaceholder": "e.g. action:opened",
+    "scope": {
+      "repository": "Repositories",
+      "repositoryHint": "Ids of the repositories to watch.",
+      "project": "Projects",
+      "projectHint": "Ids of the projects to watch.",
+      "team": "Teams",
+      "teamHint": "Team ids. Leave empty for every team.",
+      "channel": "Channels",
+      "channelHint": "Channel ids, such as C0123ABCD. Koda can't list the channels of Slack.",
+      "organization": "Organization",
+      "organizationHint": "The short name in the address of the organization. Leave empty for every one.",
+      "label": "Labels",
+      "labelHint": "Label ids. Leave empty for the inbox.",
+      "account": "Accounts",
+      "accountHint": "Ids of the accounts to watch.",
+      "resource": "What to watch",
+      "resourceHint": "Ids as the service names them.",
+      "query": "Gmail search",
+      "remove": "Remove {{name}}",
+      "empty": "Koda has none of these yet.",
+      "all": "None chosen: every one that Koda has.",
+      "count_one": "{{count}} chosen",
+      "count_many": "{{count}} chosen",
+      "count_other": "{{count}} chosen"
+    },
+    "delivery": "How events arrive",
+    "payload": {
+      "event": "Treat the event as the request",
+      "eventHint": "The text of the event tells the agent what to do, in place of only informing it.",
+      "webhook": "Treat the payload as the request",
+      "webhookHint": "The text that arrives tells the agent what to do, in place of only informing it.",
+      "risk": "Anyone who can write there can then give this agent orders."
+    },
+    "webhookAfterSave": "Save the automation to get its address and signing secret.",
+    "secretHidden": "Hidden",
+    "secretHint": "Signs every delivery. It hides again after 30 seconds.",
+    "rotate": "New secret",
+    "scheme": "Signature",
+    "senderSecret": "Use the sender's secret",
+    "senderSecretHint": "Paste the secret that the sender shows.",
+    "saveSecret": "Save secret",
+    "sendTest": "Send test",
+    "precheck": "Check before running",
+    "precheckHint": "A command that decides whether to run. Exit code 0 runs the agent; its output is {{output}} in the instructions.",
+    "precheckCwd": "Folder of the command",
+    "skipNeedsCheck": "Needs a check before running to compare.",
+    "agentMissing": "No agent",
+    "problem": {
+      "name": "Give it a name to save",
+      "agent": "Choose the agent that runs it",
+      "prompt": "Write the instructions first",
+      "conversation": "Choose the conversation for the results",
+      "precheck": "Add the check, or turn off “Skip if nothing changed”"
+    },
+    "noAgents": "There is no agent yet.",
+    "openAgents": "Create one",
+    "copyOf": "Copy: {{name}}"
+  },
+  "detail": {
+    "back": "Automations",
+    "runs": "Runs",
+    "notFound": "Automation not found",
+    "notFoundHint": "It may have been deleted.",
+    "openConversation": "Open conversation",
+    "noRuns": "No runs yet",
+    "noRunsHint": "Use Run now to try it.",
+    "tokens": "{{value}} tokens",
+    "started": "Started {{time}}",
+    "missed_one": "Stands for {{count}} missed time",
+    "missed_many": "Stands for {{count}} missed times",
+    "missed_other": "Stands for {{count}} missed times",
+    "costUnknown": "Cost unknown",
+    "equivalent": "≈ {{cost}} at API prices",
+    "onHost": "Ran on {{host}}",
+    "alsoOnHost": "Also ran on {{host}}",
+    "fresh": "Start fresh",
+    "freshHint": "The next run doesn't get the notes of the last one",
+    "moreRuns": "Show older runs"
+  },
+  "summary": {
+    "successRate": "Success",
+    "avgDuration": "Avg duration",
+    "avgCost": "Avg cost",
+    "shown_one": "Over the {{count}} run shown",
+    "shown_many": "Over the {{count}} runs shown",
+    "shown_other": "Over the {{count}} runs shown"
+  },
+  "events": {
+    "github": {
+      "issues_opened": "New GitHub issue",
+      "pull_request_opened": "Pull request opened",
+      "pull_request_review_requested": "Review requested",
+      "workflow_run_failed": "CI run fails",
+      "release_published": "Release published",
+      "issues_closed": "GitHub issue closed",
+      "pull_request_merged": "Pull request merged"
+    },
+    "linear": {
+      "issue_created": "New Linear issue",
+      "issue_status_changed": "Linear issue changes status",
+      "issue_assigned": "Linear issue assigned",
+      "comment_created": "New Linear comment"
+    },
+    "slack": {
+      "app_mention": "Koda mentioned in Slack",
+      "message_channels": "New message in a channel"
+    },
+    "sentry": {
+      "issue_created": "New Sentry error",
+      "issue_regressed": "Sentry error regressed",
+      "issue_resolved": "Sentry error resolved"
+    },
+    "gmail": {
+      "message_received": "New email"
+    },
+    "stripe": {
+      "invoice_payment_failed": "Payment failed",
+      "customer_subscription_deleted": "Subscription cancelled"
+    },
+    "koda": {
+      "task_created": "Task created",
+      "task_status_changed": "Task changes status",
+      "task_assigned": "Task assigned",
+      "run_failed": "An agent's run fails",
+      "automation_run_failed": "An automation fails",
+      "integration_account_expired": "An account needs to sign in again"
+    },
+    "gitlab": {
+      "issue_opened": "New GitLab issue",
+      "merge_request_opened": "Merge request opened",
+      "merge_request_merged": "Merge request merged",
+      "pipeline_failed": "Pipeline fails"
+    },
+    "bitbucket": {
+      "pullrequest_created": "Pull request opened",
+      "pullrequest_fulfilled": "Pull request merged"
+    }
+  },
+  "templates": {
+    "title": "Start from a template",
+    "hint": "Pick one and adjust it, or start blank.",
+    "digest": {
+      "name": "Morning digest",
+      "description": "What changed overnight and what needs you today.",
+      "prompt": "Summarize what changed since {{last_run}} across my conversations, pull requests and tasks. Start with what needs me today."
+    },
+    "triage": {
+      "name": "Triage new issues",
+      "description": "Label, de-duplicate and route every new issue.",
+      "prompt": "A new issue was opened: {{event.title}}. Add labels, link duplicates and suggest an owner."
+    },
+    "report": {
+      "name": "Weekly report",
+      "description": "Usage, cost and highlights every Monday.",
+      "prompt": "Write the weekly report for {{date}}: tokens and cost per agent, highlights and one trend note."
+    },
+    "ci": {
+      "name": "Watch CI",
+      "description": "Find the cause when a pipeline fails on main.",
+      "prompt": "Pipeline {{event.title}} failed. Read the logs, decide if it is flaky or real, and open a task with the evidence."
+    },
+    "deps": {
+      "name": "Dependency updates",
+      "description": "Group safe bumps into one pull request.",
+      "prompt": "Check for outdated dependencies, group patch and minor updates into one pull request and run the tests."
+    },
+    "blank": {
+      "name": "Blank",
+      "description": "Start from an empty form."
+    }
+  },
+  "newDialog": {
+    "title": "New automation",
+    "back": "Templates",
+    "create": "Create automation",
+    "untitled": "Untitled automation"
+  },
+  "empty": {
+    "title": "Nothing is automated yet",
+    "hint": "Start from a template — you can change everything later.",
+    "tab": "Nothing here"
+  },
+  "panel": {
+    "thisWeek": "This week",
+    "tokens": "Tokens",
+    "cost": "Cost",
+    "failures": "Recent failures",
+    "noFailures": "No failures in the last 7 days.",
+    "instructions": "Instructions",
+    "runsWith": "Runs with",
+    "model": "Model",
+    "effort": "Effort"
+  },
+  "commands": {
+    "go": "Go to Automations",
+    "new": "New automation",
+    "newWebhook": "New automation with a webhook"
+  },
+  "loading": "Gathering automations…",
+  "mentions": {
+    "hint": "Type @ to mention an agent or add a skill.",
+    "menu": "Agents and skills",
+    "agents": "Agents",
+    "skills": "Skills",
+    "mentionAgent": "Mention agent",
+    "addSkill": "Add skill",
+    "move": "move",
+    "pick": "insert",
+    "dismiss": "close"
+  },
+  "changes_from_second_observation": "Changes start from the second observation of an item",
+  "failed": "Automations could not be loaded",
+  "localOnly": "Only on the computer that runs Koda. A paired device can't change this.",
+  "skip": {
+    "precheck": "Skipped: the check said not to run",
+    "unchanged": "Skipped: nothing changed since the last run",
+    "no-update": "Nothing to report",
+    "overlap": "Skipped: the last run was still going",
+    "missed_one": "Missed while Koda was off",
+    "missed_many": "{{count}} runs missed while Koda was off",
+    "missed_other": "{{count}} runs missed while Koda was off",
+    "rate-limit": "Skipped: too many runs in the last hour",
+    "loop": "Skipped: it would have started itself again",
+    "agent-paused": "Skipped: the agent is paused",
+    "kill-switch": "Skipped: all agents were stopped",
+    "audience": "Skipped: the agent doesn't take requests from this sender"
+  },
+  "cause": {
+    "schedule": "On schedule",
+    "event": "By an event",
+    "webhook": "By webhook",
+    "manual": "Run now",
+    "test": "Test",
+    "catch-up": "Caught up after being off"
+  },
+  "missed": {
+    "run-once": "Run once when back",
+    "catch-up": "Run each missed time",
+    "skip": "Skip it"
+  },
+  "overlap": {
+    "skip": "Skip the new one",
+    "queue": "Wait, then run"
+  },
+  "delivery": {
+    "auto": "Automatic",
+    "poll": "Polling",
+    "webhook": "Webhook"
+  },
+  "latency": {
+    "instant": "Arrives within seconds.",
+    "poll": "Koda looks every {{seconds}} seconds.",
+    "pollOwnPace": "The host looks at its own pace.",
+    "unknown": "The delay shows here once the automation is saved and its events arrive."
+  },
+  "needs": {
+    "account": "Connect an account to receive events.",
+    "api-credential": "Add an API key to receive events.",
+    "reachable-address": "Events need an address that the internet can reach.",
+    "accountShort": "Not connected",
+    "api-credentialShort": "Needs an API key",
+    "reachable-addressShort": "Needs a reachable address",
+    "open": "Open integration",
+    "openSettings": "Open settings"
+  },
+  "rotate": {
+    "title": "Make a new signing secret?",
+    "description": "The old one stops working at once. Senders are refused until you give them the new one."
+  },
+  "scheme": {
+    "koda": "Koda",
+    "kodaHint": "Headers Koda-Signature and Koda-Delivery, HMAC SHA-256.",
+    "standard": "Standard Webhooks",
+    "standardHint": "Headers webhook-id, webhook-timestamp and webhook-signature.",
+    "github": "GitHub",
+    "githubHint": "Header X-Hub-Signature-256."
+  },
+  "reach": {
+    "local": "Only programs on this computer can reach this address.",
+    "tunnel": "Anyone on the internet who has this address can reach it, through your tunnel.",
+    "relay": "Anyone on the internet who has this address can reach it, through the relay.",
+    "host": "The host answers at this address, also while this computer is off."
+  },
+  "testDelivery": {
+    "matched": "Answered {{status}}: it would start a run.",
+    "refused": "Answered {{status}}: {{reason}}",
+    "step": {
+      "0": "the test was not accepted.",
+      "1": "the automation is off or has no secret.",
+      "2": "too many requests in the last minute.",
+      "5": "the signature is not right.",
+      "8": "all agents are stopped.",
+      "10": "the filter doesn't match the sample."
+    }
+  },
+  "author": {
+    "agent": "Written by an agent",
+    "agentNamed": "Written by {{name}}",
+    "review": "Review and confirm"
+  },
+  "confirmAuthor": {
+    "title": "Confirm “{{name}}”",
+    "description": "Read the whole text. When you confirm it, it runs as your own instruction.",
+    "confirm": "Confirm as mine"
+  },
+  "confirm_inbound_risk": "Anyone who can reach this event source or address can then start it.",
+  "permissions": {
+    "title": "Allowed without asking",
+    "hint": "Nobody answers a question while this runs alone. What isn't here waits, or is refused.",
+    "none": "Nothing yet. What needs permission waits or is refused.",
+    "fromAgent": "From the agent",
+    "add": "Allow something",
+    "remove": "Remove “{{rule}}”",
+    "kind": "What to allow",
+    "command": "Command",
+    "commandHint": "Exactly this command, with these arguments.",
+    "recipient": "Recipient",
+    "pickAccount": "Choose an account",
+    "target": "Send to",
+    "targetHint": "A channel id, chat id or address, as the service names it.",
+    "allow": "Allow"
+  },
+  "host_needs_desktop": "Runs on this computer, while Koda is open.",
+  "host_needs_desktop_there": "Runs on {{host}}, while this computer is on and Koda is open.",
+  "host_offline_tools": "Tools that need this computer wait until it is back.",
+  "pause_owed": "The pause reaches {{host}} at the next link.",
+  "start_fresh_owed": "Your change reaches {{host}} at the next link.",
+  "install_owed": "It goes to {{host}} at the next link.",
+  "removal_owed": "The removal reaches {{host}} at the next link.",
+  "force_takeover_risk": "This computer starts it again now. Until {{host}} is back and hears of it, both can run it, so the same work can happen twice.",
+  "ran_on_host": "Ran on {{host}} on {{time}}",
+  "host": {
+    "title": "Runs on a host",
+    "state": "Copy",
+    "desired": "You asked for",
+    "observed": "The host says",
+    "same": "Nothing different",
+    "lastRun": "Last run there",
+    "lease": "Runs there until",
+    "noLease": "You change it",
+    "takeOver": "Take over now",
+    "states": {
+      "installing": "Being installed",
+      "installed": "Installed",
+      "uninstall_owed": "Waiting to be removed",
+      "desktop": "Only on this computer"
+    },
+    "wanted": {
+      "installed": "Running",
+      "paused": "Paused",
+      "removed": "Removed"
+    },
+    "switch": "Run on {{host}} even when this computer is off",
+    "switchHint": "You see what goes there first.",
+    "saveFirst": "Save it first. Then it can run on {{host}} while this computer is off.",
+    "turnOn": "Let {{host}} run on its own",
+    "lastSync": "Last synced",
+    "neverSynced": "Not yet",
+    "failed": "The newest version did not get to {{host}}.",
+    "runHere": "Run on this computer instead",
+    "pick": "Host"
+  },
+  "takeOver": {
+    "title": "Run “{{name}}” on this computer?",
+    "never": "{{host}} never got it, so nothing runs twice. This computer starts it from now on."
+  },
+  "host_copies": {
+    "title": "Run “{{name}}” on {{host}}",
+    "lease_one": "{{host}} runs it for up to {{count}} day without this computer. This is what goes there.",
+    "lease_many": "{{host}} runs it for up to {{count}} days without this computer. This is what goes there.",
+    "lease_other": "{{host}} runs it for up to {{count}} days without this computer. This is what goes there.",
+    "noLease": "{{host}} runs it until you change it. This is what goes there.",
+    "confirm": "Run there",
+    "memory": "Memory",
+    "noMemory": "The agent has no notes.",
+    "notes_one": "{{count}} note, {{size}}",
+    "notes_many": "{{count}} notes, {{size}}",
+    "notes_other": "{{count}} notes, {{size}}",
+    "knowledge": "Knowledge",
+    "knowledgeHint": "Only what you tick is copied to hosts.",
+    "accounts": "Accounts",
+    "openAccount": "Open the account",
+    "way": {
+      "grant": "{{host}} has its own sign-in.",
+      "copy": "A copy of its key goes to {{host}}.",
+      "allow": "Not allowed on hosts yet.",
+      "sign-in": "{{host}} needs a sign-in of its own.",
+      "here": "Its tools wait for this computer.",
+      "never": "Cannot work on a host that is alone."
+    },
+    "servers": "MCP servers that stay here",
+    "serversHint": "Their tools wait for this computer.",
+    "models": "Models that stay here",
+    "modelsHint": "{{host}} cannot reach them, so they do not take over there.",
+    "unknownModel": "A model that is gone",
+    "refusal": {
+      "desktop_events": "It reacts to things that happen in this app, so it can only run here.",
+      "runtime_unavailable": "The program that the agent uses is not ready on {{host}}.",
+      "provider_unreachable": "{{host}} cannot reach the model of the agent.",
+      "integration_not_allowed_on_host": "An account that it needs cannot be used on {{host}} yet.",
+      "precheck_path": "The program or folder of its check is not on {{host}}.",
+      "not_confirmed": "Turn it on first.",
+      "installed_elsewhere": "Another host has it. Take it back from there first.",
+      "removal_owed": "It is still being removed from a host. Try again after the next link."
+    }
+  },
+  "paused": {
+    "failures": {
+      "title": "Failed several times in a row",
+      "hint": "Koda paused it. Fix the cause, then turn it on again.",
+      "short": "Failing"
+    },
+    "agent-missing": {
+      "title": "Its agent is gone",
+      "hint": "Choose another agent, then turn it on again.",
+      "short": "No agent"
+    },
+    "agent-archived": {
+      "title": "Its agent is archived",
+      "hint": "Restore the agent or choose another one, then turn it on again.",
+      "short": "Agent archived"
+    },
+    "needs-confirmation": {
+      "title": "Waiting for your review",
+      "hint": "An agent wrote it. It starts after you read and confirm it.",
+      "short": "To review"
+    },
+    "integration": {
+      "title": "Its account needs attention",
+      "hint": "Connect the account again, then turn it on.",
+      "short": "Account"
+    },
+    "secret": {
+      "title": "Its signing secret is missing",
+      "hint": "Make a new secret, then turn it on again.",
+      "short": "No secret"
+    },
+    "import": {
+      "title": "It came with an import",
+      "hint": "Read its instructions and its check here, then turn it on.",
+      "short": "Imported"
+    },
+    "user": {
+      "title": "Paused",
+      "hint": "You paused it.",
+      "short": "Paused"
+    }
+  },
+  "subscription": {
+    "state": {
+      "pending": "Waiting for a delivery",
+      "verified": "Receiving",
+      "failing": "Failing"
+    },
+    "title": "Receive events of {{name}} instantly",
+    "description": "A webhook at the service tells Koda about each event. Until it works, Koda keeps looking by itself where it can.",
+    "who": "Who makes the webhook",
+    "by": {
+      "koda": "Koda makes it",
+      "kodaHint": "Needs the permission to manage webhooks at {{name}}.",
+      "manual": "I make it",
+      "manualHint": "Koda shows what to paste in the settings of {{name}}."
+    },
+    "start": "Set up",
+    "tryManual": "Koda could not make the webhook. Choose “I make it” and paste the address yourself.",
+    "failed": "The webhook was not set up.",
+    "pasteThis": "Paste these in the webhook settings of the service.",
+    "koda": "Koda made the webhook at the service.",
+    "noAddress": "No address reaches this computer. Set one in Settings, Automations.",
+    "url": "Address",
+    "verifyToken": "Verify token",
+    "verifyTokenHint": "Meta asks for it next to the address.",
+    "events": "Events to choose there",
+    "verify": "Check for a delivery",
+    "verifyHint": "Send a test from the service, then check.",
+    "waiting": "Waiting for a signed delivery, up to 10 minutes…",
+    "receive": "Receive instantly",
+    "listLabel": "Webhooks of connected apps",
+    "none": "No connected app sends events here yet.",
+    "loadFailed": "Couldn’t load the webhooks.",
+    "usedBy_one": "Used by {{count}} automation or task source",
+    "usedBy_other": "Used by {{count}} automations or task sources",
+    "show": "Details",
+    "removeTitle": "Remove this webhook?",
+    "removeManual": "Koda stops accepting its events. Delete the webhook at the service yourself.",
+    "removeKoda": "Koda deletes the webhook at the service and looks for events by itself again where it can.",
+    "lastDelivery": "Last delivery on {{date}}"
+  },
+  "loginOffer": {
+    "title": "Launch Koda at login so schedules run?",
+    "description": "A schedule runs only while Koda is open.",
+    "accept": "Launch at login"
+  },
+  "runs": {
+    "when": "When",
+    "duration": "Time",
+    "tokens": "Tokens",
+    "cost": "Cost",
+    "result": "Result"
+  }
+}

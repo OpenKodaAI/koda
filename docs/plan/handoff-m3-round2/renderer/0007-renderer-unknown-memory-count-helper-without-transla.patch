@@ -1,0 +1,143 @@
+From 353af12e3498e77d5282f18c75579e424315195c0c58f9cdea3ef37a9af30ab6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 11:14:39 +0000
+Subject: [PATCH 7/7] renderer: unknown memory count helper without translation
+ types, lint fix in deferred answers
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MNYTM7HbQfKgFzUSZ5fi31
+---
+ .../src/features/agents/editor/EditorPreviewPanel.tsx  |  9 +++++++--
+ .../src/features/agents/home/HomeSettingsTab.tsx       |  4 ++--
+ .../src/features/agents/lib/counts.desktop.test.tsx    |  4 ++--
+ src/renderer/src/features/agents/lib/counts.ts         | 10 +++-------
+ .../src/features/chat/components/ConversationTaint.tsx |  4 +++-
+ src/renderer/src/shared/lib/deferred-answers.ts        |  9 ++-------
+ 6 files changed, 19 insertions(+), 21 deletions(-)
+
+diff --git a/src/renderer/src/features/agents/editor/EditorPreviewPanel.tsx b/src/renderer/src/features/agents/editor/EditorPreviewPanel.tsx
+index fb4f411..7b7fb95 100644
+--- a/src/renderer/src/features/agents/editor/EditorPreviewPanel.tsx
++++ b/src/renderer/src/features/agents/editor/EditorPreviewPanel.tsx
+@@ -4,7 +4,7 @@ import { Mascot, mascotPalette } from '@/design-system/mascots';
+ import { useModelViews } from '@/services';
+ import { useAgentContextUsage, useLiveMood } from '@/shared/agents';
+ import { formatBytes, formatPercent, formatTokens } from '@/shared/lib/format';
+-import { memoryCountLabel } from '../lib/counts';
++import { countText, knownMemoryCount } from '../lib/counts';
+ import { useDraft } from '../store/draft-context';
+ import { AgentEffortPill } from '../common/AgentEffortPill';
+ import { AgentModelIcon } from '../common/AgentModelIcon';
+@@ -55,7 +55,12 @@ export function EditorPreviewPanel() {
+             ),
+           },
+           { label: t('model.effort'), value: <AgentEffortPill effort={draft.effort} /> },
+-          { label: t('sections.memory'), value: memoryCountLabel(t, draft.memory) },
++          {
++            label: t('sections.memory'),
++            value: countText(knownMemoryCount(draft.memory), (count) =>
++              t('memory.count', { count }),
++            ),
++          },
+           // Usage is unknown until the Core measures it (L02, M4): no made-up figure.
+           ...(draft.usageKnown
+             ? [
+diff --git a/src/renderer/src/features/agents/home/HomeSettingsTab.tsx b/src/renderer/src/features/agents/home/HomeSettingsTab.tsx
+index ea75d14..a5c0f3c 100644
+--- a/src/renderer/src/features/agents/home/HomeSettingsTab.tsx
++++ b/src/renderer/src/features/agents/home/HomeSettingsTab.tsx
+@@ -4,7 +4,7 @@ import { Link } from 'react-router';
+ import type { Agent, PermissionMode } from '@/domain';
+ import type { AgentView } from '@/services';
+ import { Button, EffortSlider, Field, Select, Switch } from '@/design-system/primitives';
+-import { memoryCountLabel } from '../lib/counts';
++import { countText, knownMemoryCount } from '../lib/counts';
+ import { applyAgentEdit } from '../store/agent-writes';
+ import { permissionModes } from '../lib/permissions';
+ import { AgentEffortPill } from '../common/AgentEffortPill';
+@@ -77,7 +77,7 @@ export function HomeSettingsTab({ agent }: HomeSettingsTabProps) {
+         <div className="flex min-w-0 flex-col">
+           <span className="text-sm">{t('memory.enabled')}</span>
+           <span className="text-xs text-fg-muted">
+-            {memoryCountLabel(t, agent.memory)}
++            {countText(knownMemoryCount(agent.memory), (count) => t('memory.count', { count }))}
+           </span>
+         </div>
+         <Switch
+diff --git a/src/renderer/src/features/agents/lib/counts.desktop.test.tsx b/src/renderer/src/features/agents/lib/counts.desktop.test.tsx
+index 0297e6f..6eea588 100644
+--- a/src/renderer/src/features/agents/lib/counts.desktop.test.tsx
++++ b/src/renderer/src/features/agents/lib/counts.desktop.test.tsx
+@@ -9,7 +9,7 @@ import ptBR from '../i18n/pt-BR.json';
+ import { EditorPreviewPanel } from '../editor/EditorPreviewPanel';
+ import { DraftProvider } from '../store/draft-context';
+ import { createDraftStore } from '../store/draft-store';
+-import { knownMemoryCount, memoryCountLabel } from './counts';
++import { countText, knownMemoryCount } from './counts';
+ 
+ /**
+  * The desktop build has no memory list yet (L11, M4); the Core's `counts.memory` is a literal 0.
+@@ -46,7 +46,7 @@ describe('memory count without a source (desktop)', () => {
+   it('is unknown for an empty list and the length for a filled one', () => {
+     expect(knownMemoryCount([])).toBeNull();
+     expect(knownMemoryCount([{}])).toBe(1);
+-    expect(memoryCountLabel((k) => k, [])).toBe('—');
++    expect(countText(knownMemoryCount([]), String)).toBe('—');
+   });
+   it('shows "—" on the editor preview, not "0 memories"', () => {
+     render(
+diff --git a/src/renderer/src/features/agents/lib/counts.ts b/src/renderer/src/features/agents/lib/counts.ts
+index af723fa..b090905 100644
+--- a/src/renderer/src/features/agents/lib/counts.ts
++++ b/src/renderer/src/features/agents/lib/counts.ts
+@@ -9,11 +9,7 @@ export function knownMemoryCount(memory: readonly unknown[]): number | null {
+   return AGENT_EXTRAS_SERVED || memory.length > 0 ? memory.length : null;
+ }
+ 
+-/** "3 memories", or "—" while the count is unknown. */
+-export function memoryCountLabel(
+-  t: (key: string, options?: Record<string, unknown>) => string,
+-  memory: readonly unknown[],
+-): string {
+-  const count = knownMemoryCount(memory);
+-  return count === null ? '—' : t('memory.count', { count });
++/** The text of a count that may be unknown: `format` for a known one, "—" for an unknown one. */
++export function countText(count: number | null, format: (count: number) => string): string {
++  return count === null ? '—' : format(count);
+ }
+diff --git a/src/renderer/src/features/chat/components/ConversationTaint.tsx b/src/renderer/src/features/chat/components/ConversationTaint.tsx
+index b996129..b20d5ff 100644
+--- a/src/renderer/src/features/chat/components/ConversationTaint.tsx
++++ b/src/renderer/src/features/chat/components/ConversationTaint.tsx
+@@ -32,5 +32,7 @@ export function ConversationTaint({
+     { id: (runId ?? 'run_') as `run_${string}` },
+     { enabled: runId !== undefined },
+   );
+-  return <ImageTaintContext value={imageTaint(run.data?.sessionTaint)}>{children}</ImageTaintContext>;
++  return (
++    <ImageTaintContext value={imageTaint(run.data?.sessionTaint)}>{children}</ImageTaintContext>
++  );
+ }
+diff --git a/src/renderer/src/shared/lib/deferred-answers.ts b/src/renderer/src/shared/lib/deferred-answers.ts
+index ce4ac14..d9698a5 100644
+--- a/src/renderer/src/shared/lib/deferred-answers.ts
++++ b/src/renderer/src/shared/lib/deferred-answers.ts
+@@ -107,13 +107,8 @@ async function commit(key: string): Promise<void> {
+   commits.delete(key);
+   const sending: AnswerEntry = { ...entry, phase: 'sending' };
+   setEntry(key, sending);
+-  let accepted = false;
+-  try {
+-    accepted = await held.run();
+-  } catch {
+-    // A send that threw is a send the Core did not take: the person is told below, never silently.
+-    accepted = false;
+-  }
++  // A send that threw is a send the Core did not take: the person is told below, never silently.
++  const accepted = await (async () => held.run())().catch(() => false);
+   // The answer was given again while this one was on its way: that one owns the entry now.
+   if (useDeferred.getState().entries[key] !== sending) return;
+   if (accepted) {
+-- 
+2.43.0
+

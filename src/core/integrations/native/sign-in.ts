@@ -1,0 +1,67 @@
+import * as z from 'zod';
+import { createHash } from 'node:crypto';
+import { label, parse } from './validation';
+import type { Client } from './request';
+import { ownChannel } from './youtube';
+import { shopIdentity } from './shopify';
+import { unavailable } from './auth';
+
+export async function signIn(c: Client) {
+  switch (c.id) {
+    case 'shopify':
+      return shopIdentity(c);
+    case 'google-calendar': {
+      const calendar = parse(
+        z.object({ id: label, summary: label }),
+        (await c.json('/calendar/v3/calendars/primary')).data,
+      );
+      return { externalId: calendar.id, name: calendar.summary, handle: calendar.id };
+    }
+    case 'microsoft': {
+      const drive = parse(
+        z.object({
+          id: label,
+          owner: z.object({ user: z.object({ id: label, displayName: label }) }),
+        }),
+        (await c.json('/v1.0/me/drive')).data,
+      );
+      return {
+        externalId: drive.owner.user.id,
+        name: drive.owner.user.displayName,
+        handle: drive.id,
+      };
+    }
+    case 'youtube': {
+      if (c.key) {
+        parse(
+          z.object({ items: z.array(z.object({ id: label })).min(1) }),
+          (await c.json('/youtube/v3/i18nLanguages?part=snippet')).data,
+        );
+        return { externalId: c.accountId, name: 'YouTube', handle: c.accountId, scopes: ['read'] };
+      }
+      const channel = await ownChannel(c);
+      return { externalId: channel.id, name: channel.snippet.title, handle: channel.id };
+    }
+    case 'zoom': {
+      if (c.tenant) {
+        const result = parse(
+          z.object({ users: z.array(z.object({ id: label })) }),
+          (await c.json('/v2/users?page_size=1')).data,
+        );
+        if (!result.users.length) return unavailable();
+        const id = createHash('sha256').update(c.tenant).digest('hex');
+        const scopes = c.grantScopes
+          .map((scope) => scope.replace(/:admin$/, ''))
+          .filter((s) => /^(?:meeting|cloud_recording):[a-z_]+:[a-z_]+$/.test(s));
+        return { externalId: id, name: 'Zoom', handle: id, scopes };
+      }
+      const user = parse(
+        z.object({ id: label, display_name: label, email: label.optional() }),
+        (await c.json('/v2/users/me')).data,
+      );
+      return { externalId: user.id, name: user.display_name, handle: user.email ?? user.id };
+    }
+    default:
+      return unavailable();
+  }
+}

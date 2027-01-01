@@ -1,0 +1,1046 @@
+[
+  {
+    "key": "alias.*",
+    "classification": "not reachable"
+  },
+  {
+    "key": "alias.*.command",
+    "classification": "not reachable"
+  },
+  {
+    "key": "branch.<name>.merge",
+    "classification": "enumerated"
+  },
+  {
+    "key": "branch.<name>.mergeOptions",
+    "classification": "enumerated"
+  },
+  {
+    "key": "branch.<name>.pushRemote",
+    "classification": "enumerated"
+  },
+  {
+    "key": "branch.<name>.rebase",
+    "classification": "enumerated"
+  },
+  {
+    "key": "branch.<name>.remote",
+    "classification": "enumerated"
+  },
+  {
+    "key": "browser.<tool>.*",
+    "classification": "not reachable"
+  },
+  {
+    "key": "browser.<tool>.cmd",
+    "classification": "not reachable"
+  },
+  {
+    "key": "browser.<tool>.path",
+    "classification": "not reachable"
+  },
+  {
+    "key": "bundle.<id>.uri",
+    "classification": "enumerated"
+  },
+  {
+    "key": "checkout.defaultRemote",
+    "classification": "enumerated"
+  },
+  {
+    "key": "commit.gpgSign",
+    "classification": "fixed"
+  },
+  {
+    "key": "core.alternateRefsCommand",
+    "classification": "fixed"
+  },
+  {
+    "key": "core.askPass",
+    "classification": "fixed"
+  },
+  {
+    "key": "core.attributesFile",
+    "classification": "enumerated"
+  },
+  {
+    "key": "core.editor",
+    "classification": "fixed"
+  },
+  {
+    "key": "core.fsmonitor",
+    "classification": "fixed"
+  },
+  {
+    "key": "core.fsmonitorHookVersion",
+    "classification": "fixed"
+  },
+  {
+    "key": "core.gitProxy",
+    "classification": "enumerated"
+  },
+  {
+    "key": "core.hooksPath",
+    "classification": "fixed"
+  },
+  {
+    "key": "core.pager",
+    "classification": "fixed"
+  },
+  {
+    "key": "core.sshCommand",
+    "classification": "fixed"
+  },
+  {
+    "key": "core.unsetenvvars",
+    "classification": "enumerated"
+  },
+  {
+    "key": "core.worktree",
+    "classification": "enumerated"
+  },
+  {
+    "key": "credential.*",
+    "classification": "enumerated"
+  },
+  {
+    "key": "credential.<url>.*",
+    "classification": "enumerated"
+  },
+  {
+    "key": "credential.<url>.helper",
+    "classification": "enumerated"
+  },
+  {
+    "key": "credential.helper",
+    "classification": "fixed"
+  },
+  {
+    "key": "credential.interactive",
+    "classification": "enumerated"
+  },
+  {
+    "key": "credential.protectProtocol",
+    "classification": "enumerated"
+  },
+  {
+    "key": "credential.sanitizePrompt",
+    "classification": "enumerated"
+  },
+  {
+    "key": "credential.useHttpPath",
+    "classification": "enumerated"
+  },
+  {
+    "key": "credential.username",
+    "classification": "enumerated"
+  },
+  {
+    "key": "diff.<driver>.command",
+    "classification": "enumerated"
+  },
+  {
+    "key": "diff.<driver>.textconv",
+    "classification": "enumerated"
+  },
+  {
+    "key": "diff.external",
+    "classification": "fixed"
+  },
+  {
+    "key": "diff.guitool",
+    "classification": "not reachable"
+  },
+  {
+    "key": "diff.ignoreSubmodules",
+    "classification": "fixed"
+  },
+  {
+    "key": "diff.tool",
+    "classification": "not reachable"
+  },
+  {
+    "key": "difftool.*",
+    "classification": "not reachable"
+  },
+  {
+    "key": "difftool.<tool>.cmd",
+    "classification": "not reachable"
+  },
+  {
+    "key": "difftool.<tool>.path",
+    "classification": "not reachable"
+  },
+  {
+    "key": "difftool.guiDefault",
+    "classification": "not reachable"
+  },
+  {
+    "key": "difftool.prompt",
+    "classification": "not reachable"
+  },
+  {
+    "key": "difftool.trustExitCode",
+    "classification": "not reachable"
+  },
+  {
+    "key": "extensions.partialClone",
+    "classification": "enumerated"
+  },
+  {
+    "key": "extensions.worktreeConfig",
+    "classification": "enumerated"
+  },
+  {
+    "key": "fetch.all",
+    "classification": "fixed"
+  },
+  {
+    "key": "fetch.bundleURI",
+    "classification": "enumerated"
+  },
+  {
+    "key": "fetch.recurseSubmodules",
+    "classification": "fixed"
+  },
+  {
+    "key": "filter.<driver>.clean",
+    "classification": "enumerated"
+  },
+  {
+    "key": "filter.<driver>.process",
+    "classification": "enumerated"
+  },
+  {
+    "key": "filter.<driver>.required",
+    "classification": "enumerated"
+  },
+  {
+    "key": "filter.<driver>.smudge",
+    "classification": "enumerated"
+  },
+  {
+    "key": "gc.auto",
+    "classification": "fixed"
+  },
+  {
+    "key": "gc.recentObjectsHook",
+    "classification": "not reachable"
+  },
+  {
+    "key": "gpg.<format>.program",
+    "classification": "fixed"
+  },
+  {
+    "key": "gpg.format",
+    "classification": "fixed"
+  },
+  {
+    "key": "gpg.openpgp.program",
+    "classification": "fixed"
+  },
+  {
+    "key": "gpg.program",
+    "classification": "fixed"
+  },
+  {
+    "key": "gpg.ssh.defaultKeyCommand",
+    "classification": "fixed"
+  },
+  {
+    "key": "gpg.ssh.program",
+    "classification": "fixed"
+  },
+  {
+    "key": "gpg.x509.program",
+    "classification": "fixed"
+  },
+  {
+    "key": "guitool.<name>.cmd",
+    "classification": "not reachable"
+  },
+  {
+    "key": "help.autoCorrect",
+    "classification": "fixed"
+  },
+  {
+    "key": "help.browser",
+    "classification": "not reachable"
+  },
+  {
+    "key": "help.format",
+    "classification": "not reachable"
+  },
+  {
+    "key": "hook.<event>.enabled",
+    "classification": "enumerated"
+  },
+  {
+    "key": "hook.<event>.jobs",
+    "classification": "enumerated"
+  },
+  {
+    "key": "hook.<friendly-name>.command",
+    "classification": "enumerated"
+  },
+  {
+    "key": "hook.<friendly-name>.enabled",
+    "classification": "enumerated"
+  },
+  {
+    "key": "hook.<friendly-name>.event",
+    "classification": "enumerated"
+  },
+  {
+    "key": "hook.<friendly-name>.parallel",
+    "classification": "enumerated"
+  },
+  {
+    "key": "hook.jobs",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.*",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.<url>.*",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.cookieFile",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.curloptResolve",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.delegation",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.emptyAuth",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.extraHeader",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.followRedirects",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.keepAliveCount",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.keepAliveIdle",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.keepAliveInterval",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.lowSpeedLimit",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.lowSpeedTime",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.maxRequests",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.maxRetries",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.maxRetryTime",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.minSessions",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.noEPSV",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.pinnedPubkey",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.postBuffer",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.proactiveAuth",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.proxy",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.proxyAuthMethod",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.proxySSLCAInfo",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.proxySSLCert",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.proxySSLCertPasswordProtected",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.proxySSLKey",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.retryAfter",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.saveCookies",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.schannelCheckRevoke",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.schannelUseSSLCAInfo",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.sslBackend",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.sslCAInfo",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.sslCAPath",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.sslCert",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.sslCertPasswordProtected",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.sslCertType",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.sslCipherList",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.sslKey",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.sslKeyType",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.sslTry",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.sslVerify",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.sslVersion",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.userAgent",
+    "classification": "enumerated"
+  },
+  {
+    "key": "http.version",
+    "classification": "enumerated"
+  },
+  {
+    "key": "imap.host",
+    "classification": "not reachable"
+  },
+  {
+    "key": "imap.tunnel",
+    "classification": "not reachable"
+  },
+  {
+    "key": "include.path",
+    "classification": "enumerated"
+  },
+  {
+    "key": "includeIf.<condition>.path",
+    "classification": "enumerated"
+  },
+  {
+    "key": "init.templateDir",
+    "classification": "fixed"
+  },
+  {
+    "key": "instaweb.browser",
+    "classification": "not reachable"
+  },
+  {
+    "key": "instaweb.httpd",
+    "classification": "not reachable"
+  },
+  {
+    "key": "interactive.diffFilter",
+    "classification": "not reachable"
+  },
+  {
+    "key": "log.showSignature",
+    "classification": "fixed"
+  },
+  {
+    "key": "maintenance.auto",
+    "classification": "fixed"
+  },
+  {
+    "key": "man.<tool>.cmd",
+    "classification": "not reachable"
+  },
+  {
+    "key": "man.<tool>.path",
+    "classification": "not reachable"
+  },
+  {
+    "key": "man.viewer",
+    "classification": "not reachable"
+  },
+  {
+    "key": "merge.<driver>.driver",
+    "classification": "enumerated"
+  },
+  {
+    "key": "merge.<driver>.recursive",
+    "classification": "enumerated"
+  },
+  {
+    "key": "merge.default",
+    "classification": "enumerated"
+  },
+  {
+    "key": "merge.guitool",
+    "classification": "not reachable"
+  },
+  {
+    "key": "merge.tool",
+    "classification": "not reachable"
+  },
+  {
+    "key": "merge.verifySignatures",
+    "classification": "fixed"
+  },
+  {
+    "key": "mergetool.*",
+    "classification": "not reachable"
+  },
+  {
+    "key": "mergetool.<tool>.cmd",
+    "classification": "not reachable"
+  },
+  {
+    "key": "mergetool.<tool>.hideResolved",
+    "classification": "not reachable"
+  },
+  {
+    "key": "mergetool.<tool>.path",
+    "classification": "not reachable"
+  },
+  {
+    "key": "mergetool.<tool>.trustExitCode",
+    "classification": "not reachable"
+  },
+  {
+    "key": "mergetool.<variant>.layout",
+    "classification": "not reachable"
+  },
+  {
+    "key": "mergetool.guiDefault",
+    "classification": "not reachable"
+  },
+  {
+    "key": "mergetool.hideResolved",
+    "classification": "not reachable"
+  },
+  {
+    "key": "mergetool.keepBackup",
+    "classification": "not reachable"
+  },
+  {
+    "key": "mergetool.keepTemporaries",
+    "classification": "not reachable"
+  },
+  {
+    "key": "mergetool.meld.hasOutput",
+    "classification": "not reachable"
+  },
+  {
+    "key": "mergetool.meld.useAutoMerge",
+    "classification": "not reachable"
+  },
+  {
+    "key": "mergetool.prompt",
+    "classification": "not reachable"
+  },
+  {
+    "key": "mergetool.writeToTemp",
+    "classification": "not reachable"
+  },
+  {
+    "key": "pager.<cmd>",
+    "classification": "fixed"
+  },
+  {
+    "key": "promisor.*",
+    "classification": "enumerated"
+  },
+  {
+    "key": "promisor.acceptFromServer",
+    "classification": "enumerated"
+  },
+  {
+    "key": "promisor.acceptFromServerUrl",
+    "classification": "enumerated"
+  },
+  {
+    "key": "promisor.advertise",
+    "classification": "enumerated"
+  },
+  {
+    "key": "promisor.checkFields",
+    "classification": "enumerated"
+  },
+  {
+    "key": "promisor.quiet",
+    "classification": "enumerated"
+  },
+  {
+    "key": "promisor.sendFields",
+    "classification": "enumerated"
+  },
+  {
+    "key": "promisor.storeFields",
+    "classification": "enumerated"
+  },
+  {
+    "key": "protocol.<name>.allow",
+    "classification": "enumerated"
+  },
+  {
+    "key": "protocol.allow",
+    "classification": "fixed"
+  },
+  {
+    "key": "protocol.ext.allow",
+    "classification": "fixed"
+  },
+  {
+    "key": "protocol.file.allow",
+    "classification": "fixed"
+  },
+  {
+    "key": "pull.octopus",
+    "classification": "enumerated"
+  },
+  {
+    "key": "pull.rebase",
+    "classification": "enumerated"
+  },
+  {
+    "key": "pull.twohead",
+    "classification": "enumerated"
+  },
+  {
+    "key": "push.gpgSign",
+    "classification": "fixed"
+  },
+  {
+    "key": "push.recurseSubmodules",
+    "classification": "fixed"
+  },
+  {
+    "key": "receive.procReceiveRefs",
+    "classification": "not reachable"
+  },
+  {
+    "key": "remote.<name>.advertisedAs",
+    "classification": "enumerated"
+  },
+  {
+    "key": "remote.<name>.fetch",
+    "classification": "enumerated"
+  },
+  {
+    "key": "remote.<name>.mirror",
+    "classification": "enumerated"
+  },
+  {
+    "key": "remote.<name>.partialclonefilter",
+    "classification": "enumerated"
+  },
+  {
+    "key": "remote.<name>.promisor",
+    "classification": "enumerated"
+  },
+  {
+    "key": "remote.<name>.proxy",
+    "classification": "enumerated"
+  },
+  {
+    "key": "remote.<name>.proxyAuthMethod",
+    "classification": "enumerated"
+  },
+  {
+    "key": "remote.<name>.push",
+    "classification": "enumerated"
+  },
+  {
+    "key": "remote.<name>.pushurl",
+    "classification": "enumerated"
+  },
+  {
+    "key": "remote.<name>.receivepack",
+    "classification": "enumerated"
+  },
+  {
+    "key": "remote.<name>.serverOption",
+    "classification": "enumerated"
+  },
+  {
+    "key": "remote.<name>.uploadpack",
+    "classification": "enumerated"
+  },
+  {
+    "key": "remote.<name>.url",
+    "classification": "enumerated"
+  },
+  {
+    "key": "remote.<name>.vcs",
+    "classification": "enumerated"
+  },
+  {
+    "key": "remote.pushDefault",
+    "classification": "enumerated"
+  },
+  {
+    "key": "remotes.<group>",
+    "classification": "enumerated"
+  },
+  {
+    "key": "safe.bareRepository",
+    "classification": "fixed"
+  },
+  {
+    "key": "sendemail.*",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.<identity>.<config>",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.aliasFileType",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.aliasesFile",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.annotate",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.bcc",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.cc",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.ccCmd",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.chainReplyTo",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.confirm",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.envelopeSender",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.forbidSendmailVariables",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.from",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.headerCmd",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.identity",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.imapSentFolder",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.mailmap",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.mailmap.blob",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.mailmap.file",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.multiEdit",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.outlookidfix",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.signedOffByCc",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.smtpBatchSize",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.smtpDomain",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.smtpEncryption",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.smtpPass",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.smtpReloginDelay",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.smtpSSLCertPath",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.smtpSSLClientCert",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.smtpSSLClientKey",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.smtpServer",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.smtpServerOption",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.smtpServerPort",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.smtpUser",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.suppressCc",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.suppressFrom",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.thread",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.to",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.toCmd",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.transferEncoding",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.useImapOnly",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.validate",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sendemail.xmailer",
+    "classification": "not reachable"
+  },
+  {
+    "key": "sequence.editor",
+    "classification": "fixed"
+  },
+  {
+    "key": "ssh.variant",
+    "classification": "enumerated"
+  },
+  {
+    "key": "status.submoduleSummary",
+    "classification": "fixed"
+  },
+  {
+    "key": "submodule.*",
+    "classification": "enumerated"
+  },
+  {
+    "key": "submodule.<name>.active",
+    "classification": "enumerated"
+  },
+  {
+    "key": "submodule.<name>.branch",
+    "classification": "enumerated"
+  },
+  {
+    "key": "submodule.<name>.fetchRecurseSubmodules",
+    "classification": "enumerated"
+  },
+  {
+    "key": "submodule.<name>.gitdir",
+    "classification": "enumerated"
+  },
+  {
+    "key": "submodule.<name>.ignore",
+    "classification": "enumerated"
+  },
+  {
+    "key": "submodule.<name>.update",
+    "classification": "enumerated"
+  },
+  {
+    "key": "submodule.<name>.url",
+    "classification": "enumerated"
+  },
+  {
+    "key": "submodule.active",
+    "classification": "enumerated"
+  },
+  {
+    "key": "submodule.alternateErrorStrategy",
+    "classification": "enumerated"
+  },
+  {
+    "key": "submodule.alternateLocation",
+    "classification": "enumerated"
+  },
+  {
+    "key": "submodule.fetchJobs",
+    "classification": "enumerated"
+  },
+  {
+    "key": "submodule.propagateBranches",
+    "classification": "enumerated"
+  },
+  {
+    "key": "submodule.recurse",
+    "classification": "fixed"
+  },
+  {
+    "key": "tag.forceSignAnnotated",
+    "classification": "fixed"
+  },
+  {
+    "key": "tag.gpgSign",
+    "classification": "fixed"
+  },
+  {
+    "key": "tar.<format>.command",
+    "classification": "not reachable"
+  },
+  {
+    "key": "trailer.<key-alias>.cmd",
+    "classification": "not reachable"
+  },
+  {
+    "key": "trailer.<key-alias>.command",
+    "classification": "not reachable"
+  },
+  {
+    "key": "transfer.bundleURI",
+    "classification": "enumerated"
+  },
+  {
+    "key": "uploadpack.packObjectsHook",
+    "classification": "not reachable"
+  },
+  {
+    "key": "url.*",
+    "classification": "enumerated"
+  },
+  {
+    "key": "url.<base>.insteadOf",
+    "classification": "enumerated"
+  },
+  {
+    "key": "url.<base>.pushInsteadOf",
+    "classification": "enumerated"
+  },
+  {
+    "key": "user.signingKey",
+    "classification": "enumerated"
+  },
+  {
+    "key": "web.browser",
+    "classification": "not reachable"
+  }
+]

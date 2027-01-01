@@ -1,0 +1,17 @@
+{
+  "name": "koda-relay",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Carries the encrypted connection between a paired device and Koda at home",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
+  },
+  "exports": {
+    "./protocol": "./src/protocol.ts"
+  }
+}

@@ -1,0 +1,501 @@
+{
+  "title": "Modelos",
+  "addProvider": "Adicionar provedor",
+  "free": "Grátis",
+  "tabs": {
+    "providers": "Provedores",
+    "models": "Modelos",
+    "defaults": "Padrões"
+  },
+  "tier": {
+    "flagship": "Topo de linha",
+    "balanced": "Equilibrado",
+    "fast": "Rápido",
+    "local": "Local"
+  },
+  "capability": {
+    "vision": "Visão",
+    "tools": "Uso de ferramentas",
+    "reasoning": "Raciocínio",
+    "audio": "Áudio",
+    "code": "Código",
+    "fast": "Rápido"
+  },
+  "list": {
+    "active": "Conectados",
+    "available": "Disponíveis",
+    "modelsOn_one": "{{count}} modelo ativo",
+    "modelsOn_other": "{{count}} modelos ativos"
+  },
+  "connection": {
+    "title": "Conexão",
+    "method": "Forma de acesso",
+    "subscription": "Assinatura",
+    "apiKey": "Chave de API",
+    "invalidKey": "Chave de API inválida",
+    "invalidKeyHint": "O {{name}} recusou a chave na última requisição (401). Os agentes que usam esses modelos estão no modelo reserva.",
+    "updateKey": "Atualizar chave",
+    "signedIn": "Conectado com sua assinatura",
+    "signedInPlan": "Conectado · plano {{plan}}",
+    "switchAccount": "Trocar conta",
+    "baseUrl": "URL base",
+    "pasteKey": "Cole uma nova chave",
+    "hideKey": "Ocultar chave",
+    "revealKey": "Mostrar chave",
+    "replace": "Substituir",
+    "test": "Testar conexão",
+    "testing": "Testando…",
+    "ok": "Conectado · {{ms}} ms",
+    "lastTested": "Último teste em {{date}}"
+  },
+  "usage": {
+    "title": "Limites de uso",
+    "reportedBy": "Conforme informado pelo {{name}}",
+    "used": "{{percent}} usado",
+    "resetsIn": "renova em {{time}}"
+  },
+  "models": {
+    "deprecated": "Descontinuado",
+    "title": "Modelos",
+    "enabledOf": "{{enabled}} de {{total}} ativos",
+    "refresh": "Atualizar modelos",
+    "toggle": "Ativar {{name}}",
+    "defaultFor": "Padrão para {{roles}}",
+    "empty": "Nenhum modelo ainda. Atualize para descobrir.",
+    "noMatch": "Nenhum modelo corresponde aos filtros.",
+    "search": "Buscar modelos",
+    "count_one": "{{count}} modelo",
+    "count_other": "{{count}} modelos",
+    "count_zero": "{{count}} modelos",
+    "filters": {
+      "provider": "Provedor",
+      "allProviders": "Todos os provedores",
+      "capability": "Recurso",
+      "anyCapability": "Qualquer recurso"
+    },
+    "sort": {
+      "label": "Ordenar por",
+      "name": "Ordenar: Nome",
+      "input": "Ordenar: Preço de entrada",
+      "output": "Ordenar: Preço de saída",
+      "context": "Ordenar: Contexto",
+      "asc": "Crescente",
+      "desc": "Decrescente"
+    },
+    "meta": "contexto de {{context}}",
+    "unusable": "Conecte {{name}} para ativar os modelos.",
+    "noMatchHint": "Tente outra busca ou limpe os filtros.",
+    "groupStatus": {
+      "error": "chave recusada",
+      "disconnected": "não conectado"
+    }
+  },
+  "notConnected": {
+    "title": "Conectar {{name}}",
+    "placeholder": "Cole sua chave de API do {{name}}",
+    "whereKey": "Onde encontro minha chave?",
+    "youGet": "Modelos que você vai ter"
+  },
+  "local": {
+    "detected_one": "{{count}} modelo encontrado",
+    "detected_other": "{{count}} modelos encontrados",
+    "detected_zero": "{{count}} modelos encontrados",
+    "baseUrlHint": "Onde o servidor local está escutando. Nada sai da sua máquina.",
+    "pull": "Baixar um modelo",
+    "pullAction": "Baixar",
+    "pulling": "Baixando {{name}}",
+    "cancelPull": "Cancelar",
+    "cancelPullLabel": "Cancelar o download de {{name}}"
+  },
+  "detail": {
+    "more": "Mais ações para {{name}}",
+    "remove": "Remover provedor",
+    "removeTitle": "Remover {{name}}?",
+    "removeDescription": "Os modelos dele são desativados e os agentes que os usam passam para o modelo reserva. Você pode conectar de novo quando quiser.",
+    "back": "Todos os provedores"
+  },
+  "drawer": {
+    "enabled": "Ativo",
+    "enabledHint": "Agentes e padrões podem usar este modelo.",
+    "providerOff": "Conecte o {{name}} para ativar.",
+    "context": "Janela de contexto",
+    "tokens": "{{value}} tokens",
+    "input": "Entrada",
+    "output": "Saída",
+    "perMTok": "{{price}} por 1M de tokens",
+    "slug": "ID na API",
+    "capabilities": "Recursos",
+    "usedBy": "Usado por",
+    "unused": "Nenhum agente usa este modelo ainda.",
+    "defaultFor": "Padrão para {{roles}}",
+    "setDefault": "Definir como padrão para…",
+    "setDefaultLabel": "Padrão para",
+    "facts": {
+      "title": "Dados e preço",
+      "hint": "O Koda pega estes dados de uma lista pública de modelos. Mude um deles se estiver errado: agentes, limites e relatórios de custo passam a usar o seu valor.",
+      "edit": "Mudar",
+      "context": "Janela de contexto, em tokens",
+      "reply": "Maior resposta, em tokens",
+      "reads": "Consegue ler",
+      "read": {
+        "image": "Imagens",
+        "pdf": "Arquivos PDF",
+        "audio": "Áudio"
+      },
+      "can": "Consegue fazer",
+      "tools": "Usar ferramentas",
+      "structured": "Responder em um formato definido",
+      "efforts": "Níveis de raciocínio",
+      "price": "Preço de 1 milhão de tokens, em dólares",
+      "input": "Entrada",
+      "output": "Saída",
+      "cacheRead": "Entrada lida do cache",
+      "tiers": "Os preços publicados mais altos para pedidos longos continuam iguais.",
+      "source": {
+        "user": "Mudado por você",
+        "list": "Da lista pública",
+        "runtime": "Do CLI",
+        "local-server": "Do servidor local",
+        "inferred": "Estimativa do Koda"
+      },
+      "tokensRange": "Digite um número inteiro de 1 a 100.000.000.",
+      "priceRange": "Digite um valor de 0 a 10.000.",
+      "publishedFacts": "Usar os dados publicados",
+      "publishedPrice": "Usar o preço publicado",
+      "unlisted": "Este modelo não está na lista pública, então o Koda só sabe o que o servidor diz sobre ele."
+    }
+  },
+  "defaults": {
+    "title": "Padrões",
+    "description": "O modelo que cada tipo de trabalho usa, a menos que o agente escolha outro.",
+    "roles": {
+      "chat": {
+        "title": "Chat",
+        "hint": "Conversas e respostas em canais."
+      },
+      "coding": {
+        "title": "Programação",
+        "hint": "Sessões em worktrees, revisões e correções."
+      },
+      "fast": {
+        "title": "Tarefas rápidas",
+        "hint": "Roteamento, triagem e consultas rápidas."
+      },
+      "title": {
+        "title": "Títulos e resumos",
+        "hint": "Dar nome às conversas e resumir execuções."
+      }
+    },
+    "modelFor": "Modelo para {{role}}",
+    "estimate": "≈ {{price}} por 1M de tokens (3:1 entrada/saída)",
+    "estimateFree": "Grátis · roda localmente",
+    "fallback": "Modelo reserva quando um limite é atingido",
+    "fallbackHint": "O trabalho continua neste modelo até o limite renovar.",
+    "effort": "Esforço de raciocínio padrão",
+    "effortHint": "Mais esforço pensa por mais tempo e custa mais.",
+    "behaviour": "Quando algo dá errado",
+    "fallbackModel": "Modelo reserva",
+    "allowCrossing": "Usar outro provedor como reserva",
+    "allowCrossingHint": "Ao atingir um limite, a conversa é enviada ao provedor do modelo de reserva.",
+    "none": "Nenhum modelo"
+  },
+  "add": {
+    "title": "Adicionar provedor",
+    "description": "Conecte um provedor de modelos, qualquer endpoint compatível com OpenAI ou um servidor local.",
+    "added": "Adicionado",
+    "compatible": "Endpoint compatível com OpenAI",
+    "local": "Local (Ollama / LM Studio)",
+    "name": "Nome",
+    "keyHint": "Guardada no chaveiro do sistema.",
+    "connectTitle": "Conectar {{name}}",
+    "doneTitle": "{{name}} está pronto",
+    "doneHint": "Os modelos dele estão ativos. Defina como padrão ou entregue a um agente.",
+    "doneHintEmpty": "Atualize os modelos para ver o que ele oferece e depois escolha os padrões.",
+    "chooseDefaults": "Escolher padrões",
+    "testAndAdd": "Testar e adicionar",
+    "testing": "Testando a conexão…"
+  },
+  "panel": {
+    "enabled": "Modelos ativos",
+    "ofModels": "de {{total}} disponíveis",
+    "providers": "Provedores",
+    "ofProviders": "de {{total}} conectados",
+    "limits": "Limites de uso",
+    "defaults": "Padrões"
+  },
+  "toast": {
+    "keySaved": "Nova chave do {{name}} salva",
+    "switchAccount": "Abrimos a página de login no navegador",
+    "modelsUpToDate": "Os modelos do {{name}} estão atualizados",
+    "connected": "{{name}} conectado",
+    "pulled": "{{name}} está pronto",
+    "pullCancelled": "Download de {{name}} interrompido",
+    "removed": "{{name}} removido",
+    "defaultSet": "Padrão de {{role}} atualizado"
+  },
+  "commands": {
+    "go": "Ir para Modelos",
+    "add": "Adicionar provedor"
+  },
+  "usageWindow": {
+    "5h": "5h",
+    "week": "Semanal",
+    "opus-week": "Opus semanal"
+  },
+  "line": {
+    "plan": "Plano {{plan}} · conectado",
+    "subscription": "Conectado com sua assinatura",
+    "apiKey": "Chave de API {{key}}",
+    "local": "Local · {{url}}",
+    "error": "A chave de API foi recusada",
+    "notConnected": "Não conectado"
+  },
+  "row": {
+    "connect": "Conectar"
+  },
+  "unavailable": {
+    "off": "Desativado · {{name}}",
+    "notConnected": "{{name}} não está conectado",
+    "error": "A chave do {{name}} foi recusada"
+  },
+  "providerDescriptions": {
+    "anthropic": "Modelos Claude para raciocínio, código e agentes de longa duração.",
+    "openai": "Modelos GPT e Codex para agentes de código.",
+    "xai": "Modelos Grok com conhecimento em tempo real.",
+    "google": "Modelos Gemini com contexto amplo e entrada multimodal.",
+    "openrouter": "Uma chave para centenas de modelos de vários provedores.",
+    "ollama": "Rode modelos abertos localmente. Nada sai da sua máquina.",
+    "mistral": "Modelos europeus fortes em vários idiomas e em código.",
+    "deepseek": "Modelos de raciocínio com preço muito baixo por token."
+  },
+  "price_unknown": "Preço desconhecido",
+  "no_reasoning_control": "Sem controle de raciocínio",
+  "role_consent": {
+    "title": "Títulos e resumos de todas as conversas são enviados para {{provider}}",
+    "fast": "A memória de cada agente é consolidada por {{provider}}"
+  },
+  "choose_default_credential": "Escolha uma credencial padrão",
+  "subscription_not_allowed": "Os termos de {{brand}} não permitem que apps como o Koda usem sua assinatura. Use uma chave de API.",
+  "import": {
+    "credential_reset": "Chave do provedor apagada; insira-a novamente para usar esta credencial."
+  },
+  "credentials": {
+    "title": "Credenciais",
+    "default": "Credencial padrão",
+    "rotate": "Usar {{label}} ao atingir o limite"
+  },
+  "runtime": {
+    "name": {
+      "claude-cli": "Claude Code",
+      "codex": "ChatGPT (Codex)",
+      "grok": "Grok Build",
+      "copilot": "GitHub Copilot",
+      "acp": "Agentes ACP",
+      "native": "Koda"
+    },
+    "enable": "Ativar {{name}}?",
+    "terms": "O Koda inicia a CLI do {{name}} instalada por você. Você faz o login. O Koda nunca lê as credenciais da CLI. O uso consome a cota do seu plano conforme os termos do provedor.",
+    "risks": {
+      "claude-cli": "Comandos do shell podem acessar arquivos e destinos de rede fora das regras do Koda. Algumas versões não conseguem pedir aprovação ao Koda.",
+      "codex": "A CLI pode ler arquivos fora das pastas permitidas. Alguns modos executam comandos sem pedir aprovação ao Koda.",
+      "copilot": "Comandos do shell podem ignorar restrições de pasta, comando e rede. A CLI pode ser executada sem isolamento.",
+      "grok": "O Grok pode usar ferramentas e servidores próprios sem pedir aprovação. O Koda não consegue aplicar limites de arquivo ou de rede nessas chamadas.",
+      "acp": "Agentes ACP podem executar ferramentas ou carregar servidores sem avisar o Koda. Limites de pasta, aprovação, rede e orçamento podem não se aplicar. Esta opção vale para todos os agentes ACP confiáveis."
+    },
+    "limits": "A CLI pode agir antes que o Koda detecte uso excessivo, interrompa um ciclo ou pare um comando. A saída da CLI pode conter dados privados. Em outro host, ela usa o login desse host.",
+    "disableHint": "Desative em Configurações → Labs para impedir novas sessões.",
+    "disclosureVersion": "Versão do aviso {{version}}",
+    "accept": "Aceitar e ativar",
+    "detect": "Verificar novamente",
+    "choose": "Escolher executável",
+    "install": "Instalar",
+    "installed": "Instalada",
+    "unsupported": "Incompatível ou bloqueada",
+    "missing": "CLI não detectada",
+    "degraded": "Os títulos e resumos usam uma regra simples até que o Koda verifique {{name}}.",
+    "labs": "Ative as assinaturas via CLI em Configurações → Labs.",
+    "none": "Nenhuma CLI de agente disponível.",
+    "noneOnHost": "Ative uma CLI de agente em Configurações → Labs para usá-la neste host.",
+    "onHost": {
+      "missing": "{{name}} não está instalado em {{host}}.",
+      "signIn": "{{name}} não tem conta conectada em {{host}}. O login deste computador não é usado lá.",
+      "ready": "{{name}} está pronto em {{host}}.",
+      "forwarding": "Limitado em {{host}}: o encaminhamento está desligado lá, por isso {{name}} funciona sem as ferramentas do Koda.",
+      "helper": "Limitado em {{host}}: o Koda não tem auxiliar para este sistema, por isso {{name}} funciona sem as ferramentas do Koda.",
+      "modes": "Só estes modos funcionam lá: {{modes}}.",
+      "open": "Entrar em {{host}}",
+      "settings": "Abrir Hosts nas Configurações"
+    },
+    "addLogin": "Adicionar conta",
+    "label": "Nome da conta",
+    "location": "Configuração de login",
+    "isolated": "Login separado",
+    "system": "Login do sistema",
+    "isolatedHint": "Use uma pasta de configuração separada. Confira a conta após entrar. Algumas CLIs podem reutilizar o login do sistema.",
+    "systemHint": "A CLI usa suas próprias configurações, que podem substituir os limites do Koda.",
+    "systemExists": "Já existe um login do sistema para esta CLI.",
+    "duplicate": "Esta é a mesma conta do login do sistema.",
+    "state": {
+      "ok": "Sessão iniciada",
+      "signed-out": "Sessão encerrada",
+      "error": "Não foi possível verificar o login",
+      "untested": "Login não verificado"
+    },
+    "models_one": "{{count}} modelo",
+    "models_other": "{{count}} modelos",
+    "signIn": "Entrar",
+    "probe": "Verificar login",
+    "remove": "Remover login",
+    "removeTitle": "Remover {{name}}?",
+    "removeHint": "Os agentes vinculados a este login perderão a seleção. O login do sistema será mantido neste dispositivo.",
+    "removeIsolated": "O Koda excluirá a pasta de configuração separada deste login e removerá o vínculo dos agentes que o usam.",
+    "revoke": "Revogar acesso total",
+    "revokeTitle": "Revogar acesso total de {{name}}?",
+    "revokeHint": "Revoga todas as autorizações deste runtime em {{target}}. Execuções ativas podem ser interrompidas. O Grok e os demais agentes ACP compartilham essa permissão.",
+    "local": "este computador",
+    "addAcp": "Adicionar agente ACP",
+    "acpHint": "Não inclua segredos no comando nem nos argumentos. Use os campos protegidos abaixo. Agentes do Google exigem GEMINI_API_KEY e login separado.",
+    "agentName": "Nome",
+    "command": "Executável",
+    "args": "Argumentos, um por linha",
+    "registryId": "ID do registro",
+    "env": "Nomes das variáveis de ambiente",
+    "envHint": "Separe os nomes por vírgulas. Preencha cada valor em seu próprio campo protegido.",
+    "invalidEnv": "Escolha até 64 nomes exclusivos usando letras, dígitos e sublinhados.",
+    "review": "Revisar comando",
+    "trustTitle": "Confiar em {{name}}?",
+    "trustHint": "Este programa pode executar comandos com as suas permissões de usuário. Confira cada argumento antes de confiar.",
+    "trust": "Confiar e verificar",
+    "untrusted": "Revisão obrigatória antes da execução",
+    "digest": "Código de verificação",
+    "failure": "Não foi possível verificar as CLIs de agentes.",
+    "retry": "Tentar novamente",
+    "loading": "Verificando CLIs de agentes…",
+    "subscription": "Usar minha assinatura",
+    "selectAccount": "Escolha uma conta conectada",
+    "editPlan": "Plano de {{name}}",
+    "planHint": "Escolha uma sugestão ou informe o plano. Apenas o preço salvo entra no custo de assinaturas.",
+    "suggestions": "Planos sugeridos",
+    "choosePlan": "Escolher plano",
+    "planName": "Nome do plano",
+    "monthly": "Preço mensal que você paga (USD)",
+    "unknownPrice": "Deixe em branco se não souber.",
+    "priceRange": "Informe um valor entre 0 e 10.000 USD.",
+    "usageUnknown": "Esta CLI não informa os limites de uso.",
+    "staleAt": "Última atualização em {{time}}",
+    "stale": "Os dados de uso estão desatualizados.",
+    "via": "via {{name}}",
+    "noRole": {
+      "title": "Nenhum — os títulos usam a primeira mensagem",
+      "fast": "Nenhum — a consolidação está desativada"
+    },
+    "acpSetup": "Adicione e revise um agente primeiro.",
+    "detectFailed": "A detecção falhou. Verifique a instalação e tente de novo.",
+    "guarantee": {
+      "approval": {
+        "name": "Aprovação antes de ações sensíveis",
+        "A": "O Koda só pode interromper ações sensíveis depois que elas começam.",
+        "N": "A CLI pode agir sem aguardar sua aprovação."
+      },
+      "scope": {
+        "name": "Limites de arquivos e pastas",
+        "A": "A CLI pode acessar arquivos fora da pasta do projeto antes que o Koda consiga impedi-la.",
+        "N": "O Koda não consegue limitar a CLI à pasta do projeto."
+      },
+      "denylist": {
+        "name": "Comandos e arquivos bloqueados",
+        "A": "O Koda pode detectar comandos ou acessos bloqueados só depois que começam.",
+        "N": "A CLI pode acessar arquivos ou executar comandos da sua lista de bloqueios."
+      },
+      "cli_sandbox": {
+        "name": "Isolamento do processo da CLI",
+        "N": "A CLI pode funcionar sem isolamento próprio no sistema operacional."
+      },
+      "koda_sandbox": {
+        "name": "Isolamento do processo pelo Koda",
+        "N": "Os comandos usam todos os seus privilégios e podem ler ou alterar os dados do Koda, inclusive estas proteções."
+      },
+      "egress": {
+        "name": "Acesso à rede",
+        "A": "Solicitações de rede podem sair do computador antes que o Koda consiga interrompê-las.",
+        "N": "O Koda não consegue impedir que comandos do terminal acessem a rede."
+      },
+      "taint": {
+        "name": "Conteúdo não confiável",
+        "A": "O Koda pode detectar conteúdo não confiável só depois que a CLI age.",
+        "N": "O Koda não garante o bloqueio de conteúdo não confiável."
+      },
+      "loops": {
+        "name": "Ações repetidas",
+        "A": "O Koda interrompe ações repetidas depois de detectá-las.",
+        "N": "O Koda pode não interromper ações repetidas."
+      },
+      "budgets": {
+        "name": "Limites de gastos",
+        "A": "O Koda verifica o custo informado depois da ação e interrompe a execução se ultrapassar o orçamento.",
+        "N": "A CLI pode ultrapassar seu orçamento."
+      },
+      "redaction": {
+        "name": "Ocultação de dados sensíveis",
+        "N": "O Koda oculta dados sensíveis na tela e no armazenamento. A CLI ainda pode vê-los."
+      },
+      "env": {
+        "name": "Variáveis de ambiente",
+        "N": "A CLI pode ver variáveis de ambiente fora do controle do Koda."
+      },
+      "mcp": {
+        "name": "Acesso às ferramentas MCP",
+        "N": "O Koda não consegue aplicar limites a todas as ferramentas MCP acessíveis pela CLI."
+      },
+      "kill": {
+        "name": "Parada de emergência",
+        "A": "O Koda interrompe a CLI e pode encerrar o processo se ela continuar em execução.",
+        "N": "Uma parada de emergência pode deixar processos da CLI em execução."
+      }
+    },
+    "removeAllLogins": "O Koda também apagará todas as pastas de login separadas das CLIs deste provedor.",
+    "removeUnknown": "Esta ação também apaga a pasta de login separada desta conta, se houver. O login do sistema fica no dispositivo.",
+    "usedBy": "Estes agentes usam este login e perderão a seleção de conta se você continuar. {{agents}}",
+    "unpin": "Desvincular e remover",
+    "loginUnavailable": "Este login está indisponível neste computador. Confira o status no Labs e o acesso à conta.",
+    "more": "Mais opções de {{name}}"
+  },
+  "policy": {
+    "saveFirst": "Salve o modelo e a conta antes de alterar as permissões.",
+    "unavailable": "Permissões indisponíveis. Verifique o modelo e tente de novo.",
+    "unsupported": "Este ambiente não oferece este modo de permissão.",
+    "desktop": "Altere esta opção no aplicativo para computador.",
+    "title": "Revisar acesso total",
+    "keep": "Manter {{mode}}",
+    "use": "Usar acesso total",
+    "limits": "Execuções sem supervisão, iniciadas em outros dispositivos ou com dados não confiáveis continuam no modo de edição automática ou em um modo mais restrito.",
+    "legend": "M indica que o Koda verifica antes da ação. O indica que o isolamento da CLI aplica o limite. A indica que o Koda só pode agir depois. N indica que o Koda não pode garantir o limite.",
+    "ownConfig": "Seu login do sistema pode substituir algumas configurações da CLI.",
+    "guarantee": {
+      "full": "Proteção completa",
+      "partial": "Proteção parcial",
+      "minimal": "Proteção mínima",
+      "none": "Sem proteção garantida"
+    },
+    "warning": "Sem garantia do Koda",
+    "defaultTitle": "Usar acesso total por padrão?",
+    "defaultHint": "Esta opção muda o modo padrão. Cada CLI ainda precisa da sua aprovação para os próprios limites em cada computador.",
+    "noCompact": "Este ambiente não oferece compactação.",
+    "resume": "O ambiente pode retomar a sessão.",
+    "newSession": "Este ambiente inicia outra sessão após reiniciar.",
+    "steer": "Você pode redirecionar uma resposta em andamento.",
+    "queue": "As mensagens aguardam o fim da resposta atual.",
+    "compact": "Você pode compactar a conversa.",
+    "assignment": "Modelo e conta atribuídos",
+    "modelMissing": "O modelo do agente está indisponível. Verifique o provedor antes de começar.",
+    "manage": "Gerenciar contas de {{name}}"
+  },
+  "concurrency": {
+    "title": "Ao mesmo tempo",
+    "maxConcurrentRuns": "Agentes trabalhando",
+    "maxConcurrentRunsHint": "Execuções além disso esperam a vez.",
+    "maxInFlight": "Requisições",
+    "maxInFlightHint": "Diminua quando o provedor recusar por excesso de requisições.",
+    "range": "Digite um número de {{min}} a {{max}}."
+  }
+}

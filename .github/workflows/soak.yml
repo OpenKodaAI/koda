@@ -1,0 +1,108 @@
+# Every week: does a day of work leave the memory as it was (`W-soak`, L27 §5.1, B27)? The result is
+# reported and fails nothing. A growth that becomes worse opens an issue.
+name: soak
+
+on:
+  schedule:
+    - cron: '43 4 * * 6'
+  workflow_dispatch:
+
+concurrency:
+  group: soak
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  soak:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # In the environment, because every program can read the arguments of another.
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
+          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+          export GIT_CONFIG_VALUE_0
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # The change as it would be merged: the branch of a fork is not in this repository.
+            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
+            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
+            git checkout -q FETCH_HEAD
+          else
+            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
+          fi
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node node_modules/electron/install.js
+      - uses: actions/cache/restore@v4
+        with:
+          path: perf-history.json
+          key: soak-history-${{ github.run_id }}
+          restore-keys: soak-history-
+      - run: pnpm perf --job soak --runner ci-linux --history perf-history.json
+      - if: always() && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: perf-history.json
+          key: soak-history-${{ github.run_id }}-${{ github.run_attempt }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: soak
+          path: test-results/perf
+
+  # The only job here that may write. It runs one program and nothing of the app.
+  soak-trend:
+    needs: soak
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # In the environment, because every program can read the arguments of another.
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
+          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+          export GIT_CONFIG_VALUE_0
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # The change as it would be merged: the branch of a fork is not in this repository.
+            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
+            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
+            git checkout -q FETCH_HEAD
+          else
+            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
+          fi
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: soak
+          path: test-results/perf
+      - run: node --experimental-strip-types --no-warnings perf/issues.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

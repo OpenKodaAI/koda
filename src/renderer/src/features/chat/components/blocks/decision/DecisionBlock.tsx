@@ -1,0 +1,245 @@
+import { CircleHelp } from 'lucide-react';
+import { type ReactNode, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { PointerOnlyNotice, useAnswerGate, type PointerPress } from '@/features/computer';
+import { PhoneAnswer } from '@/features/phone';
+import { translateMessage } from '@/shared/i18n/translate-message';
+import { cn } from '@/shared/lib/cn';
+import {
+  UNDO_WINDOW_MS,
+  dropHeldAnswer,
+  forgetSentAnswer,
+  holdAnswer,
+  undoHeldAnswer,
+  useAnswerEntry,
+} from '@/shared/lib/deferred-answers';
+import { BlockCard } from '../BlockCard';
+import type { DecisionBlockData } from '../types';
+import { useBlocksT } from '../use-blocks-t';
+import { useControlledBlock } from '../use-controlled-block';
+import { DecisionOptions } from './DecisionOptions';
+import { DecisionResolved } from './DecisionResolved';
+import { localizeDecision } from './localize-decision';
+
+/** How long "Undo" stays after answering (the toast duration). */
+export const UNDO_MS = UNDO_WINDOW_MS;
+
+export interface DecisionBlockProps {
+  block: DecisionBlockData;
+  warning?: ReactNode;
+  onChange?: (next: DecisionBlockData) => void;
+  /**
+   * Answers through the Core: resolves `true` once it took the answer. The first answer wins
+   * there, so the answer is held for the undo window and sent when it closes, or when the person
+   * leaves (L06 §5.11.1, `holdAnswer`); Undo inside the window cancels the send.
+   */
+  onAnswer?: (optionId: string, clickAt?: number) => Promise<boolean>;
+  /** When the request expires (an approval): the undo window never outlives it. */
+  expiresAt?: () => string | null | undefined;
+  /** Smaller variant for the request pinned above the composer: no details inset. */
+  compact?: boolean;
+  /** The smaller variant with its details: they are what the person answers (L23 §5.5, §5.9). */
+  facts?: boolean;
+}
+
+/** The agent asks before acting. Raised, without a border, while pending; one line once answered. */
+export function DecisionBlock({
+  block: raw,
+  warning,
+  onChange,
+  onAnswer,
+  expiresAt,
+  compact,
+  facts = !compact,
+}: DecisionBlockProps) {
+  const { t } = useBlocksT();
+  const { t: tChat } = useTranslation('chat');
+  // A block the Core projected for an approval carries message keys: translate them here.
+  const input = useMemo(
+    () => localizeDecision(raw, (key, params) => tChat(key, params ?? {}), translateMessage),
+    [raw, tChat],
+  );
+  const [block, update] = useControlledBlock(input, onChange, Boolean(onAnswer));
+  // The pinned card arrives translated. The transcript may still carry Core message keys.
+  const warningKey = 'guardrails.detail.nonAtomicHead';
+  const warningLabel = translateMessage({ key: warningKey });
+  const nonAtomicHead = block.id.startsWith('apr_')
+    ? block.details?.find((d) => d.label === warningKey || d.label === warningLabel)
+    : undefined;
+  const details = facts ? block.details?.filter((detail) => detail !== nonAtomicHead) : undefined;
+  const says = details?.filter((detail) => detail.value === '') ?? [];
+  const rows = details?.filter((detail) => detail.value !== '') ?? [];
+  const [undoable, setUndoable] = useState(false);
+  // The option chosen through the Core: shown as answered while held, sent or until the block
+  // comes back resolved. Every view of the request (card, transcript) reads the same entry.
+  const answer = useAnswerEntry<{ optionId: string }>(block.id);
+  const held = answer?.phase === 'held';
+  const timer = useRef<number | undefined>(undefined);
+  const root = useRef<HTMLDivElement>(null);
+  // A block that answers nothing in the Core (gallery, previews) has no rule to follow.
+  const gate = useAnswerGate(block.id, Boolean(onAnswer) && block.resolvedOptionId === undefined);
+  const resolved = block.options.find(
+    (option) => option.id === (block.resolvedOptionId ?? answer?.value.optionId),
+  );
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  // The Core resolved the request while ours waited (another window, an expiry): show that and
+  // say the answer was not sent. Once it is resolved after our answer, the block shows the choice.
+  useEffect(() => {
+    if (block.resolvedOptionId === undefined) return;
+    if (held) dropHeldAnswer(block.id);
+    else if (answer?.phase === 'sent') forgetSentAnswer(block.id);
+  }, [block.id, block.resolvedOptionId, held, answer?.phase]);
+
+  const choose = (optionId: string, press?: PointerPress) => {
+    if (onAnswer) {
+      if (answer) return;
+      const pressed = gate.press(press);
+      if (!pressed) return;
+      const { clickAt } = pressed;
+      const send = () => (clickAt === undefined ? onAnswer(optionId) : onAnswer(optionId, clickAt));
+      holdAnswer(block.id, { optionId }, send, {
+        expiresAt: expiresAt?.() ?? block.expiresAt,
+      });
+      return;
+    }
+    update({ ...block, resolvedOptionId: optionId });
+    setUndoable(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setUndoable(false), UNDO_MS);
+  };
+
+  const undo = () => {
+    window.clearTimeout(timer.current);
+    setUndoable(false);
+    if (onAnswer) {
+      undoHeldAnswer(block.id);
+    } else {
+      const { resolvedOptionId: _answered, ...pending } = block;
+      update(pending);
+    }
+    requestAnimationFrame(() => root.current?.querySelector('button')?.focus());
+  };
+
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (resolved || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)
+      return;
+    const index = Number(event.key) - 1;
+    const option = Number.isInteger(index) ? block.options[index] : undefined;
+    if (!option) return;
+    event.preventDefault();
+    choose(option.id);
+  });
+
+  useEffect(() => {
+    const element = root.current;
+    if (!element) return;
+    const listener = (event: KeyboardEvent) => onKeyDown(event);
+    element.addEventListener('keydown', listener);
+    return () => element.removeEventListener('keydown', listener);
+  }, []);
+
+  if (resolved) {
+    return (
+      <div ref={root}>
+        {warning}
+        <DecisionResolved
+          id={block.id}
+          title={block.title}
+          option={resolved.label}
+          danger={resolved.tone === 'danger'}
+          onUndo={(onAnswer ? held : undoable) ? undo : undefined}
+        />
+      </div>
+    );
+  }
+
+  // What the person agrees to for later is read before the answer, not found in a tooltip.
+  const rule = block.id.startsWith('apr_')
+    ? block.options.find((option) => option.id === 'always-allow')?.description
+    : undefined;
+  const sandboxNotice =
+    compact && block.id.startsWith('apr_')
+      ? block.details?.find((row) => row.label === tChat('pending.noSandbox'))
+      : undefined;
+  return (
+    <BlockCard
+      ref={root}
+      // Pinned above the composer, the card around it already has the title and the elevation.
+      tone={compact ? 'plain' : 'request'}
+      narrow={!compact}
+      role="group"
+      aria-label={block.title}
+      className={cn('flex flex-col', compact ? 'gap-2.5 px-2.5 pt-1 pb-2' : 'gap-3.5 p-4')}
+    >
+      <div className="flex flex-col gap-1">
+        {compact ? null : (
+          <>
+            <p className="flex items-center gap-1.5 text-2xs font-medium text-fg-muted">
+              <CircleHelp strokeWidth={1.75} className="size-3.5 text-warning" aria-hidden />
+              {t('decision.needed')}
+            </p>
+            <h3 className="text-base font-medium text-fg">{block.title}</h3>
+          </>
+        )}
+        {warning}
+        {block.description ? (
+          <p className={cn('text-sm text-fg-secondary', compact && 'line-clamp-2 text-xs')}>
+            {block.description}
+          </p>
+        ) : null}
+      </div>
+      {nonAtomicHead ? (
+        <p className="flex min-w-0 flex-col gap-1 text-sm">
+          <span className="font-medium text-warning">{warningLabel}</span>
+          <code className="text-xs break-all text-fg">{nonAtomicHead.value}</code>
+        </p>
+      ) : null}
+      {says.map(({ label }) => (
+        <p key={label} className={cn('font-medium text-warning', compact ? 'text-xs' : 'text-sm')}>
+          {label}
+        </p>
+      ))}
+      {rows.length ? (
+        <dl
+          className={cn(
+            'grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 border-t border-line',
+            compact ? 'pt-2.5 text-xs' : 'pt-3 text-sm',
+          )}
+        >
+          {rows.map((detail) => (
+            <div key={detail.label} className="contents">
+              <dt className="text-fg-muted">{detail.label}</dt>
+              <dd className="min-w-0 wrap-anywhere text-fg-secondary">{detail.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {sandboxNotice ? (
+        <p className="flex flex-col gap-1 text-xs">
+          <span className="font-medium text-warning">{sandboxNotice.label}</span>
+          <span className="text-fg-secondary">{sandboxNotice.value}</span>
+        </p>
+      ) : null}
+      {rule ? (
+        <p className={cn('wrap-anywhere text-fg-secondary', compact ? 'text-xs' : 'text-sm')}>
+          {rule}
+        </p>
+      ) : null}
+      <PhoneAnswer
+        approvalId={block.id}
+        label={(id) => block.options.find((option) => option.id === id)?.label ?? id}
+      >
+        <PointerOnlyNotice gate={gate} />
+        <DecisionOptions
+          options={block.options}
+          onChoose={choose}
+          pointerOnly={gate.screen && tChat('computer:approval.short')}
+          compact={compact}
+        />
+      </PhoneAnswer>
+    </BlockCard>
+  );
+}

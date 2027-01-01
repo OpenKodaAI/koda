@@ -1,0 +1,15 @@
+{
+  "$comment": "L28 §5.4 behaviour cases: the ten commands with the most renderer call sites, maintained by scripts/contract-top-commands.ts. Seeded from the M1 store migrations (L30 §5.9) while the stores still use the legacy services.",
+  "commands": [
+    "secrets.cancelRequested",
+    "settings.set",
+    "secrets.submitRequested",
+    "conversations.update",
+    "app.revealPath",
+    "approvals.answer",
+    "conversations.create",
+    "guardrails.setBudget",
+    "runs.retry",
+    "secrets.createForm"
+  ]
+}
