@@ -755,9 +755,10 @@ export const showcaseMessages: Message[] = [
       },
       decisionPending,
       decisionDanger,
-      { type: 'artifact', artifactId: 'rune-a1', agentId: 'rune' },
+      // `launch-plan.md` of `shared-files.ts`: the mock Core gives it this id.
+      { type: 'artifact', artifactId: 'art_01JM0CK000000000007J82E5JE', agentId: 'rune' },
       { type: 'agents', agentIds: ['juno', 'pixel'] },
-      { type: 'channel', conversationId: 'ch-pricing' },
+      { type: 'channel', conversationId: 'launch' },
       {
         type: 'file',
         name: 'pricing-page-qa-checklist-final-v2.pdf',

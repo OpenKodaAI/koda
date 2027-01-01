@@ -2,7 +2,7 @@ import type { Artifact } from '@koda/contracts/entities/artifacts';
 import { conversationFiles } from '../../../mocks/shared-files';
 import { fixtureId } from '../kernel';
 import type { MockState } from '../state';
-import { classify, output, revise, type ArtifactRow } from './artifact-library';
+import { classify, output, store, type ArtifactRow } from './artifact-library';
 
 /** Files that the agents of the demo made in a conversation, with their real bytes. */
 export function seedConversationFiles(state: MockState): void {
@@ -18,7 +18,7 @@ export function seedConversationFiles(state: MockState): void {
     const row: ArtifactRow = {
       item: {
         ...type,
-        id: state.kernel.newId('art') as Artifact['id'],
+        id: fixtureId('art', name) as Artifact['id'],
         title: name,
         agentId: agent.id,
         summary,
@@ -32,7 +32,8 @@ export function seedConversationFiles(state: MockState): void {
       },
       versions: [],
     };
-    revise(state, row, 'agent', hash, bytes, mime);
+    store(state, row, 'agent', hash, bytes, mime);
     row.item.updatedAt = at;
+    state.artifacts.set(row.item.id, row);
   }
 }
