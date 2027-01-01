@@ -217,8 +217,6 @@
     "retry": "Tentar de novo"
   },
   "profile": {
-    "save": "Salvar perfil",
-    "saveFailed": "Confira seu nome e e-mail e salve novamente.",
     "choose": "Escolher foto",
     "upload": "Enviar foto",
     "clear": "Remover foto",
@@ -227,7 +225,11 @@
     "uploading": "Enviando foto · {{percent}}%",
     "invalid": "Não foi possível usar esta foto. Escolha uma imagem PNG, JPEG ou WebP e tente novamente.",
     "clearFailed": "Não foi possível remover esta foto. Tente de novo.",
-    "previewFailed": "A prévia da foto está indisponível."
+    "previewFailed": "A prévia da foto está indisponível.",
+    "refused": {
+      "name": "Não foi possível salvar este nome. Tente de novo.",
+      "email": "Não foi possível salvar. Digite um e-mail válido ou deixe vazio."
+    }
   },
   "title": "Configurações",
   "saved": "Salvo",
@@ -1550,7 +1552,7 @@
         "billable": "Só o que um provedor cobra de você.",
         "equivalent": "Também o trabalho em uma assinatura, ao preço da API."
       },
-      "edit": "Mudar {{name}}",
+      "edit": "Alterar {{name}}",
       "enable": "Usar {{name}}",
       "menu": "Ações de {{name}}",
       "remove": "Remover",

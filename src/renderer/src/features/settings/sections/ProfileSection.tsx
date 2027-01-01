@@ -1,78 +1,72 @@
-import type { OutputOf } from '@/services';
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Input } from '@/design-system/primitives';
-import { useQuery, useCommand } from '@/services';
+import { Input } from '@/design-system/primitives';
+import { useCommand, useQuery } from '@/services';
 import { QueryNotice } from '../components/QueryNotice';
 import { SettingGroup } from '../components/SettingGroup';
 import { SettingRow } from '../components/SettingRow';
+import { useSettingsStore } from '../lib/settings-store';
 import { ProfilePhoto } from './ProfilePhoto';
 
-type User = OutputOf<'profile.get'>;
-function profilePatch(user: User, name: string | undefined, email: string | undefined) {
-  return {
-    ...(name !== undefined && name !== user.name ? { name: name.trim() } : {}),
-    ...(email !== undefined && email !== (user.email ?? '') ? { email: email.trim() || null } : {}),
-  };
+interface ProfileFieldProps {
+  /** Row id from the settings index. */
+  id: 'displayName' | 'localEmail';
+  kind: 'name' | 'email';
+  stored: string;
 }
 
-function ProfileFields({ user }: { user: User }) {
+/** Saves when it is left or on Enter; Escape puts back what is stored. A name cannot be empty. */
+function ProfileField({ id, kind, stored }: ProfileFieldProps) {
   const { t } = useTranslation('settings');
   const save = useCommand('profile.update');
-  const [name, setName] = useState<string>();
-  const [email, setEmail] = useState<string>();
-  const pending = save.state === 'pending';
-  const patch = profilePatch(user, name, email);
-  const dirty = Object.keys(patch).length > 0;
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (pending || !dirty) return;
-    const updated = await save.run(patch);
-    if (updated) {
-      setName(undefined);
-      setEmail(undefined);
+  const markSaved = useSettingsStore((state) => state.markSaved);
+  const [draft, setDraft] = useState<string>();
+  const saving = save.state === 'pending';
+  const refused = save.state === 'error' && draft !== undefined;
+  const field = `local-${kind}`;
+
+  async function commit() {
+    if (draft === undefined || saving) return;
+    const text = draft.trim();
+    if (text === stored || (kind === 'name' && !text)) {
+      setDraft(undefined);
+      return;
     }
+    const patch = kind === 'name' ? { name: text } : { email: text || null };
+    if (!(await save.run(patch))) return;
+    setDraft(undefined);
+    markSaved(id);
   }
+
   return (
-    <form onSubmit={(event) => void submit(event)}>
-      <SettingRow id="displayName" htmlFor="local-name">
-        <Input
-          id="local-name"
-          autoComplete="name"
-          required
-          maxLength={80}
-          value={name ?? user.name}
-          disabled={pending}
-          onChange={(event) => setName(event.target.value)}
-        />
-      </SettingRow>
-      <SettingRow id="localEmail" htmlFor="local-email">
-        <Input
-          id="local-email"
-          autoComplete="email"
-          type="email"
-          maxLength={254}
-          value={email ?? user.email ?? ''}
-          disabled={pending}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-      </SettingRow>
-      <div className="flex items-center justify-end gap-2 py-2">
-        {save.state === 'error' && (
-          <span className="text-xs text-danger" role="alert">
-            {t('profile.saveFailed')}
-          </span>
-        )}
-        {save.state === 'saved' && !dirty && (
-          <span role="status" className="text-xs text-fg-muted">
-            {t('saved')}
-          </span>
-        )}
-        <Button type="submit" disabled={pending || !dirty || !(name ?? user.name).trim()}>
-          {t('profile.save')}
-        </Button>
-      </div>
-    </form>
+    <SettingRow
+      id={id}
+      htmlFor={field}
+      below={
+        refused ? (
+          <p id={`${field}-error`} role="alert" className="text-xs text-danger">
+            {t(`profile.refused.${kind}`)}
+          </p>
+        ) : null
+      }
+    >
+      <Input
+        id={field}
+        type={kind === 'email' ? 'email' : 'text'}
+        autoComplete={kind}
+        maxLength={kind === 'email' ? 254 : 80}
+        value={draft ?? stored}
+        readOnly={saving}
+        invalid={refused}
+        aria-describedby={refused ? `${field}-error` : undefined}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={() => void commit()}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') void commit();
+          if (event.key === 'Escape') setDraft(undefined);
+        }}
+      />
+    </SettingRow>
   );
 }
 
@@ -82,7 +76,8 @@ export function ProfileSection() {
   return (
     <SettingGroup id="localProfile">
       <ProfilePhoto user={profile.data} />
-      <ProfileFields user={profile.data} />
+      <ProfileField id="displayName" kind="name" stored={profile.data.name} />
+      <ProfileField id="localEmail" kind="email" stored={profile.data.email ?? ''} />
     </SettingGroup>
   );
 }

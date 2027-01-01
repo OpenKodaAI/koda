@@ -217,8 +217,6 @@
     "retry": "Retry"
   },
   "profile": {
-    "save": "Save profile",
-    "saveFailed": "Check your name and email, then save again.",
     "choose": "Choose photo",
     "upload": "Upload photo",
     "clear": "Remove photo",
@@ -227,7 +225,11 @@
     "uploading": "Uploading photo · {{percent}}%",
     "invalid": "Couldn’t use this photo. Choose a PNG, JPEG or WebP image and try again.",
     "clearFailed": "Couldn’t remove this photo. Try again.",
-    "previewFailed": "The photo preview is unavailable."
+    "previewFailed": "The photo preview is unavailable.",
+    "refused": {
+      "name": "Couldn’t save this name. Try again.",
+      "email": "Couldn’t save this. Enter a valid email or leave it empty."
+    }
   },
   "title": "Settings",
   "saved": "Saved",
