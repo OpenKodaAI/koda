@@ -54,7 +54,7 @@ export function GitSection() {
         </SettingRow>
       </SettingGroup>
 
-      <SettingGroup id="folders">
+      <SettingGroup advanced id="folders">
         {local &&
           (['projectsFolder', 'worktreePath'] as const).map((key) => (
             <SettingRow key={key} id={key} htmlFor={`setting-${key}`}>
@@ -90,7 +90,7 @@ export function GitSection() {
         {local && (
           <SettingRow id="autoCleanupWorktrees">
             <Select<SettingsValues['autoCleanupWorktrees']>
-              className="w-44"
+              variant="plain"
               value={s.autoCleanupWorktrees}
               disabled={!s.loaded}
               onValueChange={(autoCleanupWorktrees) =>
@@ -103,7 +103,7 @@ export function GitSection() {
         )}
         <SettingRow id="autoFetch">
           <Select<SettingsValues['autoFetch']>
-            className="w-44"
+            variant="plain"
             value={s.autoFetch}
             onValueChange={(autoFetch) => save.settings('autoFetch', { autoFetch })}
             options={FETCH.map((value) => ({ value, label: t(`options.fetch.${value}`) }))}

@@ -58,7 +58,7 @@ function WayIn({ status, remote }: { status: RemoteStatus; remote: ReturnType<ty
   const switching = enable.state === 'pending' || disable.state === 'pending';
   const error = remote.error ?? (status.enabled ? disable.error : enable.error);
   return (
-    <SettingGroup untitled id="remoteAccess">
+    <SettingGroup id="remoteAccess">
       <SettingRow
         id="remoteEnabled"
         below={

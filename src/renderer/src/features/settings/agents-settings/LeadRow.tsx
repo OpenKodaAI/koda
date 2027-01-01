@@ -38,7 +38,7 @@ export function LeadRow({ leadId, write }: LeadRowProps) {
           }
           disabled={!agents}
           aria-label={t('rows.workspaceLead.label')}
-          className="w-52"
+          variant="plain"
         />
       )}
     </SettingRow>

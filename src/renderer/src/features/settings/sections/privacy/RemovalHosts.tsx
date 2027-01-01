@@ -22,7 +22,7 @@ export function RemovalHosts({ names, forget, disabled, onForget }: RemovalHosts
   return (
     <section
       aria-label={t('removal.hosts')}
-      className="flex flex-col gap-3 rounded-md border border-line p-3"
+      className="flex flex-col gap-3 rounded-xl bg-surface p-4"
     >
       <p>{t('removal.hostsText', { hosts: list })}</p>
       {owed.length > 0 ? <OwedList hosts={owed} onAbandon={setAsked} /> : null}

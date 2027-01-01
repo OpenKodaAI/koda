@@ -25,8 +25,7 @@ export function EscalationRows() {
       <SettingRow id="escalateAfterMinutes">
         {known ? (
           <Select
-            size="md"
-            className="w-44"
+            variant="plain"
             value={value === null ? NEVER : String(value)}
             onValueChange={(next) =>
               void write('escalateAfterMinutes', KEY, next === NEVER ? null : Number(next))

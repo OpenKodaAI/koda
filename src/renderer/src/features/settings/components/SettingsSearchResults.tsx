@@ -39,7 +39,7 @@ export function SettingsSearchResults({ query, sections, onClear }: SettingsSear
   return (
     <div className="flex flex-col gap-10">
       {sections.map((section) => (
-        <SettingsSectionView key={section} section={section} compact />
+        <SettingsSectionView key={section} section={section} titled />
       ))}
     </div>
   );

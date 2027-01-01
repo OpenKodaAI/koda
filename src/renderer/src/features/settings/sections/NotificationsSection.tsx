@@ -83,7 +83,7 @@ export function NotificationsSection() {
         </SettingRow>
       </SettingGroup>
 
-      <SettingGroup id="escalation">
+      <SettingGroup advanced id="escalation">
         <EscalationRows />
       </SettingGroup>
     </>

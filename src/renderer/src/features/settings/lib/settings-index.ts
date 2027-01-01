@@ -22,20 +22,50 @@ export type SettingsSectionId =
   | 'privacy'
   | 'about';
 
-/** The list of sections, in the groups that people look for them in. */
-export const settingsNavGroups = [
-  {
-    id: 'you',
-    sections: ['general', 'appearance', 'language', 'notifications', 'shortcuts', 'profile'],
-  },
-  { id: 'team', sections: ['agents', 'safety', 'computer', 'memory', 'tasks', 'automations'] },
-  { id: 'connections', sections: ['providers', 'labs', 'integrations', 'git', 'hosts', 'remote'] },
-  { id: 'koda', sections: ['privacy', 'about'] },
+/**
+ * The pages of the settings, as the words of the list on the left. A page has one or more sections
+ * under each other, so a person looks in twelve places and not in twenty. Links go to a section.
+ */
+export const settingsPages = [
+  { id: 'general', sections: ['profile', 'general', 'language'] },
+  { id: 'appearance', sections: ['appearance'] },
+  { id: 'notifications', sections: ['notifications'] },
+  { id: 'shortcuts', sections: ['shortcuts'] },
+  { id: 'agents', sections: ['agents', 'memory', 'automations'] },
+  { id: 'safety', sections: ['safety'] },
+  { id: 'computer', sections: ['computer'] },
+  { id: 'providers', sections: ['providers', 'labs'] },
+  { id: 'integrations', sections: ['integrations', 'git', 'tasks'] },
+  { id: 'devices', sections: ['hosts', 'remote'] },
+  { id: 'privacy', sections: ['privacy'] },
+  { id: 'about', sections: ['about'] },
 ] as const satisfies readonly { id: string; sections: readonly SettingsSectionId[] }[];
 
-export const settingsSections: SettingsSectionId[] = settingsNavGroups.flatMap(
-  (group): readonly SettingsSectionId[] => group.sections,
+export type SettingsPageId = (typeof settingsPages)[number]['id'];
+
+/** A little room before these pages: you, your agents, what they use, and Koda itself. */
+export const settingsBreaks: ReadonlySet<SettingsPageId> = new Set([
+  'agents',
+  'providers',
+  'privacy',
+]);
+
+export const settingsSections: SettingsSectionId[] = settingsPages.flatMap(
+  (page): readonly SettingsSectionId[] => page.sections,
 );
+
+const sectionsOf = (page: (typeof settingsPages)[number]): readonly SettingsSectionId[] =>
+  page.sections;
+
+/** The page that a section stands on. */
+export const pageOf = (section: SettingsSectionId) =>
+  settingsPages.find((page) => sectionsOf(page).includes(section)) ?? settingsPages[0];
+
+/** The section to go to on its page, unless the link means the page itself. */
+export function linkedSection(section: SettingsSectionId): SettingsSectionId | undefined {
+  const page = pageOf(section);
+  return section === page.id || section === page.sections[0] ? undefined : section;
+}
 
 export function isSectionId(value: string | undefined): value is SettingsSectionId {
   return settingsSections.includes(value as SettingsSectionId);
@@ -79,9 +109,8 @@ export const settingsIndex: SettingEntry[] = [
   ...rows('computer', 'browserProfiles', ['browserProfiles']),
   ...rows('computer', 'signIns', ['signIns']),
   ...rows('appearance', 'theme', ['theme']),
-  ...rows('appearance', 'layout', ['density', 'fontSize', 'chatWidth']),
+  ...rows('appearance', 'layout', ['density', 'fontSize', 'chatWidth', 'usageDisplay']),
   ...rows('appearance', 'motion', ['animateMascots', 'reduceMotion']),
-  ...rows('appearance', 'statusBar', ['usageDisplay', 'statusBarDetail']),
   ...rows('language', 'language', ['language', 'dateFormat', 'timeFormat', 'timezone']),
   ...rows('notifications', 'events', ['needsYou', 'finished', 'failed', 'mentions']),
   ...rows('notifications', 'delivery', ['sounds', 'doNotDisturb', 'badge']),

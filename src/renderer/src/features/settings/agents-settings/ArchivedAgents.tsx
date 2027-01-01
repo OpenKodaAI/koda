@@ -15,7 +15,7 @@ export function ArchivedAgents() {
       toast({ tone: 'success', title: t('agentSettings.archived.restored', { name }) });
   };
   return (
-    <SettingGroup id="archivedAgents" description={t('rows.archivedAgents.description')}>
+    <SettingGroup advanced id="archivedAgents" description={t('rows.archivedAgents.description')}>
       <GroupNotice query={list}>
         {list.items.length === 0 ? (
           <p className="py-4 text-sm text-fg-muted">{t('agentSettings.archived.empty')}</p>

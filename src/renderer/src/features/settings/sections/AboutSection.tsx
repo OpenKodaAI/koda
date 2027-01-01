@@ -22,17 +22,14 @@ export function AboutSection() {
   return (
     <>
       {search.matches === null ? (
-        <div className="flex flex-col items-center gap-3 rounded-lg bg-surface px-6 py-8 text-center">
+        <div className="flex flex-col items-center gap-3 pt-2 pb-4 text-center">
           <img src={logo} alt="" className="size-20" />
           <div className="flex flex-col gap-1">
             <h3 className="text-2xl font-semibold tracking-tight text-fg">Koda</h3>
             <p className="text-sm text-fg-muted">{t('common:app.tagline')}</p>
           </div>
           {core.status === 'ready' ? (
-            <span
-              data-testid="core-info"
-              className="rounded-full border border-line px-2.5 py-0.5 font-mono text-xs text-fg-secondary"
-            >
+            <span data-testid="core-info" className="font-mono text-xs text-fg-muted">
               {t('about.coreVersion', {
                 version: core.info.coreVersion,
                 contract: core.info.contractVersion,
@@ -41,7 +38,7 @@ export function AboutSection() {
           ) : core.status === 'error' ? (
             <span className="font-mono text-xs text-fg-muted">{t('about.coreUnavailable')}</span>
           ) : core.status === 'unavailable' && status.data ? (
-            <span className="rounded-full border border-line px-2.5 py-0.5 font-mono text-xs text-fg-secondary">
+            <span className="font-mono text-xs text-fg-muted">
               {t('about.version', { version: status.data.version })}
             </span>
           ) : (

@@ -3,7 +3,7 @@ import { BrandIcon } from '@/design-system/brands';
 import { integrationHref, McpRuntimes } from '@/features/integrations';
 import { useDataLayer } from '@/services';
 import { useGitIntegrations } from '@/services/integrations';
-import { ConnectedStrip } from '../components/ConnectedStrip';
+import { ConnectedList } from '../components/ConnectedList';
 import { SettingGroup } from '../components/SettingGroup';
 import { SettingRow } from '../components/SettingRow';
 import { SettingSwitch } from '../components/SettingSwitch';
@@ -35,14 +35,13 @@ export function IntegrationsSection() {
         <SettingRow
           bare
           id="integrationsList"
-          className="py-0"
           below={
-            <ConnectedStrip
+            <ConnectedList
               items={items}
               unavailable={integrations.status === 'unavailable' || integrations.status === 'error'}
-              countLabel={(count) => t('summary.integrations', { count })}
-              linkTo="/integrations"
-              linkLabel={t('summary.manage')}
+              workingLabel={t('common:status.connected')}
+              addTo="/integrations"
+              addLabel={t('summary.addIntegration')}
             />
           }
         />
@@ -56,7 +55,7 @@ export function IntegrationsSection() {
         </SettingRow>
       </SettingGroup>
       {layer.target !== 'pwa' && (
-        <SettingGroup id="mcpRuntimes">
+        <SettingGroup advanced id="mcpRuntimes">
           <McpRuntimes untitled />
         </SettingGroup>
       )}

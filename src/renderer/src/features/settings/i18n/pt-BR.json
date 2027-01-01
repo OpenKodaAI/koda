@@ -253,32 +253,23 @@
     "hosts": "Hosts",
     "computer": "Uso do computador"
   },
-  "sectionDescriptions": {
-    "shortcuts": "Clique em um atalho para gravar outro.",
-    "privacy": "O que o Koda guarda e o que sai da sua máquina.",
-    "tasks": "De onde vêm as tarefas, além do Koda.",
-    "safety": "O que os agentes podem fazer sozinhos e o que os faz parar.",
-    "remote": "Use o Koda pelo celular, enquanto este computador faz o trabalho.",
-    "hosts": "Computadores em que os agentes podem trabalhar por SSH."
-  },
   "groups": {
-    "memorySearch": "Pesquisa",
-    "reading": "Leitura e organização",
+    "memorySearch": "Memória",
+    "reading": "Leitura",
     "earlier": "Configurações de uma versão anterior",
-    "localProfile": "Dados pessoais",
-    "startup": "Inicialização",
+    "localProfile": "Você",
+    "startup": "Ao abrir o Koda",
     "conversations": "Conversas",
-    "workspace": "Espaço de trabalho",
+    "workspace": "Arquivos",
     "theme": "Tema",
     "layout": "Layout",
     "motion": "Movimento",
-    "statusBar": "Barra de status",
-    "language": "Idioma",
+    "language": "Idioma e região",
     "events": "Eventos",
     "delivery": "Entrega",
     "providers": "Provedores",
     "integrations": "Integrações",
-    "profiles": "Perfis",
+    "profiles": "Perfis do Git",
     "commits": "Branches, commits e pull requests",
     "diagnostics": "Diagnóstico",
     "storage": "Armazenamento",
@@ -287,43 +278,43 @@
     "imageHosts": "Imagens que carregam sem perguntar",
     "backups": "Backups",
     "agentRuntimes": "CLIs de agentes",
-    "taskSources": "Fontes",
-    "automationLimits": "Limites e agenda",
-    "automationEvents": "Eventos dos apps conectados",
+    "taskSources": "Issues como tarefas",
+    "automationLimits": "Limites das automações",
+    "automationEvents": "Com que frequência procurar eventos",
     "automationWebhooks": "Webhooks",
-    "escalation": "Dispositivos pareados",
+    "escalation": "Quando você estiver longe",
     "killSwitch": "Interruptor de emergência",
     "integrity": "Integridade",
     "guardrailRules": "Regras",
     "egressHosts": "Hosts que os comandos podem acessar",
     "safetyBudgets": "Orçamentos",
     "approvalExpiry": "Por quanto tempo as aprovações ficam abertas",
-    "runLimits": "Limites",
+    "runLimits": "Limites das execuções",
     "sandbox": "Sandbox",
     "decisionLog": "Registro de decisões",
     "runs": "Execuções",
-    "agentTools": "Ferramentas",
-    "channelLimits": "Canais",
+    "agentTools": "Limites das ferramentas",
+    "channelLimits": "Limites dos canais",
     "archivedAgents": "Agentes arquivados",
     "computerBrowser": "Navegador",
     "computerScreen": "Este computador",
     "browserProfiles": "Perfis do navegador",
     "signIns": "Acessos salvos",
-    "remoteAccess": "Acesso",
-    "remoteDevices": "Dispositivos",
-    "remoteWebhooks": "Webhooks",
-    "sshHosts": "Computadores",
+    "remoteAccess": "Acesso remoto",
+    "remoteDevices": "Dispositivos pareados",
+    "remoteWebhooks": "Endereço dos webhooks",
+    "sshHosts": "Computadores por SSH",
     "owedHosts": "Ainda falta limpar",
     "vault": "Cofre",
     "securityLog": "Registro de segurança",
     "trustedFolders": "Pastas confiáveis",
-    "providerNetwork": "Requisições",
-    "hostTimes": "Limites de tempo",
+    "providerNetwork": "Chamadas aos provedores",
+    "hostTimes": "Limites de tempo dos hosts",
     "browserLimits": "Limites do navegador",
     "screenLimits": "Limites neste computador",
     "runtimeLimits": "Limites de processos",
     "maintenance": "Manutenção",
-    "folders": "Pastas e worktrees",
+    "folders": "Pastas, worktrees e terminal",
     "mcpRuntimes": "Programas para servidores MCP"
   },
   "rows": {
@@ -421,9 +412,6 @@
     },
     "usageDisplay": {
       "label": "Mostrar uso como"
-    },
-    "statusBarDetail": {
-      "label": "Detalhe da barra de status"
     },
     "language": {
       "label": "Idioma"
@@ -974,10 +962,6 @@
       "used": "Usado",
       "remaining": "Restante"
     },
-    "statusBar": {
-      "compact": "Compacta",
-      "detailed": "Detalhada"
-    },
     "dateFormat": {
       "auto": "Segue o idioma",
       "dmy": "Dia / mês / ano",
@@ -1003,11 +987,6 @@
     "hour": "{{hour}}h"
   },
   "preview": {
-    "used": "{{value}} usado",
-    "left": "{{value}} restante",
-    "running_one": "{{count}} trabalhando",
-    "running_other": "{{count}} trabalhando",
-    "resets": "renova em {{time}}",
     "sent": "Enviado ao sistema. Se nada aparecer, permita as notificações do Koda nas configurações do sistema.",
     "blocked": "Seu sistema não deixa o Koda mostrar notificações. Permita nas configurações do sistema. A caixa de entrada continua recebendo tudo.",
     "noSystem": "As notificações do sistema precisam do app do Koda no computador.",
@@ -1106,11 +1085,8 @@
       "local": "Local"
     },
     "needsAttention": "Requer atenção",
-    "manage": "Gerenciar",
-    "providers_one": "{{count}} provedor conectado",
-    "providers_other": "{{count}} provedores conectados",
-    "integrations_one": "{{count}} integração conectada",
-    "integrations_other": "{{count}} integrações conectadas"
+    "addProvider": "Adicionar provedor",
+    "addIntegration": "Conectar algo"
   },
   "confirm": {
     "deleteTitle": "Apagar todos os dados?",
@@ -2016,10 +1992,18 @@
       }
     }
   },
-  "nav": {
-    "you": "Você",
-    "team": "Agentes",
-    "connections": "Conexões",
-    "koda": "Koda"
+  "pages": {
+    "general": "Geral",
+    "appearance": "Aparência",
+    "notifications": "Notificações",
+    "shortcuts": "Atalhos",
+    "agents": "Agentes",
+    "safety": "Segurança",
+    "computer": "Uso do computador",
+    "providers": "Provedores",
+    "integrations": "Integrações",
+    "devices": "Dispositivos",
+    "privacy": "Privacidade e dados",
+    "about": "Sobre"
   }
 }

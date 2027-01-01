@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import type { Density } from '@/domain';
 import { SegmentedControl, Slider } from '@/design-system/primitives';
 import { fontSizeRange, usePreferences, type ChatWidth } from '@/shared/preferences';
-import { StatusBarPreview } from '../appearance/StatusBarPreview';
 import { ThemeCards } from '../appearance/ThemeCards';
 import { SettingGroup } from '../components/SettingGroup';
 import { SettingRow } from '../components/SettingRow';
@@ -63,6 +62,17 @@ export function AppearanceSection() {
             aria-label={t('rows.chatWidth.label')}
           />
         </SettingRow>
+        <SettingRow id="usageDisplay">
+          <SegmentedControl<'used' | 'remaining'>
+            value={prefs.usageDisplay}
+            onValueChange={(usageDisplay) => save.preferences('usageDisplay', { usageDisplay })}
+            options={(['used', 'remaining'] as const).map((value) => ({
+              value,
+              label: t(`options.usage.${value}`),
+            }))}
+            aria-label={t('rows.usageDisplay.label')}
+          />
+        </SettingRow>
       </SettingGroup>
 
       <SettingGroup id="motion">
@@ -80,33 +90,6 @@ export function AppearanceSection() {
             rowId="reduceMotion"
             checked={prefs.reduceMotion}
             onCheckedChange={(reduceMotion) => save.preferences('reduceMotion', { reduceMotion })}
-          />
-        </SettingRow>
-      </SettingGroup>
-
-      <SettingGroup id="statusBar">
-        <SettingRow id="usageDisplay">
-          <SegmentedControl<'used' | 'remaining'>
-            value={prefs.usageDisplay}
-            onValueChange={(usageDisplay) => save.preferences('usageDisplay', { usageDisplay })}
-            options={(['used', 'remaining'] as const).map((value) => ({
-              value,
-              label: t(`options.usage.${value}`),
-            }))}
-            aria-label={t('rows.usageDisplay.label')}
-          />
-        </SettingRow>
-        <SettingRow id="statusBarDetail" below={<StatusBarPreview />}>
-          <SegmentedControl<'compact' | 'detailed'>
-            value={prefs.statusBarDetail}
-            onValueChange={(statusBarDetail) =>
-              save.preferences('statusBarDetail', { statusBarDetail })
-            }
-            options={(['compact', 'detailed'] as const).map((value) => ({
-              value,
-              label: t(`options.statusBar.${value}`),
-            }))}
-            aria-label={t('rows.statusBarDetail.label')}
           />
         </SettingRow>
       </SettingGroup>

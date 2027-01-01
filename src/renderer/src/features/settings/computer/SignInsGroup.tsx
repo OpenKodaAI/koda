@@ -25,7 +25,7 @@ export function SignInsGroup() {
           <p className="py-3 text-xs text-fg-secondary">
             {t('computer.signIn.hosts')} {t('computer:vault_on_host_risk')}
           </p>
-          <ul className="flex flex-col divide-y divide-line">
+          <ul className="flex flex-col">
             {entries.map((entry) => (
               <SignInRow key={entry.id} entry={entry} />
             ))}

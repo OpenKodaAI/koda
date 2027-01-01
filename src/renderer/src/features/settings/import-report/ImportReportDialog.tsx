@@ -63,7 +63,7 @@ export function ImportReportDialog({
       })}
       closeLabel={t('common:actions.close')}
     >
-      <ul className="flex flex-col divide-y divide-line text-sm text-fg">
+      <ul className="flex flex-col text-sm text-fg">
         {groups.map((group) => {
           const named = names(group);
           // The CLIs share one row in Settings.

@@ -29,10 +29,10 @@ export function LanguageSection() {
 
   return (
     <>
-      <SettingGroup untitled id="language">
+      <SettingGroup id="language">
         <SettingRow id="language">
           <Select<Locale>
-            className="w-52"
+            variant="plain"
             value={s.locale}
             onValueChange={(value) => save.preferences('language', { locale: value })}
             options={[
@@ -44,7 +44,7 @@ export function LanguageSection() {
         </SettingRow>
         <SettingRow id="dateFormat">
           <Select<AppPreferences['dateFormat']>
-            className="w-52"
+            variant="plain"
             value={s.dateFormat}
             onValueChange={(dateFormat) => save.preferences('dateFormat', { dateFormat })}
             options={DATE_FORMATS.map((value) => ({
@@ -68,7 +68,7 @@ export function LanguageSection() {
         </SettingRow>
         <SettingRow id="timezone">
           <Select
-            className="w-52"
+            variant="plain"
             value={s.timezone}
             onValueChange={(timezone) => save.preferences('timezone', { timezone })}
             options={ZONES.map((zone) => ({

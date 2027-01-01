@@ -70,7 +70,7 @@ export function GeneralSection() {
         </SettingRow>
         <SettingRow id="landingPage">
           <Select<SettingsValues['landingPage']>
-            className="w-44"
+            variant="plain"
             value={s.landingPage}
             onValueChange={(landingPage) => save.settings('landingPage', { landingPage })}
             options={LANDING.map((value) => ({ value, label: t(`options.landing.${value}`) }))}
@@ -112,7 +112,7 @@ export function GeneralSection() {
           }
         >
           <Select<PermissionMode>
-            className="w-44"
+            variant="plain"
             value={s.permissionMode}
             onValueChange={(permissionMode) => {
               if (permissionMode === 'full-access') {

@@ -22,14 +22,16 @@ async function openProviders() {
 it('names the plan of a provider, never the object that holds it', async () => {
   const { container } = await openProviders();
   const plan = screen.getByRole('link', { name: /^Anthropic/ });
-  expect(plan).toHaveAccessibleName('Anthropic · 3 models · Max 20x');
+  expect(plan).toHaveAccessibleName(/Anthropic\s*3 models · Max 20x/);
   expect(plan.getAttribute('href')).toMatch(/^\/providers\?provider=/);
   expect(container.innerHTML).not.toContain('[object');
 });
 
-it('R5811: gives a line only to what needs a person', async () => {
+it('R5811: says what is wrong only with what needs a person, and puts it first', async () => {
   await openProviders();
   const broken = screen.getByRole('link', { name: /^OpenRouter/ });
   expect(within(broken).getByText('Error')).toBeVisible();
+  expect(screen.getAllByRole('link')[0]).toBe(broken);
+  expect(screen.getAllByText('Error')).toHaveLength(1);
   expect(screen.queryByText('Mistral')).toBeNull();
 });

@@ -46,7 +46,7 @@ describe('Settings → Agents (L26 §5.1)', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('from 1 to 32');
     await h.user.clear(limit);
     await h.user.type(limit, '4{Enter}');
-    await unfold('Channels');
+    await unfold('Channel limits');
     const depth = screen.getByRole('textbox', { name: 'Levels of delegation' });
     await h.user.clear(depth);
     await h.user.type(depth, '1{Enter}');
@@ -66,6 +66,7 @@ describe('Settings → Agents (L26 §5.1)', () => {
       if (last) last.state = 'archived';
     });
     const name = h.core.state.agents.at(-1)?.name ?? '?';
+    await unfold('Archived agents');
     await h.user.click(await screen.findByRole('button', { name: `Bring back ${name}` }));
     expect(await screen.findByText('No agent is archived.')).toBeInTheDocument();
     expect(h.core.state.agents.at(-1)?.state).toBe('active');

@@ -55,10 +55,7 @@ function SecurityLogDialog({ onClose }: { onClose: () => void }) {
         {log.items.length === 0 ? (
           <p className="text-sm text-fg-muted">{t('securityLog.empty')}</p>
         ) : (
-          <ul
-            aria-label={t('rows.securityLog.label')}
-            className="flex flex-col divide-y divide-line"
-          >
+          <ul aria-label={t('rows.securityLog.label')} className="flex flex-col">
             {log.items.map((row) => {
               const { title, facts } = textOf(row);
               return (

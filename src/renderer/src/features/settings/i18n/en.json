@@ -253,32 +253,23 @@
     "hosts": "Hosts",
     "computer": "Computer use"
   },
-  "sectionDescriptions": {
-    "shortcuts": "Click a shortcut to record a new one.",
-    "privacy": "What Koda stores and what leaves your machine.",
-    "tasks": "Where tasks come from besides Koda.",
-    "safety": "What agents may do on their own, and what stops them.",
-    "remote": "Use Koda from your phone, while this computer does the work.",
-    "hosts": "Computers that agents can work on over SSH."
-  },
   "groups": {
-    "memorySearch": "Search",
-    "reading": "Reading and organization",
+    "memorySearch": "Memory",
+    "reading": "Reading",
     "earlier": "Settings from an earlier version",
-    "localProfile": "Personal details",
-    "startup": "Startup",
+    "localProfile": "You",
+    "startup": "When Koda opens",
     "conversations": "Conversations",
-    "workspace": "Workspace",
+    "workspace": "Files",
     "theme": "Theme",
     "layout": "Layout",
     "motion": "Motion",
-    "statusBar": "Status bar",
-    "language": "Language",
+    "language": "Language and region",
     "events": "Events",
     "delivery": "Delivery",
     "providers": "Providers",
     "integrations": "Integrations",
-    "profiles": "Profiles",
+    "profiles": "Git profiles",
     "commits": "Branches, commits and pull requests",
     "diagnostics": "Diagnostics",
     "storage": "Storage",
@@ -287,43 +278,43 @@
     "imageHosts": "Images that load without asking",
     "backups": "Backups",
     "agentRuntimes": "Agent CLIs",
-    "taskSources": "Sources",
-    "automationLimits": "Limits and schedule",
-    "automationEvents": "Events of connected apps",
+    "taskSources": "Issues as tasks",
+    "automationLimits": "Automation limits",
+    "automationEvents": "How often to look for events",
     "automationWebhooks": "Webhooks",
-    "escalation": "Paired devices",
+    "escalation": "When you are away",
     "killSwitch": "Kill switch",
     "integrity": "Integrity",
     "guardrailRules": "Rules",
     "egressHosts": "Hosts that commands may reach",
     "safetyBudgets": "Budgets",
     "approvalExpiry": "How long approvals stay open",
-    "runLimits": "Limits",
+    "runLimits": "Run limits",
     "sandbox": "Sandbox",
     "decisionLog": "Decision log",
     "runs": "Runs",
-    "agentTools": "Tools",
-    "channelLimits": "Channels",
+    "agentTools": "Tool limits",
+    "channelLimits": "Channel limits",
     "archivedAgents": "Archived agents",
     "computerBrowser": "Browser",
     "computerScreen": "This computer",
     "browserProfiles": "Browser profiles",
     "signIns": "Saved sign-ins",
-    "remoteAccess": "Access",
-    "remoteDevices": "Devices",
-    "remoteWebhooks": "Webhooks",
-    "sshHosts": "Computers",
+    "remoteAccess": "Remote access",
+    "remoteDevices": "Paired devices",
+    "remoteWebhooks": "Webhook address",
+    "sshHosts": "Computers over SSH",
     "owedHosts": "Still to clean up",
     "vault": "Vault",
     "securityLog": "Security log",
     "trustedFolders": "Trusted folders",
-    "providerNetwork": "Requests",
-    "hostTimes": "Time limits",
+    "providerNetwork": "Requests to providers",
+    "hostTimes": "Time limits of hosts",
     "browserLimits": "Browser limits",
     "screenLimits": "Limits on this computer",
     "runtimeLimits": "Process limits",
     "maintenance": "Maintenance",
-    "folders": "Folders and worktrees",
+    "folders": "Folders, worktrees and terminal",
     "mcpRuntimes": "Programs for MCP servers"
   },
   "rows": {
@@ -421,9 +412,6 @@
     },
     "usageDisplay": {
       "label": "Usage shown as"
-    },
-    "statusBarDetail": {
-      "label": "Status bar detail"
     },
     "language": {
       "label": "Language"
@@ -974,10 +962,6 @@
       "used": "Used",
       "remaining": "Remaining"
     },
-    "statusBar": {
-      "compact": "Compact",
-      "detailed": "Detailed"
-    },
     "dateFormat": {
       "auto": "Follows the language",
       "dmy": "Day / month / year",
@@ -1003,11 +987,6 @@
     "hour": "{{hour}}h"
   },
   "preview": {
-    "used": "{{value}} used",
-    "left": "{{value}} left",
-    "running_one": "{{count}} running",
-    "running_other": "{{count}} running",
-    "resets": "resets in {{time}}",
     "sent": "Sent to your system. If nothing appears, allow notifications of Koda in the settings of your system.",
     "blocked": "Your system does not let Koda show notifications. Allow them in the settings of your system. The inbox still gets everything.",
     "noSystem": "Notifications of the system need the Koda app on your computer.",
@@ -1106,11 +1085,8 @@
       "local": "Local"
     },
     "needsAttention": "Needs attention",
-    "manage": "Manage",
-    "providers_one": "{{count}} provider connected",
-    "providers_other": "{{count}} providers connected",
-    "integrations_one": "{{count}} integration connected",
-    "integrations_other": "{{count}} integrations connected"
+    "addProvider": "Add a provider",
+    "addIntegration": "Connect something"
   },
   "confirm": {
     "deleteTitle": "Delete all data?",
@@ -2016,10 +1992,18 @@
       }
     }
   },
-  "nav": {
-    "you": "You",
-    "team": "Agents",
-    "connections": "Connections",
-    "koda": "Koda"
+  "pages": {
+    "general": "General",
+    "appearance": "Appearance",
+    "notifications": "Notifications",
+    "shortcuts": "Shortcuts",
+    "agents": "Agents",
+    "safety": "Safety",
+    "computer": "Computer use",
+    "providers": "Providers",
+    "integrations": "Integrations",
+    "devices": "Devices",
+    "privacy": "Privacy & data",
+    "about": "About"
   }
 }

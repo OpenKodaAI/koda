@@ -37,7 +37,7 @@ export function DecisionLogDialog({ onClose }: { onClose: () => void }) {
         {log.items.length === 0 ? (
           <p className="text-sm text-fg-muted">{t('safety.log.empty')}</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-line">
+          <ul className="flex flex-col">
             {log.items.map((row) => (
               <li key={row.id} className="flex flex-col gap-0.5 py-2">
                 <div className="flex items-center gap-2 text-sm text-fg">

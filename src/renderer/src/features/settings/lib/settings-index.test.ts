@@ -1,6 +1,12 @@
 import en from '../i18n/en.json';
 import pt from '../i18n/pt-BR.json';
-import { filterSettings, normalize, settingsIndex, settingsSections } from './settings-index';
+import {
+  filterSettings,
+  linkedSection,
+  normalize,
+  settingsIndex,
+  settingsSections,
+} from './settings-index';
 
 /** Resolves a dotted key in a locale bundle, like i18next does. */
 const translator = (bundle: unknown) => (key: string) =>
@@ -60,5 +66,14 @@ describe('filterSettings', () => {
 
   it('is empty when nothing matches', () => {
     expect(filterSettings(settingsIndex, 'zzz-nothing', t).size).toBe(0);
+  });
+});
+
+describe('linkedSection', () => {
+  it('goes to a section below the first, and not away from the top of the page itself', () => {
+    expect(linkedSection('git')).toBe('git');
+    expect(linkedSection('automations')).toBe('automations');
+    expect(linkedSection('general')).toBeUndefined();
+    expect(linkedSection('profile')).toBeUndefined();
   });
 });

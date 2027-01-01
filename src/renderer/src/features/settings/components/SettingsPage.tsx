@@ -2,26 +2,28 @@ import { Settings } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
-import { Page, PageBody, PageHeader } from '@/design-system/primitives';
+import { Page, PageBody, PageHeader, SearchInput } from '@/design-system/primitives';
 import { useHotkey } from '@/shared/hooks/use-hotkey';
 import { usePageTab, useWayBack } from '@/shared/layout';
+import { cn } from '@/shared/lib/cn';
 import { SettingsSearchContext } from '../lib/search-context';
 import {
   filterSettings,
   isSectionId,
+  pageOf,
   settingsIndex,
   settingsSections,
+  type SettingsPageId,
   type SettingsSectionId,
 } from '../lib/settings-index';
 import { filterShortcuts } from '../lib/shortcuts';
 import { useShortcuts } from '../lib/use-shortcuts';
 import { useNarrow } from '../lib/use-narrow';
-import { RestoreDefaults } from './RestoreDefaults';
 import { SettingsNav } from './SettingsNav';
 import { SettingsSearchResults } from './SettingsSearchResults';
-import { SettingsSectionView } from './SettingsSectionView';
+import { SettingsPageView } from './SettingsPageView';
 
-/** Below this page width the section nav shows icons only. */
+/** Below this page width the list of pages is one line over the page. */
 const NARROW_WIDTH = 720;
 
 export function SettingsPage() {
@@ -34,67 +36,62 @@ export function SettingsPage() {
   const back = useWayBack(['/settings', '/providers', '/integrations'], '/');
   const [query, setQuery] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
-  const [navOpen, setNavOpen] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
   const narrow = useNarrow(frameRef, NARROW_WIDTH);
-  useHotkey('mod+f', () => {
-    setNavOpen(true);
-    requestAnimationFrame(() => searchRef.current?.focus());
-  });
+  useHotkey('mod+f', () => searchRef.current?.focus());
 
   const { shortcuts } = useShortcuts();
 
-  const counts = useMemo(() => {
+  const hits = useMemo(() => {
     if (!query.trim()) return null;
     const matches = filterSettings(settingsIndex, query, (key) => t(key, { defaultValue: '' }));
-    const result: Partial<Record<SettingsSectionId, number>> = {};
-    for (const entry of settingsIndex) {
-      if (matches.has(entry.id)) result[entry.section] = (result[entry.section] ?? 0) + 1;
-    }
-    const hits = filterShortcuts(shortcuts, query, (s) =>
-      t(`shortcutLabels.${s.id}`, { defaultValue: s.label }),
-    );
-    if (hits.length) result.shortcuts = hits.length;
-    return { matches, perSection: result };
+    const sections = new Set<SettingsSectionId>();
+    for (const entry of settingsIndex) if (matches.has(entry.id)) sections.add(entry.section);
+    const label = (s: { id: string; label: string }) =>
+      t(`shortcutLabels.${s.id}`, { defaultValue: s.label });
+    if (filterShortcuts(shortcuts, query, label).length) sections.add('shortcuts');
+    const pages = new Set<SettingsPageId>([...sections].map((section) => pageOf(section).id));
+    return { matches, sections, pages };
   }, [query, t, shortcuts]);
-
-  const select = (section: SettingsSectionId) => {
-    setQuery('');
-    setNavOpen(false);
-    void navigate(`/settings/${section}`);
-  };
 
   return (
     <Page>
       <PageHeader
         title={t('title')}
         back={{ label: t('common:actions.back'), onClick: back }}
-        actions={active === 'general' && !counts ? <RestoreDefaults /> : null}
+        actions={
+          <SearchInput
+            ref={searchRef}
+            value={query}
+            onValueChange={setQuery}
+            placeholder={t('search.placeholder')}
+            aria-label={t('search.placeholder')}
+            clearLabel={t('common:actions.clear')}
+            kbd={['mod', 'F']}
+            containerClassName="w-60 max-w-[45vw]"
+          />
+        }
       />
-      <div ref={frameRef} className="flex min-h-0 flex-1">
+      <div ref={frameRef} className={cn('flex min-h-0 flex-1', narrow && 'flex-col')}>
         <SettingsNav
-          active={active}
-          onSelect={select}
-          query={query}
-          onQueryChange={setQuery}
-          counts={counts?.perSection ?? null}
-          searchRef={searchRef}
-          compact={narrow && !navOpen && query === ''}
-          onExpand={() => {
-            setNavOpen(true);
-            requestAnimationFrame(() => searchRef.current?.focus());
+          active={hits ? null : pageOf(active).id}
+          found={hits?.pages ?? null}
+          onSelect={(page) => {
+            setQuery('');
+            void navigate(`/settings/${page.sections[0]}`);
           }}
+          compact={narrow}
         />
-        <PageBody className="max-w-[760px] pb-16">
-          <SettingsSearchContext value={{ query, matches: counts?.matches ?? null }}>
-            {counts ? (
+        <PageBody className="max-w-[720px] pb-16">
+          <SettingsSearchContext value={{ query, matches: hits?.matches ?? null }}>
+            {hits ? (
               <SettingsSearchResults
                 query={query}
-                sections={settingsSections.filter((s) => (counts.perSection[s] ?? 0) > 0)}
+                sections={settingsSections.filter((section) => hits.sections.has(section))}
                 onClear={() => setQuery('')}
               />
             ) : (
-              <SettingsSectionView section={active} />
+              <SettingsPageView section={active} />
             )}
           </SettingsSearchContext>
         </PageBody>
