@@ -21,10 +21,8 @@
     "history": "History",
     "restore": "Restore",
     "missingTools": "Needs {{tools}}",
-    "usage": "Agents using this skill: {{count}}",
     "untrusted": "Scripts disabled",
     "trustTitle": "Review files before enabling scripts",
-    "source": "Source",
     "folder": "Import folder",
     "progress": "Review expires {{time}}",
     "conversations": "Archived conversations: {{count}}"
@@ -557,8 +555,7 @@
       "built-in": "Built-in"
     },
     "scope": {
-      "global": "Every agent",
-      "agent": "One agent"
+      "global": "Every agent"
     },
     "meta": {
       "global": "Global",
@@ -611,11 +608,9 @@
       "more": "More actions",
       "create": "Create skill",
       "customise": "Duplicate to customise",
-      "readOnly": "Built-in skills ship with Koda and can't be edited. Duplicate it to make your own version.",
       "title": "Title",
       "titlePlaceholder": "Release notes",
       "name": "Name",
-      "nameHint": "Lowercase letters, numbers and dashes. Agents refer to the skill by this name.",
       "description": "When to use",
       "descriptionPlaceholder": "Use when a version is tagged or someone asks what shipped…",
       "descriptionHint": "Agents read this line to decide whether to load the skill. Start with “Use when…”, name the situations and the result.",
@@ -624,9 +619,6 @@
       "instructionsHint": "Markdown. Loaded only when the skill is used · about {{value}} tokens",
       "previewEmpty": "Nothing to preview yet.",
       "scope": "Available to",
-      "scopeGlobalHint": "In the library: every agent can use it, and each agent can switch it off.",
-      "scopeAgentHint": "Only {{name}} can use it.",
-      "agent": "Agent",
       "pickAgent": "Choose an agent",
       "searchAgents": "Search agents",
       "noAgents": "No agents found",
@@ -637,11 +629,11 @@
       "otherApps": "Other apps",
       "removeTool": "Remove {{name}}",
       "files": "Files",
-      "optional": "Optional",
       "dropTitle": "Add reference files or scripts",
       "dropHint": "Templates, examples, checklists — the agent reads them with the instructions",
       "removeFile": "Remove {{name}}",
-      "instructionsHintEmpty": "Markdown. Loaded only when the skill is used."
+      "instructionsHintEmpty": "Markdown. Loaded only when the skill is used.",
+      "extras": "Tools and files"
     },
     "menu": {
       "duplicate": "Duplicate",

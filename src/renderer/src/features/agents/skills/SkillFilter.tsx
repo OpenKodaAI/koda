@@ -1,26 +1,24 @@
 import { useTranslation } from 'react-i18next';
+import { Tabs } from '@/design-system/primitives';
 import { libraryFilters, type LibraryFilter } from '../lib/skills';
-import { FilterPill } from './FilterPill';
 
-export interface SkillFilterPillsProps {
+export interface SkillFilterProps {
   value: LibraryFilter;
   onValueChange: (value: LibraryFilter) => void;
 }
 
 /** All · Global · By agent · Built-in. */
-export function SkillFilterPills({ value, onValueChange }: SkillFilterPillsProps) {
+export function SkillFilter({ value, onValueChange }: SkillFilterProps) {
   const { t } = useTranslation('agents');
   return (
-    <div
-      role="group"
-      aria-label={t('skills.filters.label')}
-      className="flex flex-wrap items-center gap-2"
-    >
-      {libraryFilters.map((filter) => (
-        <FilterPill key={filter} selected={value === filter} onClick={() => onValueChange(filter)}>
-          {t(`skills.filters.${filter}`)}
-        </FilterPill>
-      ))}
-    </div>
+    <Tabs
+      label={t('skills.filters.label')}
+      value={value}
+      onValueChange={(next) => onValueChange(next as LibraryFilter)}
+      items={libraryFilters.map((filter) => ({
+        value: filter,
+        label: t(`skills.filters.${filter}`),
+      }))}
+    />
   );
 }

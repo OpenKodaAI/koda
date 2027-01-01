@@ -20,7 +20,7 @@ export function SkillInstructionsField({ value, onChange }: SkillInstructionsFie
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="text-sm font-medium text-fg-secondary">
+        <label htmlFor={id} className="text-xs text-fg-muted">
           {t('skills.editor.instructions')}
         </label>
         <SegmentedControl
@@ -47,7 +47,7 @@ export function SkillInstructionsField({ value, onChange }: SkillInstructionsFie
           className="px-3.5 py-2.5 font-mono text-xs leading-5"
         />
       ) : (
-        <div className="min-h-40 rounded-md bg-surface px-3.5 py-2.5">
+        <div className="min-h-40">
           {value.trim() ? (
             <Markdown>{value}</Markdown>
           ) : (

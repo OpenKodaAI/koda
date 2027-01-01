@@ -15,8 +15,8 @@ export function SkillTile({ skill, size = 'md', className }: SkillTileProps) {
     <span
       aria-hidden
       className={cn(
-        'flex shrink-0 items-center justify-center bg-inset text-fg-secondary ring-1 ring-line',
-        size === 'md' ? 'size-11 rounded-xl' : 'size-8 rounded-lg',
+        'flex shrink-0 items-center justify-center rounded-full bg-control text-fg-secondary',
+        size === 'md' ? 'size-11' : 'size-8',
         className,
       )}
     >

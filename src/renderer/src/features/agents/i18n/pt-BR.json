@@ -21,10 +21,8 @@
     "history": "Histórico",
     "restore": "Restaurar",
     "missingTools": "Requer {{tools}}",
-    "usage": "Agentes que usam esta habilidade: {{count}}",
     "untrusted": "Scripts desativados",
     "trustTitle": "Revise os arquivos antes de ativar os scripts",
-    "source": "Origem",
     "folder": "Importar pasta",
     "progress": "Revisão expira em {{time}}",
     "conversations": "Conversas arquivadas: {{count}}"
@@ -557,8 +555,7 @@
       "built-in": "Nativas"
     },
     "scope": {
-      "global": "Todos os agentes",
-      "agent": "Um agente"
+      "global": "Todos os agentes"
     },
     "meta": {
       "global": "Global",
@@ -611,11 +608,9 @@
       "more": "Mais ações",
       "create": "Criar habilidade",
       "customise": "Duplicar para personalizar",
-      "readOnly": "Habilidades nativas vêm com o Koda e não podem ser editadas. Duplique para ter sua própria versão.",
       "title": "Título",
       "titlePlaceholder": "Notas de versão",
       "name": "Nome",
-      "nameHint": "Letras minúsculas, números e hifens. Os agentes chamam a habilidade por este nome.",
       "description": "Quando usar",
       "descriptionPlaceholder": "Use quando uma versão for marcada ou alguém perguntar o que saiu…",
       "descriptionHint": "Os agentes leem esta linha para decidir se carregam a habilidade. Comece com “Use quando…”, cite as situações e o resultado.",
@@ -624,9 +619,6 @@
       "instructionsHint": "Markdown. Carregadas só quando a habilidade é usada · cerca de {{value}} tokens",
       "previewEmpty": "Nada para pré-visualizar ainda.",
       "scope": "Disponível para",
-      "scopeGlobalHint": "Na biblioteca: todo agente pode usar, e cada agente pode desligar.",
-      "scopeAgentHint": "Só {{name}} pode usar.",
-      "agent": "Agente",
       "pickAgent": "Escolha um agente",
       "searchAgents": "Buscar agentes",
       "noAgents": "Nenhum agente encontrado",
@@ -637,11 +629,11 @@
       "otherApps": "Outros apps",
       "removeTool": "Remover {{name}}",
       "files": "Arquivos",
-      "optional": "Opcional",
       "dropTitle": "Adicione arquivos de referência ou scripts",
       "dropHint": "Templates, exemplos, checklists — o agente lê junto com as instruções",
       "removeFile": "Remover {{name}}",
-      "instructionsHintEmpty": "Markdown. Carregadas só quando a habilidade é usada."
+      "instructionsHintEmpty": "Markdown. Carregadas só quando a habilidade é usada.",
+      "extras": "Ferramentas e arquivos"
     },
     "menu": {
       "duplicate": "Duplicar",

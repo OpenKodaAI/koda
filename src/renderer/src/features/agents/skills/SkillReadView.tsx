@@ -1,4 +1,4 @@
-import { FileText, Lock } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Skill } from '@/domain';
@@ -12,32 +12,21 @@ export interface SkillReadViewProps {
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-1.5">
-      <h3 className="text-sm font-medium text-fg-secondary">{title}</h3>
+    <section className="flex flex-col gap-2">
+      <h3 className="text-sm text-fg-muted">{title}</h3>
       {children}
     </section>
   );
 }
 
-/** A built-in skill: read-only, with a note on how to make an editable copy. */
+/** A built-in skill, to read: the button below makes an editable copy. */
 export function SkillReadView({ skill }: SkillReadViewProps) {
   const { t } = useTranslation('agents');
   return (
-    <div className="flex flex-col gap-6">
-      <p className="flex items-start gap-2 rounded-lg bg-inset px-3 py-2.5 text-sm text-fg-secondary">
-        <Lock strokeWidth={1.75} className="mt-0.5 size-4 shrink-0 text-fg-muted" />
-        {t('skills.editor.readOnly')}
-      </p>
-      <Block title={t('skills.editor.name')}>
-        <span className="font-mono text-xs text-fg">{skill.name}</span>
-      </Block>
-      <Block title={t('skills.editor.description')}>
-        <p className="text-sm text-fg">{skill.description}</p>
-      </Block>
+    <div className="flex flex-col gap-8">
+      <p className="text-base text-fg-secondary">{skill.description}</p>
       <Block title={t('skills.editor.instructions')}>
-        <div className="rounded-md bg-surface px-3.5 py-2.5">
-          <Markdown>{skill.instructions}</Markdown>
-        </div>
+        <Markdown>{skill.instructions}</Markdown>
       </Block>
       {skill.tools.length > 0 ? (
         <Block title={t('skills.editor.tools')}>

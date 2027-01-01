@@ -21,10 +21,9 @@ export function SkillFilesField({ value, onChange }: SkillFilesFieldProps) {
   return (
     <div role="group" aria-labelledby="skill-files-label" className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-2">
-        <span id="skill-files-label" className="text-sm font-medium text-fg-secondary">
+        <span id="skill-files-label" className="text-xs text-fg-muted">
           {t('skills.editor.files')}
         </span>
-        <span className="text-xs text-fg-muted">{t('skills.editor.optional')}</span>
       </div>
       {value.length > 0 ? (
         <ul className="flex flex-col">
