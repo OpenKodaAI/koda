@@ -186,4 +186,6 @@ it.skipIf(!hasMinisign)(
     const wrong = { ...key, publicKey: plainKey().publicKey };
     expect(() => seal(folder, { ...wrong, now: NOW })).toThrow('is no pair with');
   },
+  // The key of minisign costs much memory and time on purpose, and this opens it several times.
+  30_000,
 );
