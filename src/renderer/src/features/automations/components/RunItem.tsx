@@ -34,13 +34,13 @@ export function RunItem({ run, expanded, onToggle }: RunItemProps) {
   const running = run.status === 'running';
 
   return (
-    <div className={cn('relative rounded-md', expanded && 'bg-hover')}>
+    <div className={cn('relative rounded-xl', expanded && 'bg-hover')}>
       {active ? (
         <IconButton
           label={t('run.cancel')}
           size="sm"
           onClick={() => void cancelRun(run.id)}
-          className="absolute top-1 right-1 z-10"
+          className="absolute top-1.5 right-1 z-10"
         >
           <Square strokeWidth={1.75} />
         </IconButton>
@@ -51,7 +51,7 @@ export function RunItem({ run, expanded, onToggle }: RunItemProps) {
         onClick={onToggle}
         className={cn(
           runColumns,
-          'h-9 w-full rounded-md text-left text-xs outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring',
+          'h-10 w-full rounded-xl text-left text-sm transition-colors duration-(--duration-fast) hover:bg-hover',
         )}
       >
         <RunStatusGlyph status={run.status} size={13} />

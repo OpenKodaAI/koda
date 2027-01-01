@@ -8,10 +8,12 @@ export interface DayChipsProps {
   /** Weekly picks exactly one day. */
   single?: boolean;
   id?: string;
+  /** What the days are for, for a screen reader. */
+  label?: string;
 }
 
 /** Monday-first toggle chips for days of the week. */
-export function DayChips({ value, onChange, single, id }: DayChipsProps) {
+export function DayChips({ value, onChange, single, id, label }: DayChipsProps) {
   const { i18n } = useTranslation('automations');
   const order = [1, 2, 3, 4, 5, 6, 0];
   const toggle = (day: number) => {
@@ -19,7 +21,7 @@ export function DayChips({ value, onChange, single, id }: DayChipsProps) {
     else onChange(value.includes(day) ? value.filter((item) => item !== day) : [...value, day]);
   };
   return (
-    <div id={id} className="flex gap-1">
+    <div id={id} role="group" aria-label={label} className="flex gap-1">
       {order.map((day) => {
         const on = value.includes(day);
         return (
@@ -30,11 +32,9 @@ export function DayChips({ value, onChange, single, id }: DayChipsProps) {
             title={weekdayName(day, i18n.language)}
             onClick={() => toggle(day)}
             className={cn(
-              'h-control-md w-10 rounded-md border text-xs font-medium capitalize outline-none',
-              'transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-ring',
-              on
-                ? 'border-transparent bg-accent text-accent-fg'
-                : 'border-line text-fg-secondary hover:bg-hover',
+              'size-10 rounded-full text-xs font-medium capitalize',
+              'transition-colors duration-(--duration-fast)',
+              on ? 'bg-accent text-accent-fg' : 'bg-control text-fg-muted hover:bg-control-hover',
             )}
           >
             {weekdayName(day, i18n.language, 'short').replace('.', '').slice(0, 3)}

@@ -70,6 +70,7 @@ export * from './Tooltip';
 export * from './Accordion';
 export * from './Breadcrumbs';
 export * from './Collapsible';
+export * from './ControlRow';
 export * from './Fold';
 export * from './ListRow';
 export * from './Page';

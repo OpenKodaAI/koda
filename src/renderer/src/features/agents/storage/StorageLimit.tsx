@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AgentStorage } from '@/domain';
-import { Input, SegmentedControl, Select, Switch } from '@/design-system/primitives';
+import { ControlRow, Input, SegmentedControl, Select, Switch } from '@/design-system/primitives';
 import { formatBytes } from '@/shared/lib/format';
-import { SettingRow } from '../sections/SettingRow';
 import { freeBytes, GB, limitPresets, splitBytes, toBytes, type SizeUnit } from '../lib/storage';
 
 export interface StorageLimitProps {
@@ -32,7 +31,7 @@ export function StorageLimit({ storage, onLimitChange }: StorageLimitProps) {
 
   return (
     <div>
-      <SettingRow
+      <ControlRow
         title={t('storage.limit')}
         info={t('storage.limitHint')}
         control={

@@ -1,8 +1,7 @@
 import { Inbox, MessageSquare, VolumeX } from 'lucide-react';
-import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Conversation } from '@/domain';
-import { Combobox, Field, SegmentedControl } from '@/design-system/primitives';
+import { Combobox, SegmentedControl } from '@/design-system/primitives';
 import { coreEntityId } from '@/services';
 import type { AutomationDraft, DestinationKind } from '../lib/draft';
 
@@ -20,7 +19,6 @@ const conversationLabel = (conversation: Conversation) =>
 /** Where results go: a conversation, the Inbox, or nowhere. */
 export function DestinationFields({ value, conversations, onChange }: DestinationFieldsProps) {
   const { t } = useTranslation('automations');
-  const id = useId();
   const choices = conversations.filter((item) => item.kind !== 'session');
 
   const options = choices.map((conversation) => ({
@@ -56,7 +54,7 @@ export function DestinationFields({ value, conversations, onChange }: Destinatio
         aria-label={t('form.where')}
         value={value.kind}
         onValueChange={setKind}
-        fullWidth
+        className="self-start"
         options={[
           {
             value: 'conversation',
@@ -68,25 +66,23 @@ export function DestinationFields({ value, conversations, onChange }: Destinatio
         ]}
       />
       {value.kind === 'conversation' ? (
-        <Field label={t('form.conversationLabel')} htmlFor={id}>
-          <Combobox
-            id={id}
-            searchPlaceholder={t('form.search')}
-            emptyText={t('form.noMatch')}
-            value={value.conversationId}
-            onValueChange={(conversationId) => {
-              const conversation = choices.find((item) => coreId(item) === conversationId);
-              onChange({
-                kind: 'conversation',
-                conversationId,
-                label: conversation ? conversationLabel(conversation) : conversationId,
-              });
-            }}
-            options={options}
-          />
-        </Field>
+        <Combobox
+          aria-label={t('form.conversationLabel')}
+          searchPlaceholder={t('form.search')}
+          emptyText={t('form.noMatch')}
+          value={value.conversationId}
+          onValueChange={(conversationId) => {
+            const conversation = choices.find((item) => coreId(item) === conversationId);
+            onChange({
+              kind: 'conversation',
+              conversationId,
+              label: conversation ? conversationLabel(conversation) : conversationId,
+            });
+          }}
+          options={options}
+        />
       ) : (
-        <p className="text-xs text-fg-muted">
+        <p className="text-sm text-fg-muted">
           {value.kind === 'inbox' ? t('form.inboxHint') : t('form.noneHint')}
         </p>
       )}

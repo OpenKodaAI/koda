@@ -1,8 +1,7 @@
 import { Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Select } from '@/design-system/primitives';
+import { ControlRow, Select } from '@/design-system/primitives';
 import { useQuery, type AgentView } from '@/services';
-import { SettingRow } from './SettingRow';
 
 type Choice = NonNullable<AgentView['browserProfile']>;
 
@@ -35,7 +34,7 @@ export function BrowserProfileSelect({
       label: t(profiles.data ? 'permissions.browser.gone' : 'permissions.browser.unknown'),
     });
   return (
-    <SettingRow
+    <ControlRow
       icon={<Globe strokeWidth={1.75} />}
       title={t('permissions.browser.title')}
       info={t('permissions.browser.description')}

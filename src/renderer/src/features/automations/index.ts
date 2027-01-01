@@ -12,6 +12,7 @@ export { SubscriptionDialog } from './components/SubscriptionDialog';
 export { SubscriptionList } from './components/SubscriptionList';
 export { SubscriptionSetup, SubscriptionStateBadge } from './components/SubscriptionSetup';
 export { useTriggerLabel, type Triggered } from './components/use-trigger-label';
+export { MissedFields } from './components/MissedFields';
 export { WhenFields } from './components/WhenFields';
 export { useAutomationCommands } from './data/use-automation-commands';
 export { offerLaunchAtLogin } from './store/login-offer';

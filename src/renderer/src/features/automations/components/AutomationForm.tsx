@@ -9,11 +9,10 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react';
-import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { AgentAvatar } from '@/design-system/mascots';
-import { Field, Input } from '@/design-system/primitives';
+import { Input } from '@/design-system/primitives';
 import { useConversationViews, useProviderViews, type AgentView } from '@/services';
 import { cn } from '@/shared/lib/cn';
 import { useAgentSkills } from '../data/use-agent-skills';
@@ -46,7 +45,7 @@ export interface AutomationFormProps {
   className?: string;
 }
 
-/** Name, then When · Who · What · Where, then Advanced. Used by the detail page and the dialog. */
+/** Its name as a title, then When · Who · What · Where, then Advanced. Used by the detail page and the dialog. */
 export function AutomationForm({
   draft,
   onChange,
@@ -55,7 +54,6 @@ export function AutomationForm({
   className,
 }: AutomationFormProps) {
   const { t } = useTranslation('automations');
-  const id = useId();
   const conversations = useConversationViews().data ?? [];
   const providers = useProviderViews().data ?? [];
   const agent = agents.find((item) => item.coreId === draft.agentId);
@@ -64,25 +62,14 @@ export function AutomationForm({
   const Where = whereIcons[draft.destination.kind];
 
   return (
-    <div className={cn('flex flex-col gap-7', className)}>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        <Field label={t('form.name')} htmlFor={`${id}-name`}>
-          <Input
-            id={`${id}-name`}
-            value={draft.name}
-            onChange={(event) => onChange({ name: event.target.value })}
-            placeholder={t('newDialog.untitled')}
-          />
-        </Field>
-        <Field label={t('form.description')} htmlFor={`${id}-description`}>
-          <Input
-            id={`${id}-description`}
-            value={draft.description}
-            onChange={(event) => onChange({ description: event.target.value })}
-            placeholder={t('form.descriptionPlaceholder')}
-          />
-        </Field>
-      </div>
+    <div className={cn('flex flex-col gap-8', className)}>
+      <Input
+        size="lg"
+        aria-label={t('form.name')}
+        value={draft.name}
+        onChange={(event) => onChange({ name: event.target.value })}
+        placeholder={t('newDialog.untitled')}
+      />
       <div className="flex flex-col">
         <FormSection title={t('form.when')} mark={<When strokeWidth={1.75} />}>
           <WhenFields draft={draft} automation={automation} onChange={onChange} />

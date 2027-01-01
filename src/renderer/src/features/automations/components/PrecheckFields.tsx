@@ -24,9 +24,8 @@ export function PrecheckFields({ value, onChange }: PrecheckFieldsProps) {
     <>
       <Field
         label={t('form.precheck')}
-        hint={
-          ON_THIS_COMPUTER ? t('form.precheckHint', { output: '{{precheck}}' }) : t('localOnly')
-        }
+        hint={ON_THIS_COMPUTER ? undefined : t('localOnly')}
+        info={ON_THIS_COMPUTER ? t('form.precheckHint', { output: '{{precheck}}' }) : undefined}
         optional
         optionalLabel={t('common:optional')}
         htmlFor={`${id}-command`}
@@ -62,13 +61,14 @@ export function PrecheckFields({ value, onChange }: PrecheckFieldsProps) {
           />
         </Field>
       ) : null}
-      <SwitchRow
-        label={t('form.skip')}
-        hint={set ? t('form.skipHint') : t('form.skipNeedsCheck')}
-        checked={value.skipIfUnchanged}
-        disabled={!set}
-        onChange={(skipIfUnchanged) => onChange({ skipIfUnchanged })}
-      />
+      {set ? (
+        <SwitchRow
+          label={t('form.skip')}
+          hint={t('form.skipHint')}
+          checked={value.skipIfUnchanged}
+          onChange={(skipIfUnchanged) => onChange({ skipIfUnchanged })}
+        />
+      ) : null}
     </>
   );
 }

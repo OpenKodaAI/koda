@@ -1,7 +1,7 @@
 import { Rocket, Send, Trash2, Wallet, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { AgentPermissions } from '@/domain';
-import { Button, InfoTip, Switch } from '@/design-system/primitives';
+import { Button, ControlRow, InfoTip, Switch } from '@/design-system/primitives';
 import { RuntimeGuarantee, usePermissionGate } from '@/features/providers';
 import { PermissionScale } from '../common/PermissionScale';
 import { BrowserProfileSelect } from './BrowserProfileSelect';
@@ -9,7 +9,6 @@ import { ExternalAccess } from './ExternalAccess';
 import { permissionSwitches } from '../lib/permissions';
 import { useDraft } from '../store/draft-context';
 import { SectionFrame } from './SectionFrame';
-import { SettingRow } from './SettingRow';
 
 const switchIcons: Record<(typeof permissionSwitches)[number], LucideIcon> = {
   canSendMessages: Send,
@@ -73,7 +72,7 @@ export function PermissionsSection({
         {permissionSwitches.map((key) => {
           const Icon = switchIcons[key];
           return (
-            <SettingRow
+            <ControlRow
               key={key}
               icon={<Icon strokeWidth={1.75} />}
               title={t(`permissions.switches.${key}.label`)}

@@ -81,7 +81,7 @@ export function AutomationEditor({ automation, agents, runs }: AutomationEditorP
 
   return (
     <div className="@container">
-      <div className="grid grid-cols-1 gap-8 @4xl:grid-cols-[minmax(0,1fr)_minmax(320px,1fr)] @6xl:grid-cols-[minmax(0,620px)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-10 @4xl:grid-cols-[minmax(0,1fr)_minmax(320px,1fr)] @6xl:grid-cols-[minmax(0,620px)_minmax(0,1fr)]">
         <div ref={column} className="flex min-w-0 flex-col gap-5">
           <PausedNote automation={automation} />
           {automation.author === 'agent' ? (

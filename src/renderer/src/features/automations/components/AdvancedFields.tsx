@@ -1,8 +1,7 @@
-import { ChevronRight } from 'lucide-react';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Provider } from '@/domain';
-import { Collapsible, Field, ModelSelect, Select } from '@/design-system/primitives';
+import { ControlRow, Field, Fold, Input, ModelSelect, Select } from '@/design-system/primitives';
 import {
   coreEntityId,
   coreModelId,
@@ -11,12 +10,12 @@ import {
   type AgentView,
   type CoreAutomation,
 } from '@/services';
-import { cn } from '@/shared/lib/cn';
 import type { AutomationDraft } from '../lib/draft';
 import { useModelSelectLabels } from '@/shared/models';
 import { HostSelect } from '@/features/hosts';
 import { HostCliNote } from '@/features/providers';
 import { HostPanel } from './host/HostPanel';
+import { MissedFields } from './MissedFields';
 import { PrecheckFields } from './PrecheckFields';
 
 export interface AdvancedFieldsProps {
@@ -30,7 +29,7 @@ export interface AdvancedFieldsProps {
 
 const TIMES = [2, 5, 10, 15, 30, 60, 120, 240];
 
-/** Collapsed by default: model, limits, overlap, the check before a run and the host. */
+/** What few people need, one line until it is opened: model, limits, overlap, missed times, host, check. */
 export function AdvancedFields({
   value,
   automation,
@@ -57,87 +56,99 @@ export function AdvancedFields({
     ? providers.flatMap((provider) => provider.models).find((model) => model.id === agent.modelId)
     : undefined;
   return (
-    <Collapsible
-      trigger={(open) => (
-        <button
-          type="button"
-          className="flex items-center gap-1.5 rounded-sm text-sm font-medium text-fg-secondary outline-none hover:text-fg focus-visible:outline-2 focus-visible:outline-ring"
-        >
-          <ChevronRight
-            strokeWidth={1.75}
-            className={cn(
-              'size-4 transition-transform duration-(--duration-base)',
-              open && 'rotate-90',
-            )}
+    <Fold title={t('form.advanced')} level={3} className="gap-1 pl-0">
+      <ControlRow
+        title={t('form.model')}
+        control={
+          <ModelSelect
+            variant="plain"
+            runtimeInTrigger={false}
+            aria-label={t('form.model')}
+            providers={providers}
+            value={value.modelId ? legacyModelId(value.modelId) : null}
+            onValueChange={(modelId) => onChange({ modelId: modelId ? coreModelId(modelId) : '' })}
+            labels={labels}
+            inherit={{
+              label: t('form.modelDefault'),
+              description: agentModel
+                ? t('form.modelInheritNamed', { agent: agent?.name, model: agentModel.name })
+                : t('form.modelInheritHint'),
+            }}
           />
-          {t('form.advanced')}
-        </button>
-      )}
-    >
-      <div className="flex flex-col gap-3 pt-3 pl-5.5">
-        <div className="grid grid-cols-2 gap-3">
-          <Field label={t('form.model')} htmlFor={`${id}-model`}>
-            <ModelSelect
-              id={`${id}-model`}
-              providers={providers}
-              value={value.modelId ? legacyModelId(value.modelId) : null}
-              onValueChange={(modelId) =>
-                onChange({ modelId: modelId ? coreModelId(modelId) : '' })
-              }
-              labels={labels}
-              inherit={{
-                label: t('form.modelDefault'),
-                description: agentModel
-                  ? t('form.modelInheritNamed', { agent: agent?.name, model: agentModel.name })
-                  : t('form.modelInheritHint'),
-              }}
-            />
-          </Field>
-          <Field label={t('form.maxRun')} htmlFor={`${id}-max`}>
-            <Select
-              id={`${id}-max`}
-              value={String(value.maxMinutes)}
-              onValueChange={(minutes) => onChange({ maxMinutes: Number(minutes) })}
-              options={times.map((count) => ({
-                value: String(count),
-                label: t('form.minutes', { count }),
-              }))}
-            />
-          </Field>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label={t('form.overlap')} htmlFor={`${id}-overlap`}>
-            <Select
-              id={`${id}-overlap`}
-              value={overlap}
-              onValueChange={(next) =>
-                onChange({ [section]: { ...value[section], overlap: next } })
-              }
-              options={(['skip', 'queue'] as const).map((policy) => ({
-                value: policy,
-                label: t(`overlap.${policy}`),
-              }))}
-            />
-          </Field>
-          <Field label={t('form.maxRunsPerHour')} htmlFor={`${id}-rate`}>
-            <Select
-              id={`${id}-rate`}
-              value={String(value.maxRunsPerHour)}
-              onValueChange={(count) => onChange({ maxRunsPerHour: Number(count) })}
-              options={rates.map((count) => ({ value: String(count), label: String(count) }))}
-            />
-          </Field>
-        </div>
-        <HostSelect value={value.hostId} onValueChange={(hostId) => onChange({ hostId })} />
-        {agent ? (
-          <HostCliNote
-            agentId={coreEntityId('agt', agent.id) as `agt_${string}`}
-            hostId={value.hostId}
+        }
+      />
+      <ControlRow
+        title={t('form.maxRun')}
+        control={
+          <Select
+            variant="plain"
+            aria-label={t('form.maxRun')}
+            value={String(value.maxMinutes)}
+            onValueChange={(minutes) => onChange({ maxMinutes: Number(minutes) })}
+            options={times.map((count) => ({
+              value: String(count),
+              label: t('form.minutes', { count }),
+            }))}
           />
-        ) : null}
+        }
+      />
+      <ControlRow
+        title={t('form.maxRunsPerHour')}
+        control={
+          <Select
+            variant="plain"
+            aria-label={t('form.maxRunsPerHour')}
+            value={String(value.maxRunsPerHour)}
+            onValueChange={(count) => onChange({ maxRunsPerHour: Number(count) })}
+            options={rates.map((count) => ({ value: String(count), label: String(count) }))}
+          />
+        }
+      />
+      <ControlRow
+        title={t('form.overlap')}
+        control={
+          <Select
+            variant="plain"
+            aria-label={t('form.overlap')}
+            value={overlap}
+            onValueChange={(next) => onChange({ [section]: { ...value[section], overlap: next } })}
+            options={(['skip', 'queue'] as const).map((policy) => ({
+              value: policy,
+              label: t(`overlap.${policy}`),
+            }))}
+          />
+        }
+      />
+      {section === 'schedule' ? (
+        <MissedFields
+          value={value.schedule}
+          onChange={(patch) => onChange({ schedule: { ...value.schedule, ...patch } })}
+        />
+      ) : null}
+      <HostSelect row value={value.hostId} onValueChange={(hostId) => onChange({ hostId })} />
+      {agent ? (
+        <HostCliNote
+          agentId={coreEntityId('agt', agent.id) as `agt_${string}`}
+          hostId={value.hostId}
+        />
+      ) : null}
+      <HostPanel automation={automation} hostId={value.hostId} />
+      <div className="flex flex-col gap-4 pt-4">
         <PrecheckFields value={value} onChange={onChange} />
-        <HostPanel automation={automation} hostId={value.hostId} />
+        <Field
+          label={t('form.description')}
+          optional
+          optionalLabel={t('common:optional')}
+          htmlFor={`${id}-description`}
+        >
+          <Input
+            id={`${id}-description`}
+            value={value.description}
+            onChange={(event) => onChange({ description: event.target.value })}
+            placeholder={t('form.descriptionPlaceholder')}
+          />
+        </Field>
       </div>
-    </Collapsible>
+    </Fold>
   );
 }

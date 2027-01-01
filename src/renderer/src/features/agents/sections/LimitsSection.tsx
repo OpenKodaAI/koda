@@ -1,11 +1,10 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Fold, Input } from '@/design-system/primitives';
+import { ControlRow, Fold, Input } from '@/design-system/primitives';
 import { AGENT_RUN_LIMITS } from '@/services';
 import { useDraft } from '../store/draft-context';
 import { DayBudget } from './DayBudget';
 import { SectionFrame } from './SectionFrame';
-import { SettingRow } from './SettingRow';
 
 type Limit = keyof typeof AGENT_RUN_LIMITS;
 const limits = ['taskLimit', 'maxSteps', 'maxRunMinutes'] as const;
@@ -40,7 +39,7 @@ function LimitRow({ name }: { name: Limit }) {
   };
   const invalid = read(text) === undefined;
   return (
-    <SettingRow
+    <ControlRow
       title={<label htmlFor={id}>{t(`limits.${name}.label`)}</label>}
       info={t(`limits.${name}.hint`)}
       description={

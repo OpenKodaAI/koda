@@ -6,7 +6,7 @@ import { runColumns } from './run-columns';
 export function RunHeadings() {
   const { t } = useTranslation('automations');
   return (
-    <div className={cn(runColumns, 'h-7 text-2xs text-fg-muted')}>
+    <div className={cn(runColumns, 'h-8 text-xs text-fg-muted')}>
       <span />
       <span>{t('runs.when')}</span>
       <span>{t('runs.duration')}</span>

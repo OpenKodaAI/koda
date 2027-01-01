@@ -166,7 +166,7 @@ function Detail({ automation, agents, agent, back }: DetailProps) {
           </>
         }
       />
-      <PageBody>
+      <PageBody className="px-6 pt-4 pb-16">
         <AutomationEditor automation={automation} agents={agents} runs={runs} />
       </PageBody>
       <RightPanelContent kind="overview">

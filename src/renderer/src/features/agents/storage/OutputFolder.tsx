@@ -1,10 +1,17 @@
 import { FolderOpen, FolderPlus, RotateCcw, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { AgentStorage, AllowedDirectory } from '@/domain';
-import { Button, IconButton, InfoTip, Input, Select, Switch } from '@/design-system/primitives';
+import {
+  Button,
+  ControlRow,
+  IconButton,
+  InfoTip,
+  Input,
+  Select,
+  Switch,
+} from '@/design-system/primitives';
 import { runCommand } from '@/services';
 import { defaultOutputDir } from '../lib/storage';
-import { SettingRow } from '../sections/SettingRow';
 
 export interface OutputFolderProps {
   storage: AgentStorage;
@@ -86,7 +93,7 @@ export function OutputFolder({ agentId, storage, agentName, onChange }: OutputFo
       </div>
 
       <div className="flex flex-col">
-        <SettingRow
+        <ControlRow
           title={t('storage.restrict')}
           info={t('storage.restrictHint')}
           control={

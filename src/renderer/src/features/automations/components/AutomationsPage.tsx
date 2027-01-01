@@ -102,13 +102,13 @@ export function AutomationsPage() {
           )
         }
       />
-      <PageBody maxWidth="lg">
+      <PageBody maxWidth="lg" className="px-6 pt-6 pb-16">
         {!ready ? (
           <AutomationsSkeleton />
         ) : empty ? (
           <AutomationsEmpty lead={agents[0]} onTemplate={(id) => setNewOpen(true, id)} />
         ) : (
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-10">
             <AutomationStats automations={automations} />
             <UpcomingStrip automations={automations} agents={byId} />
             {visible.length === 0 ? (
@@ -120,7 +120,7 @@ export function AutomationsPage() {
                 initial="hidden"
                 animate="visible"
                 role="list"
-                className="@container -mx-3 flex flex-col divide-y divide-line"
+                className="@container -mx-3 flex flex-col"
               >
                 {visible.map((automation) => (
                   <motion.div key={automation.id} role="listitem" variants={item} layout="position">

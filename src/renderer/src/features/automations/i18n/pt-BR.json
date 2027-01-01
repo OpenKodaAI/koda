@@ -212,7 +212,6 @@
     "precheck": "Verificar antes de executar",
     "precheckHint": "Um comando que decide se executa. Código 0 executa o agente; a saída é {{output}} nas instruções.",
     "precheckCwd": "Pasta do comando",
-    "skipNeedsCheck": "Precisa de uma verificação antes de executar para comparar.",
     "agentMissing": "Sem agente",
     "problem": {
       "name": "Dê um nome para salvar",
@@ -307,7 +306,6 @@
   },
   "templates": {
     "title": "Comece por um modelo",
-    "hint": "Escolha um e ajuste, ou comece do zero.",
     "digest": {
       "name": "Resumo da manhã",
       "description": "O que mudou durante a noite e o que precisa de você hoje.",
@@ -367,7 +365,6 @@
   },
   "loading": "Reunindo automações…",
   "mentions": {
-    "hint": "Digite @ para mencionar um agente ou adicionar uma habilidade.",
     "menu": "Agentes e habilidades",
     "agents": "Agentes",
     "skills": "Habilidades",

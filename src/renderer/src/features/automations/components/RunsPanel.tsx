@@ -1,4 +1,4 @@
-import { History, RotateCcw, Timer } from 'lucide-react';
+import { History, RotateCcw } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +10,6 @@ import {
   Skeleton,
   toast,
 } from '@/design-system/primitives';
-import { conceptIcons } from '@/design-system/icons';
 import { listItem, useVariants } from '@/design-system/motion';
 import { runCommand, type usePagedQuery } from '@/services';
 import { useNow } from '@/shared/live';
@@ -22,8 +21,6 @@ import { average, successRate } from '../lib/stats';
 import { RunHeadings } from './RunHeadings';
 import { RunItem } from './RunItem';
 import { whenWidth } from './run-columns';
-
-const Spend = conceptIcons.spend;
 
 export type RunsQuery = ReturnType<typeof usePagedQuery<'automations.runs'>>;
 
@@ -57,12 +54,10 @@ export function RunsPanel({ automation, query }: RunsPanelProps) {
     {
       label: t('summary.avgDuration'),
       value: time === undefined ? '—' : formatDuration(time),
-      mark: <Timer aria-hidden strokeWidth={1.75} className="size-4 shrink-0 text-fg-muted" />,
     },
     {
       label: t('summary.avgCost'),
       value: cost === undefined ? '—' : formatCost(cost, i18n.language),
-      mark: <Spend aria-hidden strokeWidth={1.75} className="size-4 shrink-0 text-fg-muted" />,
     },
   ];
 
@@ -77,11 +72,11 @@ export function RunsPanel({ automation, query }: RunsPanelProps) {
 
   return (
     <section aria-labelledby="automation-runs" className="flex min-h-0 flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <h2 id="automation-runs" className="text-sm font-medium">
+      <div data-tip-host className="group/tip flex min-h-9 items-center gap-2">
+        <h2 id="automation-runs" className="text-sm text-fg-muted">
           {t('detail.runs')}
         </h2>
-        <span className="text-xs text-fg-muted tabular">
+        <span className="text-sm text-fg-muted tabular">
           {status === 'ready' ? `${runs.length}${hasMore ? '+' : ''}` : null}
         </span>
         {runs.length > 0 ? <InfoTip>{t('summary.shown', { count: runs.length })}</InfoTip> : null}
@@ -112,17 +107,19 @@ export function RunsPanel({ automation, query }: RunsPanelProps) {
         <Skeleton className="h-40 w-full" />
       ) : (
         <>
-          <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-line bg-line">
-            {figures.map(({ label, value, mark }) => (
-              <div key={label} className="flex min-w-0 flex-col gap-0.5 bg-surface px-3 py-2.5">
-                <dt className="truncate text-2xs text-fg-muted">{label}</dt>
-                <dd className="flex h-6 items-center justify-between gap-2 text-base font-medium tabular">
-                  {value}
-                  {mark}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {runs.length > 0 ? (
+            <dl className="grid grid-cols-3 gap-4 pb-3">
+              {figures.map(({ label, value, mark }) => (
+                <div key={label} className="flex min-w-0 flex-col gap-1">
+                  <dt className="truncate text-sm text-fg-muted">{label}</dt>
+                  <dd className="flex h-7 items-center gap-2.5 text-xl tabular">
+                    {value}
+                    {mark}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
           {runs.length === 0 ? (
             <EmptyState
               size="sm"

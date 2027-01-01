@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import {
+  ControlRow,
   Field,
   Fold,
   Meter,
@@ -18,7 +19,6 @@ import { ModelPicker } from '../common/ModelPicker';
 import { useModelSelectLabels } from '@/shared/models';
 import { SectionFrame } from './SectionFrame';
 import { ExternalAccess } from './ExternalAccess';
-import { SettingRow } from './SettingRow';
 
 export function ModelSection() {
   const { t, i18n } = useTranslation('agents');
@@ -121,7 +121,7 @@ export function ModelSection() {
         </div>
       )}
       <Fold level={3} title={t('model.advanced')} className="gap-1">
-        <SettingRow
+        <ControlRow
           title={t('model.fallback')}
           info={t('model.fallbackHint')}
           control={
@@ -142,7 +142,7 @@ export function ModelSection() {
           }
         />
         {fallback && (
-          <SettingRow
+          <ControlRow
             title={t('model.crossing')}
             description={t('model.crossingHint', { provider: fallback.name })}
             control={
@@ -155,7 +155,7 @@ export function ModelSection() {
             }
           />
         )}
-        <SettingRow
+        <ControlRow
           title={t('model.autoCompact')}
           info={t('model.autoCompactHint')}
           description={
@@ -192,7 +192,7 @@ export function ModelSection() {
             ]}
           />
         </div>
-        <SettingRow
+        <ControlRow
           title={t('model.maxOutput')}
           info={t('model.maxOutputHint')}
           control={

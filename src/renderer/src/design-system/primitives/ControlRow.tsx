@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { InfoTip } from '@/design-system/primitives';
 import { cn } from '@/shared/lib/cn';
+import { InfoTip } from './InfoTip';
 
-export interface SettingRowProps {
+export interface ControlRowProps {
   title: ReactNode;
   /** What the row is about, for a list where each row is a different thing. */
   icon?: ReactNode;
@@ -15,14 +15,14 @@ export interface SettingRowProps {
 }
 
 /** A word on the left and its control on the right, straight on the page. */
-export function SettingRow({
+export function ControlRow({
   title,
   icon,
   description,
   info,
   control,
   className,
-}: SettingRowProps) {
+}: ControlRowProps) {
   return (
     <div data-tip-host className={cn('group/tip flex min-h-12 items-center gap-4 py-1', className)}>
       {icon ? (
