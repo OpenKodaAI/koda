@@ -28,6 +28,8 @@
     "messageFromYou": "Você às {{time}}",
     "attachment": "Anexo",
     "isThinking": "{{name}} está pensando",
+    "listening": "O time está lendo…",
+    "next": "A seguir: {{names}}",
     "rewound_one": "Histórico desfeito · {{count}} mensagem",
     "rewound_other": "Histórico desfeito · {{count}} mensagens",
     "rewoundPartial": "Histórico desfeito · {{count}}+ mensagens",
@@ -146,7 +148,7 @@
   "composer": {
     "readOnlyPhone": "Este celular só pode ler. No seu computador, Configurações → Dispositivos decide se ele pode escrever.",
     "placeholderDm": "Mensagem para {{name}}…",
-    "placeholderChannel": "Mensagem em #{{name}} — @ para mencionar um agente",
+    "placeholderChannel": "Mensagem em #{{name}} ou @agente",
     "placeholderSession": "Pergunte o que quiser, @ para citar arquivos, / para comandos",
     "add": "Adicionar arquivos e mais",
     "uploadFile": "Enviar arquivo",
@@ -261,6 +263,7 @@
     }
   },
   "status": {
+    "listening": "O time está lendo",
     "thinking": "{{name}} está pensando…",
     "working": "Trabalhando…",
     "replying": "{{name}} está respondendo…",

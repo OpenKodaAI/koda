@@ -49,6 +49,10 @@ export interface ConversationChat {
   streamingId?: string;
   /** The run in front has no message in the chat yet: one row says that its agent is thinking. */
   awaiting: boolean;
+  /** The members of the channel read the message, and it is not known yet who answers. */
+  listening: boolean;
+  /** The agents that answer the same message after the one that is at it, in their order. */
+  next: string[];
   /** True while a run is in front of the queue, whatever its state (paused, held, waiting…). */
   busy: boolean;
   run?: ChatRun;

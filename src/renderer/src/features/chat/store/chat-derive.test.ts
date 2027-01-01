@@ -48,3 +48,58 @@ describe('a thinking agent shows once (L06 §9)', () => {
     expect(after(...started, created, steered)).toMatchObject({ awaiting: true });
   });
 });
+
+describe('a message to the group (L19 §5.1.1)', () => {
+  const OTHER = 'run_01JM0000000000000000000002';
+  const MIRA = 'agt_01JM0000000000000000000002';
+  const ASK = 'msg_01JM0000000000000000000009';
+  const both = new Map([
+    [RUN, AGENT],
+    [OTHER, MIRA],
+  ]);
+  const ask = event('message.created', {
+    messageId: ASK,
+    author: { kind: 'user' },
+    blocks: [{ type: 'text', text: 'How do we stand?' }],
+  });
+  const queued = (runId: string, more: object = {}) =>
+    event('run.queued', { runId, inputMessageId: ASK, ...more });
+  const moved = (runId: string, from: string, to: string) =>
+    event('run.state_changed', { runId, from, to });
+  const shown = (...items: SessionStreamItem[]) =>
+    deriveChat(items.reduce(applySessionItem, emptyTranscript('cnv_1')), both, String);
+
+  it('stands in the chat, not in the queue, while the members read it', () => {
+    const chat = shown(ask, queued(RUN, { listening: true }));
+    expect(chat).toMatchObject({ listening: true, busy: true, queue: [], next: [] });
+    expect(chat.messages.map((message) => message.id)).toHaveLength(1);
+  });
+
+  it('stays in the chat while other members still wait for their turn to answer it', () => {
+    const chat = shown(
+      ask,
+      queued(RUN, { listening: true }),
+      queued(OTHER),
+      moved(RUN, 'queued', 'running'),
+    );
+    expect(chat).toMatchObject({ listening: false, busy: true, queue: [] });
+    expect(chat.next).toHaveLength(1);
+    expect(chat.messages).toHaveLength(1);
+  });
+
+  it('waits in the queue as before while an earlier message is being answered', () => {
+    const chat = shown(
+      event('run.queued', { runId: OTHER }),
+      moved(OTHER, 'queued', 'running'),
+      ask,
+      queued(RUN, { listening: true }),
+    );
+    expect(chat).toMatchObject({ listening: false, next: [], messages: [] });
+    expect(chat.queue).toHaveLength(1);
+  });
+
+  it('a message removed from the queue before anybody read it is gone', () => {
+    const chat = shown(ask, queued(RUN, { listening: true }), moved(RUN, 'queued', 'cancelled'));
+    expect(chat).toMatchObject({ listening: false, busy: false, messages: [] });
+  });
+});

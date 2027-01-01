@@ -2,8 +2,10 @@ import type { Message } from '@/domain';
 import {
   chatPhase,
   headRun,
+  heardInputs,
   hiddenInputs,
   legacyEntityId,
+  listeningRun,
   queuedRuns,
   toMessageView,
   type MessageEntity,
@@ -19,6 +21,8 @@ type Derived = Pick<
   | 'activeAgentId'
   | 'streamingId'
   | 'awaiting'
+  | 'listening'
+  | 'next'
   | 'busy'
   | 'run'
   | 'queue'
@@ -89,8 +93,13 @@ export function deriveChat(
   });
   const streaming = [...shown].reverse().find(isStreaming);
   const head = headRun(transcript);
-  const queue = queuedRuns(transcript).flatMap((id): QueuedMessage[] => {
+  const listening = listeningRun(transcript);
+  const heard = heardInputs(transcript);
+  const answers = (id: string) => heard.has(transcript.runs[id]?.inputMessageId ?? '');
+  const queued = queuedRuns(transcript);
+  const queue = queued.flatMap((id): QueuedMessage[] => {
     const input = transcript.runs[id]?.inputMessageId;
+    if (answers(id)) return [];
     const entity = input ? transcript.messages.find((row) => row.id === input) : undefined;
     if (!entity || entity.pending) return [];
     return [{ id, text: textOf(entity), attachmentCount: entity.attachments?.length ?? 0 }];
@@ -106,7 +115,12 @@ export function deriveChat(
     activeAgentId: phase === 'idle' || !coreAgent ? undefined : legacyEntityId(coreAgent),
     streamingId: phase === 'idle' ? undefined : streaming?.id,
     awaiting: phase === 'thinking' && streaming === undefined && !head?.replied,
-    busy: head !== undefined,
+    listening: listening !== undefined,
+    next: queued.flatMap((id) => {
+      const agent = id !== listening && answers(id) ? agents.get(id) : undefined;
+      return agent ? [legacyEntityId(agent)] : [];
+    }),
+    busy: head !== undefined || listening !== undefined,
     run: head
       ? {
           id: head.id,

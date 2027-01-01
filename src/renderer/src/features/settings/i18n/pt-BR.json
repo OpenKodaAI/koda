@@ -729,6 +729,10 @@
       "label": "Guardar arquivos excluídos por",
       "description": "Depois disso, não dá para recuperar."
     },
+    "everyoneListens": {
+      "label": "Todos leem o canal",
+      "description": "Quando você não cita ninguém, respondem os agentes cuja função combina. Desligado, só o líder responde."
+    },
     "assignmentsPerRequest": {
       "label": "Atribuições por pedido",
       "description": "Quanto trabalho um líder pode distribuir em um pedido."

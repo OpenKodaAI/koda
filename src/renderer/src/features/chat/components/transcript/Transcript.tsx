@@ -11,6 +11,7 @@ import { PreviousSessions } from './PreviousSessions';
 import { HistoryStart } from './HistoryStart';
 import { JumpToLatest } from './JumpToLatest';
 import { LiveRows } from './TranscriptRows';
+import { ListeningRow, NextRow } from './GroupRows';
 import { ThinkingRow } from './ThinkingRow';
 
 function TranscriptStart({
@@ -51,8 +52,9 @@ function toEnd(element: HTMLElement): void {
 
 /** The scrolling message column. Sticks to the bottom while content streams in, unless you scroll up. */
 export function Transcript({ empty }: { empty?: boolean }) {
-  const { conversation, agentById } = useChat();
+  const { conversation, agentById, members } = useChat();
   const chat = useChatStore((state) => state.chats[conversation.id]);
+  const next = (chat?.next ?? []).flatMap((id) => agentById(id) ?? []);
   const messages = chat?.messages ?? EMPTY;
   const awaited = chat?.awaiting ? agentById(chat.activeAgentId) : undefined;
   const column = useChatColumn();
@@ -146,6 +148,8 @@ export function Transcript({ empty }: { empty?: boolean }) {
               continued={last !== undefined && joinsMessage(last, awaited.id, clockNow())}
             />
           ) : null}
+          {chat?.listening ? <ListeningRow agents={members} /> : null}
+          {next.length > 0 ? <NextRow agents={next} /> : null}
         </div>
         {/* The strip at the end of the messages has room for one floating row; this is for the rest. */}
         <div data-slack aria-hidden className="h-[max(0px,calc(var(--dock-cover,0px)-4rem))]" />

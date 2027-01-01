@@ -28,6 +28,8 @@ export interface RunTrack {
   errorCode?: string;
   /** The user message this run answers; while the run is queued it shows in the queue list. */
   inputMessageId?: string;
+  /** The members of the channel read the message first, and the ones it concerns answer (L19). */
+  listening?: boolean;
   /** True once the run left `queued` for a running state: a run removed while queued never ran. */
   ran?: boolean;
   /** The run has its message in the transcript, still empty or not: nothing else stands for it. */
@@ -288,6 +290,7 @@ function applyEvent(state: Transcript, item: Extract<SessionStreamItem, { kind: 
       return track(state, String(p.runId), {
         state: 'queued',
         ...(typeof p.inputMessageId === 'string' ? { inputMessageId: p.inputMessageId } : {}),
+        ...(p.listening === true ? { listening: true } : {}),
       });
     case 'run.state_changed': {
       const to = p.to as RunState;
@@ -396,13 +399,36 @@ export function headRun(state: Transcript): (RunTrack & { id: string }) | undefi
 }
 
 /**
+ * The run whose message the members of the channel read right now. Nothing stands before it, so it
+ * is not in the queue for the person: what they wrote is in the chat, and somebody will answer.
+ */
+export function listeningRun(state: Transcript): string | undefined {
+  if (state.queuePaused || headRun(state)) return undefined;
+  const [first] = queuedRuns(state);
+  return first !== undefined && state.runs[first]?.listening ? first : undefined;
+}
+
+/** The user messages that are being answered, or were: a further run for one is no second copy. */
+export function heardInputs(state: Transcript): Set<string> {
+  const listening = listeningRun(state);
+  return new Set(
+    Object.entries(state.runs).flatMap(([id, run]) =>
+      run.inputMessageId && (run.ran || id === listening) ? [run.inputMessageId] : [],
+    ),
+  );
+}
+
+/**
  * The user messages the transcript does not show: those of runs still waiting in the queue (they
  * sit above the composer), and of runs removed before they ever ran. One that waits for its host
- * stays where it was written.
+ * stays where it was written, and so does one that another member answers or answered already.
  */
 export function hiddenInputs(state: Transcript): Set<string> {
   const hidden = new Set<string>();
-  const waiting = new Set<string>(state.messages.flatMap((row) => (row.pending ? [row.id] : [])));
+  const waiting = new Set<string>([
+    ...state.messages.flatMap((row) => (row.pending ? [row.id] : [])),
+    ...heardInputs(state),
+  ]);
   for (const run of Object.values(state.runs)) {
     if (!run.inputMessageId || waiting.has(run.inputMessageId)) continue;
     if (run.state === 'queued' || (run.state === 'cancelled' && !run.ran))

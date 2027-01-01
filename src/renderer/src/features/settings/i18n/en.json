@@ -729,6 +729,10 @@
       "label": "Keep deleted files for",
       "description": "After this they cannot be brought back."
     },
+    "everyoneListens": {
+      "label": "Everyone reads the channel",
+      "description": "When you name nobody, the agents whose role fits answer. When off, only the lead does."
+    },
     "assignmentsPerRequest": {
       "label": "Assignments per request",
       "description": "How much work a lead may hand out for one request."

@@ -64,6 +64,11 @@ text-fg-muted`: role · time), **body** (`text-base`). One accent per row; no bo
   the `@` and the name is coloured without changing weight, so caret, selection and wrapping stay
   put; Backspace right after (Delete right before) removes the whole mention; screen readers read
   the plain text.
+- **A message to a channel** that names nobody is read by every member, and those whose role it
+  concerns answer one after another (L19 §5.1.1, ADR 0205). While they read, a line with their
+  avatars says "The team is reading…". Under the answer being written stands who comes after it,
+  "Up next: Echo and Juno". The message itself stays where it was written: it is not listed as
+  queued while somebody answers it.
 - **Agent messages**: left-aligned, open text in every conversation kind (no channel bubbles).
   Mascot avatar (`lg`, 48px) in a 56px gutter, then name + "Role · time", then the blocks.
   Consecutive messages from the same author within 5 minutes collapse the header; their time shows
@@ -204,7 +209,7 @@ bar answers in the inbox and where a phone confirms with its own lock (L24 §5.9
 A `rounded-2xl bg-surface border` box, min 2 rows (1 on a phone), grows to 10. Every toolbar control is `md`
 (32px), including Send.
 
-- Placeholder: "Message Nova…" / "Message #launch — @ to mention an agent" / "Ask anything, @ to
+- Placeholder: "Message Nova…" / "Message #launch, or @ an agent" / "Ask anything, @ to
   mention files, / for commands".
 - **Attachments**: `+` menu (Upload file, Add image, Add link, From knowledge), drag and drop, and
   paste. Pasting one or more images (screenshots, copied images) attaches them; when the clipboard

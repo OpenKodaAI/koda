@@ -130,7 +130,7 @@ export const settingsIndex: SettingEntry[] = [
   ]),
   ...rows('integrations', 'integrations', ['integrationsList', 'mcpApps']),
   ...rows('integrations', 'mcpRuntimes', ['mcpRuntimes']),
-  ...rows('agents', 'runs', ['workspaceLead', 'globalLimit', 'autoResume']),
+  ...rows('agents', 'runs', ['workspaceLead', 'everyoneListens', 'globalLimit', 'autoResume']),
   ...rows('agents', 'agentTools', ['deferThresholdTokens', 'trashRetentionDays']),
   ...rows('agents', 'channelLimits', [
     'assignmentsPerRequest',

@@ -28,6 +28,8 @@
     "messageFromYou": "You at {{time}}",
     "attachment": "Attachment",
     "isThinking": "{{name}} is thinking",
+    "listening": "The team is reading…",
+    "next": "Up next: {{names}}",
     "rewound_one": "Rewound · {{count}} message",
     "rewound_other": "Rewound · {{count}} messages",
     "rewoundPartial": "Rewound · {{count}}+ messages",
@@ -146,7 +148,7 @@
   "composer": {
     "readOnlyPhone": "This phone may only read. On your computer, Settings → Devices decides whether it may write.",
     "placeholderDm": "Message {{name}}…",
-    "placeholderChannel": "Message #{{name}} — @ to mention an agent",
+    "placeholderChannel": "Message #{{name}}, or @ an agent",
     "placeholderSession": "Ask anything, @ to mention files, / for commands",
     "add": "Add files and more",
     "uploadFile": "Upload file",
@@ -261,6 +263,7 @@
     }
   },
   "status": {
+    "listening": "The team is reading",
     "thinking": "{{name}} is thinking…",
     "working": "Working…",
     "replying": "{{name}} is replying…",

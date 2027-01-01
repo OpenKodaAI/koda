@@ -6,6 +6,7 @@ import { LeadRow } from '../agents-settings/LeadRow';
 import { NumberSetting } from '../components/NumberSetting';
 import { SettingGroup } from '../components/SettingGroup';
 import { SettingRow } from '../components/SettingRow';
+import { SettingSwitch } from '../components/SettingSwitch';
 import { useSettingValues } from '../lib/use-setting-values';
 import { GroupNotice } from '../safety/GroupNotice';
 
@@ -24,6 +25,7 @@ export function AgentsSection() {
   /** Policy `L` of L26 §5.1: a paired device may not change it. */
   const local = useDataLayer().target !== 'pwa';
   const resume = settings.values?.['runs.autoResume'];
+  const listens = settings.values?.['channels.everyoneListens'];
   const row = (
     id: string,
     key: string,
@@ -46,6 +48,19 @@ export function AgentsSection() {
       <SettingGroup untitled id="runs">
         <GroupNotice query={query}>
           <LeadRow leadId={settings.values?.['workspace.leadAgentId']} write={write} />
+          <SettingRow id="everyoneListens">
+            {typeof listens === 'boolean' ? (
+              <SettingSwitch
+                rowId="everyoneListens"
+                checked={listens}
+                onCheckedChange={(next) =>
+                  void write('everyoneListens', 'channels.everyoneListens', next)
+                }
+              />
+            ) : (
+              <span className="text-xs text-fg-muted">{t('query.unavailable')}</span>
+            )}
+          </SettingRow>
           {row('globalLimit', 'runs.globalLimit', [1, 32])}
           <SettingRow id="autoResume">
             {resume === 'off' || resume === 'safe' ? (
