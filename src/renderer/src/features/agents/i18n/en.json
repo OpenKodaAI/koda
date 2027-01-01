@@ -1,0 +1,1088 @@
+{
+  "transfer": {
+    "reviewDesktop": "Open Koda on the desktop to review the proposed skill.",
+    "script": "Script",
+    "sanitized": "Sensitive content removed. Scripts remain disabled.",
+    "trust": "I reviewed all source files and trust their scripts",
+    "select": "Import {{name}}",
+    "pin": "Pin this memory",
+    "active": "Activate this memory",
+    "memory": "Include memory",
+    "knowledge": "Include knowledge files",
+    "export": "Export",
+    "exported": "Exported to {{path}}",
+    "import": "Import",
+    "agent": "Import agent",
+    "name": "Name",
+    "review": "Review before importing",
+    "warning": "Permissions and tool access will reset. Routines start paused. Unselected memories stay pending.",
+    "missing": "This model is unavailable. Select another after import.",
+    "disclosure": "Only share this archive with people you trust. Review instructions and attached files for private information.",
+    "history": "History",
+    "restore": "Restore",
+    "missingTools": "Needs {{tools}}",
+    "usage": "Agents using this skill: {{count}}",
+    "untrusted": "Scripts disabled",
+    "trustTitle": "Review files before enabling scripts",
+    "source": "Source",
+    "folder": "Import folder",
+    "progress": "Review expires {{time}}",
+    "conversations": "Archived conversations: {{count}}"
+  },
+  "recall": {
+    "scope": "Memory source",
+    "workspace": "Every agent",
+    "pending": "Pending",
+    "merge": "Consolidate memories",
+    "more": "Load more",
+    "review": "Mark as reviewed",
+    "origin": "Open source conversation",
+    "accept": "Accept",
+    "reject": "Reject",
+    "confirm": "Type {{name}} to clear its memory",
+    "nonePending": "Nothing to review"
+  },
+  "indexing": {
+    "tooManyFiles": "Choose up to 200 files at a time.",
+    "fileTooLarge": "Choose files of up to 100 MB each.",
+    "uploadQuota": "You can have up to 20 pending uploads. Try fewer files or free up workspace storage.",
+    "reasonUnavailable": "Reason unavailable",
+    "recount": "Recount storage",
+    "folder": "Add folder",
+    "repo": "Add repository",
+    "local": "Local repository",
+    "ref": "Branch or tag",
+    "later": "Connect this source after creating the agent.",
+    "unavailable": "This source cannot be connected here.",
+    "auto": "Use on its own",
+    "staged": "Ready to add when created",
+    "stagedHint": "If you leave this page, attach files again when resuming the draft.",
+    "skipped": "Skipped: {{count}}",
+    "sync": "Sync now",
+    "syncing": "Syncing…",
+    "docs": "Documents",
+    "untrusted": "Treat as untrusted",
+    "host": "Keep a host copy",
+    "images": "Read text in images",
+    "model": "Image reading model",
+    "off": "Off",
+    "device": "On this computer",
+    "remote": "With a model",
+    "transcribe": "Transcribe audio and video",
+    "mediaInterrupted": "The provider may have charged for processing this file. Retrying may incur another charge.",
+    "retryMedia": "Retry media processing",
+    "charge": "Processing may send selected content to your provider and incur charges.",
+    "change": "Change selection",
+    "missing": "This source is no longer available.",
+    "show": "View source",
+    "empty": "No entries to select",
+    "upload": "Uploading {{percent}}%",
+    "cancel": "Cancel upload",
+    "warning": "Some files could not be added.",
+    "confirmEstimate": "Confirm this estimate",
+    "retryBudget": "Check budget again",
+    "costUnknown": "Cost unknown",
+    "purpose": {
+      "ocr": "Text recognition",
+      "transcription": "Transcription",
+      "embedding": "Semantic indexing"
+    },
+    "pages_one": "{{value}} page",
+    "pages_other": "{{value}} pages",
+    "tokens_one": "{{value}} token",
+    "tokens_other": "{{value}} tokens",
+    "seconds": "{{value}} s",
+    "readFiles": "Read files",
+    "reread": "Reread files",
+    "addFiles": "Add files",
+    "chooseImages": "Choose how to read text in the selected images.",
+    "chooseAudio": "Enable transcription to add the selected audio or video.",
+    "visionSetup": "Enable a connected model that accepts images in Settings under Providers.",
+    "voiceSetup": "Enable a transcription model in Settings under Providers, then try again.",
+    "voiceRoute": "Expected transcription model · {{model}}. Changes to the agent or provider settings can change the route.",
+    "stagedOcr": "Image reading on this computer",
+    "stagedRemote": "Image reading with {{model}}",
+    "marked": {
+      "title_one": "{{count}} file was written after untrusted content",
+      "title_other": "{{count}} files were written after untrusted content",
+      "hint": "An agent wrote them after it had read content from outside, so what they say is treated as untrusted. Clear the mark of a file that you have checked.",
+      "clear": "Clear mark",
+      "clearOf": "Clear the mark of {{name}}",
+      "desktop": "Clear the marks in Koda on the computer.",
+      "cleared": "Mark cleared. Koda is reading the files again.",
+      "failed": "The mark is still there. Try again."
+    },
+    "lastSync": "Read on {{date}}",
+    "nextSync": "Next time on {{date}}",
+    "autoHint": "Relevant passages go with your message, without the agent having to search."
+  },
+  "files": {
+    "page": "File preview",
+    "missing": "The file is missing or has been removed.",
+    "open": "Open on this computer",
+    "off": "Koda is not watching the output folder. Check the folder to refresh this list.",
+    "omitted": "Open on your computer to view these resources:",
+    "path": "File in the output folder",
+    "track": "Track a file",
+    "rescan": "Check the folder",
+    "scanned": "Added {{added}}, changed {{changed}}, missing {{missing}}",
+    "ask": "Please create a {{kind}} for me.",
+    "manual": "Manual refresh",
+    "more": "More about the files"
+  },
+  "library": {
+    "failed": "This change could not be saved.",
+    "unavailable": "Could not load this resource.",
+    "conflict": "Another window saved changes. Reload to discard this draft and see the latest version.",
+    "reload": "Reload"
+  },
+  "title": "Agents",
+  "actions": {
+    "new": "New agent",
+    "chat": "Chat"
+  },
+  "commands": {
+    "go": "Go to agents",
+    "new": "New agent",
+    "templates": "Browse agent templates",
+    "skills": "Open skills",
+    "newSkill": "New skill"
+  },
+  "list": {
+    "tabsLabel": "Agents views",
+    "yours": "Your agents",
+    "templates": "Templates",
+    "paused": "Paused",
+    "working_one": "{{count}} task running",
+    "working_other": "{{count}} tasks running",
+    "working_zero": "{{count}} tasks running",
+    "emptyTitle": "No agents yet",
+    "emptyHint": "Agents are teammates with their own skills, tools and memory.",
+    "emptyAction": "Create your first agent",
+    "chatWith": "Chat with {{name}}"
+  },
+  "team": {
+    "title": "Team at a glance",
+    "tokens": "Tokens this week",
+    "cost": "Cost this week",
+    "groups": {
+      "attention": "Needs attention",
+      "busy": "Busy",
+      "resting": "Available"
+    }
+  },
+  "templates": {
+    "listLabel": "Saved templates",
+    "use": "Use",
+    "useNamed": "Use {{name}}",
+    "moreFor": "More for {{name}}",
+    "saved": "Saved {{when}}",
+    "savedJustNow": "Saved just now",
+    "emptyTitle": "No saved templates yet",
+    "emptyHint": "Save an agent as a template from its ⋯ menu.",
+    "emptyAction": "New agent",
+    "nameLabel": "Template name",
+    "nameRequired": "Give the template a name.",
+    "nameTaken": "You already have a template with this name.",
+    "saveTitle": "Save as template",
+    "saveDescription": "Keeps the look, model, instructions, tools and skills of {{name}} for new agents.",
+    "saveAction": "Save template",
+    "savedToast": "Saved “{{name}}” as a template",
+    "viewTemplates": "View templates",
+    "renameTitle": "Rename template",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteHint": "Agents you created from it stay as they are.",
+    "deleted": "Deleted “{{name}}”"
+  },
+  "create": {
+    "title": "New agent",
+    "stepsLabel": "Creation steps",
+    "steps": {
+      "start": "Start",
+      "identity": "Identity",
+      "brain": "Brain",
+      "abilities": "Abilities",
+      "review": "Review"
+    },
+    "draftSaved": "Draft saved",
+    "startOver": "Start over",
+    "startOverTitle": "Start over?",
+    "startOverBody": "What you filled in goes away. This can’t be undone.",
+    "stepOf": "Step {{current}} of {{total}}",
+    "create": "Create agent",
+    "toastTitle": "{{name}} is ready",
+    "toastBody": "Opening the editor so you can fine-tune it.",
+    "success": {
+      "title": "Say hi to {{name}}",
+      "hint": "Setting up memory and tools…"
+    },
+    "preview": {
+      "label": "Live preview",
+      "unnamed": "Your agent",
+      "noRole": "Add a role",
+      "hello": "Hi, I'm {{name}}. {{what}}",
+      "helloUnnamed": "Hi! Give me a name and tell me what you need.",
+      "defaultWhat": "Tell me what you need and I'll take it from there.",
+      "noTools": "None yet"
+    },
+    "start": {
+      "title": "How do you want to start?",
+      "blank": "Blank",
+      "blankHint": "Two minutes",
+      "noTemplates": "Agents you save as templates show up here too."
+    },
+    "identity": {
+      "title": "Give it an identity"
+    },
+    "brain": {
+      "title": "Choose its brain"
+    },
+    "abilities": {
+      "title": "What can it use?"
+    },
+    "review": {
+      "title": "Review",
+      "fix": "A few things need your attention before creating the agent.",
+      "noTools": "No tools",
+      "noSkills": "No skills",
+      "knowledge_one": "{{count}} knowledge source",
+      "knowledge_other": "{{count}} knowledge sources",
+      "knowledge_zero": "{{count}} knowledge sources",
+      "skills_one": "{{count}} skill: {{list}}",
+      "skills_other": "{{count}} skills: {{list}}",
+      "saveAsTemplate": "Also save as a template",
+      "saveAsTemplateHint": "Start your next agent from this setup."
+    },
+    "errors": {
+      "nameRequired": "Give the agent a name.",
+      "nameLong": "Keep the name under 32 characters.",
+      "nameTaken": "Another agent already has this name.",
+      "roleRequired": "Add a short role, like “Reviewer”.",
+      "modelRequired": "Choose a model.",
+      "instructionsShort": "Write at least a sentence of instructions."
+    }
+  },
+  "editor": {
+    "notFound": "This agent doesn't exist",
+    "notFoundHint": "It may have been deleted or archived.",
+    "backToAgents": "Back to agents",
+    "sectionsLabel": "Agent settings",
+    "unsaved": "Unsaved changes",
+    "unsavedCount_one": "{{count}} unsaved change",
+    "unsavedCount_other": "{{count}} unsaved changes",
+    "unsavedCount_zero": "{{count}} unsaved changes",
+    "saved": "{{name}} saved",
+    "rename": "Click to rename",
+    "editLook": "Edit look",
+    "duplicated": "Created {{name}}",
+    "saveTemplate": "Save as template",
+    "pausedToast": "{{name}} is paused",
+    "resumed": "{{name}} is back to work",
+    "preview": "Live preview",
+    "changedElsewhere": "Changed elsewhere",
+    "changedElsewhereHint": "Someone else saved this agent while you were editing.",
+    "reload": "Reload",
+    "overwrite": "Overwrite",
+    "saveFailed": "Couldn't save {{name}}",
+    "nav": {
+      "agent": "Agent",
+      "mind": "How it thinks",
+      "work": "What it does",
+      "control": "Control"
+    }
+  },
+  "sections": {
+    "overview": "Overview",
+    "identity": "Identity",
+    "instructions": "Instructions",
+    "model": "Model",
+    "memory": "Memory",
+    "knowledge": "Knowledge",
+    "tools": "Tools",
+    "skills": "Skills",
+    "routines": "Routines",
+    "artifacts": "Artifacts",
+    "storage": "Storage",
+    "permissions": "Permissions",
+    "limits": "Limits",
+    "danger": "Danger zone"
+  },
+  "sectionHints": {
+    "overview": "What this agent has been doing this week.",
+    "identity": "How the agent looks and introduces itself.",
+    "instructions": "The standing brief the agent reads before every task.",
+    "model": "Which model thinks for this agent, and how hard.",
+    "memory": "Things the agent remembers between conversations.",
+    "knowledge": "Documents, links and connected tools the agent can search.",
+    "tools": "Apps the agent can read from or act in.",
+    "skills": "Library skills it may use, and the ones only it has.",
+    "routines": "Instructions the agent runs on a schedule or when something happens.",
+    "artifacts": "Documents, code and assets the agent has produced.",
+    "storage": "Disk space the agent uses and the folders it may write to.",
+    "permissions": "What the agent may do without asking you first.",
+    "limits": "How much this agent may do before it stops and asks.",
+    "danger": "Irreversible actions. Take a breath first."
+  },
+  "home": {
+    "tabsLabel": "Agent panel",
+    "tabs": {
+      "home": "Home",
+      "tasks": "Tasks",
+      "files": "Files",
+      "settings": "Settings"
+    },
+    "missing": "Agent not found",
+    "context": "Context",
+    "work": "Work",
+    "groups": {
+      "needs-you": "Needs you",
+      "in-progress": "In progress",
+      "planned": "Planned",
+      "closed": "Closed"
+    },
+    "showMore_one": "Show {{count}} more",
+    "showMore_other": "Show {{count}} more",
+    "showMore_zero": "Show {{count}} more",
+    "noTasks": "No tasks yet",
+    "noTasksHint": "Ask {{name}} for something in the chat and it shows up here.",
+    "noTasksFilter": "Nothing here",
+    "openTasks": "Open tasks",
+    "loadingTasks": "Loading tasks",
+    "tasksFailed": "The tasks could not load.",
+    "taskFilter": {
+      "open": "Open",
+      "needs-you": "Needs you",
+      "closed": "Closed",
+      "all": "All"
+    },
+    "routines": "Routines",
+    "noRoutines": "No active routines.",
+    "tools": "Connected tools",
+    "noTools": "No tools connected.",
+    "artifacts": "Artifacts",
+    "noArtifacts": "Nothing produced yet.",
+    "knowledge": "Knowledge",
+    "noKnowledge": "No knowledge added.",
+    "openSettings": "Open full settings"
+  },
+  "cost": {
+    "equivalent": "{{cost}} at API prices (estimate)",
+    "equivalentUnknown": "Subscription work has no known API price."
+  },
+  "overview": {
+    "messages": "Messages",
+    "tasksDone": "Tasks done",
+    "tokens": "Tokens this week",
+    "tokensTrend": "Tokens per day, last 7 days",
+    "cost": "Cost this week",
+    "now": "Right now",
+    "idleNow": "{{name}} is free. Ask for something in the chat.",
+    "open": "Open chat",
+    "routines_one": "{{count}} active routine",
+    "routines_other": "{{count}} active routines",
+    "routines_zero": "{{count}} active routines",
+    "recent": "Recent activity",
+    "noActivity": "No activity yet"
+  },
+  "identity": {
+    "name": "Name",
+    "namePlaceholder": "e.g. Iris",
+    "role": "Role",
+    "rolePlaceholder": "e.g. Release manager",
+    "description": "Description",
+    "descriptionPlaceholder": "e.g. Breaks big asks into tasks and keeps you posted.",
+    "descriptionHint": "One sentence. Shown on cards and when someone mentions the agent.",
+    "look": "Look",
+    "surprise": "Surprise me"
+  },
+  "instructions": {
+    "title": "Instructions",
+    "mode": "Editor mode",
+    "edit": "Edit",
+    "preview": "Preview",
+    "tokens": "≈ {{value}} tokens",
+    "tokensShort_one": "≈ {{count}} token",
+    "tokensShort_other": "≈ {{count}} tokens",
+    "tokensShort_zero": "≈ {{count}} tokens",
+    "placeholder": "# Role\nYou are …",
+    "empty": "Nothing written yet.",
+    "history": "History",
+    "versions": "Versions",
+    "current": "Version {{version}} (current)",
+    "version": "Version {{version}}",
+    "unsaved": "What you were writing",
+    "author": {
+      "user": "You",
+      "import": "From an import",
+      "template": "From a template"
+    },
+    "tips": "Tips for good instructions",
+    "tip": {
+      "role": {
+        "title": "Start with the role.",
+        "body": "One sentence on who the agent is and what “done” means."
+      },
+      "examples": {
+        "title": "Show, don't tell.",
+        "body": "A short example of a good answer beats a paragraph of rules."
+      },
+      "boundaries": {
+        "title": "Name the boundaries.",
+        "body": "Say what needs your approval and what is never allowed."
+      },
+      "output": {
+        "title": "Describe the output.",
+        "body": "Length, format and where results should go."
+      }
+    }
+  },
+  "model": {
+    "model": "Model",
+    "effort": "Reasoning effort",
+    "efforts": {
+      "low": {
+        "description": "Answers quickly with little deliberation. Best for routine, well-defined work."
+      },
+      "medium": {
+        "description": "Thinks before acting on anything non-trivial. A good default for most agents."
+      },
+      "high": {
+        "description": "Plans carefully and double-checks its work. Slower and uses more tokens."
+      },
+      "max": {
+        "description": "For hard problems, where quality matters more than speed."
+      },
+      "none": {
+        "description": "Answers without a reasoning phase. Fastest and cheapest."
+      },
+      "minimal": {
+        "description": "Barely deliberates. For trivial, well-defined steps."
+      },
+      "xhigh": {
+        "description": "Reasons at length and checks its work twice. Slow and token-hungry."
+      }
+    },
+    "fallback": "Fallback model",
+    "fallbackHint": "Used when the main model is unavailable or rate limited.",
+    "noFallback": "No fallback",
+    "contextUsage": "Context usage",
+    "contextOf": "{{used}} of {{total}} tokens",
+    "autoCompact": "Compact at 90%",
+    "advanced": "Advanced",
+    "temperature": "Temperature",
+    "precise": "Precise",
+    "creative": "Creative",
+    "maxOutput": "Max output",
+    "maxOutputHint": "Upper bound for a single reply.",
+    "credential": "Account for this model",
+    "automatic": "Use the provider default",
+    "unavailable": "Unavailable account",
+    "crossing": "Allow a fallback that changes billing or provider",
+    "crossingHint": "The fallback may bill you or send this conversation to {{provider}}.",
+    "autoCompactHint": "Summarizes the older part of a long conversation when it fills 90% of what the model can read."
+  },
+  "memory": {
+    "enabled": "Memory",
+    "count_one": "{{count}} memory",
+    "count_other": "{{count}} memories",
+    "count_zero": "{{count}} memories",
+    "add": "Add memory",
+    "addTitle": "Add memory",
+    "editTitle": "Edit memory",
+    "dialogHint": "Short, specific memories work best.",
+    "titleLabel": "Title",
+    "titlePlaceholder": "Launch is Friday at 10:00",
+    "contentLabel": "What to remember",
+    "contentPlaceholder": "Freeze merges Thursday 18:00. Maya approves the go/no-go.",
+    "kindLabel": "Kind",
+    "search": "Search memory",
+    "kindFilter": "Filter by kind",
+    "kinds": {
+      "all": "All",
+      "fact": "Fact",
+      "preference": "Preference",
+      "project": "Project",
+      "feedback": "Feedback"
+    },
+    "source": {
+      "user": "From you",
+      "agent": "Learned",
+      "import": "Imported"
+    },
+    "pinned": "Pinned",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "emptyTitle": "Nothing remembered yet",
+    "emptyHint": "{{name}} will save things worth remembering as you work together.",
+    "noMatch": "No memories match",
+    "noMatchHint": "Try another word or kind.",
+    "disabledTitle": "Memory is off",
+    "disabledHint": "{{name}} starts every conversation from scratch.",
+    "turnOn": "Turn memory on"
+  },
+  "knowledge": {
+    "dropTitle": "Drop files or click to upload",
+    "dropHint": "Documents, images, audio and video · up to 100 MB each",
+    "linkPlaceholder": "https://docs.acme.dev/…",
+    "linkLabel": "Link to a page or doc",
+    "addLink": "Add link",
+    "status": {
+      "skipped": "Skipped",
+      "indexed": "Ready",
+      "failed": "Failed",
+      "indexingNamed": "Indexing {{name}}"
+    },
+    "removeNamed": "Remove {{name}}",
+    "storage": "Storage",
+    "createHint": "What it should read before answering.",
+    "listLabel": "Knowledge",
+    "connect": {
+      "title": "Connect a source",
+      "action": "Connect",
+      "connected": "Connected",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items",
+      "syncsDaily": "Syncs daily",
+      "picked": "Picked so far",
+      "syncHint": "Only what you pick is shared, and it syncs every day.",
+      "submit": "Connect",
+      "more": "More sources"
+    },
+    "moreWays": "More ways to add"
+  },
+  "tools": {
+    "access": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Read & write"
+    },
+    "accessFor": "Access to {{name}}",
+    "ask": "Ask before acting",
+    "needsAttention": "Needs reconnecting",
+    "moreAvailable_one": "Connect {{count}} more app",
+    "moreAvailable_other": "Connect one of {{count}} more apps",
+    "moreAvailable_zero": "Connect more apps",
+    "connectMore": "Connect more apps",
+    "mcp": "MCP servers",
+    "noMcp": "No MCP servers configured.",
+    "server": {
+      "running": "Running",
+      "stopped": "Stopped",
+      "error": "Error"
+    },
+    "toolCount_one": "{{count}} tool",
+    "toolCount_other": "{{count}} tools",
+    "toolCount_zero": "{{count}} tools",
+    "accounts_one": "{{count}} account",
+    "accounts_other": "{{count}} accounts",
+    "askShort": "Asks first"
+  },
+  "skills": {
+    "title": "Skills",
+    "loading": "Opening the skill library…",
+    "search": "Search skills",
+    "searchAgent": "Search this agent's skills",
+    "new": "New skill",
+    "openLibrary": "Skill library",
+    "filters": {
+      "label": "Filter skills",
+      "all": "All",
+      "global": "Global",
+      "agents": "By agent",
+      "built-in": "Built-in"
+    },
+    "sections": {
+      "global": "Global",
+      "built-in": "Built-in"
+    },
+    "scope": {
+      "global": "Every agent",
+      "agent": "One agent"
+    },
+    "meta": {
+      "global": "Global",
+      "builtIn": "Built-in",
+      "everyone": "used by every agent",
+      "usedBy_one": "used by {{count}} agent",
+      "usedBy_other": "used by {{count}} agents",
+      "usedBy_zero": "switched off everywhere",
+      "only": "Only {{name}}"
+    },
+    "noResults": {
+      "title": "No skill matches “{{query}}”",
+      "description": "Write it once and every agent can use it."
+    },
+    "emptyFilter": {
+      "title": "Nothing here yet",
+      "description": "Skills you create show up in this list."
+    },
+    "panel": {
+      "library": "Library",
+      "builtIn_one": "{{count}} built-in",
+      "builtIn_other": "{{count}} built-in",
+      "builtIn_zero": "none built-in",
+      "agentSkills": "Agent skills",
+      "acrossAgents_one": "across {{count}} agent",
+      "acrossAgents_other": "across {{count}} agents",
+      "acrossAgents_zero": "none yet",
+      "howTitle": "How agents use skills",
+      "how": {
+        "read": "Every agent reads the “When to use” line of each skill it has.",
+        "load": "When the work matches, it loads that skill's instructions and files.",
+        "follow": "It follows them and uses the tools the skill needs, with your permissions."
+      },
+      "recent": "Recently edited"
+    },
+    "groups": {
+      "own": "{{name}}'s own skills",
+      "library": "From the library"
+    },
+    "enabledCount_one": "{{count}} of {{total}} on",
+    "enabledCount_other": "{{count}} of {{total}} on",
+    "enabledCount_zero": "{{count}} of {{total}} on",
+    "toggleLabel": "Use {{title}} for {{name}}",
+    "emptyHint": "No skills of its own yet.",
+    "createHint": "New agents start with the whole library. Turn off what this one will not use.",
+    "removeOwn": "Remove {{title}}",
+    "templateDescription": "Use when the work calls for {{title}}. Describe the situations in your own words.",
+    "editor": {
+      "newTitle": "New skill",
+      "newHint": "A reusable way of working, loaded when it fits",
+      "more": "More actions",
+      "create": "Create skill",
+      "customise": "Duplicate to customise",
+      "readOnly": "Built-in skills ship with Koda and can't be edited. Duplicate it to make your own version.",
+      "title": "Title",
+      "titlePlaceholder": "Release notes",
+      "name": "Name",
+      "nameHint": "Lowercase letters, numbers and dashes. Agents refer to the skill by this name.",
+      "description": "When to use",
+      "descriptionPlaceholder": "Use when a version is tagged or someone asks what shipped…",
+      "descriptionHint": "Agents read this line to decide whether to load the skill. Start with “Use when…”, name the situations and the result.",
+      "instructions": "Instructions",
+      "instructionsPlaceholder": "# Release notes\n\n1. Collect the pull requests merged since the last tag.\n2. …",
+      "instructionsHint": "Markdown. Loaded only when the skill is used · about {{value}} tokens",
+      "previewEmpty": "Nothing to preview yet.",
+      "scope": "Available to",
+      "scopeGlobalHint": "In the library: every agent can use it, and each agent can switch it off.",
+      "scopeAgentHint": "Only {{name}} can use it.",
+      "agent": "Agent",
+      "pickAgent": "Choose an agent",
+      "searchAgents": "Search agents",
+      "noAgents": "No agents found",
+      "tools": "Tools it needs",
+      "toolsHint": "The agent still needs access to these in its Tools section.",
+      "addTool": "Add tool",
+      "connected": "Connected",
+      "otherApps": "Other apps",
+      "removeTool": "Remove {{name}}",
+      "files": "Files",
+      "optional": "Optional",
+      "dropTitle": "Add reference files or scripts",
+      "dropHint": "Templates, examples, checklists — the agent reads them with the instructions",
+      "removeFile": "Remove {{name}}",
+      "instructionsHintEmpty": "Markdown. Loaded only when the skill is used."
+    },
+    "menu": {
+      "duplicate": "Duplicate",
+      "copyTo": "Copy to an agent",
+      "moveGlobal": "Move to the library",
+      "makeSpecific": "Make specific to",
+      "moveTo": "Move to another agent",
+      "delete": "Delete skill"
+    },
+    "errors": {
+      "titleRequired": "Give the skill a title.",
+      "descriptionShort": "Say when an agent should use it, in a sentence.",
+      "agentRequired": "Choose the agent this skill belongs to.",
+      "name": {
+        "required": "Give the skill a name.",
+        "format": "Use lowercase letters, numbers and single dashes, like release-notes.",
+        "long": "Keep the name under 48 characters.",
+        "taken": "An agent that would see this skill already has one with this name."
+      }
+    },
+    "delete": {
+      "title": "Delete “{{title}}”?",
+      "description_one": "{{list}} loses it. This can't be undone after you leave this page.",
+      "description_other": "{{list}} lose it. This can't be undone after you leave this page.",
+      "description_zero": "No agent uses it right now.",
+      "nobody": "No agent uses it right now.",
+      "more_one": "{{count}} more",
+      "more_other": "{{count}} more",
+      "confirm": "Delete skill"
+    },
+    "discard": {
+      "title": "Discard your changes?",
+      "description": "The edits to this skill haven't been saved.",
+      "keep": "Keep editing"
+    },
+    "toast": {
+      "created": "{{title}} created",
+      "saved": "{{title}} saved",
+      "duplicated": "{{title}} created",
+      "copied": "Copied to {{name}}",
+      "movedGlobal": "{{title}} is now in the library",
+      "movedAgent": "{{title}} now belongs to {{name}}",
+      "deleted": "{{title}} deleted"
+    },
+    "external": {
+      "title": "Changed outside Koda",
+      "body": "The working copy in {{folder}} was different from the saved skill on {{time}}. Koda put the saved version back and set the changes aside.",
+      "hint": "Keep them as a new version of this skill, with its scripts off until you review them, or discard them.",
+      "older": "This skill has changed since then, so these changes can only be discarded.",
+      "keep": "Keep as a new version",
+      "discard": "Discard changes",
+      "unfit": "Koda could not take these changes in. The files changed again, or one of them is not allowed in a skill.",
+      "failed": "The changes are still waiting. Try again."
+    }
+  },
+  "routines": {
+    "new": "New routine",
+    "newTitle": "New routine",
+    "editTitle": "Edit routine",
+    "dialogHint": "A routine is an instruction the agent runs on its own.",
+    "create": "Create routine",
+    "name": "Name",
+    "namePlaceholder": "Morning digest",
+    "when": "When",
+    "instruction": "Instruction",
+    "instructionPlaceholder": "Summarize what changed overnight and list anything that needs me.",
+    "errors": {
+      "name": "Give the routine a name.",
+      "instruction": "Tell the agent what to do."
+    },
+    "lastRun": "Last run {{when}}",
+    "nextRun": "Next {{when}}",
+    "neverRan": "Never ran",
+    "runNow": "Run now",
+    "emptyTitle": "No routines yet",
+    "emptyHint": "Let {{name}} do things on a schedule or when something happens.",
+    "delete": "Delete routine"
+  },
+  "artifacts": {
+    "view": "View",
+    "grid": "Grid",
+    "list": "List",
+    "allTypes": "All types",
+    "filterType": "Filter by type",
+    "search": "Search artifacts",
+    "noMatch": "No artifacts match. Try another type or search.",
+    "bulkLabel": "Selected artifacts",
+    "select": "Select {{name}}",
+    "selectAll": "Select all",
+    "clearSelection": "Clear selection",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "moreFor": "More actions for {{name}}",
+    "reveal": "Reveal in folder",
+    "deleteOne": "Delete “{{name}}”?",
+    "deleteMany_one": "Delete {{count}} artifact?",
+    "deleteMany_other": "Delete {{count}} artifacts?",
+    "deleteHint": "The file is removed from the agent's output folder and frees {{size}}. You can undo right after.",
+    "deleted": "Deleted {{name}}",
+    "deletedMany_one": "Deleted {{count}} artifact",
+    "deletedMany_other": "Deleted {{count}} artifacts",
+    "freed": "{{size}} freed",
+    "types": {
+      "document": "Documents",
+      "sheet": "Spreadsheets",
+      "slides": "Presentations",
+      "pdf": "PDFs",
+      "image": "Images",
+      "chart": "Charts",
+      "markdown": "Markdown",
+      "code": "Code",
+      "page": "Web pages"
+    },
+    "sort": {
+      "updated": "Recently updated",
+      "name": "Name",
+      "size": "Size",
+      "type": "Type"
+    },
+    "formats": {
+      "google": {
+        "sheet": "Google Sheets",
+        "document": "Google Docs",
+        "slides": "Google Slides"
+      },
+      "microsoft": {
+        "sheet": "Excel",
+        "document": "Word",
+        "slides": "PowerPoint"
+      }
+    },
+    "downloadFor": "Download {{name}}",
+    "onHost": "on {{host}}",
+    "age": {
+      "now": "just now",
+      "minutes_one": "{{count}} min ago",
+      "minutes_other": "{{count}} min ago",
+      "hours_one": "{{count}}h ago",
+      "hours_other": "{{count}}h ago",
+      "days_one": "{{count}}d ago",
+      "days_other": "{{count}}d ago"
+    },
+    "create": {
+      "button": "New",
+      "label": "Ask {{name}} to make",
+      "kinds": {
+        "document": "Document",
+        "slides": "Slides",
+        "sheet": "Spreadsheet",
+        "chart": "Chart",
+        "image": "Image"
+      },
+      "title": "What should {{name}} make?"
+    }
+  },
+  "permissions": {
+    "mode": "Mode",
+    "modes": {
+      "ask": {
+        "label": "Ask first",
+        "short": "Asks before every change",
+        "description": "Reads freely and asks before every change or action."
+      },
+      "auto-edit": {
+        "label": "Auto-edit",
+        "short": "Edits files, asks for the rest",
+        "description": "Edits files and drafts on its own; asks before anything outside the workspace."
+      },
+      "full-access": {
+        "label": "Full access",
+        "short": "Acts without asking",
+        "description": "Runs commands and acts in connected apps without asking."
+      },
+      "plan": {
+        "label": "Plan only",
+        "short": "Proposes, never acts",
+        "description": "Investigates and proposes a plan, but never changes anything."
+      }
+    },
+    "fullAccessWarning": "Full access lets this agent run commands and act in your apps without asking. Use it only for agents you trust in a sandboxed workspace.",
+    "sensitive": "Allowed sensitive actions",
+    "switches": {
+      "canSendMessages": {
+        "label": "Send messages",
+        "description": "Post in Slack, reply to email and comment on your behalf."
+      },
+      "canSpendMoney": {
+        "label": "Spend money",
+        "description": "Buy, subscribe or start paid jobs."
+      },
+      "canDeleteFiles": {
+        "label": "Delete files",
+        "description": "Remove files, branches and records."
+      },
+      "canPublish": {
+        "label": "Publish",
+        "description": "Deploy, release or make things public."
+      }
+    },
+    "stillAsks": "Even when allowed, Koda still asks you before the first time and whenever something looks unusual.",
+    "audience": "Who can talk to this agent",
+    "audiences": {
+      "only-me": {
+        "label": "Only me",
+        "description": "Private to you. Nobody else sees it."
+      },
+      "workspace": {
+        "label": "Workspace",
+        "description": "Anyone in your workspace can chat with it and assign it tasks."
+      },
+      "anyone": {
+        "label": "Anyone with the link",
+        "description": "People outside your workspace can chat with this agent. Review the limits and information they can access."
+      }
+    },
+    "cliLimits": "The CLI can run tools outside Koda. Review its safeguards before granting access.",
+    "browser": {
+      "title": "Browser profile",
+      "description": "Whose sign-ins the agent’s browser has.",
+      "own": "Own",
+      "shared": "Shared",
+      "gone": "Deleted profile",
+      "unknown": "Not known",
+      "ownNote": "No other agent can use the sites where this agent is signed in.",
+      "sharedNote": "Every agent set to the shared profile uses the same sign-ins. When you sign in for one, all of them are signed in.",
+      "namedNote": "Every agent set to this profile uses the same sign-ins.",
+      "goneNote": "Koda does not find this profile, so the agent uses its own."
+    }
+  },
+  "limits": {
+    "run": "Work",
+    "taskLimit": {
+      "label": "Runs at the same time",
+      "hint": "A chat, a task and a routine each take one. More of them wait."
+    },
+    "maxSteps": {
+      "label": "Steps in one run",
+      "hint": "Each answer of the model and each use of a tool is a step. Then the agent asks to go on."
+    },
+    "maxRunMinutes": {
+      "label": "Minutes in one run",
+      "hint": "Waiting for you does not count. A routine can have a shorter time."
+    },
+    "unit": {
+      "taskLimit": "runs",
+      "maxSteps": "steps",
+      "maxRunMinutes": "min"
+    },
+    "range": "Between {{min}} and {{max}}.",
+    "day": {
+      "title": "Budget per day",
+      "common": "Up to {{amount}} a day, as every agent.",
+      "own": "Up to {{amount}} a day, only for this agent.",
+      "off": "No limit per day.",
+      "none": "No budget per day is set.",
+      "spent": "{{amount}} spent today.",
+      "amount": "Its own budget per day",
+      "save": "Save budget",
+      "remove": "Use the one for every agent",
+      "saved": "Budget saved",
+      "removed": "The budget for every agent counts again",
+      "settings": "All limits",
+      "saveNow": "Saved at once, not with the other changes.",
+      "localOnly": "Only on the computer that runs Koda. A paired device can't change this.",
+      "unavailable": "The budget could not be read."
+    }
+  },
+  "danger": {
+    "reset": "Reset memory",
+    "resetHint_one": "Forget {{count}} memory. Instructions and knowledge stay.",
+    "resetHint_other": "Forget all {{count}} memories. Instructions and knowledge stay.",
+    "resetHint_zero": "Nothing is remembered yet.",
+    "resetHintUnknown": "Forget everything it remembers. Instructions and knowledge stay.",
+    "resetConfirmHintUnknown": "Everything it remembers will be forgotten.",
+    "resetAction": "Reset memory",
+    "resetConfirm": "Reset {{name}}'s memory?",
+    "resetConfirmHint_one": "{{count}} memory will be forgotten.",
+    "resetConfirmHint_other": "{{count}} memories will be forgotten.",
+    "resetConfirmHint_zero": "{{count}} memories will be forgotten.",
+    "resetDone": "Memory cleared",
+    "archive": "Archive agent",
+    "archiveHint": "Hide it from the sidebar and stop its routines. You can restore it later.",
+    "archiveAction": "Archive",
+    "archiveConfirm": "Archive {{name}}?",
+    "archiveConfirmHint": "Its routines stop and it disappears from the sidebar. Conversations are kept.",
+    "archived": "{{name}} archived",
+    "delete": "Delete agent",
+    "deleteHint": "Permanently delete the agent, its memory, knowledge and routines.",
+    "deleteAction": "Delete agent",
+    "deleteConfirm": "Delete {{name}}?",
+    "deleteConfirmHint": "This permanently deletes {{name}} with its memory, knowledge and routines. Conversations stay in your history.",
+    "typeName": "Type {{name}} to confirm",
+    "deleted": "{{name}} deleted",
+    "archiveBusy": "{{name}} is working",
+    "archiveBusyHint": "Its work stops now and is not finished later. Then the agent is archived.",
+    "archiveStop": "Stop and archive"
+  },
+  "viewer": {
+    "previous": "Previous artifact",
+    "next": "Next artifact",
+    "position": "{{n}} of {{total}}",
+    "updated": "updated {{date}}",
+    "by": "by {{name}}",
+    "loading": "Opening {{name}}…",
+    "unsupportedTitle": "No preview for this file",
+    "unsupportedHint": "Koda can't show {{format}} files yet. Download it to open it in another app.",
+    "openConversation": "Open conversation",
+    "openTask": "Open {{label}}",
+    "newName": "New name",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit",
+    "pages": "Pages",
+    "pageN": "Page {{n}}",
+    "pageOf": "Page {{n}} of {{total}}",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "pageCount_one": "{{count}} page",
+    "pageCount_other": "{{count}} pages",
+    "sheets": "Sheets",
+    "sheetGrid": "Sheet {{name}}",
+    "slides": "Slides",
+    "slideN": "Slide {{n}}: {{title}}",
+    "dimensions": "{{width}} × {{height}} px",
+    "transparent": "transparent background",
+    "lines_one": "{{count}} line",
+    "lines_other": "{{count}} lines"
+  },
+  "storage": {
+    "usedOf": "{{used}} of {{limit}}",
+    "usedUnlimited": "{{used}} used · no limit",
+    "manage": "Manage",
+    "ofLimit": "of {{limit}} used ({{percent}})",
+    "noLimitUsed": "used · no limit",
+    "unlimited": "no limit",
+    "barLabel": "{{used}} used of {{limit}}",
+    "status": {
+      "near": "Almost full",
+      "full": "Full"
+    },
+    "nearHint": "{{name}} is close to its limit. Clear the cache, delete old artifacts or raise the limit.",
+    "fullHint": "Storage is full. {{name}} has paused writing outputs and will ask you before saving anything until you free space or raise the limit.",
+    "categories": {
+      "artifacts": "Artifacts",
+      "knowledge": "Knowledge files",
+      "memory": "Memory",
+      "cache": "Cache and logs"
+    },
+    "counted": "Counted {{when}}",
+    "lastCleaned": "Cache last cleared {{when}}",
+    "clearCache": "Clear cache",
+    "cacheCleared": "Cache cleared, {{size}} freed",
+    "manageArtifacts": "See artifacts",
+    "limit": "Storage limit",
+    "limitHint": "When the limit is reached, the agent stops writing outputs and asks you.",
+    "limitSize": "Size of the limit",
+    "custom": "Custom",
+    "customValue": "Custom limit",
+    "unit": "Unit",
+    "freeAfter": "{{free}} free with this limit",
+    "overBy": "Already {{over}} over this limit — the agent would stop writing outputs.",
+    "outputDir": "Output folder",
+    "choose": "Choose folder",
+    "recentFolders": "Recent folders",
+    "reveal": "Reveal in folder",
+    "resetDir": "Reset to {{path}}",
+    "restrict": "Only write inside this folder",
+    "restrictHint": "Writing anywhere else needs one of the folders below, or your approval.",
+    "extraDirsHint": "Folders outside the output folder that the agent may read or write.",
+    "addDir": "Add folder",
+    "accessFor": "Access to {{path}}",
+    "access": {
+      "read": "Read only",
+      "write": "Read & write"
+    },
+    "removeDir": "Remove {{path}}",
+    "trust": {
+      "title": "Trust this folder?",
+      "about": "It is outside the workspace folder. If you trust it, agents may work there, and its instruction files reach them.",
+      "files": "Files here that change how an agent works:",
+      "confirm": "Trust and save"
+    },
+    "extraDirs": "Other folders"
+  },
+  "audience_anyone_folder": "Koda gives external conversations their own folder at {{folder}}/external/<conversation>/. Move or copy files there to share them.",
+  "audience_anyone_skills": "Outside senders can use only this agent’s own skills. Copy a library skill to this agent to share it.",
+  "external_memory_risk": "People who message this agent from outside Koda can make it repeat these notes. Choose only what you would share with them.",
+  "external_knowledge_risk": "Outside senders can make the agent search and repeat information from its knowledge sources.",
+  "external_runtime_scope_risk": "On {{runtime}} ({{target}}), Koda cannot enforce the limits above. An outside sender could make this agent read files outside its folder.",
+  "external": {
+    "title": "Allow messages from anyone?",
+    "allow": "Allow anyone",
+    "review": "Review outside access",
+    "reset": "Revoke external runtime approvals",
+    "memory": "Memory visible to outside senders",
+    "off": "No memory",
+    "pinned": "Pinned notes only",
+    "pinned-and-recall": "Pinned notes and recall",
+    "knowledge": "Allow knowledge searches",
+    "knowledgeOn": "Knowledge searches allowed",
+    "knowledgeOff": "Knowledge searches off",
+    "missing": "Outside messages stay blocked until you review the new limits."
+  }
+}

@@ -1,0 +1,313 @@
+{
+  "largestParts": "As maiores partes: {{list}}.",
+  "markdown": {
+    "taskDone": "Feito",
+    "taskOpen": "A fazer"
+  },
+  "code": {
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "showAll_one": "Mostrar {{count}} linha",
+    "showAll_other": "Mostrar todas as {{count}} linhas",
+    "showLess": "Mostrar menos"
+  },
+  "diff": {
+    "status": {
+      "modified": "Alterado",
+      "added": "Novo",
+      "deleted": "Removido",
+      "renamed": "Renomeado"
+    },
+    "openInChanges": "Abrir nas alterações",
+    "label": "Alterações em {{path}}"
+  },
+  "images": {
+    "position": "{{index}} de {{count}}",
+    "close": "Fechar imagem",
+    "previous": "Imagem anterior",
+    "next": "Próxima imagem",
+    "open": "Abrir imagem: {{alt}}",
+    "more_one": "Ver mais {{count}} imagem",
+    "more_other": "Ver mais {{count}} imagens"
+  },
+  "audio": {
+    "play": "Reproduzir",
+    "pause": "Pausar",
+    "seek": "Posição da reprodução",
+    "speed": "Velocidade {{speed}}×",
+    "showTranscript": "Ver transcrição",
+    "hideTranscript": "Ocultar transcrição",
+    "unavailable": "Esta gravação não está disponível."
+  },
+  "file": {
+    "open": "Abrir",
+    "openName": "Abrir {{name}}",
+    "kind": {
+      "pdf": "PDF",
+      "image": "Imagem",
+      "audio": "Áudio",
+      "video": "Vídeo",
+      "archive": "Arquivo compactado",
+      "sheet": "Planilha",
+      "slides": "Apresentação",
+      "code": "Código",
+      "doc": "Documento",
+      "other": "Arquivo"
+    }
+  },
+  "sources": {
+    "count_one": "{{count}} fonte",
+    "count_other": "{{count}} fontes",
+    "unavailable": "Fonte indisponível"
+  },
+  "memory": {
+    "saved": "Salvo na memória",
+    "removed": "Removido da memória",
+    "saveAgain": "Salvar de novo",
+    "updated": "Memória atualizada",
+    "pending": "Aprovação necessária",
+    "rejected": "Memória recusada",
+    "pinLimit": "Não foi possível fixar. As 20 vagas estão ocupadas.",
+    "loading": "Verificando memória…",
+    "unavailable": "Memória indisponível",
+    "review": "Revisar aprovação",
+    "open": "Ver memória",
+    "redo": "Refazer",
+    "restoreTitle": "Desfazer a última alteração em “{{title}}”?",
+    "forgetTitle": "Esquecer “{{title}}”?",
+    "previous": "Restaurar “{{title}}” com este texto?\n{{content}}",
+    "restore": "Restaurar versão anterior",
+    "forget": "Esquecer memória",
+    "redoTitle": "Refazer a alteração em “{{title}}”?"
+  },
+  "plan": {
+    "progress": "{{done}} de {{total}}",
+    "status": {
+      "pending": "A fazer:",
+      "active": "Em andamento:",
+      "done": "Feito:"
+    }
+  },
+  "decision": {
+    "needed": "Precisa da sua decisão",
+    "youChose": "Você escolheu <b>{{option}}</b>",
+    "recommended": "Recomendado"
+  },
+  "form": {
+    "needed": "Precisa de informações suas",
+    "optional": "Opcional",
+    "choose": "Escolha…",
+    "required": "Preencha este campo.",
+    "fixErrors_one": "Falta preencher {{count}} campo obrigatório.",
+    "fixErrors_other": "Faltam preencher {{count}} campos obrigatórios.",
+    "sent": "enviado",
+    "yes": "Sim",
+    "no": "Não",
+    "secretSent": "Enviado com segurança",
+    "onComputer": "Digite isto no Koda do seu computador. Um segredo nunca é digitado em outro dispositivo.",
+    "secureTo": "Enviado somente para",
+    "requestedBy": "pedido por {{name}}",
+    "requestedByUnknown": "pedido por um agente"
+  },
+  "entity": {
+    "loading": "Carregando…",
+    "taskUnavailable": "A tarefa {{id}} não está disponível",
+    "prUnavailable": "O pull request {{repo}}#{{number}} não está disponível",
+    "ciUnavailable": "O pipeline {{id}} não está disponível",
+    "issueUnavailable": "A issue {{repo}}#{{number}} não está disponível",
+    "artifactUnavailable": "O artefato {{id}} não está disponível"
+  },
+  "task": {
+    "status": {
+      "needs-you": "Precisa de você",
+      "planned": "Planejada",
+      "in-progress": "Em andamento",
+      "in-review": "Em revisão",
+      "done": "Concluída",
+      "cancelled": "Cancelada"
+    },
+    "priority": {
+      "urgent": "Urgente",
+      "high": "Alta",
+      "medium": "Média",
+      "low": "Baixa",
+      "none": "Sem prioridade"
+    }
+  },
+  "checks": {
+    "passed": "{{count}} ok",
+    "failed": "{{count}} com falha",
+    "running": "{{count}} rodando",
+    "skipped": "{{count}} ignorados",
+    "none": "Nenhuma verificação"
+  },
+  "pr": {
+    "state": {
+      "open": "Aberto",
+      "draft": "Rascunho",
+      "merged": "Mesclado",
+      "closed": "Fechado"
+    },
+    "review": "Revisar",
+    "mergeWhenReady": "Mesclar quando pronto",
+    "queued": "Merge agendado",
+    "queuedToast": "O #{{number}} será mesclado quando as verificações passarem",
+    "reviewers": "Revisores",
+    "reviewState": {
+      "approved": "aprovou",
+      "changes-requested": "pediu alterações",
+      "commented": "comentou",
+      "pending": "revisão pendente"
+    }
+  },
+  "ci": {
+    "status": {
+      "success": "Passou",
+      "failure": "Falhou",
+      "running": "Rodando",
+      "queued": "Na fila",
+      "skipped": "Ignorado",
+      "cancelled": "Cancelado"
+    },
+    "jobs": "Jobs",
+    "jobFailed": "falhou",
+    "viewLog": "Ver log"
+  },
+  "issue": {
+    "state": {
+      "open": "Aberta",
+      "closed": "Fechada"
+    }
+  },
+  "artifact": {
+    "onHost": "em {{host}}",
+    "kind": {
+      "document": "Documento",
+      "page": "Página",
+      "code": "Código",
+      "image": "Imagem",
+      "sheet": "Planilha",
+      "slides": "Apresentação"
+    }
+  },
+  "work": {
+    "working": "Trabalhando há {{duration}}",
+    "worked": "Trabalhou por {{duration}}",
+    "steps_one": "{{count}} passo",
+    "steps_other": "{{count}} passos",
+    "failed_one": "{{count}} falhou",
+    "failed_other": "{{count}} falharam"
+  },
+  "worker": {
+    "open": "Abrir subagente {{name}}",
+    "kind": {
+      "started": "Subagente iniciado",
+      "update": "Novidade do subagente",
+      "finished": "Subagente concluído",
+      "failed": "Subagente falhou",
+      "stopped": "Subagente parado",
+      "cancelled": "Subagente cancelado"
+    },
+    "state": {
+      "started": "Trabalhando",
+      "update": "Novidade",
+      "finished": "Concluído",
+      "failed": "Falhou",
+      "stopped": "Parado",
+      "cancelled": "Cancelado"
+    },
+    "actions": "Ações para {{name}}",
+    "stop": "Parar",
+    "continue": "Continuar",
+    "reassign": "Reatribuir",
+    "cancel": "Cancelar este trabalho",
+    "keep": "Manter",
+    "cancelTitle": "Cancelar o trabalho de {{name}}?",
+    "cancelDescription": "Não dá para continuar depois. O que já foi escrito fica na conversa.",
+    "continueTitle": "Continuar {{name}}",
+    "note": "Nota (opcional)",
+    "noteHint": "Vai para o trabalhador antes de ele continuar.",
+    "reassignTitle": "Reatribuir o trabalho de {{name}}",
+    "reassignDescription": "Este trabalhador termina. O outro agente começa com um resumo do que foi feito.",
+    "reassignTo": "Agente que assume",
+    "nobodyElse": "Ninguém mais nesta conversa pode assumir o trabalho."
+  },
+  "links": {
+    "showPreview": "Mostrar prévia",
+    "previewFailed": "Não foi possível carregar a prévia.",
+    "title": "Links",
+    "count_one": "{{count}} link",
+    "count_other": "{{count}} links",
+    "showMore_one": "Mostrar mais {{count}} link",
+    "showMore_other": "Mostrar mais {{count}} links",
+    "showLess": "Mostrar menos"
+  },
+  "cards": {
+    "label": "Cartões",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} itens",
+    "previous": "Rolar para trás",
+    "next": "Rolar para frente"
+  },
+  "list": {
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} itens",
+    "progress": "{{done}} de {{total}} feitos",
+    "showMore_one": "Mostrar mais {{count}}",
+    "showMore_other": "Mostrar mais {{count}}",
+    "showLess": "Mostrar menos"
+  },
+  "stats": {
+    "up": "Subiu",
+    "down": "Caiu",
+    "flat": "Sem mudança"
+  },
+  "chart": {
+    "total": "Total"
+  },
+  "video": {
+    "still": "Vídeo, duração"
+  },
+  "remoteImage": {
+    "load": "Carregar imagem de {{host}}",
+    "once": "Carregar uma vez",
+    "always": "Sempre carregar de {{host}}",
+    "alwaysShort": "Sempre carregar deste site",
+    "failed": "Não foi possível carregar a imagem de {{host}}.",
+    "alwaysTitle": "Sempre carregar imagens de {{host}}?",
+    "alwaysBody": "Isso permite todas as imagens de {{host}}. O site pode ver o endereço IP da sua conexão.",
+    "alwaysConfirm": "Sempre carregar",
+    "cancel": "Cancelar"
+  },
+  "call": {
+    "details": "Detalhes",
+    "detailsOf": "Detalhes de {{label}}",
+    "tool": "Ferramenta",
+    "state": "Estado",
+    "decision": "Decisão",
+    "asked": "Pedido em",
+    "took": "Durou",
+    "exitCode": "Código de saída",
+    "input": "Entrada",
+    "output": "Saída",
+    "more": "Mostrar mais da saída",
+    "noOutput": "Esta chamada não deixou saída.",
+    "outputLater": "A saída aparece quando a chamada terminar.",
+    "status": {
+      "pending": "Não começou",
+      "awaiting_approval": "Aguarda uma resposta",
+      "running": "Em execução",
+      "done": "Concluído",
+      "failed": "Falhou",
+      "denied": "Não permitido",
+      "cancelled": "Parado",
+      "unknown": "Não se sabe",
+      "skipped": "Não executado"
+    },
+    "decided": {
+      "allow": "Permitido",
+      "ask": "Perguntou antes",
+      "deny": "Bloqueado"
+    }
+  }
+}

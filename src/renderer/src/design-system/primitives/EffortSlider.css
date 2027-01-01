@@ -1,0 +1,80 @@
+/*
+ * The look of the effort control of Nocthly (Theme/NTheme.swift, Models/NEffortSlider.swift and
+ * Controls/NStepSlider.swift; MIT, see ../effort/LICENSE-nocthly.txt). It is black in both themes,
+ * so its colours are its own and not tokens: white at the strengths of the original.
+ */
+.effort-slider {
+  --effort-ink: rgb(255 255 255);
+  --effort-plate: rgb(255 255 255 / 0.08);
+  --effort-line: rgb(255 255 255 / 0.15);
+  /* A level that was not reached: white 0.36, opaque over the line. */
+  --effort-ahead: rgb(92 92 92);
+  --effort-knob: 16px;
+
+  background: rgb(0 0 0);
+  color: var(--effort-ink);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+@media (prefers-contrast: more) {
+  .effort-slider {
+    --effort-plate: rgb(255 255 255 / 0.16);
+    --effort-line: rgb(255 255 255 / 0.5);
+  }
+}
+
+.effort-plate {
+  height: 42px;
+  border-radius: 12px;
+  background: var(--effort-plate);
+  /* The band opens inside of the plate. */
+  isolation: isolate;
+}
+
+.effort-name {
+  padding-left: 14px;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.11px;
+}
+
+.effort-steps {
+  height: 28px;
+  margin-top: 4px;
+}
+
+.effort-rail {
+  height: 2px;
+  translate: 0 -50%;
+  background: var(--effort-line);
+}
+
+.effort-rail[data-on] {
+  background: var(--effort-ink);
+}
+
+/* Where a level is: half a knob from each end. */
+.effort-dot {
+  left: calc(var(--effort-knob) / 2 + (100% - var(--effort-knob)) * var(--effort-at));
+  width: 6px;
+  height: 6px;
+  translate: -50% -50%;
+  background: var(--effort-ahead);
+}
+
+.effort-dot[data-on] {
+  background: var(--effort-ink);
+}
+
+.effort-thumb {
+  width: var(--effort-knob);
+  height: var(--effort-knob);
+  margin-top: calc(var(--effort-knob) / -2);
+  background: var(--effort-ink);
+}
+
+.effort-thumb:focus-visible {
+  outline: 1.5px solid rgb(255 255 255 / 0.7);
+  outline-offset: 1.75px;
+}

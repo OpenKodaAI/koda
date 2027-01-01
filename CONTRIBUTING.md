@@ -1,120 +1,64 @@
-# Contributing To Koda
+# Contributing to Koda
 
-Thank you for helping improve Koda.
+Open source desktop app (Electron, for macOS, Windows and Linux) for working with a team of AI agents.
+The headless Core (`src/core`) owns all data and work, and the screens reach it through a typed contract
+(`src/contracts`). In the browser the same screens run on a mock of the Core. Read `AGENTS.md` and
+`docs/spec/logic/L00-overview.md` before touching the Core.
 
-This guide covers the default contribution workflow for product code, documentation, and platform-facing changes.
-
-## Development Setup
-
-```bash
-pip install -e ".[dev]"
-pnpm install
-ruff check .
-ruff format --check .
-mypy koda/ --ignore-missing-imports
-pytest --cov=koda --cov-report=term-missing
-pnpm lint:web
-pnpm test:web
-pnpm build:web
-```
-
-For product-facing local work, prefer the Docker-first stack documented in:
-
-- [README.md](README.md)
-- [docs/install/local.md](docs/install/local.md)
-
-## Validation Matrix
-
-Run the standard validation commands before opening a pull request:
-
-- `ruff check .`
-- `ruff format --check .`
-- `mypy koda/ --ignore-missing-imports`
-- `pytest --cov=koda --cov-report=term-missing`
-- `pnpm lint:web`
-- `pnpm test:web`
-- `pnpm build:web`
-- `pytest -q tests/test_open_source_hygiene.py tests/test_public_docs.py tests/test_installation_assets.py`
-
-If your change touches the Rust workspace, also run:
-
-- `cargo fmt --manifest-path rust/Cargo.toml --all --check`
-- `cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets -- -D warnings`
-- `cargo test --manifest-path rust/Cargo.toml --workspace`
-
-To run the same local gate from one command:
+## Commands
 
 ```bash
-scripts/check_pr_quality.sh
+pnpm dev:web       # renderer in the browser at http://localhost:5173 (fastest loop)
+pnpm dev           # full Electron app
+pnpm check         # typecheck + lint + unit tests — run before saying work is done
+pnpm e2e           # Playwright smoke tests against the web build
+pnpm e2e:electron  # Electron smoke test with the real Core (Linux: xvfb-run -a pnpm e2e:electron)
+pnpm screenshots   # writes PNGs of every route to e2e/__screenshots__/ for visual review
+node scripts/docs-pictures.mjs   # with `pnpm dev:web --port 5199` running: writes docs/screenshots and docs/media for the README
+pnpm format        # Prettier
 ```
 
-You can also opt into the repository pre-push hook:
+Useful URLs: `/#/_ds` is the design system gallery. Startup overrides for testing:
+`/?theme=light&lang=pt-BR&platform=win#/tasks`.
 
-```bash
-git config core.hooksPath scripts/git-hooks
-```
+## Where things live (`src/renderer/src`)
 
-The hook runs the full PR-quality gate before `git push`. It is optional because the suite is intentionally broad.
+| Folder             | Holds                                                                             | May import                                       |
+| ------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `app/`             | shell, router, feature registry                                                   | everything below                                 |
+| `features/<name>/` | one product area: `components/`, `i18n/`, `routes.tsx`, `manifest.ts`, `index.ts` | other features' `index.ts`, and everything below |
+| `design-system/`   | tokens, primitives, mascots, charts, motion                                       | `shared`, `domain`                               |
+| `services/`        | the data API (queries, commands, streams) and the mock Core                       | `mocks`, `domain`                                |
+| `mocks/`           | typed fixtures                                                                    | `domain`                                         |
+| `shared/`          | i18n, layout stores, preferences, hooks, `cn`, formatters                         | `domain`                                         |
+| `domain/`          | pure TypeScript types                                                             | nothing                                          |
 
-## GitHub CI
+ESLint enforces this table. `src/main` and `src/preload` are the Electron side and stay tiny.
 
-GitHub Actions now uses two primary workflows:
+Outside the renderer: `src/contracts` (types, Zod schemas, the oRPC contract), `src/core`
+(`kernel`, `db`, `api`, `host`; plain Node, tested by Vitest's `node` project), `src/main` and
+`src/preload`. The renderer may import contract **types** and the zod-free files
+(`errors`, `meta`, `version`, `desktop-ipc`) only. See `docs/architecture.md`.
 
-- `pr-quality` for required pull-request checks on `main`
-- `security` for dependency audits, SAST, CodeQL, and container scanning on pull requests, `main`, and a weekly schedule
+## Rules
 
-The required PR check names are:
+1. **Tokens only.** No hex colors, no `px` font sizes, no Tailwind palette colors (`bg-zinc-900` does not exist here). Use `bg-surface`, `text-fg-muted`, `border-line`, `rounded-lg`, `text-sm`… See `docs/design-system.md`.
+2. **No hard-coded UI text.** Every string goes in the feature's `i18n/en.json` **and** `i18n/pt-BR.json` (same keys — a test checks). The manifest names the English file only; `app/portuguese.ts` finds the other one by its folder. Read with `useTranslation('<feature id>')`; shared words live in the `common` namespace (`t('common:actions.save')`).
+3. **Data comes from `@/services`.** Features never import `@/mocks`. Read with `useQuery` or `usePagedQuery`, render a skeleton while nothing has arrived, and write with `useCommand` or `runCommand`.
+4. **Reuse primitives.** Before writing a button, menu, dialog, badge or input, look in `design-system/primitives`. If something is missing and generic, add it there (with a gallery entry); don't build a one-off in a feature.
+5. **Every routed page calls `usePageTab({ title, icon })`** and gives contextual side content through `<RightPanelContent>`.
+6. **Motion** uses the presets in `design-system/motion` and durations from tokens. Nothing over 300ms except ambient loops. Honour `useReducedMotion()`.
+7. **Accessibility.** Real `<button>`s, labels on icon buttons (`aria-label`), visible focus, keyboard reachable, WCAG AA contrast in both themes.
+8. Format numbers, tokens and money with `shared/lib/format.ts`, and every date or time with `useDates()`.
+9. Components: one per file, PascalCase file name, named export, props interface above it, under ~200 lines — split when larger. No default exports. No `any`.
+10. Tests sit next to the code as `*.test.ts(x)`. Test behaviour that can break (state, formatting, generators), not markup.
 
-- `pr-quality / python-quality`
-- `pr-quality / python-tests-3.11`
-- `pr-quality / python-tests-3.12`
-- `pr-quality / web-quality`
-- `pr-quality / repo-hygiene`
-- `pr-quality / rust-quality`
-- `pr-quality / docker-smoke`
-- `security / dependency-audit`
-- `security / sast`
-- `security / container-scan`
+## Adding things
 
-The `security` workflow also publishes SARIF findings for CodeQL, Gitleaks, and Trivy into the GitHub Security tab when permissions allow it, and uploads CI artifacts for `pytest`, coverage XML, `vitest`, and container scan reports.
+- **Feature:** create `features/<name>/` with a `FeatureManifest` in `manifest.ts`, export it from `index.ts`, then add it to `app/registry.ts`. Write each route with `lazyPage` and each dialog that the shell shows with `lazyPart` (`parts.ts`), so their code is not in what a window loads first (L27 B19). `index.ts` holds only re-exports. Routes, translations and ⌘K commands all flow from the manifest.
+- **Primitive:** add to `design-system/primitives/<Name>.tsx`, export from `primitives/index.ts`, add a section in `features/gallery/sections/`.
+- **Data:** read a Core procedure with `useQuery`, `usePagedQuery` or `readQuery` from `@/services` and write with `runCommand` (L30). For the web demo, answer the procedure in `services/mock-core/handlers/`, list it in `services/mock-core/implemented.ts`, and keep fixtures in `mocks/`.
 
-When a CI failure happens:
+## Docs
 
-- read `pytest.xml` and `coverage.xml` artifacts for Python regressions
-- read the `vitest.junit.xml` artifact for web test failures
-- read the uploaded SARIF or Security tab findings for dependency, secret, static-analysis, or container issues
-- read the `docker-smoke` artifact logs when the stack fails to boot in CI
-
-## Pull Request Expectations
-
-- keep changes scoped and reviewable
-- include tests when behavior changes
-- update public docs when installation, APIs, or operator workflows change
-- update repository guidance when architecture or contributor-facing workflows change
-- do not commit local runtime state, caches, secrets, or machine-specific paths
-
-## Documentation Policy
-
-Koda maintains a single documentation tree at `docs/` for public product, operator, and contributor documentation. The application code is split between:
-
-- the Python platform at the repository root
-- the web dashboard in `apps/web`
-
-When public behavior changes, update the relevant file under `docs/`.
-When operational rules for coding agents change, update `CLAUDE.md`.
-
-## Naming And Branding Rules
-
-- product-facing branding is `Koda`
-- product-facing domain language uses `agent`, not legacy `bot`
-- examples must stay generic and open-source friendly
-- public docs must not include personal identifiers, local machine paths, or customer-specific naming
-
-## Review Checklist
-
-Before submitting:
-
-- confirm tests and validation passed
-- confirm new links resolve correctly
-- confirm screenshots or assets reflect real current product surfaces
-- confirm there is no private or local-only data in the diff
+`docs/spec/` (what each screen is and does) · `docs/spec/logic/` (how the Core works) · `docs/release.md` · `docs/design-system.md` · `docs/architecture.md` · `docs/adr/`.

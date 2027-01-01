@@ -1,0 +1,501 @@
+{
+  "title": "Models",
+  "addProvider": "Add provider",
+  "free": "Free",
+  "tabs": {
+    "providers": "Providers",
+    "models": "Models",
+    "defaults": "Defaults"
+  },
+  "tier": {
+    "flagship": "Flagship",
+    "balanced": "Balanced",
+    "fast": "Fast",
+    "local": "Local"
+  },
+  "capability": {
+    "vision": "Vision",
+    "tools": "Tool use",
+    "reasoning": "Reasoning",
+    "audio": "Audio",
+    "code": "Code",
+    "fast": "Fast"
+  },
+  "list": {
+    "active": "Connected",
+    "available": "Available",
+    "modelsOn_one": "{{count}} model on",
+    "modelsOn_other": "{{count}} models on"
+  },
+  "connection": {
+    "title": "Connection",
+    "method": "Sign-in method",
+    "subscription": "Subscription",
+    "apiKey": "API key",
+    "invalidKey": "Invalid API key",
+    "invalidKeyHint": "{{name}} rejected the key on the last request (401). Agents on its models are using the fallback.",
+    "updateKey": "Update key",
+    "signedIn": "Signed in with your subscription",
+    "signedInPlan": "Signed in · {{plan}} plan",
+    "switchAccount": "Switch account",
+    "baseUrl": "Base URL",
+    "pasteKey": "Paste a new key",
+    "hideKey": "Hide key",
+    "revealKey": "Reveal key",
+    "replace": "Replace",
+    "test": "Test connection",
+    "testing": "Testing…",
+    "ok": "Connected · {{ms}} ms",
+    "lastTested": "Last tested on {{date}}"
+  },
+  "usage": {
+    "title": "Usage limits",
+    "reportedBy": "As reported by {{name}}",
+    "used": "{{percent}} used",
+    "resetsIn": "resets in {{time}}"
+  },
+  "models": {
+    "deprecated": "Deprecated",
+    "title": "Models",
+    "enabledOf": "{{enabled}} of {{total}} enabled",
+    "refresh": "Refresh models",
+    "toggle": "Enable {{name}}",
+    "defaultFor": "Default for {{roles}}",
+    "empty": "No models yet. Refresh to discover them.",
+    "noMatch": "No models match these filters.",
+    "search": "Search models",
+    "count_one": "{{count}} model",
+    "count_other": "{{count}} models",
+    "count_zero": "{{count}} models",
+    "filters": {
+      "provider": "Provider",
+      "allProviders": "All providers",
+      "capability": "Capability",
+      "anyCapability": "Any capability"
+    },
+    "sort": {
+      "label": "Sort by",
+      "name": "Sort: Name",
+      "input": "Sort: Input price",
+      "output": "Sort: Output price",
+      "context": "Sort: Context",
+      "asc": "Ascending",
+      "desc": "Descending"
+    },
+    "meta": "{{context}} context",
+    "unusable": "Connect {{name}} to turn its models on.",
+    "noMatchHint": "Try another search or clear the filters.",
+    "groupStatus": {
+      "error": "key rejected",
+      "disconnected": "not connected"
+    }
+  },
+  "notConnected": {
+    "title": "Connect {{name}}",
+    "placeholder": "Paste your {{name}} API key",
+    "whereKey": "Where do I find my key?",
+    "youGet": "Models you'll get"
+  },
+  "local": {
+    "detected_one": "Detected {{count}} model",
+    "detected_other": "Detected {{count}} models",
+    "detected_zero": "Detected {{count}} models",
+    "baseUrlHint": "Where the local server is listening. Nothing leaves your machine.",
+    "pull": "Pull a model",
+    "pullAction": "Pull",
+    "pulling": "Pulling {{name}}",
+    "cancelPull": "Cancel",
+    "cancelPullLabel": "Cancel pulling {{name}}"
+  },
+  "detail": {
+    "more": "More actions for {{name}}",
+    "remove": "Remove provider",
+    "removeTitle": "Remove {{name}}?",
+    "removeDescription": "Its models turn off and agents using them switch to the fallback model. You can connect it again any time.",
+    "back": "All providers"
+  },
+  "drawer": {
+    "enabled": "Enabled",
+    "enabledHint": "Agents and defaults can use this model.",
+    "providerOff": "Connect {{name}} to turn it on.",
+    "context": "Context window",
+    "tokens": "{{value}} tokens",
+    "input": "Input",
+    "output": "Output",
+    "perMTok": "{{price}} per 1M tokens",
+    "slug": "API ID",
+    "capabilities": "Capabilities",
+    "usedBy": "Used by",
+    "unused": "No agent uses this model yet.",
+    "defaultFor": "Default for {{roles}}",
+    "setDefault": "Set as default for…",
+    "setDefaultLabel": "Default for",
+    "facts": {
+      "title": "Facts and price",
+      "hint": "Koda takes these from a public list of models. Change one if it is wrong: agents, limits and cost reports then use your value.",
+      "edit": "Change",
+      "context": "Context window, in tokens",
+      "reply": "Longest reply, in tokens",
+      "reads": "Can read",
+      "read": {
+        "image": "Images",
+        "pdf": "PDF files",
+        "audio": "Audio"
+      },
+      "can": "Can do",
+      "tools": "Use tools",
+      "structured": "Answer in a set format",
+      "efforts": "Reasoning levels",
+      "price": "Price of 1 million tokens, in US dollars",
+      "input": "Input",
+      "output": "Output",
+      "cacheRead": "Input read from the cache",
+      "tiers": "The published higher prices for long requests stay as they are.",
+      "source": {
+        "user": "Changed by you",
+        "list": "From the public list",
+        "runtime": "From the CLI",
+        "local-server": "From the local server",
+        "inferred": "Koda's guess"
+      },
+      "tokensRange": "Enter a whole number from 1 to 100,000,000.",
+      "priceRange": "Enter an amount from 0 to 10,000.",
+      "publishedFacts": "Use the published facts",
+      "publishedPrice": "Use the published price",
+      "unlisted": "This model is not in the public list, so Koda knows only what the server says about it."
+    }
+  },
+  "defaults": {
+    "title": "Defaults",
+    "description": "The model each kind of work uses unless an agent picks its own.",
+    "roles": {
+      "chat": {
+        "title": "Chat",
+        "hint": "Conversations and channel replies."
+      },
+      "coding": {
+        "title": "Coding",
+        "hint": "Sessions in worktrees, reviews and fixes."
+      },
+      "fast": {
+        "title": "Fast tasks",
+        "hint": "Routing, triage and quick lookups."
+      },
+      "title": {
+        "title": "Titles & summaries",
+        "hint": "Naming chats and summarizing runs."
+      }
+    },
+    "modelFor": "Model for {{role}}",
+    "estimate": "≈ {{price}} per 1M tokens (3:1 in/out)",
+    "estimateFree": "Free · runs locally",
+    "fallback": "Fallback when a limit is reached",
+    "fallbackHint": "Work continues on this model until the limit resets.",
+    "effort": "Reasoning effort by default",
+    "effortHint": "Higher effort thinks longer and costs more.",
+    "behaviour": "When something goes wrong",
+    "fallbackModel": "Fallback model",
+    "allowCrossing": "Fall back to another provider",
+    "allowCrossingHint": "When a limit is reached, the conversation is sent to the fallback model's provider.",
+    "none": "No model"
+  },
+  "add": {
+    "title": "Add provider",
+    "description": "Connect a model provider, any OpenAI-compatible endpoint or a local server.",
+    "added": "Added",
+    "compatible": "OpenAI-compatible endpoint",
+    "local": "Local (Ollama / LM Studio)",
+    "name": "Name",
+    "keyHint": "Stored in your system keychain.",
+    "connectTitle": "Connect {{name}}",
+    "doneTitle": "{{name}} is ready",
+    "doneHint": "Its models are on. Pick them as defaults or give them to an agent.",
+    "doneHintEmpty": "Refresh its models to see what it serves, then pick defaults.",
+    "chooseDefaults": "Choose defaults",
+    "testAndAdd": "Test and add",
+    "testing": "Testing the connection…"
+  },
+  "panel": {
+    "enabled": "Models on",
+    "ofModels": "of {{total}} available",
+    "providers": "Providers",
+    "ofProviders": "of {{total}} connected",
+    "limits": "Usage limits",
+    "defaults": "Defaults"
+  },
+  "toast": {
+    "keySaved": "New {{name}} key saved",
+    "switchAccount": "Opened the sign-in page in your browser",
+    "modelsUpToDate": "{{name}} models are up to date",
+    "connected": "{{name}} connected",
+    "pulled": "{{name}} is ready",
+    "pullCancelled": "Stopped pulling {{name}}",
+    "removed": "{{name}} removed",
+    "defaultSet": "Default for {{role}} updated"
+  },
+  "commands": {
+    "go": "Go to Models",
+    "add": "Add provider"
+  },
+  "usageWindow": {
+    "5h": "5h",
+    "week": "Weekly",
+    "opus-week": "Opus weekly"
+  },
+  "line": {
+    "plan": "{{plan}} plan · signed in",
+    "subscription": "Signed in with your subscription",
+    "apiKey": "API key {{key}}",
+    "local": "Local · {{url}}",
+    "error": "The API key was rejected",
+    "notConnected": "Not connected"
+  },
+  "row": {
+    "connect": "Connect"
+  },
+  "unavailable": {
+    "off": "Turned off · {{name}}",
+    "notConnected": "{{name}} isn't connected",
+    "error": "{{name}} key was rejected"
+  },
+  "providerDescriptions": {
+    "anthropic": "Claude models for reasoning, coding and long-running agents.",
+    "openai": "GPT models and Codex for coding agents.",
+    "xai": "Grok models with real-time knowledge.",
+    "google": "Gemini models with large context and multimodal input.",
+    "openrouter": "One key for hundreds of models from many providers.",
+    "ollama": "Run open models locally. Nothing leaves your machine.",
+    "mistral": "European models with strong multilingual and code output.",
+    "deepseek": "Reasoning models at a very low price per token."
+  },
+  "price_unknown": "Price unknown",
+  "no_reasoning_control": "No reasoning control",
+  "role_consent": {
+    "title": "Titles and summaries of every conversation are sent to {{provider}}",
+    "fast": "Every agent's memory is consolidated by {{provider}}"
+  },
+  "choose_default_credential": "Choose a default credential",
+  "subscription_not_allowed": "{{brand}}'s terms don't allow apps like Koda to use your subscription. Use an API key instead.",
+  "import": {
+    "credential_reset": "Provider key cleared; enter it again to use this credential."
+  },
+  "credentials": {
+    "title": "Credentials",
+    "default": "Default credential",
+    "rotate": "Use {{label}} when at limit"
+  },
+  "runtime": {
+    "name": {
+      "claude-cli": "Claude Code",
+      "codex": "ChatGPT (Codex)",
+      "grok": "Grok Build",
+      "copilot": "GitHub Copilot",
+      "acp": "ACP agents",
+      "native": "Koda"
+    },
+    "enable": "Enable {{name}}?",
+    "terms": "Koda starts your installed {{name}} CLI. You sign in yourself. Koda never reads the CLI’s credentials. Usage counts against your plan under the provider’s terms.",
+    "risks": {
+      "claude-cli": "Shell commands can reach files and network destinations outside Koda’s rules. Some versions cannot ask Koda for approval.",
+      "codex": "The CLI can read files beyond the allowed folders. Some modes run commands without asking Koda for approval.",
+      "copilot": "Shell commands can bypass folder, command and network restrictions. The CLI may run without a sandbox.",
+      "grok": "Grok can use its own tools and servers without requesting approval. Koda cannot enforce file or network limits on those calls.",
+      "acp": "ACP agents can run tools or load servers without notifying Koda. Folder, approval, network and budget limits may not apply. This switch applies to all trusted ACP agents."
+    },
+    "limits": "The CLI can act before Koda detects excess usage, stops a loop or interrupts a command. Its own output may include private data. On another host it uses the login from that host.",
+    "disableHint": "Turn this off in Settings → Labs to stop new sessions.",
+    "disclosureVersion": "Notice version {{version}}",
+    "accept": "Accept and enable",
+    "detect": "Check again",
+    "choose": "Choose executable",
+    "install": "Install",
+    "installed": "Installed",
+    "unsupported": "Unsupported or blocked",
+    "missing": "CLI not detected",
+    "degraded": "Titles and summaries use a simple rule until Koda verifies {{name}}.",
+    "labs": "Turn on CLI subscriptions in Settings → Labs.",
+    "none": "No agent CLIs are available.",
+    "noneOnHost": "Turn on an agent CLI in Settings → Labs to use it on this host.",
+    "onHost": {
+      "missing": "{{name}} is not installed on {{host}}.",
+      "signIn": "{{name}} has no signed-in account on {{host}}. The login of this computer is not used there.",
+      "ready": "{{name}} is ready on {{host}}.",
+      "forwarding": "Limited on {{host}}: forwarding is off there, so {{name}} works without Koda’s tools.",
+      "helper": "Limited on {{host}}: Koda has no helper for this system, so {{name}} works without Koda’s tools.",
+      "modes": "Only these modes work there: {{modes}}.",
+      "open": "Sign in on {{host}}",
+      "settings": "Open Hosts in Settings"
+    },
+    "addLogin": "Add account",
+    "label": "Account label",
+    "location": "Login configuration",
+    "isolated": "Separate login",
+    "system": "System login",
+    "isolatedHint": "Use a separate configuration folder. Check the account after signing in. Some CLIs may reuse your system login.",
+    "systemHint": "The CLI uses its own settings, which may override Koda’s limits.",
+    "systemExists": "A system login already exists for this CLI.",
+    "duplicate": "This is the same account as your system login.",
+    "state": {
+      "ok": "Signed in",
+      "signed-out": "Signed out",
+      "error": "Could not verify login",
+      "untested": "Login not checked"
+    },
+    "models_one": "{{count}} model",
+    "models_other": "{{count}} models",
+    "signIn": "Sign in",
+    "probe": "Check sign-in",
+    "remove": "Remove login",
+    "removeTitle": "Remove {{name}}?",
+    "removeHint": "Agents pinned to this login will lose that selection. Your system login will remain on this device.",
+    "removeIsolated": "Koda will delete this login’s separate configuration folder and clear it from agents using it.",
+    "revoke": "Revoke full access",
+    "revokeTitle": "Revoke full access for {{name}}?",
+    "revokeHint": "This revokes all approvals for this runtime on {{target}}. Current runs may be interrupted. Grok and other ACP agents share this permission.",
+    "local": "this computer",
+    "addAcp": "Add ACP agent",
+    "acpHint": "Keep secrets out of the command and arguments. Use the protected fields below. Google agents require GEMINI_API_KEY and a separate login.",
+    "agentName": "Name",
+    "command": "Executable",
+    "args": "Arguments, one per line",
+    "registryId": "Registry ID",
+    "env": "Environment variable names",
+    "envHint": "Separate names with commas. Enter each value in its own protected field.",
+    "invalidEnv": "Choose up to 64 unique variable names using letters, digits and underscores.",
+    "review": "Review command",
+    "trustTitle": "Trust {{name}}?",
+    "trustHint": "This program can run commands with your user permissions. Verify every argument before trusting it.",
+    "trust": "Trust and check",
+    "untrusted": "Review required before launch",
+    "digest": "Review digest",
+    "failure": "Couldn’t check agent CLIs.",
+    "retry": "Retry",
+    "loading": "Checking agent CLIs…",
+    "subscription": "Use my subscription",
+    "selectAccount": "Choose a signed-in account",
+    "editPlan": "Plan for {{name}}",
+    "planHint": "Choose a suggestion or enter a plan. Only the price you save counts toward your subscription costs.",
+    "suggestions": "Suggested plans",
+    "choosePlan": "Choose a plan",
+    "planName": "Plan name",
+    "monthly": "Monthly price you pay (USD)",
+    "unknownPrice": "Leave blank if unknown.",
+    "priceRange": "Enter an amount from 0 to 10,000 USD.",
+    "usageUnknown": "This CLI doesn’t report usage limits.",
+    "staleAt": "Last reported {{time}}",
+    "stale": "Usage data is out of date.",
+    "via": "via {{name}}",
+    "noRole": {
+      "title": "None — titles use the first message",
+      "fast": "None — consolidation is off"
+    },
+    "acpSetup": "Add and review an agent first.",
+    "detectFailed": "Detection failed. Check the installation and try again.",
+    "guarantee": {
+      "approval": {
+        "name": "Approval before sensitive actions",
+        "A": "Koda may interrupt sensitive actions only after they start.",
+        "N": "The CLI can act without waiting for your approval."
+      },
+      "scope": {
+        "name": "File and folder boundaries",
+        "A": "The CLI may access files outside the project folder before Koda can stop it.",
+        "N": "Koda cannot keep the CLI inside the project folder."
+      },
+      "denylist": {
+        "name": "Blocked commands and files",
+        "A": "Koda may detect blocked commands or file access only after they start.",
+        "N": "The CLI can reach files or run commands on your block list."
+      },
+      "cli_sandbox": {
+        "name": "CLI process isolation",
+        "N": "The CLI may run without its own operating system sandbox."
+      },
+      "koda_sandbox": {
+        "name": "Koda process isolation",
+        "N": "Commands run with your full user rights and can read or change Koda’s own data, including these safeguards."
+      },
+      "egress": {
+        "name": "Network access",
+        "A": "Network requests may leave the computer before Koda can interrupt them.",
+        "N": "Koda cannot stop shell commands from reaching the network."
+      },
+      "taint": {
+        "name": "Untrusted content",
+        "A": "Koda may detect untrusted input only after the CLI acts on it.",
+        "N": "Koda cannot guarantee that untrusted input will be blocked."
+      },
+      "loops": {
+        "name": "Repeated actions",
+        "A": "Koda interrupts repeated actions after detecting them.",
+        "N": "Koda may not stop repeated actions."
+      },
+      "budgets": {
+        "name": "Spending limits",
+        "A": "Koda checks reported costs after the action and interrupts the run if it exceeds the budget.",
+        "N": "The CLI may spend more than your budget."
+      },
+      "redaction": {
+        "name": "Hiding sensitive values",
+        "N": "Koda hides sensitive values in its display and storage. The CLI can still see them."
+      },
+      "env": {
+        "name": "Environment variables",
+        "N": "The CLI may see environment variables outside Koda’s control."
+      },
+      "mcp": {
+        "name": "MCP tool access",
+        "N": "Koda cannot enforce limits on every MCP tool the CLI can reach."
+      },
+      "kill": {
+        "name": "Emergency stop",
+        "A": "Koda interrupts the CLI and can end its process if it keeps running.",
+        "N": "An emergency stop may leave CLI processes running."
+      }
+    },
+    "removeAllLogins": "Koda will also delete any separate CLI login folders for this provider.",
+    "removeUnknown": "This also deletes any separate login folder for this account. The system login stays on the device.",
+    "usedBy": "These agents use this login and will lose their account selection if you continue. {{agents}}",
+    "unpin": "Unpin and remove",
+    "loginUnavailable": "This login is unavailable on this computer. Check Labs and sign-in status.",
+    "more": "More for {{name}}"
+  },
+  "policy": {
+    "saveFirst": "Save the model and account before changing permissions.",
+    "unavailable": "Permissions unavailable. Check the model and try again.",
+    "unsupported": "This runtime does not support this permission mode.",
+    "desktop": "Change this setting on the desktop.",
+    "title": "Review full access",
+    "keep": "Keep {{mode}}",
+    "use": "Use full access",
+    "limits": "Unattended runs, runs started on other devices and runs with untrusted input still use Auto-edit or a stricter mode.",
+    "legend": "M means Koda checks before the action. O means the CLI sandbox enforces the limit. A means Koda can respond only after the action. N means Koda cannot guarantee the limit.",
+    "ownConfig": "Your system login may override some CLI settings.",
+    "guarantee": {
+      "full": "Full safeguards",
+      "partial": "Partial safeguards",
+      "minimal": "Minimal safeguards",
+      "none": "No guaranteed safeguards"
+    },
+    "warning": "Not enforced by Koda",
+    "defaultTitle": "Set full access as the default?",
+    "defaultHint": "This changes the default mode. Each CLI still needs your approval for its own limits on each computer.",
+    "noCompact": "This runtime does not support compaction.",
+    "resume": "The runtime can resume the session.",
+    "newSession": "This runtime starts a new session after a restart.",
+    "steer": "You can steer a running reply.",
+    "queue": "Messages wait for the current reply to finish.",
+    "compact": "You can compact the conversation.",
+    "assignment": "Assigned model and account",
+    "modelMissing": "This agent’s model is unavailable. Check the provider before starting.",
+    "manage": "Manage {{name}} accounts"
+  },
+  "concurrency": {
+    "title": "At the same time",
+    "maxConcurrentRuns": "Agents working",
+    "maxConcurrentRunsHint": "More runs than this wait for their turn.",
+    "maxInFlight": "Requests",
+    "maxInFlightHint": "Lower it when the provider refuses requests as too many.",
+    "range": "Enter a number from {{min}} to {{max}}."
+  }
+}

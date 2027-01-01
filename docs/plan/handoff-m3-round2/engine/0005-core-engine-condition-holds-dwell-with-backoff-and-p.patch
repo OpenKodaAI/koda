@@ -1,0 +1,474 @@
+From 417c03cb8cea3592802601460ff41abac1f27ba213936a56f0da2ca11a694000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 11:13:37 +0000
+Subject: [PATCH 5/6] core/engine: condition holds dwell with backoff and probe
+ offline (adv-m3 r2 N4)
+
+An offline run was re-dispatched every 60 s forever, each try writing an
+empty agent message, a step, a held/running pair and ledger rows; storage
+and credentials holds the probe cannot see cleared at the very next pass
+and looped. Every condition hold now dwells (60/30 s) doubling per repeat
+since the last completed model step, up to 30 min; an offline run past
+its dwell is probed through the provider's model list (no run dispatch,
+nothing written) and clears only when the provider answers. The driver
+opens the run's agent message with its first model step (or its own
+limit card), so a drive that ends before one writes no message.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MNYTM7HbQfKgFzUSZ5fi31
+---
+ docs/spec/logic/L06-sessions-runs.md          |  16 ++-
+ .../api/compose/runner-adversarial.test.ts    | 126 +++++++++++++++++-
+ src/core/api/compose/runner-holds.ts          | 114 ++++++++++++++--
+ src/core/api/compose/runner.ts                |  20 +++
+ src/core/engine/runner/driver.ts              |  15 ++-
+ src/core/engine/runner/waits.ts               |   5 +-
+ 6 files changed, 273 insertions(+), 23 deletions(-)
+
+diff --git a/docs/spec/logic/L06-sessions-runs.md b/docs/spec/logic/L06-sessions-runs.md
+index a62aa38..111ca9b 100644
+--- a/docs/spec/logic/L06-sessions-runs.md
++++ b/docs/spec/logic/L06-sessions-runs.md
+@@ -589,10 +589,18 @@ states, and the event that clears it (core#21):
+ 
+ **How M3 evaluates the conditions** (adv-m3 engine #5). The scheduler reads a hold probe at
+ dispatch and on every pass (§5.4): L02's disk state `critical` → `storage`; a vault that is not
+-unlocked while the run's connection's default credential is a vault secret → `credentials`; a run held `offline`
+-stays so until 60 s after `held_since`, and the next pass then lets it try again (the attempt is
+-the probe of the table above: it holds the run again if the provider is still unreachable).
+-Mid-run (row 31) a failure `vault.locked` holds `credentials`, `provider.unreachable` and
++unlocked while the run's connection's default credential is a vault secret → `credentials`.
++A condition hold (`offline`, `storage`, `credentials`) whose condition that probe cannot see (a
++mid-run `storage.disk_full` before the disk guard reads `critical`, a `vault.locked` of another
++credential, an unreachable provider) keeps its run held for a minimum dwell (`offline` 60 s,
++`storage` and `credentials` 30 s) that doubles with each hold of the same reason since the run's
++last completed model step, up to 30 min; only then does the run try again, so a condition that
++persists never loops (adv-m3 r2 N4). An `offline` run past its dwell is not dispatched to find
++out: the provider is probed (its model list: no model call, no ledger row, nothing written to the
++run) and the hold clears only once the provider answers; a failed probe waits the next, longer
++dwell. A drive that ends before its first model step writes no agent message: the run's message
++opens with its first model step (or a card of the run's own, a `limit` approval), so a retry
++that holds again adds no empty message. Mid-run (row 31) a failure `vault.locked` holds `credentials`, `provider.unreachable` and
+ `provider.local_unreachable` hold `offline`, `storage.disk_full` holds `storage`. Row 27 stores as
+ `hold_until` the provider's own reset hint (`retry-after` of the last attempt), else L04
+ `limitResetAt` of the connection's default credential, else null; a pass at or after a known
+diff --git a/src/core/api/compose/runner-adversarial.test.ts b/src/core/api/compose/runner-adversarial.test.ts
+index 1be39cc..ec13fd1 100644
+--- a/src/core/api/compose/runner-adversarial.test.ts
++++ b/src/core/api/compose/runner-adversarial.test.ts
+@@ -9,6 +9,7 @@ import {
+   defaultRoutes,
+   startFakeProviderServer,
+   type FakeProviderServer,
++  type FakeRoute,
+ } from '../../../../test/fake-provider-http';
+ import { tempDir } from '../../kernel/testing';
+ import {
+@@ -30,8 +31,12 @@ const PASS = 'runner adversarial pass phrase';
+ const DAY = 24 * 60 * 60_000;
+ 
+ let server: FakeProviderServer;
++/** While set, the provider's model list resets the connection (the `offline` probe fails). */
++let providerDown = false;
++const downRoute: FakeRoute = (r) =>
++  providerDown && r.method === 'GET' ? { reset: true } : undefined;
+ beforeAll(async () => {
+-  server = await startFakeProviderServer([...defaultRoutes]);
++  server = await startFakeProviderServer([downRoute, ...defaultRoutes]);
+ });
+ afterAll(() => server.close());
+ 
+@@ -619,3 +624,122 @@ describe(
+     });
+   },
+ );
++
++/** Rows the run has written: its steps, agent messages, session events and ledger rows. */
++function rowsOf(h: Harness, runId: string) {
++  const n = (sql: string) => h.core.db.conn.prepare(sql).pluck().get(runId) as number;
++  return {
++    steps: n('select count(*) from steps where run_id = ?'),
++    messages: n("select count(*) from messages where run_id = ? and author_kind = 'agent'"),
++    events: n('select count(*) from session_events where run_id = ?'),
++    ledger: n('select count(*) from usage_events where run_id = ?'),
++    holds: n(
++      `select count(*) from session_events where run_id = ? and type = 'run.state_changed'
++          and json_extract(payload, '$.to') = 'held'`,
++    ),
++  };
++}
++
++/** Moves the fake clock `ms` in steps of `step`, letting real I/O (the probe) settle in between. */
++async function pass(h: Harness, ms: number, step = 60_000) {
++  for (let t = 0; t < ms; t += step) {
++    h.clock.advance(step);
++    for (let i = 0; i < 40; i += 1) await new Promise((r) => setImmediate(r));
++  }
++}
++
++const HOUR = 60 * 60_000;
++const network = { error: { kind: 'network' as const } };
++
++describe(
++  'adv-m3 r2 N4: condition holds neither spin nor grow the transcript (§4.2)',
++  { timeout: 60_000 },
++  () => {
++    it('offline for 8 hours: the provider is probed without dispatching the run; nothing is written', async () => {
++      const h = await open(
++        { turns: [network, network, network, turn([{ text: 'Back.' }])] },
++        'ask',
++      );
++      const runId = await h.send('hello');
++      await until(h, runId, 'held');
++      const before = rowsOf(h, runId);
++      const probes = () => server.requests.filter((r) => r.method === 'GET').length;
++      const probesBefore = probes();
++      providerDown = true;
++      try {
++        await pass(h, 8 * HOUR);
++      } finally {
++        providerDown = false;
++      }
++      expect(h.status(runId)).toBe('held');
++      expect(rowsOf(h, runId)).toEqual(before);
++      // 60 s, then doubling to 30 min: about twenty probes in 8 hours, not 480.
++      const asked = probes() - probesBefore;
++      expect(asked).toBeGreaterThan(0);
++      expect(asked).toBeLessThanOrEqual(24);
++      // Back online: the next probe answers and the run goes on.
++      await pass(h, 30 * 60_000);
++      await until(h, runId, 'completed');
++      expect(agentText(h, runId)).toContain('Back.');
++    });
++
++    it('a provider that answers its probe but keeps failing the call is tried a bounded number of times in 8 hours', async () => {
++      const h = await open({ turns: Array.from({ length: 600 }, () => network) }, 'ask');
++      // Neither loop limit stops the run first (the wall clock runs during each try).
++      h.core.db.conn
++        .prepare('update agents set max_run_minutes = 240, max_steps_per_run = 500 where id = ?')
++        .run(h.agent.id);
++      const runId = await h.send('hello');
++      await until(h, runId, 'held');
++      await pass(h, 8 * HOUR);
++      const rows = rowsOf(h, runId);
++      expect(h.status(runId)).toBe('held');
++      // Each try doubles the dwell (60 s up to 30 min): ~20 tries, not 480.
++      expect(rows.holds).toBeLessThanOrEqual(24);
++      expect(rows.steps).toBeLessThanOrEqual(24);
++      expect(rows.messages).toBeLessThanOrEqual(24);
++    });
++
++    for (const reason of ['storage', 'credentials'] as const) {
++      it(`a ${reason} hold the probe cannot see dwells before the run tries again (no loop)`, async () => {
++        const h = await open(
++          {
++            turns: [
++              turn([
++                call('request_decision', {
++                  title: 'Go on?',
++                  options: [
++                    { id: 'yes', label: 'Yes' },
++                    { id: 'no', label: 'No' },
++                  ],
++                }),
++              ]),
++              turn([{ text: 'First done.' }], { toolResultFor: 'request_decision' }),
++              turn([{ text: `After ${reason}.` }], { lastUserIncludes: 'second' }),
++            ],
++          },
++          'ask',
++        );
++        const first = await h.send('first');
++        await expect.poll(() => h.status(first), POLL).toBe('waiting_input');
++        const second = await h.send('second');
++        // Row 31 left the run held while the disk guard and the vault look fine.
++        h.core.db.conn
++          .prepare("update runs set status = 'held', hold_reason = ?, held_since = ? where id = ?")
++          .run(reason, h.clock.now(), second);
++        const requestId = h.core.db.conn
++          .prepare("select id from agent_inputs where run_id = ? and state = 'pending'")
++          .pluck()
++          .get(first) as string;
++        await h.client.toolInputs.answer({ requestId, optionId: 'yes' });
++        await expect.poll(() => h.status(first), POLL).toBe('completed');
++        await pass(h, 25_000, 1_000);
++        expect(h.status(second)).toBe('held');
++        expect(rowsOf(h, second).steps).toBe(0);
++        await pass(h, 10_000, 1_000);
++        await until(h, second, 'completed');
++        expect(agentText(h, second)).toContain(`After ${reason}.`);
++      });
++    }
++  },
++);
+diff --git a/src/core/api/compose/runner-holds.ts b/src/core/api/compose/runner-holds.ts
+index eacdb0f..878f86e 100644
+--- a/src/core/api/compose/runner-holds.ts
++++ b/src/core/api/compose/runner-holds.ts
+@@ -8,14 +8,18 @@ import type { Late } from './late';
+ import type { Kernel } from './types';
+ 
+ /**
+- * The hold conditions of L06 §4.2 that other modules own, wired onto S (adv-m3 engine #5):
++ * The hold conditions of L06 §4.2 that other modules own, wired onto S (adv-m3 engine #5, r2 N4):
+  *
+  * - the `HoldProbe` the scheduler reads at dispatch and on every pass: L02's disk state
+  *   `critical` → `storage`; a vault that is not unlocked while the run's connection's default
+  *   credential is a vault secret → `credentials` (clears on unlock; a local server's credential
+- *   has no secret and needs no vault); a run held `offline` stays so for 60 s after it was held,
+- *   then the next pass lets it try again (§4.2 "a probe succeeds (every 60 s)": the retry is the
+- *   probe);
++ *   has no secret and needs no vault);
++ * - a condition hold (`offline`, `storage`, `credentials`) whose condition the probe above cannot
++ *   see keeps its run held for a dwell that doubles with each hold of the same reason since the
++ *   run's last completed model step (`holdDwell`), so a condition that persists never loops.
++ *   Past its dwell an `offline` run is not dispatched to find out: the provider is probed (its
++ *   model list, no ledger row, nothing written) and the hold clears only once it answers; a
++ *   failed probe waits another, longer dwell;
+  * - row 29: after every committed `budget.changed` (a limit raised, a budget disabled, the period
+  *   rollover), each `held(budget)` run whose agent-day and workspace-month budgets no longer hold
+  *   it returns to `queued` in place;
+@@ -23,8 +27,25 @@ import type { Kernel } from './types';
+  *   connection's default credential.
+  */
+ 
+-/** §4.2: how long an `offline` hold waits before the run tries again. */
+-export const OFFLINE_RETRY_MS = 60_000;
++/** §4.2: the first dwell of a condition hold, by reason; each repeat doubles it. */
++export const HOLD_DWELL_MS: Readonly<Record<string, number>> = {
++  offline: 60_000,
++  storage: 30_000,
++  credentials: 30_000,
++};
++/** The longest dwell between two attempts (or probes) of a condition hold. */
++export const MAX_HOLD_DWELL_MS = 30 * 60_000;
++/** §4.2 "a probe succeeds (every 60 s)": the first `offline` probe. */
++export const OFFLINE_RETRY_MS = HOLD_DWELL_MS['offline'] ?? 60_000;
++
++/** The dwell before the `n`th attempt (1-based) of a condition hold. */
++export function holdDwell(reason: string, n: number): number {
++  const base = HOLD_DWELL_MS[reason] ?? 0;
++  return Math.min(base * 2 ** Math.max(0, Math.min(n - 1, 20)), MAX_HOLD_DWELL_MS);
++}
++
++/** Runs whose condition-hold backoff is remembered (oldest dropped). */
++const MAX_TRACKED = 1_024;
+ 
+ export interface RunHolds {
+   usageReset: { resetAt(runId: string): number | null };
+@@ -39,6 +60,8 @@ export function wireRunHolds(
+     secrets: Secrets;
+     storage: Pick<Storage, 'diskGuard'>;
+     providers: Late<Providers>;
++    /** The run's provider answers (reachable); never dispatches the run, writes nothing. */
++    reachable(runId: string): Promise<boolean>;
+   },
+ ): RunHolds {
+   const held = k.db.conn.prepare('select status, hold_reason, held_since from runs where id = ?');
+@@ -57,6 +80,71 @@ export function wireRunHolds(
+     return (deps.providers.get().directory.credential(credential)?.secret ?? null) !== null;
+   };
+ 
++  /** A run's condition-hold backoff: the attempt number and the next probe or attempt time. */
++  interface Backoff {
++    reason: string;
++    heldSince: number;
++    attempt: number;
++    nextAt: number;
++    probe: 'idle' | 'probing' | 'answered';
++  }
++  const backoff = new Map<string, Backoff>();
++  const modelStepSince = k.db.conn
++    .prepare(
++      `select 1 from steps where run_id = ? and kind = 'model' and status = 'done'
++          and ended_at >= ? limit 1`,
++    )
++    .pluck();
++  /** The run's backoff for its current hold; a new hold of the same reason is the next attempt. */
++  const track = (runId: string, reason: string, heldSince: number): Backoff => {
++    const known = backoff.get(runId);
++    if (known && known.reason === reason && known.heldSince === heldSince) return known;
++    const again =
++      known !== undefined &&
++      known.reason === reason &&
++      modelStepSince.get(runId, known.heldSince) === undefined;
++    const attempt = again ? known.attempt + 1 : 1;
++    const next: Backoff = {
++      reason,
++      heldSince,
++      attempt,
++      nextAt: heldSince + holdDwell(reason, attempt),
++      probe: 'idle',
++    };
++    backoff.delete(runId);
++    backoff.set(runId, next);
++    while (backoff.size > MAX_TRACKED) {
++      const oldest = backoff.keys().next();
++      if (oldest.done) break;
++      backoff.delete(oldest.value);
++    }
++    return next;
++  };
++  /** An `offline` run past its dwell: probe the provider; clear only once it answers. */
++  const probeOffline = (runId: string, entry: Backoff): HoldReason | null => {
++    if (entry.probe === 'answered') return null;
++    if (entry.probe === 'probing') return 'offline';
++    entry.probe = 'probing';
++    void deps.reachable(runId).then(
++      (ok) => {
++        if (backoff.get(runId) !== entry) return;
++        if (ok) {
++          entry.probe = 'answered';
++          deps.engineRuns.scheduler.poke();
++          return;
++        }
++        entry.attempt += 1;
++        entry.nextAt = k.clock.now() + holdDwell('offline', entry.attempt);
++        entry.probe = 'idle';
++      },
++      () => {
++        entry.probe = 'idle';
++        entry.nextAt = k.clock.now() + holdDwell('offline', entry.attempt);
++      },
++    );
++    return 'offline';
++  };
++
+   deps.engineRuns.attachHolds({
+     blocking(run): HoldReason | null {
+       if (deps.storage.diskGuard.state() === 'critical') return 'storage';
+@@ -65,15 +153,13 @@ export function wireRunHolds(
+       }
+       const row = held.get(run.id) as
+         { status: string; hold_reason: string | null; held_since: number | null } | undefined;
+-      if (
+-        row?.status === 'held' &&
+-        row.hold_reason === 'offline' &&
+-        row.held_since !== null &&
+-        k.clock.now() - row.held_since < OFFLINE_RETRY_MS
+-      ) {
+-        return 'offline';
++      const reason = row?.hold_reason ?? '';
++      if (row?.status !== 'held' || row.held_since === null || !(reason in HOLD_DWELL_MS)) {
++        return null;
+       }
+-      return null;
++      const entry = track(run.id, reason, row.held_since);
++      if (k.clock.now() < entry.nextAt) return reason as HoldReason;
++      return reason === 'offline' ? probeOffline(run.id, entry) : null;
+     },
+   });
+ 
+diff --git a/src/core/api/compose/runner.ts b/src/core/api/compose/runner.ts
+index 2cf7812..ae070c7 100644
+--- a/src/core/api/compose/runner.ts
++++ b/src/core/api/compose/runner.ts
+@@ -57,6 +57,12 @@ export interface RunnerArea {
+ }
+ 
+ const DEFAULT_LIMITS = { maxSteps: 60, maxRunMinutes: 30 };
++/** Failures that mean the provider was not reached (L04 §6): the `offline` probe failed. */
++const UNREACHABLE: ReadonlySet<string> = new Set([
++  'provider.unreachable',
++  'provider.local_unreachable',
++  'provider.timeout',
++]);
+ 
+ export function buildRunner(
+   k: Kernel,
+@@ -155,12 +161,26 @@ export function buildRunner(
+   const sessionOfRun = k.db.conn.prepare('select session_id from runs where id = ?').pluck();
+   const egressAsks = egressCollector();
+   // L06 §4.2 hold conditions, row 29 and row 27's reset (adv-m3 engine #5).
++  const modelOfRun = k.db.conn.prepare('select model_id from runs where id = ?').pluck();
+   const holds = wireRunHolds(k, {
+     m3,
+     engineRuns,
+     secrets: deps.secrets,
+     storage: deps.storage,
+     providers: deps.providers,
++    // §4.2 `offline` (adv-m3 r2 N4): the connection's model list answers. Only a failure to reach
++    // the provider counts as offline; any answer (an error status included) is reachable.
++    async reachable(runId) {
++      const modelId = modelOfRun.get(runId) as string | undefined;
++      if (modelId === undefined || !deps.providers.isSet()) return true;
++      try {
++        const target = await deps.providers.get().targets.target(modelId);
++        await deps.net.listModels(target.connection, target.credential);
++        return true;
++      } catch (error) {
++        return !(isKodaError(error) && UNREACHABLE.has(error.code));
++      }
++    },
+   });
+   const ports: RunnerPorts = {
+     usageReset: holds.usageReset,
+diff --git a/src/core/engine/runner/driver.ts b/src/core/engine/runner/driver.ts
+index 91e60e6..c27a0e2 100644
+--- a/src/core/engine/runner/driver.ts
++++ b/src/core/engine/runner/driver.ts
+@@ -115,7 +115,15 @@ export function createRunDriver(deps: DriverDeps): RunDriver & {
+     supersedeRequests(runId);
+   };
+ 
+-  const waits = createWaits({ ctx, transitions, ports, watch, statusOf });
++  const waits = createWaits({
++    ctx,
++    transitions,
++    ports,
++    watch,
++    statusOf,
++    // A card of the run's own (a `limit` approval) is shown in the run's message (r2 N4).
++    messageFor: (st, run) => st.messageId ?? newMessage(st, run),
++  });
+   const { askEgress, awaitAnswers, limitsAllow, park } = waits;
+ 
+   /**
+@@ -143,7 +151,8 @@ export function createRunDriver(deps: DriverDeps): RunDriver & {
+   };
+ 
+   async function loop(st: Driving, run: RunFacts) {
+-    newMessage(st, run);
++    // The run's agent message opens with its first model step (or a card of the run's own), never
++    // for a drive that ends before one: a held run tried again writes no empty message (r2 N4).
+     // Row 13: a Retry that allowed an expired call runs it now, then the model sees its result.
+     const granted = ports.retries?.takeGrants(run.runId) ?? [];
+     if (granted.length > 0) await ports.tools.runStep(granted, st.ctl.signal);
+@@ -160,8 +169,8 @@ export function createRunDriver(deps: DriverDeps): RunDriver & {
+       }
+       if (st.steered) {
+         st.steered = false;
++        // The next model step opens the run's next message.
+         finishMessage(st, 'steered');
+-        newMessage(st, run);
+       }
+       const allowed = await limitsAllow(st, run, ports.limits.step(run.runId));
+       if (allowed === 'again') continue;
+diff --git a/src/core/engine/runner/waits.ts b/src/core/engine/runner/waits.ts
+index 5bbba6c..b5ddbd0 100644
+--- a/src/core/engine/runner/waits.ts
++++ b/src/core/engine/runner/waits.ts
+@@ -31,6 +31,8 @@ export function createWaits(deps: {
+   ports: RunnerPorts;
+   watch: RunWatch;
+   statusOf(runId: string): string;
++  /** The run's open agent message, opened now when there is none. */
++  messageFor(st: Driving, run: RunFacts): string;
+ }) {
+   const { ctx, transitions, ports, watch, statusOf } = deps;
+   const approvalAnswer = ctx.db.conn.prepare('select state, answer from approvals where id = ?');
+@@ -83,9 +85,10 @@ export function createWaits(deps: {
+     kind: 'limit' | 'budget',
+     event: 'limit_reached' | 'budget_run',
+   ): Promise<'granted' | 'denied' | 'left'> {
++    const messageId = deps.messageFor(st, run);
+     const approvalId = ctx.db.write((tx) => {
+       const raised = ports.approvals.raise(
+-        { kind, runId: run.runId, details: NO_DETAILS, messageId: st.messageId },
++        { kind, runId: run.runId, details: NO_DETAILS, messageId },
+         tx,
+       );
+       transitions.apply(run.runId, event, 'system', {}, tx);
+-- 
+2.43.0
+

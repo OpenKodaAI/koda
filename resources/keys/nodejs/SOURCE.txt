@@ -1,0 +1,4 @@
+The keys of the people who release Node.js, one file for each, named by its fingerprint.
+From https://github.com/nodejs/release-keys at commit aa9c60e03ede6da1e133786ee621a6083b3a5e71,
+folder `keys/`, only those that its README lists as active. Fetched on 2026-12-30.
+They check SHASUMS256.txt of a release before Koda pins an archive of it (L29 §5.10).

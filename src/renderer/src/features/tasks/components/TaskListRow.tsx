@@ -1,0 +1,91 @@
+import { useTranslation } from 'react-i18next';
+import { useDates } from '@/shared/preferences';
+import type { Agent, Task } from '@/domain';
+import { cn } from '@/shared/lib/cn';
+import { AssigneeAvatar } from './AssigneeAvatar';
+import { LabelTags } from './LabelTags';
+import { useStateName } from '../lib/use-state-name';
+import { stateOf } from '../lib/workflow';
+import { useStates } from '../store/use-team-workflow';
+import { PriorityIcon } from './PriorityIcon';
+import { PullGlyph } from './PullGlyph';
+import { StateGlyph } from './StateGlyph';
+
+export interface TaskListRowProps {
+  task: Task;
+  agent: Agent | undefined;
+  selected: boolean;
+  onOpen: () => void;
+  /** "Needs you" pill after the title; redundant when rows are grouped by status. */
+  statusBadge?: boolean;
+}
+
+/** Grid used by the list header and rows, so columns line up. */
+export const listGrid =
+  'grid grid-cols-[16px_64px_minmax(0,1fr)_24px_16px_40px] items-center gap-3 @2xl:grid-cols-[16px_64px_minmax(0,1fr)_120px_88px_48px] @4xl:grid-cols-[16px_64px_minmax(0,1fr)_minmax(0,180px)_120px_88px_48px]';
+
+/** 36px row: status, key, title, labels, assignee, priority, updated. Narrow lists keep only the icons. */
+export function TaskListRow({
+  task,
+  agent,
+  selected,
+  onOpen,
+  statusBadge = true,
+}: TaskListRowProps) {
+  const { t } = useTranslation('tasks');
+  const dates = useDates();
+  const nameOf = useStateName();
+  const state = stateOf(task, useStates());
+  const closed = state.category === 'cancelled';
+  const pull = task.development?.pull;
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      data-task-id={task.id}
+      aria-current={selected ? 'true' : undefined}
+      className={cn(
+        listGrid,
+        'h-9 w-full rounded-md px-3 text-left text-sm outline-none [contain-intrinsic-size:auto_36px] [content-visibility:auto]',
+        'transition-colors duration-(--duration-fast) hover:bg-hover focus-visible:bg-hover',
+        'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+        selected && 'bg-selected',
+        closed && 'text-fg-muted',
+      )}
+    >
+      <StateGlyph state={state} label={nameOf(state)} />
+      <span className="truncate font-mono text-xs text-fg-muted">{task.key}</span>
+      <span className="flex min-w-0 items-center gap-2">
+        <span className={cn('truncate', closed ? 'line-through decoration-fg-faint' : 'text-fg')}>
+          {task.title}
+        </span>
+        {pull ? <PullGlyph pull={pull} label={t(`pull.stage.${pull.stage}`)} /> : null}
+        {task.status === 'needs-you' && statusBadge ? (
+          <span className="shrink-0 rounded-sm bg-warning-soft px-1.5 text-2xs font-medium text-warning">
+            {t('status.needs-you')}
+          </span>
+        ) : null}
+      </span>
+      <LabelTags
+        labels={task.labels}
+        max={2}
+        className="hidden flex-nowrap overflow-hidden @4xl:flex"
+      />
+      <span className="flex min-w-0 items-center gap-1.5 text-xs text-fg-secondary">
+        <AssigneeAvatar agent={agent} size="sm" tooltip={false} ringClassName="ring-canvas" />
+        <span className="sr-only truncate @2xl:not-sr-only @2xl:whitespace-nowrap">
+          {agent?.name ?? t('unassigned')}
+        </span>
+      </span>
+      <span className="flex items-center gap-1.5 text-xs text-fg-secondary">
+        <PriorityIcon priority={task.priority} />
+        <span className="sr-only truncate @2xl:not-sr-only @2xl:whitespace-nowrap">
+          {t(`priority.${task.priority}`)}
+        </span>
+      </span>
+      <span className="text-right text-xs text-fg-muted tabular">
+        {dates.relative(task.updatedAt, new Date())}
+      </span>
+    </button>
+  );
+}

@@ -1,0 +1,62 @@
+# Every week: do the vendors still say in public what the catalogue of the apps says (L16 AC 14)? A
+# difference becomes an issue, or a comment when that issue is still open. Nobody signs in, and
+# nothing in the catalogue changes by itself.
+name: integrations
+
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: integrations
+  cancel-in-progress: false
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
+          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+          export GIT_CONFIG_VALUE_0
+          git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: The packages of the local servers
+        run: node --experimental-strip-types --no-warnings scripts/check-integration-packages.ts
+      # 0: as before. 1: something changed. Anything else: the check itself did not work.
+      - name: What the vendors say in public
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          code=0
+          node --experimental-strip-types --no-warnings scripts/check-integrations.ts --weekly --live >report.json || code=$?
+          [ "$code" -ne 0 ] || exit 0
+          [ "$code" -eq 1 ] || exit "$code"
+          jq -er .issue report.json >issue.md
+          title=$(head -n 1 issue.md)
+          open=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body-file issue.md
+          else
+            gh issue create --title "$title" --body-file issue.md
+          fi

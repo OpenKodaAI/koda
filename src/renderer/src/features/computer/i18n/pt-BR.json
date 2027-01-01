@@ -1,0 +1,118 @@
+{
+  "unknownAgent": "Um agente",
+  "stop": {
+    "label": "Parar",
+    "done": "Sessão encerrada",
+    "already": "A sessão já tinha terminado"
+  },
+  "approval": {
+    "pointerOnly": "{{agent}} controla a tela e pode apertar teclas. Só um clique com o mouse ou o trackpad responde, para que nenhum agente responda por você.",
+    "otherWay": "Sem mouse ou trackpad? Encerre a sessão e depois responda com o teclado.",
+    "short": "Só um clique com o ponteiro responde agora",
+    "end": "Encerrar a sessão",
+    "blocked": "Não foi enviado. Clique na resposta ou encerre a sessão antes."
+  },
+  "card": {
+    "browser": "{{agent}} · navegador",
+    "desktop": "{{agent}} · tela deste computador",
+    "onHost": {
+      "browser": "{{agent}} · navegador em {{host}}",
+      "desktop": "{{agent}} · tela de {{host}}"
+    },
+    "resume": "Continuar"
+  },
+  "state": {
+    "starting": "Iniciando",
+    "active": "Trabalhando",
+    "awaiting_approval": "Esperando sua resposta",
+    "taken_over": "Sua vez",
+    "paused": "Em pausa",
+    "ended": "Encerrada"
+  },
+  "paused": {
+    "user_input": "Você mexeu o mouse ou apertou uma tecla, então o agente parou. Continue quando terminar.",
+    "display_changed": "As telas deste computador mudaram. Continue para que ele olhe de novo."
+  },
+  "ended": {
+    "completed": "O agente terminou.",
+    "stopped_by_user": "Você encerrou.",
+    "hotkey": "Você encerrou com o atalho.",
+    "user_input": "Terminou porque você usou o computador.",
+    "timeout": "O tempo acabou.",
+    "action_limit": "Chegou ao limite de ações.",
+    "failed": "Terminou com um erro.",
+    "run_ended": "Terminou junto com a execução do agente."
+  },
+  "class": {
+    "observe": "Olha",
+    "navigate": "Vai a uma página",
+    "pointer": "Usa o ponteiro",
+    "keyboard": "Digita",
+    "credential": "Preenche um login",
+    "upload": "Envia um arquivo",
+    "download": "Baixa um arquivo",
+    "system": "Usa o sistema",
+    "takeover": "Pede sua ajuda"
+  },
+  "result": {
+    "denied": "não permitido",
+    "error": "falhou"
+  },
+  "live": {
+    "open": "Assistir",
+    "close": "Parar de assistir",
+    "title": "O que {{agent}} vê",
+    "alt": {
+      "browser": "A página que {{agent}} abriu",
+      "desktop": "A tela que {{agent}} controla"
+    },
+    "waiting": "Esperando uma imagem…",
+    "over": "A sessão terminou.",
+    "failed": "Nenhuma imagem disponível agora.",
+    "pictureAt": "Imagem de {{time}}",
+    "next": "Mostrar a imagem mais recente",
+    "state": "Estado",
+    "lastAction": "Última ação",
+    "noAction": "Nenhuma ainda",
+    "unknown": "Desconhecida",
+    "address": "Endereço",
+    "addressUnknown": "Endereço desconhecido"
+  },
+  "frame": {
+    "alt": "Imagem depois desta ação",
+    "gone": "A imagem não está mais guardada."
+  },
+  "takeover": {
+    "title": "A página, para você",
+    "open": "Abrir a página",
+    "close": "Fechar a página",
+    "done": "Terminei",
+    "until": "O Koda espera até {{time}}.",
+    "reports": "A página está em {{host}}, que informa este endereço:",
+    "reconnecting": "Sem conexão com {{host}} agora. A página continua aberta lá, e o Koda tenta se conectar de novo.",
+    "records": "O Koda não registra nada do que você digita ou vê aqui.",
+    "keyboard": "Suas teclas vão para a página. Para sair dela, aperte",
+    "chord": "Shift e Escape",
+    "surface": "Página. Suas teclas e cliques vão para ela.",
+    "elsewhere": "Esta página está aberta em outra janela, então não mostra imagem aqui. Última imagem: {{time}}.",
+    "dialog": {
+      "page": "A página pergunta",
+      "leaves": "A página pergunta antes de fechar",
+      "leave": "Sair da página",
+      "stay": "Ficar",
+      "ok": "OK",
+      "cancel": "Cancelar",
+      "answer": "Sua resposta",
+      "noText": "A página não deu nenhum texto."
+    },
+    "fileRefused": "A página pediu um arquivo e não recebeu nenhum. Só dá para entregar arquivos pelo agente: peça a ele que envie um."
+  },
+  "vault_on_host_title": "Permitir que seus hosts usem o acesso “{{label}}”?",
+  "vault_on_host_risk": "Um host comprometido pode ficar com esta senha. Ative apenas para hosts que você controla.",
+  "fill": {
+    "site": "Site",
+    "username": "Preenche o nome de usuário de",
+    "password": "Preenche a senha de",
+    "totp": "Preenche um código de uso único de"
+  }
+}

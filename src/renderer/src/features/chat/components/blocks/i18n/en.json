@@ -1,0 +1,313 @@
+{
+  "largestParts": "The largest parts: {{list}}.",
+  "markdown": {
+    "taskDone": "Done",
+    "taskOpen": "To do"
+  },
+  "code": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "showAll_one": "Show all {{count}} line",
+    "showAll_other": "Show all {{count}} lines",
+    "showLess": "Show less"
+  },
+  "diff": {
+    "status": {
+      "modified": "Modified",
+      "added": "Added",
+      "deleted": "Deleted",
+      "renamed": "Renamed"
+    },
+    "openInChanges": "Open in changes",
+    "label": "Changes to {{path}}"
+  },
+  "images": {
+    "position": "{{index}} of {{count}}",
+    "close": "Close image",
+    "previous": "Previous image",
+    "next": "Next image",
+    "open": "Open image: {{alt}}",
+    "more_one": "Show {{count}} more image",
+    "more_other": "Show {{count}} more images"
+  },
+  "audio": {
+    "play": "Play",
+    "pause": "Pause",
+    "seek": "Playback position",
+    "speed": "Playback speed {{speed}}×",
+    "showTranscript": "Show transcript",
+    "hideTranscript": "Hide transcript",
+    "unavailable": "This recording is unavailable."
+  },
+  "file": {
+    "open": "Open",
+    "openName": "Open {{name}}",
+    "kind": {
+      "pdf": "PDF",
+      "image": "Image",
+      "audio": "Audio",
+      "video": "Video",
+      "archive": "Archive",
+      "sheet": "Spreadsheet",
+      "slides": "Presentation",
+      "code": "Code",
+      "doc": "Document",
+      "other": "File"
+    }
+  },
+  "sources": {
+    "count_one": "{{count}} source",
+    "count_other": "{{count}} sources",
+    "unavailable": "Source unavailable"
+  },
+  "memory": {
+    "saved": "Saved to memory",
+    "removed": "Removed from memory",
+    "saveAgain": "Save again",
+    "updated": "Memory updated",
+    "pending": "Approval required",
+    "rejected": "Memory rejected",
+    "pinLimit": "Not pinned because all 20 slots are in use.",
+    "loading": "Checking memory…",
+    "unavailable": "Memory unavailable",
+    "review": "Review approval",
+    "open": "View memory",
+    "redo": "Redo",
+    "restoreTitle": "Undo the last change to “{{title}}”?",
+    "forgetTitle": "Forget “{{title}}”?",
+    "previous": "Restore “{{title}}” with this text?\n{{content}}",
+    "restore": "Restore previous version",
+    "forget": "Forget memory",
+    "redoTitle": "Redo the change to “{{title}}”?"
+  },
+  "plan": {
+    "progress": "{{done}} of {{total}}",
+    "status": {
+      "pending": "To do:",
+      "active": "In progress:",
+      "done": "Done:"
+    }
+  },
+  "decision": {
+    "needed": "Needs your decision",
+    "youChose": "You chose <b>{{option}}</b>",
+    "recommended": "Recommended"
+  },
+  "form": {
+    "needed": "Needs your input",
+    "optional": "Optional",
+    "choose": "Choose…",
+    "required": "This field is required.",
+    "fixErrors_one": "Fill in {{count}} required field.",
+    "fixErrors_other": "Fill in {{count}} required fields.",
+    "sent": "sent",
+    "yes": "Yes",
+    "no": "No",
+    "secretSent": "Sent securely",
+    "onComputer": "Enter this in Koda on your computer. A secret is never typed on another device.",
+    "secureTo": "Sent only to",
+    "requestedBy": "requested by {{name}}",
+    "requestedByUnknown": "requested by an agent"
+  },
+  "entity": {
+    "loading": "Loading…",
+    "taskUnavailable": "Task {{id}} is unavailable",
+    "prUnavailable": "Pull request {{repo}}#{{number}} is unavailable",
+    "ciUnavailable": "Pipeline {{id}} is unavailable",
+    "issueUnavailable": "Issue {{repo}}#{{number}} is unavailable",
+    "artifactUnavailable": "Artifact {{id}} is unavailable"
+  },
+  "task": {
+    "status": {
+      "needs-you": "Needs you",
+      "planned": "Planned",
+      "in-progress": "In progress",
+      "in-review": "In review",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "priority": {
+      "urgent": "Urgent",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "none": "No priority"
+    }
+  },
+  "checks": {
+    "passed": "{{count}} passed",
+    "failed": "{{count}} failed",
+    "running": "{{count}} running",
+    "skipped": "{{count}} skipped",
+    "none": "No checks"
+  },
+  "pr": {
+    "state": {
+      "open": "Open",
+      "draft": "Draft",
+      "merged": "Merged",
+      "closed": "Closed"
+    },
+    "review": "Review",
+    "mergeWhenReady": "Merge when ready",
+    "queued": "Merge queued",
+    "queuedToast": "#{{number}} will merge when checks pass",
+    "reviewers": "Reviewers",
+    "reviewState": {
+      "approved": "approved",
+      "changes-requested": "requested changes",
+      "commented": "commented",
+      "pending": "review pending"
+    }
+  },
+  "ci": {
+    "status": {
+      "success": "Passed",
+      "failure": "Failed",
+      "running": "Running",
+      "queued": "Queued",
+      "skipped": "Skipped",
+      "cancelled": "Cancelled"
+    },
+    "jobs": "Jobs",
+    "jobFailed": "failed",
+    "viewLog": "View log"
+  },
+  "issue": {
+    "state": {
+      "open": "Open",
+      "closed": "Closed"
+    }
+  },
+  "artifact": {
+    "onHost": "on {{host}}",
+    "kind": {
+      "document": "Document",
+      "page": "Page",
+      "code": "Code",
+      "image": "Image",
+      "sheet": "Sheet",
+      "slides": "Slides"
+    }
+  },
+  "work": {
+    "working": "Working for {{duration}}",
+    "worked": "Worked for {{duration}}",
+    "steps_one": "{{count}} step",
+    "steps_other": "{{count}} steps",
+    "failed_one": "{{count}} failed",
+    "failed_other": "{{count}} failed"
+  },
+  "worker": {
+    "open": "Open worker {{name}}",
+    "kind": {
+      "started": "Worker started",
+      "update": "Worker update",
+      "finished": "Worker finished",
+      "failed": "Worker failed",
+      "stopped": "Worker stopped",
+      "cancelled": "Worker cancelled"
+    },
+    "state": {
+      "started": "Working",
+      "update": "Update",
+      "finished": "Done",
+      "failed": "Failed",
+      "stopped": "Stopped",
+      "cancelled": "Cancelled"
+    },
+    "actions": "Actions for {{name}}",
+    "stop": "Stop",
+    "continue": "Continue",
+    "reassign": "Reassign",
+    "cancel": "Cancel this work",
+    "keep": "Keep working",
+    "cancelTitle": "Cancel the work of {{name}}?",
+    "cancelDescription": "It cannot continue later. What was written so far stays in its conversation.",
+    "continueTitle": "Continue {{name}}",
+    "note": "Note (optional)",
+    "noteHint": "Goes to the worker before it goes on.",
+    "reassignTitle": "Reassign the work of {{name}}",
+    "reassignDescription": "This worker ends. The other agent starts with a summary of what was done.",
+    "reassignTo": "Agent that takes over",
+    "nobodyElse": "Nobody else in this conversation can take the work."
+  },
+  "links": {
+    "showPreview": "Show preview",
+    "previewFailed": "Could not load the preview.",
+    "title": "Links",
+    "count_one": "{{count}} link",
+    "count_other": "{{count}} links",
+    "showMore_one": "Show {{count}} more link",
+    "showMore_other": "Show {{count}} more links",
+    "showLess": "Show fewer"
+  },
+  "cards": {
+    "label": "Cards",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} items",
+    "previous": "Scroll back",
+    "next": "Scroll forward"
+  },
+  "list": {
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} items",
+    "progress": "{{done}} of {{total}} done",
+    "showMore_one": "Show {{count}} more",
+    "showMore_other": "Show {{count}} more",
+    "showLess": "Show fewer"
+  },
+  "stats": {
+    "up": "Up",
+    "down": "Down",
+    "flat": "No change"
+  },
+  "chart": {
+    "total": "Total"
+  },
+  "video": {
+    "still": "Video, length"
+  },
+  "remoteImage": {
+    "load": "Load image from {{host}}",
+    "once": "Load once",
+    "always": "Always load from {{host}}",
+    "alwaysShort": "Always load from this host",
+    "failed": "Could not load the image from {{host}}.",
+    "alwaysTitle": "Always load images from {{host}}?",
+    "alwaysBody": "This allows every image on {{host}}. The site can see the IP address of your connection.",
+    "alwaysConfirm": "Always load",
+    "cancel": "Cancel"
+  },
+  "call": {
+    "details": "Details",
+    "detailsOf": "Details of {{label}}",
+    "tool": "Tool",
+    "state": "State",
+    "decision": "Decision",
+    "asked": "Asked at",
+    "took": "Took",
+    "exitCode": "Exit code",
+    "input": "Input",
+    "output": "Output",
+    "more": "Show more output",
+    "noOutput": "This call left no output.",
+    "outputLater": "The output comes when the call ends.",
+    "status": {
+      "pending": "Not started",
+      "awaiting_approval": "Waits for an answer",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "denied": "Not allowed",
+      "cancelled": "Stopped",
+      "unknown": "Not known",
+      "skipped": "Not run"
+    },
+    "decided": {
+      "allow": "Allowed",
+      "ask": "Asked first",
+      "deny": "Blocked"
+    }
+  }
+}

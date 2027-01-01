@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "providers": {
+    "anthropic": {
+      "promptCaching": "explicit",
+      "cacheTtls": ["5m"],
+      "tokenCountEndpoint": true
+    }
+  },
+  "families": {
+    "claude-fable": {
+      "promptCaching": "explicit",
+      "cacheTtls": ["5m"]
+    },
+    "claude-haiku": {
+      "promptCaching": "explicit",
+      "cacheTtls": ["5m"]
+    },
+    "claude-opus": {
+      "promptCaching": "explicit",
+      "cacheTtls": ["5m"]
+    },
+    "claude-sonnet": {
+      "promptCaching": "explicit",
+      "cacheTtls": ["5m"]
+    }
+  },
+  "models": {
+    "anthropic/claude-opus-5-5": { "webSearch": true },
+    "openai/gpt-5.3-codex": {
+      "code": true
+    },
+    "github-copilot/gpt-5.3-codex": {
+      "code": true
+    },
+    "mistral/codestral-latest": {
+      "code": true
+    },
+    "mistral/codestral-2508": {
+      "code": true
+    },
+    "openai/text-embedding-3-small": {
+      "embedding": {
+        "dimensions": 1536,
+        "recallFloor": 0.35,
+        "vectorOnlyFloor": 0.5
+      }
+    },
+    "openai/text-embedding-3-large": {
+      "embedding": {
+        "dimensions": 3072,
+        "recallFloor": 0.35,
+        "vectorOnlyFloor": 0.5
+      }
+    },
+    "openai/text-embedding-ada-002": {
+      "embedding": {
+        "dimensions": 1536,
+        "recallFloor": 0.35,
+        "vectorOnlyFloor": 0.5
+      }
+    },
+    "google/gemini-embedding-001": {
+      "embedding": {
+        "dimensions": 3072,
+        "recallFloor": 0.35,
+        "vectorOnlyFloor": 0.5
+      }
+    },
+    "google/gemini-embedding-2": {
+      "embedding": {
+        "dimensions": 3072,
+        "recallFloor": 0.35,
+        "vectorOnlyFloor": 0.5
+      }
+    },
+    "mistral/mistral-embed": {
+      "embedding": {
+        "dimensions": 1024,
+        "recallFloor": 0.35,
+        "vectorOnlyFloor": 0.5
+      }
+    }
+  },
+  "aliases": {}
+}

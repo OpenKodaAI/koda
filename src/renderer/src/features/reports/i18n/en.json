@@ -1,0 +1,275 @@
+{
+  "title": "Reports",
+  "tabs": {
+    "overview": "Overview",
+    "models": "Models",
+    "agents": "Agents",
+    "sessions": "Sessions",
+    "limits": "Limits"
+  },
+  "range": {
+    "label": "Range",
+    "24h": "24h",
+    "7d": "7d",
+    "30d": "30d",
+    "90d": "90d"
+  },
+  "filters": {
+    "label": "Filter",
+    "agent": "Agent",
+    "model": "Model",
+    "project": "Project",
+    "all": "All",
+    "clear": "Clear filters",
+    "count": "{{count}} filters",
+    "noProject": "No project"
+  },
+  "export": {
+    "csv": "Export as CSV",
+    "png": "Export chart as PNG",
+    "done": "Exported {{file}}",
+    "failed": "The file could not be saved. Try again.",
+    "rows_one": "{{count}} call",
+    "rows_other": "{{count}} calls",
+    "truncated": "The oldest calls of this period were already deleted and are not in the file."
+  },
+  "stats": {
+    "tokens": "Tokens",
+    "requests": "Requests",
+    "cacheHit": "Cache hit rate",
+    "cacheHint": "of input tokens served from cache",
+    "activeAgents_one": "{{count}} active agent",
+    "activeAgents_other": "{{count}} active agents",
+    "vs": {
+      "24h": "vs previous 24 hours",
+      "7d": "vs previous 7 days",
+      "30d": "vs previous 30 days",
+      "90d": "vs previous 90 days"
+    },
+    "billed": "Billed",
+    "equivalent": "{{cost}} at API prices (estimate)"
+  },
+  "usage": {
+    "title": "Usage over time",
+    "input": "Input",
+    "output": "Output",
+    "cached": "Cached",
+    "requests": "Requests",
+    "total": {
+      "tokens": "{{value}} tokens in this period",
+      "requests": "{{value}} requests in this period",
+      "billed": "{{value}} billed in this period",
+      "equivalent": "{{value}} at API prices in this period (estimate)"
+    },
+    "metric": {
+      "label": "Metric",
+      "tokens": "Tokens",
+      "requests": "Requests",
+      "billed": "Billed",
+      "equivalent": "API price"
+    },
+    "billed": "Billed",
+    "equivalent": "At API prices (estimate)"
+  },
+  "overview": {
+    "costByModel": "Cost by model",
+    "costByAgent": "Cost by agent",
+    "total": "total",
+    "activity": "Activity",
+    "activityHint": "When your agents work, by weekday and hour",
+    "activityValue": "{{value}} of peak",
+    "less": "Less",
+    "more": "More"
+  },
+  "models": {
+    "other": "{{count}} more"
+  },
+  "budget": {
+    "title": "Monthly budget",
+    "set": "Set budget",
+    "of": "of {{limit}}",
+    "valueText": "{{spent}} of {{limit}} spent",
+    "limit": "Limit",
+    "projected": "Projected this month",
+    "left": "Left to spend",
+    "overWarning": "At this pace you will pass the limit by {{amount}}.",
+    "dialog": {
+      "title": "Monthly budget",
+      "description": "Koda warns you near the limit. At the limit, new work waits until next month or a higher limit.",
+      "amount": "Limit",
+      "invalid": "Enter an amount above zero.",
+      "hint": "Projected for this month: {{projected}}",
+      "perMonth": "/ month",
+      "suggested": "Suggested · {{amount}}",
+      "saved": "Budget set to {{amount}} a month",
+      "hintUnknown": "There is not enough data for a projection yet.",
+      "basis": {
+        "label": "What counts",
+        "billable": "Billed by API keys",
+        "equivalent": "Subscriptions at API prices"
+      },
+      "turnOff": "Turn off",
+      "removed": "Monthly budget turned off"
+    },
+    "projectedShort": "Projected",
+    "none": "No monthly budget is set.",
+    "kind": {
+      "billed": "Billed this month",
+      "equivalent": "At API prices this month (estimate)"
+    }
+  },
+  "detail": {
+    "chartLabel": "Usage of {{name}} over time"
+  },
+  "table": {
+    "model": "Model",
+    "agent": "Agent",
+    "requests": "Requests",
+    "tokens": "Tokens",
+    "input": "Input",
+    "output": "Output",
+    "cached": "Cached",
+    "share": "Share",
+    "trend": "Trend",
+    "billed": "Billed",
+    "equivalent": "API price (est.)",
+    "newTrend": "New"
+  },
+  "sessions": {
+    "search": "Search sessions",
+    "statusLabel": "Status",
+    "count_one": "{{count}} session",
+    "count_other": "{{count}} sessions",
+    "empty": "No sessions match",
+    "status": {
+      "all": "All",
+      "running": "Running",
+      "completed": "Completed",
+      "failed": "Failed",
+      "stopped": "Stopped"
+    },
+    "columns": {
+      "title": "Session",
+      "agent": "Agent",
+      "model": "Model",
+      "started": "Started",
+      "duration": "Duration",
+      "tokens": "Tokens",
+      "status": "Status"
+    },
+    "drawer": {
+      "description": "Session run by {{agent}}",
+      "openAgent": "Open {{agent}}",
+      "steps": "Steps",
+      "billed": "{{cost}} billed",
+      "noSteps": "The steps of this session are no longer kept.",
+      "overhead": "Outside the steps"
+    },
+    "badge": {
+      "running": "Running",
+      "completed": "Completed",
+      "failed": "Failed",
+      "stopped": "Stopped"
+    },
+    "countMore_one": "{{count}} session shown",
+    "countMore_other": "{{count}} sessions shown"
+  },
+  "steps": {
+    "context": "Read context",
+    "plan": "Plan",
+    "tool": "Tool calls",
+    "edit": "Edit files",
+    "test": "Run tests",
+    "reply": "Reply"
+  },
+  "limits": {
+    "intro": "What your providers report. Koda warns before an agent reaches a limit.",
+    "empty": "No usage limits to show",
+    "emptyHint": "Connect a provider with a plan or rate limits to track them here.",
+    "connect": "Connect a provider",
+    "auth": {
+      "api-key": "API key",
+      "subscription": "Subscription",
+      "local": "Local"
+    },
+    "used": "{{value}} used",
+    "remaining": "{{value}} left",
+    "resets": "Resets in {{time}}",
+    "alert": "Notify me at",
+    "history_one": "Use in the last {{count}} period",
+    "history_other": "Use in the last {{count}} periods",
+    "notReported": "Usage not reported",
+    "asOf": "As of {{time}}",
+    "alertFor": "Notify me about {{name}}",
+    "thresholdFor": "Alert threshold for {{name}}"
+  },
+  "empty": {
+    "title": "No usage in this period",
+    "hint": "Your agents have been quiet. Try a longer range.",
+    "filtered": "Nothing matches these filters in this period.",
+    "widen": "Show 90 days"
+  },
+  "panel": {
+    "byProject": "By project",
+    "topSessions": "Most expensive recent sessions",
+    "pricesNote": "Costs use list prices per model.",
+    "models": "Models"
+  },
+  "commands": {
+    "go": "Go to Reports",
+    "budget": "Set monthly budget"
+  },
+  "loading": "Crunching the numbers…",
+  "plans": {
+    "title": "Plans and API",
+    "payg": "Pay as you go",
+    "local": "No charge",
+    "limit": "{{label}} limit used",
+    "billed": "{{cost}} billed by API keys",
+    "entered": "{{cost}} in the plan prices you entered",
+    "price": "{{price}}/month, entered by you",
+    "notSet": "price not set",
+    "limitUnknown": "Limit use unknown",
+    "equivalent": "{{cost}} at API prices"
+  },
+  "spend": {
+    "share": "{{share}} of cost",
+    "tokens": "{{tokens}} tokens",
+    "total": "Total",
+    "daily": {
+      "billed": "Billed per day",
+      "equivalent": "API price per day (estimate)"
+    }
+  },
+  "unknown": "Unknown",
+  "projection_not_enough_data": "Not enough data",
+  "failed": {
+    "title": "The report could not be loaded"
+  },
+  "names": {
+    "system": "Koda (no agent)",
+    "deletedAgent": "Deleted agent",
+    "noModel": "No model",
+    "removedProject": "Removed project",
+    "device": "On this computer",
+    "removedProvider": "Removed provider"
+  },
+  "basis": {
+    "label": "Kind of cost",
+    "billed": "Billed by API keys",
+    "equivalent": "Subscription work at API prices, an estimate"
+  },
+  "notes": {
+    "unpriced_one": "{{count}} call without a price",
+    "unpriced_other": "{{count}} calls without a price",
+    "estimated_one": "{{count}} estimated",
+    "estimated_other": "{{count}} estimated",
+    "cliTurns_one": "{{count}} CLI turn",
+    "cliTurns_other": "{{count}} CLI turns",
+    "explain": {
+      "unpriced": "Calls without a price are left out of the amount, hence the ≥.",
+      "estimated": "For an estimated call, Koda worked out the tokens; the provider did not report them.",
+      "cliTurns": "Each CLI turn counts as one request."
+    }
+  }
+}

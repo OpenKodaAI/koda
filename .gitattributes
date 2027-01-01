@@ -1,0 +1,7 @@
+# The same bytes on every system. A checkout with other line ends would make another package and
+# another hash of a file, and tests that read a source would see other lines.
+* text=auto eol=lf
+# The list is signed: another line end is another list.
+test/fixtures/publish/SHASUMS256.txt -text
+# pnpm compares and applies them line by line, and the packages have plain line ends.
+patches/*.patch -text

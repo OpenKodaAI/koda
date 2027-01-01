@@ -1,0 +1,14 @@
+# Vercel setup
+
+Check admission for the project client. For native access, restrict a personal token to the team. Limit event intake to deployment reads. Authorize redeploys and production promotion separately.
+
+[Vendor instructions](https://vercel.com/docs/agent-resources/vercel-mcp) · [Evidence and open checks](../vercel.md)
+
+Review the connection methods in order. `oauth-mcp`, `token` (Authorization).
+
+## Permissions to review
+
+- Read deployments (read). `list_projects`, `list_deployments`, `get_deployment`, `get_build_logs`, `get_runtime_logs`, `list_env_names`
+- Promote deployments (write). `redeploy`, `promote`, `set_env`
+
+[manual] Confirm identity, granted permissions and actual tools on a controlled account. Check disconnect and rotation separately. No authenticated smoke is recorded here.

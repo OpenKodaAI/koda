@@ -1,0 +1,220 @@
+{
+  "title": "Fluxo de trabalho",
+  "command": "Editar o fluxo das tarefas",
+  "back": "Voltar para tarefas",
+  "loading": "Carregando o fluxo",
+  "tabs": {
+    "label": "Configurações do fluxo",
+    "statuses": "Estados",
+    "labels": "Etiquetas",
+    "automations": "Automações"
+  },
+  "tasks_one": "{{count}} tarefa",
+  "tasks_other": "{{count}} tarefas",
+  "actions": {
+    "edit": "Editar",
+    "delete": "Excluir",
+    "moveUp": "Mover para cima",
+    "moveDown": "Mover para baixo",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "options": "Opções de {{name}}",
+    "reorder": "Reordenar {{name}}"
+  },
+  "colors": {
+    "label": "Cor",
+    "grey": "Cinza",
+    "red": "Vermelho",
+    "orange": "Laranja",
+    "yellow": "Amarelo",
+    "green": "Verde",
+    "teal": "Verde-azulado",
+    "blue": "Azul",
+    "indigo": "Índigo",
+    "purple": "Roxo",
+    "pink": "Rosa"
+  },
+  "statuses": {
+    "kinds": {
+      "backlog": {
+        "title": "Backlog",
+        "hint": "Ideias e pedidos com os quais ninguém se comprometeu ainda."
+      },
+      "needs-you": {
+        "title": "Definido pelos agentes",
+        "hint": "Os agentes movem a tarefa para cá quando dependem de você. Não pode ser removido."
+      },
+      "planned": {
+        "title": "Não iniciado",
+        "hint": "Trabalho combinado que ainda não começou."
+      },
+      "in-progress": {
+        "title": "Iniciado",
+        "hint": "Um agente ou alguém do time está trabalhando nela."
+      },
+      "in-review": {
+        "title": "Em revisão",
+        "hint": "O trabalho está pronto e aguarda uma verificação."
+      },
+      "done": {
+        "title": "Concluído",
+        "hint": "Trabalho terminado. Tarefas aqui contam como fechadas."
+      },
+      "cancelled": {
+        "title": "Cancelado",
+        "hint": "Trabalho que não vai acontecer. Também conta como fechado."
+      }
+    },
+    "add": "Adicionar um estado em {{kind}}",
+    "name": "Nome",
+    "namePlaceholder": "ex.: Homologação",
+    "descriptionLabel": "Descrição",
+    "descriptionPlaceholder": "O que significa uma tarefa neste estado",
+    "errors": {
+      "empty": "Dê um nome ao estado.",
+      "taken": "Outro estado já tem esse nome."
+    },
+    "lastOfKind": "Cada tipo mantém pelo menos um estado.",
+    "added": "“{{name}}” adicionado",
+    "moved": "{{name}} movido para a posição {{position}} de {{total}}",
+    "delete": {
+      "title": "Excluir “{{name}}”?",
+      "description_one": "{{count}} tarefa está neste estado. Escolha para onde ela vai. As automações que apontam para ele serão desligadas.",
+      "description_other": "{{count}} tarefas estão neste estado. Escolha para onde elas vão. As automações que apontam para ele serão desligadas.",
+      "empty": "Nenhuma tarefa está neste estado agora. Se uma chegar antes da exclusão, ela vai para cá. As automações que apontam para ele serão desligadas.",
+      "moveTo": "Mover tarefas para",
+      "confirm": "Excluir estado",
+      "done": "“{{name}}” excluído",
+      "doneMoved_one": "{{count}} tarefa movida para {{target}}.",
+      "doneMoved_other": "{{count}} tarefas movidas para {{target}}.",
+      "unknown": "Escolha para onde vão as tarefas dele. As automações que apontam para ele serão desligadas."
+    }
+  },
+  "labels": {
+    "search": "Buscar etiquetas",
+    "new": "Nova etiqueta",
+    "ungrouped": "Sem grupo",
+    "name": "Nome",
+    "namePlaceholder": "ex.: desempenho",
+    "nameHint": "Salva como {{name}}",
+    "group": "Grupo",
+    "noGroup": "Sem grupo",
+    "newGroup": "Novo grupo…",
+    "groupPlaceholder": "Nome do grupo",
+    "searchGroups": "Buscar grupos…",
+    "noGroups": "Nenhum grupo ainda",
+    "backToGroups": "Escolher um grupo existente",
+    "descriptionLabel": "Descrição",
+    "descriptionPlaceholder": "Quando usar esta etiqueta",
+    "errors": {
+      "empty": "Dê um nome à etiqueta.",
+      "taken": "Já existe uma etiqueta com esse nome."
+    },
+    "empty": {
+      "title": "Nenhuma etiqueta ainda",
+      "description": "Etiquetas organizam as tarefas por tipo, área ou o que o time precisar."
+    },
+    "noResults": {
+      "title": "Nenhuma etiqueta corresponde a “{{query}}”",
+      "description": "Tente outra palavra ou crie uma etiqueta nova.",
+      "clear": "Limpar busca"
+    },
+    "added": "Etiqueta “{{name}}” criada",
+    "delete": {
+      "title": "Excluir a etiqueta “{{name}}”?",
+      "description_one": "Ela será removida da {{count}} tarefa que a usa.",
+      "description_other": "Ela será removida das {{count}} tarefas que a usam.",
+      "unused": "Nenhuma tarefa usa esta etiqueta ainda.",
+      "confirm": "Excluir etiqueta",
+      "done": "Etiqueta “{{name}}” excluída",
+      "unknown": "Ela é removida de todas as tarefas que a usam."
+    }
+  },
+  "automations": {
+    "intro": "Quando algo acontece com o trabalho de uma tarefa, o Koda move a tarefa por você.",
+    "previewTitle": "Visão geral",
+    "previewLabel": "Visão geral do fluxo: cada estado e o que leva uma tarefa até ele",
+    "manual": "Movido à mão",
+    "when": "Quando isto acontecer",
+    "moveTo": "Mover a tarefa para",
+    "nothing": "Não fazer nada",
+    "ruleLabel": "{{trigger}}: mover a tarefa para",
+    "saved": "Salvo",
+    "agent": {
+      "title": "Atualizações dos agentes",
+      "hint": "O que o agente responsável informa enquanto trabalha."
+    },
+    "git": {
+      "title": "GitHub",
+      "hint": "Branches e pull requests da tarefa. Vale também para o GitLab, se conectado.",
+      "manage": "Gerenciar em Integrações"
+    }
+  },
+  "triggers": {
+    "agent-started": {
+      "name": "O agente começa a trabalhar",
+      "hint": "O agente responsável assume a tarefa.",
+      "short": "Agente começa"
+    },
+    "agent-question": {
+      "name": "O agente precisa da sua resposta",
+      "hint": "O agente para e faz uma pergunta ou aguarda aprovação.",
+      "short": "Agente pergunta"
+    },
+    "agent-finished": {
+      "name": "O agente termina o trabalho",
+      "hint": "O agente informa que a tarefa está pronta.",
+      "short": "Agente termina"
+    },
+    "agent-failed": {
+      "name": "A execução do agente falha",
+      "hint": "A execução para com um erro.",
+      "short": "Execução falha"
+    },
+    "branch-created": {
+      "name": "Um branch é criado",
+      "hint": "Um branch com o nome da tarefa é enviado.",
+      "short": "Branch criado"
+    },
+    "pr-draft": {
+      "name": "Um pull request de rascunho é aberto",
+      "hint": "Um rascunho que menciona a tarefa é aberto.",
+      "short": "PR rascunho"
+    },
+    "pr-opened": {
+      "name": "Um pull request é aberto",
+      "hint": "Um pull request pronto para revisão menciona a tarefa.",
+      "short": "PR aberto"
+    },
+    "review-requested": {
+      "name": "Uma revisão é solicitada",
+      "hint": "Alguém é chamado para revisar o pull request.",
+      "short": "Revisão pedida"
+    },
+    "changes-requested": {
+      "name": "Alterações são solicitadas",
+      "hint": "Quem revisa pede alterações.",
+      "short": "Alterações pedidas"
+    },
+    "pr-approved": {
+      "name": "O pull request é aprovado",
+      "hint": "O pull request foi aprovado e está pronto para o merge.",
+      "short": "PR aprovado"
+    },
+    "checks-failed": {
+      "name": "As verificações falham",
+      "hint": "Uma verificação obrigatória falha no pull request.",
+      "short": "Verificações falham"
+    },
+    "pr-merged": {
+      "name": "O pull request é mesclado",
+      "hint": "O pull request entra no branch principal.",
+      "short": "PR mesclado"
+    },
+    "pr-closed": {
+      "name": "O pull request é fechado sem mesclar",
+      "hint": "O pull request é fechado e as alterações descartadas.",
+      "short": "PR fechado"
+    }
+  }
+}

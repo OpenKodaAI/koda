@@ -1,0 +1,430 @@
+From cc970602fa9875cf315dd0b21b0419ce8231ce4df4382a1a795da8678fdd7a09 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 21:26:23 +0000
+Subject: [PATCH 6/6] wip: round-2 fix in progress, unverified
+
+The agent stopped on a usage limit before finishing and verifying this work.
+Typecheck and tests were not run on this commit.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MNYTM7HbQfKgFzUSZ5fi31
+---
+ src/core/api/compose/recovery.test.ts       |  73 ++++++++++++++
+ src/core/api/compose/runner-holds.test.ts   | 102 ++++++++++++++++++++
+ src/core/api/compose/runner-holds.ts        |  53 +++++++---
+ src/core/engine/scheduler/scheduler.test.ts |  23 +++++
+ src/core/engine/scheduler/scheduler.ts      |  12 ++-
+ src/core/guardrails/budgets/service.ts      |  22 ++++-
+ 6 files changed, 266 insertions(+), 19 deletions(-)
+ create mode 100644 src/core/api/compose/runner-holds.test.ts
+
+diff --git a/src/core/api/compose/recovery.test.ts b/src/core/api/compose/recovery.test.ts
+index 5f1bcea..a150046 100644
+--- a/src/core/api/compose/recovery.test.ts
++++ b/src/core/api/compose/recovery.test.ts
+@@ -30,6 +30,7 @@ import {
+  */
+ 
+ const PASS = 'recovery integration pass phrase';
++const DAY_MS = 24 * 60 * 60_000;
+ const replies: FakeReply[] = [];
+ const scripted: FakeRoute = (r) =>
+   r.method === 'POST' && r.path.endsWith('/chat/completions') ? replies.shift() : undefined;
+@@ -407,6 +408,78 @@ describe('kill and reboot (composed Core, L06 §6.1)', { timeout: 30_000 }, () =
+     });
+   }
+ 
++  it('a Core off for longer than a pending approval lives boots; the approval expires and holds its run (row 12)', async () => {
++    const { first, conversationId } = await setup();
++    replies.push(toolCall('write_file', { path: 'a.txt', content: 'a' }));
++    const runId = await send(first.client, conversationId, 'write it');
++    await expect.poll(() => status(first.t, runId), { timeout: 10_000 }).toBe('waiting_approval');
++    first.t.crash();
++    const next = boot(first.t.clock.now() + 2 * DAY_MS);
++    await next.client.vault.unlock({ passphrase: PASS });
++    next.t.clock.advance(1);
++    expect(row(next.t, 'select status, hold_reason from runs where id = ?', runId)).toEqual({
++      status: 'held',
++      hold_reason: 'approval-expired',
++    });
++    expect(row(next.t, 'select state from approvals where run_id = ?', runId)).toEqual({
++      state: 'expired',
++    });
++  });
++
++  it('a stopped run leaves no pending approval behind (L09 §4.1: cancelled `run_stopped`)', async () => {
++    const { first, conversationId } = await setup();
++    replies.push(toolCall('write_file', { path: 'a.txt', content: 'a' }));
++    const runId = await send(first.client, conversationId, 'write it');
++    await expect.poll(() => status(first.t, runId), { timeout: 10_000 }).toBe('waiting_approval');
++    await first.client.runs.stop({ runId });
++    expect(
++      row(first.t, 'select state, resolution_reason from approvals where run_id = ?', runId),
++    ).toEqual({
++      state: 'cancelled',
++      resolution_reason: 'run_stopped',
++    });
++  });
++
++  for (const later of [false, true]) {
++    it(`adv-m3 r2 N5: a held(budget) run found at boot ${later ? 'on a later day returns and runs' : 'on the same day stays held'}`, async () => {
++      const { first, conversationId } = await setup();
++      replies.push(toolCall('write_file', { path: 'a.txt', content: 'a' }));
++      const blocker = await send(first.client, conversationId, 'first');
++      await expect
++        .poll(() => status(first.t, blocker), { timeout: 10_000 })
++        .toBe('waiting_approval');
++      const runId = await send(first.client, conversationId, 'second');
++      // Row 28a held it: an agent-day budget was spent.
++      first.t.core.db.write((tx) =>
++        tx.conn
++          .prepare(
++            "update runs set status = 'held', hold_reason = 'budget', held_since = ? where id = ?",
++          )
++          .run(first.t.clock.now(), runId),
++      );
++      await first.client.runs.stop({ runId: blocker });
++      first.t.crash();
++      // The Core was not running at midnight: no rollover timer saw it.
++      const next = boot(first.t.clock.now() + (later ? DAY_MS : 60_000));
++      await next.client.vault.unlock({ passphrase: PASS });
++      next.t.clock.advance(1);
++      if (later) {
++        await expect
++          .poll(
++            () => {
++              next.t.clock.advance(1_000);
++              return status(next.t, runId);
++            },
++            { timeout: 10_000 },
++          )
++          .toBe('completed');
++      } else {
++        next.t.clock.advance(10_000);
++        expect(status(next.t, runId)).toBe('held');
++      }
++    });
++  }
++
+   it('adv-m3 engine #2: a native run waiting on a `limit` approval (no step) survives; `continue` after the restart drives it to the end', async () => {
+     const { first, agentId, conversationId } = await setup('full-access');
+     first.t.core.db.write((tx) =>
+diff --git a/src/core/api/compose/runner-holds.test.ts b/src/core/api/compose/runner-holds.test.ts
+new file mode 100644
+index 0000000..b584941
+--- /dev/null
++++ b/src/core/api/compose/runner-holds.test.ts
+@@ -0,0 +1,102 @@
++import { afterEach, describe, expect, it } from 'vitest';
++import type { EngineRuns, HoldProbe } from '../../engine';
++import { migratedTestDb, type MigratedTestDb } from '../../db/testing';
++import type { Providers } from '../../providers';
++import type { Secrets } from '../../secrets';
++import { late } from './late';
++import type { M3Area } from './m3';
++import { wireRunHolds, type RunHolds } from './runner-holds';
++
++/**
++ * Row 29's evaluation (adv-m3 r2 N5): the probe the scheduler reads on every pass (and so at boot,
++ * its first pass) holds a `held(budget)` run against the spend itself and the local day it was
++ * held on, never only by a midnight timer that a sleeping or stopped Core misses. S's side (the
++ * pass re-evaluating `budget`, row 29 to `queued`) is tested with the scheduler.
++ */
++
++const DAY = 24 * 60 * 60_000;
++const RUN = 'run_held_budget';
++let t: MigratedTestDb | undefined;
++let holds: RunHolds | undefined;
++afterEach(() => {
++  holds?.close();
++  t?.close();
++  t = undefined;
++});
++
++function setup() {
++  const db = migratedTestDb();
++  t = db;
++  db.db.conn.pragma('foreign_keys = OFF');
++  db.db.conn
++    .prepare(
++      `insert into runs (id, session_id, conversation_id, agent_id, trigger, initiating_principal,
++         queue_ord, runtime, model_id, provider_connection_id, effort, permission_mode,
++         root_run_id, status, hold_reason, held_since, queued_at, updated_at)
++       values (?, 'ses_1', 'cnv_1', 'agt_1', 'user', 'local-desktop', 1, 'native', 'prv_1:m',
++         'prv_1', 'medium', 'ask', ?, 'held', 'budget', ?, 0, 0)`,
++    )
++    .run(RUN, RUN, db.clock.now());
++  const budget = { over: false, listeners: [] as (() => void)[] };
++  const cleared: string[] = [];
++  let probe: HoldProbe | undefined;
++  holds = wireRunHolds(db, {
++    m3: {
++      safety: {
++        budgets: {
++          overLimit: () => budget.over,
++          dayOf: (at: number) => new Date(at).toISOString().slice(0, 10),
++          onChanged(listener: () => void) {
++            budget.listeners.push(listener);
++            return () => undefined;
++          },
++        },
++      },
++    } as unknown as M3Area,
++    engineRuns: {
++      attachHolds: (next: HoldProbe | undefined) => {
++        probe = next;
++      },
++      transitions: { apply: (runId: string, event: string) => cleared.push(`${runId}:${event}`) },
++      scheduler: { poke: () => undefined },
++    } as unknown as EngineRuns,
++    secrets: { vault: { state: () => 'unlocked' } } as unknown as Secrets,
++    storage: { diskGuard: { state: () => 'ok' } },
++    providers: late<Providers>('providers'),
++    reachable: () => Promise.resolve(true),
++  });
++  const blocking = () =>
++    probe?.blocking({ id: RUN, agentId: 'agt_1', providerConnectionId: 'prv_1' });
++  const changed = () => {
++    for (const listener of budget.listeners) listener();
++  };
++  return { clock: db.clock, budget, blocking, changed, cleared };
++}
++
++describe('held(budget) re-evaluation (L06 row 29, adv-m3 r2 N5)', () => {
++  it('holds through the day it was held on; a pass on a later day clears it, with no timer at midnight', () => {
++    const s = setup();
++    s.clock.advance(60 * 60_000);
++    expect(s.blocking()).toBe('budget');
++    // The machine slept through midnight, or the Core was not running then: no timer fired.
++    s.clock.set(s.clock.now() + DAY);
++    expect(s.blocking()).toBeNull();
++  });
++
++  it('a run still at or over a period limit stays held on a later day', () => {
++    const s = setup();
++    s.budget.over = true;
++    s.clock.set(s.clock.now() + DAY);
++    expect(s.blocking()).toBe('budget');
++  });
++
++  it('budget.changed returns a run under its limits, never one still over them', () => {
++    const s = setup();
++    s.budget.over = true;
++    s.changed();
++    expect(s.cleared).toEqual([]);
++    s.budget.over = false;
++    s.changed();
++    expect(s.cleared).toEqual([`${RUN}:budget_clear`]);
++  });
++});
+diff --git a/src/core/api/compose/runner-holds.ts b/src/core/api/compose/runner-holds.ts
+index 878f86e..89787ed 100644
+--- a/src/core/api/compose/runner-holds.ts
++++ b/src/core/api/compose/runner-holds.ts
+@@ -44,6 +44,13 @@ export function holdDwell(reason: string, n: number): number {
+   return Math.min(base * 2 ** Math.max(0, Math.min(n - 1, 20)), MAX_HOLD_DWELL_MS);
+ }
+ 
++interface BudgetRunRow {
++  id: string;
++  agent_id: string;
++  model_id: string;
++  root_run_id: string | null;
++}
++
+ /** Runs whose condition-hold backoff is remembered (oldest dropped). */
+ const MAX_TRACKED = 1_024;
+ 
+@@ -154,6 +161,7 @@ export function wireRunHolds(
+       const row = held.get(run.id) as
+         { status: string; hold_reason: string | null; held_since: number | null } | undefined;
+       const reason = row?.hold_reason ?? '';
++      if (row?.status === 'held' && reason === 'budget') return budgetHolds(run.id, row.held_since);
+       if (row?.status !== 'held' || row.held_since === null || !(reason in HOLD_DWELL_MS)) {
+         return null;
+       }
+@@ -163,29 +171,44 @@ export function wireRunHolds(
+     },
+   });
+ 
++  const budgetFacts = k.db.conn.prepare(
++    'select id, agent_id, model_id, root_run_id from runs where id = ?',
++  );
++  const overLimit = (row: BudgetRunRow) =>
++    deps.m3.safety.budgets.overLimit({
++      agentId: row.agent_id,
++      modelId: row.model_id,
++      rootRunId: row.root_run_id ?? row.id,
++    });
++  /**
++   * Row 29 on every scheduler pass and at boot (adv-m3 r2 N5): a `held(budget)` run stays held
++   * while its spend is at or over a period limit, and, within the day it was held on, until a
++   * `budget.changed` (below). Once the local day differs from that day the period has rolled over,
++   * whether or not a timer saw midnight (a Core asleep or not running then), and the hold clears.
++   */
++  function budgetHolds(runId: string, heldSince: number | null): HoldReason | null {
++    const row = budgetFacts.get(runId) as BudgetRunRow | undefined;
++    if (!row || overLimit(row)) return 'budget';
++    const budgets = deps.m3.safety.budgets;
++    if (heldSince !== null && budgets.dayOf(heldSince) === budgets.dayOf(k.clock.now())) {
++      return 'budget';
++    }
++    return null;
++  }
++
+   const heldOnBudget = k.db.conn.prepare(
+     `select id, agent_id, model_id, root_run_id from runs
+       where status = 'held' and hold_reason = 'budget'`,
+   );
+   const offBudget = deps.m3.safety.budgets.onChanged(() => {
+-    const rows = heldOnBudget.all() as {
+-      id: string;
+-      agent_id: string;
+-      model_id: string;
+-      root_run_id: string | null;
+-    }[];
++    const rows = heldOnBudget.all() as BudgetRunRow[];
+     if (rows.length === 0 || !k.db.conn.open) return;
+     k.db.write((tx) => {
+       for (const row of rows) {
+-        // Spend alone (no call projected): a budget still exceeded keeps the run held.
+-        const verdict = deps.m3.safety.budgets.evaluate({
+-          rootRunId: row.root_run_id ?? row.id,
+-          agentId: row.agent_id,
+-          modelId: row.model_id,
+-          inputTokens: 0,
+-          maxOutputTokens: 0,
+-        });
+-        if (verdict.kind === 'hold') continue;
++        // The spend against the limit itself (adv-m3 r2 N5): a run still at or over a period
++        // limit stays held. One under it returns; if its next call's projection still crosses,
++        // row 28a holds it again (once per change, never in a loop).
++        if (overLimit(row)) continue;
+         deps.engineRuns.transitions.apply(row.id, 'budget_clear', 'system', {}, tx);
+       }
+     });
+diff --git a/src/core/engine/scheduler/scheduler.test.ts b/src/core/engine/scheduler/scheduler.test.ts
+index 77a5f8a..d2f4750 100644
+--- a/src/core/engine/scheduler/scheduler.test.ts
++++ b/src/core/engine/scheduler/scheduler.test.ts
+@@ -215,4 +215,27 @@ describe('sessions.send addressing (L06 §5.3)', () => {
+     h.core.scheduler.poke();
+     expect(h.clock.pendingTimers()).toBeGreaterThan(before);
+   });
++
++  it('adv-m3 r2 N5 / row 29: a held(budget) run is re-evaluated on every pass; cleared, it returns to the queue, then runs', () => {
++    const { agentId, conversationId } = h.addAgent('Ada');
++    const run = h.send(conversationId, 'spend').runId;
++    h.core.transitions.apply(run, 'budget_hold', 'system');
++    expect(h.run(run)).toMatchObject({ status: 'held', hold_reason: 'budget' });
++    // The probe still holds it (spend over a limit, or the same day): the pass moves nothing.
++    h.hold(agentId, 'budget');
++    h.core.scheduler.pass();
++    expect(h.run(run)).toMatchObject({ status: 'held', hold_reason: 'budget' });
++    // The period rolled over: row 29 (`queued` in place), then the next pass dispatches it.
++    h.hold(agentId, null);
++    h.core.scheduler.pass();
++    expect(h.status(run)).toBe('running');
++    const states = h.db.conn
++      .prepare(
++        `select json_extract(payload, '$.to') from session_events
++          where run_id = ? and type = 'run.state_changed' order by seq`,
++      )
++      .pluck()
++      .all(run);
++    expect(states).toEqual(['running', 'held', 'queued', 'running']);
++  });
+ });
+diff --git a/src/core/engine/scheduler/scheduler.ts b/src/core/engine/scheduler/scheduler.ts
+index 6c83d35..1538f98 100644
+--- a/src/core/engine/scheduler/scheduler.ts
++++ b/src/core/engine/scheduler/scheduler.ts
+@@ -79,6 +79,8 @@ export function createScheduler(ctx: EngineCtx, transitions: RunTransitions): Sc
+    */
+   const rechecked = (row: RunRow, now: number) =>
+     RECHECKED.has(row.hold_reason ?? '') ||
++    // Row 29 (adv-m3 r2 N5): the probe says whether the budget still holds it (spend, local day).
++    row.hold_reason === 'budget' ||
+     (row.hold_reason === 'usage-limit' && row.hold_until !== null && row.hold_until <= now);
+ 
+   /** The moves one pass makes: `dispatch` a queued head, or `clear` a held one whose reason changed. */
+@@ -91,7 +93,8 @@ export function createScheduler(ctx: EngineCtx, transitions: RunTransitions): Sc
+       const reason = blocking(row, slots);
+       if (row.status === 'held' && reason === row.hold_reason) continue;
+       moves.push({ row, reason });
+-      if (reason === null) take(slots, row);
++      // A budget hold clears to `queued` (row 29); the next pass dispatches it.
++      if (reason === null && row.hold_reason !== 'budget') take(slots, row);
+     }
+     return moves;
+   };
+@@ -110,14 +113,17 @@ export function createScheduler(ctx: EngineCtx, transitions: RunTransitions): Sc
+     ctx.db.write((tx) => {
+       for (const { row, reason } of plan(tx)) {
+         const facts = reason ? { holdReason: reason } : {};
++        const budget = row.status === 'held' && row.hold_reason === 'budget' && reason === null;
+         transitions.apply(
+           row.id,
+-          row.status === 'held' ? 'clear' : 'dispatch',
++          budget ? 'budget_clear' : row.status === 'held' ? 'clear' : 'dispatch',
+           'system',
+           facts,
+           tx,
+         );
+-        if (reason === null) started.push(row.id);
++        if (reason === null && !budget) started.push(row.id);
++        // The run is `queued` again: this pass looks at the heads once more.
++        if (budget) again = true;
+       }
+       tx.afterCommit(() => {
+         for (const id of started) ctx.driver()?.start(id);
+diff --git a/src/core/guardrails/budgets/service.ts b/src/core/guardrails/budgets/service.ts
+index 5948048..1d4d8d8 100644
+--- a/src/core/guardrails/budgets/service.ts
++++ b/src/core/guardrails/budgets/service.ts
+@@ -5,7 +5,7 @@ import type { CoveredTicket } from '../kill-switch/covered';
+ import { copyAgentDay, extendRun, removeBudget, setBudget, type SetBudgetInput } from './commands';
+ import { createBudgetsContext, type BudgetsDeps } from './context';
+ import { evaluateCall, spentIn, type BudgetVerdict, type CallEstimate } from './evaluate';
+-import { periodKey } from './periods';
++import { localDay, periodKey } from './periods';
+ import { createRolloverTimer } from './rollover';
+ import { levelOf, onUsageRecorded, storedLevel, type UsageRecorded } from './state';
+ import type { BudgetRow } from './store';
+@@ -21,6 +21,13 @@ export interface BudgetsService {
+   set(input: SetBudgetInput, p: Principal): Promise<{ value: Budget; changeSeq: number }>;
+   remove(budgetId: string, p: Principal): Promise<{ value: { ok: true }; changeSeq: number }>;
+   evaluate(call: CallEstimate): BudgetVerdict;
++  /**
++   * L06 row 29 (adv-m3 r2 N5): the spend of the run's agent-day or the workspace-month budget has
++   * reached its limit in the current period (a local model's run never is: it spends nothing).
++   */
++  overLimit(run: { agentId: string; rootRunId: string; modelId: string }): boolean;
++  /** The local day (`YYYY-MM-DD`, workspace zone) of `at`: the period a day budget counts in. */
++  dayOf(at: number): string;
+   onUsageRecorded(event: UsageRecorded): void;
+   copyAgentDay(
+     fromAgentId: string,
+@@ -134,6 +141,19 @@ export function createBudgets(deps: BudgetsDeps): BudgetsService {
+           ctx.totals(row, { rootRunId: call.rootRunId, agentId: call.agentId }) ?? zero,
+       });
+     },
++    overLimit(run) {
++      if (deps.cost.isLocal(run.modelId)) return false;
++      const rows = [
++        ctx.store.effective('agent-day', run.agentId),
++        ctx.store.own('workspace-month', null),
++      ];
++      return rows.some((row) => {
++        if (!row?.enabled) return false;
++        const totals = ctx.totals(row, { rootRunId: run.rootRunId, agentId: run.agentId });
++        return totals !== null && spentIn(row.basis, totals) >= row.limitMicroUsd;
++      });
++    },
++    dayOf: (at) => localDay(at, deps.zone.zone()),
+     onUsageRecorded: (event) => onUsageRecorded(ctx, event),
+     copyAgentDay: (from, to, tx, ticket) => copyAgentDay(ctx, from, to, tx, ticket ?? null),
+     extendRun: (run, tx) => extendRun(ctx, run, tx),
+-- 
+2.43.0
+

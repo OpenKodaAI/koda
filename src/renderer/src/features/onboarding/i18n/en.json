@@ -1,0 +1,110 @@
+{
+  "title": "Welcome",
+  "skip": "Skip",
+  "continue": "Continue",
+  "progress": "Setup progress",
+  "stepOf": "Step {{current}} of {{total}}",
+  "welcome": {
+    "title": "Meet your team",
+    "pitch": "They plan, build and review. You decide.",
+    "start": "Get started"
+  },
+  "left": {
+    "title": "Koda could not delete everything",
+    "host": "Data is still on {{name}}. Delete the folder ~/.koda there by hand.",
+    "hook": "A webhook of Koda may still exist at {{name}}. Delete it there.",
+    "access": "Koda may still have access at {{name}}. Take it back there.",
+    "server": "The MCP server {{name}} may still accept the sign-in of Koda. Take it back there.",
+    "copy": "The working copy {{name}} is still in your workspace folder.",
+    "login": "Koda may still start when you sign in. Turn it off in your system settings.",
+    "wake": "This computer may still wake once for Koda.",
+    "keychain": "An entry of Koda is still in your keychain.",
+    "file": "{{name}} is still in the data folder of Koda.",
+    "open": "Open the page"
+  },
+  "connect": {
+    "title": "Connect a model",
+    "description": "Paste a key. Koda checks it.",
+    "other": "Other",
+    "keyLabel": "{{name}} API key",
+    "keyHint": "Kept in your system keychain",
+    "keyPlaceholder": "Paste your {{name}} key",
+    "test": "Test",
+    "invalid": "That key doesn't look right. Check it and try again.",
+    "detect": "Detect Ollama",
+    "later": "I'll do this later",
+    "error": "Couldn't reach {{name}}. Check your connection and try again.",
+    "retry": "Retry",
+    "cli_in_labs": "Using a CLI subscription? Turn it on in Settings → Labs.",
+    "ollama_not_running": "Ollama isn't running.",
+    "detected_one": "Found Ollama with {{count}} local model.",
+    "detected_other": "Found Ollama with {{count}} local models.",
+    "connected_models_one": "Connected · {{count}} model",
+    "connected_models_other": "Connected · {{count}} models",
+    "baseUrl": "Base URL",
+    "otherKey": "API key, if it needs one"
+  },
+  "vault": {
+    "title": "Choose a passphrase",
+    "description": "Koda can't use your system keychain. Choose a passphrase to protect your keys.",
+    "passphrase": "Passphrase",
+    "hint": "At least {{count}} characters.",
+    "confirm": "Confirm passphrase",
+    "tooShort": "Use at least {{count}} characters.",
+    "mismatch": "The passphrases don't match.",
+    "set": "Set passphrase"
+  },
+  "vault_later_permissions": "Until you choose a passphrase, Koda can't store keys or grant permissions such as trusting a folder, “Always allow” or raising a mode. You can choose one later in Settings.",
+  "team": {
+    "title": "Who starts with you?",
+    "continue_one": "Continue with {{count}} teammate",
+    "continue_other": "Continue with {{count}} teammates",
+    "skip": "Continue without a team",
+    "starters": {
+      "lead": {
+        "name": "Team lead",
+        "role": "Coordinator"
+      },
+      "builder": {
+        "name": "Builder",
+        "role": "Engineer"
+      },
+      "reviewer": {
+        "name": "Reviewer",
+        "role": "Code review"
+      },
+      "ci": {
+        "name": "CI watch",
+        "role": "Pipelines"
+      },
+      "researcher": {
+        "name": "Researcher",
+        "role": "Research"
+      },
+      "analyst": {
+        "name": "Analyst",
+        "role": "Data"
+      }
+    }
+  },
+  "style": {
+    "theme": "Theme",
+    "language": "Language",
+    "themes": {
+      "dark": "Dark",
+      "light": "Light",
+      "system": "Match system"
+    }
+  },
+  "ready": {
+    "title": "Your team is ready",
+    "titleAlone": "You're all set",
+    "descriptionAlone": "Add teammates at any time, in Agents.",
+    "open": "Open Koda",
+    "description": "Say hello."
+  },
+  "commands": {
+    "welcome": "Show welcome tour"
+  },
+  "extras": "More to set up"
+}

@@ -1,0 +1,1088 @@
+{
+  "transfer": {
+    "reviewDesktop": "Abra o Koda no computador para revisar a skill proposta.",
+    "script": "Script",
+    "sanitized": "Conteúdo sensível removido. Os scripts continuam desativados.",
+    "trust": "Revisei todos os arquivos e confio nos scripts",
+    "select": "Importar {{name}}",
+    "pin": "Fixar esta memória",
+    "active": "Ativar esta memória",
+    "memory": "Incluir memória",
+    "knowledge": "Incluir arquivos de conhecimento",
+    "export": "Exportar",
+    "exported": "Exportado para {{path}}",
+    "import": "Importar",
+    "agent": "Importar agente",
+    "name": "Nome",
+    "review": "Revise antes de importar",
+    "warning": "As permissões e o acesso a ferramentas serão redefinidos. As rotinas começam pausadas. Memórias não selecionadas ficam pendentes.",
+    "missing": "Este modelo está indisponível. Escolha outro após a importação.",
+    "disclosure": "Compartilhe apenas com pessoas de confiança. Verifique se as instruções e os anexos contêm informações privadas.",
+    "history": "Histórico",
+    "restore": "Restaurar",
+    "missingTools": "Requer {{tools}}",
+    "usage": "Agentes que usam esta habilidade: {{count}}",
+    "untrusted": "Scripts desativados",
+    "trustTitle": "Revise os arquivos antes de ativar os scripts",
+    "source": "Origem",
+    "folder": "Importar pasta",
+    "progress": "Revisão expira em {{time}}",
+    "conversations": "Conversas arquivadas: {{count}}"
+  },
+  "recall": {
+    "scope": "Origem da memória",
+    "workspace": "Todos os agentes",
+    "pending": "Pendentes",
+    "merge": "Consolidar memórias",
+    "more": "Carregar mais",
+    "review": "Marcar como revisada",
+    "origin": "Abrir conversa de origem",
+    "accept": "Aceitar",
+    "reject": "Rejeitar",
+    "confirm": "Digite {{name}} para limpar a memória",
+    "nonePending": "Nada para revisar"
+  },
+  "indexing": {
+    "tooManyFiles": "Escolha até 200 arquivos por vez.",
+    "fileTooLarge": "Escolha arquivos de até 100 MB cada.",
+    "uploadQuota": "Você pode ter até 20 envios pendentes. Tente enviar menos arquivos ou libere espaço no ambiente de trabalho.",
+    "reasonUnavailable": "Motivo indisponível",
+    "recount": "Recalcular uso",
+    "folder": "Adicionar pasta",
+    "repo": "Adicionar repositório",
+    "local": "Repositório local",
+    "ref": "Branch ou tag",
+    "later": "Conecte esta fonte após criar o agente.",
+    "unavailable": "Esta fonte não pode ser conectada aqui.",
+    "auto": "Usar por conta própria",
+    "staged": "Pronto para adicionar ao criar",
+    "stagedHint": "Se sair desta página, anexe os arquivos novamente ao retomar o rascunho.",
+    "skipped": "Ignorados: {{count}}",
+    "sync": "Sincronizar agora",
+    "syncing": "Sincronizando…",
+    "docs": "Documentos",
+    "untrusted": "Tratar como não confiável",
+    "host": "Manter cópia no host",
+    "images": "Ler texto em imagens",
+    "model": "Modelo de leitura de imagens",
+    "off": "Desativado",
+    "device": "Neste computador",
+    "remote": "Com um modelo",
+    "transcribe": "Transcrever áudio e vídeo",
+    "mediaInterrupted": "O provedor pode ter cobrado pelo processamento deste arquivo. Tentar de novo pode gerar outra cobrança.",
+    "retryMedia": "Tentar processar novamente",
+    "charge": "O processamento pode enviar o conteúdo selecionado ao provedor e gerar cobranças.",
+    "change": "Alterar seleção",
+    "missing": "Esta fonte não está mais disponível.",
+    "show": "Ver fonte",
+    "empty": "Nenhum item disponível",
+    "upload": "Enviando {{percent}}%",
+    "cancel": "Cancelar envio",
+    "warning": "Alguns arquivos não foram adicionados.",
+    "confirmEstimate": "Confirmar esta estimativa",
+    "retryBudget": "Verificar orçamento novamente",
+    "costUnknown": "Custo desconhecido",
+    "purpose": {
+      "ocr": "Reconhecimento de texto",
+      "transcription": "Transcrição",
+      "embedding": "Indexação semântica"
+    },
+    "pages_one": "{{value}} página",
+    "pages_other": "{{value}} páginas",
+    "tokens_one": "{{value}} token",
+    "tokens_other": "{{value}} tokens",
+    "seconds": "{{value}} s",
+    "readFiles": "Ler arquivos",
+    "reread": "Reler arquivos",
+    "addFiles": "Adicionar arquivos",
+    "chooseImages": "Escolha como ler o texto das imagens selecionadas.",
+    "chooseAudio": "Ative a transcrição para adicionar o áudio ou vídeo selecionado.",
+    "visionSetup": "Em Configurações, acesse Provedores e ative um modelo conectado que aceite imagens.",
+    "voiceSetup": "Em Configurações, acesse Provedores, ative um modelo de transcrição e tente novamente.",
+    "voiceRoute": "Modelo de transcrição previsto · {{model}}. Alterações nas configurações do agente ou do provedor podem mudar o destino.",
+    "stagedOcr": "Leitura de imagens neste computador",
+    "stagedRemote": "Leitura de imagens com {{model}}",
+    "marked": {
+      "title_one": "{{count}} arquivo foi escrito depois de conteúdo não confiável",
+      "title_other": "{{count}} arquivos foram escritos depois de conteúdo não confiável",
+      "hint": "Um agente escreveu esses arquivos depois de ler conteúdo de fora, então o que eles dizem é tratado como não confiável. Remova a marca de um arquivo que você já conferiu.",
+      "clear": "Remover marca",
+      "clearOf": "Remover a marca de {{name}}",
+      "desktop": "Remova as marcas no Koda do computador.",
+      "cleared": "Marca removida. O Koda está lendo os arquivos de novo.",
+      "failed": "A marca continua lá. Tente de novo."
+    },
+    "lastSync": "Lido em {{date}}",
+    "nextSync": "Próxima vez em {{date}}",
+    "autoHint": "Os trechos relevantes vão com a sua mensagem, sem o agente precisar buscar."
+  },
+  "files": {
+    "page": "Prévia do arquivo",
+    "missing": "O arquivo está ausente ou foi removido.",
+    "open": "Abrir neste computador",
+    "off": "O Koda não está acompanhando a pasta de saída. Verifique a pasta para atualizar a lista.",
+    "omitted": "Abra no computador para ver estes recursos:",
+    "path": "Arquivo na pasta de saída",
+    "track": "Acompanhar arquivo",
+    "rescan": "Verificar pasta",
+    "scanned": "Adicionados {{added}}, alterados {{changed}}, ausentes {{missing}}",
+    "ask": "Crie um arquivo do tipo {{kind}} para mim.",
+    "manual": "Atualização manual",
+    "more": "Mais sobre os arquivos"
+  },
+  "library": {
+    "failed": "Não foi possível salvar a alteração.",
+    "unavailable": "Não foi possível carregar este recurso.",
+    "conflict": "Outra janela salvou alterações. Recarregue para descartar o rascunho e ver a versão mais recente.",
+    "reload": "Recarregar"
+  },
+  "title": "Agentes",
+  "actions": {
+    "new": "Novo agente",
+    "chat": "Conversar"
+  },
+  "commands": {
+    "go": "Ir para agentes",
+    "new": "Novo agente",
+    "templates": "Ver templates de agente",
+    "skills": "Abrir habilidades",
+    "newSkill": "Nova habilidade"
+  },
+  "list": {
+    "tabsLabel": "Visões de agentes",
+    "yours": "Seus agentes",
+    "templates": "Templates",
+    "paused": "Pausado",
+    "working_one": "{{count}} tarefa em andamento",
+    "working_other": "{{count}} tarefas em andamento",
+    "working_zero": "{{count}} tarefas em andamento",
+    "emptyTitle": "Nenhum agente ainda",
+    "emptyHint": "Agentes são colegas de equipe com habilidades, ferramentas e memória próprias.",
+    "emptyAction": "Crie seu primeiro agente",
+    "chatWith": "Conversar com {{name}}"
+  },
+  "team": {
+    "title": "Visão geral da equipe",
+    "tokens": "Tokens nesta semana",
+    "cost": "Custo nesta semana",
+    "groups": {
+      "attention": "Pedem atenção",
+      "busy": "Ocupados",
+      "resting": "Disponíveis"
+    }
+  },
+  "templates": {
+    "listLabel": "Templates salvos",
+    "use": "Usar",
+    "useNamed": "Usar {{name}}",
+    "moreFor": "Mais opções de {{name}}",
+    "saved": "Salvo {{when}}",
+    "savedJustNow": "Salvo agora mesmo",
+    "emptyTitle": "Nenhum template salvo ainda",
+    "emptyHint": "Salve um agente como template pelo menu ⋯ dele.",
+    "emptyAction": "Novo agente",
+    "nameLabel": "Nome do template",
+    "nameRequired": "Dê um nome ao template.",
+    "nameTaken": "Você já tem um template com esse nome.",
+    "saveTitle": "Salvar como template",
+    "saveDescription": "Guarda visual, modelo, instruções, ferramentas e habilidades de {{name}} para novos agentes.",
+    "saveAction": "Salvar template",
+    "savedToast": "“{{name}}” salvo como template",
+    "viewTemplates": "Ver templates",
+    "renameTitle": "Renomear template",
+    "deleteTitle": "Excluir “{{name}}”?",
+    "deleteHint": "Os agentes que você criou a partir dele continuam como estão.",
+    "deleted": "“{{name}}” excluído"
+  },
+  "create": {
+    "title": "Novo agente",
+    "stepsLabel": "Etapas de criação",
+    "steps": {
+      "start": "Início",
+      "identity": "Identidade",
+      "brain": "Cérebro",
+      "abilities": "Habilidades",
+      "review": "Revisão"
+    },
+    "draftSaved": "Rascunho salvo",
+    "startOver": "Começar de novo",
+    "startOverTitle": "Começar de novo?",
+    "startOverBody": "O que você preencheu some. Isso não pode ser desfeito.",
+    "stepOf": "Etapa {{current}} de {{total}}",
+    "create": "Criar agente",
+    "toastTitle": "{{name}} está pronto",
+    "toastBody": "Abrindo o editor para você fazer os ajustes finos.",
+    "success": {
+      "title": "Diga oi para {{name}}",
+      "hint": "Preparando memória e ferramentas…"
+    },
+    "preview": {
+      "label": "Prévia ao vivo",
+      "unnamed": "Seu agente",
+      "noRole": "Adicione uma função",
+      "hello": "Oi, eu sou {{name}}. {{what}}",
+      "helloUnnamed": "Oi! Me dê um nome e conte do que você precisa.",
+      "defaultWhat": "Me diga do que você precisa e eu cuido do resto.",
+      "noTools": "Nenhuma ainda"
+    },
+    "start": {
+      "title": "Como você quer começar?",
+      "blank": "Em branco",
+      "blankHint": "Dois minutos",
+      "noTemplates": "Os agentes que você salvar como template também aparecem aqui."
+    },
+    "identity": {
+      "title": "Dê uma identidade"
+    },
+    "brain": {
+      "title": "Escolha o cérebro"
+    },
+    "abilities": {
+      "title": "O que ele pode usar?"
+    },
+    "review": {
+      "title": "Revisão",
+      "fix": "Algumas coisas precisam da sua atenção antes de criar o agente.",
+      "noTools": "Nenhuma ferramenta",
+      "noSkills": "Nenhuma habilidade",
+      "knowledge_one": "{{count}} fonte de conhecimento",
+      "knowledge_other": "{{count}} fontes de conhecimento",
+      "knowledge_zero": "{{count}} fontes de conhecimento",
+      "skills_one": "{{count}} habilidade: {{list}}",
+      "skills_other": "{{count}} habilidades: {{list}}",
+      "saveAsTemplate": "Salvar também como template",
+      "saveAsTemplateHint": "Comece seu próximo agente a partir desta configuração."
+    },
+    "errors": {
+      "nameRequired": "Dê um nome ao agente.",
+      "nameLong": "Use um nome com menos de 32 caracteres.",
+      "nameTaken": "Já existe um agente com esse nome.",
+      "roleRequired": "Adicione uma função curta, como “Revisor”.",
+      "modelRequired": "Escolha um modelo.",
+      "instructionsShort": "Escreva pelo menos uma frase de instruções."
+    }
+  },
+  "editor": {
+    "notFound": "Esse agente não existe",
+    "notFoundHint": "Talvez tenha sido excluído ou arquivado.",
+    "backToAgents": "Voltar para agentes",
+    "sectionsLabel": "Configurações do agente",
+    "unsaved": "Alterações não salvas",
+    "unsavedCount_one": "{{count}} alteração não salva",
+    "unsavedCount_other": "{{count}} alterações não salvas",
+    "unsavedCount_zero": "{{count}} alterações não salvas",
+    "saved": "{{name}} salvo",
+    "rename": "Clique para renomear",
+    "editLook": "Editar visual",
+    "duplicated": "{{name}} criado",
+    "saveTemplate": "Salvar como template",
+    "pausedToast": "{{name}} está pausado",
+    "resumed": "{{name}} voltou ao trabalho",
+    "preview": "Prévia ao vivo",
+    "changedElsewhere": "Alterado em outro lugar",
+    "changedElsewhereHint": "Outra pessoa salvou este agente enquanto você editava.",
+    "reload": "Recarregar",
+    "overwrite": "Sobrescrever",
+    "saveFailed": "Não foi possível salvar {{name}}",
+    "nav": {
+      "agent": "Agente",
+      "mind": "Como pensa",
+      "work": "O que faz",
+      "control": "Controle"
+    }
+  },
+  "sections": {
+    "overview": "Visão geral",
+    "identity": "Identidade",
+    "instructions": "Instruções",
+    "model": "Modelo",
+    "memory": "Memória",
+    "knowledge": "Conhecimento",
+    "tools": "Ferramentas",
+    "skills": "Habilidades",
+    "routines": "Rotinas",
+    "artifacts": "Artefatos",
+    "storage": "Armazenamento",
+    "permissions": "Permissões",
+    "limits": "Limites",
+    "danger": "Zona de perigo"
+  },
+  "sectionHints": {
+    "overview": "O que esse agente andou fazendo nesta semana.",
+    "identity": "Como o agente aparece e se apresenta.",
+    "instructions": "O briefing fixo que o agente lê antes de cada tarefa.",
+    "model": "Qual modelo pensa por esse agente, e com que intensidade.",
+    "memory": "O que o agente lembra de uma conversa para outra.",
+    "knowledge": "Documentos, links e ferramentas conectadas que o agente pode consultar.",
+    "tools": "Apps que o agente pode ler ou usar.",
+    "skills": "Habilidades da biblioteca que ele pode usar e as que só ele tem.",
+    "routines": "Instruções que o agente executa num horário ou quando algo acontece.",
+    "artifacts": "Documentos, código e materiais que o agente produziu.",
+    "storage": "Espaço em disco que o agente usa e as pastas onde ele pode gravar.",
+    "permissions": "O que o agente pode fazer sem perguntar antes.",
+    "limits": "Quanto este agente pode fazer antes de parar e perguntar.",
+    "danger": "Ações sem volta. Respire fundo antes."
+  },
+  "home": {
+    "tabsLabel": "Painel do agente",
+    "tabs": {
+      "home": "Início",
+      "tasks": "Tarefas",
+      "files": "Arquivos",
+      "settings": "Ajustes"
+    },
+    "missing": "Agente não encontrado",
+    "context": "Contexto",
+    "work": "Trabalho",
+    "groups": {
+      "needs-you": "Precisa de você",
+      "in-progress": "Em andamento",
+      "planned": "Planejadas",
+      "closed": "Encerradas"
+    },
+    "showMore_one": "Mostrar mais {{count}}",
+    "showMore_other": "Mostrar mais {{count}}",
+    "showMore_zero": "Mostrar mais {{count}}",
+    "noTasks": "Nenhuma tarefa ainda",
+    "noTasksHint": "Peça algo a {{name}} na conversa e aparece aqui.",
+    "noTasksFilter": "Nada por aqui",
+    "openTasks": "Abrir tarefas",
+    "loadingTasks": "Carregando tarefas",
+    "tasksFailed": "Não foi possível carregar as tarefas.",
+    "taskFilter": {
+      "open": "Abertas",
+      "needs-you": "Com você",
+      "closed": "Encerradas",
+      "all": "Todas"
+    },
+    "routines": "Rotinas",
+    "noRoutines": "Nenhuma rotina ativa.",
+    "tools": "Ferramentas conectadas",
+    "noTools": "Nenhuma ferramenta conectada.",
+    "artifacts": "Artefatos",
+    "noArtifacts": "Nada produzido ainda.",
+    "knowledge": "Conhecimento",
+    "noKnowledge": "Nenhum conhecimento adicionado.",
+    "openSettings": "Abrir todas as configurações"
+  },
+  "cost": {
+    "equivalent": "{{cost}} a preços de API (estimativa)",
+    "equivalentUnknown": "O trabalho da assinatura não tem preço de API conhecido."
+  },
+  "overview": {
+    "messages": "Mensagens",
+    "tasksDone": "Tarefas concluídas",
+    "tokens": "Tokens nesta semana",
+    "tokensTrend": "Tokens por dia, últimos 7 dias",
+    "cost": "Custo nesta semana",
+    "now": "Agora",
+    "idleNow": "{{name}} está livre. Peça algo na conversa.",
+    "open": "Abrir conversa",
+    "routines_one": "{{count}} rotina ativa",
+    "routines_other": "{{count}} rotinas ativas",
+    "routines_zero": "{{count}} rotinas ativas",
+    "recent": "Atividade recente",
+    "noActivity": "Nenhuma atividade ainda"
+  },
+  "identity": {
+    "name": "Nome",
+    "namePlaceholder": "ex.: Iris",
+    "role": "Função",
+    "rolePlaceholder": "ex.: Gerente de releases",
+    "description": "Descrição",
+    "descriptionPlaceholder": "ex.: Quebra pedidos grandes em tarefas e mantém você informado.",
+    "descriptionHint": "Uma frase. Aparece nos cards e quando alguém menciona o agente.",
+    "look": "Visual",
+    "surprise": "Me surpreenda"
+  },
+  "instructions": {
+    "title": "Instruções",
+    "mode": "Modo do editor",
+    "edit": "Editar",
+    "preview": "Visualizar",
+    "tokens": "≈ {{value}} tokens",
+    "tokensShort_one": "≈ {{count}} token",
+    "tokensShort_other": "≈ {{count}} tokens",
+    "tokensShort_zero": "≈ {{count}} tokens",
+    "placeholder": "# Função\nVocê é …",
+    "empty": "Nada escrito ainda.",
+    "history": "Histórico",
+    "versions": "Versões",
+    "current": "Versão {{version}} (atual)",
+    "version": "Versão {{version}}",
+    "unsaved": "O que você estava escrevendo",
+    "author": {
+      "user": "Você",
+      "import": "De uma importação",
+      "template": "De um modelo"
+    },
+    "tips": "Dicas para boas instruções",
+    "tip": {
+      "role": {
+        "title": "Comece pela função.",
+        "body": "Uma frase sobre quem é o agente e o que significa “pronto”."
+      },
+      "examples": {
+        "title": "Mostre em vez de explicar.",
+        "body": "Um exemplo curto de boa resposta vale mais que um parágrafo de regras."
+      },
+      "boundaries": {
+        "title": "Deixe os limites claros.",
+        "body": "Diga o que precisa da sua aprovação e o que nunca é permitido."
+      },
+      "output": {
+        "title": "Descreva o resultado.",
+        "body": "Tamanho, formato e para onde o resultado deve ir."
+      }
+    }
+  },
+  "model": {
+    "model": "Modelo",
+    "effort": "Esforço de raciocínio",
+    "efforts": {
+      "low": {
+        "description": "Responde rápido, com pouca deliberação. Ideal para trabalho rotineiro e bem definido."
+      },
+      "medium": {
+        "description": "Pensa antes de agir em qualquer coisa não trivial. Um bom padrão para a maioria dos agentes."
+      },
+      "high": {
+        "description": "Planeja com cuidado e revisa o próprio trabalho. Mais lento e gasta mais tokens."
+      },
+      "max": {
+        "description": "Para problemas difíceis, em que qualidade vale mais que velocidade."
+      },
+      "none": {
+        "description": "Responde sem uma fase de raciocínio. O mais rápido e barato."
+      },
+      "minimal": {
+        "description": "Quase não delibera. Para passos triviais e bem definidos."
+      },
+      "xhigh": {
+        "description": "Raciocina longamente e revisa o trabalho duas vezes. Lento e gasta muitos tokens."
+      }
+    },
+    "fallback": "Modelo reserva",
+    "fallbackHint": "Usado quando o modelo principal está indisponível ou no limite de uso.",
+    "noFallback": "Sem reserva",
+    "contextUsage": "Uso de contexto",
+    "contextOf": "{{used}} de {{total}} tokens",
+    "autoCompact": "Compactar em 90%",
+    "advanced": "Avançado",
+    "temperature": "Temperatura",
+    "precise": "Preciso",
+    "creative": "Criativo",
+    "maxOutput": "Resposta máxima",
+    "maxOutputHint": "Limite de tamanho de uma única resposta.",
+    "credential": "Conta deste modelo",
+    "automatic": "Usar o padrão do provedor",
+    "unavailable": "Conta indisponível",
+    "crossing": "Permitir uma alternativa que mude a cobrança ou o provedor",
+    "crossingHint": "A alternativa pode gerar cobranças ou enviar esta conversa para {{provider}}.",
+    "autoCompactHint": "Resume a parte antiga de uma conversa longa quando ela ocupa 90% do que o modelo consegue ler."
+  },
+  "memory": {
+    "enabled": "Memória",
+    "count_one": "{{count}} memória",
+    "count_other": "{{count}} memórias",
+    "count_zero": "{{count}} memórias",
+    "add": "Adicionar memória",
+    "addTitle": "Adicionar memória",
+    "editTitle": "Editar memória",
+    "dialogHint": "Memórias curtas e específicas funcionam melhor.",
+    "titleLabel": "Título",
+    "titlePlaceholder": "Lançamento é sexta às 10:00",
+    "contentLabel": "O que lembrar",
+    "contentPlaceholder": "Congelar merges quinta às 18:00. A Maya aprova o go/no-go.",
+    "kindLabel": "Tipo",
+    "search": "Buscar na memória",
+    "kindFilter": "Filtrar por tipo",
+    "kinds": {
+      "all": "Todas",
+      "fact": "Fato",
+      "preference": "Preferência",
+      "project": "Projeto",
+      "feedback": "Feedback"
+    },
+    "source": {
+      "user": "De você",
+      "agent": "Aprendida",
+      "import": "Importada"
+    },
+    "pinned": "Fixada",
+    "pin": "Fixar",
+    "unpin": "Desafixar",
+    "emptyTitle": "Nada guardado ainda",
+    "emptyHint": "{{name}} vai guardar o que valer a pena lembrar enquanto vocês trabalham juntos.",
+    "noMatch": "Nenhuma memória encontrada",
+    "noMatchHint": "Tente outra palavra ou outro tipo.",
+    "disabledTitle": "A memória está desligada",
+    "disabledHint": "{{name}} começa toda conversa do zero.",
+    "turnOn": "Ligar memória"
+  },
+  "knowledge": {
+    "dropTitle": "Solte arquivos ou clique para enviar",
+    "dropHint": "Documentos, imagens, áudio e vídeo · até 100 MB cada",
+    "linkPlaceholder": "https://docs.acme.dev/…",
+    "linkLabel": "Link para uma página ou documento",
+    "addLink": "Adicionar link",
+    "status": {
+      "skipped": "Ignorado",
+      "indexed": "Pronto",
+      "failed": "Falhou",
+      "indexingNamed": "Indexando {{name}}"
+    },
+    "removeNamed": "Remover {{name}}",
+    "storage": "Armazenamento",
+    "createHint": "O que ele deve ler antes de responder.",
+    "listLabel": "Conhecimento",
+    "connect": {
+      "title": "Conectar uma fonte",
+      "action": "Conectar",
+      "connected": "Conectado",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} itens",
+      "syncsDaily": "Sincroniza diariamente",
+      "picked": "Escolhidos até agora",
+      "syncHint": "Só o que você escolher é compartilhado, com sincronização diária.",
+      "submit": "Conectar",
+      "more": "Mais fontes"
+    },
+    "moreWays": "Outras formas de adicionar"
+  },
+  "tools": {
+    "access": {
+      "off": "Desligado",
+      "read": "Leitura",
+      "write": "Leitura e escrita"
+    },
+    "accessFor": "Acesso a {{name}}",
+    "ask": "Perguntar antes de agir",
+    "needsAttention": "Precisa reconectar",
+    "moreAvailable_one": "Conectar mais {{count}} app",
+    "moreAvailable_other": "Conectar um dos outros {{count}} apps",
+    "moreAvailable_zero": "Conectar mais apps",
+    "connectMore": "Conectar mais apps",
+    "mcp": "Servidores MCP",
+    "noMcp": "Nenhum servidor MCP configurado.",
+    "server": {
+      "running": "Rodando",
+      "stopped": "Parado",
+      "error": "Erro"
+    },
+    "toolCount_one": "{{count}} ferramenta",
+    "toolCount_other": "{{count}} ferramentas",
+    "toolCount_zero": "{{count}} ferramentas",
+    "accounts_one": "{{count}} conta",
+    "accounts_other": "{{count}} contas",
+    "askShort": "Pergunta antes"
+  },
+  "skills": {
+    "title": "Habilidades",
+    "loading": "Abrindo a biblioteca de habilidades…",
+    "search": "Buscar habilidades",
+    "searchAgent": "Buscar habilidades deste agente",
+    "new": "Nova habilidade",
+    "openLibrary": "Biblioteca",
+    "filters": {
+      "label": "Filtrar habilidades",
+      "all": "Todas",
+      "global": "Globais",
+      "agents": "Por agente",
+      "built-in": "Nativas"
+    },
+    "sections": {
+      "global": "Globais",
+      "built-in": "Nativas"
+    },
+    "scope": {
+      "global": "Todos os agentes",
+      "agent": "Um agente"
+    },
+    "meta": {
+      "global": "Global",
+      "builtIn": "Nativa",
+      "everyone": "usada por todos os agentes",
+      "usedBy_one": "usada por {{count}} agente",
+      "usedBy_other": "usada por {{count}} agentes",
+      "usedBy_zero": "desligada em todos",
+      "only": "Só {{name}}"
+    },
+    "noResults": {
+      "title": "Nenhuma habilidade corresponde a “{{query}}”",
+      "description": "Escreva uma vez e todos os agentes podem usar."
+    },
+    "emptyFilter": {
+      "title": "Nada aqui ainda",
+      "description": "As habilidades que você criar aparecem nesta lista."
+    },
+    "panel": {
+      "library": "Biblioteca",
+      "builtIn_one": "{{count}} nativa",
+      "builtIn_other": "{{count}} nativas",
+      "builtIn_zero": "nenhuma nativa",
+      "agentSkills": "De agentes",
+      "acrossAgents_one": "em {{count}} agente",
+      "acrossAgents_other": "em {{count}} agentes",
+      "acrossAgents_zero": "nenhuma ainda",
+      "howTitle": "Como os agentes usam habilidades",
+      "how": {
+        "read": "Cada agente lê a linha “Quando usar” de cada habilidade que tem.",
+        "load": "Quando o trabalho combina, carrega as instruções e os arquivos dela.",
+        "follow": "Segue as instruções e usa as ferramentas necessárias, com as suas permissões."
+      },
+      "recent": "Editadas recentemente"
+    },
+    "groups": {
+      "own": "Habilidades próprias de {{name}}",
+      "library": "Da biblioteca"
+    },
+    "enabledCount_one": "{{count}} de {{total}} ligada",
+    "enabledCount_other": "{{count}} de {{total}} ligadas",
+    "enabledCount_zero": "{{count}} de {{total}} ligadas",
+    "toggleLabel": "Usar {{title}} em {{name}}",
+    "emptyHint": "Ainda sem habilidades próprias.",
+    "createHint": "Todo agente novo começa com a biblioteca. Desligue o que ele não vai usar.",
+    "removeOwn": "Remover {{title}}",
+    "templateDescription": "Use quando o trabalho pedir {{title}}. Descreva as situações com suas palavras.",
+    "editor": {
+      "newTitle": "Nova habilidade",
+      "newHint": "Um jeito de trabalhar reutilizável, carregado quando faz sentido",
+      "more": "Mais ações",
+      "create": "Criar habilidade",
+      "customise": "Duplicar para personalizar",
+      "readOnly": "Habilidades nativas vêm com o Koda e não podem ser editadas. Duplique para ter sua própria versão.",
+      "title": "Título",
+      "titlePlaceholder": "Notas de versão",
+      "name": "Nome",
+      "nameHint": "Letras minúsculas, números e hifens. Os agentes chamam a habilidade por este nome.",
+      "description": "Quando usar",
+      "descriptionPlaceholder": "Use quando uma versão for marcada ou alguém perguntar o que saiu…",
+      "descriptionHint": "Os agentes leem esta linha para decidir se carregam a habilidade. Comece com “Use quando…”, cite as situações e o resultado.",
+      "instructions": "Instruções",
+      "instructionsPlaceholder": "# Notas de versão\n\n1. Junte os pull requests mesclados desde a última tag.\n2. …",
+      "instructionsHint": "Markdown. Carregadas só quando a habilidade é usada · cerca de {{value}} tokens",
+      "previewEmpty": "Nada para pré-visualizar ainda.",
+      "scope": "Disponível para",
+      "scopeGlobalHint": "Na biblioteca: todo agente pode usar, e cada agente pode desligar.",
+      "scopeAgentHint": "Só {{name}} pode usar.",
+      "agent": "Agente",
+      "pickAgent": "Escolha um agente",
+      "searchAgents": "Buscar agentes",
+      "noAgents": "Nenhum agente encontrado",
+      "tools": "Ferramentas necessárias",
+      "toolsHint": "O agente ainda precisa de acesso a elas na seção Ferramentas.",
+      "addTool": "Adicionar ferramenta",
+      "connected": "Conectadas",
+      "otherApps": "Outros apps",
+      "removeTool": "Remover {{name}}",
+      "files": "Arquivos",
+      "optional": "Opcional",
+      "dropTitle": "Adicione arquivos de referência ou scripts",
+      "dropHint": "Templates, exemplos, checklists — o agente lê junto com as instruções",
+      "removeFile": "Remover {{name}}",
+      "instructionsHintEmpty": "Markdown. Carregadas só quando a habilidade é usada."
+    },
+    "menu": {
+      "duplicate": "Duplicar",
+      "copyTo": "Copiar para um agente",
+      "moveGlobal": "Mover para a biblioteca",
+      "makeSpecific": "Tornar exclusiva de",
+      "moveTo": "Mover para outro agente",
+      "delete": "Excluir habilidade"
+    },
+    "errors": {
+      "titleRequired": "Dê um título à habilidade.",
+      "descriptionShort": "Diga em uma frase quando um agente deve usá-la.",
+      "agentRequired": "Escolha o agente dono desta habilidade.",
+      "name": {
+        "required": "Dê um nome à habilidade.",
+        "format": "Use letras minúsculas, números e hifens simples, como notas-de-versao.",
+        "long": "Use menos de 48 caracteres no nome.",
+        "taken": "Um agente que veria esta habilidade já tem outra com este nome."
+      }
+    },
+    "delete": {
+      "title": "Excluir “{{title}}”?",
+      "description_one": "{{list}} perde a habilidade. Não dá para desfazer depois que você sair desta página.",
+      "description_other": "{{list}} perdem a habilidade. Não dá para desfazer depois que você sair desta página.",
+      "description_zero": "Nenhum agente usa esta habilidade agora.",
+      "nobody": "Nenhum agente usa esta habilidade agora.",
+      "more_one": "mais {{count}}",
+      "more_other": "mais {{count}}",
+      "confirm": "Excluir habilidade"
+    },
+    "discard": {
+      "title": "Descartar as alterações?",
+      "description": "As edições desta habilidade não foram salvas.",
+      "keep": "Continuar editando"
+    },
+    "toast": {
+      "created": "{{title}} criada",
+      "saved": "{{title}} salva",
+      "duplicated": "{{title}} criada",
+      "copied": "Copiada para {{name}}",
+      "movedGlobal": "{{title}} agora está na biblioteca",
+      "movedAgent": "{{title}} agora pertence a {{name}}",
+      "deleted": "{{title}} excluída"
+    },
+    "external": {
+      "title": "Alterada fora do Koda",
+      "body": "A cópia de trabalho em {{folder}} estava diferente da habilidade salva em {{time}}. O Koda recolocou a versão salva e separou as mudanças.",
+      "hint": "Guarde as mudanças como uma nova versão desta habilidade, com os scripts desativados até você revisar, ou descarte.",
+      "older": "Esta habilidade mudou depois disso, então só é possível descartar essas mudanças.",
+      "keep": "Guardar como nova versão",
+      "discard": "Descartar mudanças",
+      "unfit": "O Koda não pôde aceitar essas mudanças. Os arquivos mudaram de novo ou um deles não é permitido em uma habilidade.",
+      "failed": "As mudanças continuam esperando. Tente de novo."
+    }
+  },
+  "routines": {
+    "new": "Nova rotina",
+    "newTitle": "Nova rotina",
+    "editTitle": "Editar rotina",
+    "dialogHint": "Uma rotina é uma instrução que o agente executa sozinho.",
+    "create": "Criar rotina",
+    "name": "Nome",
+    "namePlaceholder": "Resumo da manhã",
+    "when": "Quando",
+    "instruction": "Instrução",
+    "instructionPlaceholder": "Resuma o que mudou durante a noite e liste o que precisa de mim.",
+    "errors": {
+      "name": "Dê um nome à rotina.",
+      "instruction": "Diga ao agente o que fazer."
+    },
+    "lastRun": "Última execução {{when}}",
+    "nextRun": "Próxima {{when}}",
+    "neverRan": "Nunca executada",
+    "runNow": "Executar agora",
+    "emptyTitle": "Nenhuma rotina ainda",
+    "emptyHint": "Deixe {{name}} fazer coisas num horário ou quando algo acontecer.",
+    "delete": "Excluir rotina"
+  },
+  "artifacts": {
+    "view": "Visualização",
+    "grid": "Grade",
+    "list": "Lista",
+    "allTypes": "Todos os tipos",
+    "filterType": "Filtrar por tipo",
+    "search": "Buscar artefatos",
+    "noMatch": "Nenhum artefato encontrado. Tente outro tipo ou busca.",
+    "bulkLabel": "Artefatos selecionados",
+    "select": "Selecionar {{name}}",
+    "selectAll": "Selecionar todos",
+    "clearSelection": "Limpar seleção",
+    "selected_one": "{{count}} selecionado",
+    "selected_other": "{{count}} selecionados",
+    "moreFor": "Mais ações para {{name}}",
+    "reveal": "Mostrar na pasta",
+    "deleteOne": "Excluir “{{name}}”?",
+    "deleteMany_one": "Excluir {{count}} artefato?",
+    "deleteMany_other": "Excluir {{count}} artefatos?",
+    "deleteHint": "O arquivo sai da pasta de saída do agente e libera {{size}}. Dá para desfazer logo em seguida.",
+    "deleted": "{{name}} excluído",
+    "deletedMany_one": "{{count}} artefato excluído",
+    "deletedMany_other": "{{count}} artefatos excluídos",
+    "freed": "{{size}} liberados",
+    "types": {
+      "document": "Documentos",
+      "sheet": "Planilhas",
+      "slides": "Apresentações",
+      "pdf": "PDFs",
+      "image": "Imagens",
+      "chart": "Gráficos",
+      "markdown": "Markdown",
+      "code": "Código",
+      "page": "Páginas web"
+    },
+    "sort": {
+      "updated": "Mais recentes",
+      "name": "Nome",
+      "size": "Tamanho",
+      "type": "Tipo"
+    },
+    "formats": {
+      "google": {
+        "sheet": "Planilhas Google",
+        "document": "Documentos Google",
+        "slides": "Apresentações Google"
+      },
+      "microsoft": {
+        "sheet": "Excel",
+        "document": "Word",
+        "slides": "PowerPoint"
+      }
+    },
+    "downloadFor": "Baixar {{name}}",
+    "onHost": "em {{host}}",
+    "age": {
+      "now": "agora",
+      "minutes_one": "há {{count}} min",
+      "minutes_other": "há {{count}} min",
+      "hours_one": "há {{count}} h",
+      "hours_other": "há {{count}} h",
+      "days_one": "há {{count}} dia",
+      "days_other": "há {{count}} dias"
+    },
+    "create": {
+      "button": "Novo",
+      "label": "Pedir a {{name}}",
+      "kinds": {
+        "document": "Documento",
+        "slides": "Apresentação",
+        "sheet": "Planilha",
+        "chart": "Gráfico",
+        "image": "Imagem"
+      },
+      "title": "O que {{name}} deve criar?"
+    }
+  },
+  "permissions": {
+    "mode": "Modo",
+    "modes": {
+      "ask": {
+        "label": "Perguntar antes",
+        "short": "Pergunta antes de cada mudança",
+        "description": "Lê à vontade e pergunta antes de cada mudança ou ação."
+      },
+      "auto-edit": {
+        "label": "Edição automática",
+        "short": "Edita arquivos, pergunta o resto",
+        "description": "Edita arquivos e rascunhos sozinho; pergunta antes de qualquer coisa fora do workspace."
+      },
+      "full-access": {
+        "label": "Acesso total",
+        "short": "Age sem perguntar",
+        "description": "Roda comandos e age nos apps conectados sem perguntar."
+      },
+      "plan": {
+        "label": "Só planejar",
+        "short": "Propõe, nunca age",
+        "description": "Investiga e propõe um plano, mas nunca muda nada."
+      }
+    },
+    "fullAccessWarning": "Com acesso total, esse agente roda comandos e age nos seus apps sem perguntar. Use só com agentes de confiança, num workspace isolado.",
+    "sensitive": "Ações sensíveis permitidas",
+    "switches": {
+      "canSendMessages": {
+        "label": "Enviar mensagens",
+        "description": "Postar no Slack, responder e-mails e comentar em seu nome."
+      },
+      "canSpendMoney": {
+        "label": "Gastar dinheiro",
+        "description": "Comprar, assinar ou iniciar tarefas pagas."
+      },
+      "canDeleteFiles": {
+        "label": "Excluir arquivos",
+        "description": "Remover arquivos, branches e registros."
+      },
+      "canPublish": {
+        "label": "Publicar",
+        "description": "Fazer deploy, lançar versões ou tornar coisas públicas."
+      }
+    },
+    "stillAsks": "Mesmo com permissão, o Koda pergunta na primeira vez e sempre que algo parecer fora do comum.",
+    "audience": "Quem pode conversar com esse agente",
+    "audiences": {
+      "only-me": {
+        "label": "Só eu",
+        "description": "Privado. Ninguém mais vê."
+      },
+      "workspace": {
+        "label": "Workspace",
+        "description": "Qualquer pessoa do seu workspace pode conversar com ele e atribuir tarefas."
+      },
+      "anyone": {
+        "label": "Qualquer pessoa com o link",
+        "description": "Pessoas de fora do espaço de trabalho podem conversar com este agente. Revise os limites e as informações que elas podem acessar."
+      }
+    },
+    "cliLimits": "A CLI pode executar ferramentas fora do Koda. Revise as proteções antes de conceder acesso.",
+    "browser": {
+      "title": "Perfil do navegador",
+      "description": "De quem são os logins no navegador do agente.",
+      "own": "Próprio",
+      "shared": "Compartilhado",
+      "gone": "Perfil excluído",
+      "unknown": "Desconhecido",
+      "ownNote": "Nenhum outro agente pode usar os sites em que este agente fez login.",
+      "sharedNote": "Todos os agentes com o perfil compartilhado usam os mesmos logins. Quando você faz login para um, todos ficam conectados.",
+      "namedNote": "Todos os agentes com este perfil usam os mesmos logins.",
+      "goneNote": "O Koda não encontra este perfil, então o agente usa o próprio."
+    }
+  },
+  "limits": {
+    "run": "Trabalho",
+    "taskLimit": {
+      "label": "Execuções ao mesmo tempo",
+      "hint": "Uma conversa, uma tarefa e uma rotina ocupam uma cada. As demais esperam."
+    },
+    "maxSteps": {
+      "label": "Etapas em uma execução",
+      "hint": "Cada resposta do modelo e cada uso de ferramenta é uma etapa. Depois o agente pergunta se continua."
+    },
+    "maxRunMinutes": {
+      "label": "Minutos em uma execução",
+      "hint": "O tempo esperando por você não conta. Uma rotina pode ter um tempo menor."
+    },
+    "unit": {
+      "taskLimit": "execuções",
+      "maxSteps": "etapas",
+      "maxRunMinutes": "min"
+    },
+    "range": "Entre {{min}} e {{max}}.",
+    "day": {
+      "title": "Orçamento por dia",
+      "common": "Até {{amount}} por dia, como todos os agentes.",
+      "own": "Até {{amount}} por dia, só para este agente.",
+      "off": "Sem limite por dia.",
+      "none": "Nenhum orçamento por dia definido.",
+      "spent": "{{amount}} gastos hoje.",
+      "amount": "Orçamento próprio por dia",
+      "save": "Salvar orçamento",
+      "remove": "Usar o de todos os agentes",
+      "saved": "Orçamento salvo",
+      "removed": "O orçamento de todos os agentes volta a valer",
+      "settings": "Todos os limites",
+      "saveNow": "Salvo na hora, não com as outras alterações.",
+      "localOnly": "Só no computador que executa o Koda. Um dispositivo pareado não pode mudar isto.",
+      "unavailable": "Não foi possível ler o orçamento."
+    }
+  },
+  "danger": {
+    "reset": "Apagar memória",
+    "resetHint_one": "Esquecer {{count}} memória. Instruções e conhecimento continuam.",
+    "resetHint_other": "Esquecer todas as {{count}} memórias. Instruções e conhecimento continuam.",
+    "resetHint_zero": "Nada guardado ainda.",
+    "resetHintUnknown": "Esquecer tudo o que ele lembra. Instruções e conhecimento continuam.",
+    "resetConfirmHintUnknown": "Tudo o que ele lembra será esquecido.",
+    "resetAction": "Apagar memória",
+    "resetConfirm": "Apagar a memória de {{name}}?",
+    "resetConfirmHint_one": "{{count}} memória será esquecida.",
+    "resetConfirmHint_other": "{{count}} memórias serão esquecidas.",
+    "resetConfirmHint_zero": "{{count}} memórias serão esquecidas.",
+    "resetDone": "Memória apagada",
+    "archive": "Arquivar agente",
+    "archiveHint": "Some da barra lateral e as rotinas param. Dá para restaurar depois.",
+    "archiveAction": "Arquivar",
+    "archiveConfirm": "Arquivar {{name}}?",
+    "archiveConfirmHint": "As rotinas param e ele some da barra lateral. As conversas continuam guardadas.",
+    "archived": "{{name}} arquivado",
+    "delete": "Excluir agente",
+    "deleteHint": "Exclui para sempre o agente, a memória, o conhecimento e as rotinas.",
+    "deleteAction": "Excluir agente",
+    "deleteConfirm": "Excluir {{name}}?",
+    "deleteConfirmHint": "Isso exclui {{name}} para sempre, com memória, conhecimento e rotinas. As conversas continuam no seu histórico.",
+    "typeName": "Digite {{name}} para confirmar",
+    "deleted": "{{name}} excluído",
+    "archiveBusy": "{{name}} está trabalhando",
+    "archiveBusyHint": "O trabalho para agora e não é concluído depois. Em seguida o agente é arquivado.",
+    "archiveStop": "Parar e arquivar"
+  },
+  "viewer": {
+    "previous": "Artefato anterior",
+    "next": "Próximo artefato",
+    "position": "{{n}} de {{total}}",
+    "updated": "atualizado {{date}}",
+    "by": "por {{name}}",
+    "loading": "Abrindo {{name}}…",
+    "unsupportedTitle": "Sem prévia para este arquivo",
+    "unsupportedHint": "O Koda ainda não mostra arquivos {{format}}. Baixe para abrir em outro app.",
+    "openConversation": "Abrir conversa",
+    "openTask": "Abrir {{label}}",
+    "newName": "Novo nome",
+    "zoomIn": "Aumentar zoom",
+    "zoomOut": "Diminuir zoom",
+    "fit": "Ajustar",
+    "pages": "Páginas",
+    "pageN": "Página {{n}}",
+    "pageOf": "Página {{n}} de {{total}}",
+    "prevPage": "Página anterior",
+    "nextPage": "Próxima página",
+    "pageCount_one": "{{count}} página",
+    "pageCount_other": "{{count}} páginas",
+    "sheets": "Abas",
+    "sheetGrid": "Aba {{name}}",
+    "slides": "Slides",
+    "slideN": "Slide {{n}}: {{title}}",
+    "dimensions": "{{width}} × {{height}} px",
+    "transparent": "fundo transparente",
+    "lines_one": "{{count}} linha",
+    "lines_other": "{{count}} linhas"
+  },
+  "storage": {
+    "usedOf": "{{used}} de {{limit}}",
+    "usedUnlimited": "{{used}} usados · sem limite",
+    "manage": "Gerenciar",
+    "ofLimit": "de {{limit}} usados ({{percent}})",
+    "noLimitUsed": "usados · sem limite",
+    "unlimited": "sem limite",
+    "barLabel": "{{used}} usados de {{limit}}",
+    "status": {
+      "near": "Quase cheio",
+      "full": "Cheio"
+    },
+    "nearHint": "{{name}} está perto do limite. Limpe o cache, exclua artefatos antigos ou aumente o limite.",
+    "fullHint": "O armazenamento está cheio. {{name}} pausou a gravação de saídas e vai pedir sua aprovação antes de salvar algo até você liberar espaço ou aumentar o limite.",
+    "categories": {
+      "artifacts": "Artefatos",
+      "knowledge": "Arquivos de conhecimento",
+      "memory": "Memória",
+      "cache": "Cache e logs"
+    },
+    "counted": "Contado {{when}}",
+    "lastCleaned": "Cache limpo {{when}}",
+    "clearCache": "Limpar cache",
+    "cacheCleared": "Cache limpo, {{size}} liberados",
+    "manageArtifacts": "Ver artefatos",
+    "limit": "Limite de armazenamento",
+    "limitHint": "Ao atingir o limite, o agente para de gravar saídas e pergunta a você.",
+    "limitSize": "Tamanho do limite",
+    "custom": "Personalizado",
+    "customValue": "Limite personalizado",
+    "unit": "Unidade",
+    "freeAfter": "{{free}} livres com este limite",
+    "overBy": "Já está {{over}} acima deste limite — o agente pararia de gravar saídas.",
+    "outputDir": "Pasta de saída",
+    "choose": "Escolher pasta",
+    "recentFolders": "Pastas recentes",
+    "reveal": "Mostrar na pasta",
+    "resetDir": "Voltar para {{path}}",
+    "restrict": "Gravar só nesta pasta",
+    "restrictHint": "Gravar em outro lugar exige uma das pastas abaixo ou a sua aprovação.",
+    "extraDirsHint": "Pastas fora da pasta de saída que o agente pode ler ou gravar.",
+    "addDir": "Adicionar pasta",
+    "accessFor": "Acesso a {{path}}",
+    "access": {
+      "read": "Só leitura",
+      "write": "Leitura e escrita"
+    },
+    "removeDir": "Remover {{path}}",
+    "trust": {
+      "title": "Confiar nesta pasta?",
+      "about": "Ela fica fora da pasta de trabalho. Se você confiar, os agentes podem trabalhar nela, e os arquivos de instruções dela chegam até eles.",
+      "files": "Arquivos daqui que mudam como um agente trabalha:",
+      "confirm": "Confiar e salvar"
+    },
+    "extraDirs": "Outras pastas"
+  },
+  "audience_anyone_folder": "O Koda dá a cada conversa externa uma pasta em {{folder}}/external/<conversa>/. Mova ou copie arquivos para lá para compartilhá-los.",
+  "audience_anyone_skills": "Remetentes externos só podem usar as habilidades do próprio agente. Para compartilhar uma habilidade da biblioteca, copie-a para o agente.",
+  "external_memory_risk": "Pessoas que enviarem mensagens de fora do Koda podem fazer o agente repetir essas notas. Selecione apenas o que você compartilharia com elas.",
+  "external_knowledge_risk": "Remetentes externos podem fazer o agente buscar e repetir informações das suas fontes de conhecimento.",
+  "external_runtime_scope_risk": "Em {{runtime}} ({{target}}), o Koda não consegue aplicar os limites acima. Um remetente externo pode fazer o agente ler arquivos fora da pasta.",
+  "external": {
+    "title": "Permitir mensagens de qualquer pessoa?",
+    "allow": "Permitir qualquer pessoa",
+    "review": "Revisar acesso externo",
+    "reset": "Revogar aprovações de acesso externo",
+    "memory": "Memória visível para remetentes externos",
+    "off": "Sem memória",
+    "pinned": "Somente notas fixadas",
+    "pinned-and-recall": "Notas fixadas e recuperação de memória",
+    "knowledge": "Permitir buscas no conhecimento",
+    "knowledgeOn": "Buscas no conhecimento permitidas",
+    "knowledgeOff": "Buscas no conhecimento desligadas",
+    "missing": "Mensagens externas continuam bloqueadas até você revisar os novos limites."
+  }
+}

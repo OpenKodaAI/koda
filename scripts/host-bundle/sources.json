@@ -1,0 +1,27 @@
+{
+  "libgcc-x64": {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.20/main/x86_64/libgcc-13.2.1_git20240309-r1.apk",
+    "size": 64048,
+    "sha256": "f348d99e10b5267566afe6f80861661b08cb5aa43a6d4d1c8f1792b5001d0995"
+  },
+  "libstdc++-x64": {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.20/main/x86_64/libstdc++-13.2.1_git20240309-r1.apk",
+    "size": 916001,
+    "sha256": "af0fe894ef5051116e321bf4753a10fffa85abc2b71f30b2e949467775421ace"
+  },
+  "libgcc-arm64": {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.20/main/aarch64/libgcc-13.2.1_git20240309-r1.apk",
+    "size": 50808,
+    "sha256": "0d6aabf922c91c8bfc62cf625366a6669d67048c3a4fef2318a1246f152de2c0"
+  },
+  "libstdc++-arm64": {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.20/main/aarch64/libstdc++-13.2.1_git20240309-r1.apk",
+    "size": 885578,
+    "sha256": "ee68ab3af02350f2135b6c0de393a55be88fbb20171e6182cdda6517c38b60a0"
+  },
+  "sqlite-vec": {
+    "url": "https://github.com/asg017/sqlite-vec/releases/download/v0.1.9/sqlite-vec-0.1.9-amalgamation.tar.gz",
+    "size": 53872,
+    "sha256": "3acd67cb4aff080c7050926fd3cf8227905fe5b7ee3829d8ee5024ab1283cf61"
+  }
+}

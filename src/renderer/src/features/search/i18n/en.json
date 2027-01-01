@@ -1,0 +1,94 @@
+{
+  "title": "Search",
+  "resultsLabel": "Results",
+  "placeholder": "Search or type a command…",
+  "placeholderScoped": "Search {{scope}}…",
+  "placeholderNewChat": "Who do you want to talk to?",
+  "placeholderNewTab": "Open anything in a new tab…",
+  "clearScope": "Clear filter",
+  "tabToFilter": "to filter",
+  "showAll": "Show all {{count}}",
+  "settingsSubtitle": "Settings",
+  "scopes": {
+    "agents": "Agents",
+    "channels": "Channels",
+    "conversations": "Conversations",
+    "tasks": "Tasks",
+    "automations": "Automations",
+    "projects": "Projects",
+    "commands": "Commands",
+    "settings": "Settings",
+    "artifacts": "Artifacts"
+  },
+  "groups": {
+    "agents": "Agents",
+    "conversations": "Conversations",
+    "tasks": "Tasks",
+    "automations": "Automations",
+    "projects": "Projects & pull requests",
+    "commands": "Commands",
+    "settings": "Settings",
+    "needsYou": "Needs you",
+    "recent": "Recent",
+    "suggested": "Suggested actions",
+    "artifacts": "Artifacts"
+  },
+  "footer": {
+    "navigate": "navigate",
+    "open": "open",
+    "newTab": "open in new tab",
+    "filter": "filter"
+  },
+  "hints": {
+    "type": "Type"
+  },
+  "noResults": {
+    "title": "Nothing found for “{{query}}”",
+    "hint": "Try fewer letters, or ask your team lead.",
+    "askLead": "Ask {{name}} instead",
+    "newChat": "Ask an agent",
+    "hintNoLead": "Try fewer letters, or ask an agent."
+  },
+  "commandGroups": {
+    "navigation": "Go to",
+    "create": "Create",
+    "appearance": "Appearance",
+    "actions": "Window"
+  },
+  "commands": {
+    "newChat": "New conversation",
+    "newAgent": "New agent",
+    "newTask": "New task",
+    "newAutomation": "New automation",
+    "themeDark": "Theme: Dark",
+    "themeLight": "Theme: Light",
+    "themeSystem": "Theme: Match system",
+    "toggleTheme": "Toggle theme",
+    "languageEn": "Language: English",
+    "languagePt": "Language: Português (Brasil)",
+    "toggleSidebar": "Toggle sidebar",
+    "toggleRightPanel": "Toggle right panel",
+    "goInbox": "Go to inbox",
+    "welcome": "Show welcome tour",
+    "configureAgent": "Configure {{name}}"
+  },
+  "settings": {
+    "general": "General",
+    "appearance": "Appearance",
+    "language": "Language & region",
+    "notifications": "Notifications",
+    "shortcuts": "Keyboard shortcuts",
+    "providers": "Providers",
+    "integrations": "Integrations",
+    "git": "Git",
+    "privacy": "Privacy & data",
+    "about": "About Koda"
+  },
+  "providerStatus": {
+    "connected": "Model provider · Connected",
+    "disconnected": "Model provider · Not connected",
+    "error": "Model provider · Needs attention"
+  },
+  "unavailable": "Could not search the workspace.",
+  "typeToSearch": "Type to search {{scope}}."
+}

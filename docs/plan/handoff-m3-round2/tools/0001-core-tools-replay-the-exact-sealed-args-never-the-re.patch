@@ -1,0 +1,1462 @@
+From 0044ac74f0d8f8c8ac088cb0d805552f42b1a357e6738c3a6ec40d381ebb7daf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 11:10:26 +0000
+Subject: [PATCH 1/4] core/tools: replay the exact sealed args, never the
+ redacted copy (round 2 N7)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+run_again, a resumed approval and Retry used the redacted args_json (or
+{truncated:true} above 64 KB), and the digest check then made run_again throw
+for every call whose args were redacted. A replayable call now keeps its exact
+validated args sealed under the vault, bound to the step id, in the new
+tool_call_sealed_args table (kept in memory only without a vault that can
+seal); they are dropped when the call concludes or its run ends. Every replay
+reads them back, checks them against args_digest and ignores the args a caller
+hands in. When they cannot be read the replay is refused with vault.locked or
+vault.unreadable, run_again is offered only while they are kept, and a failed
+run_again raises a new outcome_unknown card that says why instead of a log line.
+L03 §5.1 "Bound values", L08 §2.2 and §5.6 "Replay".
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MNYTM7HbQfKgFzUSZ5fi31
+---
+ docs/spec/logic/L03-secrets-security.md       |   7 +
+ docs/spec/logic/L08-tools.md                  |  97 +++++----
+ src/core/api/compose/runner-tools.ts          |  23 ++
+ src/core/api/compose/runner.ts                |   3 +-
+ .../20261221001100_tools_sealed_args.ts       |  19 ++
+ src/core/db/migrations/index.ts               |   2 +
+ src/core/db/migrations/m1-rows.test.ts        |   1 +
+ src/core/db/migrations/m1-schema.test.ts      |   7 +-
+ src/core/db/migrations/m3-schema.test.ts      |  10 +-
+ src/core/secrets/bound-seal.ts                |  55 +++++
+ src/core/secrets/create-secrets.ts            |   4 +
+ src/core/secrets/index.ts                     |   6 +
+ src/core/tools/module.ts                      |   3 +
+ src/core/tools/pipeline/calls.ts              |   4 +
+ src/core/tools/pipeline/conclude.ts           |  22 +-
+ src/core/tools/pipeline/pipeline.ts           | 110 ++++++----
+ src/core/tools/pipeline/replay-runs.ts        | 139 ++++++++++++
+ src/core/tools/pipeline/replay.test.ts        | 206 ++++++++++++++++++
+ src/core/tools/pipeline/replay.ts             | 144 ++++++++++++
+ src/core/tools/pipeline/step.test.ts          |  15 +-
+ src/core/tools/ports.ts                       |  22 ++
+ src/core/tools/testing/harness.ts             |   5 +-
+ src/core/tools/testing/ports.ts               |  35 +++
+ src/renderer/src/shared/i18n/locales/en.json  |   3 +
+ .../src/shared/i18n/locales/pt-BR.json        |   3 +
+ 25 files changed, 850 insertions(+), 95 deletions(-)
+ create mode 100644 src/core/db/migrations/20261221001100_tools_sealed_args.ts
+ create mode 100644 src/core/secrets/bound-seal.ts
+ create mode 100644 src/core/tools/pipeline/replay-runs.ts
+ create mode 100644 src/core/tools/pipeline/replay.test.ts
+ create mode 100644 src/core/tools/pipeline/replay.ts
+
+diff --git a/docs/spec/logic/L03-secrets-security.md b/docs/spec/logic/L03-secrets-security.md
+index 211464e..4bf016a 100644
+--- a/docs/spec/logic/L03-secrets-security.md
++++ b/docs/spec/logic/L03-secrets-security.md
+@@ -357,6 +357,13 @@ can be lost, so paired devices render the block with "Enter this on your compute
+   key while the vault is `unlocked` (a damaged or moved ciphertext) is set to
+   `status = 'unreadable'` at that read, emits `secret.updated`, and is shown like an orphaned row
+   ("needs re-entry"); writing a new value returns it to `ok` (storage-secrets #19).
++- **Bound values** (adv-m3 round 2 tools N7): a value another module must keep exactly but never
++  store in the clear — the exact arguments of a tool call kept for `run_again`, Retry and a
++  resumed approval (L08 §5.6 "Replay") — is sealed with AES-256-GCM under the active data key,
++  `nonce ‖ ciphertext ‖ tag` with AAD `koda-bound-v1|<purpose>|<owner id>|<key id>` (purpose
++  `tool-call-args`, owner the step id), so it cannot be moved to another call. It is sealed and
++  opened only while the vault is `unlocked`; locked, the replay is refused `vault.locked`; a key no
++  longer held (vault reset, a finished re-key) or a damaged value is refused `vault.unreadable`.
+ - **Row-MAC key**: `HKDF-SHA256(dataKey, salt = instance.id, info = "koda-row-mac-v1")`, derived at
+   unlock, held in memory only (§5.14).
+ - **No dependence on a code signature** (R31): the database, the wrapped key and the recovery wrap
+diff --git a/docs/spec/logic/L08-tools.md b/docs/spec/logic/L08-tools.md
+index 9ba4f5f..52cd1ae 100644
+--- a/docs/spec/logic/L08-tools.md
++++ b/docs/spec/logic/L08-tools.md
+@@ -83,46 +83,55 @@ L06 creates the `steps` row (kind `tool`, `ord`, timestamps) in the same transac
+ `tool.requested`, so the `tool_calls` row and its step exist together from `pending` on.
+ `steps.status` is derived from `tool_calls.status` (§4.1) and is not written independently.
+ 
+-| Column                   | Type    | Null | Default   | Notes                                                                      |
+-| ------------------------ | ------- | ---- | --------- | -------------------------------------------------------------------------- |
+-| `step_id`                | TEXT    | no   | —         | PK, FK `steps.id` (L06). Also the idempotency key                          |
+-| `run_id`                 | TEXT    | no   | —         | FK `runs.id`. Index                                                        |
+-| `session_id`             | TEXT    | no   | —         | FK `sessions.id`                                                           |
+-| `agent_id`               | TEXT    | no   | —         | FK `agents.id`                                                             |
+-| `host_id`                | TEXT    | yes  | NULL      | Execution target (L00 §4.8)                                                |
+-| `executor`               | TEXT    | no   | `koda`    | `koda` (Koda runs it) \| `runtime` (an external runtime ran it, L05)       |
+-| `tool_name`              | TEXT    | no   | —         | Not an FK: definitions can disappear (MCP server removed)                  |
+-| `provider_call_id`       | TEXT    | yes  | NULL      | Id the provider or runtime gave the call                                   |
+-| `args_json`              | TEXT    | no   | —         | Redacted canonical args (L03), ≤ 64 KB; larger args go to `args_blob`      |
+-| `args_blob`              | TEXT    | yes  | NULL      | `blb_…`                                                                    |
+-| `args_digest`            | TEXT    | no   | —         | sha256 of canonical args (loop detection, rules audit)                     |
+-| `classes`                | TEXT    | no   | —         | Effective classes for this call (JSON)                                     |
+-| `unknown_class`          | INTEGER | no   | 0         | 1 when the call is in the remote-effect, process or home-effect set (§4.1) |
+-| `status`                 | TEXT    | no   | `pending` | §4.1                                                                       |
+-| `decision`               | TEXT    | yes  | NULL      | `allow` \| `ask` \| `deny` (L09)                                           |
+-| `decision_reason`        | TEXT    | yes  | NULL      | L09 reason code                                                            |
+-| `approval_id`            | TEXT    | yes  | NULL      | FK `approvals.id`                                                          |
+-| `resolution`             | TEXT    | yes  | NULL      | For calls that were `unknown`: `happened` \| `run_again` \| `skip`         |
+-| `integration_account_id` | TEXT    | yes  | NULL      | `acc_…` the call acted through (integration, forge)                        |
+-| `target`                 | TEXT    | yes  | NULL      | Path, command, URL or query shown in the row (redacted, ≤ 512 chars)       |
+-| `view_kind`              | TEXT    | no   | —         | `ToolCall.kind`, `block` or `none` (§9.1)                                  |
+-| `requested_at`           | INTEGER | no   | —         |                                                                            |
+-| `started_at`             | INTEGER | yes  | NULL      | Set with `tool.started`                                                    |
+-| `ended_at`               | INTEGER | yes  | NULL      |                                                                            |
+-| `exit_code`              | INTEGER | yes  | NULL      | Shell only                                                                 |
+-| `error_code`             | TEXT    | yes  | NULL      | `KodaError.code`                                                           |
+-| `result_preview`         | TEXT    | yes  | NULL      | ≤ 2,000 chars, ANSI-stripped, redacted                                     |
+-| `result_blob`            | TEXT    | yes  | NULL      | Full output when truncated                                                 |
+-| `result_bytes`           | INTEGER | yes  | NULL      |                                                                            |
+-| `truncated`              | INTEGER | no   | 0         |                                                                            |
+-| `lost_bytes`             | INTEGER | yes  | NULL      | §5.4                                                                       |
+-| `untrusted`              | INTEGER | no   | 0         | Result was wrapped as untrusted                                            |
+-| `added`                  | INTEGER | yes  | NULL      | Lines added (edit/write)                                                   |
+-| `removed`                | INTEGER | yes  | NULL      | Lines removed                                                              |
++| Column                   | Type    | Null | Default   | Notes                                                                                                |
++| ------------------------ | ------- | ---- | --------- | ---------------------------------------------------------------------------------------------------- |
++| `step_id`                | TEXT    | no   | —         | PK, FK `steps.id` (L06). Also the idempotency key                                                    |
++| `run_id`                 | TEXT    | no   | —         | FK `runs.id`. Index                                                                                  |
++| `session_id`             | TEXT    | no   | —         | FK `sessions.id`                                                                                     |
++| `agent_id`               | TEXT    | no   | —         | FK `agents.id`                                                                                       |
++| `host_id`                | TEXT    | yes  | NULL      | Execution target (L00 §4.8)                                                                          |
++| `executor`               | TEXT    | no   | `koda`    | `koda` (Koda runs it) \| `runtime` (an external runtime ran it, L05)                                 |
++| `tool_name`              | TEXT    | no   | —         | Not an FK: definitions can disappear (MCP server removed)                                            |
++| `provider_call_id`       | TEXT    | yes  | NULL      | Id the provider or runtime gave the call                                                             |
++| `args_json`              | TEXT    | no   | —         | Redacted canonical args (L03), ≤ 64 KB; larger: `{"truncated":true}`; never replayed (§5.6 "Replay") |
++| `args_blob`              | TEXT    | yes  | NULL      | `blb_…`                                                                                              |
++| `args_digest`            | TEXT    | no   | —         | sha256 of canonical args (loop detection, rules audit)                                               |
++| `classes`                | TEXT    | no   | —         | Effective classes for this call (JSON)                                                               |
++| `unknown_class`          | INTEGER | no   | 0         | 1 when the call is in the remote-effect, process or home-effect set (§4.1)                           |
++| `status`                 | TEXT    | no   | `pending` | §4.1                                                                                                 |
++| `decision`               | TEXT    | yes  | NULL      | `allow` \| `ask` \| `deny` (L09)                                                                     |
++| `decision_reason`        | TEXT    | yes  | NULL      | L09 reason code                                                                                      |
++| `approval_id`            | TEXT    | yes  | NULL      | FK `approvals.id`                                                                                    |
++| `resolution`             | TEXT    | yes  | NULL      | For calls that were `unknown`: `happened` \| `run_again` \| `skip`                                   |
++| `integration_account_id` | TEXT    | yes  | NULL      | `acc_…` the call acted through (integration, forge)                                                  |
++| `target`                 | TEXT    | yes  | NULL      | Path, command, URL or query shown in the row (redacted, ≤ 512 chars)                                 |
++| `view_kind`              | TEXT    | no   | —         | `ToolCall.kind`, `block` or `none` (§9.1)                                                            |
++| `requested_at`           | INTEGER | no   | —         |                                                                                                      |
++| `started_at`             | INTEGER | yes  | NULL      | Set with `tool.started`                                                                              |
++| `ended_at`               | INTEGER | yes  | NULL      |                                                                                                      |
++| `exit_code`              | INTEGER | yes  | NULL      | Shell only                                                                                           |
++| `error_code`             | TEXT    | yes  | NULL      | `KodaError.code`                                                                                     |
++| `result_preview`         | TEXT    | yes  | NULL      | ≤ 2,000 chars, ANSI-stripped, redacted                                                               |
++| `result_blob`            | TEXT    | yes  | NULL      | Full output when truncated                                                                           |
++| `result_bytes`           | INTEGER | yes  | NULL      |                                                                                                      |
++| `truncated`              | INTEGER | no   | 0         |                                                                                                      |
++| `lost_bytes`             | INTEGER | yes  | NULL      | §5.4                                                                                                 |
++| `untrusted`              | INTEGER | no   | 0         | Result was wrapped as untrusted                                                                      |
++| `added`                  | INTEGER | yes  | NULL      | Lines added (edit/write)                                                                             |
++| `removed`                | INTEGER | yes  | NULL      | Lines removed                                                                                        |
+ 
+ Indexes: `(session_id, requested_at)`, `(run_id)`, `(tool_name, requested_at)`, partial index on
+ `status` where `status IN ('pending','awaiting_approval','running','unknown')`.
+ 
++`tool_call_sealed_args` (adv-m3 round 2 tools N7): `step_id` (PK, FK `tool_calls.step_id` ON DELETE
++CASCADE), `key_id`, `sealed` (BLOB, L03 §5.1 "Bound values"), `created_at`. One row per call that
++may be replayed (decided `ask`, or in an unknown set of §4.1) whose `args_json` is not its exact
++canonical args (redacted, or truncated above 64 KB): the exact validated args, sealed under the
++vault and bound to the step. Deleted when the call concludes (`done`, `failed`, `cancelled`,
++`skipped`), when its run ends, and at boot for both. With no vault that can seal (none set up, or
++locked when the call was recorded) the exact args are kept in Core memory only and are lost on
++restart.
++
+ ### 2.3 `shell_jobs` — background processes
+ 
+ | Column         | Type    | Null | Default   | Notes                                                   |
+@@ -514,7 +523,7 @@ member still alive after 3 s (L06 AC 9's grace), also when the leader has alread
+ the call ends per §4.1 once its executor has observed the abort — the pipeline waits up to 5 s
+ (longer than the 3 s SIGKILL grace) before concluding, so the model's retry never overlaps the
+ call; an executor still running after that stays tracked, and `run_again` waits for it (bounded by
+-the call's timeout; still running → the user is asked again) and refuses other arguments than the
++the call's timeout; still running → the user is asked again) and never runs other arguments than the
+ call's `args_digest` (adv-m3 tools #10): process set → `cancelled` with `tool.terminated` and the output so far;
+ remote-effect set → `unknown`; others → `failed` with `tool.timeout` and the output so far (plus the
+ "may still be running remotely" notice for an `execute`-class call outside the process set).
+@@ -524,6 +533,20 @@ through the streaming redactor (§3.3); all jobs of a session
+ are killed when it is archived, and all jobs when the Core quits (pids are tracked in the L06
+ `processes` table and reaped at boot).
+ 
++**Replay** (adv-m3 round 2 tools N7). `run_again`, a Retry grant (L06 row 13) and a call resumed
++while awaiting its approval run the call **exactly as it was recorded**: the pipeline reads the exact
++args (`args_json` when it is exact, else `tool_call_sealed_args` or the in-memory copy), checks them
++against `args_digest`, and ignores any args the caller hands it — never the redacted or truncated
++`args_json`. When they cannot be read the replay is refused with a catalogued code: `vault.locked`
++(the vault is locked; unlocking makes it possible again) or `vault.unreadable` (the sealed args are
++gone, or were never kept). Answering `run_again`, or Retry of an expired call, is then refused with
++that code and the card stays as it was; `run_again` is offered only while the exact args are kept;
++and a `run_again` that fails after it was accepted (args unreadable, the first execution still
++running) is never only a log line: the call stays `unknown` and a new `outcome_unknown` approval is
++raised with a row `approvals.outcomeUnknown.runAgainRefused` = the code, so the run never waits on
++an answer that cannot come and the user can still answer "it happened" or "skip". A resumed call
++whose args cannot be read waits for its answer; allowed, it fails with the code and does not run.
++
+ ### 5.7 The `Workspace` port (R24)
+ 
+ File, shell and git tools, and the L20 code services, never touch `fs` or `child_process` directly.
+diff --git a/src/core/api/compose/runner-tools.ts b/src/core/api/compose/runner-tools.ts
+index 9cae684..ed663ee 100644
+--- a/src/core/api/compose/runner-tools.ts
++++ b/src/core/api/compose/runner-tools.ts
+@@ -14,8 +14,10 @@ import {
+   type ToolCtx,
+   type ToolScope,
+   type ToolScopes,
++  type ToolArgsSealer,
+   type ToolsModule,
+ } from '../../tools';
++import type { Secrets } from '../../secrets';
+ import type { BlockHandle } from '../../tools';
+ 
+ /** U's call context (`tools/ui/spec.ts`), shadowed by T's `ToolCtx` in the module index. */
+@@ -41,6 +43,27 @@ import { inputRunsOf } from './runner-inputs';
+ /** Crypto-backed `RandomSource` for envelope ids and temp names (L08 AC 5: fresh per call). */
+ export const cryptoRandom = () => randomBytes(4).readUInt32BE(0) / 0x1_0000_0000;
+ 
++/**
++ * M's sealing of a call's exact args for replay (L08 §5.6 "Replay", L03 §5.1 "Bound values";
++ * adv-m3 round 2 tools N7): vault-encrypted and bound to the step id.
++ */
++export function argsSealerOf(secrets: Pick<Secrets, 'bound'>): ToolArgsSealer {
++  const PURPOSE = 'tool-call-args';
++  return {
++    seal(stepId, exactJson) {
++      const sealed = secrets.bound.seal(PURPOSE, stepId, exactJson);
++      return sealed === null ? null : { keyId: sealed.keyId, sealed: sealed.packed };
++    },
++    open(stepId, sealed) {
++      const opened = secrets.bound.open(PURPOSE, stepId, {
++        keyId: sealed.keyId,
++        packed: sealed.sealed,
++      });
++      return opened.kind === 'ok' ? { kind: 'ok', json: opened.value } : opened;
++    },
++  };
++}
++
+ /**
+  * The scope guard of a run's workspace: on macOS and Windows paths compare case-insensitively, so a
+  * denylisted path spelled in another case inside a root is still matched (adv-m3 tools #21; as
+diff --git a/src/core/api/compose/runner.ts b/src/core/api/compose/runner.ts
+index eb52c48..d90e10d 100644
+--- a/src/core/api/compose/runner.ts
++++ b/src/core/api/compose/runner.ts
+@@ -20,7 +20,7 @@ import { assemblerPortsOf } from './runner-context';
+ import { titlesOf } from './runner-title';
+ import { createMedia, type Media } from '../../media';
+ import type { ToolScope } from '../../tools';
+-import { cryptoRandom, registerUiTools, toolScopesOf } from './runner-tools';
++import { argsSealerOf, cryptoRandom, registerUiTools, toolScopesOf } from './runner-tools';
+ import { machineDenylist } from './guardrails';
+ import { shellLineClasses } from './runner-classes';
+ import { egressCollector } from './runner-egress';
+@@ -361,6 +361,7 @@ export function buildRunner(
+     // Test builds read `KODA_FAULTS` (crash injection for recovery tests, package V).
+     faults: coreFaults(),
+     random: cryptoRandom,
++    sealer: argsSealerOf(deps.secrets),
+   });
+   // The scope of each running UI-tool call, by step id (render_block's local sources, #19).
+   const workspaces = new Map<string, ToolScope>();
+diff --git a/src/core/db/migrations/20261221001100_tools_sealed_args.ts b/src/core/db/migrations/20261221001100_tools_sealed_args.ts
+new file mode 100644
+index 0000000..95c3764
+--- /dev/null
++++ b/src/core/db/migrations/20261221001100_tools_sealed_args.ts
+@@ -0,0 +1,19 @@
++import type { Migration } from './types';
++
++/**
++ * L08 §2.2 `tool_call_sealed_args`: the exact validated arguments of a call whose stored
++ * `args_json` is redacted or truncated, sealed under the vault's data key and bound to the step
++ * (L08 §5.6 "Replay"; adv-m3 round 2 tools N7), so `run_again` and Retry run the call the user
++ * approved, never its redacted copy. Deleted when the call concludes or its run ends.
++ */
++export const toolsSealedArgs: Migration = {
++  id: '20261221001100_tools_sealed_args',
++  sql: `
++CREATE TABLE tool_call_sealed_args (
++  step_id    TEXT    NOT NULL PRIMARY KEY REFERENCES tool_calls (step_id) ON DELETE CASCADE,
++  key_id     TEXT    NOT NULL,
++  sealed     BLOB    NOT NULL,
++  created_at INTEGER NOT NULL
++) STRICT;
++`,
++};
+diff --git a/src/core/db/migrations/index.ts b/src/core/db/migrations/index.ts
+index 2315d0d..ea9da4a 100644
+--- a/src/core/db/migrations/index.ts
++++ b/src/core/db/migrations/index.ts
+@@ -21,6 +21,7 @@ import { needsYou } from './20261221000600_needs_you';
+ import { providersRowMac } from './20261221000700_providers_row_mac';
+ import { engineStepBlocks } from './20261221000800_engine_step_blocks';
+ import { contextSentResults } from './20261221000900_context_sent_results';
++import { toolsSealedArgs } from './20261221001100_tools_sealed_args';
+ import type { Migration } from './types';
+ 
+ export type { Migration } from './types';
+@@ -50,6 +51,7 @@ export const MIGRATIONS: readonly Migration[] = [
+   providersRowMac,
+   engineStepBlocks,
+   contextSentResults,
++  toolsSealedArgs,
+ ];
+ 
+ /** The newest migration id: the `schema.head` of a database this binary has migrated. */
+diff --git a/src/core/db/migrations/m1-rows.test.ts b/src/core/db/migrations/m1-rows.test.ts
+index 2e3c840..3769370 100644
+--- a/src/core/db/migrations/m1-rows.test.ts
++++ b/src/core/db/migrations/m1-rows.test.ts
+@@ -72,6 +72,7 @@ const ROWS: Record<string, string> = {
+   shell_jobs: `insert into shell_jobs (id, session_id, step_id, command, cwd, started_at, expires_at, output_path) values ('shj_1', 'ses_1', 'stp_1', 'ls', '/work', 0, 1, '/logs/shj_1')`,
+   session_tools: `insert into session_tools values ('ses_1', 'read_file', 0, 0)`,
+   agent_inputs: `insert into agent_inputs (id, step_id, run_id) values ('frm_1', 'stp_1', 'run_1')`,
++  tool_call_sealed_args: `insert into tool_call_sealed_args values ('stp_1', 'vk_1', x'00', 0)`,
+   approvals: `insert into approvals (id, kind, blocking, run_id, session_id, conversation_id, step_id, reason_codes, details, options, requested_at) values ('apr_1', 'tool', 1, 'run_1', 'ses_1', 'cnv_1', 'stp_1', '[]', '[]', '["allow-once","deny"]', 0)`,
+   guardrail_rules: `insert into guardrail_rules (id, agent_id, effect, matcher, status, source, approval_id, created_by, created_at) values ('rul_1', 'agt_1', 'allow', '{}', 'active', 'approval', 'apr_1', 'local-desktop', 0)`,
+   budgets: `insert into budgets (id, scope, agent_id, limit_micro_usd, basis, created_at, updated_at) values ('bud_1', 'agent-day', 'agt_1', 1000, 'billable', 0, 0)`,
+diff --git a/src/core/db/migrations/m1-schema.test.ts b/src/core/db/migrations/m1-schema.test.ts
+index efe6ef4..b0ab608 100644
+--- a/src/core/db/migrations/m1-schema.test.ts
++++ b/src/core/db/migrations/m1-schema.test.ts
+@@ -94,6 +94,7 @@ const M1_TABLES: Record<string, readonly string[]> = {
+   '20261221000700_providers_row_mac': [],
+   '20261221000800_engine_step_blocks': [],
+   '20261221000900_context_sent_results': ['context_sent_results'],
++  '20261221001100_tools_sealed_args': ['tool_call_sealed_args'],
+ };
+ 
+ const M3_FIRST = '20261221000000_engine_sessions';
+@@ -126,11 +127,11 @@ function indexes(table: string): string[] {
+ }
+ 
+ describe('M1 schema', () => {
+-  it('registers the ten M1, three M2 and ten M3 migrations and applies them in id order', () => {
++  it('registers the ten M1, three M2 and eleven M3 migrations and applies them in id order', () => {
+     const ids = MIGRATIONS.map((m) => m.id).sort();
+     expect(ids).toEqual(Object.keys(M1_TABLES).sort());
+-    expect(ids).toHaveLength(23);
+-    expect(SCHEMA_HEAD).toBe('20261221000900_context_sent_results');
++    expect(ids).toHaveLength(24);
++    expect(SCHEMA_HEAD).toBe('20261221001100_tools_sealed_args');
+     expect(t.db.conn.prepare('select id from schema_migrations order by id').pluck().all()).toEqual(
+       ids,
+     );
+diff --git a/src/core/db/migrations/m3-schema.test.ts b/src/core/db/migrations/m3-schema.test.ts
+index e49571b..4a069a4 100644
+--- a/src/core/db/migrations/m3-schema.test.ts
++++ b/src/core/db/migrations/m3-schema.test.ts
+@@ -38,7 +38,7 @@ function sqlOf(name: string): string {
+ }
+ 
+ describe('M3 schema', () => {
+-  it('registers the ten M3 migrations', () => {
++  it('registers the eleven M3 migrations', () => {
+     expect(M3_IDS).toEqual([
+       '20261221000000_engine_sessions',
+       '20261221000100_engine_processes',
+@@ -50,9 +50,17 @@ describe('M3 schema', () => {
+       '20261221000700_providers_row_mac',
+       '20261221000800_engine_step_blocks',
+       '20261221000900_context_sent_results',
++      '20261221001100_tools_sealed_args',
+     ]);
+   });
+ 
++  it('adv-m3 round 2 tools N7: tool_call_sealed_args (STRICT, cascades with the call)', () => {
++    expect(sqlOf('tool_call_sealed_args')).toMatch(/STRICT$/);
++    expect(sqlOf('tool_call_sealed_args')).toMatch(
++      /REFERENCES tool_calls \(step_id\) ON DELETE CASCADE/,
++    );
++  });
++
+   it('adv-m3 renderer #5, #6: steps.blocks_end and context_sent_results (STRICT, cascades with the step)', () => {
+     expect(columns('steps')).toContain('blocks_end');
+     expect(sqlOf('context_sent_results')).toMatch(/STRICT$/);
+diff --git a/src/core/secrets/bound-seal.ts b/src/core/secrets/bound-seal.ts
+new file mode 100644
+index 0000000..b916e8f
+--- /dev/null
++++ b/src/core/secrets/bound-seal.ts
+@@ -0,0 +1,55 @@
++import { Buffer } from 'node:buffer';
++import { openPacked, sealPacked, type RandomBytes } from './crypto';
++import type { Vault } from './vault';
++
++/**
++ * Values another module must keep exactly but never store in the clear (L03 §5.1 "Bound
++ * values"; adv-m3 round 2 tools N7): the exact arguments of a tool call kept for `run_again` and
++ * Retry. Sealed under the vault's active data key with an AAD that binds the ciphertext to its
++ * purpose and owner id (a sealed value cannot be moved to another call), opened only while the
++ * vault is unlocked and holds that key. Nothing here is ever logged or returned outside the Core.
++ */
++
++export interface BoundSealed {
++  keyId: string;
++  /** `nonce ‖ ciphertext ‖ tag`. */
++  packed: Buffer;
++}
++
++export type BoundOpen = { kind: 'ok'; value: string } | { kind: 'locked' } | { kind: 'gone' };
++
++export interface BoundSealer {
++  /** `null` while the vault is not unlocked (nothing can be sealed now). */
++  seal(purpose: string, ownerId: string, value: string): BoundSealed | null;
++  /** `locked`: the vault is not unlocked; `gone`: the key is not held or the bytes fail. */
++  open(purpose: string, ownerId: string, sealed: BoundSealed): BoundOpen;
++}
++
++const aad = (purpose: string, ownerId: string, keyId: string) =>
++  `koda-bound-v1|${purpose}|${ownerId}|${keyId}`;
++
++export function createBoundSealer(
++  vault: Pick<Vault, 'state' | 'activeKey' | 'keyFor'>,
++  random: RandomBytes,
++): BoundSealer {
++  return {
++    seal(purpose, ownerId, value) {
++      if (vault.state() !== 'unlocked') return null;
++      const { id, key } = vault.activeKey();
++      const plain = Buffer.from(value, 'utf8');
++      const packed = sealPacked(key, plain, aad(purpose, ownerId, id), random);
++      plain.fill(0);
++      return { keyId: id, packed };
++    },
++    open(purpose, ownerId, sealed) {
++      if (vault.state() !== 'unlocked') return { kind: 'locked' };
++      const key = vault.keyFor(sealed.keyId);
++      if (!key) return { kind: 'gone' };
++      const plain = openPacked(key, sealed.packed, aad(purpose, ownerId, sealed.keyId));
++      if (!plain) return { kind: 'gone' };
++      const value = plain.toString('utf8');
++      plain.fill(0);
++      return { kind: 'ok', value };
++    },
++  };
++}
+diff --git a/src/core/secrets/create-secrets.ts b/src/core/secrets/create-secrets.ts
+index d9bd2e7..86d1a09 100644
+--- a/src/core/secrets/create-secrets.ts
++++ b/src/core/secrets/create-secrets.ts
+@@ -31,6 +31,7 @@ import type { SecretRow } from './secret-rows';
+ import { createSecretStore } from './secret-store';
+ import { createSecureForms } from './secure-forms';
+ import { createVault, type Vault } from './vault';
++import { createBoundSealer, type BoundSealer } from './bound-seal';
+ import { createCoveredRows, type CoveredRows } from './covered-rows';
+ import { createRowMac, type RowMac } from './row-mac/engine';
+ import { trustedFoldersEntry } from './row-mac/entries/others';
+@@ -85,6 +86,8 @@ export interface Secrets {
+   rowMac: RowMac;
+   /** Agent-origin Secure Forms (L03 §5.4), consumed by L08 `request_secret`. */
+   agentForms: AgentForms;
++  /** Values kept exactly but never in the clear (L03 §5.1 "Bound values"; tool call args). */
++  bound: BoundSealer;
+   close(): void;
+ }
+ 
+@@ -227,6 +230,7 @@ export function createSecrets(deps: SecretsDeps): Secrets {
+     coveredRows,
+     rowMac,
+     agentForms,
++    bound: createBoundSealer(vault, random),
+     close() {
+       cancelSweep?.();
+       rowMac.close();
+diff --git a/src/core/secrets/index.ts b/src/core/secrets/index.ts
+index 481a5f4..2a73094 100644
+--- a/src/core/secrets/index.ts
++++ b/src/core/secrets/index.ts
+@@ -28,6 +28,12 @@ export {
+   type VaultCliIo,
+ } from './vault-cli';
+ export type { Vault } from './vault';
++export {
++  createBoundSealer,
++  type BoundOpen,
++  type BoundSealed,
++  type BoundSealer,
++} from './bound-seal';
+ export {
+   createCoveredRows,
+   canonicalRow,
+diff --git a/src/core/tools/module.ts b/src/core/tools/module.ts
+index 9bbdb07..eff1fa1 100644
+--- a/src/core/tools/module.ts
++++ b/src/core/tools/module.ts
+@@ -12,6 +12,7 @@ import { toolSearchTool } from './meta/tool-search';
+ import { createToolPipeline, type Pipeline, type PipelineDeps } from './pipeline/pipeline';
+ import type {
+   ToolApprovals,
++  ToolArgsSealer,
+   ToolBlobs,
+   ToolCoveredWrites,
+   ToolGuardrails,
+@@ -67,6 +68,8 @@ export interface PipelinePorts {
+   random: RandomSource;
+   /** A's identical-call rule (L09 §5.12, AC 29), asked before the decision. */
+   limits?: PipelineLimits;
++  /** M: seals the exact args of replayable calls (L08 §5.6 "Replay"). */
++  sealer?: ToolArgsSealer;
+ }
+ 
+ export interface ToolsModule {
+diff --git a/src/core/tools/pipeline/calls.ts b/src/core/tools/pipeline/calls.ts
+index 80632ff..8c0638b 100644
+--- a/src/core/tools/pipeline/calls.ts
++++ b/src/core/tools/pipeline/calls.ts
+@@ -136,6 +136,10 @@ export function setStatus(
+     .prepare(`update tool_calls set ${sets.join(', ')} where step_id = @stepId`)
+     .run({ ...extra, status, now, stepId });
+   log.setStepStatus(tx, stepId, status, terminal ? now : null);
++  // A concluded call is never replayed: its sealed exact args go with it (L08 §5.6 "Replay").
++  if (status === 'done' || status === 'failed' || status === 'cancelled' || status === 'skipped') {
++    tx.conn.prepare('delete from tool_call_sealed_args where step_id = ?').run(stepId);
++  }
+ }
+ 
+ export function endCall(
+diff --git a/src/core/tools/pipeline/conclude.ts b/src/core/tools/pipeline/conclude.ts
+index 5ace9dd..e740555 100644
+--- a/src/core/tools/pipeline/conclude.ts
++++ b/src/core/tools/pipeline/conclude.ts
+@@ -13,26 +13,42 @@ import { outcomeUnknownOptions, REMOTE_NOTICE, terminatedNotice } from './unknow
+ export interface ConcludeDeps extends FinishDeps {
+   approvals: Approvals;
+   killSwitch: KillSwitch;
++  /** False when the call's exact args are not kept: `run_again` is not offered (N7). */
++  replayable?(stepId: string): boolean;
+ }
+ 
+ type Call = { runId: string; stepId: string; sessionId: string; agentId: string };
+ 
+ const EMPTY_DETAILS = { rows: [], external: false, global: false };
+ 
+-/** Marks a running call `unknown` and raises its one `outcome_unknown` approval. */
++/** The card row that says why an answered `run_again` did not run (L08 §5.6 "Replay"). */
++export const RUN_AGAIN_REFUSED_LABEL = 'approvals.outcomeUnknown.runAgainRefused';
++
++/**
++ * Marks a running call `unknown` and raises its `outcome_unknown` approval. `refused`: a
++ * `run_again` that could not run (its code is shown on the new card; adv-m3 round 2 tools N7).
++ * `run_again` is offered only while the call's exact args are kept.
++ */
+ export function markUnknown(
+   deps: ConcludeDeps,
+   call: Omit<Call, 'agentId'>,
+   executor: 'koda' | 'runtime',
++  refused?: string,
+ ) {
++  const replayable = deps.replayable?.(call.stepId) ?? true;
++  const options = outcomeUnknownOptions(executor).filter((o) => o !== 'run_again' || replayable);
++  const details =
++    refused === undefined
++      ? EMPTY_DETAILS
++      : { ...EMPTY_DETAILS, rows: [{ labelKey: RUN_AGAIN_REFUSED_LABEL, value: refused }] };
+   deps.db.writeDurable((tx) => {
+     const { approvalId } = deps.approvals.raise(
+       {
+         kind: 'outcome_unknown',
+         runId: call.runId,
+         stepId: call.stepId,
+-        details: EMPTY_DETAILS,
+-        options: outcomeUnknownOptions(executor),
++        details,
++        options,
+         reasonCodes: [],
+       },
+       tx,
+diff --git a/src/core/tools/pipeline/pipeline.ts b/src/core/tools/pipeline/pipeline.ts
+index af19771..61e8d30 100644
+--- a/src/core/tools/pipeline/pipeline.ts
++++ b/src/core/tools/pipeline/pipeline.ts
+@@ -5,7 +5,9 @@ import type { FaultPoints } from '../../kernel/faults';
+ import type { Clock, RandomSource } from '../../kernel';
+ import type { SecretRedactor } from '../../secrets';
+ import type {
++  ReplayArgs,
+   ToolApprovals,
++  ToolArgsSealer,
+   ToolCallOutcome,
+   ToolCallRequest,
+   ToolGuardrails,
+@@ -20,9 +22,11 @@ import type { ResultStore } from '../result-store/result-store';
+ import { event, readCall, setStatus, type CallRow } from './calls';
+ import { conclude, markUnknown, type ConcludeDeps } from './conclude';
+ import { createInFlight, executeCall } from './execute';
+-import { KodaError } from '../../kernel';
++import { asKodaError } from '../../kernel';
+ import { prepareCall, type PreparedCall } from './prepare';
+ import { recordDecision, recordFailed } from './record';
++import { createReplayStore } from './replay';
++import { createReplayRuns } from './replay-runs';
+ import { touchLoaded } from '../meta/tool-search';
+ import { recoverInterrupted, resolveUnknown, type Resolution } from './resolve';
+ import { runStep } from './step';
+@@ -44,6 +48,8 @@ export interface PipelineDeps {
+   scopes: ToolScopes;
+   results: ResultStore;
+   redactor: SecretRedactor;
++  /** Seals the exact args of a replayable call (L08 §5.6 "Replay"); none: kept in memory. */
++  sealer?: ToolArgsSealer | undefined;
+   /**
+    * A's identical-call rule (L09 §5.12, AC 29): `repeated_call` returns `guardrail.repeated_call`
+    * unexecuted; `loop_detected` returns `limit.reached` unexecuted and the driver fails the run.
+@@ -65,12 +71,17 @@ export interface Pipeline extends ToolPipeline {
+   runAgain(call: ToolCallRequest, signal: AbortSignal): Promise<ToolCallOutcome>;
+   /** Boot (V): open calls found `running` become `unknown` (any set) or `failed`. */
+   recoverInterrupted(): { stepId: string; status: 'unknown' | 'failed' }[];
++  /**
++   * The exact args of a recorded call (`run_again`, Retry, a Retry's fresh `decide`; adv-m3
++   * round 2 tools N7): unsealed and checked against `args_digest`, never the redacted copy.
++   */
++  replayArgs(stepId: string): ReplayArgs;
+ }
+ 
+-const NO_SIGNAL = new AbortController().signal;
+ 
+ export function createToolPipeline(deps: PipelineDeps): Pipeline {
+-  const cd: ConcludeDeps = { ...deps };
++  const replay = createReplayStore(deps);
++  const cd: ConcludeDeps = { ...deps, replayable: (stepId) => replay.available(stepId) };
+   // Executors that outlived their abort (adv-m3 tools #10): `run_again` waits for them.
+   const inFlight = createInFlight();
+   const reject = (status: 'denied' | 'cancelled', code: string, text: string): ToolCallOutcome => ({
+@@ -160,6 +171,16 @@ export function createToolPipeline(deps: PipelineDeps): Pipeline {
+       }
+       return start(call, prepared, scope, signal, admitted);
+     }
++    return denyAnswered(call, answer, signal, admitted);
++  }
++
++  /** The call after an answer that did not allow it: denied, expired or cancelled. */
++  function denyAnswered(
++    call: ToolCallRequest,
++    answer: ApprovalAnswer | 'expired' | 'cancelled',
++    signal: AbortSignal,
++    admitted?: () => void,
++  ): ToolCallOutcome {
+     admitted?.();
+     if (answer === 'cancelled' && (signal.reason === 'quit' || signal.reason === 'drain')) {
+       // Quit or drain: the approval and the row survive the restart (L08 AC 22).
+@@ -196,14 +217,20 @@ export function createToolPipeline(deps: PipelineDeps): Pipeline {
+     admitted?: () => void,
+   ): Promise<ToolCallOutcome> {
+     if (row.status === 'awaiting_approval' && row.approval_id) {
++      // The call as it was recorded, never the redacted copy the caller may hold (N7).
++      const exact = replay.read(call.stepId);
++      if (exact.kind === 'unavailable') {
++        return unavailableAfterApproval(call, row.approval_id, exact.code, signal, admitted);
++      }
++      const again = { ...call, args: exact.args };
+       const scope = await deps.scopes.forRun(call.runId, call.sessionId, call.agentId);
+       const prepared = await prepareCall(
+         { ...deps, exposedNames },
+-        call,
+-        ctxFor(call, scope, signal),
++        again,
++        ctxFor(again, scope, signal),
+       );
+       if (prepared.kind === 'ok')
+-        return afterApproval(call, prepared, scope, row.approval_id, signal, admitted);
++        return afterApproval(again, prepared, scope, row.approval_id, signal, admitted);
+     }
+     admitted?.();
+     // Rebuilt as the model first got it: truncated and enveloped (adv-m3 tools #15).
+@@ -262,9 +289,15 @@ export function createToolPipeline(deps: PipelineDeps): Pipeline {
+       args: prepared.canonicalArgs,
+       facts: prepared.facts,
+     });
+-    const approvalId = deps.db.write((tx) =>
+-      recordDecision(deps, tx, call, prepared, decision, now),
+-    );
++    const approvalId = deps.db.write((tx) => {
++      const id = recordDecision(deps, tx, call, prepared, decision, now);
++      // A call that may be replayed keeps its exact args sealed (L08 §5.6 "Replay", N7).
++      if (decision.decision !== 'deny' && (id !== null || prepared.unknownSet !== null)) {
++        replay.sweep(tx);
++        replay.keep(tx, call.stepId, call.args, prepared.argsJson);
++      }
++      return id;
++    });
+     if (decision.decision === 'deny') {
+       admitted?.();
+       return reject(
+@@ -278,47 +311,36 @@ export function createToolPipeline(deps: PipelineDeps): Pipeline {
+     return start(call, prepared, scope, signal, admitted);
+   }
+ 
++  const { runAgain, unavailableAfterApproval } = createReplayRuns({
++    deps,
++    replay,
++    inFlight,
++    exposedNames,
++    ctxFor,
++    runStatus,
++    start,
++    denyAnswered,
++  });
++
+   return {
+     run: (call, signal) => runOne(call, signal),
+     runStep: (calls, signal) => runStep({ ...deps, runOne }, calls, signal),
+     resolveUnknown: (stepId, answer) => resolveUnknown(deps, stepId, answer),
+     async runAgain(call, signal) {
+-      const scope = await deps.scopes.forRun(call.runId, call.sessionId, call.agentId);
+-      const prepared = await prepareCall(
+-        { ...deps, exposedNames },
+-        call,
+-        ctxFor(call, scope, NO_SIGNAL),
+-      );
+-      if (prepared.kind !== 'ok')
+-        return { status: 'failed', modelResult: prepared.modelText, errorCode: prepared.errorCode };
+-      // The same call only: the arguments the row was decided on (adv-m3 tools #10).
+-      const row = readCall(deps.db, call.stepId);
+-      if (row && row.args_digest !== prepared.argsDigest) {
+-        throw new KodaError('run.invalid_transition', { detail: 'run_again with other arguments' });
++      try {
++        return await runAgain(call, signal);
++      } catch (error) {
++        // Never only a log line (N7): the call stays `unknown` and the user is asked again, with
++        // why the run did not happen on the card.
++        const row = readCall(deps.db, call.stepId);
++        if (row?.status !== 'unknown') throw error;
++        return markUnknown(cd, call, 'koda', asKodaError(error).code);
+       }
+-      // Never overlap the first execution: wait (bounded by the call's timeout) for it to settle;
+-      // if it still runs, the user is asked again rather than starting a second one.
+-      if (inFlight.running(call.stepId)) {
+-        let cancel: (() => void) | undefined;
+-        const bound = new Promise<'bound'>((resolve) => {
+-          cancel = deps.clock.setTimer(prepared.timeoutMs, () => resolve('bound'));
+-        });
+-        const waited = await Promise.race([
+-          inFlight.settled(call.stepId).then(() => 'settled' as const),
+-          bound,
+-        ]);
+-        cancel?.();
+-        if (waited === 'bound') {
+-          markUnknown(cd, call, 'koda');
+-          throw new KodaError('run.invalid_transition', {
+-            detail: 'the previous execution is still running',
+-          });
+-        }
+-      }
+-      resolveUnknown(deps, call.stepId, 'run_again');
+-      return start(call, prepared, scope, signal);
+     },
+-    recoverInterrupted: () =>
+-      recoverInterrupted(deps, (call, executor) => markUnknown(cd, call, executor)),
++    replayArgs: (stepId) => replay.read(stepId),
++    recoverInterrupted: () => {
++      deps.db.write((tx) => replay.sweep(tx));
++      return recoverInterrupted(deps, (call, executor) => markUnknown(cd, call, executor));
++    },
+   };
+ }
+diff --git a/src/core/tools/pipeline/replay-runs.ts b/src/core/tools/pipeline/replay-runs.ts
+new file mode 100644
+index 0000000..0210580
+--- /dev/null
++++ b/src/core/tools/pipeline/replay-runs.ts
+@@ -0,0 +1,139 @@
++import type { ApprovalAnswer } from '@koda/contracts/entities/approval';
++import { KodaError } from '../../kernel';
++import type { ToolCallOutcome, ToolCallRequest, ToolScope } from '../ports';
++import { event, readCall, setStatus } from './calls';
++import type { InFlight } from './execute';
++import type { PipelineDeps } from './pipeline';
++import { prepareCall, type PreparedCall } from './prepare';
++import type { ReplayStore } from './replay';
++import { resolveUnknown } from './resolve';
++import type { ToolCtx } from '../registry/spec';
++
++/**
++ * The pipeline's replays of a recorded call (L08 §5.6 "Replay"; adv-m3 round 2 tools N7):
++ * `run_again` and a resumed approval whose exact args cannot be read now. Both run the call
++ * exactly as recorded, never the args a caller hands back.
++ */
++
++const NO_SIGNAL = new AbortController().signal;
++
++export interface ReplayRunDeps {
++  deps: PipelineDeps;
++  replay: ReplayStore;
++  inFlight: InFlight;
++  exposedNames: () => string[];
++  ctxFor(call: ToolCallRequest, scope: ToolScope, signal: AbortSignal): ToolCtx;
++  runStatus: { get(runId: string): unknown };
++  start(
++    call: ToolCallRequest,
++    prepared: PreparedCall,
++    scope: ToolScope,
++    signal: AbortSignal,
++    admitted?: () => void,
++  ): Promise<ToolCallOutcome>;
++  denyAnswered(
++    call: ToolCallRequest,
++    answer: ApprovalAnswer | 'expired' | 'cancelled',
++    signal: AbortSignal,
++    admitted?: () => void,
++  ): ToolCallOutcome;
++}
++
++export function createReplayRuns(r: ReplayRunDeps) {
++  const { deps, replay, inFlight, exposedNames, ctxFor, runStatus, start, denyAnswered } = r;
++  /**
++   * `run_again` (L06 §6.2): the same step id with the exact args it was recorded with, after the
++   * first execution has settled. Throws when it cannot run; the caller re-asks.
++   */
++  async function runAgain(call: ToolCallRequest, signal: AbortSignal): Promise<ToolCallOutcome> {
++    const exact = replay.read(call.stepId);
++    if (exact.kind === 'unavailable') {
++      throw new KodaError(exact.code, { params: { reason: 'call_args' } });
++    }
++    const again = { ...call, args: exact.args };
++    const scope = await deps.scopes.forRun(call.runId, call.sessionId, call.agentId);
++    const prepared = await prepareCall(
++      { ...deps, exposedNames },
++      again,
++      ctxFor(again, scope, NO_SIGNAL),
++    );
++    if (prepared.kind !== 'ok')
++      return { status: 'failed', modelResult: prepared.modelText, errorCode: prepared.errorCode };
++    // The same call only: the arguments the row was decided on (adv-m3 tools #10).
++    const row = readCall(deps.db, call.stepId);
++    if (row && row.args_digest !== prepared.argsDigest) {
++      throw new KodaError('run.invalid_transition', { detail: 'run_again with other arguments' });
++    }
++    // Never overlap the first execution: wait (bounded by the call's timeout) for it to settle;
++    // if it still runs, the user is asked again rather than starting a second one.
++    if (inFlight.running(call.stepId)) {
++      let cancel: (() => void) | undefined;
++      const bound = new Promise<'bound'>((resolve) => {
++        cancel = deps.clock.setTimer(prepared.timeoutMs, () => resolve('bound'));
++      });
++      const waited = await Promise.race([
++        inFlight.settled(call.stepId).then(() => 'settled' as const),
++        bound,
++      ]);
++      cancel?.();
++      if (waited === 'bound') {
++        throw new KodaError('run.invalid_transition', {
++          detail: 'the previous execution is still running',
++        });
++      }
++    }
++    resolveUnknown(deps, call.stepId, 'run_again');
++    return start(again, prepared, scope, signal);
++  }
++
++  /**
++   * A recorded call waiting for its answer whose exact args cannot be read now (vault locked, or
++   * gone): it waits for the answer as any call; allowed, it runs only if the args are readable
++   * by then, else it fails with the catalogued code and never runs other arguments (N7).
++   */
++  async function unavailableAfterApproval(
++    call: ToolCallRequest,
++    approvalId: string,
++    code: 'vault.locked' | 'vault.unreadable',
++    signal: AbortSignal,
++    admitted?: () => void,
++  ): Promise<ToolCallOutcome> {
++    const answer = await deps.approvals.wait(approvalId, signal);
++    const allowed = answer === 'allow-once' || answer === 'always-allow';
++    const exact = allowed ? replay.read(call.stepId) : null;
++    if (exact?.kind === 'ok') {
++      const again = { ...call, args: exact.args };
++      const scope = await deps.scopes.forRun(call.runId, call.sessionId, call.agentId);
++      const prepared = await prepareCall(
++        { ...deps, exposedNames },
++        again,
++        ctxFor(again, scope, signal),
++      );
++      if (prepared.kind === 'ok') {
++        if (runStatus.get(call.runId) !== 'running') {
++          admitted?.();
++          return { status: 'awaiting_approval', modelResult: '', errorCode: null };
++        }
++        return start(again, prepared, scope, signal, admitted);
++      }
++    }
++    if (!allowed) return denyAnswered(call, answer, signal, admitted);
++    admitted?.();
++    const failed = exact?.kind === 'unavailable' ? exact.code : code;
++    const text = `Error ${failed}: this call's exact arguments cannot be read now; it did not run.`;
++    deps.db.write((tx) => {
++      setStatus(deps.log, tx, call.stepId, 'failed', deps.clock.now(), {
++        error_code: failed,
++        result_preview: text,
++      });
++      event(deps.log, tx, call, 'tool.failed', {
++        stepId: call.stepId,
++        runId: call.runId,
++        errorCode: failed,
++      });
++    });
++    return { status: 'failed', modelResult: text, errorCode: failed };
++  }
++
++  return { runAgain, unavailableAfterApproval };
++}
+diff --git a/src/core/tools/pipeline/replay.test.ts b/src/core/tools/pipeline/replay.test.ts
+new file mode 100644
+index 0000000..c9d47ff
+--- /dev/null
++++ b/src/core/tools/pipeline/replay.test.ts
+@@ -0,0 +1,206 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import { migratedTestDb, type MigratedTestDb } from '../../db/testing';
++import { RUN_AGAIN_REFUSED_LABEL } from './conclude';
++import { toolHarness } from '../testing/harness';
++import { fakeSealer } from '../testing/ports';
++import { testSpecs } from '../testing/specs';
++
++/**
++ * adv-m3 round 2 tools N7: `run_again`, Retry and a resumed approval replay the exact validated
++ * args of the call — never the redacted `args_json` (or `{truncated:true}` above 64 KB) — sealed
++ * under the vault and bound to the step; a replay that cannot read them is refused with a
++ * catalogued code and the user is asked again (happened / skip still offered).
++ */
++
++let t: MigratedTestDb;
++beforeEach(() => {
++  t = migratedTestDb();
++});
++afterEach(() => t.close());
++
++const TOKEN = 'abcdefghijklmnopqrstuvwxyz0123456789ABCD';
++const CURL = `curl -H "Authorization: Bearer ${TOKEN}" https://api.example.test/deploy`;
++const HUGE = `printf '${'x'.repeat(70_000)}'`;
++
++function setup(withSealer = true) {
++  const s = testSpecs();
++  const sealing = fakeSealer();
++  const h = toolHarness(t, {
++    specs: [s.send, s.write],
++    ...(withSealer ? { sealer: sealing.sealer } : {}),
++  });
++  return { s, h, sealing };
++}
++
++/** A send call started, then quit: it is `unknown` with its exact args kept. */
++async function unknownCall(ctx: ReturnType<typeof setup>, id: string) {
++  const ac = new AbortController();
++  const call = ctx.h.call('fake_send', { id });
++  const run = ctx.h.pipeline.run(call, ac.signal);
++  await vi.waitFor(() => expect(ctx.s.spy.calls.length).toBeGreaterThan(0));
++  ac.abort('quit');
++  expect(await run).toMatchObject({ status: 'unknown' });
++  ctx.s.spy.calls.length = 0;
++  ctx.s.spy.release.length = 0;
++  return call;
++}
++
++/** The engine's copy of a recorded call: what `args_json` holds (redacted or truncated). */
++function storedArgs(ctx: ReturnType<typeof setup>, stepId: string): Record<string, unknown> {
++  return JSON.parse(String(ctx.h.row(stepId)?.args_json)) as Record<string, unknown>;
++}
++
++const sealedRows = () =>
++  t.db.conn.prepare('select step_id, sealed from tool_call_sealed_args').all() as {
++    step_id: string;
++    sealed: Buffer;
++  }[];
++
++describe('run_again replays the exact args (adv-m3 round 2 tools N7)', () => {
++  it('a curl with an Authorization header: stored redacted, sealed, replayed exactly', async () => {
++    const ctx = setup();
++    const call = await unknownCall(ctx, CURL);
++    const stored = String(ctx.h.row(call.stepId)?.args_json);
++    expect(stored).not.toContain(TOKEN);
++    expect(stored).toContain('[redacted:authorization]');
++    // Sealed, never in the clear.
++    const sealed = sealedRows();
++    expect(sealed.map((r) => r.step_id)).toEqual([call.stepId]);
++    expect(sealed[0]?.sealed.toString('latin1')).not.toContain(TOKEN);
++    expect(ctx.h.approvals.raised.at(-1)?.options).toEqual(['happened', 'run_again', 'skip']);
++
++    // The engine hands back the redacted copy; the pipeline replays the recorded call.
++    const again = ctx.h.pipeline.runAgain(
++      { ...call, args: storedArgs(ctx, call.stepId) },
++      new AbortController().signal,
++    );
++    await vi.waitFor(() => expect(ctx.s.spy.calls).toHaveLength(1));
++    expect(ctx.s.spy.calls[0]).toEqual({ name: 'fake_send', id: CURL });
++    ctx.s.spy.release.forEach((r) => r());
++    await again;
++  });
++
++  it('args above 64 KB: stored as {truncated:true}, replayed exactly', async () => {
++    const ctx = setup();
++    const call = await unknownCall(ctx, HUGE);
++    expect(storedArgs(ctx, call.stepId)).toEqual({ truncated: true });
++    const exact = ctx.h.pipeline.replayArgs(call.stepId);
++    expect(exact).toEqual({ kind: 'ok', args: { id: HUGE } });
++    const again = ctx.h.pipeline.runAgain(
++      { ...call, args: { truncated: true } },
++      new AbortController().signal,
++    );
++    await vi.waitFor(() => expect(ctx.s.spy.calls).toHaveLength(1));
++    expect(ctx.s.spy.calls[0]).toEqual({ name: 'fake_send', id: HUGE });
++    ctx.s.spy.release.forEach((r) => r());
++    await again;
++  });
++
++  it('a concluded call drops its sealed args', async () => {
++    const ctx = setup();
++    const call = await unknownCall(ctx, CURL);
++    expect(sealedRows()).toHaveLength(1);
++    ctx.h.pipeline.resolveUnknown(call.stepId, 'happened');
++    expect(sealedRows()).toEqual([]);
++  });
++
++  it('vault locked: run_again is refused with vault.locked and the user is asked again', async () => {
++    const ctx = setup();
++    const call = await unknownCall(ctx, CURL);
++    ctx.sealing.state.locked = true;
++    expect(ctx.h.pipeline.replayArgs(call.stepId)).toEqual({
++      kind: 'unavailable',
++      code: 'vault.locked',
++    });
++    const outcome = await ctx.h.pipeline.runAgain(call, new AbortController().signal);
++    expect(outcome).toMatchObject({ status: 'unknown', errorCode: 'run.outcome_unknown' });
++    expect(ctx.s.spy.calls).toEqual([]);
++    const card = ctx.h.approvals.raised.at(-1);
++    expect(card?.kind).toBe('outcome_unknown');
++    expect(card?.details.rows).toEqual([
++      { labelKey: RUN_AGAIN_REFUSED_LABEL, value: 'vault.locked' },
++    ]);
++    // The sealed args are still there: unlocking makes run_again possible again.
++    expect(card?.options).toEqual(['happened', 'run_again', 'skip']);
++    expect(ctx.h.row(call.stepId)).toMatchObject({ status: 'unknown' });
++    ctx.sealing.state.locked = false;
++    const again = ctx.h.pipeline.runAgain(call, new AbortController().signal);
++    await vi.waitFor(() => expect(ctx.s.spy.calls).toEqual([{ name: 'fake_send', id: CURL }]));
++    ctx.s.spy.release.forEach((r) => r());
++    await again;
++  });
++
++  it('sealed args gone: refused with vault.unreadable; only happened and skip are offered', async () => {
++    const ctx = setup();
++    const call = await unknownCall(ctx, CURL);
++    ctx.sealing.state.lost = true;
++    const outcome = await ctx.h.pipeline.runAgain(call, new AbortController().signal);
++    expect(outcome).toMatchObject({ status: 'unknown' });
++    expect(ctx.h.approvals.raised.at(-1)?.details.rows[0]?.value).toBe('vault.unreadable');
++    t.db.write((tx) => tx.conn.prepare('delete from tool_call_sealed_args').run());
++    await ctx.h.pipeline.runAgain(call, new AbortController().signal);
++    expect(ctx.h.approvals.raised.at(-1)?.options).toEqual(['happened', 'skip']);
++    expect(ctx.s.spy.calls).toEqual([]);
++    // The user can still say what happened.
++    expect(ctx.h.pipeline.resolveUnknown(call.stepId, 'skip').status).toBe('skipped');
++  });
++
++  it('no vault: the exact args are kept in memory for this process only', async () => {
++    const ctx = setup(false);
++    const call = await unknownCall(ctx, CURL);
++    expect(sealedRows()).toEqual([]);
++    expect(ctx.h.pipeline.replayArgs(call.stepId)).toEqual({ kind: 'ok', args: { id: CURL } });
++  });
++
++  it('args that redaction does not change are replayed from args_json, nothing sealed', async () => {
++    const ctx = setup();
++    const call = await unknownCall(ctx, 'plain');
++    expect(sealedRows()).toEqual([]);
++    expect(ctx.h.pipeline.replayArgs(call.stepId)).toEqual({ kind: 'ok', args: { id: 'plain' } });
++  });
++});
++
++describe('a resumed approval runs the exact args (adv-m3 round 2 tools N7)', () => {
++  it('awaiting at restart, handed the redacted copy: runs the call that was approved', async () => {
++    const s = testSpecs();
++    const sealing = fakeSealer();
++    const h = toolHarness(t, {
++      specs: [s.write],
++      sealer: sealing.sealer,
++      decide: () => ({ decision: 'ask', reasonCodes: ['mode_ask'] }),
++    });
++    const call = h.call('note', { id: CURL });
++    const first = new AbortController();
++    const run = h.pipeline.run(call, first.signal);
++    await vi.waitFor(() => expect(h.approvals.raised).toHaveLength(1));
++    first.abort('quit');
++    await run;
++    const redacted = JSON.parse(String(h.row(call.stepId)?.args_json)) as Record<string, unknown>;
++    expect(JSON.stringify(redacted)).not.toContain(TOKEN);
++    const resumed = h.pipeline.run({ ...call, args: redacted }, new AbortController().signal);
++    h.approvals.answer(h.approvals.raised[0]?.approvalId ?? '', 'allow-once');
++    expect(await resumed).toMatchObject({ status: 'done' });
++    expect(s.spy.calls).toEqual([{ name: 'note', id: CURL }]);
++  });
++
++  it('awaiting with the vault locked: allowed, it fails vault.locked and never runs other args', async () => {
++    const s = testSpecs();
++    const sealing = fakeSealer();
++    const h = toolHarness(t, {
++      specs: [s.write],
++      sealer: sealing.sealer,
++      decide: () => ({ decision: 'ask', reasonCodes: ['mode_ask'] }),
++    });
++    const call = h.call('note', { id: CURL });
++    const first = new AbortController();
++    const run = h.pipeline.run(call, first.signal);
++    await vi.waitFor(() => expect(h.approvals.raised).toHaveLength(1));
++    first.abort('quit');
++    await run;
++    sealing.state.locked = true;
++    const resumed = h.pipeline.run(call, new AbortController().signal);
++    h.approvals.answer(h.approvals.raised[0]?.approvalId ?? '', 'allow-once');
++    expect(await resumed).toMatchObject({ status: 'failed', errorCode: 'vault.locked' });
++    expect(s.spy.calls).toEqual([]);
++  });
++});
+diff --git a/src/core/tools/pipeline/replay.ts b/src/core/tools/pipeline/replay.ts
+new file mode 100644
+index 0000000..0c8e876
+--- /dev/null
++++ b/src/core/tools/pipeline/replay.ts
+@@ -0,0 +1,144 @@
++import { Buffer } from 'node:buffer';
++import { createHash } from 'node:crypto';
++import * as z from 'zod';
++import type { Db, WriteTx } from '../../db';
++import type { Clock } from '../../kernel';
++import type { ReplayArgs, ToolArgsSealer } from '../ports';
++import { canonicalJson } from './calls';
++
++/**
++ * The exact arguments a call is replayed with (L08 §5.6 "Replay"; adv-m3 round 2 tools N7).
++ * `args_json` is what is stored and shown: redacted, and `{truncated:true}` above 64 KB. A call
++ * that may be replayed (`ask`, or in an unknown set) whose `args_json` is not its exact canonical
++ * args keeps them sealed under the vault in `tool_call_sealed_args`, bound to its step id; without
++ * a vault that can seal they are kept in memory only (lost on restart). A replay reads them back
++ * and checks them against `args_digest`; it never runs the redacted copy. The sealed row is
++ * deleted when the call concludes (`done`, `failed`, `cancelled`, `skipped`) or its run ends.
++ */
++
++const PURPOSE_ROW = z.object({ args_json: z.string(), args_digest: z.string() });
++const SEALED_ROW = z.object({ key_id: z.string(), sealed: z.instanceof(Buffer) });
++const ArgsSchema = z.record(z.string(), z.unknown());
++
++/** In-memory fallback entries kept at most (oldest dropped). */
++const MAX_MEMORY = 256;
++const CONCLUDED = "('done', 'failed', 'cancelled', 'skipped')";
++const ENDED_RUNS = "('completed', 'failed', 'cancelled')";
++
++const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
++
++export interface ReplayStore {
++  /** In the call's recording transaction: keeps its exact args when `args_json` is not them. */
++  keep(tx: WriteTx, stepId: string, args: unknown, argsJson: string): void;
++  /** The exact args of a recorded call, verified against its `args_digest`. */
++  read(stepId: string): ReplayArgs;
++  /** True when a replay source exists (exact `args_json`, a sealed row, or memory). */
++  available(stepId: string): boolean;
++  /** Drops what concluded calls and ended runs keep (also run at boot). */
++  sweep(tx: WriteTx): void;
++}
++
++function exactFrom(json: string, digest: string): Record<string, unknown> | null {
++  let parsed: unknown;
++  try {
++    parsed = JSON.parse(json);
++  } catch {
++    return null;
++  }
++  const args = ArgsSchema.safeParse(parsed);
++  if (!args.success || sha256(canonicalJson(args.data)) !== digest) return null;
++  return args.data;
++}
++
++export function createReplayStore(deps: {
++  db: Db;
++  clock: Clock;
++  sealer?: ToolArgsSealer | undefined;
++}): ReplayStore {
++  const memory = new Map<string, string>();
++  const c = deps.db.conn;
++  const callRow = c.prepare('select args_json, args_digest from tool_calls where step_id = ?');
++  const sealedRow = c.prepare('select key_id, sealed from tool_call_sealed_args where step_id = ?');
++
++  const remember = (stepId: string, json: string) => {
++    memory.delete(stepId);
++    memory.set(stepId, json);
++    while (memory.size > MAX_MEMORY) {
++      const oldest = memory.keys().next();
++      if (oldest.done) break;
++      memory.delete(oldest.value);
++    }
++  };
++
++  const sealedOf = (stepId: string) => {
++    const raw: unknown = sealedRow.get(stepId);
++    const parsed = SEALED_ROW.safeParse(raw);
++    return parsed.success ? { keyId: parsed.data.key_id, sealed: parsed.data.sealed } : null;
++  };
++
++  return {
++    keep(tx, stepId, args, argsJson) {
++      const exact = canonicalJson(args);
++      if (exact === argsJson) return;
++      const sealed = deps.sealer?.seal(stepId, exact) ?? null;
++      if (sealed === null) {
++        remember(stepId, exact);
++        return;
++      }
++      tx.conn
++        .prepare(
++          `insert into tool_call_sealed_args (step_id, key_id, sealed, created_at)
++           values (?, ?, ?, ?) on conflict (step_id) do update
++             set key_id = excluded.key_id, sealed = excluded.sealed`,
++        )
++        .run(stepId, sealed.keyId, sealed.sealed, deps.clock.now());
++    },
++    read(stepId) {
++      const row = PURPOSE_ROW.safeParse(callRow.get(stepId));
++      if (!row.success) return { kind: 'unavailable', code: 'vault.unreadable' };
++      const digest = row.data.args_digest;
++      const direct = exactFrom(row.data.args_json, digest);
++      if (direct) return { kind: 'ok', args: direct };
++      const kept = memory.get(stepId);
++      const fromMemory = kept === undefined ? null : exactFrom(kept, digest);
++      if (fromMemory) return { kind: 'ok', args: fromMemory };
++      const sealed = sealedOf(stepId);
++      if (!sealed || !deps.sealer) return { kind: 'unavailable', code: 'vault.unreadable' };
++      const opened = deps.sealer.open(stepId, sealed);
++      if (opened.kind === 'locked') return { kind: 'unavailable', code: 'vault.locked' };
++      const args = opened.kind === 'ok' ? exactFrom(opened.json, digest) : null;
++      return args ? { kind: 'ok', args } : { kind: 'unavailable', code: 'vault.unreadable' };
++    },
++    available(stepId) {
++      const row = PURPOSE_ROW.safeParse(callRow.get(stepId));
++      if (!row.success) return false;
++      if (exactFrom(row.data.args_json, row.data.args_digest)) return true;
++      return memory.has(stepId) || sealedOf(stepId) !== null;
++    },
++    sweep(tx) {
++      tx.conn
++        .prepare(
++          `delete from tool_call_sealed_args where step_id in (
++             select c.step_id from tool_calls c left join runs r on r.id = c.run_id
++              where c.status in ${CONCLUDED} or r.id is null or r.status in ${ENDED_RUNS})`,
++        )
++        .run();
++      if (memory.size === 0) return;
++      const status = tx.conn.prepare(
++        `select c.status as call, r.status as run from tool_calls c
++           left join runs r on r.id = c.run_id where c.step_id = ?`,
++      );
++      for (const stepId of [...memory.keys()]) {
++        const s = status.get(stepId) as { call: string; run: string | null } | undefined;
++        if (
++          !s ||
++          ['done', 'failed', 'cancelled', 'skipped'].includes(s.call) ||
++          s.run === null ||
++          ['completed', 'failed', 'cancelled'].includes(s.run)
++        ) {
++          memory.delete(stepId);
++        }
++      }
++    },
++  };
++}
+diff --git a/src/core/tools/pipeline/step.test.ts b/src/core/tools/pipeline/step.test.ts
+index a58ad3a..cb001e4 100644
+--- a/src/core/tools/pipeline/step.test.ts
++++ b/src/core/tools/pipeline/step.test.ts
+@@ -243,9 +243,11 @@ describe('an aborted call never overlaps its own retry (adv-m3 tools #10)', () =
+     const again = h.pipeline.runAgain(call, new AbortController().signal);
+     await ticks();
+     t.clock.advance(30_000);
+-    await expect(again).rejects.toMatchObject({ code: 'run.invalid_transition' });
++    // Not a log line (round 2 N7): the call stays unknown and the user is asked again.
++    expect(await again).toMatchObject({ status: 'unknown' });
+     expect(started).toEqual(['x']); // never a second execution beside the first
+     expect(h.approvals.raised).toHaveLength(2); // asked again
++    expect(h.approvals.raised[1]?.details.rows[0]?.value).toBe('run.invalid_transition');
+ 
+     finishFirst?.();
+     await new Promise((r) => setImmediate(r));
+@@ -255,7 +257,7 @@ describe('an aborted call never overlaps its own retry (adv-m3 tools #10)', () =
+     expect(await retry).toMatchObject({ status: 'done' });
+   });
+ 
+-  it('run_again with other arguments is refused', async () => {
++  it('run_again never runs other arguments: it replays the recorded call', async () => {
+     const { s, h } = setup();
+     const ac = new AbortController();
+     const call = h.call('fake_send', { id: 'a' });
+@@ -263,9 +265,12 @@ describe('an aborted call never overlaps its own retry (adv-m3 tools #10)', () =
+     await vi.waitFor(() => expect(s.spy.calls.length).toBeGreaterThan(0));
+     ac.abort('quit');
+     expect(await run).toMatchObject({ status: 'unknown' });
+-    await expect(
+-      h.pipeline.runAgain({ ...call, args: { id: 'b' } }, new AbortController().signal),
+-    ).rejects.toMatchObject({ code: 'run.invalid_transition' });
++    s.spy.calls.length = 0;
++    s.spy.release.length = 0;
++    const again = h.pipeline.runAgain({ ...call, args: { id: 'b' } }, new AbortController().signal);
++    await vi.waitFor(() => expect(s.spy.calls).toEqual([{ name: 'fake_send', id: 'a' }]));
++    s.spy.release.forEach((r) => r());
++    await again;
+   });
+ });
+ 
+diff --git a/src/core/tools/ports.ts b/src/core/tools/ports.ts
+index 4e45c31..96fe67a 100644
+--- a/src/core/tools/ports.ts
++++ b/src/core/tools/ports.ts
+@@ -1,6 +1,7 @@
+ import type { ApprovalAnswer } from '@koda/contracts/entities/approval';
+ import type { SessionEventType } from '@koda/contracts/entities/session-events';
+ import type { ToolCallState, ToolClass, ToolDefinitionView } from '@koda/contracts/entities/tool';
++import type { Buffer } from 'node:buffer';
+ import type { WriteTx } from '../db';
+ import type { Approvals, Decision, DecisionInput, RaiseApprovalInput } from '../guardrails';
+ import type { RuleFields } from '@koda/contracts/entities/guardrails';
+@@ -52,6 +53,27 @@ export interface ToolPipeline {
+   run(call: ToolCallRequest, signal: AbortSignal): Promise<ToolCallOutcome>;
+ }
+ 
++/**
++ * The exact arguments of a recorded call, for replay (`run_again`, Retry, a resumed approval;
++ * L08 §5.6 "Replay", adv-m3 round 2 tools N7): `args_json` is redacted (and `{truncated:true}`
++ * above 64 KB), so the pipeline keeps the exact validated args sealed under the vault, bound to
++ * the step. `unavailable`: the vault is locked (`vault.locked`) or the sealed args are gone
++ * (`vault.unreadable`); the call is never replayed with other arguments.
++ */
++export type ReplayArgs =
++  | { kind: 'ok'; args: Record<string, unknown> }
++  | { kind: 'unavailable'; code: 'vault.locked' | 'vault.unreadable' };
++
++/** M: sealing of a call's exact args (L03 §5.1 "Bound values"); faked in tests. */
++export interface ToolArgsSealer {
++  /** `null` when nothing can be sealed now (no vault, or locked). */
++  seal(stepId: string, exactJson: string): { keyId: string; sealed: Buffer } | null;
++  open(
++    stepId: string,
++    sealed: { keyId: string; sealed: Buffer },
++  ): { kind: 'ok'; json: string } | { kind: 'locked' } | { kind: 'gone' };
++}
++
+ /** U: pending `ask_user` / `request_decision` requests (L08 §2.5). */
+ export interface AgentInputs {
+   cancelForRun(runId: string, tx: WriteTx): number;
+diff --git a/src/core/tools/testing/harness.ts b/src/core/tools/testing/harness.ts
+index 58b2b8d..ba9f4e2 100644
+--- a/src/core/tools/testing/harness.ts
++++ b/src/core/tools/testing/harness.ts
+@@ -11,7 +11,7 @@ import { fakeApprovals, fakeBlobs, fakeCovered, fakeGuardrails, fakeTaint } from
+ import { fakeSessionLog, seedRun, type TestDb } from './run';
+ import { fakeScopes, scriptedSpawner, type ScriptedChild } from './spawner';
+ import type { Decision, DecisionInput } from '../../guardrails';
+-import type { ToolCallRequest } from '../ports';
++import type { ToolArgsSealer, ToolCallRequest } from '../ports';
+ 
+ /**
+  * Test-only (imported by `*.test.ts` alone): the registry and the pipeline wired to the fakes of
+@@ -23,6 +23,8 @@ export interface HarnessOptions {
+   decide?: (input: DecisionInput) => Partial<Decision>;
+   faults?: readonly FaultPoint[];
+   script?: (child: ScriptedChild) => void;
++  /** M's sealing of replayable args; absent: kept in memory (no vault). */
++  sealer?: ToolArgsSealer;
+ }
+ 
+ export function toolHarness(t: TestDb, options: HarnessOptions = {}) {
+@@ -68,6 +70,7 @@ export function toolHarness(t: TestDb, options: HarnessOptions = {}) {
+     scopes: scopes.scopes,
+     results,
+     redactor,
++    sealer: options.sealer,
+   });
+   let n = 0;
+   const call = (toolName: string, args: unknown): ToolCallRequest => ({
+diff --git a/src/core/tools/testing/ports.ts b/src/core/tools/testing/ports.ts
+index a554473..ae677e8 100644
+--- a/src/core/tools/testing/ports.ts
++++ b/src/core/tools/testing/ports.ts
+@@ -2,8 +2,11 @@ import type { ApprovalAnswer } from '@koda/contracts/entities/approval';
+ import type { ToolClass } from '@koda/contracts/entities/tool';
+ import type { Decision, DecisionInput, RaiseApprovalInput } from '../../guardrails';
+ import type { IdGenerator } from '../../kernel';
++import { Buffer } from 'node:buffer';
++import { createBoundSealer } from '../../secrets';
+ import type {
+   ToolApprovals,
++  ToolArgsSealer,
+   ToolBlobs,
+   ToolCoveredWrites,
+   ToolGuardrails,
+@@ -119,3 +122,35 @@ export function fakeBlobs(t: TestDb) {
+   };
+   return { blobs, bytes };
+ }
++
++/**
++ * M's sealing of replayable args over the real bound sealer with a test key: `locked` and `lost`
++ * (the key gone, as after a vault reset) are switched by the test.
++ */
++export function fakeSealer() {
++  const state = { locked: false, lost: false };
++  const key = Buffer.alloc(32, 7);
++  let n = 0;
++  const bound = createBoundSealer(
++    {
++      state: () => (state.locked ? 'locked' : 'unlocked'),
++      activeKey: () => ({ id: 'vk_test', key }),
++      keyFor: (id) => (id === 'vk_test' && !state.lost ? key : undefined),
++    },
++    (size) => Buffer.alloc(size, (n += 1)),
++  );
++  const sealer: ToolArgsSealer = {
++    seal(stepId, exactJson) {
++      const sealed = bound.seal('tool-call-args', stepId, exactJson);
++      return sealed === null ? null : { keyId: sealed.keyId, sealed: sealed.packed };
++    },
++    open(stepId, sealed) {
++      const opened = bound.open('tool-call-args', stepId, {
++        keyId: sealed.keyId,
++        packed: sealed.sealed,
++      });
++      return opened.kind === 'ok' ? { kind: 'ok', json: opened.value } : opened;
++    },
++  };
++  return { sealer, state };
++}
+diff --git a/src/renderer/src/shared/i18n/locales/en.json b/src/renderer/src/shared/i18n/locales/en.json
+index e66f3fc..6d19109 100644
+--- a/src/renderer/src/shared/i18n/locales/en.json
++++ b/src/renderer/src/shared/i18n/locales/en.json
+@@ -371,6 +371,9 @@
+     "rule_not_saved_vault_locked": "Rule not saved: the vault is locked. This time only.",
+     "detail": {
+       "target": "Target"
++    },
++    "outcomeUnknown": {
++      "runAgainRefused": "Run again did not run"
+     }
+   },
+   "guardrails": {
+diff --git a/src/renderer/src/shared/i18n/locales/pt-BR.json b/src/renderer/src/shared/i18n/locales/pt-BR.json
+index d55c29e..03ef9a5 100644
+--- a/src/renderer/src/shared/i18n/locales/pt-BR.json
++++ b/src/renderer/src/shared/i18n/locales/pt-BR.json
+@@ -371,6 +371,9 @@
+     "rule_not_saved_vault_locked": "Regra não salva: o cofre está trancado. Só desta vez.",
+     "detail": {
+       "target": "Alvo"
++    },
++    "outcomeUnknown": {
++      "runAgainRefused": "Executar de novo não rodou"
+     }
+   },
+   "guardrails": {
+-- 
+2.43.0
+

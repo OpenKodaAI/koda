@@ -1,0 +1,275 @@
+{
+  "title": "Relatórios",
+  "tabs": {
+    "overview": "Visão geral",
+    "models": "Modelos",
+    "agents": "Agentes",
+    "sessions": "Sessões",
+    "limits": "Limites"
+  },
+  "range": {
+    "label": "Período",
+    "24h": "24h",
+    "7d": "7d",
+    "30d": "30d",
+    "90d": "90d"
+  },
+  "filters": {
+    "label": "Filtrar",
+    "agent": "Agente",
+    "model": "Modelo",
+    "project": "Projeto",
+    "all": "Todos",
+    "clear": "Limpar filtros",
+    "count": "{{count}} filtros",
+    "noProject": "Sem projeto"
+  },
+  "export": {
+    "csv": "Exportar como CSV",
+    "png": "Exportar gráfico como PNG",
+    "done": "{{file}} exportado",
+    "failed": "Não foi possível salvar o arquivo. Tente de novo.",
+    "rows_one": "{{count}} chamada",
+    "rows_other": "{{count}} chamadas",
+    "truncated": "As chamadas mais antigas deste período já foram apagadas e não estão no arquivo."
+  },
+  "stats": {
+    "tokens": "Tokens",
+    "requests": "Requisições",
+    "cacheHit": "Acerto de cache",
+    "cacheHint": "dos tokens de entrada vieram do cache",
+    "activeAgents_one": "{{count}} agente ativo",
+    "activeAgents_other": "{{count}} agentes ativos",
+    "vs": {
+      "24h": "vs. 24 horas anteriores",
+      "7d": "vs. 7 dias anteriores",
+      "30d": "vs. 30 dias anteriores",
+      "90d": "vs. 90 dias anteriores"
+    },
+    "billed": "Cobrado",
+    "equivalent": "{{cost}} a preços de API (estimativa)"
+  },
+  "usage": {
+    "title": "Uso ao longo do tempo",
+    "input": "Entrada",
+    "output": "Saída",
+    "cached": "Cache",
+    "requests": "Requisições",
+    "total": {
+      "tokens": "{{value}} tokens no período",
+      "requests": "{{value}} requisições no período",
+      "billed": "{{value}} cobrados no período",
+      "equivalent": "{{value}} a preços de API no período (estimativa)"
+    },
+    "metric": {
+      "label": "Métrica",
+      "tokens": "Tokens",
+      "requests": "Requisições",
+      "billed": "Cobrado",
+      "equivalent": "Preço de API"
+    },
+    "billed": "Cobrado",
+    "equivalent": "A preços de API (estimativa)"
+  },
+  "overview": {
+    "costByModel": "Custo por modelo",
+    "costByAgent": "Custo por agente",
+    "total": "total",
+    "activity": "Atividade",
+    "activityHint": "Quando seus agentes trabalham, por dia da semana e hora",
+    "activityValue": "{{value}} do pico",
+    "less": "Menos",
+    "more": "Mais"
+  },
+  "models": {
+    "other": "Mais {{count}}"
+  },
+  "budget": {
+    "title": "Orçamento mensal",
+    "set": "Definir orçamento",
+    "of": "de {{limit}}",
+    "valueText": "{{spent}} de {{limit}} gastos",
+    "limit": "Limite",
+    "projected": "Projeção do mês",
+    "left": "Disponível",
+    "overWarning": "Nesse ritmo, você vai passar do limite em {{amount}}.",
+    "dialog": {
+      "title": "Orçamento mensal",
+      "description": "O Koda avisa perto do limite. Ao atingi-lo, novos trabalhos esperam o próximo mês ou um limite maior.",
+      "amount": "Limite",
+      "invalid": "Informe um valor maior que zero.",
+      "hint": "Projeção para este mês: {{projected}}",
+      "perMonth": "/ mês",
+      "suggested": "Sugerido · {{amount}}",
+      "saved": "Orçamento definido em {{amount}} por mês",
+      "hintUnknown": "Ainda não há dados suficientes para uma projeção.",
+      "basis": {
+        "label": "O que conta",
+        "billable": "Cobrado nas chaves de API",
+        "equivalent": "Assinaturas a preços de API"
+      },
+      "turnOff": "Desativar",
+      "removed": "Orçamento mensal desativado"
+    },
+    "projectedShort": "Projeção",
+    "none": "Nenhum orçamento mensal definido.",
+    "kind": {
+      "billed": "Cobrado neste mês",
+      "equivalent": "A preços de API neste mês (estimativa)"
+    }
+  },
+  "detail": {
+    "chartLabel": "Uso de {{name}} ao longo do tempo"
+  },
+  "table": {
+    "model": "Modelo",
+    "agent": "Agente",
+    "requests": "Requisições",
+    "tokens": "Tokens",
+    "input": "Entrada",
+    "output": "Saída",
+    "cached": "Cache",
+    "share": "Fatia",
+    "trend": "Tendência",
+    "billed": "Cobrado",
+    "equivalent": "Preço de API (est.)",
+    "newTrend": "Novo"
+  },
+  "sessions": {
+    "search": "Buscar sessões",
+    "statusLabel": "Status",
+    "count_one": "{{count}} sessão",
+    "count_other": "{{count}} sessões",
+    "empty": "Nenhuma sessão encontrada",
+    "status": {
+      "all": "Todas",
+      "running": "Em andamento",
+      "completed": "Concluídas",
+      "failed": "Com falha",
+      "stopped": "Interrompidas"
+    },
+    "columns": {
+      "title": "Sessão",
+      "agent": "Agente",
+      "model": "Modelo",
+      "started": "Início",
+      "duration": "Duração",
+      "tokens": "Tokens",
+      "status": "Status"
+    },
+    "drawer": {
+      "description": "Sessão executada por {{agent}}",
+      "openAgent": "Abrir {{agent}}",
+      "steps": "Etapas",
+      "billed": "{{cost}} cobrados",
+      "noSteps": "As etapas desta sessão não estão mais guardadas.",
+      "overhead": "Fora das etapas"
+    },
+    "badge": {
+      "running": "Em andamento",
+      "completed": "Concluída",
+      "failed": "Com falha",
+      "stopped": "Interrompida"
+    },
+    "countMore_one": "{{count}} sessão exibida",
+    "countMore_other": "{{count}} sessões exibidas"
+  },
+  "steps": {
+    "context": "Leitura do contexto",
+    "plan": "Planejamento",
+    "tool": "Chamadas de ferramentas",
+    "edit": "Edição de arquivos",
+    "test": "Execução de testes",
+    "reply": "Resposta"
+  },
+  "limits": {
+    "intro": "O que seus provedores informam. O Koda avisa antes de um agente atingir o limite.",
+    "empty": "Nenhum limite de uso para mostrar",
+    "emptyHint": "Conecte um provedor com plano ou limites de uso para acompanhá-los aqui.",
+    "connect": "Conectar um provedor",
+    "auth": {
+      "api-key": "Chave de API",
+      "subscription": "Assinatura",
+      "local": "Local"
+    },
+    "used": "{{value}} usado",
+    "remaining": "{{value}} restante",
+    "resets": "Renova em {{time}}",
+    "alert": "Me avisar em",
+    "history_one": "Uso no último período",
+    "history_other": "Uso nos últimos {{count}} períodos",
+    "notReported": "Uso não informado",
+    "asOf": "Atualizado {{time}}",
+    "alertFor": "Me avisar sobre {{name}}",
+    "thresholdFor": "Limite do alerta para {{name}}"
+  },
+  "empty": {
+    "title": "Nenhum uso neste período",
+    "hint": "Seus agentes andaram quietos. Tente um período maior.",
+    "filtered": "Nada corresponde a esses filtros no período.",
+    "widen": "Mostrar 90 dias"
+  },
+  "panel": {
+    "byProject": "Por projeto",
+    "topSessions": "Sessões recentes mais caras",
+    "pricesNote": "Os custos usam o preço de tabela de cada modelo.",
+    "models": "Modelos"
+  },
+  "commands": {
+    "go": "Ir para Relatórios",
+    "budget": "Definir orçamento mensal"
+  },
+  "loading": "Fazendo as contas…",
+  "plans": {
+    "title": "Planos e API",
+    "payg": "Pago por uso",
+    "local": "Sem cobrança",
+    "limit": "Limite {{label}} usado",
+    "billed": "{{cost}} cobrados nas chaves de API",
+    "entered": "{{cost}} nos preços de plano que você informou",
+    "price": "{{price}}/mês, informado por você",
+    "notSet": "preço não definido",
+    "limitUnknown": "Uso do limite desconhecido",
+    "equivalent": "{{cost}} a preços de API"
+  },
+  "spend": {
+    "share": "{{share}} do custo",
+    "tokens": "{{tokens}} tokens",
+    "total": "Total",
+    "daily": {
+      "billed": "Cobrado por dia",
+      "equivalent": "Preço de API por dia (estimativa)"
+    }
+  },
+  "unknown": "Desconhecido",
+  "projection_not_enough_data": "Dados insuficientes",
+  "failed": {
+    "title": "Não foi possível carregar o relatório"
+  },
+  "names": {
+    "system": "Koda (sem agente)",
+    "deletedAgent": "Agente excluído",
+    "noModel": "Sem modelo",
+    "removedProject": "Projeto removido",
+    "device": "Neste computador",
+    "removedProvider": "Provedor removido"
+  },
+  "basis": {
+    "label": "Tipo de custo",
+    "billed": "Cobrado nas chaves de API",
+    "equivalent": "Trabalho da assinatura a preços de API, uma estimativa"
+  },
+  "notes": {
+    "unpriced_one": "{{count}} chamada sem preço",
+    "unpriced_other": "{{count}} chamadas sem preço",
+    "estimated_one": "{{count}} estimada",
+    "estimated_other": "{{count}} estimadas",
+    "cliTurns_one": "{{count}} turno de CLI",
+    "cliTurns_other": "{{count}} turnos de CLI",
+    "explain": {
+      "unpriced": "Chamadas sem preço ficam fora do valor, por isso o ≥.",
+      "estimated": "Uma chamada estimada tem os tokens calculados pelo Koda, não informados pelo provedor.",
+      "cliTurns": "Cada turno de CLI conta como uma requisição."
+    }
+  }
+}

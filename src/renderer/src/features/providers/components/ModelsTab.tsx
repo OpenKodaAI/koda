@@ -1,0 +1,88 @@
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ProviderIcon } from '@/design-system/brands';
+import { EmptyState, PageBody, PageToolbar } from '@/design-system/primitives';
+import { Mascot } from '@/design-system/mascots';
+import {
+  emptyFilter,
+  filterModels,
+  sortModels,
+  type ModelFilter,
+  type ModelSort,
+} from '../lib/models';
+import { useProviderList } from '../lib/data';
+import { allModels } from '../store';
+import { ModelFilters } from './ModelFilters';
+import { ModelRow } from './ModelRow';
+
+const puzzled = { seed: 'models-none', shape: 'bean', hue: 'sky', accessory: 'none' } as const;
+
+/** Every model, grouped under its provider, with search, filters and sort. */
+export function ModelsTab() {
+  const { t } = useTranslation('providers');
+  const providers = useProviderList();
+  const [filter, setFilter] = useState<ModelFilter>(emptyFilter);
+  const [sort, setSort] = useState<ModelSort>({ key: 'name', direction: 'asc' });
+
+  const rows = useMemo(() => {
+    const names = Object.fromEntries(providers.map((provider) => [provider.id, provider.name]));
+    return sortModels(filterModels(allModels(providers), filter, names), sort);
+  }, [providers, filter, sort]);
+  const groups = providers
+    .map((provider) => ({
+      provider,
+      models: rows.filter((model) => model.providerId === provider.id),
+    }))
+    .filter((group) => group.models.length > 0);
+
+  return (
+    <>
+      <PageToolbar className="h-12 [scrollbar-width:none] overflow-x-auto [&>*]:shrink-0">
+        <ModelFilters
+          providers={providers}
+          filter={filter}
+          onFilterChange={setFilter}
+          sort={sort}
+          onSortChange={setSort}
+          // The tab already shows the total; the toolbar only counts a filtered list.
+          count={rows.length < allModels(providers).length ? rows.length : undefined}
+        />
+      </PageToolbar>
+      <PageBody maxWidth="md" className="@container flex flex-col gap-8 px-8 pt-6 pb-12">
+        {groups.length === 0 ? (
+          <EmptyState
+            icon={<Mascot spec={puzzled} mood="thinking" size="xl" />}
+            title={t('models.noMatch')}
+            description={t('models.noMatchHint')}
+          />
+        ) : (
+          groups.map(({ provider, models }) => (
+            <section
+              key={provider.id}
+              aria-labelledby={`models-${provider.id}`}
+              className="flex flex-col gap-1"
+            >
+              <h2
+                id={`models-${provider.id}`}
+                className="flex items-center gap-2 text-sm font-medium text-fg-secondary"
+              >
+                <ProviderIcon brand={provider.brand} size={16} label={null} color />
+                {provider.name}
+                {provider.status !== 'connected' ? (
+                  <span className="text-xs font-normal text-fg-muted">
+                    {t(`models.groupStatus.${provider.status}`)}
+                  </span>
+                ) : null}
+              </h2>
+              <ul className="flex flex-col">
+                {models.map((model) => (
+                  <ModelRow key={model.id} model={model} provider={provider} />
+                ))}
+              </ul>
+            </section>
+          ))
+        )}
+      </PageBody>
+    </>
+  );
+}

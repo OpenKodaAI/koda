@@ -1,75 +1,111 @@
-# Koda Repository Guide
+# Koda — guide for AI coding agents
 
-Operational guide for any coding agent working in this repository.
+Koda is an open source desktop app (Electron, macOS + Windows) for working with a team of AI agents.
+A headless **Core** process owns all data and work, and the UI reaches it through a typed contract.
+Both are complete for a first release. What is left needs real accounts, machines and signing keys:
+`docs/plan/m11-work-breakdown.md` §6 and `docs/testing/manual-checklist.md`.
 
-This repository is inside the root Obsidian Vault named `Koda`. Before asking
-the user to repeat context, read the root workspace memory:
+Read before changing anything:
+
+| You are touching             | Read                                                            |
+| ---------------------------- | --------------------------------------------------------------- |
+| anything                     | this file, then `docs/spec/logic/L00-overview.md`               |
+| a logic area                 | its `docs/spec/logic/Lxx-*.md` (index in L00 §7)                |
+| a screen                     | `docs/spec/NN-*.md`, `docs/design-system.md`, `CONTRIBUTING.md` |
+| architecture or a dependency | `docs/architecture.md`, `docs/adr/`                             |
+| packages, updates, a release | `docs/release.md`, `docs/spec/logic/L29-packaging-release.md`   |
+
+## Commands
 
 ```bash
-obsidian vault=Koda read path="00_Index/Koda Workspace.md"
-obsidian vault=Koda read path="60_Memory/Agent Operating Memory.md"
-obsidian vault=Koda read path="60_Memory/User Preferences.md"
-obsidian vault=Koda read path="60_Memory/Project Memory.md"
-obsidian vault=Koda search query="<topic>" limit=10
+pnpm install
+pnpm check         # typecheck + lint + unit tests — must pass before you say work is done
+pnpm test          # unit tests only (Vitest: `web` project in jsdom, `node` project for Core, contracts, lint rules)
+pnpm test:contract # contract suites in test/contract/**/*.contract.ts against the mock Core (Vitest `contract`)
+pnpm test:contract:real # build + build:web, then the same suites against the mock AND a real headless
+                   # Core over dev attach, plus the bundle checks (Vitest `contract-real`; CI `contract` job)
+                   # (builds with `--mode test`, which turns on __KODA_TEST_HOOKS__)
+pnpm test:ssh      # hosts against OpenSSH in a container (needs Docker; skipped without it, CI job `ssh`);
+                   # `pnpm test:ssh:windows` runs only on the hosted runner of the CI job `ssh-windows`
+pnpm test:smoke    # opt-in calls to real vendors with real keys (L28 §5.8); never in CI or `pnpm check`
+pnpm catalogue:update # refresh the committed models.dev snapshot in resources/ (by hand, then commit)
+pnpm contract:top-commands # renderer call-site counts behind test/contract/behaviour.list.json
+                   # (`--write` updates the list, `--check` fails when it is stale)
+pnpm build:relay   # pack the relay of L24 §5.8 into release/ (`-- --shell DIR` names the phone's app)
+pnpm test:relay    # tests of the relay, packed and in front of a composed Core
+pnpm e2e           # Playwright against the web build (mock transport)
+pnpm build:pwa     # the app of the phone in out/pwa, for the Core and the relay (L30 §5.12, ADR 0196)
+pnpm e2e:pwa       # that app under Playwright's phone profile: real headless Core, packed relay, test CA
+pnpm e2e:electron  # Electron smoke test: real Core, port handover, reload, Core restart
+                   # (Linux: `xvfb-run -a pnpm e2e:electron`; the app runs with --no-sandbox)
+pnpm dev:web       # UI in the browser on mock data (`?seed=empty`, `?live=off`, `?latency=`, `?fail=`)
+pnpm dev:core      # headless Core serving dev attach on 127.0.0.1:7317, data in .koda-dev-data/;
+                   # with dev:web running, open http://localhost:5173/?core=attach to use it
+pnpm dev           # full Electron app with the real Core
+pnpm package       # installers of this system in release/ (L29 §5.1). It needs the helpers of `pnpm helpers`;
+                   # KODA_PACKAGE_WITHOUT=all packs without the ones that are missing
+pnpm package:smoke # judges that package and starts it with --smoke (Linux: xvfb-run -a; --no-sandbox as root)
+pnpm audit:prod    # high and critical advisories in production dependencies
+pnpm core:info     # build, then run the headless Core once (prints system.info; --data-dir D)
+pnpm helpers       # C helpers for hosts into out/helpers (`-- linux-x64 win32-x64 --sanitize --test`)
+pnpm bundle:host   # Core bundle for a Linux host into out/host (needs Docker and `pnpm build`)
+pnpm format        # Prettier
 ```
 
-If `obsidian read` is unavailable in this agent session, use the workspace
-fallback reader instead:
+`pnpm typecheck` covers three configs: `tsconfig.node.json` (main, preload, e2e, configs),
+`tsconfig.web.json` (renderer) and `tsconfig.core.json` (Core and contracts, with
+`exactOptionalPropertyTypes`). It runs the native compiler, `typescript-native` (ADR 0195);
+`pnpm typecheck core` checks one of them. The Electron binary downloads on first use; to fetch it up front run
+`node node_modules/electron/install.js`. Core and contract tests run behind an egress guard
+(`test/setup/egress-guard.ts`): any socket to a non-loopback address fails. Use `test/fake-model`
+and `test/fake-provider-http` instead of a vendor. Set `KODA_DATA_DIR` to point an unpackaged app or the
+headless Core at a throwaway data directory.
 
-```bash
-../bin/koda-vault-read "60_Memory/User Preferences.md"
+## Map
+
+```
+src/contracts/     types, Zod schemas, RPC contract, error and event catalogues. Imports nothing.
+src/core/<module>/ the Core: plain Node ESM. Never imports `electron` or anything from the renderer.
+src/main/          Electron supervisor: windows, tray, OS bridges. No business logic.
+src/preload/       hands the Core's MessagePort to the renderer.
+src/renderer/src/  the UI (see CONTRIBUTING.md for its layers).
+docs/spec/logic/   the logic spec. Code and spec must agree; change both in the same commit.
 ```
 
-Persist durable preferences, project facts, and handoffs in `60_Memory/`.
+## Rules
 
-## Read Order
+1. **Spec first.** Behaviour comes from the L-docs. If the code needs to differ, update the document
+   in the same change and say why. Structural decisions get an ADR in `docs/adr/`.
+2. **Contracts are frozen during parallel work.** `src/contracts`, `package.json`, the lockfile,
+   lint/TS configs and the API router belong to the coordinator. Need a change? Ask; do not edit.
+3. **Module shape (Core).** `index.ts` is the only public surface; `ports.ts` declares the interfaces
+   the module needs and offers; implementations of other modules are never imported — they are
+   injected in `core/api/compose.ts`. One responsibility per file, under ~250 lines.
+4. **Determinism.** Time comes from `kernel/clock`, IDs from `kernel/ids`, randomness from an injected
+   source. No `Date.now()`, `Math.random()` or `setTimeout` in logic code.
+5. **Every boundary validates.** RPC inputs, tool inputs, files, webhook bodies and anything from a
+   model or an external process are parsed with Zod before use.
+6. **Secrets never leave the Core.** Never log them, never put them in events, errors or RPC
+   results. Use `secret://` references. Child processes get an allow-listed environment.
+7. **No user-facing prose in the Core.** Emit message keys with params (L00 §4.5); add the strings to
+   the renderer's `en.json` and `pt-BR.json`.
+8. **Errors are `KodaError`** with a catalogued code. No bare `throw new Error` across a boundary.
+9. **Tests ship with the code**, next to it as `*.test.ts`. Core tests run in Node with a temp
+   database and the fake clock; model calls use the deterministic fake model. Test behaviour and
+   state machines, not implementation details. A bug fix starts with a failing test.
+10. **TypeScript strict**, no `any`, no non-null assertions on external data, named exports only.
+11. **UI rules** (tokens only, i18n in both languages, primitives, a11y) are in `CONTRIBUTING.md`.
+12. **Honest numbers.** Never invent, hard-code or mock a value shown to the user in the desktop
+    build. Unknown is a valid value.
 
-Before non-trivial changes, read in this order:
+## Definition of done
 
-1. Root Obsidian memory listed above.
-2. [`README.md`](README.md) — product overview, install paths, public surface
-3. The closest module the change touches (handler, service, memory, etc.)
-4. [`apps/web/AGENTS.md`](apps/web/AGENTS.md) and [`apps/web/CLAUDE.md`](apps/web/CLAUDE.md) — UI design system & principles (mandatory for any `apps/web/` change)
+- The acceptance criteria of the L-doc section you implemented each have a passing test.
+- `pnpm check` passes; `pnpm e2e` passes when you touched the renderer.
+- No new lint suppression without a comment giving the reason.
+- Docs updated; commit message says what changed and why.
 
-Public product and contributor documentation lives in [`docs/`](docs/README.md).
+## Git
 
-## Core Invariants
-
-- [`koda/__main__.py`](koda/__main__.py) is the runtime entrypoint and registers Telegram handlers.
-- [`koda/config.py`](koda/config.py) is the central source for environment-driven behavior, prompt composition, and namespaced paths.
-- [`koda/services/queue_manager.py`](koda/services/queue_manager.py) is the orchestration spine from queued work through provider execution to response delivery.
-- Runtime prompt templates exposed to end users via `/skill` live in `koda/skills`.
-- Per-agent runtime prompt behavior is derived from control-plane documents and the compiled runtime prompt contract, not repository prompt files.
-- Setup / login / recovery contract is documented in [`docs/security/authentication.md`](docs/security/authentication.md). Changes to [`koda/control_plane/operator_auth.py`](koda/control_plane/operator_auth.py), [`koda/control_plane/password_policy.py`](koda/control_plane/password_policy.py), [`koda/control_plane/bootstrap_file.py`](koda/control_plane/bootstrap_file.py), or the web auth routes must update that document and the matching tests in the same change.
-
-## Safe Editing Rules
-
-- Trace the full request path before editing behavior. For most features that means handlers, queue orchestration, provider execution, response delivery, and tests.
-- Keep configuration changes centralized in [`koda/config.py`](koda/config.py). If you add a new setting, also update `.env.example` and the relevant docs.
-- Treat security guardrails as first-class behavior. Command blocking, approval flow, safe path handling, and read-only database rules are not optional.
-- Do not translate existing PT-BR agent-facing prompt content unless the task explicitly requires it.
-
-## Common Decision Points
-
-- New Telegram command: update the owning handler module, register it in [`koda/__main__.py`](koda/__main__.py), adjust help text if needed, and add tests.
-- New agent tool: keep [`koda/services/tool_prompt.py`](koda/services/tool_prompt.py) and [`koda/services/tool_dispatcher.py`](koda/services/tool_dispatcher.py) aligned.
-- New memory behavior: keep [`koda/memory/config.py`](koda/memory/config.py), the relevant pipeline modules, and memory tests in sync.
-- New OpenAI-compatible provider: add a builder + entry to `_PROFILE_BUILDERS` in [`koda/services/openai_compatible_runner.py`](koda/services/openai_compatible_runner.py); no new module file required.
-
-## Required Validation
-
-Run after every code change before considering the task complete:
-
-- `ruff check .`
-- `ruff format --check .`
-- `mypy koda/ --ignore-missing-imports`
-- `pytest --cov=koda --cov-report=term-missing`
-- `pnpm lint:web`
-- `pnpm test:web`
-- `pnpm build:web`
-
-When the change touches the Rust workspace, also run:
-
-- `cargo fmt --manifest-path rust/Cargo.toml --all --check`
-- `cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets -- -D warnings`
-- `cargo test --manifest-path rust/Cargo.toml --workspace`
+Small commits, one module or concern each, imperative subject (`core/db: add migration runner`).
+Never commit secrets, databases, or build output.

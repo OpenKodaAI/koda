@@ -1,0 +1,96 @@
+{
+  "title": "Inbox",
+  "filtersLabel": "Filter inbox",
+  "markAllRead": "Mark all as read",
+  "system": "Koda",
+  "filters": {
+    "all": "All",
+    "needs-you": "Needs you",
+    "mentions": "Mentions",
+    "finished": "Finished",
+    "failed": "Failed"
+  },
+  "kinds": {
+    "decision": "Decision",
+    "mention": "Mention",
+    "finished": "Finished",
+    "failed": "Failed",
+    "automation": "Automation",
+    "review": "Review",
+    "notice": "Notice"
+  },
+  "actions": {
+    "markRead": "Mark as read",
+    "markUnread": "Mark as unread",
+    "snooze": "Snooze until tomorrow",
+    "done": "Done: {{action}}"
+  },
+  "snoozed": {
+    "title": "Snoozed until {{time}}"
+  },
+  "open": {
+    "review": "Review",
+    "conversation": "Open conversation",
+    "task": "Open task",
+    "pullRequest": "Open pull request",
+    "pipeline": "Open pipeline",
+    "automation": "Open automation",
+    "item": "Open",
+    "skill": "Open skill",
+    "agent": "Open agent",
+    "integrations": "Open integrations",
+    "providers": "Open models",
+    "settings": "Open settings",
+    "reports": "Open reports"
+  },
+  "decision": {
+    "willHappen": "What will happen",
+    "youChose": "You chose",
+    "target": "Target",
+    "host": "Host",
+    "expires": "Expires",
+    "noSandbox": "Runs without a sandbox",
+    "elsewhere": "This device cannot answer this request. Answer it in Koda on your computer.",
+    "option": {
+      "allow-once": "Allow once",
+      "allow-session": "Allow for this session",
+      "always-allow": "Always allow",
+      "always-allow-host": "Allow for this run on {{host}}",
+      "deny": "Deny",
+      "continue": "Continue",
+      "stop": "Stop",
+      "extend": "Raise the limit",
+      "happened": "It happened",
+      "run_again": "Run it again",
+      "skip": "Skip it"
+    }
+  },
+  "failure": {
+    "output": "Error output"
+  },
+  "preview": {
+    "summary": "Summary",
+    "review": "Review comment",
+    "reply": "Reply in thread",
+    "details": "Details"
+  },
+  "empty": {
+    "title": "You're all caught up",
+    "description": "Decisions, mentions and results land here.",
+    "showRead": "Show earlier"
+  },
+  "commands": {
+    "goTo": "Go to inbox",
+    "markAllRead": "Mark all inbox items as read"
+  },
+  "loading": "Sorting your inbox…",
+  "times_one": "Happened {{count}} time",
+  "times_other": "Happened {{count}} times",
+  "loadFailed": "Koda could not load your inbox.",
+  "groups": {
+    "needs-you": "Needs you",
+    "failed": "Failed",
+    "news": "New",
+    "earlier": "Earlier"
+  }
+}

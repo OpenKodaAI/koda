@@ -1,0 +1,117 @@
+import { eventIterator, oc } from '@orpc/contract';
+import * as z from 'zod';
+import { AgentIdSchema as agentId, IntegrationIdSchema as id } from '../entities/agent-parts';
+import {
+  ConnectionFlowIdSchema as flowId,
+  ConnectionFlowSchema,
+  IntegrationConnectEventSchema,
+} from '../entities/connection-flows';
+import {
+  AccountIdSchema as accountId,
+  ConnectMethodSchema,
+  ConnectMethodTypeSchema,
+  ConnectModeSchema as mode,
+  ConnectionOptionsSchema,
+  IntegrationAccessSchema,
+  IntegrationActivityViewSchema,
+  IntegrationAccountViewSchema,
+  IntegrationViewSchema,
+  IntegrationDetailsSchema,
+  IntegrationGrantsViewSchema,
+} from '../entities/integrations';
+import { SecureFormIdSchema } from '../entities/vault';
+import { MessageRefSchema } from '../schemas/error';
+import { idSchema } from '../schemas/ids';
+import {
+  commandInput,
+  commandResult,
+  CursorSchema,
+  OkResultSchema,
+  page,
+  StreamIdSchema,
+  streamFrame,
+} from './common';
+const label = z.string().min(1).max(256);
+const challenge = z.string().min(1).max(512);
+const account = { id, accountId };
+const grantId = idSchema('ihg');
+const integration = commandResult(IntegrationViewSchema);
+const flow = commandResult(ConnectionFlowSchema);
+export const integrationsContract = {
+  list: oc.input(z.strictObject({})).output(z.array(IntegrationViewSchema).max(100)),
+  get: oc.input(z.strictObject({ id })).output(IntegrationDetailsSchema),
+  listActivity: oc
+    .input(
+      z.strictObject({
+        integrationId: id,
+        accountId: accountId.optional(),
+        cursor: CursorSchema.optional(),
+        limit: z.int().min(1).max(50).optional(),
+      }),
+    )
+    .output(page(IntegrationActivityViewSchema, 50)),
+  connectMethods: oc.input(z.strictObject({ id, mode })).output(z.array(ConnectMethodSchema)),
+  startConnect: oc
+    .input(
+      commandInput({
+        id,
+        mode,
+        method: ConnectMethodTypeSchema,
+        input: ConnectionOptionsSchema.optional(),
+      }).refine(
+        ({ id, method, input }) =>
+          input?.postgres === undefined || (id === 'postgres' && method === 'connection-string'),
+      ),
+    )
+    .output(flow),
+  cancelConnect: oc.input(commandInput({ flowId })).output(OkResultSchema),
+  nameAccount: oc
+    .input(commandInput({ flowId, name: label, handle: z.string().max(512) }))
+    .output(OkResultSchema),
+  setDefaultAccount: oc.input(commandInput(account)).output(integration),
+  setAccountAgents: oc
+    .input(commandInput({ ...account, agentIds: z.array(agentId) }))
+    .output(integration),
+  setAgentAccess: oc
+    .input(
+      commandInput({
+        id,
+        agentId,
+        access: IntegrationAccessSchema,
+        askFirst: z.boolean(),
+        replyInPlace: z.boolean().optional(),
+      }),
+    )
+    .output(commandResult(IntegrationGrantsViewSchema)),
+  setScopeEnabled: oc
+    .input(commandInput({ id, scopeId: label, enabled: z.boolean() }))
+    .output(
+      commandResult(IntegrationViewSchema.extend({ reconsent: z.array(accountId).optional() })),
+    ),
+  disconnectAccount: oc.input(commandInput(account)).output(integration),
+  disconnectAll: oc.input(commandInput({ id })).output(integration),
+  setAllowOnHosts: oc
+    .input(commandInput({ ...account, allow: z.boolean(), challenge: challenge.optional() }))
+    .output(
+      commandResult(
+        z.union([
+          IntegrationViewSchema,
+          z.strictObject({
+            confirmationRequired: z.literal(true),
+            message: MessageRefSchema,
+            challenge,
+          }),
+        ]),
+      ),
+    ),
+  setApiCredential: oc
+    .input(commandInput({ ...account, secretFormId: SecureFormIdSchema.nullable() }))
+    .output(commandResult(z.strictObject({ ok: z.literal(true), apiScopes: z.array(z.string()) }))),
+  authorizeHost: oc.input(commandInput({ ...account, hostId: idSchema('hst') })).output(flow),
+  revokeHostGrant: oc.input(commandInput({ ...account, grantId })).output(integration),
+  confirmHostGrantRevoked: oc.input(commandInput({ grantId })).output(OkResultSchema),
+  checkAccount: oc.input(commandInput(account)).output(commandResult(IntegrationAccountViewSchema)),
+  connectFlow: oc
+    .input(z.strictObject({ flowId, streamId: StreamIdSchema.optional() }))
+    .output(eventIterator(streamFrame(IntegrationConnectEventSchema, z.int().nonnegative()))),
+};

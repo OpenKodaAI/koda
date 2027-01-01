@@ -1,0 +1,93 @@
+From a9d3d6773fc9c7507513e64784beb6f7851f295ccc22fdb73a9bde0f5911ad9d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 11:02:25 +0000
+Subject: [PATCH 5/7] renderer/i18n: own sentences for limit.reached with
+ max_output_tokens and loop_detected
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MNYTM7HbQfKgFzUSZ5fi31
+---
+ .../src/app/data/command-feedback.test.ts     | 19 +++++++++++++++++++
+ src/renderer/src/shared/i18n/locales/en.json  |  4 ++++
+ .../src/shared/i18n/locales/pt-BR.json        |  4 ++++
+ .../src/shared/i18n/translate-message.ts      |  6 ++++++
+ 4 files changed, 33 insertions(+)
+
+diff --git a/src/renderer/src/app/data/command-feedback.test.ts b/src/renderer/src/app/data/command-feedback.test.ts
+index 3d8cf48..d9e88c4 100644
+--- a/src/renderer/src/app/data/command-feedback.test.ts
++++ b/src/renderer/src/app/data/command-feedback.test.ts
+@@ -14,6 +14,25 @@ afterEach(() => {
+   toast.mockReset();
+ });
+ 
++describe('limit.reached names its limit (adv-m3 round 2 N12)', () => {
++  it.each([
++    ['en', 'max_output_tokens', "The reply was cut off: it reached the model's output limit."],
++    ['en', 'loop_detected', 'This run stopped because it kept repeating the same step.'],
++    ['pt-BR', 'max_output_tokens', 'A resposta foi cortada: atingiu o limite de saída do modelo.'],
++    ['pt-BR', 'loop_detected', 'Esta execução parou porque ficou repetindo o mesmo passo.'],
++  ])('%s: %s has its own sentence', async (language, limit, text) => {
++    await i18n.changeLanguage(language);
++    expect(translateMessage({ key: 'limit.reached', params: { limit } })).toBe(text);
++  });
++
++  it('keeps the generic sentence for any other limit, or none', async () => {
++    await i18n.changeLanguage('en');
++    const generic = i18n.t('limit.reached', { ns: 'errors' });
++    expect(translateMessage({ key: 'limit.reached', params: { limit: 'steps' } })).toBe(generic);
++    expect(translateMessage({ key: 'limit.reached' })).toBe(generic);
++  });
++});
++
+ describe('toast store as the command sink (L30 §5.9 row 2)', () => {
+   it('translates an error code, a namespaced key and an unknown key', async () => {
+     await i18n.changeLanguage('en');
+diff --git a/src/renderer/src/shared/i18n/locales/en.json b/src/renderer/src/shared/i18n/locales/en.json
+index e66f3fc..9b48288 100644
+--- a/src/renderer/src/shared/i18n/locales/en.json
++++ b/src/renderer/src/shared/i18n/locales/en.json
+@@ -480,5 +480,9 @@
+   },
+   "answers": {
+     "dropped": "This request was closed before your answer went out, so it was not sent."
++  },
++  "runLimit": {
++    "max_output_tokens": "The reply was cut off: it reached the model's output limit.",
++    "loop_detected": "This run stopped because it kept repeating the same step."
+   }
+ }
+diff --git a/src/renderer/src/shared/i18n/locales/pt-BR.json b/src/renderer/src/shared/i18n/locales/pt-BR.json
+index d55c29e..21ee53a 100644
+--- a/src/renderer/src/shared/i18n/locales/pt-BR.json
++++ b/src/renderer/src/shared/i18n/locales/pt-BR.json
+@@ -480,5 +480,9 @@
+   },
+   "answers": {
+     "dropped": "Este pedido foi encerrado antes de a sua resposta sair, então ela não foi enviada."
++  },
++  "runLimit": {
++    "max_output_tokens": "A resposta foi cortada: atingiu o limite de saída do modelo.",
++    "loop_detected": "Esta execução parou porque ficou repetindo o mesmo passo."
+   }
+ }
+diff --git a/src/renderer/src/shared/i18n/translate-message.ts b/src/renderer/src/shared/i18n/translate-message.ts
+index d89b5ef..bdb70bf 100644
+--- a/src/renderer/src/shared/i18n/translate-message.ts
++++ b/src/renderer/src/shared/i18n/translate-message.ts
+@@ -8,6 +8,12 @@ import { i18n } from './index';
+  */
+ export function translateMessage(ref: MessageRef): string {
+   const params = { ...(ref.params ?? {}) } as Record<string, unknown>;
++  // `limit.reached` names which limit in `params.limit`: the ones that say something more than
++  // "a limit" get their own sentence (`common` → `runLimit.<limit>`); the rest keep the generic one.
++  if (ref.key === 'limit.reached' && typeof params['limit'] === 'string') {
++    const key = `runLimit.${params['limit']}`;
++    if (i18n.exists(key, { ns: 'common' })) return i18n.t(key, { ns: 'common' });
++  }
+   if (i18n.exists(ref.key, { ns: 'errors' })) return i18n.t(ref.key, { ...params, ns: 'errors' });
+   const dot = ref.key.indexOf('.');
+   if (dot > 0) {
+-- 
+2.43.0
+

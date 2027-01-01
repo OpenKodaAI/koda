@@ -1,0 +1,116 @@
+From 7f8094f407edb1b736a262620a4f655ab5dbec16c5fd0eda4727bbbfefefae59 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 11:04:01 +0000
+Subject: [PATCH 6/7] renderer/tests: status.watch window state and
+ pending-card session guard tests that fail without their fix
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MNYTM7HbQfKgFzUSZ5fi31
+---
+ .../chat/components/ChatLive.test.tsx         | 28 +++++++++++-
+ .../src/services/data/data-layer.test.ts      | 45 +++++++++++++++++++
+ 2 files changed, 72 insertions(+), 1 deletion(-)
+
+diff --git a/src/renderer/src/features/chat/components/ChatLive.test.tsx b/src/renderer/src/features/chat/components/ChatLive.test.tsx
+index f04cd74..3466aa7 100644
+--- a/src/renderer/src/features/chat/components/ChatLive.test.tsx
++++ b/src/renderer/src/features/chat/components/ChatLive.test.tsx
+@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+ import { TooltipProvider } from '@/design-system/primitives';
+ import { DataLayerProvider } from '@/services';
+ import { setDataLayerForTests } from '@/services/data/runtime';
+-import { createHarness, type Harness } from '@/services/data/test-harness';
++import { createHarness, wrapClient, type Harness } from '@/services/data/test-harness';
+ import { initI18n } from '@/shared/i18n';
+ import { resetAnswers } from '@/shared/lib/deferred-answers';
+ import { RightPanelProvider } from '@/shared/layout';
+@@ -145,6 +145,32 @@ describe('chat on the Core (L06 §9, L30 §5.9 row 13)', { timeout: 30_000 }, ()
+     expect(lists.every((input) => typeof input.sessionId === 'string')).toBe(true);
+   });
+ 
++  it('never asks for pending approvals without a session while the read point is unknown (adv-m3 #21)', async () => {
++    // The page carries no read point, so the session id only arrives with the event stream. Unguarded,
++    // the query would first list every pending approval of every conversation (no `sessionId`).
++    harness = createHarness({
++      target: 'web',
++      params: 'live=off',
++      client: (core) =>
++        wrapClient(core.client, (path, call) =>
++          path === 'messages.list'
++            ? async (input, options) => ({
++                ...((await call(input, options)) as object),
++                asOf: null,
++              })
++            : call,
++        ),
++    });
++    setDataLayerForTests(harness.layer);
++    await open('/chat/dm-sage', 'Sage');
++    await advance(2_000);
++    const lists = harness
++      .callsTo('approvals.list')
++      .map((call) => call.input as { sessionId?: string });
++    expect(lists.length).toBeGreaterThan(0);
++    expect(lists.every((input) => typeof input.sessionId === 'string')).toBe(true);
++  });
++
+   describe('Undo after answering an approval (deferred commit, L06 §5.11.1)', () => {
+     async function askApproval() {
+       const box = await open('/chat/dm-sage', 'Sage');
+diff --git a/src/renderer/src/services/data/data-layer.test.ts b/src/renderer/src/services/data/data-layer.test.ts
+index fbe6a78..5042ec9 100644
+--- a/src/renderer/src/services/data/data-layer.test.ts
++++ b/src/renderer/src/services/data/data-layer.test.ts
+@@ -185,4 +185,49 @@ describe('the window state a status.watch stream opens with (adv-m3 #20)', () =>
+     hidden.mockRestore();
+     focus.mockRestore();
+   });
++
++  // The two tests above the data layer pass with the helper alone; these two fail when the stream
++  // registry is not given the hook (`refreshInput`), which is what the Core actually receives.
++  it('a stream opened while the window is hidden and unfocused tells the Core so', async () => {
++    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
++    const focus = vi.spyOn(document, 'hasFocus').mockReturnValue(false);
++    const h = createHarness();
++    await vi.advanceTimersByTimeAsync(0);
++    h.layer.subscribeStream(
++      'status.watch',
++      { clientId: 'w', visible: true, focused: true },
++      () => {},
++    );
++    await vi.advanceTimersByTimeAsync(100);
++    const [call] = h.callsTo('status.watch');
++    expect(call?.input).toMatchObject({ clientId: 'w', visible: false, focused: false });
++    hidden.mockRestore();
++    focus.mockRestore();
++  });
++
++  it('a re-opened stream sends the state of the window now, not the one it was subscribed with', async () => {
++    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
++    const focus = vi.spyOn(document, 'hasFocus').mockReturnValue(true);
++    const h = createHarness();
++    await vi.advanceTimersByTimeAsync(0);
++    h.layer.subscribeStream(
++      'status.watch',
++      { clientId: 'w', visible: true, focused: true },
++      () => {},
++    );
++    await vi.advanceTimersByTimeAsync(100);
++    expect(h.callsTo('status.watch')[0]?.input).toMatchObject({ visible: true, focused: true });
++    // The window is hidden while the link is down; the stream re-opens on reconnect.
++    hidden.mockReturnValue(true);
++    focus.mockReturnValue(false);
++    h.transport.close();
++    await vi.advanceTimersByTimeAsync(100);
++    h.transport.open(h.client, 2);
++    await vi.advanceTimersByTimeAsync(1_000);
++    const calls = h.callsTo('status.watch');
++    expect(calls.length).toBeGreaterThan(1);
++    expect(calls.at(-1)?.input).toMatchObject({ visible: false, focused: false });
++    hidden.mockRestore();
++    focus.mockRestore();
++  });
+ });
+-- 
+2.43.0
+

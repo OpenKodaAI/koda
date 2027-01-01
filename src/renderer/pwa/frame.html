@@ -1,0 +1,55 @@
+<!doctype html>
+<!--
+  The page around a document of an agent on a phone (L24 §5.12, R4920). It is the same file for
+  everybody and has nothing of a Core in it. The server sends it with a policy of its own, which the
+  document inside inherits. The document has a window of its own, so it cannot reach this script, and
+  `frame-src 'none'` of this page keeps it from going anywhere else.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Koda</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+      }
+      iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      (() => {
+        const app = parent;
+        if (app === window) return;
+        let page;
+        const own = (data) => typeof data === 'object' && data !== null && 'kodaFrame' in data;
+        addEventListener('message', ({ source, data }) => {
+          if (page && source === page.contentWindow) {
+            if (!own(data)) app.postMessage(data, '*');
+          } else if (source !== app) {
+            return;
+          } else if (page) {
+            if (!own(data)) page.contentWindow.postMessage(data, '*');
+          } else if (own(data) && data.kodaFrame === 'document' && typeof data.html === 'string') {
+            page = document.createElement('iframe');
+            page.setAttribute('sandbox', 'allow-scripts');
+            page.referrerPolicy = 'no-referrer';
+            page.allow = '';
+            page.title = String(data.title);
+            page.srcdoc = data.html;
+            document.body.append(page);
+          }
+        });
+        app.postMessage({ kodaFrame: 'ready' }, '*');
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,430 @@
+{
+  "title": "Tasks",
+  "unassigned": "Unassigned",
+  "unknownAgent": "Agent",
+  "status": {
+    "backlog": "Backlog",
+    "needs-you": "Needs you",
+    "planned": "Planned",
+    "in-progress": "In progress",
+    "in-review": "In review",
+    "done": "Done",
+    "cancelled": "Cancelled"
+  },
+  "priority": {
+    "urgent": "Urgent",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low",
+    "none": "No priority"
+  },
+  "source": {
+    "koda": "Koda",
+    "github": "GitHub",
+    "gitlab": "GitLab",
+    "linear": "Linear",
+    "jira": "Jira",
+    "from": "From {{source}}"
+  },
+  "due": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday",
+    "on": "Due {{date}}",
+    "overdueOn": "Overdue since {{date}}"
+  },
+  "card": {
+    "menu": "Actions for {{key}}",
+    "moveTo": "Move to",
+    "subtasks": "{{done}} of {{total}} subtasks done",
+    "moveHint": "between columns"
+  },
+  "links": {
+    "title": "Links",
+    "pull-request": "Pull request",
+    "conversation": "Conversation",
+    "issue": "Issue",
+    "url": "Link",
+    "add": "Add a link",
+    "remove": "Remove {{name}}",
+    "address": "Web address",
+    "name": "Name"
+  },
+  "toast": {
+    "linkCopied": "Link to {{key}} copied",
+    "created": "{{key}} created"
+  },
+  "actions": {
+    "copyLink": "Copy link",
+    "cancelTask": "Cancel task"
+  },
+  "fields": {
+    "title": "Title",
+    "description": "Description",
+    "status": "Status",
+    "assignee": "Assignee",
+    "priority": "Priority",
+    "labels": "Labels",
+    "noDue": "No due date",
+    "due": "Due date",
+    "searchAgents": "Search agents…",
+    "addLabel": "Add a label…",
+    "openAgent": "Open {{name}}"
+  },
+  "column": {
+    "add": "New task in {{status}}",
+    "empty": "Drop tasks here",
+    "expand": "Expand",
+    "collapse": "Collapse {{status}}",
+    "closedHidden": "Closed tasks are hidden.",
+    "closedCount_one": "{{count}} closed task is hidden.",
+    "closedCount_other": "{{count}} closed tasks are hidden."
+  },
+  "view": {
+    "label": "View",
+    "board": "Board",
+    "list": "List"
+  },
+  "columns": {
+    "key": "ID",
+    "title": "Title",
+    "updated": "Updated"
+  },
+  "groupBy": {
+    "status": "Status",
+    "assignee": "Assignee",
+    "priority": "Priority"
+  },
+  "toolbar": {
+    "search": "Search tasks",
+    "groupBy": "Group: {{group}}",
+    "showClosed": "Show closed"
+  },
+  "filters": {
+    "assignees": "Assignee",
+    "priorities": "Priority",
+    "labels": "Label",
+    "sources": "Source",
+    "remove": "Remove {{value}}",
+    "clear": "Clear",
+    "clearAll": "Clear filters",
+    "states": "Status"
+  },
+  "waiting": {
+    "title": "Waiting on you",
+    "titleAgent": "{{name}} is waiting on you",
+    "fallback": "An agent needs a decision before it can continue.",
+    "chainLimit": "Agents started each other too many times in a row. Start this task yourself to go on.",
+    "reply": "Reply in {{name}}",
+    "unblock": "Unblock and continue"
+  },
+  "drawer": {
+    "noDescription": "No description yet.",
+    "noLinks": "Nothing linked yet.",
+    "editDescription": "Edit description",
+    "changedElsewhere": "This changed elsewhere while you were editing. Save again to replace it. {{value}}"
+  },
+  "subtasks": {
+    "title": "Subtasks",
+    "progress": "{{done}} of {{total}} subtasks done",
+    "add": "Add a subtask",
+    "menu": "Actions for {{name}}",
+    "rename": "Rename {{name}}"
+  },
+  "activity": {
+    "title": "Activity",
+    "created": "created the task",
+    "priority": "set priority to {{priority}}",
+    "assigned": "assigned it to {{name}}",
+    "unassigned": "removed the assignee",
+    "placeholder": "Comment or tell the agent what to do…",
+    "toSend": "to send",
+    "send": "Send comment",
+    "movedTo": "moved it to",
+    "autoMovedTo": "Moved to",
+    "automatic": "Automatic",
+    "koda": "Koda",
+    "imported": "imported it from {{source}}",
+    "removedState": "a status that was removed",
+    "formerAgent": "a former agent",
+    "dueCleared": "removed the due date",
+    "due": "set the due date to {{date}}",
+    "labelsAdded": "added {{names}}",
+    "labelsRemoved": "removed {{names}}",
+    "run": {
+      "started": "started working",
+      "finished": "finished the run",
+      "failed": "stopped with an error",
+      "stopped": "was stopped"
+    },
+    "branch": "linked the branch {{name}}",
+    "pull": "linked pull request #{{number}}",
+    "resumed": "went back to work",
+    "routing-failed": "could not choose an agent for this task",
+    "renamed": "changed the title",
+    "unknown": "changed the task",
+    "external": {
+      "updated": "updated the issue",
+      "closed": "closed the issue",
+      "reopened": "reopened the issue",
+      "deleted": "deleted the issue",
+      "conflict": "changed too: {{field}}. The other value was kept here",
+      "pushed": "sent to the issue: {{field}}",
+      "held": "waits for you before sending: {{field}}",
+      "linked": "linked the issue",
+      "unlinked": "unlinked the issue"
+    },
+    "older": "Show older activity",
+    "reopenAndStart": "Reopen and start"
+  },
+  "newTask": {
+    "button": "New task",
+    "title": "New task",
+    "description": "Hand work to an agent. You can change everything later.",
+    "titlePlaceholder": "What needs to happen?",
+    "titleRequired": "Give the task a title.",
+    "descriptionPlaceholder": "Context, links, what done looks like… Markdown works.",
+    "create": "Create",
+    "createAndStart": "Create and start",
+    "letLead": "Let {{name}} decide",
+    "letLeadHint": "{{name}} picks the best agent",
+    "mode": "How to add the task",
+    "write": "Write",
+    "import": "Import",
+    "startNeedsAgent": "Choose an agent to start right away."
+  },
+  "empty": {
+    "title": "No tasks yet",
+    "hint": "Create one, or ask {{name}} to plan your week.",
+    "create": "Create a task",
+    "filteredTitle": "No tasks match",
+    "filteredHint": "Try fewer filters or a different search.",
+    "hintNoLead": "Create one, or import an issue you already have.",
+    "askLead": "Ask {{name}} to plan your week"
+  },
+  "panel": {
+    "overview": "Overview",
+    "waiting": "Waiting on you",
+    "nothingWaiting": "Nothing is blocked on you.",
+    "workload": "Open tasks by agent",
+    "openTasks": "open tasks"
+  },
+  "commands": {
+    "go": "Go to Tasks",
+    "new": "New task"
+  },
+  "board": {
+    "keyboardHint": "Alt plus Left or Right arrow moves the card to another column. Alt plus Up or Down arrow reorders it.",
+    "moved": "{{key}} moved to {{status}}, position {{position}} of {{total}}.",
+    "reordered": "{{key}} moved to position {{position}} of {{total}}.",
+    "next": "Next columns",
+    "previous": "Previous columns"
+  },
+  "loading": "Gathering tasks…",
+  "workflowLink": "Workflow",
+  "kind": {
+    "backlog": "Backlog",
+    "needs-you": "Waiting on you",
+    "planned": "Unstarted",
+    "in-progress": "Started",
+    "in-review": "Review",
+    "done": "Completed",
+    "cancelled": "Closed"
+  },
+  "picker": {
+    "searchStates": "Change status…",
+    "noStates": "No matching status",
+    "searchLabels": "Add labels…",
+    "noLabels": "No matching labels",
+    "createLabel": "Create label “{{name}}”"
+  },
+  "pull": {
+    "stage": {
+      "draft": "Draft",
+      "open": "Open",
+      "review-requested": "Review requested",
+      "changes-requested": "Changes requested",
+      "approved": "Approved",
+      "merged": "Merged",
+      "closed": "Closed"
+    },
+    "checks": {
+      "passing": "Checks passing",
+      "failing": "Checks failing",
+      "running": "Checks running"
+    }
+  },
+  "dev": {
+    "title": "Development",
+    "empty": "No branch or pull request yet.",
+    "createBranch": "Create branch",
+    "branchCopied": "Branch name copied: {{name}}",
+    "copyBranch": "Copy branch name",
+    "commits_one": "{{count}} commit",
+    "commits_other": "{{count}} commits",
+    "diff": "{{additions}} lines added, {{deletions}} removed",
+    "run": {
+      "working": "working",
+      "waiting": "waiting on you",
+      "queued": "in the queue",
+      "held": "on hold",
+      "paused": "paused",
+      "interrupted": "interrupted",
+      "finished": "finished",
+      "failed": "failed",
+      "stopped": "stopped"
+    },
+    "branchCreated": "Branch created: {{name}}",
+    "chooseProject": "Create it in",
+    "runLine": {
+      "working": "Working on it now",
+      "waiting": "Stopped until you answer",
+      "queued": "Starts when its turn comes",
+      "held": "On hold; the conversation says why",
+      "paused": "Paused until you resume it",
+      "interrupted": "Interrupted; you can resume it in the conversation",
+      "finished": "Finished the work",
+      "failed": "Stopped with an error",
+      "stopped": "Stopped before finishing"
+    }
+  },
+  "automation": {
+    "when": "When {{event}}",
+    "movesTo": "moves to",
+    "none": "No rule will move this task next.",
+    "edit": "Edit workflow",
+    "moved": "Moved to {{state}} — {{event}}",
+    "undo": "Undo"
+  },
+  "trigger": {
+    "agent-started": "the agent starts",
+    "agent-question": "the agent asks you something",
+    "agent-finished": "the agent finishes",
+    "agent-failed": "the agent fails",
+    "branch-created": "a branch is created",
+    "pr-draft": "a draft pull request is opened",
+    "pr-opened": "the pull request is opened",
+    "review-requested": "a review is requested",
+    "changes-requested": "changes are requested",
+    "pr-approved": "the pull request is approved",
+    "checks-failed": "checks fail",
+    "pr-merged": "the pull request is merged",
+    "pr-closed": "the pull request is closed"
+  },
+  "via": {
+    "agent-started": "agent started",
+    "agent-question": "agent asked a question",
+    "agent-finished": "agent finished",
+    "agent-failed": "agent failed",
+    "branch-created": "branch created",
+    "pr-draft": "draft pull request opened",
+    "pr-opened": "pull request opened",
+    "review-requested": "review requested",
+    "changes-requested": "changes requested",
+    "pr-approved": "pull request approved",
+    "checks-failed": "checks failed",
+    "pr-merged": "pull request merged",
+    "pr-closed": "pull request closed",
+    "external": "synced"
+  },
+  "mentions": {
+    "menu": "Mention an agent",
+    "pick": "to mention",
+    "dismiss": "to close",
+    "notified_one": "{{names}} was notified",
+    "notified_other": "{{names}} were notified"
+  },
+  "loadFailed": "Koda could not load this",
+  "more": {
+    "load": "Load more",
+    "failed": "The rest could not be loaded."
+  },
+  "run": {
+    "start": "Start",
+    "working": "{{name}} is working on this.",
+    "waiting": "{{name}} is waiting for your answer.",
+    "queued": "{{name}} starts when its turn comes.",
+    "held": "{{name}} is on hold. The conversation says why.",
+    "paused": "{{name}} is paused.",
+    "interrupted": "{{name}} was interrupted.",
+    "idle": "{{name}} has this task but is not working on it.",
+    "nobody": "Nobody has this task. Choose an agent to start it.",
+    "routingFailed": "The lead could not choose an agent. Choose one yourself, or ask again."
+  },
+  "suggestion": {
+    "title": "Suggested links",
+    "branch": {
+      "branch": "A branch by someone else names this task.",
+      "title": "A branch by someone else names this task.",
+      "body": "A branch by someone else names this task."
+    },
+    "pull": {
+      "branch": "A pull request by someone else names this task in its branch.",
+      "title": "A pull request by someone else names this task in its title.",
+      "body": "A pull request by someone else names this task in its description."
+    },
+    "accept": "Accept",
+    "dismiss": "Dismiss"
+  },
+  "import": {
+    "from": "From",
+    "search": "Find an issue",
+    "forgeHint": "Title or number…",
+    "trackerHint": "Key, link or words…",
+    "nowhere": "Add a code project, or connect Linear or Jira in Integrations, to import issues.",
+    "results": "Issues",
+    "action": "Import",
+    "one": "Import {{key}}",
+    "open": "Open the task of {{key}}",
+    "byNumber": "Import this number",
+    "none": "No issue found.",
+    "typeFirst": "Type a key, a link or words from the title.",
+    "searching": "Searching…"
+  },
+  "sync": {
+    "state": {
+      "synced": "In sync",
+      "pending": "Sending changes",
+      "held": "Waiting for you to send",
+      "conflict": "Changed on both sides",
+      "disconnected": "Not syncing",
+      "imported": "Imported from {{source}}"
+    },
+    "field": {
+      "title": "Title",
+      "description": "Description",
+      "state": "Status",
+      "priority": "Priority",
+      "due": "Due date",
+      "labels": "Labels",
+      "assignee": "Assignee",
+      "comment": "Comment"
+    },
+    "push": {
+      "pending": "not sent yet",
+      "awaiting-user": "waiting for you",
+      "sending": "sending",
+      "conflict": "changed on both sides",
+      "refused": "not accepted there"
+    },
+    "reason": {
+      "held_text": "An agent wrote this after reading content from outside. Check it before it is posted on {{source}}.",
+      "other_issue": "An agent changed this while working on another task.",
+      "agent_comment": "Comments by agents are not posted on {{source}} unless you send them."
+    },
+    "sources": "What the agent had read:",
+    "empty": "Empty",
+    "editAndSend": "Edit and send",
+    "matchStates": "Match the statuses",
+    "pushMine": "Push mine",
+    "keepTheirs": "Keep theirs",
+    "sendAll": "Send all {{count}}",
+    "discardAll": "Discard all",
+    "waiting": "Changes not on {{source}} yet",
+    "assignedTo": "Assigned to {{name}} on {{source}}",
+    "disconnected": "{{source}} is disconnected, so nothing is synced. Sign in again in Integrations.",
+    "unlink": "Unlink",
+    "unlinkTitle": "Unlink {{key}}?",
+    "unlinkHint": "The task stays in Koda. Changes that were not sent to {{source}} are dropped, and it stops syncing."
+  }
+}

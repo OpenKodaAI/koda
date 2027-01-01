@@ -1,0 +1,37 @@
+diff --git a/out/targets/appimage/appImageUtil.js b/out/targets/appimage/appImageUtil.js
+index c2665f8e26f35f733473881cbf1fc89bbf30d149252c9a0bd01936f738d58ca4..48bcf60dc47cada3cd5990a6a3c3e919068fce788587905b935f82e3255851db 100644
+--- a/out/targets/appimage/appImageUtil.js
++++ b/out/targets/appimage/appImageUtil.js
+@@ -210,18 +210,20 @@ for arg in "\${args[@]}" ; do
+   fi
+ done
+ NO_SANDBOX=()
+-# Use 'unshare -Ur true' as a heuristic to detect whether user namespaces are available.
+-# Notes:
+-#   - When running as root, this check will always succeed even if the sandbox configuration
+-#     actually relies on unprivileged user namespaces. In practice, Chrome/Electron usually
+-#     disables or adjusts the sandbox separately when running as root, so this probe is mostly
+-#     a no-op in that scenario.
+-#   - On minimal systems (e.g. Alpine or stripped-down containers) 'unshare' may not exist.
+-#     In that case the shell will return exit code 127 ("command not found"), which will cause
+-#     us to add '--no-sandbox'. This is an intentional fail-safe: we prefer the app to start
+-#     without sandboxing rather than crash on startup.
+-if [ $HAVE_NO_SANDBOX -eq 0 ] && ! unshare -Ur true 2>/dev/null ; then
+-  NO_SANDBOX=(--no-sandbox)
++# Koda (R5659): without user namespaces Chromium has no sandbox of its own. The original script started
++# the app without one and said nothing. Here Koda only says what the person can do, and ends.
++no_namespaces()
++{
++  [ "$(id -u)" = 0 ] && return 1
++  # Ubuntu gives them to programs with a profile only, and 'unshare' may have one of its own.
++  if [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null)" = 1 ] ; then
++    [ "$(cat "/proc/$$/attr/current" 2>/dev/null)" = unconfined ]
++    return
++  fi
++  command -v unshare >/dev/null 2>&1 && ! unshare -Ur true 2>/dev/null
++}
++if [ $HAVE_NO_SANDBOX -eq 0 ] && no_namespaces ; then
++  NO_SANDBOX=(--no-sandbox --koda-no-sandbox)
+ fi
+ 
+ atexit()

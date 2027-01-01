@@ -1,0 +1,506 @@
+From 554c9f840aeeede54d7c7704b87d2013342e5dec540efbdc29823c2a038dfbe3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 10:58:22 +0000
+Subject: [PATCH 2/7] renderer: ask_user expiry clamp, drop notice for refused
+ sends, immediate send on unload
+
+A form (frm_) passes its expiry to holdAnswer like decisions do. A refused or thrown send now shows the drop notice, and a second answer on a sending key is not overwritten by the first result. On pagehide/beforeunload the command skips the entity queue and posts in the same task. L06 5.11.1 says what happens when the window dies first.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MNYTM7HbQfKgFzUSZ5fi31
+---
+ docs/spec/logic/L06-sessions-runs.md          | 10 +-
+ .../chat/components/blocks/BlockRenderer.tsx  |  1 +
+ .../blocks/decision/DecisionBlock.test.tsx    |  9 ++
+ .../components/blocks/form/FormBlock.test.tsx | 20 ++++
+ .../chat/components/blocks/form/FormBlock.tsx |  7 +-
+ .../components/pending/PendingRequestCard.tsx |  6 +-
+ .../src/features/chat/store/chat-answers.ts   | 18 ++--
+ src/renderer/src/features/inbox/store.ts      |  9 +-
+ .../src/services/data/commands.test.ts        | 21 ++++
+ src/renderer/src/services/data/commands.ts    |  9 ++
+ .../src/shared/lib/deferred-answers.test.ts   | 95 +++++++++++++++++++
+ .../src/shared/lib/deferred-answers.ts        | 45 +++++++--
+ 12 files changed, 230 insertions(+), 20 deletions(-)
+
+diff --git a/docs/spec/logic/L06-sessions-runs.md b/docs/spec/logic/L06-sessions-runs.md
+index e502417..5aee89f 100644
+--- a/docs/spec/logic/L06-sessions-runs.md
++++ b/docs/spec/logic/L06-sessions-runs.md
+@@ -986,7 +986,15 @@ answer is never dropped _silently_: if the Core resolves the request meanwhile a
+ answered, the run was stopped, the kill switch fired), the held answer is not sent (the Core would
+ refuse it), the real state is shown and the person is told with a notice ("this request was closed
+ before your answer went out"). If a held answer is sent and the Core refuses it (the approval
+-expired between send and receipt), the command's own error shows. Held answers live in memory only:
++expired between send and receipt), the command's own error shows, and so does the same notice (a send
++that is refused or throws never vanishes silently; an answer given again while the first is on its
++way owns the entry, the first result is ignored). The window clamp applies to every answerable block
++that has an expiry: `apr_` approvals and `ask_user` / `request_decision` inputs (`frm_` / `dec_`,
++L08 §2.5; attended 24 h, unattended 30 min). When the window unloads (`pagehide`, `beforeunload`) the
++held answers are posted in that same task: the command skips the entity queue and has no awaited
++hop before the message leaves (`runCommand` option `immediate`). If the window is destroyed before
++the Core answers, nothing is lost silently: the Core either took the answer, or the request stays
++pending and the open window shows it again. Held answers live in memory only:
+ a renderer crash or a Core restart inside the window loses the click and the request is still
+ pending when the app returns; sent answers are forgotten once the request shows as resolved. A
+ Secure Form (`sfm_`), a form with a secret field and the kill switch are never held: a secret is not
+diff --git a/src/renderer/src/features/chat/components/blocks/BlockRenderer.tsx b/src/renderer/src/features/chat/components/blocks/BlockRenderer.tsx
+index dcbfca3..386eda4 100644
+--- a/src/renderer/src/features/chat/components/blocks/BlockRenderer.tsx
++++ b/src/renderer/src/features/chat/components/blocks/BlockRenderer.tsx
+@@ -81,6 +81,7 @@ export function BlockRenderer({ block, context, onChange }: BlockRendererProps)
+           onSubmit={answers && ((values) => answers.submit(block.id, values))}
+           undoable={answers ? answers.undoable(block.id) : false}
+           unavailable={answers ? !answers.canAnswer(block.id) : false}
++          expiresAt={answers?.expiresAt && (() => answers.expiresAt?.(block.id))}
+         />
+       );
+     case 'task':
+diff --git a/src/renderer/src/features/chat/components/blocks/decision/DecisionBlock.test.tsx b/src/renderer/src/features/chat/components/blocks/decision/DecisionBlock.test.tsx
+index 55498aa..3bea068 100644
+--- a/src/renderer/src/features/chat/components/blocks/decision/DecisionBlock.test.tsx
++++ b/src/renderer/src/features/chat/components/blocks/decision/DecisionBlock.test.tsx
+@@ -126,6 +126,15 @@ describe('DecisionBlock', () => {
+     expect(onAnswer).toHaveBeenCalledExactlyOnceWith('merge');
+   });
+ 
++  it('sends at once when a request_decision (dec_) expires within the margin', async () => {
++    vi.useFakeTimers();
++    const onAnswer = vi.fn().mockResolvedValue(true);
++    renderDecision({ onAnswer, expiresAt: () => new Date(Date.now() + 2_000).toISOString() });
++    fireEvent.click(screen.getByRole('button', { name: /Merge now/ }));
++    await act(() => vi.advanceTimersByTimeAsync(0));
++    expect(onAnswer).toHaveBeenCalledExactlyOnceWith('merge');
++  });
++
+   it('drops the held answer when the Core resolved the request meanwhile (expired, other window)', async () => {
+     vi.useFakeTimers();
+     const onAnswer = vi.fn().mockResolvedValue(true);
+diff --git a/src/renderer/src/features/chat/components/blocks/form/FormBlock.test.tsx b/src/renderer/src/features/chat/components/blocks/form/FormBlock.test.tsx
+index 6fa485b..286320a 100644
+--- a/src/renderer/src/features/chat/components/blocks/form/FormBlock.test.tsx
++++ b/src/renderer/src/features/chat/components/blocks/form/FormBlock.test.tsx
+@@ -144,6 +144,26 @@ describe('FormBlock answer held for the undo window (L06 §5.11.1)', () => {
+     expect(screen.queryByRole('button', { name: /Edit/ })).toBeNull();
+   });
+ 
++  it('sends at once when the request expires within the margin (ask_user, adv-m3 round 2 #3)', async () => {
++    const onSubmit = vi.fn().mockResolvedValue(true);
++    renderPlain(onSubmit, { expiresAt: () => new Date(Date.now() + 2_500).toISOString() });
++    fireEvent.change(screen.getByLabelText('Headline'), { target: { value: 'Late' } });
++    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
++    await act(() => vi.advanceTimersByTimeAsync(0));
++    expect(onSubmit).toHaveBeenCalledExactlyOnceWith({ headline: 'Late' });
++  });
++
++  it('clamps the window to what is left of the request', async () => {
++    const onSubmit = vi.fn().mockResolvedValue(true);
++    renderPlain(onSubmit, { expiresAt: () => new Date(Date.now() + 5_000).toISOString() });
++    fireEvent.change(screen.getByLabelText('Headline'), { target: { value: 'Soon' } });
++    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
++    await act(() => vi.advanceTimersByTimeAsync(2_900));
++    expect(onSubmit).not.toHaveBeenCalled();
++    await act(() => vi.advanceTimersByTimeAsync(200));
++    expect(onSubmit).toHaveBeenCalledTimes(1);
++  });
++
+   it('Edit inside the window cancels the send and reopens the form with what was typed', async () => {
+     const onSubmit = vi.fn().mockResolvedValue(true);
+     renderPlain(onSubmit);
+diff --git a/src/renderer/src/features/chat/components/blocks/form/FormBlock.tsx b/src/renderer/src/features/chat/components/blocks/form/FormBlock.tsx
+index b220845..308bb83 100644
+--- a/src/renderer/src/features/chat/components/blocks/form/FormBlock.tsx
++++ b/src/renderer/src/features/chat/components/blocks/form/FormBlock.tsx
+@@ -39,6 +39,8 @@ export interface FormBlockProps {
+   undoable?: boolean;
+   /** The Core takes no answer for this request yet (an MCP elicitation): the form is shown, not sendable. */
+   unavailable?: boolean;
++  /** When the request expires (`ask_user`, L08): its undo window never outlives it (L06 §5.11.1). */
++  expiresAt?: () => string | null | undefined;
+   /** Tighter variant for the request pinned above the composer. */
+   compact?: boolean;
+ }
+@@ -60,6 +62,7 @@ export function FormBlock({
+   onSubmit,
+   undoable,
+   unavailable,
++  expiresAt,
+   compact,
+ }: FormBlockProps) {
+   const { t } = useBlocksT();
+@@ -104,7 +107,9 @@ export function FormBlock({
+     }
+     if (sending || unavailable || answer) return;
+     if (deferred) {
+-      holdAnswer(block.id, { values }, () => onSubmit(answersOf(values)));
++      holdAnswer(block.id, { values }, () => onSubmit(answersOf(values)), {
++        expiresAt: expiresAt?.(),
++      });
+       return;
+     }
+     setSending(true);
+diff --git a/src/renderer/src/features/chat/components/pending/PendingRequestCard.tsx b/src/renderer/src/features/chat/components/pending/PendingRequestCard.tsx
+index aea7913..17624d0 100644
+--- a/src/renderer/src/features/chat/components/pending/PendingRequestCard.tsx
++++ b/src/renderer/src/features/chat/components/pending/PendingRequestCard.tsx
+@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
+ import { AgentAvatar } from '@/design-system/mascots';
+ import { fadeUp, useVariants } from '@/design-system/motion';
+ import { Button, IconButton } from '@/design-system/primitives';
++import { approvalFacts } from '@/shared/lib/approval-facts';
+ import { useAnswerEntries } from '@/shared/lib/deferred-answers';
+ import { useReducedMotion } from '@/shared/preferences';
+ import { formatDuration } from '@/shared/lib/format';
+@@ -181,7 +182,9 @@ export function PendingRequestCard({ ref }: PendingRequestCardProps) {
+             <DecisionBlock
+               block={current.block}
+               onAnswer={decide}
+-              expiresAt={() => current.approval?.expiresAt}
++              expiresAt={() =>
++                current.approval?.expiresAt ?? approvalFacts(current.block.id)?.expiresAt
++              }
+               compact
+             />
+           ) : (
+@@ -190,6 +193,7 @@ export function PendingRequestCard({ ref }: PendingRequestCardProps) {
+               onSubmit={submit}
+               undoable={canUndo(current.block.id)}
+               unavailable={!canAnswer(current.block.id)}
++              expiresAt={() => approvalFacts(current.block.id)?.expiresAt}
+               compact
+             />
+           )}
+diff --git a/src/renderer/src/features/chat/store/chat-answers.ts b/src/renderer/src/features/chat/store/chat-answers.ts
+index 92b1f3d..fe894e8 100644
+--- a/src/renderer/src/features/chat/store/chat-answers.ts
++++ b/src/renderer/src/features/chat/store/chat-answers.ts
+@@ -1,6 +1,6 @@
+ import { errorCode, runCommand, type ApprovalAnswer } from '@/services';
+ import { approvalFacts } from '@/shared/lib/approval-facts';
+-import { answerEntry, holdAnswer } from '@/shared/lib/deferred-answers';
++import { answerEntry, holdAnswer, isUnloading } from '@/shared/lib/deferred-answers';
+ 
+ /**
+  * Each answerable block carries one id and exactly one command answers it (L06 §5.11.1): an
+@@ -34,6 +34,9 @@ export const canUndo = (id: string) => {
+   return kind === 'approval' || kind === 'decision' || kind === 'form';
+ };
+ 
++/** Options of an answer's command: posted at once while the page is leaving. */
++const leaving = () => (isUnloading() ? { immediate: true } : undefined);
++
+ async function settle(call: () => Promise<unknown>): Promise<boolean> {
+   try {
+     await call();
+@@ -50,14 +53,15 @@ export function answerDecision(id: string, optionId: string): Promise<boolean> {
+   switch (requestKind(id)) {
+     case 'approval':
+       return settle(() =>
+-        runCommand('approvals.answer', {
+-          approvalId: id as `apr_${string}`,
+-          answer: optionId as ApprovalAnswer,
+-        }),
++        runCommand(
++          'approvals.answer',
++          { approvalId: id as `apr_${string}`, answer: optionId as ApprovalAnswer },
++          leaving(),
++        ),
+       );
+     case 'decision':
+       return settle(() =>
+-        runCommand('toolInputs.answer', { requestId: id as `dec_${string}`, optionId }),
++        runCommand('toolInputs.answer', { requestId: id as `dec_${string}`, optionId }, leaving()),
+       );
+     default:
+       return Promise.resolve(false);
+@@ -80,7 +84,7 @@ export function submitForm(id: string, values: AnswerValues): Promise<boolean> {
+   switch (requestKind(id)) {
+     case 'form':
+       return settle(() =>
+-        runCommand('toolInputs.answer', { requestId: id as `frm_${string}`, values }),
++        runCommand('toolInputs.answer', { requestId: id as `frm_${string}`, values }, leaving()),
+       );
+     case 'secure-form': {
+       const secrets: Record<string, string> = {};
+diff --git a/src/renderer/src/features/inbox/store.ts b/src/renderer/src/features/inbox/store.ts
+index 871ed7b..1e5cc8f 100644
+--- a/src/renderer/src/features/inbox/store.ts
++++ b/src/renderer/src/features/inbox/store.ts
+@@ -2,7 +2,7 @@ import { create } from 'zustand';
+ import type { InboxItem } from '@/domain';
+ import { readQuery, runCommand, type ApprovalAnswer } from '@/services';
+ import { approvalFacts, rememberApprovals } from '@/shared/lib/approval-facts';
+-import { holdAnswer, undoHeldAnswer } from '@/shared/lib/deferred-answers';
++import { holdAnswer, isUnloading, undoHeldAnswer } from '@/shared/lib/deferred-answers';
+ import { matchesFilter, setRead, type InboxFilter } from './lib/inbox-logic';
+ 
+ export type DecisionChoice = 'approve' | 'deny';
+@@ -114,8 +114,11 @@ export const useInboxStore = create<InboxState>()((set) => ({
+       id,
+       { choice },
+       async () => {
+-        const answer = answerFor(choice, await optionsOf(apr));
+-        return runCommand('approvals.answer', { approvalId: apr, answer }).then(
++        const leaving = isUnloading() ? { immediate: true } : undefined;
++        // Known options leave no awaited hop before the send (the page may be unloading).
++        const options = approvalFacts(apr)?.options ?? (await optionsOf(apr));
++        const answer = answerFor(choice, options);
++        return runCommand('approvals.answer', { approvalId: apr, answer }, leaving).then(
+           () => true,
+           putBack,
+         );
+diff --git a/src/renderer/src/services/data/commands.test.ts b/src/renderer/src/services/data/commands.test.ts
+index f41a359..3ecac0c 100644
+--- a/src/renderer/src/services/data/commands.test.ts
++++ b/src/renderer/src/services/data/commands.test.ts
+@@ -213,6 +213,27 @@ describe('runCommand (L30 §4.2, §5.4)', () => {
+     expect(resume?.at).toBeGreaterThanOrEqual((pause?.at ?? 0) + 300);
+   });
+ 
++  it('an immediate command (the page is leaving) is posted in the same task, ahead of the queue', async () => {
++    const h = createHarness({
++      client: (core) => delayReplies(core.client, ['agents.pause', 'agents.resume'], 300),
++    });
++    await vi.advanceTimersByTimeAsync(0);
++    void h.layer.runCommand('agents.pause', { id: nova });
++    await vi.advanceTimersByTimeAsync(10);
++    // `agents.pause` is still on its way; a queued command would wait for it.
++    void h.layer.runCommand('agents.resume', { id: nova }, { immediate: true });
++    expect(h.callsTo('agents.resume')).toHaveLength(1);
++    await vi.advanceTimersByTimeAsync(1_000);
++  });
++
++  it('a queued command is not posted in the same task (the contrast of the immediate one)', async () => {
++    const h = createHarness();
++    await vi.advanceTimersByTimeAsync(0);
++    void h.layer.runCommand('agents.pause', { id: nova });
++    expect(h.callsTo('agents.pause')).toHaveLength(0);
++    await vi.advanceTimersByTimeAsync(10);
++  });
++
+   it('commands on different entities run concurrently', async () => {
+     const h = createHarness({ client: (core) => delayReplies(core.client, ['agents.pause'], 300) });
+     await vi.advanceTimersByTimeAsync(0);
+diff --git a/src/renderer/src/services/data/commands.ts b/src/renderer/src/services/data/commands.ts
+index 7bf861b..8d3babf 100644
+--- a/src/renderer/src/services/data/commands.ts
++++ b/src/renderer/src/services/data/commands.ts
+@@ -32,6 +32,11 @@ export interface RunCommandOptions<I> {
+    * the entity is still refetched, but the "Changed elsewhere" notice is not shown twice.
+    */
+   conflictNotice?: boolean;
++  /**
++   * The page is leaving (L06 §5.11.1): post the message now, ahead of the entity's queue and with
++   * no awaited hop before the send (a window destroyed first loses nothing the Core had taken).
++   */
++  immediate?: boolean;
+ }
+ 
+ /** The lifecycle states of §4.2, reported for tests and the dev tools. */
+@@ -73,6 +78,10 @@ export class CommandRunner {
+       return Promise.reject(new KodaError('core.unavailable', { detail: 'unreachable' }));
+     }
+     const entity = commandEntity(path, input);
++    if (options.immediate) {
++      this.host.onState?.(path, 'queued');
++      return this.execute(path, input, entity, sensitive, options);
++    }
+     const queue = this.queues.get(entity) ?? { tail: Promise.resolve(), count: 0 };
+     if (queue.count >= COMMAND_LIMITS.maxQueuedPerEntity) {
+       return Promise.reject(new KodaError('rpc.rate_limited', { params: { retryAfterMs: 1_000 } }));
+diff --git a/src/renderer/src/shared/lib/deferred-answers.test.ts b/src/renderer/src/shared/lib/deferred-answers.test.ts
+index 00cf088..d691c3d 100644
+--- a/src/renderer/src/shared/lib/deferred-answers.test.ts
++++ b/src/renderer/src/shared/lib/deferred-answers.test.ts
+@@ -7,6 +7,7 @@ import {
+   flushHeldAnswers,
+   forgetSentAnswer,
+   holdAnswer,
++  isUnloading,
+   resetAnswers,
+   setAnswerDropSink,
+   undoHeldAnswer,
+@@ -169,6 +170,100 @@ describe('the window never outlives the approval (adv-m3 #3)', () => {
+   });
+ });
+ 
++describe('a send that does not go through tells the person (adv-m3 round 2 N10)', () => {
++  it('shows the drop notice when the Core refuses the sent answer', async () => {
++    const sink = vi.fn();
++    setAnswerDropSink(sink);
++    holdAnswer('apr_1', { optionId: 'deny' }, vi.fn().mockResolvedValue(false));
++    await vi.advanceTimersByTimeAsync(UNDO_WINDOW_MS);
++    expect(sink).toHaveBeenCalledWith('apr_1');
++    expect(answerEntry('apr_1')).toBeUndefined();
++  });
++
++  it('shows it when the send throws, and the request is back as it was', async () => {
++    const sink = vi.fn();
++    setAnswerDropSink(sink);
++    holdAnswer('frm_1', { values: {} }, vi.fn().mockRejectedValue(new Error('link down')));
++    await vi.advanceTimersByTimeAsync(UNDO_WINDOW_MS);
++    expect(sink).toHaveBeenCalledTimes(1);
++    expect(answerEntry('frm_1')).toBeUndefined();
++  });
++
++  it('shows it for a refused answer sent on unload too', async () => {
++    const sink = vi.fn();
++    setAnswerDropSink(sink);
++    holdAnswer('apr_1', { optionId: 'a' }, vi.fn().mockResolvedValue(false));
++    window.dispatchEvent(new Event('pagehide'));
++    await vi.advanceTimersByTimeAsync(0);
++    expect(sink).toHaveBeenCalledTimes(1);
++  });
++
++  it('does not tell anything for an accepted answer', async () => {
++    const sink = vi.fn();
++    setAnswerDropSink(sink);
++    holdAnswer('apr_1', { optionId: 'a' }, vi.fn().mockResolvedValue(true));
++    await vi.advanceTimersByTimeAsync(UNDO_WINDOW_MS);
++    expect(sink).not.toHaveBeenCalled();
++  });
++
++  it('a second answer on a key that is sending is not overwritten by the first result', async () => {
++    let finish: (accepted: boolean) => void = () => undefined;
++    const first = vi.fn(() => new Promise<boolean>((resolve) => (finish = resolve)));
++    holdAnswer('apr_1', { optionId: 'deny' }, first);
++    await vi.advanceTimersByTimeAsync(UNDO_WINDOW_MS);
++    expect(answerEntry('apr_1')?.phase).toBe('sending');
++    const second = vi.fn().mockResolvedValue(true);
++    holdAnswer('apr_1', { optionId: 'allow-once' }, second);
++    finish(false);
++    await vi.advanceTimersByTimeAsync(0);
++    expect(answerEntry('apr_1')).toMatchObject({
++      phase: 'held',
++      value: { optionId: 'allow-once' },
++    });
++    await vi.advanceTimersByTimeAsync(UNDO_WINDOW_MS);
++    expect(second).toHaveBeenCalledTimes(1);
++    expect(answerEntry('apr_1')?.phase).toBe('sent');
++  });
++});
++
++describe('the window unloading (adv-m3 round 2 N10)', () => {
++  it('posts the held answer within the same task: no await between the event and the send', () => {
++    const send = vi.fn().mockResolvedValue(true);
++    holdAnswer('apr_1', { optionId: 'a' }, send);
++    holdAnswer('frm_1', { values: {} }, send);
++    window.dispatchEvent(new Event('pagehide'));
++    expect(send).toHaveBeenCalledTimes(2);
++  });
++
++  it('does the same on beforeunload', () => {
++    const send = vi.fn().mockResolvedValue(true);
++    holdAnswer('dec_1', { optionId: 'a' }, send);
++    window.dispatchEvent(new Event('beforeunload'));
++    expect(send).toHaveBeenCalledTimes(1);
++  });
++
++  it('tells the sender it is leaving, only while it sends', () => {
++    const seen: boolean[] = [];
++    holdAnswer('apr_1', { optionId: 'a' }, () => {
++      seen.push(isUnloading());
++      return Promise.resolve(true);
++    });
++    window.dispatchEvent(new Event('pagehide'));
++    expect(seen).toEqual([true]);
++    expect(isUnloading()).toBe(false);
++  });
++
++  it('a flush by navigation is not an unload', async () => {
++    const seen: boolean[] = [];
++    holdAnswer('apr_1', { optionId: 'a' }, () => {
++      seen.push(isUnloading());
++      return Promise.resolve(true);
++    });
++    await flushHeldAnswers();
++    expect(seen).toEqual([false]);
++  });
++});
++
+ describe('a held answer dropped because the request closed elsewhere', () => {
+   it('tells the person once, and never sends it', async () => {
+     const sink = vi.fn();
+diff --git a/src/renderer/src/shared/lib/deferred-answers.ts b/src/renderer/src/shared/lib/deferred-answers.ts
+index c108a48..ce4ac14 100644
+--- a/src/renderer/src/shared/lib/deferred-answers.ts
++++ b/src/renderer/src/shared/lib/deferred-answers.ts
+@@ -87,6 +87,17 @@ function setEntry(key: string, entry: AnswerEntry | undefined) {
+   });
+ }
+ 
++let unloading = false;
++
++/**
++ * True while the page is leaving and held answers are being sent: a sender passes this on so its
++ * command is posted at once (no queue behind other commands, no awaited hop before the message
++ * leaves), because the page may be destroyed right after the event handlers return.
++ */
++export function isUnloading(): boolean {
++  return unloading;
++}
++
+ /** Sends one held answer now: `sending` until the Core takes or refuses it. */
+ async function commit(key: string): Promise<void> {
+   const held = commits.get(key);
+@@ -94,21 +105,32 @@ async function commit(key: string): Promise<void> {
+   if (!held || !entry) return;
+   window.clearTimeout(held.timer);
+   commits.delete(key);
+-  setEntry(key, { ...entry, phase: 'sending' });
++  const sending: AnswerEntry = { ...entry, phase: 'sending' };
++  setEntry(key, sending);
+   let accepted = false;
+   try {
+     accepted = await held.run();
+-  } finally {
+-    // Refused (answered elsewhere, expired…): the request is back as the Core has it.
+-    setEntry(key, accepted ? { ...entry, phase: 'sent' } : undefined);
++  } catch {
++    // A send that threw is a send the Core did not take: the person is told below, never silently.
++    accepted = false;
+   }
++  // The answer was given again while this one was on its way: that one owns the entry now.
++  if (useDeferred.getState().entries[key] !== sending) return;
++  if (accepted) {
++    setEntry(key, { ...entry, phase: 'sent' });
++    return;
++  }
++  // Refused (answered elsewhere, expired…) or failed: the request is back as the Core has it, and
++  // the person is told their answer did not go out.
++  setEntry(key, undefined);
++  dropSink?.(key);
+ }
+ 
+ /** The page is going away: send what waits, now (best effort, never drop). */
+ function guard() {
+   if (guarded || typeof window === 'undefined') return;
+   guarded = true;
+-  const leave = () => void flushHeldAnswers();
++  const leave = () => void flushHeldAnswers(true);
+   window.addEventListener('pagehide', leave);
+   window.addEventListener('beforeunload', leave);
+ }
+@@ -163,8 +185,17 @@ export function forgetSentAnswer(key: string): boolean {
+ }
+ 
+ /** Sends every held answer now (navigation, another message, the window unloading). */
+-export async function flushHeldAnswers(): Promise<void> {
+-  await Promise.all([...commits.keys()].map((key) => commit(key)));
++export async function flushHeldAnswers(leaving = false): Promise<void> {
++  // Every `send` is called synchronously from here (each `commit` runs up to its `run()` call
++  // before its first await), so with `leaving` set the messages are posted within this task.
++  unloading = leaving;
++  let pending: Promise<void>[];
++  try {
++    pending = [...commits.keys()].map((key) => commit(key));
++  } finally {
++    unloading = false;
++  }
++  await Promise.all(pending);
+ }
+ 
+ /** The answer state of a request, or undefined when nothing was answered through the screen. */
+-- 
+2.43.0
+

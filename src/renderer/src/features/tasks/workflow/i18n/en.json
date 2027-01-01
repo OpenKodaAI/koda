@@ -1,0 +1,220 @@
+{
+  "title": "Workflow",
+  "command": "Edit task workflow",
+  "back": "Back to tasks",
+  "loading": "Loading the workflow",
+  "tabs": {
+    "label": "Workflow settings",
+    "statuses": "Statuses",
+    "labels": "Labels",
+    "automations": "Automations"
+  },
+  "tasks_one": "{{count}} task",
+  "tasks_other": "{{count}} tasks",
+  "actions": {
+    "edit": "Edit",
+    "delete": "Delete",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "save": "Save",
+    "cancel": "Cancel",
+    "options": "Options for {{name}}",
+    "reorder": "Reorder {{name}}"
+  },
+  "colors": {
+    "label": "Color",
+    "grey": "Grey",
+    "red": "Red",
+    "orange": "Orange",
+    "yellow": "Yellow",
+    "green": "Green",
+    "teal": "Teal",
+    "blue": "Blue",
+    "indigo": "Indigo",
+    "purple": "Purple",
+    "pink": "Pink"
+  },
+  "statuses": {
+    "kinds": {
+      "backlog": {
+        "title": "Backlog",
+        "hint": "Ideas and requests nobody has committed to yet."
+      },
+      "needs-you": {
+        "title": "Set by agents",
+        "hint": "Agents move a task here when they are blocked on you. It cannot be removed."
+      },
+      "planned": {
+        "title": "Unstarted",
+        "hint": "Committed work that has not started."
+      },
+      "in-progress": {
+        "title": "Started",
+        "hint": "An agent or a teammate is working on it."
+      },
+      "in-review": {
+        "title": "In review",
+        "hint": "The work is done and waiting for a check."
+      },
+      "done": {
+        "title": "Completed",
+        "hint": "Finished work. Tasks here count as closed."
+      },
+      "cancelled": {
+        "title": "Cancelled",
+        "hint": "Work that will not happen. Also counts as closed."
+      }
+    },
+    "add": "Add a state to {{kind}}",
+    "name": "Name",
+    "namePlaceholder": "e.g. Staging",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "What a task in this state means",
+    "errors": {
+      "empty": "Give the state a name.",
+      "taken": "Another state already has this name."
+    },
+    "lastOfKind": "Each kind keeps at least one state.",
+    "added": "“{{name}}” added",
+    "moved": "{{name}} moved to position {{position}} of {{total}}",
+    "delete": {
+      "title": "Delete “{{name}}”?",
+      "description_one": "{{count}} task is in this state. Choose where it goes. Automations that point to it will be turned off.",
+      "description_other": "{{count}} tasks are in this state. Choose where they go. Automations that point to it will be turned off.",
+      "empty": "No task is in this state now. If one arrives before you delete it, it goes here. Automations that point to it will be turned off.",
+      "moveTo": "Move tasks to",
+      "confirm": "Delete state",
+      "done": "“{{name}}” deleted",
+      "doneMoved_one": "{{count}} task moved to {{target}}.",
+      "doneMoved_other": "{{count}} tasks moved to {{target}}.",
+      "unknown": "Choose where its tasks go. Automations that point to it will be turned off."
+    }
+  },
+  "labels": {
+    "search": "Search labels",
+    "new": "New label",
+    "ungrouped": "No group",
+    "name": "Name",
+    "namePlaceholder": "e.g. performance",
+    "nameHint": "Saved as {{name}}",
+    "group": "Group",
+    "noGroup": "No group",
+    "newGroup": "New group…",
+    "groupPlaceholder": "Group name",
+    "searchGroups": "Search groups…",
+    "noGroups": "No groups yet",
+    "backToGroups": "Choose an existing group",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "When to use this label",
+    "errors": {
+      "empty": "Give the label a name.",
+      "taken": "A label with this name already exists."
+    },
+    "empty": {
+      "title": "No labels yet",
+      "description": "Labels sort tasks by type, area or anything else your team needs."
+    },
+    "noResults": {
+      "title": "No labels match “{{query}}”",
+      "description": "Try another word, or create it as a new label.",
+      "clear": "Clear search"
+    },
+    "added": "Label “{{name}}” created",
+    "delete": {
+      "title": "Delete the “{{name}}” label?",
+      "description_one": "It is removed from the {{count}} task that carries it.",
+      "description_other": "It is removed from the {{count}} tasks that carry it.",
+      "unused": "No task carries it yet.",
+      "confirm": "Delete label",
+      "done": "Label “{{name}}” deleted",
+      "unknown": "It is removed from every task that carries it."
+    }
+  },
+  "automations": {
+    "intro": "When something happens to the work behind a task, Koda moves the task for you.",
+    "previewTitle": "At a glance",
+    "previewLabel": "Workflow overview: each state and what moves a task into it",
+    "manual": "Moved by hand",
+    "when": "When this happens",
+    "moveTo": "Move the task to",
+    "nothing": "Do nothing",
+    "ruleLabel": "{{trigger}}: move the task to",
+    "saved": "Saved",
+    "agent": {
+      "title": "Agent updates",
+      "hint": "What the assigned agent reports while it works."
+    },
+    "git": {
+      "title": "GitHub",
+      "hint": "Branches and pull requests linked to a task. Also applies to GitLab when connected.",
+      "manage": "Manage in Integrations"
+    }
+  },
+  "triggers": {
+    "agent-started": {
+      "name": "Agent starts working",
+      "hint": "The assigned agent picks the task up.",
+      "short": "Agent starts"
+    },
+    "agent-question": {
+      "name": "Agent needs your answer",
+      "hint": "The agent stops to ask a question or wait for approval.",
+      "short": "Agent asks"
+    },
+    "agent-finished": {
+      "name": "Agent finishes the work",
+      "hint": "The agent reports the task as done.",
+      "short": "Agent finishes"
+    },
+    "agent-failed": {
+      "name": "Agent run fails",
+      "hint": "The run stops with an error.",
+      "short": "Run fails"
+    },
+    "branch-created": {
+      "name": "Branch is created",
+      "hint": "A branch named after the task is pushed.",
+      "short": "Branch created"
+    },
+    "pr-draft": {
+      "name": "Draft pull request is opened",
+      "hint": "A draft that mentions the task is opened.",
+      "short": "Draft PR"
+    },
+    "pr-opened": {
+      "name": "Pull request is opened",
+      "hint": "A pull request ready for review mentions the task.",
+      "short": "PR opened"
+    },
+    "review-requested": {
+      "name": "Review is requested",
+      "hint": "Someone is asked to review the pull request.",
+      "short": "Review requested"
+    },
+    "changes-requested": {
+      "name": "Changes are requested",
+      "hint": "A reviewer asks for changes.",
+      "short": "Changes requested"
+    },
+    "pr-approved": {
+      "name": "Pull request is approved",
+      "hint": "The pull request is approved and ready to merge.",
+      "short": "PR approved"
+    },
+    "checks-failed": {
+      "name": "Checks fail",
+      "hint": "A required check fails on the pull request.",
+      "short": "Checks fail"
+    },
+    "pr-merged": {
+      "name": "Pull request is merged",
+      "hint": "The pull request lands on the default branch.",
+      "short": "PR merged"
+    },
+    "pr-closed": {
+      "name": "Pull request is closed without merging",
+      "hint": "The pull request is closed and its changes dropped.",
+      "short": "PR closed"
+    }
+  }
+}

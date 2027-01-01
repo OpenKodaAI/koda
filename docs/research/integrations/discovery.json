@@ -1,0 +1,1024 @@
+{
+  "checked": "2026-12-16",
+  "method": "GET",
+  "redirects": 0,
+  "authentication": "none",
+  "observations": {
+    "airtable": [
+      {
+        "url": "https://mcp.airtable.com/.well-known/oauth-protected-resource/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.airtable.com",
+          "authorization_servers": ["https://airtable.com/oauth2/v1"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://airtable.com/.well-known/oauth-authorization-server/oauth2/v1",
+        "status": 200,
+        "fields": {
+          "issuer": "https://airtable.com/oauth2/v1",
+          "authorization_endpoint": "https://airtable.com/oauth2/v1/authorize",
+          "token_endpoint": "https://airtable.com/oauth2/v1/token",
+          "registration_endpoint": "https://airtable.com/oauth2/v1/register",
+          "client_id_metadata_document_supported": true,
+          "code_challenge_methods_supported": ["S256"],
+          "token_endpoint_auth_methods_supported": ["client_secret_basic", "none"]
+        }
+      }
+    ],
+    "asana": [
+      {
+        "url": "https://mcp.asana.com/.well-known/oauth-protected-resource/v2/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.asana.com/v2/mcp",
+          "authorization_servers": ["https://app.asana.com"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://app.asana.com/.well-known/oauth-authorization-server",
+        "status": 200,
+        "fields": {
+          "issuer": "https://app.asana.com",
+          "authorization_endpoint": "https://app.asana.com/-/oauth_authorize",
+          "token_endpoint": "https://app.asana.com/-/oauth_token",
+          "revocation_endpoint": "https://app.asana.com/-/oauth_revoke",
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "token_endpoint_auth_methods_supported": ["client_secret_post", "client_secret_basic"]
+        }
+      }
+    ],
+    "atlassian": [
+      {
+        "url": "https://mcp.atlassian.com/.well-known/oauth-protected-resource/v2/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.atlassian.com/v2/mcp",
+          "authorization_servers": ["https://auth.atlassian.com/VCeDsk8ZHncYF1g234fKtc4lNipbBhu3"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://mcp.atlassian.com/.well-known/oauth-protected-resource/v1/mcp",
+        "status": 404
+      },
+      {
+        "url": "https://mcp.atlassian.com/.well-known/oauth-protected-resource",
+        "status": 404
+      },
+      {
+        "url": "https://auth.atlassian.com/.well-known/oauth-authorization-server/VCeDsk8ZHncYF1g234fKtc4lNipbBhu3",
+        "status": 200,
+        "fields": {
+          "issuer": "https://auth.atlassian.com/VCeDsk8ZHncYF1g234fKtc4lNipbBhu3",
+          "authorization_endpoint": "https://auth.atlassian.com/authorize",
+          "token_endpoint": "https://auth.atlassian.com/oauth/token",
+          "registration_endpoint": "https://auth.atlassian.com/VCeDsk8ZHncYF1g234fKtc4lNipbBhu3/dcr/register",
+          "revocation_endpoint": "https://auth.atlassian.com/oauth/revoke",
+          "client_id_metadata_document_supported": true,
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": ["authorization_code", "client_credentials", "refresh_token"],
+          "token_endpoint_auth_methods_supported": [
+            "none",
+            "client_secret_post",
+            "client_secret_basic",
+            "private_key_jwt"
+          ]
+        }
+      }
+    ],
+    "bitbucket": [
+      {
+        "url": "https://api.bitbucket.org/2.0/user",
+        "status": 401
+      }
+    ],
+    "calendar": [
+      {
+        "url": "https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest",
+        "status": 200,
+        "fields": {
+          "rootUrl": "https://www.googleapis.com/",
+          "name": "calendar",
+          "version": "v3"
+        }
+      },
+      {
+        "url": "https://calendarmcp.googleapis.com/.well-known/oauth-protected-resource/mcp/v1",
+        "status": 200,
+        "fields": {
+          "resource": "https://calendarmcp.googleapis.com/mcp/v1",
+          "authorization_servers": ["https://accounts.google.com/"],
+          "bearer_methods_supported": ["header"]
+        }
+      }
+    ],
+    "clickup": [
+      {
+        "url": "https://mcp.clickup.com/.well-known/oauth-protected-resource/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.clickup.com/mcp",
+          "authorization_servers": ["https://mcp.clickup.com"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://mcp.clickup.com/.well-known/oauth-authorization-server",
+        "status": 200,
+        "fields": {
+          "issuer": "https://mcp.clickup.com",
+          "authorization_endpoint": "https://mcp.clickup.com/oauth/authorize",
+          "token_endpoint": "https://mcp.clickup.com/oauth/token",
+          "registration_endpoint": "https://mcp.clickup.com/oauth/register",
+          "client_id_metadata_document_supported": true,
+          "authorization_response_iss_parameter_supported": true,
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": ["authorization_code"],
+          "token_endpoint_auth_methods_supported": [
+            "none",
+            "private_key_jwt",
+            "client_secret_basic"
+          ]
+        }
+      }
+    ],
+    "cloudflare": [
+      {
+        "url": "https://bindings.mcp.cloudflare.com/.well-known/oauth-protected-resource/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://bindings.mcp.cloudflare.com/mcp",
+          "authorization_servers": ["https://bindings.mcp.cloudflare.com"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://bindings.mcp.cloudflare.com/.well-known/oauth-authorization-server",
+        "status": 200,
+        "fields": {
+          "issuer": "https://bindings.mcp.cloudflare.com",
+          "authorization_endpoint": "https://bindings.mcp.cloudflare.com/oauth/authorize",
+          "token_endpoint": "https://bindings.mcp.cloudflare.com/token",
+          "registration_endpoint": "https://bindings.mcp.cloudflare.com/register",
+          "revocation_endpoint": "https://bindings.mcp.cloudflare.com/token",
+          "client_id_metadata_document_supported": false,
+          "authorization_response_iss_parameter_supported": true,
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "token_endpoint_auth_methods_supported": [
+            "client_secret_basic",
+            "client_secret_post",
+            "none"
+          ]
+        }
+      },
+      {
+        "url": "https://observability.mcp.cloudflare.com/.well-known/oauth-protected-resource/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://observability.mcp.cloudflare.com/mcp",
+          "authorization_servers": ["https://observability.mcp.cloudflare.com"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://observability.mcp.cloudflare.com/.well-known/oauth-authorization-server",
+        "status": 200,
+        "fields": {
+          "issuer": "https://observability.mcp.cloudflare.com",
+          "authorization_endpoint": "https://observability.mcp.cloudflare.com/oauth/authorize",
+          "token_endpoint": "https://observability.mcp.cloudflare.com/token",
+          "registration_endpoint": "https://observability.mcp.cloudflare.com/register",
+          "revocation_endpoint": "https://observability.mcp.cloudflare.com/token",
+          "client_id_metadata_document_supported": false,
+          "authorization_response_iss_parameter_supported": true,
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "token_endpoint_auth_methods_supported": [
+            "client_secret_basic",
+            "client_secret_post",
+            "none"
+          ]
+        }
+      },
+      {
+        "url": "https://dns-analytics.mcp.cloudflare.com/.well-known/oauth-protected-resource/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://dns-analytics.mcp.cloudflare.com/mcp",
+          "authorization_servers": ["https://dns-analytics.mcp.cloudflare.com"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://dns-analytics.mcp.cloudflare.com/.well-known/oauth-authorization-server",
+        "status": 200,
+        "fields": {
+          "issuer": "https://dns-analytics.mcp.cloudflare.com",
+          "authorization_endpoint": "https://dns-analytics.mcp.cloudflare.com/oauth/authorize",
+          "token_endpoint": "https://dns-analytics.mcp.cloudflare.com/token",
+          "registration_endpoint": "https://dns-analytics.mcp.cloudflare.com/register",
+          "revocation_endpoint": "https://dns-analytics.mcp.cloudflare.com/token",
+          "client_id_metadata_document_supported": false,
+          "authorization_response_iss_parameter_supported": true,
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "token_endpoint_auth_methods_supported": [
+            "client_secret_basic",
+            "client_secret_post",
+            "none"
+          ]
+        }
+      },
+      {
+        "url": "https://mcp.cloudflare.com/.well-known/oauth-protected-resource/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.cloudflare.com/mcp",
+          "authorization_servers": ["https://mcp.cloudflare.com"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://mcp.cloudflare.com/.well-known/oauth-authorization-server",
+        "status": 200,
+        "fields": {
+          "issuer": "https://mcp.cloudflare.com",
+          "authorization_endpoint": "https://mcp.cloudflare.com/authorize",
+          "token_endpoint": "https://mcp.cloudflare.com/token",
+          "registration_endpoint": "https://mcp.cloudflare.com/register",
+          "revocation_endpoint": "https://mcp.cloudflare.com/token",
+          "client_id_metadata_document_supported": true,
+          "authorization_response_iss_parameter_supported": true,
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "token_endpoint_auth_methods_supported": [
+            "client_secret_basic",
+            "client_secret_post",
+            "none",
+            "private_key_jwt"
+          ]
+        }
+      }
+    ],
+    "datadog": [
+      {
+        "url": "https://mcp.datadoghq.com/.well-known/oauth-protected-resource/api/unstable/mcp-server/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.datadoghq.com/api/unstable/mcp-server/mcp",
+          "authorization_servers": ["https://mcp.datadoghq.com/v1/mcp"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://mcp.datadoghq.com/.well-known/oauth-authorization-server/v1/mcp",
+        "status": 200,
+        "fields": {
+          "issuer": "https://mcp.datadoghq.com/v1/mcp",
+          "authorization_endpoint": "https://app.datadoghq.com/oauth2/v1/authorize",
+          "token_endpoint": "https://app.datadoghq.com/api/v2/oauth2/token",
+          "registration_endpoint": "https://app.datadoghq.com/api/v2/oauth2/register",
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "token_endpoint_auth_methods_supported": ["none"]
+        }
+      },
+      {
+        "url": "https://mcp.datadoghq.com/.well-known/oauth-protected-resource/v1/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.datadoghq.com/v1/mcp",
+          "authorization_servers": ["https://mcp.datadoghq.com/v1/mcp"],
+          "bearer_methods_supported": ["header"]
+        }
+      }
+    ],
+    "discord": [
+      {
+        "url": "https://discord.com/api/v10/gateway",
+        "status": 200
+      }
+    ],
+    "docker": [
+      {
+        "url": "https://docs.docker.com/reference/cli/docker/mcp/gateway/run/",
+        "status": 200
+      }
+    ],
+    "drive": [
+      {
+        "url": "https://www.googleapis.com/discovery/v1/apis/drive/v3/rest",
+        "status": 200,
+        "fields": {
+          "rootUrl": "https://www.googleapis.com/",
+          "name": "drive",
+          "version": "v3"
+        }
+      },
+      {
+        "url": "https://drivemcp.googleapis.com/.well-known/oauth-protected-resource/mcp/v1",
+        "status": 200,
+        "fields": {
+          "resource": "https://drivemcp.googleapis.com/mcp/v1",
+          "authorization_servers": ["https://accounts.google.com/"],
+          "bearer_methods_supported": ["header"]
+        }
+      }
+    ],
+    "dropbox": [
+      {
+        "url": "https://www.dropbox.com/.well-known/openid-configuration",
+        "status": 200,
+        "fields": {
+          "issuer": "https://www.dropbox.com",
+          "authorization_endpoint": "https://www.dropbox.com/oauth2/authorize",
+          "token_endpoint": "https://api.dropboxapi.com/oauth2/token",
+          "grant_types_supported": ["authorization_code"],
+          "token_endpoint_auth_methods_supported": ["client_secret_basic", "client_secret_post"]
+        }
+      }
+    ],
+    "ext-apps": [
+      {
+        "url": "https://registry.npmjs.org/@modelcontextprotocol%2fext-apps/latest",
+        "status": 200,
+        "fields": {
+          "name": "@modelcontextprotocol/ext-apps",
+          "version": "2.0.4"
+        }
+      }
+    ],
+    "figma": [
+      {
+        "url": "https://developers.figma.com/docs/figma-mcp-server/local-server-installation/",
+        "status": 200
+      }
+    ],
+    "github": [
+      {
+        "url": "https://api.github.com/",
+        "status": 200,
+        "fields": {
+          "current_user_url": "https://api.github.com/user"
+        }
+      },
+      {
+        "url": "https://api.github.com/user",
+        "status": 401
+      },
+      {
+        "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+        "status": 200
+      },
+      {
+        "url": "https://docs.github.com/en/rest/users/users",
+        "status": 200
+      },
+      {
+        "url": "https://github.com/.well-known/oauth-authorization-server",
+        "status": 404
+      }
+    ],
+    "gitlab": [
+      {
+        "url": "https://gitlab.com/.well-known/openid-configuration",
+        "status": 200,
+        "fields": {
+          "issuer": "https://gitlab.com",
+          "authorization_endpoint": "https://gitlab.com/oauth/authorize",
+          "token_endpoint": "https://gitlab.com/oauth/token",
+          "revocation_endpoint": "https://gitlab.com/oauth/revoke",
+          "code_challenge_methods_supported": ["plain", "S256"],
+          "grant_types_supported": [
+            "authorization_code",
+            "client_credentials",
+            "device_code",
+            "refresh_token"
+          ],
+          "token_endpoint_auth_methods_supported": ["client_secret_basic", "client_secret_post"]
+        }
+      },
+      {
+        "url": "https://gitlab.com/api/v4/user",
+        "status": 401
+      },
+      {
+        "url": "https://docs.gitlab.com/api/oauth2/",
+        "status": 200
+      },
+      {
+        "url": "https://docs.gitlab.com/api/users/",
+        "status": 200
+      },
+      {
+        "url": "https://gitlab.com/.well-known/oauth-authorization-server",
+        "status": 200,
+        "fields": {
+          "issuer": "https://gitlab.com",
+          "authorization_endpoint": "https://gitlab.com/oauth/authorize",
+          "token_endpoint": "https://gitlab.com/oauth/token",
+          "registration_endpoint": "https://gitlab.com/oauth/register",
+          "revocation_endpoint": "https://gitlab.com/oauth/revoke",
+          "code_challenge_methods_supported": ["plain", "S256"],
+          "grant_types_supported": [
+            "authorization_code",
+            "client_credentials",
+            "device_code",
+            "refresh_token"
+          ],
+          "token_endpoint_auth_methods_supported": ["client_secret_basic", "client_secret_post"]
+        }
+      }
+    ],
+    "gmail": [
+      {
+        "url": "https://gmail.googleapis.com/$discovery/rest?version=v1",
+        "status": 200,
+        "fields": {
+          "rootUrl": "https://gmail.googleapis.com/",
+          "name": "gmail",
+          "version": "v1"
+        }
+      },
+      {
+        "url": "https://gmailmcp.googleapis.com/.well-known/oauth-protected-resource/mcp/v1",
+        "status": 200,
+        "fields": {
+          "resource": "https://gmailmcp.googleapis.com/mcp/v1",
+          "authorization_servers": ["https://accounts.google.com/"],
+          "bearer_methods_supported": ["header"]
+        }
+      }
+    ],
+    "google": [
+      {
+        "url": "https://accounts.google.com/.well-known/openid-configuration",
+        "status": 200,
+        "fields": {
+          "issuer": "https://accounts.google.com",
+          "authorization_endpoint": "https://accounts.google.com/o/oauth2/v2/auth",
+          "token_endpoint": "https://oauth2.googleapis.com/token",
+          "revocation_endpoint": "https://oauth2.googleapis.com/revoke",
+          "device_authorization_endpoint": "https://oauth2.googleapis.com/device/code",
+          "authorization_response_iss_parameter_supported": true,
+          "code_challenge_methods_supported": ["plain", "S256"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "token_endpoint_auth_methods_supported": ["client_secret_post", "client_secret_basic"]
+        }
+      },
+      {
+        "url": "https://accounts.google.com/.well-known/oauth-authorization-server",
+        "status": 200,
+        "fields": {
+          "issuer": "https://accounts.google.com",
+          "authorization_endpoint": "https://accounts.google.com/o/oauth2/v2/auth",
+          "token_endpoint": "https://oauth2.googleapis.com/token",
+          "revocation_endpoint": "https://oauth2.googleapis.com/revoke",
+          "device_authorization_endpoint": "https://oauth2.googleapis.com/device/code",
+          "authorization_response_iss_parameter_supported": true,
+          "code_challenge_methods_supported": ["plain", "S256"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "token_endpoint_auth_methods_supported": ["client_secret_post", "client_secret_basic"]
+        }
+      }
+    ],
+    "hubspot": [
+      {
+        "url": "https://mcp.hubspot.com/.well-known/oauth-protected-resource",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.hubspot.com",
+          "authorization_servers": ["https://mcp.hubspot.com"]
+        }
+      },
+      {
+        "url": "https://mcp.hubspot.com/.well-known/oauth-authorization-server",
+        "status": 200,
+        "fields": {
+          "issuer": "https://mcp.hubspot.com",
+          "authorization_endpoint": "https://mcp.hubspot.com/oauth/authorize/user",
+          "token_endpoint": "https://mcp.hubspot.com/oauth/v3/token",
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": ["authorization_code", "refresh_token", "client_credentials"],
+          "token_endpoint_auth_methods_supported": ["client_secret_post"]
+        }
+      }
+    ],
+    "hugging-face": [
+      {
+        "url": "https://huggingface.co/.well-known/oauth-protected-resource/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://huggingface.co/mcp",
+          "authorization_servers": ["https://huggingface.co"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://huggingface.co/.well-known/oauth-authorization-server",
+        "status": 200,
+        "fields": {
+          "issuer": "https://huggingface.co",
+          "authorization_endpoint": "https://huggingface.co/oauth/authorize",
+          "token_endpoint": "https://huggingface.co/oauth/token",
+          "registration_endpoint": "https://huggingface.co/oauth/register",
+          "device_authorization_endpoint": "https://huggingface.co/oauth/device",
+          "client_id_metadata_document_supported": true,
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "token_endpoint_auth_methods_supported": ["client_secret_basic", "client_secret_post"]
+        }
+      },
+      {
+        "url": "https://huggingface.co/mcp",
+        "status": 405
+      },
+      {
+        "url": "https://huggingface.co/docs/hub/mcp-server",
+        "status": 404
+      },
+      {
+        "url": "https://huggingface.co/docs/hub/agents-mcp",
+        "status": 200
+      }
+    ],
+    "intercom": [
+      {
+        "url": "https://mcp.intercom.com/.well-known/oauth-protected-resource/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.intercom.com/mcp",
+          "authorization_servers": ["https://mcp.intercom.com"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://mcp.intercom.com/.well-known/oauth-authorization-server",
+        "status": 200,
+        "fields": {
+          "issuer": "https://mcp.intercom.com",
+          "authorization_endpoint": "https://mcp.intercom.com/authorize",
+          "token_endpoint": "https://mcp.intercom.com/token",
+          "registration_endpoint": "https://mcp.intercom.com/register",
+          "revocation_endpoint": "https://mcp.intercom.com/token",
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "token_endpoint_auth_methods_supported": [
+            "client_secret_basic",
+            "client_secret_post",
+            "none"
+          ]
+        }
+      }
+    ],
+    "linear": [
+      {
+        "url": "https://mcp.linear.app/.well-known/oauth-protected-resource/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.linear.app/mcp",
+          "authorization_servers": ["https://mcp.linear.app"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://mcp.linear.app/.well-known/oauth-authorization-server",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.linear.app/mcp",
+          "issuer": "https://mcp.linear.app",
+          "authorization_endpoint": "https://mcp.linear.app/authorize",
+          "token_endpoint": "https://mcp.linear.app/token",
+          "registration_endpoint": "https://mcp.linear.app/register",
+          "revocation_endpoint": "https://mcp.linear.app/token",
+          "client_id_metadata_document_supported": true,
+          "authorization_response_iss_parameter_supported": true,
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "token_endpoint_auth_methods_supported": [
+            "client_secret_basic",
+            "client_secret_post",
+            "none"
+          ]
+        }
+      }
+    ],
+    "microsoft": [
+      {
+        "url": "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration",
+        "status": 200,
+        "fields": {
+          "issuer": "https://login.microsoftonline.com/{tenantid}/v2.0",
+          "authorization_endpoint": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+          "token_endpoint": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+          "device_authorization_endpoint": "https://login.microsoftonline.com/common/oauth2/v2.0/devicecode",
+          "token_endpoint_auth_methods_supported": [
+            "client_secret_post",
+            "private_key_jwt",
+            "client_secret_basic",
+            "self_signed_tls_client_auth"
+          ]
+        }
+      }
+    ],
+    "mongodb": [
+      {
+        "url": "https://registry.npmjs.org/mongodb-mcp-server/latest",
+        "status": 200,
+        "fields": {
+          "name": "mongodb-mcp-server",
+          "version": "3.6.0"
+        }
+      }
+    ],
+    "notion": [
+      {
+        "url": "https://mcp.notion.com/.well-known/oauth-protected-resource/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.notion.com/mcp",
+          "authorization_servers": ["https://mcp.notion.com"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://mcp.notion.com/.well-known/oauth-authorization-server",
+        "status": 200,
+        "fields": {
+          "issuer": "https://mcp.notion.com",
+          "authorization_endpoint": "https://mcp.notion.com/authorize",
+          "token_endpoint": "https://mcp.notion.com/token",
+          "registration_endpoint": "https://mcp.notion.com/register",
+          "revocation_endpoint": "https://mcp.notion.com/token",
+          "client_id_metadata_document_supported": true,
+          "authorization_response_iss_parameter_supported": true,
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "token_endpoint_auth_methods_supported": [
+            "client_secret_basic",
+            "client_secret_post",
+            "none",
+            "private_key_jwt"
+          ]
+        }
+      }
+    ],
+    "pagerduty": [
+      {
+        "url": "https://mcp.pagerduty.com/.well-known/oauth-protected-resource/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.pagerduty.com/mcp",
+          "authorization_servers": ["https://app.pagerduty.com/global/oauth/anonymous"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://app.pagerduty.com/.well-known/oauth-authorization-server/global/oauth/anonymous",
+        "status": 200,
+        "fields": {
+          "issuer": "https://app.pagerduty.com/global/oauth/anonymous",
+          "authorization_endpoint": "https://app.pagerduty.com/global/oauth/authorize",
+          "token_endpoint": "https://app.pagerduty.com/global/oauth/token",
+          "revocation_endpoint": "https://app.pagerduty.com/global/oauth/revoke",
+          "client_id_metadata_document_supported": true,
+          "authorization_response_iss_parameter_supported": true,
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": [
+            "refresh_token",
+            "client_credentials",
+            "https://curity.se/grant/accesstoken",
+            "authorization_code",
+            "https://curity.se/grant/assisted-token"
+          ],
+          "token_endpoint_auth_methods_supported": [
+            "client_secret_post",
+            "client_secret_basic",
+            "none"
+          ]
+        }
+      },
+      {
+        "url": "https://mcp.eu.pagerduty.com/.well-known/oauth-protected-resource/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.eu.pagerduty.com/mcp",
+          "authorization_servers": ["https://app.pagerduty.com/global/oauth/anonymous"],
+          "bearer_methods_supported": ["header"]
+        }
+      }
+    ],
+    "postgres": [
+      {
+        "url": "https://www.postgresql.org/docs/current/libpq-connect.html",
+        "status": 200
+      }
+    ],
+    "redis": [
+      {
+        "url": "https://pypi.org/pypi/redis-mcp-server/json",
+        "status": 200,
+        "fields": {
+          "name": "redis-mcp-server",
+          "version": "0.5.1"
+        }
+      }
+    ],
+    "registry": [
+      {
+        "url": "https://registry.modelcontextprotocol.io/v0.1/servers?limit=1",
+        "status": 200
+      }
+    ],
+    "sdk-client": [
+      {
+        "url": "https://registry.npmjs.org/@modelcontextprotocol%2fclient/latest",
+        "status": 200,
+        "fields": {
+          "name": "@modelcontextprotocol/client",
+          "version": "2.5.0"
+        }
+      }
+    ],
+    "sdk-node": [
+      {
+        "url": "https://registry.npmjs.org/@modelcontextprotocol%2fnode/latest",
+        "status": 200,
+        "fields": {
+          "name": "@modelcontextprotocol/node",
+          "version": "2.1.2"
+        }
+      }
+    ],
+    "sentry": [
+      {
+        "url": "https://mcp.sentry.dev/.well-known/oauth-protected-resource/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.sentry.dev/mcp",
+          "authorization_servers": ["https://mcp.sentry.dev"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://mcp.sentry.dev/.well-known/oauth-authorization-server",
+        "status": 200,
+        "fields": {
+          "issuer": "https://mcp.sentry.dev",
+          "authorization_endpoint": "https://mcp.sentry.dev/oauth/authorize",
+          "token_endpoint": "https://mcp.sentry.dev/oauth/token",
+          "registration_endpoint": "https://mcp.sentry.dev/oauth/register",
+          "revocation_endpoint": "https://mcp.sentry.dev/oauth/token",
+          "client_id_metadata_document_supported": true,
+          "authorization_response_iss_parameter_supported": true,
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "token_endpoint_auth_methods_supported": [
+            "client_secret_basic",
+            "client_secret_post",
+            "none"
+          ]
+        }
+      }
+    ],
+    "shopify": [
+      {
+        "url": "https://shopify.dev/docs/api/admin-graphql/latest",
+        "status": 200
+      }
+    ],
+    "slack": [
+      {
+        "url": "https://mcp.slack.com/.well-known/oauth-protected-resource/mcp",
+        "status": 404
+      },
+      {
+        "url": "https://mcp.slack.com/.well-known/oauth-protected-resource",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.slack.com",
+          "authorization_servers": ["https://mcp.slack.com"],
+          "bearer_methods_supported": ["header", "form"]
+        }
+      },
+      {
+        "url": "https://mcp.slack.com/.well-known/oauth-authorization-server",
+        "status": 200,
+        "fields": {
+          "issuer": "https://mcp.slack.com",
+          "authorization_endpoint": "https://slack.com/oauth/v2_user/authorize",
+          "token_endpoint": "https://slack.com/api/oauth.v2.user.access",
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "token_endpoint_auth_methods_supported": ["client_secret_post"]
+        }
+      }
+    ],
+    "smol-toml": [
+      {
+        "url": "https://registry.npmjs.org/smol-toml/latest",
+        "status": 200,
+        "fields": {
+          "name": "smol-toml",
+          "version": "1.9.1"
+        }
+      }
+    ],
+    "stripe": [
+      {
+        "url": "https://mcp.stripe.com/.well-known/oauth-protected-resource",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.stripe.com",
+          "authorization_servers": ["https://access.stripe.com/mcp"]
+        }
+      },
+      {
+        "url": "https://access.stripe.com/.well-known/oauth-authorization-server/mcp",
+        "status": 200,
+        "fields": {
+          "issuer": "https://access.stripe.com/mcp",
+          "authorization_endpoint": "https://access.stripe.com/mcp/oauth2/authorize",
+          "token_endpoint": "https://access.stripe.com/mcp/oauth2/token",
+          "registration_endpoint": "https://access.stripe.com/mcp/oauth2/register",
+          "revocation_endpoint": "https://access.stripe.com/mcp/oauth2/revoke",
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "token_endpoint_auth_methods_supported": ["none"]
+        }
+      }
+    ],
+    "supabase": [
+      {
+        "url": "https://mcp.supabase.com/.well-known/oauth-protected-resource/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.supabase.com/mcp",
+          "authorization_servers": ["https://api.supabase.com"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://api.supabase.com/.well-known/oauth-authorization-server",
+        "status": 200,
+        "fields": {
+          "issuer": "https://api.supabase.com",
+          "authorization_endpoint": "https://api.supabase.com/v1/oauth/authorize",
+          "token_endpoint": "https://api.supabase.com/v1/oauth/token",
+          "registration_endpoint": "https://api.supabase.com/platform/oauth/apps/register",
+          "authorization_response_iss_parameter_supported": true,
+          "code_challenge_methods_supported": ["S256", "plain"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "token_endpoint_auth_methods_supported": ["client_secret_basic", "client_secret_post"]
+        }
+      }
+    ],
+    "tar": [
+      {
+        "url": "https://registry.npmjs.org/tar/latest",
+        "status": 200,
+        "fields": {
+          "name": "tar",
+          "version": "8.1.9"
+        }
+      }
+    ],
+    "telegram": [
+      {
+        "url": "https://core.telegram.org/bots/api",
+        "status": 200
+      }
+    ],
+    "tldts": [
+      {
+        "url": "https://registry.npmjs.org/tldts/latest",
+        "status": 200,
+        "fields": {
+          "name": "tldts",
+          "version": "7.6.9"
+        }
+      }
+    ],
+    "trello": [
+      {
+        "url": "https://api.trello.com/1/members/me",
+        "status": 400
+      }
+    ],
+    "vercel": [
+      {
+        "url": "https://mcp.vercel.com/.well-known/oauth-protected-resource",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.vercel.com/",
+          "authorization_servers": ["https://vercel.com"]
+        }
+      },
+      {
+        "url": "https://vercel.com/.well-known/oauth-authorization-server",
+        "status": 200,
+        "fields": {
+          "issuer": "https://vercel.com",
+          "authorization_endpoint": "https://vercel.com/oauth/authorize",
+          "token_endpoint": "https://api.vercel.com/login/oauth/token",
+          "registration_endpoint": "https://api.vercel.com/login/oauth/register",
+          "revocation_endpoint": "https://api.vercel.com/login/oauth/token/revoke",
+          "device_authorization_endpoint": "https://api.vercel.com/login/oauth/device-authorization",
+          "client_id_metadata_document_supported": true,
+          "authorization_response_iss_parameter_supported": true,
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": ["authorization_code", "client_credentials", "refresh_token"],
+          "token_endpoint_auth_methods_supported": [
+            "client_secret_basic",
+            "client_secret_post",
+            "client_secret_jwt",
+            "private_key_jwt",
+            "none"
+          ]
+        }
+      }
+    ],
+    "whatsapp": [
+      {
+        "url": "https://developers.facebook.com/docs/whatsapp/cloud-api/",
+        "status": 301
+      }
+    ],
+    "yauzl": [
+      {
+        "url": "https://registry.npmjs.org/yauzl/latest",
+        "status": 200,
+        "fields": {
+          "name": "yauzl",
+          "version": "3.4.0"
+        }
+      }
+    ],
+    "youtube": [
+      {
+        "url": "https://www.googleapis.com/discovery/v1/apis/youtube/v3/rest",
+        "status": 200,
+        "fields": {
+          "rootUrl": "https://youtube.googleapis.com/",
+          "name": "youtube",
+          "version": "v3"
+        }
+      }
+    ],
+    "zapier": [
+      {
+        "url": "https://mcp.zapier.com/",
+        "status": 307
+      },
+      {
+        "url": "https://mcp.zapier.com/.well-known/oauth-protected-resource/api/v1/connect",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.zapier.com/api/v1/connect",
+          "authorization_servers": ["https://mcp.zapier.com"]
+        }
+      },
+      {
+        "url": "https://mcp.zapier.com/.well-known/oauth-authorization-server",
+        "status": 200,
+        "fields": {
+          "issuer": "https://mcp.zapier.com",
+          "authorization_endpoint": "https://mcp.zapier.com/oauth/authorize",
+          "token_endpoint": "https://mcp.zapier.com/api/v1/oauth/token",
+          "registration_endpoint": "https://mcp.zapier.com/api/v1/oauth/register",
+          "revocation_endpoint": "https://mcp.zapier.com/api/v1/oauth/revoke",
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "token_endpoint_auth_methods_supported": [
+            "none",
+            "client_secret_post",
+            "client_secret_basic"
+          ]
+        }
+      }
+    ],
+    "zoom": [
+      {
+        "url": "https://zoom.us/.well-known/openid-configuration",
+        "status": 200,
+        "fields": {
+          "issuer": "https://zoom.us",
+          "authorization_endpoint": "https://zoom.us/oauth/authorize",
+          "token_endpoint": "https://zoom.us/oauth/token",
+          "revocation_endpoint": "https://zoom.us/oauth/revoke",
+          "device_authorization_endpoint": "https://zoom.us/oauth/devicecode",
+          "authorization_response_iss_parameter_supported": true,
+          "code_challenge_methods_supported": ["plain", "S256"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "token_endpoint_auth_methods_supported": ["client_secret_basic", "client_secret_post"]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,286 @@
+# Release verification on real machines
+
+Start a run for each release candidate. Record the commit, version, signing track, OS and device,
+tester, date and a link to a redacted log or screenshot for each platform. A blank evidence cell
+means **not verified**. Never attach credentials, account details, prompts, transcripts or vault
+contents. Use disposable workspaces and test accounts. A blocking item needs evidence before
+release. For an unverified label-only item, keep the affected feature labelled on that platform.
+
+The item numbers below follow [L28 §9](../spec/logic/L28-testing-quality.md#9-manual-checklist-docstestingmanual-checklistmd).
+They are checklist numbers, distinct from implementation milestones. Only the second column
+assigns a real-machine exception to a criterion. A mapped test may also have an automated part.
+
+| Item | Criteria  | Class      | Platforms                                        | Steps and expected outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---- | --------- | ---------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| M1   | —         | Blocking   | macOS, Windows, Linux GNOME and KDE              | Set up and unlock a test vault, restart, then verify a stored reference through Keychain, DPAPI, libsecret or KWallet. On macOS allow a tool for an agent and restart: the permission is still there. After an update of an unsigned build Koda asks to confirm the permissions once. Select a plaintext backend and confirm Koda refuses it.                                                                                                                                                                                  |
+| M2   | —         | Blocking   | macOS to Windows, unsigned to signed macOS       | Restore a test vault backup on a new machine or signing identity. Use the recovery passphrase locally. References work and values remain masked.                                                                                                                                                                                                                                                                                                                                                                               |
+| M3   | L29 AC 24 | Blocking   | macOS, Windows, Ubuntu 24.04                     | Launch unsigned artifacts from a clean download. Verify the documented Gatekeeper, quarantine and SmartScreen steps. Run the AppImage and deb with the stock AppArmor policy. Repeat with signed builds and verify notarisation, stapling and OS trust.                                                                                                                                                                                                                                                                        |
+| M4   | L29 AC 24 | Blocking   | macOS, Windows, Linux AppImage                   | Offer a newer signed build. Notify mode opens the download page. Install mode honours active runs and installs on quit. A modified AppImage fails minisign verification.                                                                                                                                                                                                                                                                                                                                                       |
+| M5   | —         | Blocking   | All                                              | Enable launch at login and sign in again. Check hidden start and tray presence. The picture is sharp on a light and a dark bar, and its menu opens Koda, pauses every agent and quits. Close the last window with an automation on and read the notification. Then disable the login item in OS settings and check Koda's state. On macOS repeat with SMAppService and the unsigned LaunchAgent.                                                                                                                               |
+| M6   | —         | Label only | All                                              | Trigger an inbox item, follow its notification, then trigger it during the quiet window. Check the badge, correct deep link and suppression.                                                                                                                                                                                                                                                                                                                                                                                   |
+| M7   | L23 AC 22 | Label only | macOS                                            | Grant Screen Recording and Accessibility and relaunch. Verify Retina coordinates, mouse takeover, the stop shortcut while Core is busy, an indicator excluded from capture and a non-activating approval panel. Update an unsigned build and verify stale permission recovery.                                                                                                                                                                                                                                                 |
+| M8   | L23 AC 22 | Label only | Windows                                          | Set 150% scaling. Verify pointer placement, refusal of elevated windows and protection of Koda's own window.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| M9   | L23 AC 22 | Label only | Linux                                            | Exercise Wayland portals on GNOME and KDE, including restore and indicator. Test explicit input opt-in where RemoteDesktop is absent. On X11 verify the visible capture indicator.                                                                                                                                                                                                                                                                                                                                             |
+| M10  | —         | Blocking   | All                                              | Download the browser from the packaged app. Open a test page with the managed browser and each installed Chrome and Edge channel.                                                                                                                                                                                                                                                                                                                                                                                              |
+| M11  | —         | Blocking   | Windows                                          | Open and close a ConPTY terminal and a test command file. Check junction scope, listener detection and the unsandboxed indicator.                                                                                                                                                                                                                                                                                                                                                                                              |
+| M12  | —         | Automated  | macOS                                            | Retained for historical numbering. Check the macOS CI sandbox report and active Seatbelt test results.                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| M13  | —         | Label only | iOS and Android                                  | Pair over Tailscale with its certificate. Verify PWA install and push, self-signed fingerprint confirmation, and the recovery path after iOS evicts browser data. Turn Tailscale Funnel on for the same name: the phone and a browser outside of the tailnet get 403, and Settings names Funnel as the reason after the next change of the network. Pair once over `lan` with the `.local` name and once through a tunnel that names its client in a header.                                                                   |
+| M14  | —         | Label only | iOS or Android                                   | Pair a cellular device through a self-hosted relay. Reconnect after a link drop and confirm the desktop sees the same device.                                                                                                                                                                                                                                                                                                                                                                                                  |
+| M15  | —         | Label only | Linux, macOS, Windows                            | Verify macOS process groups and listener detection, macOS and Windows credential agents, Pageant, jump hosts, reboot recovery and the system OpenSSH option. Install on Linux arm64, Alpine, Windows 11 and Windows Server, including Windows arm64. Check both host modes and Windows boot tasks. On a macOS host let an agent run `git status`, `npm install` in a project and `curl` to an allowed and to another name: the first two work, the last one is refused by the proxy, and `curl --noproxy '*'` reaches nothing. |
+| M16  | —         | Label only | macOS and Linux clients, Windows where supported | Run the eight [per-version CLI checks](../spec/logic/L05-agent-runtimes.md#101-manual-checklist-per-pinned-cli-version-before-each-release-that-changes-runtimesjson) for each supported official CLI and one ACP agent. Record version and OS for each check.                                                                                                                                                                                                                                                                 |
+| M17  | —         | Blocking   | Any                                              | Use the secure credential form for each supported provider with an authorised test key. Verify a streamed chat, approval and tool result, recorded usage, cancellation and the canary scan. Keep real calls opt-in. Enter no credentials into chat or the evidence log.                                                                                                                                                                                                                                                        |
+| M18  | —         | Blocking   | macOS and Windows                                | Attach the reference-machine performance run and document remediation or the measured reason for each missed timing budget.                                                                                                                                                                                                                                                                                                                                                                                                    |
+| M19  | —         | Blocking   | macOS and Windows                                | Navigate onboarding, chat and approval controls with VoiceOver and NVDA. Check focus, labels and announcements when requests arrive and expire.                                                                                                                                                                                                                                                                                                                                                                                |
+| M20  | —         | Blocking   | Any                                              | Export diagnostics to a temporary folder with and without dumps. Inspect the archive for masked paths and the expected files. Confirm no transfer occurs.                                                                                                                                                                                                                                                                                                                                                                      |
+| M21  | L09 AC 40 | Blocking   | Ubuntu 24.04                                     | With the stock user namespace restrictions, check that the first confined execution explains the unavailable sandbox and refuses to run. Follow the documented remediation on a test host, then confirm active confinement. Check the nested-namespace refusal too.                                                                                                                                                                                                                                                            |
+| M22  | —         | Label only | Any                                              | Point a test installation at disposable GlitchTip and Sentry receivers in turn. Confirm zero uploads by default, one allow-listed envelope per test crash after opt-in, and silence again after opting out.                                                                                                                                                                                                                                                                                                                    |
+| M23  | —         | Label only | Linux, macOS and Windows hosts                   | With the desktop offline, reboot a configured test host. Verify its installed schedule and subsequent sync. Include Linux lingering on and off, macOS login and Windows logon and S4U.                                                                                                                                                                                                                                                                                                                                         |
+| M24  | —         | Label only | macOS and Windows hosts, headless browser        | Verify the permissions of Koda Desk on macOS, a Windows session with a person, the sign, the stop from both sides and live browser takeover. Follow "Desktop use on a host" below.                                                                                                                                                                                                                                                                                                                                             |
+| M25  | —         | Label only | All                                              | With approved test accounts, connect each native service in L28 §9, perform one reversible read and write, and disconnect. Verify revocation and link the vendor evidence in the verification log.                                                                                                                                                                                                                                                                                                                             |
+
+## Integration checks with authorized accounts
+
+For M25, retain the [public probe report](../research/integrations/verification.md)
+separately from each authenticated result. Start with GitHub, GitLab, Linear, Notion,
+Sentry and Hugging Face. Record the build, platform, service, account type and chosen
+method. Omit account names, URLs containing private identifiers and every credential.
+Use a disposable resource for the reversible operation. Disconnect one of two accounts. Confirm that the other account still works for
+an authorized agent and that an agent without access remains blocked. Check
+the vendor's active grants, including a refresh in progress, and record whether
+manual revocation was necessary. Keep scopes that were unavailable visibly untested.
+
+For a project OAuth client, verify domain control, registration and the exact published
+callbacks before testing it with an issuer. Record the public document revision and the
+successful method. A dynamic registration cannot certify a project metadata client.
+Run the public check again on the release candidate. Record any drift, the reviewed
+method indexes and the selected release catalogue separately from scheduled job history.
+
+## Code, terminals and installed CLIs
+
+Use the release build and disposable projects. Record the commit, OS, Git
+version, object format, CLI and installation source. Keep account identifiers,
+disk paths and terminal contents out of shared evidence.
+
+- **M11.** On Windows, open a ConPTY session in the selected checkout. Resize,
+  type, reload the renderer, type again and confirm that the same process
+  receives both lines once. Open a listener in that session and compare the
+  owning process with the ports panel. Dismiss the close prompt once, then
+  confirm it and check that both the session and the listener end. Record any
+  platform limitation separately from the CI process test.
+- **M16.** Run [L05 §10.1](../spec/logic/L05-agent-runtimes.md#101-manual-checklist-per-pinned-cli-version-before-each-release-that-changes-runtimesjson)
+  for each installed version. Include the selected login, disclosure and
+  revocation flows. A successful local protocol simulation does not certify a
+  provider login. Mark an unavailable host or sign-in method as unverified.
+- **M18.** Repeat the [runtime and project measurements](../plan/m6-reports/measurements.md)
+  on the L27 reference machines. Report the first call separately from warm
+  p95, the one-MiB patch received at the window, and a same-input Git comparison
+  for slow status reads. For B24 record both payload counts, parser calls and
+  p99 event loop delay. For B25 check the three oversized exclusions and verify
+  that the real index, HEAD and unrelated files stay unchanged.
+- **M25.** In an authorized test repository, compare a pull's head and base with
+  the revision shown by the provider. Change the revision before submitting an
+  inline review and check that the stale operation stops. Refresh, select a
+  current note for a comment-only review and compare the receipt with the new
+  comment. Keep the other notes local. Use a disposable resource on which the
+  account can remove the comment, then remove it. Sending the note privately
+  to an agent is a separate action and must publish no review.
+
+## Desktop use
+
+These steps extend M7, M8 and M9. The [spike](../research/spikes/desktop-driver-x11.md) says what
+was measured on X11. Note for each step what was seen, never what was typed.
+
+- **M7, M8, stop.** Hold a key with a long `type` of the agent and press the stop shortcut. The input
+  ends at once, no modifier and no mouse button stays down, and the sign and the panel go. Repeat
+  with **Stop** on the sign, and with the Core process ended by hand.
+- **M7, M8, text.** Let the agent type `ação ~ 日本 😀` in a native field and in a browser, with a US
+  and an ABNT2 keyboard.
+- **M7, M8, displays.** Use two displays with different scales, the second one left of the first.
+  A click lands where the picture shows it on both. Remove the display of the session and check that
+  it pauses.
+- **M7, M8, panel.** Answer in the panel with a click while the agent works in another application.
+  That application stays in front and the next key of the agent goes there. Check the same on X11
+  with a window manager (M9).
+- **M7, M8, own windows.** Open a file dialog of Koda and undocked developer tools. While either is
+  open the agent can click nowhere.
+- **M7, M8, capture.** The sign and the panel are absent from the picture of the agent.
+- **M7, permissions.** Refuse Screen Recording, then Accessibility, and run the self-test. It reports
+  each as missing or stale. Repeat with a plain black wallpaper and the permission granted: it passes.
+- **M7, M8, idle time.** Check whether an injected event sets the idle time of the system to zero.
+- **M8, elevated window.** Click an elevated window. The agent gets `computer.target_elevated`.
+- **M8, buttons.** Press the stop shortcut over the desktop. The release of the right button opens no
+  menu.
+
+- **M9, Wayland, first start.** On GNOME and on KDE Plasma, each with a screen at 125 %, turn desktop
+  use on and start a session. The desktop asks once. Choose the main screen. A click lands where the
+  picture shows it in each corner. The vault lists one entry "wayland-portal" that cannot be shown.
+- **M9, Wayland, next start.** End the session and start another, then restart Koda and start a third.
+  The desktop asks no more. Delete the entry in the vault: it asks again.
+- **M9, Wayland, no.** Refuse the dialog, then give the screen without the input, then with two screens
+  give the other one. Each time the agent gets `computer.permission_missing` and nothing moves.
+- **M9, Wayland, end.** Take the screen back in the indicator of the desktop while the agent works.
+  The session ends as failed within two seconds. Repeat with `systemctl --user restart
+xdg-desktop-portal` and with a changed scale. The next start works.
+- **M9, Wayland, stop.** Let the agent drag, press the stop shortcut, then look: the indicator of the
+  desktop is gone and no button or modifier stays down (`wev` or `libinput debug-events`). Note
+  whether the shortcut works at all, and whether the sign stays on top.
+- **M9, Wayland, input.** Scroll one notch down and one to the right, double-click a word, type
+  `ação ~ 日本 😀` with a US and an ABNT2 layout. Click on an answer of Koda while the agent clicks.
+  Note whether an injected event sets the idle time to zero.
+- **M9, `uinput`.** On Sway without a RemoteDesktop portal, start a session: it is not available. Turn
+  the opt-in on, read the question and refuse: the setting stays off. Accept. Without access to
+  `/dev/uinput` the start is refused. Give your account access with a udev rule of your own, log in
+  again and start. `libinput list-devices` shows "Koda virtual input" only during the session. Repeat
+  the steps for the stop and for the input, with the layout of the first and of the second place.
+
+## Phones and hosts
+
+These steps extend M13, M14, M15, M23 and M24. The spikes on [ssh2](../research/spikes/ssh2.md), the
+[OpenSSH client](../research/spikes/openssh-client.md), [Windows hosts](../research/spikes/windows-host.md)
+and [hosts in a container](../research/spikes/container-host.md) say what the hosted jobs already show.
+
+- **M13, phone.** Install the PWA on iOS and on Android, close it and open it again without a network.
+  It shows its last state and says that the desktop is away. Receive a push while it is closed, on
+  iOS with the installed app. Turn the biometric check on, lock the phone and open the app.
+- **M13, answer.** Let an agent ask for an approval, answer it on the phone, then ask again and answer
+  at the desktop first. The phone shows that it is too late.
+- **M13, sleep.** Put the computer to sleep for ten minutes with the phone connected. After it wakes
+  the phone connects without a new pairing.
+- **M14, relay.** Run the relay from the image on a server with a public certificate and behind a
+  reverse proxy. Pair over a mobile network, change to Wi-Fi in the middle of an answer and read the
+  whole answer afterwards. Stop the relay: the desktop says so in Settings.
+- **M15, sign-in.** Connect with a key of the agent of the system, Pageant, a security key, a key with
+  a password, a password and a jump host. Then the same host with **The ssh program of this computer**. A changed host
+  key stops each of them before anything is sent.
+- **M15, both modes.** On each system run a command, edit a file, open a terminal, forward a port and
+  stop a command that has children. Install the Core of the host, repeat, then cut the network for a
+  minute during an answer. The answer is complete afterwards and nothing ran twice.
+- **M15, Windows.** Turn an antivirus program on that scans scripts, and repeat with a policy that
+  blocks `koda-winsup.exe`. Files, commands and the end of a tree of programs work with both. Try a
+  person without administrator rights and a home folder on another drive.
+- **M15, no sandbox.** On a host where the sandbox does not start, a command is refused with the
+  reason. Allow commands without a sandbox for that host in Settings, and it runs. Take it back.
+- **M23, alone.** Turn **Run on its own** on for a host, install an automation for the next quarter of
+  an hour, quit Koda and restart the host. On Linux do it with lingering on and off, on macOS log in,
+  on Windows log on and repeat with the task that runs without a logon. The automation ran once, and
+  the desktop shows its run after the next start.
+- **M23, leave.** Turn it off, remove the host, and look on it: no service, no task, no `~/.koda`
+  folder of this desktop and no process stays.
+- **M24, take-over.** Take over a page of the browser on a host, sign in by hand and give it back.
+
+## Desktop use on a host
+
+These steps extend M24. They need a Mac and a Windows computer with a person at the screen, each as a
+host of another computer with Koda on it, and desktop use on. CI has no person and no permission, so
+nothing of this section was seen before the first run. Note what was seen, never what was typed.
+
+- **M24, Mac, first session.** Log in at the Mac and ask an agent of the host for a screenshot. macOS
+  asks for "Koda Desk" and never for `node`, `sshd` or a terminal. No notice about a background item
+  appears. The agent says which permission is missing. Give Screen Recording, ask again, then give
+  Accessibility and ask once more. The third session works without a new login.
+- **M24, Mac, own permissions.** Let the agent run `screencapture /tmp/a.png` on the host. macOS
+  refuses it or the picture has no windows: the permission did not reach the shell.
+- **M24, Mac, update.** Install a Koda whose `koda-desk` is the same. The next session works without a
+  question. Install one with another `koda-desk`: on a signed build it still works, on an unsigned
+  one the card says that the permission has to be renewed, and it works after that.
+- **M24, Mac, pictures.** Use a Retina screen and a second one with another scale, left of the first.
+  A click lands where the picture shows it on both. The sign is on the screen and not in the picture.
+  Repeat on macOS 13, which takes the older way to a picture.
+- **M24, Mac, text.** Let the agent type `ação ~ 日本 😀` with a US and an ABNT2 layout, and press
+  `cmd+a` and `cmd+c`.
+- **M24, Windows, first session.** Log in at the screen and connect over SSH with the same account.
+  Ask for a screenshot. No console window appears. Task Scheduler shows no `koda-desk` entry once the
+  sign is there. Repeat with an account that is an administrator and with one that is not.
+- **M24, Windows, pictures.** Use a screen at 150 % and a second one at 100 %, left of the first. A
+  click lands where the picture shows it on both. The sign is not in the picture (Windows 10 2004 and
+  later).
+- **M24, Windows, higher rights.** Let the agent click in Task Manager started as administrator. The
+  agent gets `computer.target_elevated` and nothing happens there. Open a prompt for rights: the
+  session ends or waits, and no picture of it is taken.
+- **M24, Windows, Remote Desktop.** Repeat the first step in a session of Remote Desktop, then close
+  its window without logging out. The agent gets no picture any more.
+- **M24, nobody there.** On both: lock the screen in the middle of a session, lock it before one, log
+  out, and switch to another user. Each time the agent hears that nobody is at the screen. No picture
+  is black, and nothing is typed into the field for the password.
+- **M24, stop.** On both: let the agent hold a drag, then press Stop on the sign of the host. Repeat
+  with the stop shortcut and the kill switch at the desktop, with the cable of the network pulled, and
+  with the Core of the host ended by hand. No key and no button stays down and the sign goes.
+- **M24, end.** On both: forget the host. `~/.koda` is gone, `launchctl list` and Task Scheduler name
+  nothing of Koda. The entry "Koda Desk" in the settings of macOS stays until the person removes it.
+
+## A host that Koda has no build for
+
+The tests play such a host with a fake `uname` on Linux, and the `portable` bundle has run on Linux with
+its own Node only. Use a FreeBSD with an account of its own, over SSH.
+
+- **Before the install.** Without Node the card names Node 24 and "Install Koda" ends with the same
+  reason. Install an older Node 24 without `serialize`: the answer is the same. Install the newest one.
+- **The question.** "Install Koda" asks with the risk. Cancel installs nothing, and neither does a
+  message there. After the yes a message runs, a terminal opens, takes Ctrl+C and another size, and a
+  search finds a word.
+- **Stop and update.** Close the connection and come back: the same Core answers. Install the next
+  version: it asks no more, the old Core stops and only one runs (`ps`).
+- **A new machine.** Delete `~/.koda` on the host. "Set up again" asks again.
+
+## Updates and the way back (M3, M4)
+
+Only a signed build can show these. Use a test repository, a test signing key and two versions, A and
+the newer B. The feed of B is signed with the key in the manifest of A.
+
+- **macOS and Windows, signed (M4).** Install A. Wait 30 s or press "Check now": B is downloaded with a
+  percentage, then "Update ready". Start an agent and press "Restart now": Koda asks. Choose "Restart when
+  idle" and let the agent end: B starts by itself, and says "Updated to". Do it again with a quit in place
+  of the button. Sign B with another certificate: About says "Update failed verification" and A stays.
+- **AppImage (M4).** The same. Change one byte of the file in the release: it is refused, and no file with
+  the end `.koda-update` stays beside the AppImage. Make the folder read-only: About says that the update
+  could not be installed.
+- **Unsigned macOS and Windows, `deb` (M3).** B is only offered. "Download" opens the page of B, and the
+  sentence about the first start is what the system then shows.
+- **The way back (M4).** Update A to B, write a message, and end the Core of B three times in a minute.
+  Safe mode offers "Go back to Koda A" with the size and the date. After the yes the page of A opens and
+  the steps are shown. Install A: the data is the one from before the update, `backups/` has the
+  `rolled-back-` file, and B is not offered until "Install anyway" or a version C.
+
+## Context checks on reference devices
+
+These checks extend M17 and M18 above. Record the exact build, OS, device and
+credential source by label. Retain only sanitized evidence.
+
+- With an authorized provider account, compare the native search and usage results
+  with the provider's receipt. Try one small document at a known price, hold the
+  next batch at the configured limit, then resume. Confirm that the first batch
+  was charged once and that no network request crossed the paused boundary.
+  [Provider observations](verify-log.md#direct-provider-search) distinguish SDK
+  requests and simulated responses from a live vendor result.
+- Run the [memory, ingestion and query workloads](verify-log.md#m4) on the
+  reference Mac and Windows machines. Include English and Portuguese OCR,
+  a large provider rebuild with the vault locked and unlocked, and the same
+  20 MB PDF during streaming and report reads. Measure event-loop delay, peak
+  worker memory and the slowest transaction separately. Report cold and warm
+  samples. Keep reference-machine results distinct from virtual CPU runs.
+- Repeat [the frame tests](frame-isolation.md) on the signed build using the
+  native network stack and a controlled endpoint. Verify the permitted origin,
+  revocation and expiry, sibling previews, blocked redirects and DNS hints on
+  Windows and macOS. Use a calibrated observer for packet claims. Record actual
+  OS file grants, display protocol registration, image loading and cancellation
+  across restart separately from injected chooser results.
+
+## Evidence per release
+
+Record one row per item, version and platform. For M16 record separate results for discovery,
+permission mediation, private bridge transport, sign-in, sandbox, reattachment, host execution
+and one-shot capabilities. The detailed expectations are in L05 §10.1.
+
+| Item | Version and commit | Track | OS and device | Tester | Date | Result and evidence |
+| ---- | ------------------ | ----- | ------------- | ------ | ---- | ------------------- |
+
+## Platform checks that still need automated tests
+
+These tagged criteria use OS-specific runners. A checklist entry here gives them **no** coverage credit.
+
+- On macOS, exercise the Keychain anchor (L03 AC 36), filesystem races and real confinement
+  (L09 AC 12, L09 AC 26, L09 AC 45) and host helper signing (L29 AC 25).
+- On Windows, exercise OpenSSH drivers (L08 AC 33), scenario S16 invariants (L28 AC 8,
+  L28 AC 9, L28 AC 14), the host bundle (L29 AC 18) and removal (L29 AC 20).
+- On both OSes, keep evidence for reference benchmarks (L27 AC 14) and the package matrix
+  (L29 AC 2).

@@ -1,0 +1,99 @@
+{
+  "title": "Início",
+  "commands": {
+    "go": "Ir para o Início"
+  },
+  "greeting": {
+    "morning": "Bom dia, {{name}}",
+    "afternoon": "Boa tarde, {{name}}",
+    "evening": "Boa noite, {{name}}",
+    "night": "Trabalhando até tarde, {{name}}"
+  },
+  "summary": {
+    "spent": "{{cost}} hoje"
+  },
+  "actions": {
+    "newTask": "Nova tarefa"
+  },
+  "more_one": "mais {{count}}",
+  "more_other": "mais {{count}}",
+  "tasks": {
+    "title": "Tarefas",
+    "count": {
+      "needs-you_one": "{{count}} precisa de você",
+      "needs-you_other": "{{count}} precisam de você",
+      "in-review": "{{count}} em revisão",
+      "in-progress": "{{count}} em andamento"
+    },
+    "status": {
+      "backlog": "Backlog",
+      "needs-you": "Precisa de você",
+      "planned": "Planejada",
+      "in-progress": "Em andamento",
+      "in-review": "Em revisão",
+      "done": "Concluída",
+      "cancelled": "Cancelada"
+    },
+    "assignee": "Atribuída a {{name}}",
+    "clear": "Tudo tranquilo.",
+    "empty": "Nenhuma tarefa ainda. Anote a primeira coisa que a equipe deve fazer.",
+    "create": "Criar tarefa"
+  },
+  "cost": {
+    "used": "{{value}} usado",
+    "remaining": "{{value}} restante",
+    "resets": "renova em {{time}}"
+  },
+  "agents": {
+    "title": "Agentes",
+    "mood": {
+      "waiting": "Precisa de você",
+      "error": "Falhou",
+      "thinking": "Pensando",
+      "working": "Trabalhando",
+      "speaking": "Respondendo",
+      "success": "Concluiu",
+      "idle": "Ocioso",
+      "sleeping": "Dormindo"
+    },
+    "create": "Criar agente",
+    "more_one": "+{{count}}",
+    "more_other": "+{{count}}"
+  },
+  "git": {
+    "title": "Código",
+    "clean": "Nada para commitar",
+    "changes": "Revisar alterações",
+    "files_one": "{{count}} arquivo",
+    "files_other": "{{count}} arquivos",
+    "filesAtLeast": "{{count}}+ arquivos",
+    "pulls": "Pull requests",
+    "noPulls": "Nenhum aberto",
+    "pull": {
+      "draft": "Rascunho",
+      "changes-requested": "Mudanças pedidas",
+      "review-required": "Aguardando revisão",
+      "approved": "Aprovado"
+    },
+    "checks": {
+      "failure": "Checks falhando",
+      "running": "Checks em execução",
+      "success": "Checks passando"
+    },
+    "pipelines": "Pipelines",
+    "ci": {
+      "success": "Passou",
+      "failure": "Falhou",
+      "running": "Em execução",
+      "queued": "Na fila",
+      "skipped": "Ignorada",
+      "cancelled": "Cancelada"
+    },
+    "noCi": "Nenhuma execução ainda",
+    "empty": "Suas branches, pull requests e pipelines aparecem aqui.",
+    "connect": "Conectar host de código",
+    "partial": "Parte da atividade está indisponível aqui. Abra o projeto para ver os detalhes."
+  },
+  "loading": "Carregando seu resumo",
+  "error": "Não foi possível carregar o resumo."
+}

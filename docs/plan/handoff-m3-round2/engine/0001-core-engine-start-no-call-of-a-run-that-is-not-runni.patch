@@ -1,0 +1,413 @@
+From 9105fa7cf915e94a1e4c1240d8cb8e98f4a87fccefc33a53497f6a928c31e803 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 11:01:12 +0000
+Subject: [PATCH 1/6] core/engine: start no call of a run that is not running
+ (adv-m3 r2 N1)
+
+An allow answered while the run was paused or without a free slot returned
+from the pipeline, so the step went on to its later calls while the run was
+paused or held, the approved call was never taken (the driver was still
+driving) and a later approval of the step became unanswerable. The pipeline
+now waits in start() for every call until the run is running again (or
+terminal, or aborted); run_again keeps running whatever the state (row 19b).
+Composed tests cover pause/allow/resume, row 10 and two approval calls.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MNYTM7HbQfKgFzUSZ5fi31
+---
+ docs/spec/logic/L06-sessions-runs.md          |  14 ++-
+ .../api/compose/runner-adversarial.test.ts    | 115 ++++++++++++++++++
+ src/core/api/compose/runner.ts                |   2 +
+ src/core/engine/runner/driver.ts              |   3 +
+ src/core/engine/runner/watch.ts               |  64 ++++++----
+ src/core/tools/module.ts                      |   9 +-
+ src/core/tools/pipeline/pipeline.ts           |  32 ++++-
+ 7 files changed, 208 insertions(+), 31 deletions(-)
+
+diff --git a/docs/spec/logic/L06-sessions-runs.md b/docs/spec/logic/L06-sessions-runs.md
+index e502417..a5effce 100644
+--- a/docs/spec/logic/L06-sessions-runs.md
++++ b/docs/spec/logic/L06-sessions-runs.md
+@@ -552,10 +552,16 @@ and a steer newer than a still-open request closes it as `superseded` (row 16; r
+ "Superseded = deny" holds for the run's own approvals too: a steer during a `limit` or `budget`
+ approval grants nothing, and the limit or budget is evaluated again before the next model call.
+ Row 20's guard "the request is still open" is a pending blocking approval or a pending agent input
+-of the run. An allow that leaves the run `paused` or `held` (rows 10, 23) executes nothing at
+-once: L08's pipeline re-reads the run before it starts a call, the call stays `awaiting_approval`
+-with its answered approval, and the run's next start runs it once under its own step id (the
+-§6.1 step 6 rebuild) before the model is called (adv-m3 engine #7).
++of the run. No call of a run that is not `running` starts (adv-m3 engine #7, r2 N1): before it
++starts any call, L08's pipeline waits until the run is `running` again (or terminal, or the call's
++signal aborts). An allow that leaves the run `paused` or `held` (rows 10, 23) therefore executes
++nothing at once: the call waits, the step's later calls wait behind it (a later call that needs
++approval is raised only once the run runs again, so its answer is a row 9 transition), and when the
++run is dispatched again (rows 4, 21) the driver, still on that step, runs the approved call first.
++A stop or the kill switch cancels the waiting call; a quit leaves it `awaiting_approval` with its
++answered approval, and the run's next start after the restart runs it once under its own step id
++(the §6.1 step 6 rebuild) before the model is called. `run_again` (row 19b) is the one exception:
++it runs whatever the run's state.
+ 
+ ### 4.2 Hold reasons
+ 
+diff --git a/src/core/api/compose/runner-adversarial.test.ts b/src/core/api/compose/runner-adversarial.test.ts
+index 63e9eab..1be39cc 100644
+--- a/src/core/api/compose/runner-adversarial.test.ts
++++ b/src/core/api/compose/runner-adversarial.test.ts
+@@ -504,3 +504,118 @@ describe(
+     });
+   },
+ );
++
++/** Tool calls of the run in the order they started (`tool.started` events). */
++function startedOrder(h: Harness, runId: string): string[] {
++  return h.core.db.conn
++    .prepare(
++      `select c.tool_name from session_events e join tool_calls c
++          on c.step_id = json_extract(e.payload, '$.stepId')
++        where e.run_id = ? and e.type = 'tool.started' order by e.seq`,
++    )
++    .pluck()
++    .all(runId) as string[];
++}
++
++/** Lets the in-process promise chains settle without moving the fake clock. */
++async function settle() {
++  for (let i = 0; i < 30; i += 1) await new Promise((r) => setImmediate(r));
++}
++
++/** Advances the fake clock in 1 s steps until the run reaches `want` (a sleeping call ends). */
++async function until(h: Harness, runId: string, want: string) {
++  await expect
++    .poll(() => {
++      h.clock.advance(1_000);
++      return h.status(runId);
++    }, POLL)
++    .toBe(want);
++}
++
++describe(
++  'adv-m3 r2 N1: an approved call is never skipped; later approvals stay answerable (rows 10, 23)',
++  { timeout: 30_000 },
++  () => {
++    const pairScript = (done: string): FakeScriptInput => ({
++      turns: [
++        turn([call('fixture_write', { note: 'a' }), call('fixture_slow', { note: 'b' })]),
++        turn([{ text: done }], { toolResultFor: 'fixture_slow' }),
++      ],
++    });
++
++    it('[approval call, slow call]: pause → allow → resume runs the approved call first, then the slow one', async () => {
++      const h = await open(pairScript('Both ran.'), 'ask');
++      const runId = await h.send('write then wait');
++      const approval = await firstPending(h, 'tool');
++      await h.client.runs.pause({ runId });
++      await h.client.approvals.answer({ approvalId: approval.id, answer: 'allow-once' });
++      await settle();
++      h.clock.advance(0);
++      await settle();
++      // Nothing of the step runs while the run is paused.
++      expect(h.status(runId)).toBe('paused');
++      expect(startedOrder(h, runId)).toEqual([]);
++      await h.client.runs.resume({ runId });
++      await until(h, runId, 'completed');
++      expect(startedOrder(h, runId)).toEqual(['fixture_write', 'fixture_slow']);
++      expect(callRows(h, runId, 'fixture_write').map((c) => c.status)).toEqual(['done']);
++      expect(agentText(h, runId)).toContain('Both ran.');
++    });
++
++    it('row 10: an allow that finds no free slot holds the run; the call runs once a slot frees, before the slow one', async () => {
++      const h = await open(pairScript('Ran after the slot freed.'), 'ask');
++      h.core.db.conn.prepare('update agents set task_limit = 1 where id = ?').run(h.agent.id);
++      const runId = await h.send('write then wait');
++      const approval = await firstPending(h, 'tool');
++      // Another run of the agent takes its only slot while this one waits.
++      const conn = h.core.db.conn;
++      conn.exec('drop table if exists temp.busy_run');
++      conn.prepare('create temp table busy_run as select * from runs where id = ?').run(runId);
++      conn.exec(
++        "update temp.busy_run set id = 'run_busy_slot', status = 'running', queue_ord = queue_ord + 1000",
++      );
++      conn.exec('insert into runs select * from temp.busy_run');
++      await h.client.approvals.answer({ approvalId: approval.id, answer: 'allow-once' });
++      expect(h.status(runId)).toBe('held');
++      await settle();
++      h.clock.advance(0);
++      await settle();
++      expect(h.status(runId)).toBe('held');
++      expect(startedOrder(h, runId)).toEqual([]);
++      conn.prepare("update runs set status = 'cancelled' where id = 'run_busy_slot'").run();
++      // The scheduler's next pass (every 5 s) finds the slot free (row 4).
++      await until(h, runId, 'completed');
++      expect(startedOrder(h, runId)).toEqual(['fixture_write', 'fixture_slow']);
++      expect(agentText(h, runId)).toContain('Ran after the slot freed.');
++    });
++
++    it('[two approval calls]: the second is raised only once the run runs again, and its answer is accepted', async () => {
++      const h = await open(
++        {
++          turns: [
++            turn([call('fixture_write', { note: 'one' }), call('fixture_write', { note: 'two' })]),
++            turn([{ text: 'Two writes.' }], { toolResultFor: 'fixture_write' }),
++          ],
++        },
++        'ask',
++      );
++      const runId = await h.send('write twice');
++      const first = await firstPending(h, 'tool');
++      await h.client.runs.pause({ runId });
++      await h.client.approvals.answer({ approvalId: first.id, answer: 'allow-once' });
++      await settle();
++      h.clock.advance(0);
++      await settle();
++      // The second call is not asked about while the run is paused.
++      expect((await h.pending()).filter((a) => a.kind === 'tool')).toHaveLength(0);
++      await h.client.runs.resume({ runId });
++      await expect.poll(() => tick(h, runId), POLL).toBe('waiting_approval');
++      const second = await firstPending(h, 'tool');
++      expect(second.id).not.toBe(first.id);
++      await h.client.approvals.answer({ approvalId: second.id, answer: 'allow-once' });
++      await expect.poll(() => tick(h, runId), POLL).toBe('completed');
++      expect(callRows(h, runId, 'fixture_write').map((c) => c.status)).toEqual(['done', 'done']);
++      expect(agentText(h, runId)).toContain('Two writes.');
++    });
++  },
++);
+diff --git a/src/core/api/compose/runner.ts b/src/core/api/compose/runner.ts
+index eb52c48..2cf7812 100644
+--- a/src/core/api/compose/runner.ts
++++ b/src/core/api/compose/runner.ts
+@@ -315,6 +315,8 @@ export function buildRunner(
+   });
+   pipelineRef.current = m3.tools.pipeline({
+     log: driver.toolLog,
++    // L06 rows 10, 23 (adv-m3 r2 N1): a call of a paused or held run waits for `running`.
++    runGate: { untilRunning: (runId, signal) => driver.untilRunning(runId, signal) },
+     // L09 AC 29 (guardrails fixer's request): the identical-call limit, before the decision.
+     // A call of a run no drive has begun (none at M3: fresh calls come from a driven step) has no
+     // counters to compare with; the step limit already refuses such a run.
+diff --git a/src/core/engine/runner/driver.ts b/src/core/engine/runner/driver.ts
+index b36eb0f..34ade20 100644
+--- a/src/core/engine/runner/driver.ts
++++ b/src/core/engine/runner/driver.ts
+@@ -52,6 +52,8 @@ export function createRunDriver(deps: DriverDeps): RunDriver & {
+   messageOf(runId: string): string | null;
+   openMessage(runId: string, agentId: string): string;
+   catchUp(runId: string): void;
++  /** L08's pipeline gate (adv-m3 r2 N1): waits until the run is `running`, terminal or aborted. */
++  untilRunning(runId: string, signal: AbortSignal): Promise<'running' | 'ended' | 'aborted'>;
+   close(): void;
+ } {
+   const { ctx, transitions, writer, ports } = deps;
+@@ -303,6 +305,7 @@ export function createRunDriver(deps: DriverDeps): RunDriver & {
+ 
+   const driver = {
+     toolLog,
++    untilRunning: (runId: string, signal: AbortSignal) => watch.untilRunning(runId, signal),
+     messageOf: (runId: string) => runs.get(runId)?.messageId ?? opened.get(runId) ?? null,
+     /** The run's open agent message, opened now when there is none (a rehydrated call's block). */
+     openMessage(runId: string, agentId: string): string {
+diff --git a/src/core/engine/runner/watch.ts b/src/core/engine/runner/watch.ts
+index 60f80ea..d1b91c5 100644
+--- a/src/core/engine/runner/watch.ts
++++ b/src/core/engine/runner/watch.ts
+@@ -11,6 +11,12 @@ import type { RunnerCommits } from './ports';
+ export interface RunWatch {
+   /** Resolves with the run's state once it is no longer `waiting_approval`/`waiting_input`. */
+   settled(runId: string, signal: AbortSignal): Promise<RunState | 'aborted'>;
++  /**
++   * Resolves `running` once the run is `running`, `ended` once it is terminal (or gone), `aborted`
++   * when `signal` aborts first (L08's pipeline starts no call of a run that is not running, adv-m3
++   * r2 N1).
++   */
++  untilRunning(runId: string, signal: AbortSignal): Promise<'running' | 'ended' | 'aborted'>;
+   /** Calls `onSteer` for each `run.steered` of the run appended after now; returns the stop. */
+   steers(runId: string, onSteer: () => void): () => void;
+   /** Last `run.steered` seq of the run (0 when none). */
+@@ -19,6 +25,7 @@ export interface RunWatch {
+ }
+ 
+ const WAITING: ReadonlySet<string> = new Set(['waiting_approval', 'waiting_input']);
++const TERMINAL: ReadonlySet<string> = new Set(['completed', 'failed', 'cancelled']);
+ 
+ export function createRunWatch(ctx: EngineCtx, commits: RunnerCommits): RunWatch {
+   const status = ctx.db.conn.prepare('select status from runs where id = ?').pluck();
+@@ -27,14 +34,19 @@ export function createRunWatch(ctx: EngineCtx, commits: RunnerCommits): RunWatch
+       "select coalesce(max(seq), 0) from session_events where run_id = ? and type = 'run.steered'",
+     )
+     .pluck();
+-  const waits = new Set<{ runId: string; done: (state: RunState | 'aborted') => void }>();
++  const waits = new Set<{
++    runId: string;
++    /** The states this wait ends on. */
++    ends: (state: string) => boolean;
++    done: (state: RunState | 'aborted') => void;
++  }>();
+   const steers = new Map<string, { seq: number; onSteer: () => void }>();
+   const lastSteer = (runId: string) => steerSeq.get(runId) as number;
+ 
+   const check = () => {
+     for (const wait of [...waits]) {
+       const state = status.get(wait.runId) as RunState | undefined;
+-      if (state === undefined || !WAITING.has(state)) wait.done(state ?? 'cancelled');
++      if (state === undefined || wait.ends(state)) wait.done(state ?? 'cancelled');
+     }
+     for (const [runId, entry] of steers) {
+       const seq = lastSteer(runId);
+@@ -46,26 +58,36 @@ export function createRunWatch(ctx: EngineCtx, commits: RunnerCommits): RunWatch
+   };
+   const off = commits.onCommit(check);
+ 
++  const waitFor = (runId: string, signal: AbortSignal, ends: (state: string) => boolean) =>
++    new Promise<RunState | 'aborted'>((resolve) => {
++      const entry = {
++        runId,
++        ends,
++        done(state: RunState | 'aborted') {
++          waits.delete(entry);
++          signal.removeEventListener('abort', onAbort);
++          resolve(state);
++        },
++      };
++      const onAbort = () => entry.done('aborted');
++      if (signal.aborted) {
++        resolve('aborted');
++        return;
++      }
++      signal.addEventListener('abort', onAbort);
++      waits.add(entry);
++      check();
++    });
++
+   return {
+-    settled(runId, signal) {
+-      return new Promise((resolve) => {
+-        const entry = {
+-          runId,
+-          done(state: RunState | 'aborted') {
+-            waits.delete(entry);
+-            signal.removeEventListener('abort', onAbort);
+-            resolve(state);
+-          },
+-        };
+-        const onAbort = () => entry.done('aborted');
+-        if (signal.aborted) {
+-          resolve('aborted');
+-          return;
+-        }
+-        signal.addEventListener('abort', onAbort);
+-        waits.add(entry);
+-        check();
+-      });
++    settled: (runId, signal) => waitFor(runId, signal, (state) => !WAITING.has(state)),
++    async untilRunning(runId, signal) {
++      const state = await waitFor(
++        runId,
++        signal,
++        (s) => s === 'running' || TERMINAL.has(s),
++      );
++      return state === 'aborted' ? 'aborted' : state === 'running' ? 'running' : 'ended';
+     },
+     steers(runId, onSteer) {
+       steers.set(runId, { seq: lastSteer(runId), onSteer });
+diff --git a/src/core/tools/module.ts b/src/core/tools/module.ts
+index 9bbdb07..94891e5 100644
+--- a/src/core/tools/module.ts
++++ b/src/core/tools/module.ts
+@@ -9,7 +9,12 @@ import { createToolsFacade, type ToolsFacade } from './facade';
+ import { createReadLedger, fileTools } from './files/catalogue';
+ import { createJobManager, type JobManager } from './jobs/jobs';
+ import { toolSearchTool } from './meta/tool-search';
+-import { createToolPipeline, type Pipeline, type PipelineDeps } from './pipeline/pipeline';
++import {
++  createToolPipeline,
++  type Pipeline,
++  type PipelineDeps,
++  type RunGate,
++} from './pipeline/pipeline';
+ import type {
+   ToolApprovals,
+   ToolBlobs,
+@@ -67,6 +72,8 @@ export interface PipelinePorts {
+   random: RandomSource;
+   /** A's identical-call rule (L09 §5.12, AC 29), asked before the decision. */
+   limits?: PipelineLimits;
++  /** S's run state: no call of a run that is not `running` starts (L06 rows 10, 23; r2 N1). */
++  runGate?: RunGate;
+ }
+ 
+ export interface ToolsModule {
+diff --git a/src/core/tools/pipeline/pipeline.ts b/src/core/tools/pipeline/pipeline.ts
+index af19771..31b448c 100644
+--- a/src/core/tools/pipeline/pipeline.ts
++++ b/src/core/tools/pipeline/pipeline.ts
+@@ -48,6 +48,8 @@ export interface PipelineDeps {
+    * A's identical-call rule (L09 §5.12, AC 29): `repeated_call` returns `guardrail.repeated_call`
+    * unexecuted; `loop_detected` returns `limit.reached` unexecuted and the driver fails the run.
+    */
++  /** Absent (unit tests): calls start whatever the run's state. */
++  runGate?: RunGate | undefined;
+   limits?: {
+     beforeToolCall(
+       runId: string,
+@@ -56,6 +58,14 @@ export interface PipelineDeps {
+   };
+ }
+ 
++/**
++ * L06 rows 10, 17–23 (adv-m3 r2 N1): no call of a run that is not `running` starts. The gate waits
++ * until the run is `running` again (`running`), terminal (`ended`) or the call's signal aborts.
++ */
++export interface RunGate {
++  untilRunning(runId: string, signal: AbortSignal): Promise<'running' | 'ended' | 'aborted'>;
++}
++
+ export interface Pipeline extends ToolPipeline {
+   /** One step's calls in emission order (parallel reads, at most 16 calls; core6#8). */
+   runStep(calls: readonly ToolCallRequest[], signal: AbortSignal): Promise<ToolCallOutcome[]>;
+@@ -99,8 +109,12 @@ export function createToolPipeline(deps: PipelineDeps): Pipeline {
+     scope: ToolScope,
+     signal: AbortSignal,
+     admitted?: () => void,
++    gated = true,
+   ) {
+-    if (deps.killSwitch.isEngaged() || signal.aborted) {
++    // A paused, held or waiting run starts no call: it waits here, holding the step's later calls
++    // (they launch only once this one is admitted), until the run is `running` again.
++    const gate = gated && deps.runGate ? await deps.runGate.untilRunning(call.runId, signal) : null;
++    if (deps.killSwitch.isEngaged() || signal.aborted || gate === 'ended') {
+       admitted?.();
+       const reason = deps.killSwitch.isEngaged() ? 'killed' : 'stop';
+       deps.db.write((tx) => {
+@@ -152,9 +166,16 @@ export function createToolPipeline(deps: PipelineDeps): Pipeline {
+       signal,
+     );
+     if (answer === 'allow-once' || answer === 'always-allow') {
+-      // L06 rows 10, 23 (adv-m3 engine #7): an answer that left the run paused or held runs
+-      // nothing now; the call stays `awaiting_approval` and the run's next dispatch runs it once.
+-      if (runStatus.get(call.runId) !== 'running') {
++      // L06 rows 10, 23 (adv-m3 engine #7, r2 N1): an answer that left the run paused or held
++      // runs nothing now. The call waits in `start` until the run is `running` again; a quit
++      // meanwhile leaves it `awaiting_approval` with its answered approval for the next start.
++      if (deps.runGate) {
++        const gate = await deps.runGate.untilRunning(call.runId, signal);
++        if (gate === 'aborted' && (signal.reason === 'quit' || signal.reason === 'drain')) {
++          admitted?.();
++          return { status: 'awaiting_approval' as const, modelResult: '', errorCode: null };
++        }
++      } else if (runStatus.get(call.runId) !== 'running') {
+         admitted?.();
+         return { status: 'awaiting_approval' as const, modelResult: '', errorCode: null };
+       }
+@@ -316,7 +337,8 @@ export function createToolPipeline(deps: PipelineDeps): Pipeline {
+         }
+       }
+       resolveUnknown(deps, call.stepId, 'run_again');
+-      return start(call, prepared, scope, signal);
++      // Row 19b: `run_again` runs whatever the run's state (a paused or interrupted run stays so).
++      return start(call, prepared, scope, signal, undefined, false);
+     },
+     recoverInterrupted: () =>
+       recoverInterrupted(deps, (call, executor) => markUnknown(cd, call, executor)),
+-- 
+2.43.0
+
