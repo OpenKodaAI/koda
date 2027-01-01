@@ -827,7 +827,9 @@ the data folder was left in place and where it is. The same flag (without `--wip
 The question of the Windows uninstaller is a page of its own with the folder and an unticked box.
 Without a window (`/S`) the data stays unless `--wipe-data` is given, and exit code 2 says that the
 clean-up was not whole. The script also takes the task, the login item and the `koda://` entry
-itself, for a Koda that could not; that entry only while it opens this very program. An update runs
+itself, for a Koda that could not; that entry only while it opens this very program. Windows can
+hold the program for a moment after it ended, so the script tries for 15 s to remove it. When it is
+still there, it names the folder and ends with exit code 2. An update runs
 the old uninstaller and changes nothing of this (R5374). The `prerm` runs the flag as each person
 who has the login item, and never keeps the package from going (R5375).
 

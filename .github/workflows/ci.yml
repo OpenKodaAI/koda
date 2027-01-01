@@ -845,6 +845,7 @@ jobs:
             New-Item -Force 'HKCU:\Software\Classes\koda\shell\open\command' -Value "`"$home2\Koda.exe`" `"%1`"" | Out-Null
           }
           function Remove($flag, $code, $keeps) {
+            Write-Host "$(Get-Date -Format HH:mm:ss) remove $flag"
             # `_?=` keeps the uninstaller in its place, so that the wait is for the real one.
             $p = Start-Process "$home2\Uninstall Koda.exe" "/S $flag _?=$home2" -Wait -PassThru
             if ($p.ExitCode -ne $code) { throw "exit $($p.ExitCode), not $code" }
