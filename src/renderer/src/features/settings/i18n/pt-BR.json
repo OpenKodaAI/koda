@@ -377,6 +377,10 @@
     "launchAtLogin": {
       "label": "Abrir ao iniciar a sessão"
     },
+    "keepAwake": {
+      "label": "Manter o computador acordado",
+      "description": "Não hiberna enquanto o Koda estiver aberto: os agentes seguem trabalhando e o celular continua conectado. A tela ainda apaga, e a tampa fechada vence. Desligado: só enquanto um agente trabalha."
+    },
     "landingPage": {
       "label": "Página inicial"
     },

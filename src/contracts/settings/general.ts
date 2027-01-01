@@ -51,6 +51,7 @@ export const GENERAL_SETTINGS = {
   'nav.lastRoute': def(D, 'R', RouteSchema.nullable(), v(null), 'L30', R_),
   launchAtLogin: def(W, 'L', bool, v(false), 'L26 §5.7', M_),
   confirmClose: def(W, 'L', bool, v(true), 'L01 §5.5', M_),
+  keepAwake: def(W, 'L', bool, v(true), 'L01 §5.6', M_),
   permissionMode: def(W, 'L', PermissionModeSchema, v('ask' as const), 'L10', C_),
   workspaceFolder: def(W, 'L', AbsolutePathSchema, { home: ['Koda'] }, 'L26 §5.8', C_),
   'workspace.leadAgentId': def(W, 'R', AgentIdSchema.nullable(), v(null), 'L10', C_),

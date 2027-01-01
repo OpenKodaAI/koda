@@ -11,6 +11,8 @@ export function createRunActivity(deps: {
   db: Pick<Db, 'conn'>;
   activeTerminals?: () => number;
   activeComputerUse?: () => boolean;
+  /** The person wants the computer awake for as long as Koda is open (L01 §5.6). */
+  keepAwake?: () => boolean;
   /** This computer hears now what the host does. */
   linked?: (hostId: string) => boolean;
 }): () => Activity {
@@ -42,7 +44,7 @@ export function createRunActivity(deps: {
       heldRuns: row.held,
       activeTerminals: deps.activeTerminals?.() ?? 0,
       activeComputerUse,
-      keepAwake: row.running + hostRuns > 0 || activeComputerUse,
+      keepAwake: (deps.keepAwake?.() ?? false) || row.running + hostRuns > 0 || activeComputerUse,
       ...(hostRuns > 0 ? { hostRuns } : {}),
       ...(automationsEnabled.get() === 1 ? { automationsEnabled: true } : {}),
     };

@@ -9,6 +9,7 @@ import { QueryNotice } from '../components/QueryNotice';
 import { SettingGroup } from '../components/SettingGroup';
 import { SettingRow } from '../components/SettingRow';
 import { SettingSwitch } from '../components/SettingSwitch';
+import { useSettingsStore } from '../lib/settings-store';
 import { useSettingValues } from '../lib/use-setting-values';
 import { ReachFields } from '../remote/ReachFields';
 import { ReachRow } from '../remote/ReachRow';
@@ -44,6 +45,7 @@ function WayIn({ status, remote }: { status: RemoteStatus; remote: ReturnType<ty
   const disable = useCommand('remote.disable');
   const [picked, setPicked] = useState<RemoteReach>();
   const { configure } = remote;
+  const alwaysAwake = useSettingsStore((values) => values.keepAwake);
   const reach = picked ?? status.reach;
   const lacksAddress = (next: RemoteReach) =>
     (next === 'tunnel' && !status.publicOrigin) || (next === 'relay' && !status.relay);
@@ -96,13 +98,16 @@ function WayIn({ status, remote }: { status: RemoteStatus; remote: ReturnType<ty
         onPick={pick}
       />
       <ReachFields status={status} reach={reach} configure={configure} />
-      <SettingRow id="remoteKeepAwake" detail={t('remote:awake')}>
-        <SettingSwitch
-          rowId="remoteKeepAwake"
-          checked={status.keepAwake}
-          onCheckedChange={(keepAwake) => void configure('remoteKeepAwake', { keepAwake })}
-        />
-      </SettingRow>
+      {/* The computer is awake for as long as Koda is open, so there is nothing to choose here. */}
+      {alwaysAwake ? null : (
+        <SettingRow id="remoteKeepAwake" detail={t('remote:awake')}>
+          <SettingSwitch
+            rowId="remoteKeepAwake"
+            checked={status.keepAwake}
+            onCheckedChange={(keepAwake) => void configure('remoteKeepAwake', { keepAwake })}
+          />
+        </SettingRow>
+      )}
     </SettingGroup>
   );
 }

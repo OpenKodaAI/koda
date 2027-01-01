@@ -386,8 +386,9 @@ describe('package L on a composed Core', () => {
     expect(await spend()).toBe(750_000);
   });
 
-  it('L01 AC 9: the tray and system.activity request wakefulness for running runs only', async () => {
+  it('L01 AC 9: without the setting, only running runs keep the computer awake', async () => {
     const client = await open();
+    await client.settings.set({ key: 'keepAwake', value: false });
     const [agent] = (await client.agents.list({})).items;
     if (!agent) throw new Error('no agent');
     expect(await client.system.activity({})).toMatchObject({ runningRuns: 0, keepAwake: false });

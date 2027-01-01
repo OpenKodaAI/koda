@@ -86,7 +86,7 @@ const rows = (section: SettingsSectionId, group: string, ids: string[]): Setting
 export const settingsIndex: SettingEntry[] = [
   ...rows('profile', 'localProfile', ['displayName', 'localEmail', 'profilePhoto']),
   ...rows('general', 'earlier', ['previousSettings']),
-  ...rows('general', 'startup', ['launchAtLogin', 'landingPage']),
+  ...rows('general', 'startup', ['launchAtLogin', 'keepAwake', 'landingPage']),
   ...rows('general', 'conversations', ['sendWith', 'confirmClose', 'permissionMode']),
   ...rows('general', 'workspace', ['workspaceFolder']),
   ...rows('computer', 'computerBrowser', ['browserEnabled', 'browserEngine', 'browserHeadless']),
@@ -261,6 +261,7 @@ export function normalize(text: string): string {
 const COMPUTER_ROWS: ReadonlySet<string> = new Set([
   'previousSettings',
   'launchAtLogin',
+  'keepAwake',
   'sendWith',
   'confirmClose',
   'workspaceFolder',

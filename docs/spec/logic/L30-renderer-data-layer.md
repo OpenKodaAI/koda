@@ -888,17 +888,17 @@ alreadyImported: boolean }`; command, local-only (L26 §3 owns the procedure; th
 | `notifications.{needsYou, finished, failed, mentions, sounds}`                                                                                           | `notifications.<same>`                |
 | `telemetry`                                                                                                                                              | — (never imported; skipped `unknown`) |
 
-| Legacy field (`koda.settings`)                                        | Target key (L26)                                                                                           |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `landingPage`, `confirmClose`, `dateFormat`, `timeFormat`, `timezone` | same name                                                                                                  |
-| `launchAtLogin`                                                       | — (`default`: `true` was the UI-phase default and had no effect; `false` is the current value; settings#6) |
-| `permissionMode`, `workspaceFolder`                                   | same name; `review` when wider than the default (above)                                                    |
-| `doNotDisturb`, `dndFrom`, `dndTo`                                    | `notifications.doNotDisturb { enabled, from, to }` (one value; `from`/`to` floored to the hour)            |
-| `badge`                                                               | `notifications.badge`                                                                                      |
-| `branchPrefix`, `autoFetch`, `draftPrs`, `coAuthor`                   | `git.<same>`                                                                                               |
-| `worktreePath`                                                        | `git.worktreePath`; `review` when not the default (above)                                                  |
-| `shortcutOverrides`                                                   | `shortcuts.overrides`, each entry through `settings.setShortcut`'s checks (conflicts → `invalid`)          |
-| `storeLocally`                                                        | — (`unknown`)                                                                                              |
+| Legacy field (`koda.settings`)                                                     | Target key (L26)                                                                                           |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `landingPage`, `confirmClose`, `keepAwake`, `dateFormat`, `timeFormat`, `timezone` | same name                                                                                                  |
+| `launchAtLogin`                                                                    | — (`default`: `true` was the UI-phase default and had no effect; `false` is the current value; settings#6) |
+| `permissionMode`, `workspaceFolder`                                                | same name; `review` when wider than the default (above)                                                    |
+| `doNotDisturb`, `dndFrom`, `dndTo`                                                 | `notifications.doNotDisturb { enabled, from, to }` (one value; `from`/`to` floored to the hour)            |
+| `badge`                                                                            | `notifications.badge`                                                                                      |
+| `branchPrefix`, `autoFetch`, `draftPrs`, `coAuthor`                                | `git.<same>`                                                                                               |
+| `worktreePath`                                                                     | `git.worktreePath`; `review` when not the default (above)                                                  |
+| `shortcutOverrides`                                                                | `shortcuts.overrides`, each entry through `settings.setShortcut`'s checks (conflicts → `invalid`)          |
+| `storeLocally`                                                                     | — (`unknown`)                                                                                              |
 
 Sections in v2: built-in sections (`agents`, `channels`, `projects`) list items by default; a
 conversation, agent or repo not placed in any section appears in its kind's built-in section; items

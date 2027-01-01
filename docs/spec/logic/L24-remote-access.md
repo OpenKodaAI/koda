@@ -799,9 +799,11 @@ userVerification)`, which checks the signature against `webauthn_public_key`, th
 ### 5.11 Sleep, wake and keep awake
 
 - Remote access works only while the computer is awake and Koda is running; Settings → Remote
-  access says so.
-- `remote.keepAwake` (default off) asks main to hold an app-suspension blocker while the server is
-  `listening` (L01 §5.6); it never prevents display sleep. The Core sends `Activity.keepAwake` for
+  access says so when nothing keeps it awake.
+- By default the computer stays awake for as long as Koda is open (`keepAwake`, L01 §5.6), so a phone
+  reaches it at any time and Remote access has nothing to ask. When a person turns that off,
+  `remote.keepAwake` (default off) shows here. It asks main to hold an app-suspension blocker while
+  the server is `listening`; it never prevents display sleep. The Core sends `Activity.keepAwake` for
   the blocker and `Activity.remoteListening` for the question whether the app may quit.
 
 ### 5.12 Blobs, images and artifacts on devices
@@ -1023,8 +1025,8 @@ What a person or an agent wrote is not changed.
     URL; an HTML artifact renders only inside the opaque-origin frame of `frame.html` (§5.12, criterion 34).
 26. A PWA whose shell `buildId` differs from the handshake's `coreBuildId` reloads with the new
     service worker before its first call.
-27. With `remote.keepAwake` on and the server listening, main holds an app-suspension blocker; with
-    it off, it does not (fake power bridge).
+27. With `keepAwake` (L01 §5.6) off: with `remote.keepAwake` on and the server listening, main holds
+    an app-suspension blocker; with it off, it does not (fake power bridge).
 
 28. A relay started with `--room A` refuses a Core attaching with room B's key and answers `403` for
     `/r/B/`; the bytes served at `/r/A/` equal the relay release's bundled `pwa` files, and a Core

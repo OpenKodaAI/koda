@@ -377,6 +377,10 @@
     "launchAtLogin": {
       "label": "Launch at login"
     },
+    "keepAwake": {
+      "label": "Keep the computer awake",
+      "description": "No sleep while Koda is open, so agents keep working and your phone stays connected. The screen still turns off, and a closed lid wins. Off: only while an agent works."
+    },
     "landingPage": {
       "label": "Default landing page"
     },

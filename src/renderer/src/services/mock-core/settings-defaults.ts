@@ -40,6 +40,7 @@ export const MOCK_SETTING_DEFAULTS: Record<string, MockSettingDef> = {
   'nav.lastRoute': { scope: 'device', default: null },
   launchAtLogin: { scope: 'workspace', default: false },
   confirmClose: { scope: 'workspace', default: true },
+  keepAwake: { scope: 'workspace', default: true },
   permissionMode: { scope: 'workspace', default: 'ask' },
   workspaceFolder: { scope: 'workspace', default: '/home/you/Koda' },
   'workspace.leadAgentId': { scope: 'workspace', default: null },

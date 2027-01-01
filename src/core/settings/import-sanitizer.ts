@@ -21,6 +21,8 @@ export const IMPORT_RULES = {
   agentLocale: 'keep',
   launchAtLogin: 'here',
   confirmClose: 'keep',
+  // A choice about the power of one machine.
+  keepAwake: 'here',
   permissionMode: 'permission',
   workspaceFolder: 'here',
   'workspace.leadAgentId': 'keep',

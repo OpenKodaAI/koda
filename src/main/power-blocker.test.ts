@@ -88,6 +88,17 @@ describe('L01 AC 9: main follows the Core activity signal', () => {
     expect(os.stop).toHaveBeenCalledExactlyOnceWith(0);
   });
 
+  it('blocks without a run while the person wants the computer awake', () => {
+    const { activity } = setup();
+    activity(0, { keepAwake: true });
+    vi.advanceTimersByTime(3_600_000);
+    activity(1);
+    activity(0, { keepAwake: true });
+    vi.advanceTimersByTime(3_600_000);
+    expect(os.start).toHaveBeenCalledExactlyOnceWith('prevent-app-suspension');
+    expect(os.stop).not.toHaveBeenCalled();
+  });
+
   it('cancels a pending release when activity returns, including non-run work', () => {
     os.start.mockReturnValueOnce(41).mockReturnValueOnce(42);
     const { activity } = setup();

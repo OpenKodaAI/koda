@@ -43,3 +43,16 @@ describe('GeneralSection workspace folder (L26 §3 app.chooseFolder)', () => {
     expect(useSettingsStore.getState().workspaceFolder).toBe('/home/you/Projects/acme');
   });
 });
+
+describe('GeneralSection keep awake (L01 §5.6)', () => {
+  it('is on until the person turns it off, which the Core stores', async () => {
+    await flush();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const keepAwake = screen.getByRole('switch', { name: 'rows.keepAwake.label' });
+    expect(keepAwake).toBeChecked();
+    await user.click(keepAwake);
+    await flush();
+    expect(keepAwake).not.toBeChecked();
+    expect(useSettingsStore.getState().keepAwake).toBe(false);
+  });
+});

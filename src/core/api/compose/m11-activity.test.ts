@@ -12,6 +12,21 @@ const pair = mirrorPair(start);
 const desktop = desktopFixture(start);
 
 describe('the activity that main reads', TIME, () => {
+  it('L01 §5.6: keeps the computer awake while Koda is open, until the person turns that off', async () => {
+    const t = await desktop();
+    const told = () =>
+      t.hostBridge.calls.filter(({ method }) => method === 'tray.setState').at(-1)?.params;
+    const activity = () => t.client.system.activity({});
+    expect(await activity()).toMatchObject({ runningRuns: 0, keepAwake: true });
+    await t.client.settings.set({ key: 'keepAwake', value: false });
+    expect(await activity()).toMatchObject({ keepAwake: false });
+    // Main hears it without asking.
+    t.clock.advance(1_000);
+    expect(told()).toMatchObject({ activity: { keepAwake: false } });
+    await t.client.settings.reset({ keys: ['keepAwake'] });
+    expect(await activity()).toMatchObject({ keepAwake: true });
+  });
+
   it('L01 §5.5: says that an automation is on, and that the last one is off', async () => {
     const t = await desktop();
     const { agent } = await t.chat('Ada');
@@ -24,7 +39,7 @@ describe('the activity that main reads', TIME, () => {
       trigger: { kind: 'schedule', cron: '0 * * * *', tz: 'UTC' },
       destination: { kind: 'none', label: '' },
     });
-    expect(await activity()).toMatchObject({ automationsEnabled: true, keepAwake: false });
+    expect(await activity()).toMatchObject({ automationsEnabled: true });
     // Main hears it without asking.
     t.clock.advance(1_000);
     expect(told()).toMatchObject({ activity: { automationsEnabled: true } });
@@ -50,6 +65,7 @@ describe('the activity that main reads', TIME, () => {
     async () => {
       const h = await pair();
       const activity = () => h.t.client.system.activity({});
+      await h.t.client.settings.set({ key: 'keepAwake', value: false });
       await h.load([said('Slowly.', { delayMs: HOUR })]);
       const { runId } = await h.send(await h.talk(), 'Go');
       await h.until(() => h.run(runId)).toMatchObject({ status: 'running' });

@@ -68,6 +68,13 @@ export function GeneralSection() {
             onCheckedChange={(launchAtLogin) => save.settings('launchAtLogin', { launchAtLogin })}
           />
         </SettingRow>
+        <SettingRow id="keepAwake">
+          <SettingSwitch
+            rowId="keepAwake"
+            checked={s.keepAwake}
+            onCheckedChange={(keepAwake) => save.settings('keepAwake', { keepAwake })}
+          />
+        </SettingRow>
         <SettingRow id="landingPage">
           <Select<SettingsValues['landingPage']>
             variant="plain"
