@@ -1,0 +1,155 @@
+import { blockingViolations } from './axe';
+import { expect, test, type Page } from './fixtures';
+
+/** The layout of a phone (ADR 0204): one bar, five places at the thumb, sheets from below. */
+const TEXT = {
+  en: {
+    ...{ nav: 'Workspace', more: 'More', back: /^Back/, tasks: 'Tasks' },
+    ...{ settings: 'Settings', general: 'General', reports: 'Reports', newTask: 'New task' },
+    ...{ answer: /^Answer/, asks: /needs a decision/, list: 'Chats' },
+  },
+  'pt-BR': {
+    ...{ nav: 'Espaço de trabalho', more: 'Mais' },
+    ...{ back: /^Voltar/, tasks: 'Tarefas', settings: 'Configurações', general: 'Geral' },
+    ...{ reports: 'Relatórios', newTask: 'Nova tarefa', answer: /^Responder à/ },
+    ...{ asks: /precisa de uma decisão/, list: 'Conversas' },
+  },
+};
+
+test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+/** Each button of the bar and the navigation that is easy to miss with a finger. */
+const small = (page: Page) =>
+  page.evaluate(() => {
+    const nav = document.querySelector('main')?.parentElement?.nextElementSibling;
+    return [
+      ...document.querySelectorAll('header button'),
+      ...(nav?.querySelectorAll('button') ?? []),
+    ]
+      .filter((one) => one.getBoundingClientRect().width > 0)
+      .filter((one) => {
+        const { width, height } = one.getBoundingClientRect();
+        const before = getComputedStyle(one, '::before');
+        const reach = Math.max(height, parseFloat(before.height) || 0);
+        // A part of a row of choices has the row around it.
+        const needs = /tab|radio/.test(one.getAttribute('role') ?? '') ? 40 : 44;
+        return reach < needs || Math.max(width, parseFloat(before.width) || 0) < 40;
+      })
+      .map((one) => one.getAttribute('aria-label') ?? one.textContent);
+  });
+
+for (const [theme, lang] of [
+  ['dark', 'en'],
+  ['light', 'pt-BR'],
+] as const) {
+  const text = TEXT[lang];
+  const at = (route: string) => `/?theme=${theme}&lang=${lang}&live=off#${route}`;
+
+  test.describe(`${theme}, ${lang}`, () => {
+    test('one name, one arrow and nothing too small on every place', async ({ page }) => {
+      await page.goto(at('/home'));
+      await expect(page.getByRole('navigation', { name: text.nav })).toBeVisible();
+      for (const [route, arrows] of [
+        ['/inbox', 0],
+        ['/tasks', 0],
+        ['/agents', 0],
+        ['/automations', 0],
+        ['/reports', 0],
+        ['/settings', 1],
+        ['/settings/general', 1],
+        ['/agents/new', 1],
+        ['/chat/dm-rune', 1],
+      ] as const) {
+        await page.evaluate((to) => void (location.hash = to), route);
+        const heading = page.getByRole('heading', { level: 1 });
+        await expect(heading, route).toHaveCount(1);
+        await expect(heading).toBeVisible();
+        const arrow = page.locator('header').getByRole('button', { name: text.back });
+        if (arrows) await expect(arrow.first(), route).toBeVisible();
+        expect(await arrow.filter({ visible: true }).count(), route).toBe(arrows);
+        expect(await small(page), route).toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), route).toBe(390);
+      }
+      expect(await blockingViolations(page)).toEqual([]);
+    });
+
+    test('a conversation is opened from the list, and its arrow leads back there', async ({
+      page,
+    }) => {
+      await page.goto(at('/tasks'));
+      const chats = page.getByRole('button', { name: text.list, exact: true });
+      await chats.tap();
+      await expect(chats).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.getByRole('heading', { level: 1, name: text.list })).toBeVisible();
+      expect(await blockingViolations(page)).toEqual([]);
+      await page.getByRole('complementary').getByText('Rune', { exact: true }).first().tap();
+      await expect(page).toHaveURL(/#\/chat\/dm-rune/);
+      // A conversation has the whole window.
+      await expect(page.getByRole('navigation', { name: text.nav })).toBeHidden();
+      await page.getByRole('button', { name: text.back }).tap();
+      await expect(page.getByRole('heading', { level: 1, name: text.list })).toBeVisible();
+      await page.getByRole('button', { name: text.tasks, exact: false }).first().tap();
+      await expect(page.getByRole('heading', { level: 1, name: text.tasks })).toBeVisible();
+      await expect(chats).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    test('what is rare is under More, in a sheet that can be pulled down', async ({ page }) => {
+      await page.goto(at('/home'));
+      const more = page.getByRole('button', { name: text.more, exact: true });
+      const sheet = page.getByRole('dialog', { name: text.more });
+      await more.tap();
+      await expect(sheet.getByRole('button', { name: text.reports })).toBeVisible();
+      expect(await blockingViolations(page)).toEqual([]);
+      const box = await sheet.boundingBox();
+      expect(box?.width).toBe(390);
+      const grip = (box?.y ?? 0) + 10;
+      await page.mouse.move(195, grip);
+      await page.mouse.down();
+      await page.mouse.move(195, grip + 90, { steps: 5 });
+      await page.mouse.move(195, grip + 240, { steps: 5 });
+      await page.mouse.up();
+      await expect(sheet).toBeHidden();
+      await more.tap();
+      await sheet.getByRole('button', { name: text.reports }).tap();
+      await expect(page.getByRole('heading', { level: 1, name: text.reports })).toBeVisible();
+      await expect(sheet).toBeHidden();
+    });
+
+    test('the settings are a list, and a page leads back to it', async ({ page }) => {
+      await page.goto(at('/home'));
+      await page.getByRole('button', { name: text.more, exact: true }).tap();
+      await page.getByRole('dialog').getByRole('button', { name: text.settings }).tap();
+      await page.getByRole('navigation', { name: text.settings }).getByText(text.general).tap();
+      await expect(page.getByRole('heading', { level: 1, name: text.general })).toBeVisible();
+      await page.getByRole('button', { name: text.back }).tap();
+      await expect(page.getByRole('navigation', { name: text.settings })).toBeVisible();
+      await page.getByRole('button', { name: text.back }).tap();
+      await expect(page).toHaveURL(/#\/home/);
+    });
+
+    test('a request is asked once: the card leads to it and goes', async ({ page }) => {
+      await page.goto(at('/chat/dm-rune'));
+      const card = page.getByRole('region', { name: text.asks });
+      await expect(card).toBeVisible();
+      await card.getByRole('button', { name: text.answer }).tap();
+      await expect(card).toBeHidden();
+      const request = page.locator('[data-request]').filter({ visible: true }).first();
+      await expect(request).toBeInViewport({ ratio: 0.9 });
+      for (const button of await request.getByRole('button').all())
+        expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+      expect(await blockingViolations(page)).toEqual([]);
+    });
+
+    test('a field does not make the browser zoom, and a form fits', async ({ page }) => {
+      await page.goto(at('/tasks'));
+      await page.getByRole('button', { name: text.newTask }).tap();
+      const sheet = page.getByRole('dialog', { name: text.newTask });
+      await expect(sheet.getByRole('textbox').first()).toBeVisible();
+      const sizes = await page
+        .locator('input, textarea')
+        .evaluateAll((all) => all.map((one) => parseFloat(getComputedStyle(one).fontSize)));
+      expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
+      expect(await sheet.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
+    });
+  });
+}

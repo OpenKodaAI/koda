@@ -1,0 +1,80 @@
+/*
+ * The same tokens for a finger (ADR 0204). A component names a size and never asks what it is used
+ * with: controls grow where the main pointer is a finger, words grow on a phone. A field of 16px or
+ * more also keeps Safari from zooming into it.
+ */
+@custom-variant touch {
+  @media (pointer: coarse) {
+    @slot;
+  }
+}
+/* A phone in the hand, and not a narrow window on a desk. */
+@custom-variant phone {
+  @media (pointer: coarse) and (max-width: 699px) {
+    @slot;
+  }
+}
+
+@media (pointer: coarse) {
+  :root:root {
+    --row-height: 44px;
+    --control-xs: 32px;
+    --control-sm: 36px;
+    --control-md: 40px;
+    --control-lg: 44px;
+    --control-xl: 48px;
+  }
+}
+
+@media (pointer: coarse) and (max-width: 699px) {
+  :root:root {
+    --text-3xs: 11px;
+    --text-3xs--line-height: 14px;
+    --text-2xs: 12px;
+    --text-2xs--line-height: 16px;
+    --text-xs: 13px;
+    --text-xs--line-height: 18px;
+    --text-sm: 15px;
+    --text-sm--line-height: 22px;
+    --text-base: 16px;
+    --text-base--line-height: 24px;
+    --text-lg: 17px;
+    --text-lg--line-height: 26px;
+    --text-xl: 20px;
+    --text-xl--line-height: 28px;
+    --text-2xl: 26px;
+    --text-2xl--line-height: 32px;
+    --text-3xl: 32px;
+    --text-3xl--line-height: 38px;
+  }
+}
+
+/* What looks smaller than a fingertip still takes the tap around it: 44px each way. */
+@utility touch-target {
+  @media (pointer: coarse) {
+    &::before {
+      content: '';
+      position: absolute;
+      inset: min(0px, calc((100% - 44px) / 2)) min(0px, calc((100% - 44px) / 2));
+    }
+  }
+}
+
+@layer base {
+  @media (pointer: coarse) {
+    /* Below 16px Safari zooms into the field and stays there. */
+    input,
+    textarea,
+    [contenteditable='true'] {
+      font-size: max(16px, 1em) !important;
+    }
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    button,
+    a,
+    [role='button'] {
+      touch-action: manipulation;
+    }
+  }
+}

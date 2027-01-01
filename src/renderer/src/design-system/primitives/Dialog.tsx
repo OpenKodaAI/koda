@@ -8,6 +8,7 @@ import { cn } from '@/shared/lib/cn';
 import { useReducedMotion } from '@/shared/preferences';
 import { IconButton } from './IconButton';
 import { handleOpenAutoFocus, type InitialFocus } from './initial-focus';
+import { SheetHandle, useSheet } from './sheet';
 
 const widths = {
   sm: 'max-w-sm',
@@ -77,6 +78,7 @@ export function Dialog({
     setInnerOpen(next);
     onOpenChange?.(next);
   };
+  const sheet = useSheet(() => setOpen(false));
 
   return (
     <RDialog.Root open={isOpen} onOpenChange={setOpen}>
@@ -104,6 +106,7 @@ export function Dialog({
                   'fixed inset-0 z-50 m-auto flex h-fit max-h-[85vh] w-[calc(100%-2rem)] flex-col rounded-2xl bg-overlay text-fg shadow-lg outline-none',
                   widths[size],
                   className,
+                  sheet?.className,
                 )}
                 initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 10 }}
                 animate={{
@@ -119,8 +122,17 @@ export function Dialog({
                   scale: reduced ? 1 : 0.97,
                   transition: { duration: reduced ? 0 : duration.fast },
                 }}
+                {...sheet?.motion}
               >
-                <header className="flex items-start gap-3 px-6 pt-5 pb-3">
+                {sheet ? (
+                  <div {...sheet.grip} className="-mb-3 flex h-5 shrink-0 touch-none">
+                    <SheetHandle />
+                  </div>
+                ) : null}
+                <header
+                  {...sheet?.grip}
+                  className={cn('flex items-start gap-3 px-6 pt-5 pb-3', sheet?.grip.className)}
+                >
                   <div className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5">
                     <RDialog.Title className="text-xl">{title}</RDialog.Title>
                     {description ? (
@@ -153,6 +165,7 @@ export function Dialog({
                     className={cn(
                       'flex items-center justify-end gap-2 px-6 pb-5',
                       children ? 'pt-2' : 'pt-1',
+                      sheet && '*:flex-1',
                     )}
                   >
                     {footer}

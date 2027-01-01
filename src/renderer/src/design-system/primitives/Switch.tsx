@@ -20,12 +20,14 @@ export function Switch({ size = 'md', label, className, id, ...props }: SwitchPr
     <RadixSwitch.Root
       id={switchId}
       className={cn(
-        'group/switch inline-flex shrink-0 items-center rounded-full p-0.5',
+        'group/switch touch-target relative inline-flex shrink-0 items-center rounded-full p-0.5',
         'bg-track transition-colors duration-(--duration-control) ease-control',
         'data-[state=checked]:bg-accent',
         'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         'disabled:pointer-events-none disabled:opacity-40',
         size === 'sm' ? 'h-4 w-7' : 'h-5 w-8.5',
+        // The switch of a phone has the same shape, half as large again.
+        'touch:scale-125',
         className,
       )}
       {...props}

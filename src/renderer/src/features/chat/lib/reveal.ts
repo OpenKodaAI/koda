@@ -7,6 +7,31 @@ export function onReveal(draw: Draw): () => void {
   return () => void draws.delete(draw);
 }
 
+/** Frames until the message is drawn and its request with it. */
+const FRAMES = 12;
+
+/**
+ * Leads to the request itself, so that its answers are in the middle of the view. `missing` is
+ * called when the transcript shows none, such as a message of an earlier page.
+ */
+export function revealRequest(
+  messageId: string | undefined,
+  requestId: string,
+  missing: () => void,
+  reducedMotion = false,
+): void {
+  const look = (frames: number) => {
+    const element = document.querySelector(`[data-request="${CSS.escape(requestId)}"]`);
+    if (element)
+      element.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'auto' : 'smooth' });
+    else if (frames > 0) requestAnimationFrame(() => look(frames - 1));
+    else missing();
+  };
+  if (document.querySelector(`[data-request="${CSS.escape(requestId)}"]`)) look(0);
+  else if (messageId !== undefined && revealMessage(messageId, true)) look(FRAMES);
+  else missing();
+}
+
 /** Scrolls a transcript message into view and flashes it. */
 export function revealMessage(messageId: string, reducedMotion = false): boolean {
   const element = document.querySelector<HTMLElement>(

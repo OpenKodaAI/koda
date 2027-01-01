@@ -1,13 +1,18 @@
 import { useTranslation } from 'react-i18next';
 import { PageNav } from '@/design-system/primitives';
-import { settingsBreaks, settingsPages, type SettingsPageId } from '../lib/settings-index';
+import {
+  settingsBreaks,
+  settingsPages,
+  type SettingsPageEntry,
+  type SettingsPageId,
+} from '../lib/settings-index';
 
 export interface SettingsNavProps {
   /** The open page; none while a search shows rows of every page. */
   active: SettingsPageId | null;
   /** Pages that the search found something on. */
   found: ReadonlySet<SettingsPageId> | null;
-  onSelect: (page: (typeof settingsPages)[number]) => void;
+  onSelect: (page: SettingsPageEntry) => void;
   /** One line to swipe, for a narrow page. */
   compact: boolean;
 }

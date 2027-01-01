@@ -53,7 +53,7 @@ describe('the first frame of a window', () => {
       useLayoutEffect(() => void seen.push(html.dataset['theme'], html.dataset['density']), []);
       return null;
     }
-    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
     render(
       <>
         <PreferencesEffects />

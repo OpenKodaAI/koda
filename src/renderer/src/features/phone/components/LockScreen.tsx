@@ -1,4 +1,3 @@
-import { Lock } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Cover, CoverTitle } from '@/design-system/primitives';
@@ -23,20 +22,22 @@ export function LockScreen() {
   return (
     <Cover>
       <PhoneScreen
-        icon={<Lock strokeWidth={1.75} />}
+        mood="sleeping"
         title={t('pwa.lock.title')}
         heading={CoverTitle}
         description={t('pwa.lock.body')}
+        actions={
+          <Button
+            variant="primary"
+            size="lg"
+            autoFocus
+            loading={state === 'asking'}
+            onClick={() => void unlock()}
+          >
+            {t('pwa.lock.unlock')}
+          </Button>
+        }
       >
-        <Button
-          variant="primary"
-          size="lg"
-          autoFocus
-          loading={state === 'asking'}
-          onClick={() => void unlock()}
-        >
-          {t('pwa.lock.unlock')}
-        </Button>
         <p role="alert" className="text-sm text-warning empty:hidden">
           {state === 'failed' ? t('pwa.lock.failed') : ''}
         </p>

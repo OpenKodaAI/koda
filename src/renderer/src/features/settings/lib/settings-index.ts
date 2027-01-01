@@ -41,7 +41,8 @@ export const settingsPages = [
   { id: 'about', sections: ['about'] },
 ] as const satisfies readonly { id: string; sections: readonly SettingsSectionId[] }[];
 
-export type SettingsPageId = (typeof settingsPages)[number]['id'];
+export type SettingsPageEntry = (typeof settingsPages)[number];
+export type SettingsPageId = SettingsPageEntry['id'];
 
 /** A little room before these pages: you, your agents, what they use, and Koda itself. */
 export const settingsBreaks: ReadonlySet<SettingsPageId> = new Set([
@@ -247,6 +248,22 @@ export function normalize(text: string): string {
  * Ids of the rows whose label, description, group or section title contain every word of the
  * query. `translate` maps an i18n key to text in the current language.
  */
+/**
+ * What concerns the keyboard, the windows and the folders of the computer, and what only it may
+ * decide. A paired phone does not list these rows.
+ */
+const COMPUTER_ROWS: ReadonlySet<string> = new Set([
+  'previousSettings',
+  'launchAtLogin',
+  'sendWith',
+  'confirmClose',
+  'workspaceFolder',
+]);
+const NO_ROWS: ReadonlySet<string> = new Set();
+
+export const rowsAbsentOn = (target: 'desktop' | 'web' | 'pwa'): ReadonlySet<string> =>
+  target === 'pwa' ? COMPUTER_ROWS : NO_ROWS;
+
 export function filterSettings(
   entries: SettingEntry[],
   query: string,

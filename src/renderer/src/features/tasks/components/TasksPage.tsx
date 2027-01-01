@@ -13,7 +13,7 @@ import {
 } from '@/design-system/primitives';
 import { coreTaskId, useAgentViews, useLeadAgent, useTaskCounts } from '@/services';
 import { translateMessage } from '@/shared/i18n/translate-message';
-import { RightPanelContent, usePageTab } from '@/shared/layout';
+import { RightPanelContent, usePageBar, usePageTab } from '@/shared/layout';
 import { activeFilterCount } from '../lib/filters';
 import { useBoardTasks } from '../store/use-board-tasks';
 import { useOpenTask } from '../store/use-open-task';
@@ -46,6 +46,8 @@ export function TasksPage() {
   const lead = useLeadAgent();
   const view = useTasksView();
   const states = useStates();
+  // One column of a board fills a phone, and the others are out of sight. There it is a list.
+  const phone = usePageBar() !== null;
   const openNew = useCallback((open: boolean) => useTasksView.getState().setNewTaskOpen(open), []);
   useNewParam(view.newTaskOpen, openNew);
   // History and old assignments can name an agent that is archived now.
@@ -109,7 +111,7 @@ export function TasksPage() {
         onClearFilters={view.clearFilters}
       />
     );
-  else if (view.view === 'board')
+  else if (view.view === 'board' && !phone)
     body = (
       <TaskBoard
         tasks={tasks}
@@ -153,24 +155,26 @@ export function TasksPage() {
         actions={
           <>
             <TasksToolbar labels={labels} agents={agents} />
-            <SegmentedControl<TasksView>
-              size="sm"
-              aria-label={t('view.label')}
-              value={view.view}
-              onValueChange={view.setView}
-              options={[
-                {
-                  value: 'board',
-                  label: <span className="sr-only">{t('view.board')}</span>,
-                  icon: <Columns3 strokeWidth={1.75} />,
-                },
-                {
-                  value: 'list',
-                  label: <span className="sr-only">{t('view.list')}</span>,
-                  icon: <List strokeWidth={1.75} />,
-                },
-              ]}
-            />
+            {phone ? null : (
+              <SegmentedControl<TasksView>
+                size="sm"
+                aria-label={t('view.label')}
+                value={view.view}
+                onValueChange={view.setView}
+                options={[
+                  {
+                    value: 'board',
+                    label: <span className="sr-only">{t('view.board')}</span>,
+                    icon: <Columns3 strokeWidth={1.75} />,
+                  },
+                  {
+                    value: 'list',
+                    label: <span className="sr-only">{t('view.list')}</span>,
+                    icon: <List strokeWidth={1.75} />,
+                  },
+                ]}
+              />
+            )}
             <Button
               variant="primary"
               size="sm"

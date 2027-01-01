@@ -84,7 +84,7 @@ export function Tabs({ value, onValueChange, items, size = 'md', label, classNam
               'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
               "[&_svg:not([class*='size-'])]:size-3.5",
               selected ? 'text-fg' : 'text-fg-muted hover:text-fg',
-              size === 'sm' ? 'h-6' : 'h-7',
+              size === 'sm' ? 'h-6 touch:h-control-sm' : 'h-7 touch:h-control-lg',
             )}
           >
             {selected ? (

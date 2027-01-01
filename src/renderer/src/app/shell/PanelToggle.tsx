@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { scaleIn, useVariants } from '@/design-system/motion';
 import { IconButton, Tooltip } from '@/design-system/primitives';
+import { cn } from '@/shared/lib/cn';
 import { isPanelOpen, useLayout, useRightPanelBadge } from '@/shared/layout';
 
 /** Opens and closes the panel. Closed, it says how many files wait in it. */
@@ -42,7 +43,10 @@ export function PanelToggle({ narrow = false }: { narrow?: boolean }) {
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="pointer-events-none absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-fg px-1 text-2xs font-medium text-canvas tabular"
+            className={cn(
+              'pointer-events-none absolute flex h-4 min-w-4 items-center justify-center rounded-full bg-fg px-1 text-2xs font-medium text-canvas tabular',
+              narrow ? 'top-1 right-1' : '-top-0.5 -right-0.5',
+            )}
           >
             {files > 99 ? '99+' : files}
           </motion.span>

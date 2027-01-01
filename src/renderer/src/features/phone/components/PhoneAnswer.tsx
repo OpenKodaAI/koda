@@ -63,6 +63,7 @@ function Answer({
             icon={<Fingerprint strokeWidth={1.75} />}
             disabled={state === 'asking'}
             onClick={() => void confirm(option)}
+            className="phone:h-control-xl phone:grow phone:text-base first:phone:basis-full"
           >
             {label(option)}
           </Button>

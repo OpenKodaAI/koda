@@ -24,11 +24,14 @@ import {
   deferDecision,
   pendingAnnouncement,
   revealMessage,
+  revealRequest,
   submitForm,
 } from '../model';
 import { DecisionBlock, FormBlock } from '../blocks';
 import { useChat } from '../chat-context';
 import { composerInputId } from '../composer/Composer';
+import { useNarrowWindow } from '@/shared/hooks/use-window-width';
+import { useIsOnScreen } from './on-screen';
 import { usePendingRequests } from './use-pending-requests';
 
 export interface PendingRequestCardProps {
@@ -59,6 +62,9 @@ export function PendingRequestCard({ ref }: PendingRequestCardProps) {
   const local = useRef<HTMLDivElement | null>(null);
 
   const { screen } = useAnswerGate(current?.block.id);
+  // A phone asks in one place: where the request stands in the conversation. The card leads there.
+  const narrow = useNarrowWindow();
+  const inSight = useIsOnScreen(current?.block.id);
 
   const decide = (optionId: string, clickAt?: number) =>
     current ? answerDecision(current.block.id, optionId, clickAt) : Promise.resolve(false);
@@ -98,7 +104,7 @@ export function PendingRequestCard({ ref }: PendingRequestCardProps) {
     return () => element.removeEventListener('keydown', onKeyDown);
   });
 
-  if (!current) return null;
+  if (!current || (narrow && inSight)) return null;
   const agent = agentById(current.agentId);
   const name = agent?.name ?? conversation.title;
   const label =
@@ -190,7 +196,12 @@ export function PendingRequestCard({ ref }: PendingRequestCardProps) {
             variant={expanded ? 'secondary' : 'primary'}
             className="ml-1.5"
             aria-expanded={expanded}
-            onClick={() => setOpen(expanded ? null : current.key)}
+            onClick={() => {
+              const toggle = () => setOpen(expanded ? null : current.key);
+              if (narrow && !expanded)
+                revealRequest(current.messageId, current.block.id, toggle, reduced);
+              else toggle();
+            }}
           >
             {expanded ? t('pending.hide') : answerLabel}
           </Button>

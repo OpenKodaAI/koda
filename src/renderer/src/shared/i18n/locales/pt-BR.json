@@ -960,8 +960,15 @@
     "needs_you": "O Koda precisa de você",
     "pair": {
       "title": "Parear este celular",
-      "body": "No computador, abra Configurações → Dispositivos → Parear um dispositivo. Depois aponte a câmera deste celular para o código.",
-      "installed": "Abriu pela tela inicial? Copie o endereço do código e cole aqui.",
+      "steps": {
+        "open": "Abra o Koda no computador",
+        "openHint": "Configurações → Dispositivos",
+        "show": "Parear um dispositivo",
+        "showHint": "Um código aparece na tela",
+        "scan": "Leia o código",
+        "scanHint": "Com a câmera deste celular"
+      },
+      "installed": "Colar o endereço do código",
       "address": "Endereço do código",
       "submit": "Parear",
       "again": "Começar de novo",
@@ -1003,9 +1010,9 @@
       "unlock": "Desbloquear",
       "failed": "Não funcionou. Tente de novo."
     },
-    "expiry_one": "O acesso deste celular termina em {{count}} dia. Renove no computador.",
-    "expiry_other": "O acesso deste celular termina em {{count}} dias. Renove no computador.",
-    "expiry_today": "O acesso deste celular termina hoje. Renove no computador.",
+    "expiry_one": "O acesso deste celular termina em {{count}} dia. Mude a expiração no computador.",
+    "expiry_other": "O acesso deste celular termina em {{count}} dias. Mude a expiração no computador.",
+    "expiry_today": "O acesso deste celular termina hoje. Mude a expiração no computador.",
     "menu": {
       "biometric": "Configurar confirmação biométrica",
       "biometricDone": "A confirmação biométrica está configurada",

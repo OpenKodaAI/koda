@@ -13,6 +13,7 @@ import {
   undoHeldAnswer,
   useAnswerEntry,
 } from '@/shared/lib/deferred-answers';
+import { useSaysOnScreen } from '../../pending/on-screen';
 import { BlockCard } from '../BlockCard';
 import type { DecisionBlockData } from '../types';
 import { useBlocksT } from '../use-blocks-t';
@@ -77,6 +78,7 @@ export function DecisionBlock({
   const held = answer?.phase === 'held';
   const timer = useRef<number | undefined>(undefined);
   const root = useRef<HTMLDivElement>(null);
+  const answers = useRef<HTMLDivElement>(null);
   // A block that answers nothing in the Core (gallery, previews) has no rule to follow.
   const gate = useAnswerGate(block.id, Boolean(onAnswer) && block.resolvedOptionId === undefined);
   const resolved = block.options.find(
@@ -84,6 +86,8 @@ export function DecisionBlock({
   );
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
+  const watched = compact || resolved || !onAnswer ? undefined : block.id;
+  useSaysOnScreen(answers, watched);
 
   // The Core resolved the request while ours waited (another window, an expiry): show that and
   // say the answer was not sent. Once it is resolved after our answer, the block shows the choice.
@@ -215,18 +219,20 @@ export function DecisionBlock({
           {rule}
         </p>
       ) : null}
-      <PhoneAnswer
-        approvalId={block.id}
-        label={(id) => block.options.find((option) => option.id === id)?.label ?? id}
-      >
-        <PointerOnlyNotice gate={gate} />
-        <DecisionOptions
-          options={block.options}
-          onChoose={choose}
-          pointerOnly={gate.screen && tChat('computer:approval.short')}
-          compact={compact}
-        />
-      </PhoneAnswer>
+      <div ref={answers} data-request={watched} className="flex flex-col gap-2">
+        <PhoneAnswer
+          approvalId={block.id}
+          label={(id) => block.options.find((option) => option.id === id)?.label ?? id}
+        >
+          <PointerOnlyNotice gate={gate} />
+          <DecisionOptions
+            options={block.options}
+            onChoose={choose}
+            pointerOnly={gate.screen && tChat('computer:approval.short')}
+            compact={compact}
+          />
+        </PhoneAnswer>
+      </div>
     </BlockCard>
   );
 }

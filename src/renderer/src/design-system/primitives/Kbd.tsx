@@ -67,6 +67,8 @@ export function Kbd({ keys, bare, platform = currentPlatform, className, ...prop
   return (
     <kbd
       className={cn(
+        // No keys on glass.
+        'touch:hidden',
         'inline-flex shrink-0 items-center font-sans text-xs whitespace-nowrap text-fg-muted tabular',
         bare ? (platform === 'mac' ? 'gap-px' : 'gap-1') : 'gap-0.75 text-2xs',
         className,

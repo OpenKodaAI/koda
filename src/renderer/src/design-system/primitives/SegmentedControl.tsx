@@ -66,7 +66,11 @@ export function SegmentedControl<V extends string = string>({
       aria-label={ariaLabel}
       className={cn(
         'inline-flex max-w-full items-center overflow-x-auto rounded-full bg-hover p-0.5',
-        { sm: 'h-control-sm', md: 'h-control-md', lg: 'h-control-lg' }[size],
+        {
+          sm: 'h-control-sm touch:h-control-lg',
+          md: 'h-control-md touch:h-control-lg',
+          lg: 'h-control-lg',
+        }[size],
         fullWidth && 'flex w-full',
         className,
       )}

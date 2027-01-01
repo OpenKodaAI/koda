@@ -23,7 +23,10 @@
     "agents": "Agents",
     "reports": "Reports",
     "unread": "{{count}} unread",
-    "needsYou": "{{count}} need you"
+    "needsYou": "{{count}} need you",
+    "inboxShort": "Inbox",
+    "chats": "Chats",
+    "more": "More"
   },
   "section": {
     "toggle": "Toggle {{name}}",

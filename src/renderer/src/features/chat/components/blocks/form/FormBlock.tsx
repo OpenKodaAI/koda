@@ -1,6 +1,6 @@
 import { translateMessage } from '@/shared/i18n/translate-message';
 import { ClipboardList, Lock } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/design-system/primitives';
 import { ON_THIS_COMPUTER } from '@/services';
 import { cn } from '@/shared/lib/cn';
@@ -11,6 +11,7 @@ import {
   undoHeldAnswer,
   useAnswerEntry,
 } from '@/shared/lib/deferred-answers';
+import { useSaysOnScreen } from '../../pending/on-screen';
 import { BlockCard } from '../BlockCard';
 import type { FormBlockData } from '../types';
 import { useBlocksT } from '../use-blocks-t';
@@ -102,6 +103,9 @@ export function FormBlock({
   const deferred = Boolean(onSubmit) && Boolean(undoable) && !secret;
   const answer = useAnswerEntry<{ values: FormValues }>(deferred ? block.id : '');
   const held = answer?.phase === 'held';
+  const form = useRef<HTMLFormElement>(null);
+  const watched = compact || block.submitted || sent || answer || !onSubmit ? undefined : block.id;
+  useSaysOnScreen(form, watched);
   const fieldId = (id: string) => `${block.id}-${id}`;
 
   // The Core resolved the request while ours waited (another window, an expiry): show that and
@@ -189,7 +193,14 @@ export function FormBlock({
 
   return (
     <BlockCard tone={compact ? 'plain' : 'request'} narrow={!compact}>
-      <form noValidate onSubmit={submit} aria-label={block.title} className="flex flex-col">
+      <form
+        ref={form}
+        data-request={watched}
+        noValidate
+        onSubmit={submit}
+        aria-label={block.title}
+        className="flex flex-col"
+      >
         <div className={cn('flex flex-col gap-1', compact ? 'px-2.5 pt-1' : 'px-4 pt-4')}>
           {compact ? null : (
             <>

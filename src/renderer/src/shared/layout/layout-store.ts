@@ -21,6 +21,8 @@ interface LayoutState {
   searchOpen: boolean;
   /** The sidebar over the page of a narrow window. It never opens by itself. */
   sidebarSheet: boolean;
+  /** Conversation that was opened from the sheet: its arrow leads back there. */
+  sheetLeadsTo: string | null;
   toggleSidebar: () => void;
   setSidebarWidth: (width: number) => void;
   toggleRightPanel: () => void;
@@ -29,6 +31,7 @@ interface LayoutState {
   setRightPanelWidth: (width: number) => void;
   setSearchOpen: (open: boolean) => void;
   setSidebarSheet: (open: boolean) => void;
+  setSheetLeadsTo: (key: string) => void;
 }
 
 const openField = (state: Pick<LayoutState, 'panelKind'>) =>
@@ -53,6 +56,7 @@ export const useLayout = create<LayoutState>()(
       rightPanelWidth: 360,
       searchOpen: false,
       sidebarSheet: false,
+      sheetLeadsTo: null,
       toggleSidebar: () => set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
       setSidebarWidth: (width) => set({ sidebarWidth: clamp(width, SIDEBAR_MIN, SIDEBAR_MAX) }),
       toggleRightPanel: () => set((state) => ({ [openField(state)]: !isPanelOpen(state) })),
@@ -62,6 +66,7 @@ export const useLayout = create<LayoutState>()(
         set({ rightPanelWidth: clamp(width, RIGHT_PANEL_MIN, RIGHT_PANEL_MAX) }),
       setSearchOpen: (searchOpen) => set({ searchOpen }),
       setSidebarSheet: (sidebarSheet) => set({ sidebarSheet }),
+      setSheetLeadsTo: (sheetLeadsTo) => set({ sheetLeadsTo }),
     }),
     {
       name: 'koda.layout',

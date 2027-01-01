@@ -10,6 +10,7 @@
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
 @import './motion.css';
+@import './touch.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 @custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
@@ -450,9 +451,13 @@
   }
 
   html,
-  body,
-  #root {
+  body {
     height: 100%;
+  }
+
+  /* While the keyboard of a phone is open, the app ends where the keyboard starts. */
+  #root {
+    height: calc(100% - var(--keyboard-height, 0px));
   }
 
   body {
@@ -461,8 +466,8 @@
     background: var(--bg-frame);
     color: var(--fg);
     font-family: var(--font-sans);
-    font-size: 13px;
-    line-height: 20px;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
     letter-spacing: -0.004em;
     font-feature-settings: 'calt';
     -webkit-font-smoothing: antialiased;

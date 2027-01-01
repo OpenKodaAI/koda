@@ -7,6 +7,7 @@ import { cn } from '@/shared/lib/cn';
 import { useReducedMotion } from '@/shared/preferences';
 import { IconButton } from './IconButton';
 import { handleOpenAutoFocus, type InitialFocus } from './initial-focus';
+import { SheetHandle, useSheet } from './sheet';
 
 export interface DrawerProps {
   open: boolean;
@@ -31,7 +32,10 @@ export interface DrawerProps {
   onOpenAutoFocus?: (event: Event) => void;
 }
 
-/** Right-side sheet over the page for details and secondary flows. Slides in with a spring. */
+/**
+ * Right-side sheet over the page for details and secondary flows. Slides in with a spring. In a
+ * narrow window it comes from below and can be pulled down.
+ */
 export function Drawer({
   open,
   onOpenChange,
@@ -48,6 +52,7 @@ export function Drawer({
   onOpenAutoFocus,
 }: DrawerProps) {
   const reduced = useReducedMotion();
+  const sheet = useSheet(() => onOpenChange(false));
 
   return (
     <RDialog.Root open={open} onOpenChange={onOpenChange}>
@@ -69,10 +74,11 @@ export function Drawer({
               {...(description ? {} : { 'aria-describedby': undefined })}
             >
               <motion.div
-                style={{ width }}
+                style={sheet ? undefined : { width }}
                 className={cn(
                   'fixed inset-y-2 right-2 z-50 flex max-w-[calc(100vw-1rem)] flex-col rounded-2xl bg-overlay text-fg shadow-lg outline-none',
                   className,
+                  sheet?.className,
                 )}
                 initial={reduced ? { opacity: 0 } : { x: '100%', opacity: 0 }}
                 animate={{
@@ -89,9 +95,21 @@ export function Drawer({
                         transition: spring.close,
                       }
                 }
+                {...sheet?.motion}
               >
+                {sheet ? (
+                  <div {...sheet.grip} className="-mb-2 flex h-5 shrink-0 touch-none">
+                    <SheetHandle />
+                  </div>
+                ) : null}
                 {header ?? (
-                  <header className="flex min-h-13 items-center gap-3 px-5 pt-2">
+                  <header
+                    {...sheet?.grip}
+                    className={cn(
+                      'flex min-h-13 items-center gap-3 px-5 pt-2',
+                      sheet?.grip.className,
+                    )}
+                  >
                     <div className="flex min-w-0 flex-1 flex-col">
                       {title ? (
                         <RDialog.Title className="truncate text-base font-medium">
@@ -120,7 +138,12 @@ export function Drawer({
                   {children}
                 </div>
                 {footer ? (
-                  <footer className="flex items-center justify-end gap-2 px-5 pt-2 pb-5">
+                  <footer
+                    className={cn(
+                      'flex items-center justify-end gap-2 px-5 pt-2 pb-5',
+                      sheet && '*:flex-1',
+                    )}
+                  >
                     {footer}
                   </footer>
                 ) : null}

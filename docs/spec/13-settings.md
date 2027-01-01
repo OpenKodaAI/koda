@@ -6,6 +6,11 @@ Layout: twelve pages as plain words on the left (`PageNav`), with a search field
 setting on any page and highlights the match. Content right (max 760px), no side panel. An arrow leads
 back to the page the person came from.
 
+On a phone `/settings` is the list of these pages with their signs, and a page has an arrow back to the
+list and its own name in the bar. The app of the phone leaves out what only the computer has
+(`rowsAbsentOn`): Shortcuts, the start with the system, the key that sends, the question before
+closing, the workspace folder and the review of earlier settings.
+
 | Page              | Sections, one under another |
 | ----------------- | --------------------------- |
 | **General**       | Profile, General, Language  |

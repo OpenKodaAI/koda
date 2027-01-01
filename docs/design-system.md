@@ -105,6 +105,11 @@ Every control — `Button`, `IconButton`, `Input`, `SearchInput`, `Textarea`, `S
 | `md` | 32     | `text-sm`   | 14        | 16   | **default**: forms, dialogs, settings          |
 | `lg` | 36     | `text-base` | 20        | 16   | first use, empty-state actions, the hero field |
 
+Under a finger the same names are 32, 36, 40, 44 and 48 px (`tokens/touch.css`, ADR 0204), `row` is
+44 px, and a phone has larger steps of text. Use `touch-target` on a control that must look smaller
+than 44 px, and the variants `touch:` and `phone:` only for what no token covers. `Kbd` is not drawn
+there; hide the words around it with `touch:hidden` too.
+
 All of them are capsules. A text field is a line on the page that lights up from the left with the
 keyboard; search is a filled capsule; a `Textarea` is a filled box.
 
@@ -193,12 +198,12 @@ translated strings for `label`, `closeLabel`, `clearLabel`, `removeLabel`…
 - `Tooltip` (`content`, `kbd`, `side`, `align`; wrap the app in `TooltipProvider`), `HoverCard`, `Popover` (+ `PopoverClose`).
 - `Menu` (`trigger`, `align`, `side`) with `MenuItem` (`icon`, `kbd`, `tone="danger"`, `onSelect`), `MenuCheckboxItem` (`icon?`), `MenuRadioGroup`/`MenuRadioItem` (`icon?`, `description?`), `MenuLabel`, `MenuSeparator`, `MenuSub`. `ContextMenu` takes the same items as `content`. Every item's content starts at the same left edge as `MenuLabel` (no empty indicator gutter); the selected mark of checkbox and radio items sits at the end of the row. Pass a glyph through `icon`, not inside `children`. `Select` options follow the same rule: an option without an icon starts at the edge — never pad it with an empty spacer icon.
 - **Menus are not modal.** `Menu` defaults to `modal={false}` and `ContextMenu` is always non-modal. A modal Radix menu hides every sibling of its portal with `aria-hidden` (`hideOthers`) while their links and buttons stay tabbable; Radix traps focus in the menu so they are not reachable, but axe's `aria-hidden-focus` only accepts that when a `dialog` / `aria-modal` element is open, so a modal menu is reported. Non-modal menus leave the page exposed, still take focus, close on Escape, outside click or Tab, and return focus to the trigger. `Select` uses Radix Select, which is always modal (no option to turn it off): axe reports the same rule while a Select list is open. That is a known Radix trait, not a focus leak — focus stays inside the listbox until it closes.
-- `Dialog` (`title`, `description`, `size` `sm | md | lg`, `footer`, `trigger`, `initialFocus`, `busy`, + `DialogClose`), `ConfirmDialog` (`title`, `confirmLabel`, `cancelLabel`, `tone`, async `onConfirm`), `Drawer` (right sheet: `width`, `header`, `footer`, + `DrawerClose`).
+- `Dialog` (`title`, `description`, `size` `sm | md | lg`, `footer`, `trigger`, `initialFocus`, `busy`, + `DialogClose`), `ConfirmDialog` (`title`, `confirmLabel`, `cancelLabel`, `tone`, async `onConfirm`), `Drawer` (right sheet: `width`, `header`, `footer`, + `DrawerClose`). Below 700 px both are a sheet from below, as wide as the window, that goes when it is pulled down (`useSheet`).
 - Toasts: mount `<Toaster />` once, call `toast({ title, description?, tone?, action?, duration?, id? })` anywhere.
 
 **Navigation & layout**
 
-- `Page` → `PageHeader` (`title`, `back` (`{ label, onClick }`), `mark`, `description`, `count`, `search`, `actions`, `tabs`; no icon, which the navigation already shows; on a phone the search has a line of its own) → optional `PageToolbar` → `PageBody` (`padded`, `maxWidth`, `viewportRef`). Every routed page uses this frame.
+- `Page` → `PageHeader` (`title`, `back` (`{ label, onClick }`), `mark`, `description`, `count`, `search`, `actions`, `tabs`; no icon, which the navigation already shows; on a phone `back`, `title`, `count` and `actions` are in the one bar of the window, and `search` and `tabs` are lines under it) → optional `PageToolbar` → `PageBody` (`padded`, `maxWidth`, `viewportRef`). Every routed page uses this frame.
 - `Tabs` (`items`, `value`, `onValueChange`, `size`, `label`) with `TabPanels`/`TabPanel`: a capsule whose thumb glides to the chosen part.
 - `PageNav` (`items` — `id`, `label`, `apart?`, `faint?`, `mark?` —, `value`, `onSelect`, `label`, `compact`) — the pages inside a page (settings, an agent) as plain words; a small mark glides to the open one. `compact` is one line to swipe, for a narrow page.
 - `Collapsible` (`trigger` node or `(open) => node`), `Accordion` + `AccordionItem`, `ScrollArea` (`orientation`, `viewportRef`), `ResizeHandle` (`side`, `onResize`, `label`, keyboard steps via `min`/`max`/`step`).

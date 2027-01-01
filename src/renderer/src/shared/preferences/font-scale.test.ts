@@ -13,6 +13,15 @@ describe('fontScaleVars', () => {
     expect(vars['--text-2xs']).toBe('12.5px');
   });
 
+  it('starts from the larger steps of a phone there', () => {
+    expect(fontScaleVars(13, true)).toEqual({});
+    const vars = fontScaleVars(15, true);
+    expect(vars['--text-sm']).toBe('17.5px');
+    expect(vars['--text-base']).toBe('18.5px');
+    // The smallest setting still keeps the words of a phone above those of a desk.
+    expect(fontScaleVars(12, true)['--text-2xs']).toBe('11px');
+  });
+
   it('clamps out-of-range sizes', () => {
     expect(fontScaleVars(40)).toEqual(fontScaleVars(15));
     expect(fontScaleVars(2)).toEqual(fontScaleVars(12));

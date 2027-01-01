@@ -7,7 +7,7 @@ import { Spinner } from './Spinner';
 
 export const buttonVariants = cva(
   [
-    'relative inline-flex shrink-0 items-center justify-center rounded-full font-medium whitespace-nowrap select-none',
+    'touch-target relative inline-flex shrink-0 items-center justify-center rounded-full font-medium whitespace-nowrap select-none',
     'transition-[background-color,color,transform,opacity] duration-(--duration-press) ease-press',
     'active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40',
     "[&_svg]:shrink-0 [&_svg:not([class*='size-']):not(.km)]:size-4",

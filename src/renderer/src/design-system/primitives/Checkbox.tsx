@@ -17,7 +17,7 @@ export function Checkbox({ label, description, className, id, ...props }: Checkb
     <RadixCheckbox.Root
       id={boxId}
       className={cn(
-        'peer flex size-4 shrink-0 items-center justify-center rounded-[5px] border border-fg-faint bg-control',
+        'peer touch-target relative flex size-4 shrink-0 items-center justify-center rounded-[5px] border border-fg-faint bg-control touch:size-5',
         'transition-[background-color,border-color,scale] duration-(--duration-press) ease-press hover:border-ring active:scale-90',
         'data-[state=checked]:border-accent data-[state=checked]:bg-accent data-[state=checked]:text-accent-fg',
         'data-[state=indeterminate]:border-accent data-[state=indeterminate]:bg-accent data-[state=indeterminate]:text-accent-fg',

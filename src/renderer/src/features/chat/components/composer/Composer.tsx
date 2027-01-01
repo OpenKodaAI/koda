@@ -169,7 +169,8 @@ export function Composer({ onFocusPending }: ComposerProps) {
       onDrop={onDrop}
       className={cn(
         'relative rounded-3xl bg-surface transition-colors duration-(--duration-fast)',
-        'focus-within:bg-raised',
+        // White on white has no edge in the light theme: there the shadow draws it.
+        'focus-within:bg-raised light:focus-within:shadow-float',
       )}
     >
       <Presence>

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { Button, IconButton, Tooltip } from '@/design-system/primitives';
 import { Mascot } from '@/design-system/mascots';
 import { legacyEntityId, runCommand } from '@/services';
+import { InPageBar, usePageBar } from '@/shared/layout';
 import { useAgentLive } from '@/shared/agents';
 import { roleLabel } from '@/shared/lib/role-label';
 import type { EditorSection } from '../lib/sections';
@@ -36,8 +37,66 @@ export function EditorHeader({ onSelectSection }: EditorHeaderProps) {
     if (dm) void navigate(`/chat/${legacyEntityId(dm.id)}`);
   };
 
+  const bar = usePageBar();
+
+  const look = (
+    <button
+      type="button"
+      onClick={() => onSelectSection('identity')}
+      aria-label={t('editor.editLook')}
+      className="rounded-2xl transition-transform duration-(--duration-press) ease-press active:scale-95"
+    >
+      <Mascot
+        spec={draft.mascot}
+        mood={original.state === 'paused' ? 'sleeping' : live.mood}
+        size={bar ? 88 : 64}
+      />
+    </button>
+  );
+  const name = <InlineName value={draft.name} onChange={(next) => setField('name', next)} />;
+  const actions = (
+    <>
+      <Button
+        size="sm"
+        variant="primary"
+        icon={<MessageSquare strokeWidth={1.75} />}
+        onClick={() => void openChat()}
+        aria-label={t('actions.chat')}
+      >
+        {t('actions.chat')}
+      </Button>
+      <AgentMenu />
+    </>
+  );
+
+  if (bar)
+    return (
+      <>
+        <InPageBar
+          lead={
+            <IconButton
+              size="lg"
+              label={t('editor.backToAgents')}
+              onClick={() => void navigate('/agents')}
+            >
+              <ChevronLeft strokeWidth={1.75} className="size-5.5" />
+            </IconButton>
+          }
+          title={name}
+          actions={actions}
+        />
+        <div className="flex shrink-0 flex-col items-center gap-1 px-6 pt-2 pb-4">
+          {look}
+          <span className="max-w-full truncate text-base text-fg-muted">
+            {roleLabel(draft.role)}
+          </span>
+          <AgentStatusLine agent={now} />
+        </div>
+      </>
+    );
+
   return (
-    <header className="flex shrink-0 items-center gap-4 px-6 pt-4 pb-5 max-sm:gap-3">
+    <header className="flex shrink-0 items-center gap-4 px-6 pt-4 pb-5">
       <Tooltip content={t('editor.backToAgents')} side="bottom">
         <IconButton
           label={t('editor.backToAgents')}
@@ -47,38 +106,15 @@ export function EditorHeader({ onSelectSection }: EditorHeaderProps) {
           <ChevronLeft strokeWidth={1.75} />
         </IconButton>
       </Tooltip>
-      <button
-        type="button"
-        onClick={() => onSelectSection('identity')}
-        aria-label={t('editor.editLook')}
-        className="rounded-2xl transition-transform duration-(--duration-press) ease-press active:scale-95"
-      >
-        <Mascot
-          spec={draft.mascot}
-          mood={original.state === 'paused' ? 'sleeping' : live.mood}
-          size={64}
-        />
-      </button>
+      {look}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex min-w-0 items-baseline gap-2">
-          <InlineName value={draft.name} onChange={(name) => setField('name', name)} />
+          {name}
           <span className="min-w-0 truncate text-base text-fg-muted">{roleLabel(draft.role)}</span>
         </div>
         <AgentStatusLine agent={now} />
       </div>
-      <div className="flex shrink-0 items-center gap-1.5">
-        <Button
-          size="sm"
-          variant="primary"
-          icon={<MessageSquare strokeWidth={1.75} />}
-          onClick={() => void openChat()}
-          aria-label={t('actions.chat')}
-        >
-          {/* On a phone the state of the agent needs the room more than the word. */}
-          <span className="max-sm:hidden">{t('actions.chat')}</span>
-        </Button>
-        <AgentMenu />
-      </div>
+      <div className="flex shrink-0 items-center gap-1.5">{actions}</div>
     </header>
   );
 }

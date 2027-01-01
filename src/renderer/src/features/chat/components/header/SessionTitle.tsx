@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { AgentAvatar } from '@/design-system/mascots';
 import { Tooltip } from '@/design-system/primitives';
+import { usePageBar } from '@/shared/layout';
 import { useChat } from '../chat-context';
 import { StatusLine } from './StatusLine';
 import { useLiveStatus } from './use-live-status';
@@ -12,6 +13,29 @@ export function SessionTitle() {
   const { t } = useTranslation('chat');
   const { conversation, lead, worktree } = useChat();
   const status = useLiveStatus();
+  const bar = usePageBar() !== null;
+  if (bar)
+    return (
+      <>
+        {lead ? <AgentAvatar agent={lead} mood={status.mood} size="md" label={lead.name} /> : null}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <h1 className="truncate text-base leading-tight font-medium text-fg">
+            {conversation.title}
+          </h1>
+          {worktree ? (
+            <Link
+              to={`/code/${worktree.repoId}/changes/${worktree.id}`}
+              className="touch-target relative flex min-w-0 items-center gap-1.5 font-mono text-2xs text-fg-muted tabular"
+            >
+              <span className="sr-only">{t('header.openChanges')}</span>
+              <span className="truncate">{worktree.branch}</span>
+              <span className="shrink-0 text-success">+{worktree.added}</span>
+              <span className="shrink-0 text-danger">−{worktree.removed}</span>
+            </Link>
+          ) : null}
+        </div>
+      </>
+    );
   return (
     <>
       {lead ? <AgentAvatar agent={lead} mood={status.mood} size="sm" label={lead.name} /> : null}

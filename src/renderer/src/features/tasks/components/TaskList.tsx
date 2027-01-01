@@ -40,11 +40,11 @@ export function TaskList({ tasks, lists, agents, agentOrder, selectedId, onOpen 
   const groups = groupTasks(tasks, groupBy, agentOrder, states);
 
   return (
-    <div className="@container px-4 pt-2 pb-6" role="list" aria-label={t('view.list')}>
+    <div className="@container px-4 pt-2 pb-6 max-md:px-2" role="list" aria-label={t('view.list')}>
       <div
         className={cn(
           listGrid,
-          'sticky top-0 z-10 h-8 bg-canvas px-3 text-2xs font-medium text-fg-muted',
+          'sticky top-0 z-10 h-8 bg-canvas px-3 text-2xs font-medium text-fg-muted max-md:hidden',
         )}
         aria-hidden
       >

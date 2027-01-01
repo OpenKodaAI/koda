@@ -52,6 +52,9 @@ quiet heading on kinds with more than one state).
 
 ### List
 
+A phone has the list only, and no columns: the state, the whole title in up to two lines, under it the
+priority, the key and the age, and the agent on the right (ADR 0204).
+
 Grouped table: state glyph, key, title (+ PR glyph), labels, assignee, priority, updated. Grouping
 by status groups by state, in workflow order. Group headers collapse. Rows are 36px; click opens
 detail.

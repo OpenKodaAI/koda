@@ -23,7 +23,10 @@
     "agents": "Agentes",
     "reports": "Relatórios",
     "unread": "{{count}} não lidas",
-    "needsYou": "{{count}} esperando você"
+    "needsYou": "{{count}} esperando você",
+    "inboxShort": "Entrada",
+    "chats": "Conversas",
+    "more": "Mais"
   },
   "section": {
     "toggle": "Abrir ou fechar {{name}}",

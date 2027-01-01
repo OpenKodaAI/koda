@@ -22,8 +22,7 @@ what the day costs. Owner: `app/shell`.
 - Window background is `frame` with a still light in violet and rose (`ambient`), so the black of the
   page reads as an object. The sidebar sits directly on the frame. The page and the right panel are
   `canvas` with `rounded-panel`, with a gap between them that hosts the resize handle.
-- Below 768px the window is a phone: the sidebar is a sheet, the title bar names the page, and the
-  navigation is at the thumb in the places themselves. A conversation or a form takes its room.
+- Below 700px the window is a phone: see [On a phone](#on-a-phone).
 - Minimum window 960×600. Below 1240px wide the right panel overlays the page instead of pushing it.
 
 ## Title bar (44px, drag region)
@@ -53,6 +52,34 @@ Everything interactive is `no-drag`.
 **The way back.** A page that opens from another one has an arrow in front of its title. It leads to
 the place the person came from (settings remember the page before them), or to the parent page when
 there is none; the arrows of the title bar go through the whole history (R5773).
+
+## On a phone
+
+```
+┌────────────────────────┐
+│ ‹  Name 12      ⌕  …  + │ one bar 52: the page puts its name and its buttons here
+├────────────────────────┤
+│                        │
+│          page          │
+│                        │
+├────────────────────────┤
+│  ⌂    ✉    ▭    ✓    … │ five places with their names
+└────────────────────────┘
+```
+
+- **One bar** (ADR 0204). The arrow, the name and the actions of a page are in the bar of the window,
+  through `InPageBar`. Where a page puts nothing, the shell shows the name of the tab and the search.
+  Home has no name there: its greeting is the title.
+- **Navigation**: Home, Chats, Inbox, Tasks, More. More is a sheet with Automations, Agents, Reports
+  and the settings. A conversation, a form and every page that opens from another one have no
+  navigation and an arrow.
+- **Chats** is the sidebar as a page, over the page that was open. Choosing one closes it. The arrow of
+  that conversation leads back to it; the arrow of a conversation that was opened from elsewhere
+  leads there.
+- `Dialog` and `Drawer` come from below over the whole width and can be pulled down. The side panel
+  fills the page, and the arrow closes it. The overview panels are not there.
+- Sizes come from the tokens of `touch.css` where the pointer is a finger.
+- While the keyboard is open the app ends above it, and the bar stays in sight.
 
 ## Right panel
 

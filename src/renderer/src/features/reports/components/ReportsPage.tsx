@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Page, PageBody, PageHeader, TabPanel, TabPanels, Tabs } from '@/design-system/primitives';
 import { useQuery } from '@/services';
-import { RightPanelContent, usePageTab } from '@/shared/layout';
+import { RightPanelContent, usePageBar, usePageTab } from '@/shared/layout';
 import { BreakdownTab } from '../breakdown/BreakdownTab';
 import { isEmptyReport } from '../lib/report-utils';
 import { useReportsStore } from '../lib/reports-store';
@@ -12,7 +12,7 @@ import { LimitsTab } from '../limits/LimitsTab';
 import { OverviewTab } from '../overview/OverviewTab';
 import { SessionsTab } from '../sessions/SessionsTab';
 import { BudgetDialog } from '../overview/BudgetDialog';
-import { ReportsActions } from './ReportsActions';
+import { ReportsActions, ReportsRange } from './ReportsActions';
 import { ReportsEmpty } from './ReportsEmpty';
 import { ReportsRightPanel } from './ReportsRightPanel';
 import { ReportsState } from './ReportsState';
@@ -27,6 +27,7 @@ export function ReportsPage() {
   const filters = useReportsStore((s) => s.filters);
   const [tab, setTab] = useState<ReportTab>('overview');
   const names = useNames();
+  const phone = usePageBar() !== null;
 
   const query = useQuery('reports.usage', { range, ...filters });
   const report = query.data;
@@ -64,6 +65,7 @@ export function ReportsPage() {
             <ReportsActions report={report} pending={query.refetching} />
           )
         }
+        search={phone && tab !== 'limits' ? <ReportsRange fullWidth /> : undefined}
         tabs={
           <Tabs
             value={tab}

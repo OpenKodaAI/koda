@@ -12,7 +12,14 @@ import { SettingsSectionView } from './SettingsSectionView';
  * One page of the settings: its sections under each other, then what few people change, as lines
  * that open. A link to a section below the first scrolls to it.
  */
-export function SettingsPageView({ section }: { section: SettingsSectionId }) {
+export function SettingsPageView({
+  section,
+  titled = true,
+}: {
+  section: SettingsSectionId;
+  /** The bar of a narrow window has the name already. */
+  titled?: boolean;
+}) {
   const { t } = useTranslation('settings');
   const page = pageOf(section);
   const linked = linkedSection(section);
@@ -31,7 +38,9 @@ export function SettingsPageView({ section }: { section: SettingsSectionId }) {
       animate="visible"
       className="flex flex-col gap-10"
     >
-      <h2 className="text-2xl font-semibold tracking-tight text-fg">{t(`pages.${page.id}`)}</h2>
+      {titled ? (
+        <h2 className="text-2xl font-semibold tracking-tight text-fg">{t(`pages.${page.id}`)}</h2>
+      ) : null}
       <FoldedGroupsContext value={folded}>
         {page.sections.map((id) => (
           <LinkedSectionContext key={id} value={id === linked}>

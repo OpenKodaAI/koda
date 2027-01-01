@@ -960,8 +960,15 @@
     "needs_you": "Koda needs you",
     "pair": {
       "title": "Pair this phone",
-      "body": "On your computer, open Settings → Devices → Pair a device. Then point this phone’s camera at the code.",
-      "installed": "Opened from the home screen? Copy the address of the code and paste it here.",
+      "steps": {
+        "open": "Open Koda on your computer",
+        "openHint": "Settings → Devices",
+        "show": "Pair a device",
+        "showHint": "A code shows on the screen",
+        "scan": "Scan the code",
+        "scanHint": "With the camera of this phone"
+      },
+      "installed": "Paste the address of the code",
       "address": "Address of the code",
       "submit": "Pair",
       "again": "Start again",
@@ -1003,9 +1010,9 @@
       "unlock": "Unlock",
       "failed": "That did not work. Try again."
     },
-    "expiry_one": "This phone's access ends in {{count}} day. Renew it on your computer.",
-    "expiry_other": "This phone's access ends in {{count}} days. Renew it on your computer.",
-    "expiry_today": "This phone's access ends today. Renew it on your computer.",
+    "expiry_one": "This phone's access ends in {{count}} day. Change the expiry on your computer.",
+    "expiry_other": "This phone's access ends in {{count}} days. Change the expiry on your computer.",
+    "expiry_today": "This phone's access ends today. Change the expiry on your computer.",
     "menu": {
       "biometric": "Set up biometric confirmation",
       "biometricDone": "Biometric confirmation is set up",

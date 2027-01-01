@@ -1,7 +1,9 @@
 import { Command } from 'cmdk';
 import { Search, X } from 'lucide-react';
+import { Dialog as RDialog } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
-import { Kbd } from '@/design-system/primitives';
+import { Button, Kbd } from '@/design-system/primitives';
+import { useNarrowWindow } from '@/shared/hooks/use-window-width';
 import type { Scope } from '../lib/scope';
 import type { SearchMode } from '../store';
 
@@ -13,7 +15,7 @@ export interface SearchInputRowProps {
   onClearScope: () => void;
 }
 
-/** 48px row: search icon, active scope chip, the input and an Esc hint. */
+/** 48px row: search icon, active scope chip, the input and an Esc hint, or on a phone a button to leave. */
 export function SearchInputRow({
   value,
   onValueChange,
@@ -22,6 +24,7 @@ export function SearchInputRow({
   onClearScope,
 }: SearchInputRowProps) {
   const { t, i18n } = useTranslation('search');
+  const narrow = useNarrowWindow();
   return (
     <div className="flex h-12 shrink-0 items-center gap-2.5 px-4">
       <Search strokeWidth={1.75} className="size-4 shrink-0 text-fg-muted" />
@@ -55,7 +58,15 @@ export function SearchInputRow({
         }
         className="h-full min-w-0 flex-1 bg-transparent text-base text-fg outline-none placeholder:text-fg-muted"
       />
-      <Kbd keys={['esc']} />
+      {narrow ? (
+        <RDialog.Close asChild>
+          <Button variant="ghost" className="-mr-2">
+            {t('common:actions.cancel')}
+          </Button>
+        </RDialog.Close>
+      ) : (
+        <Kbd keys={['esc']} />
+      )}
     </div>
   );
 }

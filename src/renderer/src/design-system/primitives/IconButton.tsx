@@ -4,7 +4,7 @@ import { cn } from '@/shared/lib/cn';
 
 const iconButtonVariants = cva(
   [
-    'inline-flex shrink-0 items-center justify-center rounded-full select-none',
+    'touch-target relative inline-flex shrink-0 items-center justify-center rounded-full select-none',
     'transition-[background-color,color,transform,opacity] duration-(--duration-press) ease-press',
     'active:scale-90 disabled:pointer-events-none disabled:opacity-35',
     '[&_svg]:shrink-0',

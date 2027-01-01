@@ -15,6 +15,8 @@ with several agents, and a coding session. Owner: `features/chat`.
   - Background jobs: a list with the command, its state and time, "Output" and "Stop".
   - A session header has one chip with the worktree branch and `+36 −3`, which opens the changes. A
     narrow header keeps only the numbers, and a channel drops its topic.
+  - On a phone the header is the bar of the window: the name with one quiet line under it (what the agent
+    does, the number of members, or the branch and its numbers). The members are in the side panel.
 - **Transcript**: centred column, max width 760px, 24px side padding. Newest at the bottom; opens
   scrolled to the end. A "Jump to latest" pill appears when scrolled up and new content arrives.
 - **Composer**: docked at the bottom of the column, floating above the transcript with a soft fade
@@ -156,6 +158,11 @@ folds it back. A sign-in that is filled in and the start of a session of the scr
 details in that place too, because they say which host and which site get it (L23 §5.11). Answering
 there answers the block in the transcript. Up-arrow in an empty composer
 focuses the row, and number keys `1…n` choose a decision's option without opening it.
+
+**On a phone a request is asked once** (ADR 0204). "Answer" leads to the request in the transcript, and
+the row is gone while its answers are in sight. There the recommended answer has the whole line and the
+others share the next one, each 48px tall. When the transcript does not have the request, the row
+opens it in place as on the desktop.
 
 ## Composer
 

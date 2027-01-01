@@ -1,5 +1,6 @@
 import { ChevronLeft } from 'lucide-react';
 import type { ReactNode, Ref } from 'react';
+import { InPageBar, usePageBar } from '@/shared/layout';
 import { cn } from '@/shared/lib/cn';
 import { IconButton } from './IconButton';
 import { ScrollArea } from './ScrollArea';
@@ -36,7 +37,8 @@ export interface PageHeaderProps {
 
 /**
  * The name of the page and what can be done on it (+ an optional row of tabs). It lies on the page
- * like the rest: no icon, which the navigation already shows, and no line. On a phone the search goes under the title.
+ * like the rest: no icon, which the navigation already shows, and no line. On a phone the name and
+ * the buttons are in the one bar of the window, and the search and the tabs lie on the page under it.
  */
 export function PageHeader({
   title,
@@ -49,6 +51,48 @@ export function PageHeader({
   tabs,
   className,
 }: PageHeaderProps) {
+  const bar = usePageBar();
+  const glyph = mark ? (
+    <span className="flex shrink-0 text-fg-muted [&_svg:not([class*='size-'])]:size-4">{mark}</span>
+  ) : null;
+  const total =
+    count !== undefined ? (
+      <span className="shrink-0 text-sm text-fg-muted tabular">{count}</span>
+    ) : null;
+
+  if (bar)
+    return (
+      <>
+        <InPageBar
+          lead={
+            back ? (
+              <IconButton size="lg" label={back.label} onClick={back.onClick}>
+                <ChevronLeft strokeWidth={1.75} className="size-5.5" />
+              </IconButton>
+            ) : undefined
+          }
+          title={
+            <>
+              {glyph}
+              <h1 className="truncate text-lg font-medium">{title}</h1>
+              {total}
+            </>
+          }
+          actions={actions}
+        />
+        {search || tabs ? (
+          <header className={cn('flex shrink-0 flex-col gap-2 px-4 pt-1 pb-2', className)}>
+            {search ? <div className="flex *:w-full *:max-w-none">{search}</div> : null}
+            {tabs ? (
+              <div className="-mx-4 flex [scrollbar-width:none] overflow-x-auto overflow-y-hidden px-4">
+                {tabs}
+              </div>
+            ) : null}
+          </header>
+        ) : null}
+      </>
+    );
+
   return (
     <header className={cn('shrink-0', className)}>
       <div className="flex min-h-14 items-center gap-3 px-6 max-md:flex-wrap max-md:gap-y-1 max-md:py-2">
@@ -60,15 +104,9 @@ export function PageHeader({
               </IconButton>
             </Tooltip>
           ) : null}
-          {mark ? (
-            <span className="flex shrink-0 text-fg-muted [&_svg:not([class*='size-'])]:size-4">
-              {mark}
-            </span>
-          ) : null}
+          {glyph}
           <h1 className="truncate text-base font-medium">{title}</h1>
-          {count !== undefined ? (
-            <span className="shrink-0 text-sm text-fg-muted tabular">{count}</span>
-          ) : null}
+          {total}
           {description ? (
             <p className="ml-1 hidden min-w-0 shrink-99 truncate text-sm text-fg-muted md:block">
               {description}

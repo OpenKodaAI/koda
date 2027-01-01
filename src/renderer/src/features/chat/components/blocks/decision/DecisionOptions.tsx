@@ -16,7 +16,7 @@ export interface DecisionOptionsProps {
 export function DecisionOptions({ options, onChoose, pointerOnly, compact }: DecisionOptionsProps) {
   const { t } = useBlocksT();
   return (
-    <div className={cn('flex flex-wrap items-center gap-1.5', compact && 'gap-1')}>
+    <div className={cn('flex flex-wrap items-center gap-1.5 phone:gap-2', compact && 'gap-1')}>
       {options.map((option, index) => {
         const variant =
           option.tone === 'danger' ? 'danger' : option.recommended ? 'primary' : 'secondary';
@@ -30,7 +30,13 @@ export function DecisionOptions({ options, onChoose, pointerOnly, compact }: Dec
             aria-description={
               pointerOnly ?? (option.recommended ? t('decision.recommended') : option.description)
             }
-            className={cn('group/opt', !pointerOnly && 'pr-1.5')}
+            className={cn(
+              'group/opt',
+              !pointerOnly && 'pr-1.5 touch:pr-3.5',
+              // At the thumb: the answer that most people give has the whole line.
+              'phone:h-control-xl phone:grow phone:text-base',
+              option.recommended && 'phone:basis-full',
+            )}
           >
             {option.label}
             {index < 9 && !pointerOnly ? (
