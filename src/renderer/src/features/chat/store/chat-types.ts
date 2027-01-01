@@ -47,6 +47,8 @@ export interface ConversationChat {
   /** Agent producing the current reply. */
   activeAgentId?: string;
   streamingId?: string;
+  /** The run in front has no message in the chat yet: one row says that its agent is thinking. */
+  awaiting: boolean;
   /** True while a run is in front of the queue, whatever its state (paused, held, waiting…). */
   busy: boolean;
   run?: ChatRun;

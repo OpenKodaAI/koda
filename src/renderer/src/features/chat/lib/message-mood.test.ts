@@ -1,5 +1,5 @@
 import type { Message, MessageBlock } from '@/domain';
-import { messageMood } from './message-mood';
+import { isPondering, messageMood } from './message-mood';
 
 const message = (blocks: MessageBlock[]): Message => ({
   id: 'm',
@@ -27,6 +27,17 @@ describe('messageMood', () => {
         'idle',
       ),
     ).toBe('working');
+  });
+
+  it('thinks until there is a word or a step, and says so only then', () => {
+    const working = message([{ type: 'work', status: 'running', durationSeconds: 2, calls: [] }]);
+    expect(messageMood(message([]), true, 'thinking')).toBe('thinking');
+    expect(isPondering(message([]), true, 'thinking')).toBe(true);
+    // The line of work already says what goes on.
+    expect(isPondering(working, true, 'thinking')).toBe(false);
+    expect(messageMood(working, true, 'thinking')).toBe('working');
+    expect(isPondering(message([]), true, 'streaming')).toBe(false);
+    expect(isPondering(message([]), false, 'thinking')).toBe(false);
   });
 
   it('waits on an unanswered decision, relaxes once answered', () => {

@@ -13,6 +13,9 @@ import type { SimReply } from './replies';
 import type { MockRuns, RunSimDeps } from './runs';
 import type { ConversationLog } from './sessions';
 
+/** The Core writes the empty message of a run at once, long before the first word (L06 §5.5). */
+const OPEN_MS = 40;
+
 /**
  * Plays one run's script (L30 §5.2): `run.state_changed` to running, the agent's message, block
  * snapshots, a text delta every `TOKEN_MS`, tool steps (asking ones wait for `approvals.answer`),
@@ -77,7 +80,11 @@ export class RunPlayer {
 
   start(): void {
     this.live('thinking', { key: 'agent.activity.thinking', params: { conversation: this.title } });
-    this.schedule();
+    this.timer = this.deps.kernel.timers.setTimeout(() => {
+      this.timer = undefined;
+      this.draft.open(this.deps.sessions.run(this.runId).run);
+      this.schedule();
+    }, OPEN_MS);
   }
 
   /** Stops the clock where it is (pause, kill switch). */
@@ -191,7 +198,7 @@ export class RunPlayer {
         return 'wait';
       }
       case 'think':
-        return this.open();
+        return this.begin();
       case 'turn':
         this.closeModel('done');
         this.modelStep = this.openStep('model', null);
@@ -246,9 +253,9 @@ export class RunPlayer {
     }
   }
 
-  private open(): Advance {
+  private begin(): Advance {
     const run = this.deps.sessions.run(this.runId).run;
-    this.draft.open(run);
+    if (!this.draft.id) this.draft.open(run);
     try {
       if (this.directive) checkSkill(this.deps.state, this.log, run, this.directive);
     } catch (error) {

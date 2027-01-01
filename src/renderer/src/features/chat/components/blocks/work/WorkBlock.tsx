@@ -1,12 +1,11 @@
 import { ChevronRight } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
-import type { MascotSpec } from '@/domain';
-import { MascotLoader } from '@/design-system/mascots';
 import { Collapse, Shimmer } from '@/design-system/motion';
 import { formatDuration } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 import type { BlockOf } from '../types';
 import { useBlocksT } from '../use-blocks-t';
+import { toolIcons } from './tool-icons';
 import { ToolCallRow } from './ToolCallRow';
 import { WorkResult } from './WorkResult';
 import { useElapsed } from './use-elapsed';
@@ -14,16 +13,15 @@ import { useElapsed } from './use-elapsed';
 export interface WorkBlockProps {
   block: BlockOf<'work'>;
   warning?: ReactNode;
-  /** The working agent's mascot, for the live row. */
-  mascot?: MascotSpec;
 }
 
 /**
  * Reasoning and tool calls folded into one quiet line: "Worked for 38s", the tools it used, the lines it
  * changed and what failed. While running
- * the agent's mascot reads along beside "Working for 6s · Reading checkout.ts".
+ * the icon of the step stands beside "Working for 6s · Reading checkout.ts". The agent itself shows
+ * once, at the head of its message.
  */
-export function WorkBlock({ block, mascot, warning }: WorkBlockProps) {
+export function WorkBlock({ block, warning }: WorkBlockProps) {
   const { t } = useBlocksT();
   const running = block.status === 'running';
   const [open, setOpen] = useState(false);
@@ -31,6 +29,7 @@ export function WorkBlock({ block, mascot, warning }: WorkBlockProps) {
   const current = running
     ? ([...block.calls].reverse().find((call) => call.status === 'running') ?? block.calls.at(-1))
     : undefined;
+  const StepIcon = toolIcons[current?.kind ?? 'think'];
   const duration = formatDuration(seconds);
 
   return (
@@ -43,9 +42,7 @@ export function WorkBlock({ block, mascot, warning }: WorkBlockProps) {
       >
         {running ? (
           <>
-            <span aria-hidden className="flex shrink-0">
-              <MascotLoader variant="inline" spec={mascot} />
-            </span>
+            <StepIcon strokeWidth={1.75} aria-hidden className="size-3.5 shrink-0" />
             <Shimmer className="shrink-0 font-medium">{t('work.working', { duration })}</Shimmer>
             {current && !open ? (
               <span className="flex min-w-0 items-center gap-1">
@@ -76,7 +73,7 @@ export function WorkBlock({ block, mascot, warning }: WorkBlockProps) {
         {warning}
         <ol className="mt-1 mb-1 ml-1 flex flex-col border-l border-line pl-2">
           {block.calls.map((call) => (
-            <ToolCallRow key={call.id} call={call} mascot={mascot} />
+            <ToolCallRow key={call.id} call={call} />
           ))}
         </ol>
       </Collapse>

@@ -2,8 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 're
 import { ComingSoon, ScrollArea } from '@/design-system/primitives';
 import type { Message } from '@/domain';
 import { cn } from '@/shared/lib/cn';
+import { clockNow } from '@/shared/live';
 import { useChatColumn } from '../../lib/use-chat-column';
-import { isLeading, refreshTranscript, useChatStore } from '../model';
+import { isLeading, joinsMessage, refreshTranscript, useChatStore } from '../model';
 import { useChat } from '../chat-context';
 import { EmptyConversation } from '../EmptyConversation';
 import { PreviousSessions } from './PreviousSessions';
@@ -44,7 +45,7 @@ export function Transcript({ empty }: { empty?: boolean }) {
   const { conversation, agentById } = useChat();
   const chat = useChatStore((state) => state.chats[conversation.id]);
   const messages = chat?.messages ?? EMPTY;
-  const thinkingAgent = chat?.phase === 'thinking' ? agentById(chat.activeAgentId) : undefined;
+  const awaited = chat?.awaiting ? agentById(chat.activeAgentId) : undefined;
   const column = useChatColumn();
 
   const viewport = useRef<HTMLDivElement>(null);
@@ -130,7 +131,12 @@ export function Transcript({ empty }: { empty?: boolean }) {
             streamingId={chat?.streamingId}
             hasEarlier={chat?.nextCursor != null}
           />
-          {thinkingAgent ? <ThinkingRow agent={thinkingAgent} /> : null}
+          {awaited ? (
+            <ThinkingRow
+              agent={awaited}
+              continued={last !== undefined && joinsMessage(last, awaited.id, clockNow())}
+            />
+          ) : null}
         </div>
       </ScrollArea>
       <JumpToLatest visible={!atBottom && messages.length > seen} onClick={jump} />

@@ -9,6 +9,7 @@ import { AgentLink } from './AgentLink';
 import { MessageToolbar } from './MessageToolbar';
 import { ReactionBar } from './ReactionBar';
 import { ReplyReference } from './ReplyReference';
+import { ThinkingLine } from './ThinkingLine';
 import { useTapFocus } from './use-tap-focus';
 import { VersionSwitcher } from './VersionSwitcher';
 import { roleLabel } from '@/shared/lib/role-label';
@@ -24,6 +25,8 @@ export interface AgentMessageProps {
   /** Mood of the group's avatar. */
   mood: AgentMood;
   streaming: boolean;
+  /** Nothing in the message says what the agent does now, so a line says that it thinks. */
+  pondering?: boolean;
 }
 
 /**
@@ -37,6 +40,7 @@ export const AgentMessage = memo(function AgentMessage({
   showHeader,
   mood,
   streaming,
+  pondering = false,
 }: AgentMessageProps) {
   const { t } = useTranslation('chat');
   const dates = useDates();
@@ -118,8 +122,13 @@ export const AgentMessage = memo(function AgentMessage({
             agent={agent}
             streaming={streaming && !earlier}
             past={earlier !== undefined}
-            className={showHeader ? 'mt-1.5' : undefined}
+            className={cn('empty:hidden', showHeader && 'mt-1.5')}
           />
+          {pondering && !earlier ? (
+            <div className={message.blocks.length > 0 ? 'mt-3' : showHeader ? 'mt-1.5' : undefined}>
+              <ThinkingLine name={name} />
+            </div>
+          ) : null}
           {message.versionOf && !streaming ? (
             <VersionSwitcher
               message={message}

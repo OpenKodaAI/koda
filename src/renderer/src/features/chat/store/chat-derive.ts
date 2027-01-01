@@ -14,7 +14,15 @@ import type { ConversationChat, QueuedMessage } from './chat-types';
 
 type Derived = Pick<
   ConversationChat,
-  'messages' | 'phase' | 'activeAgentId' | 'streamingId' | 'busy' | 'run' | 'queue' | 'queuePaused'
+  | 'messages'
+  | 'phase'
+  | 'activeAgentId'
+  | 'streamingId'
+  | 'awaiting'
+  | 'busy'
+  | 'run'
+  | 'queue'
+  | 'queuePaused'
 >;
 
 /** A stored message maps to one view for as long as its entity is the same object. */
@@ -97,6 +105,7 @@ export function deriveChat(
     phase,
     activeAgentId: phase === 'idle' || !coreAgent ? undefined : legacyEntityId(coreAgent),
     streamingId: phase === 'idle' ? undefined : streaming?.id,
+    awaiting: phase === 'thinking' && streaming === undefined && !head?.replied,
     busy: head !== undefined,
     run: head
       ? {

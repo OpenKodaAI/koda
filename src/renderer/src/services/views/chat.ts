@@ -30,6 +30,8 @@ export interface RunTrack {
   inputMessageId?: string;
   /** True once the run left `queued` for a running state: a run removed while queued never ran. */
   ran?: boolean;
+  /** The run has its message in the transcript, still empty or not: nothing else stands for it. */
+  replied?: boolean;
 }
 
 /** A conversation's transcript as the stream builds it. */
@@ -172,6 +174,11 @@ function appendDelta(block: MessageBlockEntity | undefined, offset: number, text
   return { type: 'text' as const, markdown: current.slice(0, offset) + text };
 }
 
+/** Whether a run that the transcript follows has its message in it. */
+function replied(state: Transcript, runId: string | null, value: boolean): Transcript {
+  return runId && state.runs[runId] ? track(state, runId, { replied: value }) : state;
+}
+
 function track(state: Transcript, runId: string | null, patch: Partial<RunTrack>): Transcript {
   if (!runId) return state;
   const run = state.runs[runId] ?? { state: 'queued', modelOpen: false, toolOpen: false };
@@ -209,7 +216,8 @@ function applyEvent(state: Transcript, item: Extract<SessionStreamItem, { kind: 
         ...(p.notice ? { notice: p.notice as MessageEntity['notice'] } : {}),
         ...(streaming ? { streaming: true, status: 'streaming' as const } : {}),
       };
-      return addMessage(state, message);
+      const next = addMessage(state, message);
+      return author.kind === 'agent' ? replied(next, item.runId, true) : next;
     }
     case 'message.blocks_discarded': {
       const fromIndex = Number(p.fromIndex);
@@ -250,10 +258,12 @@ function applyEvent(state: Transcript, item: Extract<SessionStreamItem, { kind: 
         ...m,
         status: status === 'steered' ? 'complete' : status,
       }));
-      return {
+      const closed = {
         ...next,
         streaming: next.streaming.filter((row) => !row.startsWith(`${messageId}:`)),
       };
+      // A steered run goes on in a message of its own, which is not there yet.
+      return status === 'steered' ? replied(closed, item.runId, false) : closed;
     }
     case 'message.superseded': {
       // The first version names the group (L06 §5.7).

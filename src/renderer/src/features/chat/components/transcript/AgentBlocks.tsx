@@ -67,7 +67,6 @@ export function AgentBlocks({
     messageId: message.id,
     sessionId: message.sessionId ?? (!readOnly && streaming ? active : undefined),
     agentId: agent?.id,
-    mascot: agent?.mascot,
     retry: canRetry ? async () => (await retryMessage(message.id)) !== undefined : undefined,
     freeContext: canRetry ? <FreeContext /> : undefined,
     answers: readOnly ? undefined : answers,

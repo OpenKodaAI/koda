@@ -153,15 +153,13 @@ export function BlockRenderer({ block, context, onChange }: BlockRendererProps) 
     case 'error':
       return <ErrorBlock block={block} onRetry={context.retry} freeContext={context.freeContext} />;
     case 'work':
-      return (
-        <WorkBlock block={block} mascot={context.mascot} warning={<Warning context={context} />} />
-      );
+      return <WorkBlock block={block} warning={<Warning context={context} />} />;
     case 'worker':
       return <WorkerBlock block={block} context={context} />;
     case 'mcp-app':
       return <McpAppBlock block={block} />;
     case 'plan':
-      return <PlanBlock block={block} mascot={context.mascot} />;
+      return <PlanBlock block={block} />;
     case 'computer':
       return <ComputerBlock block={block} />;
     default:

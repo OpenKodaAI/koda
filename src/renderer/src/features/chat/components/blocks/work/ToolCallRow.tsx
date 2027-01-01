@@ -2,9 +2,8 @@ import { ChevronRight, CircleX } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FrameThumb } from '@/features/computer';
-import type { MascotSpec, ToolCall } from '@/domain';
+import type { ToolCall } from '@/domain';
 import { Button } from '@/design-system/primitives';
-import { MascotLoader } from '@/design-system/mascots';
 import { Collapse, Shimmer } from '@/design-system/motion';
 import { cn } from '@/shared/lib/cn';
 import { useBlocksT } from '../use-blocks-t';
@@ -13,12 +12,10 @@ import { toolIcons } from './tool-icons';
 
 export interface ToolCallRowProps {
   call: ToolCall;
-  /** The working agent's mascot, shown in place of the icon while the call runs. */
-  mascot?: MascotSpec;
 }
 
 /** `icon  Verb  target-in-mono        +6 −2`; rows with output or a record expand. */
-export function ToolCallRow({ call, mascot }: ToolCallRowProps) {
+export function ToolCallRow({ call }: ToolCallRowProps) {
   const { t } = useTranslation('computer');
   const { t: tb } = useBlocksT();
   const [open, setOpen] = useState(false);
@@ -33,14 +30,14 @@ export function ToolCallRow({ call, mascot }: ToolCallRowProps) {
   const content = (
     <>
       <span className="flex size-4 shrink-0 items-center justify-center">
-        {running ? (
-          <span aria-hidden className="flex">
-            <MascotLoader variant="inline" spec={mascot} size={14} />
-          </span>
-        ) : failed ? (
+        {failed ? (
           <CircleX strokeWidth={1.75} className="size-3.5 text-danger" aria-hidden />
         ) : (
-          <Icon strokeWidth={1.75} className="size-3.5 text-fg-muted" aria-hidden />
+          <Icon
+            strokeWidth={1.75}
+            className={cn('size-3.5', running ? 'text-fg' : 'text-fg-muted')}
+            aria-hidden
+          />
         )}
       </span>
       <span className={cn('shrink-0 text-xs', failed ? 'text-danger' : 'text-fg-secondary')}>

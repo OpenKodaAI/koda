@@ -82,8 +82,12 @@ text-fg-muted`: role · time), **body** (`text-base`). One accent per row; no bo
   ring. Click toggles with a spring pop.
 - **Replies**: a quoted one-line reference above the message, click scrolls to the original and
   flashes it.
-- **Thinking**: before the first token, the gutter shows `MascotLoader variant="typing"` with the
-  agent's mascot, then name + shimmer "Thinking…" (an sr-only status announces it).
+- **Thinking**: an agent shows **once**. The Core writes the message of a run, empty, when the run
+  starts, so that message carries the face (mood `thinking`), the name and a shimmer "Thinking…"
+  until there is a word or a step (an sr-only status announces it). The same line stands under the
+  last words while the next step of the model is open. Only while a run has no message yet does a row
+  with the same place and looks stand for it; the message takes over without a jump. Nothing else in
+  the message repeats the face: the rows of the work have the icon of their step.
 - **Streaming**: text appears progressively with a caret; the avatar is in `speaking` mood.
 - **History**: the top of the transcript shows a mascot loader ("Loading earlier messages") when it
   scrolls into view, then "This is the start of your conversation with Rune". The first load uses
@@ -95,9 +99,9 @@ Reasoning and tool calls collapse into one quiet `text-xs` line: `Worked for 38s
 of tool with its count, the changed lines `+58 −11` and `1 failed` in red. A screen reader hears the
 number of steps.
 
-- Running: an inline mascot loader, shimmer `Working for 6s` and the current step on the same line.
+- Running: the icon of the step, shimmer `Working for 6s` and the current step on the same line.
 - Expanded: tool-call rows (24px), each `icon  Verb  target-in-mono        +6 −2`. Running rows
-  show a small mascot loader; failed rows are red with the error on expand; rows with output expand
+  shimmer; failed rows are red with the error on expand; rows with output expand
   to a mono inset. Reasoning uses the Lightbulb icon.
 - Collapse/expand animates height (200/180ms).
 
@@ -141,7 +145,7 @@ external open in a new window; without an href there is no button).
 | `memory`       | A quiet violet line with the Brain icon: "Saved to memory — Launch is Friday at 10:00" with "Undo".                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `error`        | Danger-bordered card: title, detail. "Retry" is there on the last answer while nothing works, and runs that answer again.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `worker`       | Sub-agent card: model logo tile, worker name (opens its conversation ↗), state (shimmer "Working", "Update", ✓ Done, ✕ Failed, Stopped, Cancelled), time (not on a phone), summary, and a `⋯` menu with what the state allows: Stop, Continue (with a note), Reassign, Cancel. Failed workers get a danger border.                                                                                                                                                                                                                                                                                                                                                        |
-| `plan`         | Checklist with pending / active (mascot loader) / done steps and a progress bar.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `plan`         | Checklist with pending / active (a turning ring) / done steps and a progress bar.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `computer`     | A session of the browser or of this computer (L23 §9): agent, state, and why it paused or ended. **Watch** opens the live pictures with the time of the last one and the last action in words; it never opens by itself and closes when it is out of sight. **Stop** is there while the session lives and does not ask. **Resume** when it is paused. A take-over shows what the agent wants, the address, "Open the page" and "I'm done". In the page every key goes to the page; Shift+Escape gives the keyboard back. On a host (L23 §5.11) the title names it, there is no Watch, and a take-over says that the address is the word of that host and when it is away. |
 
 The sample data has all of them: `dm-rune` is the showcase conversation containing every
