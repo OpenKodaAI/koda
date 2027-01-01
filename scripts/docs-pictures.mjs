@@ -16,26 +16,21 @@ const viewport = { width: 1440, height: 900 };
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 /** The same words in the two languages of the pictures. */
 const say = (en, pt) => ({ en, 'pt-BR': pt });
-const NEXT = say('Next', 'Avançar');
 const MODEL = say('Model', 'Modelo');
-const NAME = say('Name', 'Nome');
-const ROLE = say('Role', 'Função');
-const BRIEF = say('You review pull requests carefully and kindly.', 'Você revisa pull requests com cuidado e gentileza.'); // prettier-ignore
+const WHAT = say('What it does', 'O que ele faz');
+const BRIEF = say('Reviews pull requests carefully and kindly', 'Revisa pull requests com cuidado e gentileza'); // prettier-ignore
 
 const button = (page, name) =>
   page.getByRole('main').getByRole('button', { name, exact: true }).first();
-/** Fills the guided creation up to one of its steps. */
-const agentUntil = (step) => async (page, lang) => {
-  await button(page, NEXT[lang]).click();
-  await page.getByRole('textbox', { name: NAME[lang], exact: true }).fill('Iris');
-  await page.getByRole('textbox', { name: ROLE[lang] }).fill(lang === 'en' ? 'Reviewer' : 'Revisora'); // prettier-ignore
-  for (let at = 2; at < step; at++) {
-    await button(page, NEXT[lang]).click();
-    if (at === 2) {
-      await page.getByRole('slider').first().press('End');
-      await page.locator('main textarea').last().fill(`# Role\n${BRIEF[lang]}`);
-    }
-  }
+const describe = (page, lang) => page.getByRole('textbox', { name: WHAT[lang] }).fill(BRIEF[lang]);
+/** Opens the model list of a new agent. */
+const models = async (page, lang) => {
+  await describe(page, lang);
+  await page
+    .getByRole('button', { name: new RegExp(`^${MODEL[lang]} `) })
+    .first()
+    .click();
+  await page.getByRole('combobox', { name: MODEL[lang] }).first().click();
 };
 const composer = (page) => page.locator('main textarea').last();
 const mention = async (page, lang) => {
@@ -59,28 +54,8 @@ const PICTURES = [
   ['inbox', '/inbox', DARK],
   ['agents', '/agents', [ALL[0], ALL[2]]],
   ['agent-templates', '/agents?tab=templates', DARK],
-  ['agent-new', '/agents/new', BOTH],
-  ['agent-new-brain', '/agents/new', ALL, agentUntil(3)],
-  ['agent-new-abilities', '/agents/new', ALL, agentUntil(4)],
-  [
-    'agent-new-knowledge',
-    '/agents/new',
-    ALL,
-    async (page, lang) => {
-      await agentUntil(4)(page, lang);
-      await page.getByText('Google Drive').first().scrollIntoViewIfNeeded();
-    },
-  ],
-  ['agent-new-review', '/agents/new', ALL, agentUntil(5)],
-  [
-    'model-select',
-    '/agents/new',
-    ALL,
-    async (page, lang) => {
-      await agentUntil(3)(page, lang);
-      await page.getByRole('combobox', { name: MODEL[lang] }).first().click();
-    },
-  ],
+  ['agent-new', '/agents/new', ALL, describe],
+  ['model-select', '/agents/new', ALL, models],
   ['agent-editor', '/agents/nova', DARK],
   ['agent-knowledge', '/agents/nova?section=knowledge', ALL],
   ['agent-skills', '/agents/skills', BOTH],
@@ -116,7 +91,7 @@ const PICTURES = [
     'providers-defaults',
     '/providers',
     ALL,
-    (page) => page.getByRole('main').getByRole('tab').nth(2).click(),
+    (page) => page.getByRole('main').getByRole('tab').nth(1).click(),
   ],
   ['reports', '/reports', BOTH],
   ['settings-appearance', '/settings/appearance', DARK],
@@ -144,25 +119,24 @@ const FILMS = [
     'agent',
     '/agents/new',
     async (page) => {
-      await button(page, 'Next').click();
-      await type(page.getByRole('textbox', { name: 'Name', exact: true }), 'Iris');
-      await type(page.getByRole('textbox', { name: 'Role' }), 'Reviewer');
-      await wait(700);
-      await button(page, 'Next').click();
-      await wait(700);
+      await wait(600);
+      await button(page, 'Surprise me').click();
+      await wait(900);
+      await type(page.getByRole('textbox', { name: 'What it does' }), BRIEF.en);
+      await wait(900);
+      await page
+        .getByRole('button', { name: /^Model / })
+        .first()
+        .click();
+      await wait(600);
       await page.getByRole('combobox', { name: 'Model' }).first().click();
       await wait(900);
       await page.getByRole('option', { name: /Opus/ }).first().click();
       await wait(500);
       await page.getByRole('slider').first().press('End');
-      await wait(700);
-      await type(page.locator('main textarea').last(), BRIEF.en);
-      await button(page, 'Next').click();
-      await wait(900);
-      await page.getByText('Google Drive').first().scrollIntoViewIfNeeded();
-      await wait(1000);
-      await button(page, 'Next').click();
-      await wait(1800);
+      await wait(1200);
+      await page.getByRole('button', { name: /^Create agent/ }).click();
+      await wait(2500);
     },
   ],
   [
@@ -204,7 +178,7 @@ const FILMS = [
       await wait(1400);
       await page
         .getByRole('navigation', { name: 'Settings' })
-        .getByText('Language & region')
+        .getByText('General', { exact: true })
         .click();
       await wait(800);
       await page.getByRole('combobox', { name: 'Language' }).click();
