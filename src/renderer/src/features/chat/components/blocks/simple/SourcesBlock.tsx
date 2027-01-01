@@ -1,11 +1,11 @@
 import { ChevronDown } from 'lucide-react';
-import { useState } from 'react';
 import { Collapse } from '@/design-system/motion';
 import { KnowledgeCitation } from '@/features/agents';
 import { isId } from '@/services';
 import { cn } from '@/shared/lib/cn';
 import { LinkFavicon } from '../links/LinkFavicon';
 import type { BlockOf } from '../types';
+import { useActivityDetail, useFold } from '../use-activity';
 import { useBlocksT } from '../use-blocks-t';
 
 /** Favicons drawn in the folded stack. */
@@ -21,7 +21,7 @@ export interface SourcesBlockProps {
  */
 export function SourcesBlock({ block }: SourcesBlockProps) {
   const { t } = useBlocksT();
-  const [open, setOpen] = useState(false);
+  const [open, toggle] = useFold(useActivityDetail() === 'verbose');
   const count = block.sources.length;
 
   return (
@@ -29,7 +29,7 @@ export function SourcesBlock({ block }: SourcesBlockProps) {
       <button
         type="button"
         aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
+        onClick={toggle}
         className="group -ml-1 flex h-7 w-fit items-center gap-2 rounded-md px-1 text-xs text-fg-muted transition-colors duration-(--duration-fast) hover:bg-hover hover:text-fg-secondary"
       >
         <span aria-hidden className="flex items-center">

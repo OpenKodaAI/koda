@@ -3,8 +3,14 @@ import { summarizeWork } from '../../../lib/work-summary';
 import { useBlocksT } from '../use-blocks-t';
 import { toolIcons } from './tool-icons';
 
+export interface WorkResultProps {
+  calls: readonly ToolCall[];
+  /** Whether the tools are shown, and not only what came of them. */
+  tools?: boolean;
+}
+
 /** What finished work did, at a glance: its tools with their counts, changed lines and failures. */
-export function WorkResult({ calls }: { calls: readonly ToolCall[] }) {
+export function WorkResult({ calls, tools = true }: WorkResultProps) {
   const { t } = useBlocksT();
   const { kinds, added, removed, failed } = summarizeWork(calls);
   const steps = t('work.steps', { count: calls.length });
@@ -12,7 +18,7 @@ export function WorkResult({ calls }: { calls: readonly ToolCall[] }) {
     <span className="flex min-w-0 items-center gap-2.5 tabular" title={steps}>
       <span className="sr-only">{steps}</span>
       <span aria-hidden className="flex min-w-0 items-center gap-2 overflow-hidden">
-        {kinds.map(({ kind, count }) => {
+        {(tools ? kinds : []).map(({ kind, count }) => {
           const Icon = toolIcons[kind];
           return (
             <span key={kind} className="flex shrink-0 items-center gap-0.5">

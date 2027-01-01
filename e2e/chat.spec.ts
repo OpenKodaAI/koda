@@ -98,6 +98,36 @@ test.describe('a chat and its records', () => {
     await expect(page).toHaveURL(/#\/home/);
   });
 
+  test('the chat shows as much of the work as the person chose, in every conversation', async ({
+    page,
+  }) => {
+    await page.goto('/#/chat/dm-rune?live=off');
+    const choose = async (level: RegExp) => {
+      await page
+        .getByRole('main')
+        .getByRole('button', { name: 'More', exact: true })
+        .first()
+        .click();
+      await page.getByRole('menuitem', { name: 'Agent activity' }).click();
+      await page.getByRole('menuitemradio', { name: level }).click();
+    };
+    const work = page.getByRole('log').getByRole('button', { name: /^Working for/ });
+    await expect(work).toHaveAttribute('aria-expanded', 'false');
+    await expect(work).toContainText('acme.com/blog');
+    await choose(/^Compact/);
+    await expect(work).not.toContainText('acme.com/blog');
+    await choose(/^Verbose/);
+    await expect(work).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByText('CHANGELOG.md').last()).toBeVisible();
+    expect(await blockingViolations(page)).toEqual([]);
+    await page.goto('/#/settings/appearance');
+    await expect(
+      page
+        .getByRole('radiogroup', { name: 'Agent activity' })
+        .getByRole('radio', { name: 'Verbose' }),
+    ).toBeChecked();
+  });
+
   test('R5580: opens a file that an agent shows', async ({ page }) => {
     await page.goto('/#/chat/dm-sage');
     await page

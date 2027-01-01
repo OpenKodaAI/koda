@@ -1,4 +1,13 @@
 {
+  "activity": {
+    "label": "Atividade do agente",
+    "compact": "Compacta",
+    "compactHint": "Uma linha para a resposta inteira",
+    "normal": "Normal",
+    "normalHint": "Uma linha para cada trecho de trabalho",
+    "verbose": "Verbosa",
+    "verboseHint": "Cada passo, com raciocínio e saída"
+  },
   "title": "Chat",
   "link_mismatch": "Confira o destino",
   "cancelLink": "Cancelar",

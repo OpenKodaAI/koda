@@ -882,11 +882,11 @@ alreadyImported: boolean }`; command, local-only (L26 §3 owns the procedure; th
   acting. Apply, reset and dismiss remove only the resolved keys. A refused change stays
   visible until the user dismisses it or explicitly writes another value (R370).
 
-| Legacy field (`koda.preferences`)                                                                                                      | Target key (L26)                      |
-| -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `theme`, `density`, `locale`, `reduceMotion`, `animateMascots`, `usageDisplay`, `statusBarDetail`, `sendWith`, `fontSize`, `chatWidth` | same name                             |
-| `notifications.{needsYou, finished, failed, mentions, sounds}`                                                                         | `notifications.<same>`                |
-| `telemetry`                                                                                                                            | — (never imported; skipped `unknown`) |
+| Legacy field (`koda.preferences`)                                                                                                                        | Target key (L26)                      |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `theme`, `density`, `locale`, `reduceMotion`, `animateMascots`, `usageDisplay`, `statusBarDetail`, `sendWith`, `fontSize`, `chatWidth`, `activityDetail` | same name                             |
+| `notifications.{needsYou, finished, failed, mentions, sounds}`                                                                                           | `notifications.<same>`                |
+| `telemetry`                                                                                                                                              | — (never imported; skipped `unknown`) |
 
 | Legacy field (`koda.settings`)                                        | Target key (L26)                                                                                           |
 | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |

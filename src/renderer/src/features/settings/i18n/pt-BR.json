@@ -397,6 +397,10 @@
     "theme": {
       "label": "Tema"
     },
+    "activityDetail": {
+      "label": "Atividade do agente",
+      "description": "Quanto dos passos do agente o chat mostra."
+    },
     "density": {
       "label": "Densidade"
     },
@@ -949,6 +953,11 @@
       "dark": "Escuro",
       "light": "Claro",
       "system": "Sistema"
+    },
+    "activityDetail": {
+      "compact": "Compacta",
+      "normal": "Normal",
+      "verbose": "Verbosa"
     },
     "density": {
       "comfortable": "Confortável",

@@ -105,6 +105,20 @@ number of steps.
   to a mono inset. Reasoning uses the Lightbulb icon.
 - Collapse/expand animates height (200/180ms).
 
+**How much of it shows** is the person's choice: "Agent activity" in Appearance, and in the `⋯` menu
+of every conversation, also on a phone. It is a device setting (`activityDetail`, L26 §5.1), it counts
+for every conversation, and it changes what is on the screen at once. The words of an agent, its
+requests and its results are the same at every level.
+
+| Level                | Work                                                                                                                                                                             | Plan, worker, diff, session of the screen                                                                   | Sources |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------- |
+| **Compact**          | All the work of a message is one line, where the agent worked last: the time together, the changed lines and what failed. While it runs, the verb of the step without its target | One line each (the step at hand, the worker's state, the path), and a press opens the card (`ActivityFold`) | Folded  |
+| **Normal** (default) | One line for each stretch of work between two replies                                                                                                                            | Cards                                                                                                       | Folded  |
+| **Verbose**          | Every step in its own row, with the reasoning as text and the output open                                                                                                        | Cards                                                                                                       | Open    |
+
+A session of the screen stays a card while it lives, because its Stop must be in reach. A press opens
+or folds one line at any level; another level drops what was opened by hand.
+
 ## Rich blocks
 
 Every `MessageBlock` type in `domain/chat.ts` has a renderer. All cards share one frame

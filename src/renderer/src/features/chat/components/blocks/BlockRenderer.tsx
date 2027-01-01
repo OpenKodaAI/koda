@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { translateMessage } from '@/shared/i18n/translate-message';
 import { dropHeldAnswer, forgetSentAnswer, useAnswerEntry } from '@/shared/lib/deferred-answers';
 import { closedRequest, type PendingBlock } from '../model';
+import { ActivityFold } from './ActivityFold';
 import { McpAppBlock } from './mcp/McpAppBlock';
 import type { MessageBlock } from '@/domain';
 import { CodeBlock } from './code/CodeBlock';
@@ -102,7 +103,11 @@ export function BlockRenderer({ block, context, onChange }: BlockRendererProps) 
     case 'code':
       return <CodeBlock block={block} />;
     case 'diff':
-      return <DiffBlock block={block} context={context} />;
+      return (
+        <ActivityFold block={block}>
+          <DiffBlock block={block} context={context} />
+        </ActivityFold>
+      );
     case 'images':
       return <ImagesBlock block={block} />;
     case 'audio':
@@ -155,13 +160,25 @@ export function BlockRenderer({ block, context, onChange }: BlockRendererProps) 
     case 'work':
       return <WorkBlock block={block} warning={<Warning context={context} />} />;
     case 'worker':
-      return <WorkerBlock block={block} context={context} />;
+      return (
+        <ActivityFold block={block}>
+          <WorkerBlock block={block} context={context} />
+        </ActivityFold>
+      );
     case 'mcp-app':
       return <McpAppBlock block={block} />;
     case 'plan':
-      return <PlanBlock block={block} />;
+      return (
+        <ActivityFold block={block}>
+          <PlanBlock block={block} />
+        </ActivityFold>
+      );
     case 'computer':
-      return <ComputerBlock block={block} />;
+      return (
+        <ActivityFold block={block}>
+          <ComputerBlock block={block} />
+        </ActivityFold>
+      );
     default:
       return assertNever(block);
   }

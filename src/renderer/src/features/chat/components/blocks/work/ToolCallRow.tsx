@@ -6,6 +6,7 @@ import type { ToolCall } from '@/domain';
 import { Button } from '@/design-system/primitives';
 import { Collapse, Shimmer } from '@/design-system/motion';
 import { cn } from '@/shared/lib/cn';
+import { useActivityDetail, useFold } from '../use-activity';
 import { useBlocksT } from '../use-blocks-t';
 import { ToolCallDetails } from './ToolCallDetails';
 import { toolIcons } from './tool-icons';
@@ -18,7 +19,6 @@ export interface ToolCallRowProps {
 export function ToolCallRow({ call }: ToolCallRowProps) {
   const { t } = useTranslation('computer');
   const { t: tb } = useBlocksT();
-  const [open, setOpen] = useState(false);
   const [details, setDetails] = useState(false);
   const Icon = toolIcons[call.kind];
   const failed = call.status === 'failed';
@@ -26,6 +26,10 @@ export function ToolCallRow({ call }: ToolCallRowProps) {
   // A thought is a step without a call. A row that an agent wrote by itself has no step.
   const recorded = call.kind !== 'think' && call.id.startsWith('stp_');
   const expandable = Boolean(call.output ?? call.frame) || recorded;
+  const thought = call.kind === 'think';
+  // Verbose activity has what a step gave open. A step with nothing but its record stays a line.
+  const verbose = useActivityDetail() === 'verbose';
+  const [open, toggle] = useFold(verbose && Boolean(call.output ?? call.frame));
 
   const content = (
     <>
@@ -46,7 +50,8 @@ export function ToolCallRow({ call }: ToolCallRowProps) {
       {call.actionClass ? (
         <span className="shrink-0 text-xs text-fg-muted">{t(`class.${call.actionClass}`)}</span>
       ) : null}
-      {call.target ? (
+      {/* The words of a thought stand below it when it is open, and not twice. */}
+      {call.target && !(thought && open) ? (
         <span
           className={cn(
             'min-w-0 truncate font-mono text-xs',
@@ -82,7 +87,7 @@ export function ToolCallRow({ call }: ToolCallRowProps) {
         <button
           type="button"
           aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
+          onClick={toggle}
           className={cn(rowClass, 'transition-colors duration-(--duration-fast) hover:bg-hover')}
         >
           {content}
@@ -102,7 +107,8 @@ export function ToolCallRow({ call }: ToolCallRowProps) {
             tabIndex={0}
             aria-label={call.label}
             className={cn(
-              'mx-1.5 mt-0.5 mb-1.5 max-h-48 overflow-auto rounded-md bg-inset px-3 py-2 font-mono text-xs leading-5 whitespace-pre-wrap',
+              'mx-1.5 mt-0.5 mb-1.5 max-h-48 overflow-auto text-xs leading-5 whitespace-pre-wrap',
+              thought ? 'pl-6 font-sans' : 'rounded-md bg-inset px-3 py-2 font-mono',
               failed ? 'text-danger' : 'text-fg-secondary',
             )}
           >

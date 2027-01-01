@@ -397,6 +397,10 @@
     "theme": {
       "label": "Theme"
     },
+    "activityDetail": {
+      "label": "Agent activity",
+      "description": "How much of an agent’s steps the chat shows."
+    },
     "density": {
       "label": "Density"
     },
@@ -949,6 +953,11 @@
       "dark": "Dark",
       "light": "Light",
       "system": "System"
+    },
+    "activityDetail": {
+      "compact": "Compact",
+      "normal": "Normal",
+      "verbose": "Verbose"
     },
     "density": {
       "comfortable": "Comfortable",

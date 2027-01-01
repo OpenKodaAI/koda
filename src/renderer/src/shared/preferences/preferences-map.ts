@@ -1,3 +1,4 @@
+import { activityDetails } from './activity-detail';
 import type { AppPreferences } from './preferences-store';
 import { defined, pickValue, type SettingValues } from './values';
 
@@ -13,6 +14,7 @@ const SAME_NAME = [
   'sendWith',
   'fontSize',
   'chatWidth',
+  'activityDetail',
   'dateFormat',
   'timeFormat',
   'timezone',
@@ -43,6 +45,7 @@ export function preferencesFromSettings(
     sendWith: oneOf(values['sendWith'], ['enter', 'mod-enter'] as const),
     fontSize: num(values['fontSize']),
     chatWidth: oneOf(values['chatWidth'], ['narrow', 'comfortable', 'wide'] as const),
+    activityDetail: oneOf(values['activityDetail'], activityDetails),
     dateFormat: oneOf(values['dateFormat'], ['auto', 'dmy', 'mdy', 'ymd'] as const),
     timeFormat: oneOf(values['timeFormat'], ['12h', '24h'] as const),
     timezone: str(values['timezone']),

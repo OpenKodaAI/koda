@@ -1,7 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import type { Density } from '@/domain';
 import { SegmentedControl, Slider } from '@/design-system/primitives';
-import { fontSizeRange, usePreferences, type ChatWidth } from '@/shared/preferences';
+import {
+  activityDetails,
+  fontSizeRange,
+  usePreferences,
+  type ActivityDetail,
+  type ChatWidth,
+} from '@/shared/preferences';
 import { ThemeCards } from '../appearance/ThemeCards';
 import { SettingGroup } from '../components/SettingGroup';
 import { SettingRow } from '../components/SettingRow';
@@ -21,6 +27,19 @@ export function AppearanceSection() {
       </SettingGroup>
 
       <SettingGroup id="layout">
+        <SettingRow id="activityDetail">
+          <SegmentedControl<ActivityDetail>
+            value={prefs.activityDetail}
+            onValueChange={(activityDetail) =>
+              save.preferences('activityDetail', { activityDetail })
+            }
+            options={activityDetails.map((value) => ({
+              value,
+              label: t(`options.activityDetail.${value}`),
+            }))}
+            aria-label={t('rows.activityDetail.label')}
+          />
+        </SettingRow>
         <SettingRow id="density">
           <SegmentedControl<Density>
             value={prefs.density}

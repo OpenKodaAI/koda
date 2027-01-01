@@ -10,6 +10,8 @@ const TEXT = {
     ...{ answer: /^Answer/, asks: /needs a decision/, list: 'Chats' },
     ...{
       account: /^Account/,
+      activity: 'Agent activity',
+      compact: /^Compact/,
       undo: 'Undo',
       reply: 'Reply',
       unread: 'Mark as unread',
@@ -22,6 +24,7 @@ const TEXT = {
     ...{ reports: 'Relatórios', newTask: 'Nova tarefa', answer: /^Responder/ },
     ...{ asks: /precisa de uma decisão/, list: 'Conversas' },
     ...{ account: /^Conta/, undo: 'Desfazer', reply: 'Responder' },
+    ...{ activity: 'Atividade do agente', compact: /^Compacta/ },
     ...{ unread: 'Marcar como não lido', snoozed: /^Adiado até/ },
   },
 };
@@ -133,6 +136,18 @@ for (const [theme, lang] of [
       await page.getByRole('menuitem', { name: text.settings }).tap();
       await expect(page.getByRole('navigation', { name: text.settings })).toBeVisible();
       await expect(page.getByRole('dialog')).toBeHidden();
+    });
+
+    test('a menu in a menu opens where there is room: under its row', async ({ page }) => {
+      await page.goto(at('/chat/dm-rune'));
+      const more = page.locator('header').getByRole('button', { name: text.more, exact: true });
+      await more.tap();
+      await page.getByRole('menuitem', { name: text.activity }).tap();
+      const level = page.getByRole('menuitemradio', { name: text.compact });
+      await expect(level).toBeInViewport({ ratio: 1 });
+      expect(await blockingViolations(page)).toEqual([]);
+      await level.tap();
+      await expect(page.getByRole('menu')).toBeHidden();
     });
 
     test('a tap on a message shows what can be done with it', async ({ page }) => {

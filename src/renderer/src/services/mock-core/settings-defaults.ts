@@ -34,6 +34,7 @@ export const MOCK_SETTING_DEFAULTS: Record<string, MockSettingDef> = {
   statusBarDetail: { scope: 'device', default: 'detailed' },
   fontSize: { scope: 'device', default: 13 },
   chatWidth: { scope: 'device', default: 'comfortable' },
+  activityDetail: { scope: 'device', default: 'normal' },
   sendWith: { scope: 'device', default: 'enter' },
   landingPage: { scope: 'device', default: 'last' },
   'nav.lastRoute': { scope: 'device', default: null },

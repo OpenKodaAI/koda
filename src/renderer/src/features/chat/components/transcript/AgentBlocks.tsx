@@ -12,6 +12,8 @@ import {
 } from '../model';
 import { FreeContext } from '../context/FreeContext';
 import { BlockRenderer, type BlockAnswers } from '../blocks';
+import { useActivityDetail } from '../blocks/use-activity';
+import { shownBlocks } from '../../lib/activity';
 import { useChat } from '../chat-context';
 import { StreamingText } from './StreamingText';
 
@@ -58,7 +60,7 @@ export function AgentBlocks({
     const chat = state.chats[conversation.id];
     return !readOnly && !!chat && !chat.busy && chat.messages.at(-1)?.id === message.id;
   });
-  const lastIndex = message.blocks.length - 1;
+  const compact = useActivityDetail() === 'compact';
   // An answer that failed before its reason was kept in the message (L06 §5.11).
   const unsaid =
     message.status === 'failed' && !message.blocks.some(({ type }) => type === 'error');
@@ -74,19 +76,19 @@ export function AgentBlocks({
 
   return (
     <div className={cn('flex flex-col gap-3', className)}>
-      {message.blocks.map((block, index) => {
-        if (block.type === 'text' && streaming && index === lastIndex) {
-          return <StreamingText key={index} text={block.markdown} />;
+      {shownBlocks(message.blocks, compact).map(({ key, block, last }) => {
+        if (block.type === 'text' && streaming && last) {
+          return <StreamingText key={key} text={block.markdown} />;
         }
         if (readOnly && (block.type === 'decision' || block.type === 'form')) {
           return (
-            <fieldset key={index} disabled className="min-w-0">
+            <fieldset key={key} disabled className="min-w-0">
               <BlockRenderer block={block} context={context} />
             </fieldset>
           );
         }
         return (
-          <div key={index} className="min-w-0">
+          <div key={key} className="min-w-0">
             <BlockRenderer block={block} context={context} />
           </div>
         );
