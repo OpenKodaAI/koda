@@ -6,17 +6,16 @@ const TEXT = {
   en: {
     ...{ recent: 'Recent activity', more: 'Show more', history: 'History', current: '(current)' },
     ...{ instructions: 'Instructions', mine: 'What you were writing', edit: 'Edit' },
-    ...{ over: 'Start over', ask: 'Start over?', blank: /How do you want to start\?/ },
+    ...{ over: 'Start over', ask: 'Start over?', what: 'What it does' },
     ...{ check: 'Check now', checked: 'No damage found', rebuild: 'Rebuild' },
     ...{ rebuilt: 'Lists and search rebuilt', change: 'Change', does: 'What this tool does' },
     ...{ send: 'Send', save: 'Save', back: 'Use what the server says', review: 'Review' },
-    ...{ fresh: 'Next', name: 'Name' },
   },
   'pt-BR': {
     ...{ recent: 'Atividade recente', more: 'Mostrar mais', history: 'Histórico' },
     ...{ current: '(atual)', instructions: 'Instruções', mine: 'O que você estava escrevendo' },
     ...{ edit: 'Editar', over: 'Começar de novo', ask: 'Começar de novo?' },
-    ...{ blank: /Como você quer começar\?/, check: 'Verificar agora' },
+    ...{ what: 'O que ele faz', check: 'Verificar agora' },
     ...{ checked: 'Nenhum dano encontrado', rebuild: 'Refazer' },
     ...{
       rebuilt: 'Listas e pesquisa refeitas',
@@ -24,7 +23,6 @@ const TEXT = {
       does: 'O que esta ferramenta faz',
     },
     ...{ send: 'Enviar', save: 'Salvar', back: 'Usar o que o servidor diz', review: 'Revisar' },
-    ...{ fresh: 'Avançar', name: 'Nome' },
   },
 };
 const FILESYSTEM = 'mcp_01JM0CK0000000000056ZJ3WAJ';
@@ -84,16 +82,14 @@ for (const [theme, lang] of [
 
     test('L10 §9: starts a new agent over', async ({ page }) => {
       await page.goto(at('/agents/new'));
-      // The bar of the window has a "Forward" with the same word in Portuguese.
-      const main = page.getByRole('main');
-      await main.getByRole('button', { name: text.fresh, exact: true }).press('Enter');
-      await page.getByRole('textbox', { name: text.name, exact: true }).fill('Drafty');
+      const what = page.getByRole('textbox', { name: text.what, exact: true });
+      await what.fill('Half a plan');
       await page.getByRole('button', { name: text.over }).press('Enter');
       const dialog = page.getByRole('dialog', { name: text.ask });
       await expect(dialog).toBeVisible();
       expect(await blockingViolations(page)).toEqual([]);
       await dialog.getByRole('button', { name: text.over }).press('Enter');
-      await expect(page.getByRole('heading', { name: text.blank })).toBeVisible();
+      await expect(what).toHaveValue('');
       await expect(page.getByRole('button', { name: text.over })).toBeHidden();
       await page.goto('about:blank');
     });

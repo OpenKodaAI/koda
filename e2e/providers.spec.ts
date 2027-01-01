@@ -54,6 +54,6 @@ test('R5811: a logo in Settings opens that provider, and the page lists what eac
   await expect(page.getByRole('heading', { name: 'OpenAI', exact: true })).toBeVisible();
   await expect(page).toHaveURL(/#\/providers$/);
   await page.getByRole('button', { name: 'All providers' }).click();
-  await page.getByRole('button', { name: /^Coding/ }).click();
+  await page.getByRole('tab', { name: 'Models', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Model for Coding' })).toBeVisible();
 });

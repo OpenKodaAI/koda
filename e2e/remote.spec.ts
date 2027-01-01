@@ -48,9 +48,8 @@ test.describe('Settings → Remote access', () => {
     await expect(ask.getByText(/^\d{3} \d{3}$/)).toBeVisible({ timeout: 15_000 });
     await ask.getByRole('button', { name: 'Allow' }).click();
     await expect(page.getByRole('listitem', { name: 'Pixel 11' })).toBeVisible();
-    await expect(
-      page.getByRole('contentinfo').getByRole('button', { name: /devices?$/ }),
-    ).toBeVisible();
+    await page.getByRole('contentinfo').getByRole('button', { name: 'System' }).click();
+    await expect(page.getByRole('dialog').getByRole('button', { name: /devices?$/ })).toBeVisible();
   });
 
   test('a relay that does not know this computer says so and gives its command', async ({

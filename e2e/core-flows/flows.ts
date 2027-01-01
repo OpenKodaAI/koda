@@ -54,8 +54,10 @@ export async function integrations(page: Page, core: FlowCore): Promise<void> {
   await open(page, '/integrations');
   await button(page, 'Add MCP server').press('Enter');
   const dialog = page.getByRole('dialog');
+  await button(page, 'Fill in by hand').click();
   await dialog.getByLabel('Name', { exact: true }).fill('reports');
   await dialog.getByLabel('Command', { exact: true }).fill(process.execPath);
+  await button(page, 'Advanced').click();
   await dialog.getByLabel('Working directory', { exact: true }).fill(core.dirs.home);
   await button(page, 'Add argument').click();
   await dialog.getByLabel('Argument 1', { exact: true }).fill(PEER);

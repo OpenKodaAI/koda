@@ -9,6 +9,7 @@ test('L15 AC 22, 43: test once, consent to a saved server and approve its previe
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   await button('Add MCP server').press('Enter');
   const dialog = page.getByRole('dialog');
+  await button('Fill in by hand').click();
   await dialog.getByLabel('Name', { exact: true }).fill('fixture-review');
   await dialog.getByLabel('Command', { exact: true }).fill('fixture-server');
   await button('Test connection').click();

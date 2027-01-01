@@ -54,22 +54,21 @@ interface Model {
 let app: ElectronApplication;
 let page: Page;
 let server: FakeProviderServer;
-async function provider(brand: string, name?: string): Promise<Provider> {
-  const found = (await rpc<Provider[]>(app, 'providers.list')).find(
-    (p) => p.brand === brand && (name === undefined || p.name === name),
-  );
+async function provider(brand: string): Promise<Provider> {
+  const found = (await rpc<Provider[]>(app, 'providers.list')).find((p) => p.brand === brand);
   if (!found) throw new Error(`no ${brand} row`);
   return found;
 }
+
+/** The one field of the providers screen: it takes a key or an address (L04 §5.2). */
+const field = () => page.getByLabel('Key or address');
 
 /** Opens the providers screen on its Providers tab (a fresh workspace first lands on /welcome). */
 async function openProviders(): Promise<void> {
   await page.evaluate(() => {
     window.location.hash = '#/providers';
   });
-  await expect(page.getByRole('button', { name: 'Add provider' })).toBeVisible({
-    timeout: 15_000,
-  });
+  await expect(field()).toBeVisible({ timeout: 15_000 });
 }
 
 test.beforeEach(async ({ desktop }) => {
@@ -92,10 +91,9 @@ test('BYOK works on its own: key, test, sync, chat default, one ledger row', asy
   await expect.poll(() => page.url(), { timeout: 15_000 }).toMatch(/#\/welcome/);
   await openProviders();
 
-  // OpenAI's seeded row → "Connect" → the key (Secure Form), its draft test, then the saved
-  // credential (L04 §5.2, §5.5). The Core tests it again, syncs and fills the defaults (§5.4).
-  await page.getByRole('button', { name: 'Connect · OpenAI' }).click();
-  await page.getByPlaceholder('Paste your OpenAI API key').fill(key);
+  // The start of the key says whose it is: OpenAI's seeded row takes it (Secure Form, draft test,
+  // saved credential; L04 §5.2, §5.5). The Core tests it again, syncs and fills the defaults (§5.4).
+  await field().fill(key);
   await page.getByRole('button', { name: 'Connect', exact: true }).click();
   await expect(page.getByText('OpenAI connected')).toBeVisible({ timeout: 20_000 });
 
@@ -118,30 +116,30 @@ test('BYOK works on its own: key, test, sync, chat default, one ledger row', asy
   const chat = models.find((m) => m.slug === 'gpt-5.5');
   if (!chat) throw new Error('gpt-5.5 not listed');
 
-  // The first connected provider's flagship becomes the chat default, shown on the Defaults tab.
+  // The first connected provider's flagship becomes the chat default, shown with the models.
   await expect
     .poll(async () => (await rpc<{ chat: string | null }>(app, 'providers.defaults')).chat, {
       timeout: 20_000,
     })
     .toBe(chat.id);
-  await page.getByRole('tab', { name: /^Defaults/ }).click();
+  await openProviders();
+  await page.getByRole('button', { name: 'All providers' }).click();
+  await page.getByRole('tab', { name: /^Models/ }).click();
   await expect(page.getByRole('combobox', { name: 'Model for Chat' })).toContainText(chat.name);
   await page.getByRole('tab', { name: /^Providers/ }).click();
 
-  // "Add provider" → OpenAI-compatible endpoint: name, key and URL, tested before it is stored.
-  await page.getByRole('button', { name: 'Add provider' }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByRole('button', { name: 'OpenAI-compatible endpoint' }).click();
-  await dialog.getByLabel('Name').fill('Fake custom');
+  // An address in the same field is an OpenAI-compatible server, with its key under it. It is tested
+  // before it is stored, and its page opens.
+  await field().fill(`${server.url}/v1`);
   const customKey = desktop.providerKey('sk-');
-  await dialog.getByPlaceholder('Paste a new key').fill(customKey);
-  await dialog.getByPlaceholder('https://llm.acme.dev/v1').fill(`${server.url}/v1`);
-  await dialog.getByRole('button', { name: 'Test and add' }).click();
-  await expect(dialog.getByText('Fake custom is ready')).toBeVisible({ timeout: 20_000 });
-  await dialog.getByRole('button', { name: 'Done' }).click();
+  await page.getByLabel('API key, if it needs one').fill(customKey);
+  await page.getByRole('button', { name: 'Connect', exact: true }).click();
+  await expect(page.getByText(`${new URL(server.url).host} connected`)).toBeVisible({
+    timeout: 20_000,
+  });
 
   // Its models are not in the catalogue, so none is on: turn the first one on by hand.
-  const custom = await provider('custom', 'Fake custom');
+  const custom = await provider('custom');
   const credential = custom.credentials.find((c) => c.isDefault);
   if (!credential) throw new Error('the custom endpoint has no default credential');
   await expect
@@ -164,12 +162,11 @@ test('BYOK works on its own: key, test, sync, chat default, one ledger row', asy
 
   // The endpoint loses `/models`: "Test connection" then spends one token (§5.5), the only M2
   // path that does, and it writes exactly one ledger row.
+  await page.getByRole('button', { name: 'Address and limits', exact: true }).click();
   const baseUrl = page.getByLabel('Base URL');
   await baseUrl.fill(`${server.url}/nolist/v1`);
   await baseUrl.blur();
-  await expect
-    .poll(async () => (await provider('custom', 'Fake custom')).baseUrl)
-    .toBe(`${server.url}/nolist/v1`);
+  await expect.poll(async () => (await provider('custom')).baseUrl).toBe(`${server.url}/nolist/v1`);
   await page.getByRole('button', { name: 'Test connection' }).click();
   await expect(page.getByText(/^Connected · \d+ ms$/)).toBeVisible({ timeout: 20_000 });
 

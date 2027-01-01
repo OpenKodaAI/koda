@@ -85,7 +85,7 @@ test.describe('settings', () => {
 
     await main(page)
       .getByRole('navigation', { name: 'Settings' })
-      .getByRole('button', { name: 'Language & region' })
+      .getByRole('button', { name: 'General' })
       .click();
     await main(page).getByRole('combobox', { name: 'Language' }).click();
     await page.getByRole('option', { name: 'Português (Brasil)' }).click();
@@ -101,13 +101,14 @@ test.describe('agents', () => {
   test("opens an agent's editor and changes section", async ({ page }) => {
     await page.goto('/#/agents');
     await main(page)
-      .getByRole('link', { name: /^Nova Team lead/ })
+      .getByRole('link', { name: /^Nova / })
       .click();
     await expect(page).toHaveURL(/#\/agents\/nova/);
 
     const nav = main(page).getByRole('navigation', { name: 'Agent settings' });
-    await nav.getByRole('button', { name: 'Instructions' }).click();
-    await expect(main(page).getByRole('heading', { level: 2, name: 'Instructions' })).toBeVisible();
+    await nav.getByRole('button', { name: 'Brain' }).click();
+    await expect(main(page).getByRole('heading', { level: 2, name: 'Brain' })).toBeVisible();
+    await expect(main(page).getByRole('region', { name: 'Model' }).first()).toBeVisible();
   });
 
   test("the editor's Chat button opens the agent's own direct chat", async ({ page }) => {
@@ -118,7 +119,6 @@ test.describe('agents', () => {
 
   test('/agents/new resumes the saved draft (agents.draft)', async ({ page }) => {
     await page.goto('/#/agents/new');
-    await main(page).getByRole('button', { name: 'Next', exact: true }).click();
     const name = main(page).getByRole('textbox', { name: 'Name', exact: true });
     await name.fill('Drafty');
     await expect(main(page).getByText('Draft saved', { exact: true })).toBeVisible();
@@ -132,41 +132,36 @@ test.describe('agents', () => {
     await page.evaluate(() => {
       window.location.hash = '#/agents/new';
     });
-    await expect(
-      main(page).getByRole('heading', { level: 2, name: 'Give it an identity' }),
-    ).toBeVisible();
-    await expect(main(page).getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(
-      'Drafty',
-    );
+    await expect(name).toHaveValue('Drafty');
   });
 
-  test('builds a new agent while the live preview follows along', async ({ page }) => {
+  test('one sentence is enough for a new agent, and the rest can be changed', async ({ page }) => {
     await page.goto('/#/agents/new');
-    const preview = main(page).getByRole('complementary', { name: 'Live preview' });
-    const next = main(page).getByRole('button', { name: 'Next', exact: true });
+    await expect(main(page).getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(/.+/);
+    const what = main(page).getByRole('textbox', { name: 'What it does', exact: true });
+    await expect(what).toBeFocused();
+    await main(page).getByRole('button', { name: 'Triage bugs', exact: true }).click();
+    await expect(what).toHaveValue(/Sorts new bugs/);
 
-    await main(page)
-      .getByRole('button', { name: /PR reviewer/ })
-      .click();
-    await expect(
-      main(page).getByRole('heading', { level: 2, name: 'Give it an identity' }),
-    ).toBeVisible();
-    await expect(preview.getByRole('heading', { name: 'PR reviewer' })).toBeVisible();
-
-    await next.click();
+    // The model line says what is chosen, and opens to change it.
+    const model = main(page).getByRole('button', { name: /^Model/ });
+    await model.click();
     await main(page).getByRole('combobox', { name: 'Model' }).click();
     await page.getByRole('option', { name: /GPT-6 mini/ }).click();
-    // The model line shows the chosen model with its family / provider mark.
-    await expect(preview.getByText('GPT-6 mini', { exact: true })).toBeVisible();
-    await expect(preview.locator('[data-model] svg')).toBeVisible();
+    await expect(model).toContainText('GPT-6 mini');
+    await expect(model.locator('[data-model] svg')).toBeVisible();
 
-    await next.click();
+    const tools = main(page).getByRole('button', { name: /^Tools/ });
+    await expect(tools.getByRole('img', { name: 'GitHub' })).toBeVisible();
+    await tools.click();
+    await main(page).getByRole('combobox', { name: 'Access to Slack' }).click();
+    await page.getByRole('option', { name: 'Read & write' }).click();
+    await expect(tools.getByRole('img', { name: 'Slack' })).toBeVisible();
+
     await main(page)
-      .getByRole('radiogroup', { name: 'Access to Slack' })
-      .getByRole('radio', { name: 'Read & write' })
+      .getByRole('button', { name: /^Create agent/ })
       .click();
-    await expect(preview.getByRole('img', { name: 'Slack' })).toBeVisible();
-    await expect(preview.getByRole('img', { name: 'GitHub' })).toBeVisible();
+    await expect(page).toHaveURL(/agents\/[^/?]+\?section=overview/);
   });
 });
 
@@ -197,11 +192,14 @@ test.describe('templates', () => {
 
     await list.getByRole('link', { name: 'Use Checkout guard' }).click();
     await expect(page).toHaveURL(/#\/agents\/new\?template=/);
-    // The template fills the form, and the live preview follows it.
-    const preview = main(page).getByRole('complementary', { name: 'Live preview' });
-    await expect(preview.getByRole('heading', { name: 'Checkout guard' })).toBeVisible();
-    await expect(preview).toContainText('Builder');
-    await expect(preview.locator('[data-model]')).toHaveAttribute('data-model', /.+/);
+    // The template fills the form.
+    await expect(main(page).getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(
+      'Checkout guard',
+    );
+    await expect(main(page).getByRole('textbox', { name: 'Role', exact: true })).toHaveValue(
+      'Builder',
+    );
+    await expect(main(page).locator('[data-model]')).toHaveAttribute('data-model', /.+/);
   });
 
   test('deletes every template, shows the empty state, and undo restores one', async ({ page }) => {
@@ -469,13 +467,13 @@ test.describe('closing round', () => {
     page,
   }) => {
     await page.goto('/#/agents/new');
-    const next = main(page).getByRole('button', { name: 'Next', exact: true });
-    await next.click();
     await main(page).getByRole('textbox', { name: 'Name', exact: true }).fill('Iris');
-    await main(page).getByRole('textbox', { name: 'Role', exact: true }).fill('Reviewer');
-    await next.click();
-    await main(page).getByRole('textbox').last().fill('# Role\nYou review pull requests.');
-    await next.click();
+    await main(page)
+      .getByRole('textbox', { name: 'What it does', exact: true })
+      .fill('Reviews pull requests');
+    await main(page)
+      .getByRole('button', { name: /^Documents/ })
+      .click();
 
     await main(page)
       .getByRole('button', { name: /^Notion/ })
@@ -508,8 +506,9 @@ test.describe('closing round', () => {
     const list = main(page).getByRole('list', { name: 'Knowledge', exact: true });
     await expect(list).toContainText('notes.md');
     await expect(list).toContainText('example.test/reference');
-    await next.click();
-    await main(page).getByRole('button', { name: 'Create agent', exact: true }).click();
+    await main(page)
+      .getByRole('button', { name: /^Create agent/ })
+      .click();
     await expect(page).toHaveURL(/agents\/[^/?]+\?section=overview/);
     await page.evaluate(() => {
       window.location.hash = window.location.hash.replace('section=overview', 'section=knowledge');
@@ -520,7 +519,8 @@ test.describe('closing round', () => {
     };
     await expectKnowledge();
     const original = page.url();
-    await main(page).getByRole('button', { name: 'Duplicate', exact: true }).click();
+    await main(page).getByRole('button', { name: 'More', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Duplicate' }).click();
     await expect(page).toHaveURL(/agents\/[^/?]+\?section=identity/);
     const nav = main(page).getByRole('navigation', { name: 'Agent settings' });
     await nav.getByRole('button', { name: 'Knowledge' }).click();
@@ -577,7 +577,7 @@ test.describe('tasks', () => {
     const dialog = page.getByRole('dialog', { name: 'New task' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('textbox', { name: 'Title' })).toBeFocused();
-    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
   });
 });

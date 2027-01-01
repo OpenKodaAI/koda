@@ -60,7 +60,8 @@ test.describe('automations on the Core', () => {
     page,
   }) => {
     await page.goto('/#/settings/automations');
-    await expect(page.getByRole('heading', { name: 'Automations' }).first()).toBeVisible();
+    const section = page.getByRole('region', { name: 'Automations', exact: true });
+    await expect(section.getByRole('heading').first()).toBeVisible();
     expect(await blockingViolations(page)).toEqual([]);
   });
 

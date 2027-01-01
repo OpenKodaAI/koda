@@ -34,8 +34,10 @@ async function enterMarker(page: Page, desktop: DesktopScenario, prefix: string)
 
 async function draft(page: Page, desktop: DesktopScenario) {
   await button(page, 'Add MCP server').press('Enter');
+  await button(page, 'Fill in by hand').click();
   await field(page, 'Name').fill(name);
   await field(page, 'Command').fill(process.execPath);
+  await button(page, 'Advanced').click();
   await field(page, 'Working directory').fill(desktop.homeDir);
   await button(page, 'Add argument').click();
   await field(page, 'Argument 1').fill(realpathSync('test/fixtures/mcp-launch/management.mjs'));
