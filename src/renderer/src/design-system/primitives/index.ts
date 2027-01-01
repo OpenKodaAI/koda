@@ -24,6 +24,7 @@ export * from './SearchInput';
 export * from './SegmentedControl';
 export * from './Select';
 export * from './Slider';
+export { SwipeRow, type SwipeAction, type SwipeRowProps } from './SwipeRow';
 export * from './Switch';
 export * from './TagInput';
 export * from './Textarea';

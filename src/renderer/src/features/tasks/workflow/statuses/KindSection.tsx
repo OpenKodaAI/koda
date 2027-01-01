@@ -154,7 +154,7 @@ export function KindSection({
               <IconButton
                 ref={addRef}
                 size="sm"
-                className="opacity-0 transition-opacity duration-(--duration-fast) group-hover/state:opacity-100 focus-visible:opacity-100"
+                className="opacity-0 transition-opacity duration-(--duration-fast) group-hover/state:opacity-100 focus-visible:opacity-100 touch:opacity-100"
                 label={t('workflow.statuses.add', { kind: kindTitle })}
                 onClick={() => onEditingChange('new')}
                 disabled={editingId === 'new'}

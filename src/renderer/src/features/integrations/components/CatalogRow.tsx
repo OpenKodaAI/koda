@@ -58,7 +58,7 @@ export function CatalogRow({
         </span>
       </div>
       {extra ? (
-        <span className="relative z-10 flex opacity-0 transition-opacity duration-(--duration-fast) group-focus-within:opacity-100 group-hover:opacity-100 has-[[data-state=open]]:opacity-100">
+        <span className="relative z-10 flex opacity-0 transition-opacity duration-(--duration-fast) group-focus-within:opacity-100 group-hover:opacity-100 has-[[data-state=open]]:opacity-100 touch:opacity-100">
           {extra}
         </span>
       ) : null}

@@ -83,13 +83,15 @@ export function UserMenu({ trigger, email, side = 'top' }: UserMenuProps) {
           ))}
         </MenuRadioGroup>
       </MenuSub>
-      <MenuItem
-        icon={<Keyboard {...icon} />}
-        kbd={['mod', '/']}
-        onSelect={() => navigate('/settings/shortcuts')}
-      >
-        {t('footer.shortcuts')}
-      </MenuItem>
+      {KODA_TARGET === 'pwa' ? null : (
+        <MenuItem
+          icon={<Keyboard {...icon} />}
+          kbd={['mod', '/']}
+          onSelect={() => navigate('/settings/shortcuts')}
+        >
+          {t('footer.shortcuts')}
+        </MenuItem>
+      )}
       {/* L26 §5.3: there is no account to sign out of. On a paired device the item revokes it (L24). */}
       {KODA_TARGET === 'pwa' ? (
         <PhoneMenuItems />

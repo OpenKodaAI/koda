@@ -21,7 +21,7 @@ account and the settings. The places of the workspace are not here but in the na
    - A collapsed section that contains unread items shows a small dot next to its name.
    - Sections and rows reorder by drag (a 2px insertion line shows the drop position); rows can be
      dragged into another section. "New section" sits at the end of the list as a quiet row.
-4. **Footer** — the user chip, and beside it a gear that opens the settings (`mod+,`). The account menu
+4. **Footer** (not on a phone, where the account is under More) — the user chip, and beside it a gear that opens the settings (`mod+,`). The account menu
    of the chip has Profile, Integrations, Models, Settings, Help, the theme, the language, the
    keyboard shortcuts and Quit.
 

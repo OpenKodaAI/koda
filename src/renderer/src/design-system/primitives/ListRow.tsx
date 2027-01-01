@@ -132,7 +132,7 @@ export function ListRow({
         <span
           className={cn(
             'relative z-10 flex shrink-0 items-center gap-0.5',
-            trailingOnHover && 'hidden group-focus-within:flex group-hover:flex',
+            trailingOnHover && 'hidden group-focus-within:flex group-hover:flex touch:flex',
           )}
         >
           {trailing}

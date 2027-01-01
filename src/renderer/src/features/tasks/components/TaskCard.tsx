@@ -68,7 +68,7 @@ export function TaskCard({
           <TaskCardMenu
             task={task}
             onOpen={onOpen}
-            className="-mr-1.5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100"
+            className="-mr-1.5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100 touch:opacity-100"
           />
         )}
       </div>

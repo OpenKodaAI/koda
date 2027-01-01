@@ -32,7 +32,7 @@ export function MemoryRow({ entry, onTogglePin, onEdit, onDelete }: MemoryRowPro
           <Timestamp date={entry.updatedAt} />
         </p>
       </div>
-      <div className="flex shrink-0 items-start gap-0.5 opacity-0 transition-opacity duration-(--duration-fast) group-focus-within:opacity-100 group-hover:opacity-100">
+      <div className="flex shrink-0 items-start gap-0.5 opacity-0 transition-opacity duration-(--duration-fast) group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100">
         <IconButton
           size="sm"
           label={entry.pinned ? t('memory.unpin') : t('memory.pin')}

@@ -51,7 +51,10 @@ function ReadOnlyHistory({ children }: LinkProps) {
         <BackToChat />
       </div>
       <ScrollArea className="min-h-0 flex-1">
-        <div role="log" className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-6 pt-2 pb-10">
+        <div
+          role="log"
+          className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-6 pt-2 pb-10 max-md:px-4"
+        >
           <ImageTaintContext value="unknown">{children}</ImageTaintContext>
         </div>
       </ScrollArea>

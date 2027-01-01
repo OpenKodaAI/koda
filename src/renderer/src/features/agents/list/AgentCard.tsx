@@ -69,7 +69,7 @@ export function AgentCard({ agent, paused = false }: AgentCardProps) {
         <Link
           to={`/chat/dm-${agent.id}`}
           aria-label={t('list.chatWith', { name: agent.name })}
-          className="absolute top-3 right-3 inline-flex size-control-md items-center justify-center rounded-full text-fg-muted opacity-0 transition-[opacity,background-color,color] duration-(--duration-fast) group-hover:opacity-100 hover:bg-control-hover hover:text-fg focus-visible:opacity-100"
+          className="absolute top-3 right-3 inline-flex size-control-md items-center justify-center rounded-full text-fg-muted opacity-0 transition-[opacity,background-color,color] duration-(--duration-fast) group-hover:opacity-100 hover:bg-control-hover hover:text-fg focus-visible:opacity-100 touch:opacity-100"
         >
           <MessageSquare strokeWidth={1.75} className="size-4" />
         </Link>

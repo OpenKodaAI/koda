@@ -5,7 +5,12 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import { Drawer } from '@/design-system/primitives';
 import { spring } from '@/design-system/tokens';
-import { useDestinationName, useDestinations, type Destination } from '@/features/sidebar';
+import {
+  AccountButton,
+  useDestinationName,
+  useDestinations,
+  type Destination,
+} from '@/features/sidebar';
 import { useLayout } from '@/shared/layout';
 import { cn } from '@/shared/lib/cn';
 import { useReducedMotion } from '@/shared/preferences';
@@ -21,12 +26,15 @@ const FIRST: readonly Destination['id'][] = ['home', 'inbox', 'tasks'];
 export function NarrowNavigation() {
   const { t } = useTranslation('sidebar');
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
   const sheet = useLayout((state) => state.sidebarSheet);
   const { setSidebarSheet } = useLayout.getState();
   const destinations = useDestinations();
   const nameOf = useDestinationName();
-  const [more, setMore] = useState(false);
+  // Open at one place only: what leads away from it closes it, wherever in it that was.
+  const [moreAt, setMoreAt] = useState<string | null>(null);
+  const more = moreAt === key;
+  const setMore = (open: boolean) => setMoreAt(open ? key : null);
   // Without it, what the page has at its foot still stays clear of the line of the phone.
   if (!sheet && !isPlace(pathname))
     return <div className="h-[env(safe-area-inset-bottom)] shrink-0 bg-canvas" />;
@@ -100,6 +108,9 @@ export function NarrowNavigation() {
             current={false}
             onPress={() => go('/settings')}
           />
+          <li className="mt-2 flex">
+            <AccountButton className="h-13 rounded-2xl px-2.5" />
+          </li>
         </ul>
       </Drawer>
     </div>

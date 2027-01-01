@@ -41,6 +41,13 @@ columns. The settings are first the list of their pages, then one page. A phone 
 not list what only the computer has: its shortcuts, the start with the system, the
 key that sends, the folders.
 
+**Nothing waits for a mouse.** A button that a desk shows on hover is always there under a finger
+(`touch:opacity-100`). Where that would be too many, a tap on a message shows its buttons, and a row of
+the inbox is pulled aside (`SwipeRow`); what a pull does is also a button on the opened item.
+
+**The account is under More,** with what only a phone has: notifications, the face or the finger, and
+"Sign out".
+
 ## Consequences
 
 - The narrow window on a desk has the same layout, with the sizes of a mouse.

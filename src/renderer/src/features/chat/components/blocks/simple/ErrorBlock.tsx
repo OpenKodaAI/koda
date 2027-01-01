@@ -34,7 +34,12 @@ export function ErrorBlock({ block, onRetry, freeContext }: ErrorBlockProps) {
   };
 
   return (
-    <BlockCard tone="danger" narrow className="flex items-start gap-3 p-3" role="alert">
+    <BlockCard
+      tone="danger"
+      narrow
+      className="flex items-start gap-3 p-3 max-md:flex-wrap"
+      role="alert"
+    >
       <CircleAlert strokeWidth={1.75} className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="text-sm font-medium text-fg">
@@ -54,7 +59,7 @@ export function ErrorBlock({ block, onRetry, freeContext }: ErrorBlockProps) {
         <Button
           size="sm"
           variant="secondary"
-          className="shrink-0 bg-surface"
+          className="shrink-0 bg-surface max-md:w-full"
           loading={asking}
           icon={<RotateCw strokeWidth={1.75} />}
           onClick={retry}

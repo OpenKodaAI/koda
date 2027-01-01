@@ -70,8 +70,8 @@ there is none; the arrows of the title bar go through the whole history (R5773).
 - **One bar** (ADR 0204). The arrow, the name and the actions of a page are in the bar of the window,
   through `InPageBar`. Where a page puts nothing, the shell shows the name of the tab and the search.
   Home has no name there: its greeting is the title.
-- **Navigation**: Home, Chats, Inbox, Tasks, More. More is a sheet with Automations, Agents, Reports
-  and the settings. A conversation, a form and every page that opens from another one have no
+- **Navigation**: Home, Chats, Inbox, Tasks, More. More is a sheet with Automations, Agents, Reports,
+  the settings and the account, which on a paired phone also holds notifications and "Sign out". A conversation, a form and every page that opens from another one have no
   navigation and an arrow.
 - **Chats** is the sidebar as a page, over the page that was open. Choosing one closes it. The arrow of
   that conversation leads back to it; the arrow of a conversation that was opened from elsewhere

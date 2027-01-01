@@ -60,6 +60,13 @@ export async function pair(page: Page, desktop: KodaClient, options: PairOptions
 export const sidebarButton = (page: Page) =>
   page.getByRole('button', { name: /^(Chats|Conversas)$/ });
 
+/** The menu of the person: to sign out, notifications, the face or the finger. */
+export async function openAccount(page: Page): Promise<void> {
+  await goTo(page, '/home');
+  await page.getByRole('button', { name: /^(More|Mais)$/ }).click();
+  await page.getByRole('button', { name: /^(Account|Conta)/ }).click();
+}
+
 /** The app is there and talks to the Core. */
 export async function ready(page: Page): Promise<void> {
   await expect(page.getByRole('main', { name: /^(Page|Página)$/ })).toBeVisible({

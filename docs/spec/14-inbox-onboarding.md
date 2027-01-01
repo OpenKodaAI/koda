@@ -15,6 +15,8 @@ Everything that happened while you were away, most urgent first.
   `×N` when the same thing happened more than once, a one-line body led by a small kind glyph
   coloured by meaning (decision amber, finished green, failed red, others muted; a notice is an
   information glyph), time; hover actions: mark read, snooze, open.
+  Under a finger the row is pulled aside instead (`SwipeRow`): to the right it is marked read or unread,
+  to the left it is snoozed. The same buttons are over the opened item.
 - Snooze runs until 9:00 of the next day, or until the request ends when that is sooner. The toast
   names the time the Core answered and offers Undo.
 - A decision that waits stays unread until it is answered, so it has no "Mark as read", and

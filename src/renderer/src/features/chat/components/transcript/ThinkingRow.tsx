@@ -17,14 +17,23 @@ export function ThinkingRow({ agent }: ThinkingRowProps) {
   const { t } = useTranslation('chat');
   const variants = useVariants(fadeUp);
   return (
-    <motion.div variants={variants} initial="hidden" animate="visible" className="flex pt-2">
-      <div className="flex w-14 shrink-0">
+    <motion.div
+      variants={variants}
+      initial="hidden"
+      animate="visible"
+      className="relative flex pt-2"
+    >
+      <div className="flex w-14 shrink-0 max-md:absolute">
         <AgentLink agentId={agent.id} name={agent.name} variant="avatar" className="-mt-0.5">
           <MascotLoader variant="typing" spec={agent.mascot} size="lg" />
         </AgentLink>
       </div>
-      <div className="flex min-w-0 flex-col items-start gap-1.5">
-        <AgentLink agentId={agent.id} name={agent.name} className="text-sm font-medium text-fg">
+      <div className="flex min-w-0 flex-col items-start gap-1.5 max-md:gap-0">
+        <AgentLink
+          agentId={agent.id}
+          name={agent.name}
+          className="text-sm font-medium text-fg max-md:flex max-md:h-11 max-md:items-center max-md:pl-14"
+        >
           {agent.name}
         </AgentLink>
         <span aria-hidden>

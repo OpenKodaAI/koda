@@ -64,7 +64,7 @@ export function StateRow({
           className={cn(
             // Hangs in the gutter left of the card so every glyph lines up.
             'absolute top-1/2 -left-6 flex h-7 w-5 -translate-y-1/2 cursor-grab touch-none items-center justify-center rounded-sm text-fg-muted',
-            'opacity-0 transition-opacity duration-(--duration-fast) group-hover:opacity-100 focus-visible:opacity-100',
+            'opacity-0 transition-opacity duration-(--duration-fast) group-hover:opacity-100 focus-visible:opacity-100 touch:opacity-100',
             dragging && 'cursor-grabbing opacity-100',
           )}
         >

@@ -6,8 +6,11 @@ import { SidebarFooter } from './SidebarFooter';
 import { SidebarHeader } from './SidebarHeader';
 import { SidebarSkeleton } from './SidebarSkeleton';
 
-/** Full sidebar: search, user sections, account. The places are in the navigation under the page. */
-export function SidebarExpanded() {
+/**
+ * Full sidebar: search, user sections, account. The places are in the navigation under the page. On a
+ * phone the account is there too, under More.
+ */
+export function SidebarExpanded({ account = true }: { account?: boolean }) {
   const { ready } = useSidebarContext();
   const sections = useSidebarStore((state) => state.sections);
 
@@ -17,7 +20,7 @@ export function SidebarExpanded() {
       <ScrollArea className="min-h-0 flex-1" viewportClassName="px-2 pb-3">
         {ready && sections ? <SectionList sections={sections} /> : <SidebarSkeleton />}
       </ScrollArea>
-      <SidebarFooter />
+      {account ? <SidebarFooter /> : null}
     </div>
   );
 }

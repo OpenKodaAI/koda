@@ -1,4 +1,5 @@
 import { blockingViolations } from './axe';
+import type { Locator } from '@playwright/test';
 import { expect, test, type Page } from './fixtures';
 
 /** The layout of a phone (ADR 0204): one bar, five places at the thumb, sheets from below. */
@@ -7,12 +8,15 @@ const TEXT = {
     ...{ nav: 'Workspace', more: 'More', back: /^Back/, tasks: 'Tasks' },
     ...{ settings: 'Settings', general: 'General', reports: 'Reports', newTask: 'New task' },
     ...{ answer: /^Answer/, asks: /needs a decision/, list: 'Chats' },
+    ...{ account: /^Account/, reply: 'Reply', unread: 'Mark as unread', snoozed: /^Snoozed until/ },
   },
   'pt-BR': {
     ...{ nav: 'Espaço de trabalho', more: 'Mais' },
     ...{ back: /^Voltar/, tasks: 'Tarefas', settings: 'Configurações', general: 'Geral' },
     ...{ reports: 'Relatórios', newTask: 'Nova tarefa', answer: /^Responder à/ },
     ...{ asks: /precisa de uma decisão/, list: 'Conversas' },
+    ...{ account: /^Conta/, reply: 'Responder' },
+    ...{ unread: 'Marcar como não lido', snoozed: /^Adiado até/ },
   },
 };
 
@@ -113,6 +117,60 @@ for (const [theme, lang] of [
       await sheet.getByRole('button', { name: text.reports }).tap();
       await expect(page.getByRole('heading', { level: 1, name: text.reports })).toBeVisible();
       await expect(sheet).toBeHidden();
+    });
+
+    test('the account is under More', async ({ page }) => {
+      await page.goto(at('/home'));
+      await page.getByRole('button', { name: text.more, exact: true }).tap();
+      await page.getByRole('dialog').getByRole('button', { name: text.account }).tap();
+      await expect(page.getByRole('menu')).toBeInViewport({ ratio: 1 });
+      await page.getByRole('menuitem', { name: text.settings }).tap();
+      await expect(page.getByRole('navigation', { name: text.settings })).toBeVisible();
+      await expect(page.getByRole('dialog')).toBeHidden();
+    });
+
+    test('a tap on a message shows what can be done with it', async ({ page }) => {
+      await page.goto(at('/chat/launch'));
+      const messages = page.getByRole('article');
+      const reply = (index: number) =>
+        messages.nth(index).getByRole('button', { name: text.reply, exact: true });
+      // The last answer always shows it, another message when it is chosen.
+      await expect(reply(-1)).toBeVisible();
+      await expect(reply(-2)).toBeHidden();
+      await messages.nth(-2).locator('p').first().tap();
+      await expect(reply(-2)).toBeVisible();
+      expect((await reply(-2).boundingBox())?.height).toBeGreaterThanOrEqual(32);
+      // The words have the whole width: no gutter for the mascot.
+      const words = await messages.nth(-2).locator('p').first().boundingBox();
+      expect(words?.x).toBeLessThanOrEqual(16);
+      expect(await blockingViolations(page)).toEqual([]);
+    });
+
+    test('a row of the inbox is pulled aside: read, or later', async ({ page }) => {
+      await page.goto(at('/inbox'));
+      const pull = async (row: Locator, by: number) => {
+        await row.scrollIntoViewIfNeeded();
+        const box = await row.boundingBox();
+        const [x, y] = [(box?.x ?? 0) + 180, (box?.y ?? 0) + 30];
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x + by / 2, y, { steps: 5 });
+        await page.mouse.move(x + by, y, { steps: 5 });
+        await page.mouse.up();
+      };
+      const row = page.locator('[data-inbox-id]').filter({ hasText: 'Handoff summary outline' });
+      const unread = row.getByRole('button', { name: text.unread, includeHidden: true });
+      await expect(row).toBeVisible();
+      await expect(unread).toHaveCount(0);
+      // Too short a pull does nothing, and is no press either.
+      await pull(row, 40);
+      await expect(unread).toHaveCount(0);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await pull(row, 130);
+      await expect(unread).toHaveCount(1);
+      await pull(row, -130);
+      await expect(page.getByText(text.snoozed).first()).toBeVisible();
+      await expect(row).toHaveCount(0);
     });
 
     test('the settings are a list, and a page leads back to it', async ({ page }) => {

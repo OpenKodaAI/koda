@@ -199,6 +199,7 @@ translated strings for `label`, `closeLabel`, `clearLabel`, `removeLabel`…
 - `Menu` (`trigger`, `align`, `side`) with `MenuItem` (`icon`, `kbd`, `tone="danger"`, `onSelect`), `MenuCheckboxItem` (`icon?`), `MenuRadioGroup`/`MenuRadioItem` (`icon?`, `description?`), `MenuLabel`, `MenuSeparator`, `MenuSub`. `ContextMenu` takes the same items as `content`. Every item's content starts at the same left edge as `MenuLabel` (no empty indicator gutter); the selected mark of checkbox and radio items sits at the end of the row. Pass a glyph through `icon`, not inside `children`. `Select` options follow the same rule: an option without an icon starts at the edge — never pad it with an empty spacer icon.
 - **Menus are not modal.** `Menu` defaults to `modal={false}` and `ContextMenu` is always non-modal. A modal Radix menu hides every sibling of its portal with `aria-hidden` (`hideOthers`) while their links and buttons stay tabbable; Radix traps focus in the menu so they are not reachable, but axe's `aria-hidden-focus` only accepts that when a `dialog` / `aria-modal` element is open, so a modal menu is reported. Non-modal menus leave the page exposed, still take focus, close on Escape, outside click or Tab, and return focus to the trigger. `Select` uses Radix Select, which is always modal (no option to turn it off): axe reports the same rule while a Select list is open. That is a known Radix trait, not a focus leak — focus stays inside the listbox until it closes.
 - `Dialog` (`title`, `description`, `size` `sm | md | lg`, `footer`, `trigger`, `initialFocus`, `busy`, + `DialogClose`), `ConfirmDialog` (`title`, `confirmLabel`, `cancelLabel`, `tone`, async `onConfirm`), `Drawer` (right sheet: `width`, `header`, `footer`, + `DrawerClose`). Below 700 px both are a sheet from below, as wide as the window, that goes when it is pulled down (`useSheet`).
+- `SwipeRow` (`right`, `left`: `{ icon, onAct }`) — under a finger the row is pulled aside for its two most common actions; with another pointer it is the row alone. Give the same actions a button somewhere too, because a pull cannot be seen and a screen reader has none.
 - Toasts: mount `<Toaster />` once, call `toast({ title, description?, tone?, action?, duration?, id? })` anywhere.
 
 **Navigation & layout**
@@ -493,7 +494,7 @@ A screen is read by its shape first. Words name things; they do not explain the 
 
 ## Patterns
 
-- **Lists**: rows of 44–60px on the page, `rounded-xl`, hover `bg-hover`, selected `bg-selected`. Actions of a row show on hover and with the keyboard; on a touch screen they are always there. Dense lists of code and menus keep `h-row`.
+- **Lists**: rows of 44–60px on the page, `rounded-xl`, hover `bg-hover`, selected `bg-selected`. Actions of a row show on hover and with the keyboard; on a touch screen they are always there, or the row is a `SwipeRow`. Dense lists of code and menus keep `h-row`.
 - **Section headers**: `text-sm text-fg-muted`, with a quiet action at the right end when there is one.
 - **Cards**: `bg-control rounded-2xl`, hover `bg-control-hover`; no border, no shadow; name `text-base`, detail `text-sm text-fg-muted`.
 - **Forms**: one question as a large field when the page has one; the rest as `ControlRow`s; what has a good default goes into a `Fold` named "Advanced".

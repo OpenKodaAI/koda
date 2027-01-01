@@ -17,7 +17,7 @@ export interface ArtifactTileProps extends ArtifactActions {
 }
 
 const reveal =
-  'opacity-0 transition-opacity duration-(--duration-fast) group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100';
+  'opacity-0 touch:opacity-100 transition-opacity duration-(--duration-fast) group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100';
 
 /** Grid item: a large tile with a miniature of the file, then its name and one meta line. */
 export function ArtifactTile({

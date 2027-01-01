@@ -161,7 +161,7 @@ export function BoardColumn({
         <IconButton
           label={t('column.collapse', { status: name })}
           size="sm"
-          className="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
+          className="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100"
           onClick={() => onCollapsedChange(true)}
         >
           <FoldHorizontal strokeWidth={1.75} />
@@ -169,7 +169,7 @@ export function BoardColumn({
         <IconButton
           label={t('column.add', { status: name })}
           size="sm"
-          className="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
+          className="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100"
           onClick={() => onAdd(state.id)}
         >
           <Plus strokeWidth={1.75} />

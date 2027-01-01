@@ -1,4 +1,4 @@
-import { KeyRound, Mic, Plus, ShieldCheck } from 'lucide-react';
+import { AlarmClock, KeyRound, MailOpen, Mic, Plus, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { Collapse, Reveal } from '@/design-system/motion';
 import {
@@ -11,6 +11,7 @@ import {
   Select,
   StatusDot,
   StepDots,
+  SwipeRow,
   Switch,
   Textarea,
   Tick,
@@ -29,6 +30,20 @@ const pages = [
   { id: 'model', label: 'Brain' },
   { id: 'permissions', label: 'Permissions', apart: true },
 ] as const;
+
+function SwipeDemo() {
+  const [last, setLast] = useState('Nothing yet');
+  return (
+    <div className="w-full max-w-xl">
+      <SwipeRow
+        right={{ icon: <MailOpen {...icon} />, onAct: () => setLast('Read') }}
+        left={{ icon: <AlarmClock {...icon} />, onAct: () => setLast('Later') }}
+      >
+        <div className="flex h-15 items-center rounded-2xl bg-control px-4 text-sm">{last}</div>
+      </SwipeRow>
+    </div>
+  );
+}
 
 function RowsDemo() {
   const [language, setLanguage] = useState('en');
@@ -163,6 +178,9 @@ function Patterns() {
         <Button compact size="sm" variant="primary" icon={<Plus {...icon} />}>
           New task
         </Button>
+      </Specimen>
+      <Specimen title="SwipeRow" description="Under a finger, pull it aside: read, or later.">
+        <SwipeDemo />
       </Specimen>
       <Specimen title="Marks" description="Shapes have brighter colours than words on white.">
         {(['success', 'warning', 'danger', 'info', 'ai', 'neutral'] as const).map((tone) => (

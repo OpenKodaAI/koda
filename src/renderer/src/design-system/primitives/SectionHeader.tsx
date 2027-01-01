@@ -41,7 +41,7 @@ export function SectionHeader({
             'size-3 shrink-0 transition-[transform,opacity] duration-(--duration-base) ease-out',
             collapsed
               ? '-rotate-90 opacity-100'
-              : 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100',
+              : 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100',
           )}
         />
       ) : null}
@@ -66,7 +66,7 @@ export function SectionHeader({
       )}
       <span className="flex-1" />
       {actions ? (
-        <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity duration-(--duration-fast) group-focus-within:opacity-100 group-hover:opacity-100">
+        <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity duration-(--duration-fast) group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100">
           {actions}
         </div>
       ) : null}

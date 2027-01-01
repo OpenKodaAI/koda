@@ -118,7 +118,7 @@ export function Transcript({ empty }: { empty?: boolean }) {
           aria-live={atBottom ? 'polite' : 'off'}
           aria-relevant="additions"
           className={cn(
-            'mx-auto flex w-full flex-col gap-4 px-6 pt-2 pb-10',
+            'mx-auto flex w-full flex-col gap-4 px-6 pt-2 pb-10 max-md:px-4',
             empty && 'min-h-full',
             column,
           )}

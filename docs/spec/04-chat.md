@@ -34,6 +34,10 @@ with several agents, and a coding session. Owner: `features/chat`.
 
 ## Messages
 
+**On a phone** there is no gutter: the blocks start under the mascot and have the whole width. A finger
+cannot hover, so the buttons of a message are a line under it: always under the last answer, and under
+another message after a tap on it.
+
 Three text levels per message: **author** (`text-sm font-medium text-fg`), **meta** (`text-xs
 text-fg-muted`: role · time), **body** (`text-base`). One accent per row; no boxes around text.
 

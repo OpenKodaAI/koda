@@ -4,7 +4,7 @@ import { createBrowser } from '../../test/fixtures/m10-push-server';
 import { createHome } from './core';
 import { expect, test } from './fixtures';
 import { textReply, toolCall } from './model';
-import { keptBy, pair, ready, say, sidebarButton } from './phone';
+import { keptBy, openAccount, pair, ready, say } from './phone';
 import { pushService } from './push';
 import { installRelay } from './relay';
 
@@ -79,8 +79,7 @@ test('L24 AC 22: a phone pairs by its code, chats and gets a push over the relay
     await expect(page.getByRole('main').getByText(reply)).toBeVisible();
 
     at = 'notifications';
-    await sidebarButton(page).click();
-    await page.getByRole('button', { name: /^Account/ }).click();
+    await openAccount(page);
     await page.getByRole('menuitem', { name: 'Turn on notifications' }).click();
     await expect
       .poll(async () => (await desktop.remote.push.test({ deviceId: device.id })).value.delivered)
