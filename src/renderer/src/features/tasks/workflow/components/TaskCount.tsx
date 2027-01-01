@@ -9,6 +9,6 @@ export function TaskCount({ count }: TaskCountProps) {
   const { t } = useTranslation('tasks');
   if (!count) return null;
   return (
-    <span className="shrink-0 text-xs text-fg-muted tabular">{t('workflow.tasks', { count })}</span>
+    <span className="shrink-0 text-sm text-fg-muted tabular">{t('workflow.tasks', { count })}</span>
   );
 }

@@ -16,14 +16,17 @@ export interface LabelRowProps {
 export function LabelRow({ label, count, onEdit, onDelete }: LabelRowProps) {
   const { t } = useTranslation('tasks');
   return (
-    <div onDoubleClick={onEdit} className="flex min-h-11 items-center gap-2.5 pr-1.5 pl-3">
+    <div
+      onDoubleClick={onEdit}
+      className="-mx-3 flex min-h-11 items-center gap-3 rounded-xl pr-1.5 pl-3 transition-colors duration-(--duration-fast) hover:bg-hover"
+    >
       <span
         aria-hidden
         style={{ backgroundColor: hueColor(label.hue) }}
         className="size-2.5 shrink-0 rounded-full"
       />
       <div className="flex min-w-0 flex-1 items-baseline gap-2">
-        <span className="shrink-0 text-sm text-fg">{label.name}</span>
+        <span className="shrink-0 text-base text-fg">{label.name}</span>
         {label.description ? (
           <span className="min-w-0 truncate text-sm text-fg-muted">{label.description}</span>
         ) : null}

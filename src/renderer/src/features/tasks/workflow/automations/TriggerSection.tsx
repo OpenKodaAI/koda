@@ -27,7 +27,7 @@ export function TriggerSection({
 }: TriggerSectionProps) {
   const headingId = `workflow-triggers-${id}`;
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-2">
+    <section aria-labelledby={headingId} className="flex flex-col gap-1">
       <SectionHeading id={headingId} title={title} hint={hint} icon={icon} actions={actions} />
       <RowCard aria-labelledby={headingId}>
         {triggers.map((trigger) => (

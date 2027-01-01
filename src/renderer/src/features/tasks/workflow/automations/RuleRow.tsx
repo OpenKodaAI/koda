@@ -43,9 +43,9 @@ export function RuleRow({ trigger, options }: RuleRowProps) {
   };
 
   return (
-    <div className="flex min-h-12 items-center gap-3 py-1.5 pr-1.5 pl-3 max-sm:flex-wrap">
+    <div data-tip-host className="group/tip flex min-h-12 items-center gap-3 py-1 max-sm:flex-wrap">
       <TriggerGlyph trigger={trigger} />
-      <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-fg max-sm:min-w-48">
+      <span className="flex min-w-0 flex-1 items-center gap-1.5 text-base text-fg max-sm:min-w-48">
         {name}
         <InfoTip>{t(`workflow.triggers.${trigger}.hint`)}</InfoTip>
       </span>
@@ -64,7 +64,8 @@ export function RuleRow({ trigger, options }: RuleRowProps) {
         onValueChange={(next) => void choose(next)}
         options={options}
         aria-label={t('workflow.automations.ruleLabel', { trigger: name })}
-        className="w-48 shrink-0 max-sm:ml-7"
+        variant="plain"
+        className="w-44 shrink-0 max-sm:ml-7"
       />
     </div>
   );
