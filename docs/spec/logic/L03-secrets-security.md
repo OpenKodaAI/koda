@@ -1321,6 +1321,8 @@ stateHash: H′ } }`; (2) commit the transaction; (3) anchor ← `{ epoch: E+1, 
   and performs step 1; it then runs its `db.write`, in which `vault.rowMac(…, tx, ticket)` signs
   each row with version `E+1` synchronously and fails `db.conflict` (the command retries) if the
   stored epoch is no longer `E`. Step 3 runs after the commit and is not awaited by the command;
+  on macOS it first makes that commit durable (`db.writeDurable`), because a power loss can take the
+  last commits of the database but never what the Keychain was told (R5840);
   the mutex is released after step 3, or 5 s after an unused ticket was issued. A ticket that is
   never committed is harmless: the load accepts `stateHash` as well as `pending.stateHash`. On
   macOS steps 1 and 3 are bridge calls of ≤ 5 ms; on other platforms the anchor row is written in
@@ -1342,7 +1344,9 @@ that guardrail_state> }` goes in as `pending` of the current anchor (write-proto
   L02 §4.4's `sealing` state, and a failed anchor write aborts the replacement (the old `koda.db`
   stays); for the seed it is the creation of the fresh database (L02 §2.2, no previous anchor) and
   for a vault reset the reset itself (§5.2); at the seed and at a vault reset a failed anchor write
-  leaves the "Anchor unreadable" row of the lifecycle (storage-secrets #12).
+  leaves the "Anchor unreadable" row of the lifecycle (storage-secrets #12). The one-time seal of an
+  older database goes on when the anchor it finds is its own: a start that ended between its two
+  writes is not tampering (R5840).
 - **Verification at load** (cache build and `vault.unlocked`). Exactly two outcomes exist for
   `guardrail_state`:
   - **Verified**: its MAC verifies and its hash equals the anchor's `stateHash` (or
@@ -1356,6 +1360,13 @@ that guardrail_state> }` goes in as `pending` of the current anchor (write-proto
     narrower of found and default, `review_pending = 1` (modes capped at `ask`), and each row emits
     `row_mac.invalid` (`guardrail_state` with its own cause). The reset rows are signed and
     `guardrail_state` is rewritten with their versions through the write protocol.
+
+  **An anchor that comes late (R5840).** When main does not answer the read at the unlock (a question
+  of the Keychain is open), the load runs again after 30 s, three times at most. The load that cannot
+  read the anchor keeps the state hash it found. A later load that reads an anchor which names that
+  same state clears `anchor_unconfirmed` without asking. The first anchor that Koda writes meanwhile
+  rests on the unproved state, so it removes that hash, and then only "Confirm these permissions"
+  clears it.
 
   **Verification at each read (adv-m3 tools #2).** The load is not the only check: the process
   keeps, in memory, the `row_versions`, epoch, state hash and covered values of the
@@ -1429,7 +1440,9 @@ compiled default unless a person chose it through the owner's local-desktop comm
      (L09 §3.2).
    - **A `default` row inserted at its defaults** (creating an agent, a tool row from an MCP or
      integration sync) is written with `mac = 'unsigned'`; at unlock item 2 signs it at its
-     defaults with a `debug` report only.
+     defaults with a `debug` report only. Every new agent (created, duplicated, starter, imported)
+     is inserted at those defaults, and its signed write sets what was chosen for it, so a Core that
+     ends in between leaves a strict agent and nothing to report (R5840).
    - **Revocations and system deletes** (storage-secrets #13). Whenever a signed delete is not
      possible (vault not `unlocked`, or main does not answer the anchor call), a delete of a covered
      row is written as an overlay row with `col = '*'` and `value = "revoked"`, allowed for any

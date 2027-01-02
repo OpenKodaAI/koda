@@ -13,7 +13,7 @@ import type { RestoredGrant } from '../ports';
 import { classify } from './classify';
 import { parseMac, rowMacKey, sha256Hex, signRow } from './mac';
 import { applyOverlay, readOverlay } from './overlay';
-import { RESETS_META_KEY, UNCONFIRMED_META_KEY, writeMeta } from './report';
+import { RESETS_META_KEY, clearUnconfirmed, writeMeta } from './report';
 import { describeGrant } from './same-machine-label';
 import { SEAL_MARKER_KEY, sealable } from './seal';
 import { deleteCovered, updateCovered } from './sql';
@@ -187,7 +187,7 @@ export function signSameMachine(
   writeState(conn, { ...next, mac: signState(signing.id, key, next) });
   conn.prepare('delete from guardrail_narrowings').run();
   writeMeta(conn, RESETS_META_KEY, undefined, options.at);
-  writeMeta(conn, UNCONFIRMED_META_KEY, undefined, options.at);
+  clearUnconfirmed(conn, options.at);
   writeMeta(conn, SEAL_MARKER_KEY, true, options.at);
   return { epoch, stateHash: stateHash(next) };
 }

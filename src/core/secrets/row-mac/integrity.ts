@@ -6,7 +6,7 @@ import { applyOverlay, readOverlay } from './overlay';
 import { buildPlan, type Plan } from './plan';
 import {
   RESETS_META_KEY,
-  UNCONFIRMED_META_KEY,
+  clearUnconfirmed,
   listedResets,
   unconfirmedRows,
   writeMeta,
@@ -147,12 +147,7 @@ export function createIntegrity(deps: IntegrityDeps) {
       known: deps.trusted.known,
     });
     // Rows that verify by MAC keep their recorded versions: carry them into the new anchor.
-    await executePlan(
-      deps,
-      plan,
-      (tx) => writeMeta(tx.conn, UNCONFIRMED_META_KEY, undefined, deps.clock.now()),
-      true,
-    );
+    await executePlan(deps, plan, (tx) => clearUnconfirmed(tx.conn, deps.clock.now()), true);
     status = 'verified';
   }
 

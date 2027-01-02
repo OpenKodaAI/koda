@@ -15,6 +15,26 @@ import type { ResetRecord, Row } from './types';
 
 export const RESETS_META_KEY = 'guardrail.integrity.resets';
 export const UNCONFIRMED_META_KEY = 'guardrail.anchorUnconfirmed';
+/**
+ * The state hash at the moment the anchor could not be read (R5840). While Koda has written no
+ * anchor since, a later anchor that names this state was written before and so confirms it. The first
+ * anchor written meanwhile rests on that unproved state and removes this mark.
+ */
+const UNCONFIRMED_STATE_KEY = 'guardrail.anchorUnconfirmedState';
+
+export function markUnconfirmed(conn: Database.Database, hash: string, at: number) {
+  writeMeta(conn, UNCONFIRMED_STATE_KEY, hash, at);
+}
+export const unconfirmedState = (conn: Database.Database) => readMeta(conn, UNCONFIRMED_STATE_KEY);
+
+/** An anchor is about to be written over an unproved state: only a person can confirm it now. */
+export function spoilUnconfirmed(conn: Database.Database, at: number) {
+  writeMeta(conn, UNCONFIRMED_STATE_KEY, undefined, at);
+}
+export function clearUnconfirmed(conn: Database.Database, at: number) {
+  writeMeta(conn, UNCONFIRMED_META_KEY, undefined, at);
+  spoilUnconfirmed(conn, at);
+}
 const MAX_LISTED = 500;
 
 /** L09's covered tables: their resets also emit `guardrails.integrity_failed`. */

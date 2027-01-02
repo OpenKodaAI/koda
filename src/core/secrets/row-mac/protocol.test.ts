@@ -8,6 +8,8 @@ import type { Secrets } from '../create-secrets';
 import { canonicalRow } from '../covered-rows';
 import { ANCHOR_TIMEOUT_MS } from './anchor';
 import { UNUSED_TICKET_MS } from './protocol';
+import { readState, stateHash } from './state';
+import type { Anchor } from './types';
 import {
   anchorBridge,
   boot,
@@ -84,6 +86,39 @@ async function darwin(anchor: FakeAnchorLike, faults = recordingFaults()) {
 // Each case derives a vault key and boots a Core; on a loaded runner that alone can pass the
 // default 5 s, so the file gets a longer limit. Nothing here waits on wall-clock time.
 describe('covered-write protocol (L03 §5.14)', { timeout: 60_000 }, () => {
+  it('R5840: what a power loss leaves of the database always matches the Keychain', async () => {
+    // WAL with `synchronous = NORMAL` may lose the last commits with the power, and the Keychain
+    // does not. Only a durable transaction takes what was committed before it along.
+    const inner = fakeAnchor();
+    let onDisk = '';
+    t.db.observe({
+      elapsed: () => 0,
+      statement: () => undefined,
+      transaction: (_took, durable) => {
+        if (durable) onDisk = stateHash(readState(t.db.conn));
+      },
+    });
+    const unmatched: string[] = [];
+    const anchor: FakeAnchorLike = {
+      read: () => inner.read(),
+      write: (value) => {
+        const { stateHash: now, pending } = JSON.parse(value) as Anchor;
+        if (now !== onDisk && pending?.stateHash !== onDisk) unmatched.push(value);
+        return inner.write(value);
+      },
+      delete: () => inner.delete(),
+    };
+    s = await darwin(anchor);
+    await settle(setUp(s));
+    onDisk = stateHash(readState(t.db.conn));
+    unmatched.length = 0;
+    await settle(writeRule(s, 'rul_00000000000000000000000001'));
+    await tick();
+    await settle(writeRule(s, 'rul_00000000000000000000000002'));
+    await tick();
+    expect(unmatched).toEqual([]);
+  });
+
   it('L03 AC 37: off macOS a write signs the row at E+1 and moves the epoch and the anchor in one transaction', async () => {
     const faults = recordingFaults();
     s = await boot(t, { faults });
