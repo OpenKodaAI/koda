@@ -35,6 +35,17 @@ function searchSupported(
   // A reported positive must not reverse a user opt-out.
   return profile.webSearch || (source === 'catalogue' && listing.webSearch === true);
 }
+/** A model that the catalogue does not know: no more than what its vendor's list states. */
+function unknownProfile(ctx: ProvidersContext, row: ConnectionRow, l: ListedModel): ModelProfile {
+  const base = inferredProfile(l);
+  const { slug, runtime, maxOutput } = base;
+  const levels = l.efforts ?? null;
+  return {
+    ...base,
+    ...ctx.catalogue.stated({ brand: row.brand, runtime, slug, levels, maxOutput }),
+  };
+}
+
 export function plan(
   ctx: ProvidersContext,
   row: ConnectionRow,
@@ -45,7 +56,7 @@ export function plan(
     row.catalogue_provider === null
       ? null
       : ctx.catalogue.lookup(row.catalogue_provider, l.slug, row.brand);
-  const base = local ? localServerProfile(l) : (match?.profile ?? inferredProfile(l));
+  const base = local ? localServerProfile(l) : (match?.profile ?? unknownProfile(ctx, row, l));
   const source: ProfileSource = local ? 'local-server' : (match?.source ?? 'inferred');
   const profile = { ...base, webSearch: !local && searchSupported(row, base, source, l) };
   const catalogueKey = match?.catalogueKey ?? null;

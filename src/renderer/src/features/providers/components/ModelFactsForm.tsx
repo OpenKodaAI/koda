@@ -4,7 +4,7 @@ import { Button, Checkbox, Field, Input } from '@/design-system/primitives';
 import { providerCommands } from '@/services';
 import {
   draftOf,
-  LEVELS,
+  levelsOf,
   patchOf,
   PRICES,
   problemsOf,
@@ -120,7 +120,7 @@ export function ModelFactsForm({ facts, catalogueKey, priced, reread, onClose }:
         />
       </Group>
       <Group label={t('drawer.facts.efforts')} hint={source('efforts')}>
-        {LEVELS.map((level) => (
+        {levelsOf(start).map((level) => (
           <Checkbox
             key={level}
             label={t(`common:effort.${level}`)}

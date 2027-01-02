@@ -1,3 +1,4 @@
+import type * as z from 'zod';
 import { BRANDS, TEST_PROVIDER_BRAND } from '@koda/contracts/providers/brands';
 import { PROVIDER_LIMITS } from '@koda/contracts/entities/provider';
 import { KodaError, isKodaError } from '../kernel';
@@ -43,6 +44,17 @@ function listPath(connection: NetConnection): string {
   return BRANDS[connection.brand].listModelsPath ?? '/models';
 }
 
+type AnthropicEffort = NonNullable<
+  z.infer<typeof AnthropicListSchema>['data'][number]['capabilities']
+>['effort'];
+
+/** The levels that the vendor states for a model; `undefined` = it does not say. */
+function anthropicLevels(effort: AnthropicEffort) {
+  if (!effort) return undefined;
+  const levels = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
+  return effort.supported ? levels.filter((level) => effort[level]?.supported) : [];
+}
+
 export function createListing(deps: JsonDeps & { testBase: string | undefined }) {
   function policy(
     endpoint: Endpoint,
@@ -75,7 +87,11 @@ export function createListing(deps: JsonDeps & { testBase: string | undefined })
           slug: m.id,
           name: m.display_name,
           kind: 'chat' as const,
-          webSearch: m.capabilities?.server_tools.web_search.supported,
+          // The vendor answers 0 where it states no limit.
+          contextWindow: m.max_input_tokens || undefined,
+          maxOutput: m.max_tokens || undefined,
+          efforts: anthropicLevels(m.capabilities?.effort),
+          webSearch: m.capabilities?.server_tools?.web_search.supported,
         })),
       );
       if (!res.value.has_more || !res.value.last_id) break;

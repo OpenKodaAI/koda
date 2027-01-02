@@ -26,6 +26,24 @@ it('L05 AC 14 Codex listing preserves the exact offered efforts and account', ()
     listing: [{ slug: 'gpt', efforts: ['low', 'high'], defaultEffort: 'high' }],
   });
 });
+it('L05 AC 14 Codex keeps its level above max and leaves out what is no level of thinking', () => {
+  const offered = ['low', 'medium', 'high', 'xhigh', 'max', 'ultra', 'persistent', 'later'];
+  const entry = (id: string, defaultReasoningEffort: string) => ({
+    id,
+    supportedReasoningEfforts: offered.map((reasoningEffort) => ({ reasoningEffort })),
+    defaultReasoningEffort,
+  });
+  const { listing } = codexProbe([
+    { userAgent: 'codex' },
+    { account: { type: 'chatgpt' } },
+    { data: [entry('a', 'ultra'), entry('b', 'persistent')] },
+  ]);
+  const efforts = ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'];
+  expect(listing).toEqual([
+    { slug: 'a', efforts, defaultEffort: 'ultra' },
+    { slug: 'b', efforts, defaultEffort: null },
+  ]);
+});
 it('L05 AC 12 refuses Google personal OAuth at the protocol boundary', () => {
   const init = { protocolVersion: 1, authMethods: [{ id: 'oauth-personal' }] };
   expect(() => acpProbe([init, { sessionId: 'a' }], false)).toThrow(

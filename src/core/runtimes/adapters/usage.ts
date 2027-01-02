@@ -7,18 +7,20 @@ export const record = z.record(z.string(), z.unknown());
 const count = z.int().nonnegative();
 const cost = z.number().nonnegative();
 
+/** A level that is not on the ladder of L04 §5.6 is left out (ADR 0210). */
 export function codexModels(raw: unknown) {
+  const level = EffortLevelSchema.nullable().catch(null);
   const entry = z.object({
     model: z.string().min(1).max(256),
-    supportedReasoningEfforts: z.array(z.object({ reasoningEffort: EffortLevelSchema })),
-    defaultReasoningEffort: EffortLevelSchema,
+    supportedReasoningEfforts: z.array(z.object({ reasoningEffort: level })),
+    defaultReasoningEffort: level,
   });
   return z
     .object({ data: z.array(entry).max(500) })
     .parse(raw)
     .data.map((m) => ({
       slug: m.model,
-      efforts: m.supportedReasoningEfforts.map((e) => e.reasoningEffort),
+      efforts: m.supportedReasoningEfforts.flatMap((e) => e.reasoningEffort ?? []),
       defaultEffort: m.defaultReasoningEffort,
     }));
 }

@@ -418,6 +418,9 @@
       },
       "xhigh": {
         "description": "Reasons at length and checks its work twice. Slow and token-hungry."
+      },
+      "ultra": {
+        "description": "Thinks as hard as it can and hands parts of the work to helpers. Uses the most of your plan."
       }
     },
     "fallback": "Fallback model",

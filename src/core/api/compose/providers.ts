@@ -34,7 +34,11 @@ function pullJobsOf(storage: Storage): PullJobs {
  * Providers' catalogue port over the catalogue module: the key of `provider/slug` (or an alias),
  * then its profile merged in L04 §5.3 order for the connection's brand (overrides included).
  */
-export function catalogueLookupOf(catalogue: Pick<CatalogueModule, 'catalogue'>): CatalogueLookup {
+export function catalogueLookupOf(
+  catalogue: Pick<CatalogueModule, 'catalogue'> & {
+    effort: Pick<CatalogueModule['effort'], 'stated'>;
+  },
+): CatalogueLookup {
   return {
     lookup(catalogueProvider, slug, brand) {
       const catalogueKey = catalogue.catalogue.lookup(catalogueProvider, slug);
@@ -43,6 +47,7 @@ export function catalogueLookupOf(catalogue: Pick<CatalogueModule, 'catalogue'>)
       const source = merged.profileSource === 'override' ? 'override' : 'catalogue';
       return { catalogueKey, profile: merged.profile, source };
     },
+    stated: (input) => catalogue.effort.stated(input),
     onRefreshed: (fn) => catalogue.catalogue.onRefreshed(() => fn()),
   };
 }

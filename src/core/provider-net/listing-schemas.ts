@@ -30,18 +30,31 @@ export const OpenAiListSchema = z.object({
     .max(MAX_ITEMS),
 });
 
-/** Anthropic `GET /v1/models` (paged with `after_id`). */
+const Support = z.object({ supported: z.boolean() });
+/** A level the vendor leaves out or answers `null` for is not stated as supported. */
+const Level = Support.nullish().catch(undefined);
+
+/** Anthropic `GET /v1/models` (paged with `after_id`). Each capability is read on its own. */
 export const AnthropicListSchema = z.object({
   data: z
     .array(
       z.object({
         id: Slug,
         display_name: Name.optional(),
+        max_input_tokens: Tokens.nullish().catch(undefined),
+        max_tokens: Tokens.nullish().catch(undefined),
         capabilities: z
           .object({
-            server_tools: z.object({
-              web_search: z.object({ supported: z.boolean() }),
-            }),
+            server_tools: z.object({ web_search: Support }).optional().catch(undefined),
+            effort: Support.extend({
+              low: Level,
+              medium: Level,
+              high: Level,
+              xhigh: Level,
+              max: Level,
+            })
+              .optional()
+              .catch(undefined),
           })
           .optional()
           .catch(undefined),

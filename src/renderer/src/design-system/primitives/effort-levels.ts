@@ -12,11 +12,13 @@ export const EFFORT_LADDER: readonly ReasoningEffort[] = [
   'high',
   'xhigh',
   'max',
+  'ultra',
 ];
 
 /**
  * Where a saved level is on the ladder of a model (L04 §5.6, the rule of `resolveEffort`): itself,
- * or the nearest one, the lower of two, and `none` only when there is nothing else.
+ * or the nearest one, the lower of two. `none` and `ultra` only when there is nothing else: the
+ * first turns thinking off, the second starts helpers.
  */
 export function nearestEffort(
   saved: ReasoningEffort,
@@ -24,9 +26,9 @@ export function nearestEffort(
 ): ReasoningEffort | null {
   if (levels.includes(saved)) return saved;
   const at = EFFORT_LADDER.indexOf(saved);
-  const thinking = levels.filter((level) => level !== 'none');
+  const usual = levels.filter((level) => level !== 'none' && level !== 'ultra');
   const away = (level: ReasoningEffort) => Math.abs(EFFORT_LADDER.indexOf(level) - at);
-  return (thinking.length > 0 ? thinking : levels).reduce<ReasoningEffort | null>(
+  return (usual.length > 0 ? usual : levels).reduce<ReasoningEffort | null>(
     (best, level) => (best === null || away(level) < away(best) ? level : best),
     null,
   );
@@ -66,10 +68,14 @@ export function nextEffortStep(index: number, key: string, count: number): numbe
   }
 }
 
-/** Whether a level is as far as the model goes. One level alone is no maximum. */
+/**
+ * Whether the model thinks as hard as it can: at its last level, and at `max` also when `ultra` is
+ * above it, which adds helpers and not thought. One level alone is no maximum.
+ */
 export function isMaximumEffort(
   level: ReasoningEffort,
   levels: readonly ReasoningEffort[] = [],
 ): boolean {
-  return levels.length > 1 && nearestEffort(level, levels) === levels.at(-1);
+  const at = nearestEffort(level, levels);
+  return levels.length > 1 && (at === levels.at(-1) || at === 'max');
 }

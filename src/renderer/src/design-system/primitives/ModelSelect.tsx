@@ -48,6 +48,8 @@ export interface ModelSelectProps {
   triggerAddon?: ReactNode;
   /** The model thinks as hard as it can: its drawing goes on behind the name, small and quiet. */
   atMaximumEffort?: boolean;
+  /** The drawing is that of `ultra`, which has helpers. */
+  atUltraEffort?: boolean;
   /** `false`: what runs the model is said in the list only, so a compact trigger keeps the name whole. */
   runtimeInTrigger?: boolean;
   id?: string;
@@ -74,6 +76,7 @@ export function ModelSelect({
   footer,
   triggerAddon,
   atMaximumEffort = false,
+  atUltraEffort = false,
   runtimeInTrigger = true,
   id,
   'aria-label': ariaLabel,
@@ -157,6 +160,7 @@ export function ModelSelect({
         {drawn ? (
           <EffortDrawing
             look="chip"
+            isUltra={atUltraEffort}
             model={{ slug: drawn.model.slug, provider: drawn.provider.brand }}
             className="inset-y-auto -z-10 h-7 rounded-full"
           />

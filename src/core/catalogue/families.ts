@@ -1,4 +1,9 @@
-import { EFFORT_LEVELS, type EffortLevel, type NativeEffort } from '@koda/contracts/entities/model';
+import {
+  EFFORT_LEVELS,
+  type EffortLevel,
+  type ModelRuntime,
+  type NativeEffort,
+} from '@koda/contracts/entities/model';
 import type { ProviderBrand } from '@koda/contracts/entities/provider';
 import type { ReasoningOption } from './models-dev';
 
@@ -33,6 +38,8 @@ export interface Family {
 }
 
 const ALL = EFFORT_LEVELS;
+/** `ultra` is a way of working of Codex, and no vendor API takes it (L04 §5.6, ADR 0210). */
+const API = ALL.filter((level) => level !== 'ultra');
 
 /** L04 §5.6 Anthropic budget-only: low 4,096 · medium 10,000 · high 24,000 · max min(64,000, maxOutput − 4,096). */
 const ANTHROPIC_BUDGET: BudgetTable = {
@@ -77,7 +84,7 @@ const FAMILIES: Record<string, Family> = {
   },
   openai: {
     name: 'openai',
-    effort: { param: 'openai.reasoningEffort', kind: 'effort', accepts: ALL },
+    effort: { param: 'openai.reasoningEffort', kind: 'effort', accepts: API },
   },
   google: {
     name: 'google',
@@ -128,7 +135,7 @@ const FAMILIES: Record<string, Family> = {
   /** `@ai-sdk/openai-compatible` reads `providerOptions.openaiCompatible.reasoningEffort`. */
   custom: {
     name: 'custom',
-    effort: { param: 'openaiCompatible.reasoningEffort', kind: 'effort', accepts: ALL },
+    effort: { param: 'openaiCompatible.reasoningEffort', kind: 'effort', accepts: API },
   },
   cli: { name: 'cli', cli: true },
 };
@@ -144,6 +151,11 @@ export function familyOf(brand: ProviderBrand | 'fake'): Family {
     default:
       return FAMILIES[brand] ?? (FAMILIES['custom'] as Family);
   }
+}
+
+/** A model that an external program runs gets its level through that program (L05 §5.6). */
+export function familyFor(brand: ProviderBrand | 'fake', runtime: ModelRuntime): Family {
+  return runtime === 'native' ? familyOf(brand) : (FAMILIES['cli'] as Family);
 }
 
 const rank = (level: EffortLevel) => ALL.indexOf(level);
@@ -192,6 +204,11 @@ function build(family: Family, levels: Iterable<EffortLevel>, mode: Mode, maxOut
     effortMap[level] = native;
   }
   return { efforts, effortMap };
+}
+
+/** The levels of a list that states them by name, with the native call of each. */
+export function mapLevels(family: Family, levels: Iterable<EffortLevel>, maxOutput: number) {
+  return build(family, levels, family.cli ? 'cli' : 'effort', maxOutput);
 }
 
 /** L04 §5.6 per-model list from models.dev `reasoning_options`, with its exact mapping. */
@@ -255,7 +272,9 @@ export function completeEffortMap(
   const effortMap: EffortMap = {};
   const unmapped: EffortLevel[] = [];
   for (const level of efforts) {
-    const native = map[level] ?? mapLevel(family, level, mode, maxOutput);
+    // The entries of the catalogue are those of the vendor's API, which a program does not take.
+    const known = family.cli ? undefined : map[level];
+    const native = known ?? mapLevel(family, level, mode, maxOutput);
     if (native) effortMap[level] = native;
     else unmapped.push(level);
   }

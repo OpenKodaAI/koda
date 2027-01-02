@@ -54,6 +54,9 @@ const type = (label: string, value: string) =>
 it('L04 §9: a person corrects one fact, and only that one is theirs', async () => {
   const { callsTo } = show();
   fireEvent.click(await screen.findByRole('button', { name: facts.edit }));
+  // No vendor API takes ultra, so it cannot be stated for a model of one (L04 §5.6).
+  expect(screen.getByRole('checkbox', { name: 'Max' })).toBeInTheDocument();
+  expect(screen.queryByRole('checkbox', { name: 'Ultra' })).toBeNull();
   type(facts.context, '150,000');
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(callsTo('providers.setModelOverride')).toHaveLength(1));

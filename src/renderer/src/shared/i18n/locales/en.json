@@ -150,6 +150,8 @@
     "none": "None",
     "minimal": "Minimal",
     "xhigh": "Extra high",
+    "ultra": "Ultra",
+    "ultra_note": "Ultra also hands parts of the work to helpers, and uses more of your plan.",
     "adjusted": "Effort set to {{to}}: {{model}} doesn't offer {{from}}."
   },
   "model": {

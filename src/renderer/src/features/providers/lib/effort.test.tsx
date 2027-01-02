@@ -30,7 +30,10 @@ afterEach(() => {
 const flush = () => act(() => vi.advanceTimersByTimeAsync(0));
 
 const labels = Object.fromEntries(
-  ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'].map((level) => [level, level]),
+  ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'].map((level) => [
+    level,
+    level,
+  ]),
 ) as Record<ReasoningEffort, string>;
 
 function ModelSlider({ modelId }: { modelId: string }) {
@@ -57,11 +60,11 @@ function show(modelId: string) {
 }
 
 describe('effort follows the model profile (L04 §5.6)', () => {
-  it('renders exactly the levels of the model: six for Claude, none for a local model', async () => {
+  it('renders exactly the levels of the model: five for Claude, none for a local model', async () => {
     show('claude-opus-5-5');
     await flush();
     const slider = screen.getByRole('slider', { name: 'Effort' });
-    expect(slider).toHaveAttribute('aria-valuemax', '5');
+    expect(slider).toHaveAttribute('aria-valuemax', '4');
     expect(slider).toHaveAttribute('aria-valuetext', 'medium');
   });
 

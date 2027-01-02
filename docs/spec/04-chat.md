@@ -232,7 +232,8 @@ A `rounded-2xl bg-surface border` box, min 2 rows (1 on a phone), grows to 10. E
   behind them, also while the picker is closed (R5785); the popover has
   search, models grouped by provider (logo heading; each row: icon, name, tier, context window,
   price, check on the current one) and, under the list, the `EffortSlider` with the levels
-  of the chosen model, or "No reasoning control" for one without. Context control (ring + "58%" button with a hover state; tooltip "58% of
+  of the chosen model, or "No reasoning control" for one without. `ultra`, which Codex has above `max`,
+  has its own drawing and a line that helpers work too and use more of the plan (R5866). Context control (ring + "58%" button with a hover state; tooltip "58% of
   context used · 580K of 1M tokens — click for details"; click opens the full breakdown, see
   below; a dashed ring when nobody reports the share), voice button (click →
   recording state with live waveform and timer, click again to stop; without a way to transcribe

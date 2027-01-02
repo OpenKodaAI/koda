@@ -8,9 +8,9 @@ import type {
 } from '@/domain';
 import { HOUR, DAY } from './time';
 
-/** L04 §5.6 effort levels per family (the "Levels (typical)" column). */
-const CLAUDE: ReasoningEffort[] = ['none', 'low', 'medium', 'high', 'xhigh', 'max'];
-const GPT: ReasoningEffort[] = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'];
+/** The levels of L04 §5.6: Claude as Claude Code lists it, GPT as its API takes it. */
+const CLAUDE: ReasoningEffort[] = ['low', 'medium', 'high', 'xhigh', 'max'];
+const GPT: ReasoningEffort[] = ['low', 'medium', 'high', 'xhigh', 'max'];
 const GEMINI_3: ReasoningEffort[] = ['low', 'high'];
 const XAI: ReasoningEffort[] = ['low', 'high'];
 const DEEPSEEK: ReasoningEffort[] = ['none', 'high'];
@@ -20,6 +20,7 @@ const MISTRAL: ReasoningEffort[] = ['low', 'medium', 'high'];
 const efforts: Record<string, ReasoningEffort[]> = {
   'claude-opus-5-5': CLAUDE,
   'claude-sonnet-5-5': CLAUDE,
+  'claude-haiku-5-5': CLAUDE,
   'gpt-6-astra': GPT,
   'grok-4.7': XAI,
   'gemini-3.5-pro': GEMINI_3,
@@ -157,6 +158,7 @@ const seeds: ProviderSeed[] = [
       m('anthropic', 'claude-haiku-5-5', 'Claude Haiku 5.5', 'fast', 200_000, 1, 5, [
         'vision',
         'tools',
+        'reasoning',
         'fast',
       ]),
     ],

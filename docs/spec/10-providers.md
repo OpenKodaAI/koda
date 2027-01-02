@@ -54,7 +54,7 @@ One row per role: **Chat**, **Coding**, **Fast tasks**, **Titles &
 summaries** — icon, label with its explanation behind the mark, price, who receives the text, and a plain `ModelSelect` (models grouped by provider with
 logos; each option shows model icon, name, tier, context window and price). Below: "Behaviour"
 group with the fallback model (`ModelSelect` + switch) and the default reasoning effort
-(`EffortSlider` with the levels of the chat model; without them the row is not there).
+(`EffortSlider` with the levels of the chat model; without them the row is not there; `ultra` only with a model of Codex, with a line on its helpers).
 
 Model selectors offer connected providers' enabled models; the current model stays visible even
 when its provider is offline.

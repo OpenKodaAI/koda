@@ -26,6 +26,20 @@
     }
   },
   "models": {
+    "anthropic/claude-opus-4-5": {
+      "effortMap": {
+        "low": { "kind": "budget", "param": "anthropic.thinking.budgetTokens", "tokens": 4096 },
+        "medium": { "kind": "budget", "param": "anthropic.thinking.budgetTokens", "tokens": 10000 },
+        "high": { "kind": "budget", "param": "anthropic.thinking.budgetTokens", "tokens": 24000 }
+      }
+    },
+    "anthropic/claude-opus-4-5-20251101": {
+      "effortMap": {
+        "low": { "kind": "budget", "param": "anthropic.thinking.budgetTokens", "tokens": 4096 },
+        "medium": { "kind": "budget", "param": "anthropic.thinking.budgetTokens", "tokens": 10000 },
+        "high": { "kind": "budget", "param": "anthropic.thinking.budgetTokens", "tokens": 24000 }
+      }
+    },
     "anthropic/claude-opus-5-5": { "webSearch": true },
     "openai/gpt-5.3-codex": {
       "code": true
