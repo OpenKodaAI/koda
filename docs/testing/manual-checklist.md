@@ -106,6 +106,7 @@ was measured on X11. Note for each step what was seen, never what was typed.
 - **M7, M8, capture.** The sign and the panel are absent from the picture of the agent.
 - **M7, permissions.** Refuse Screen Recording, then Accessibility, and run the self-test. It reports
   each as missing or stale. Repeat with a plain black wallpaper and the permission granted: it passes.
+- **M7, permissions of macOS.** The steps are [below](#permissions-of-macos).
 - **M7, M8, idle time.** Check whether an injected event sets the idle time of the system to zero.
 - **M8, elevated window.** Click an elevated window. The agent gets `computer.target_elevated`.
 - **M8, buttons.** Press the stop shortcut over the desktop. The release of the right button opens no
@@ -132,6 +133,53 @@ xdg-desktop-portal` and with a changed scale. The next start works.
   `/dev/uinput` the start is refused. Give your account access with a udev rule of your own, log in
   again and start. `libinput list-devices` shows "Koda virtual input" only during the session. Repeat
   the steps for the stop and for the input, with the layout of the first and of the second place.
+
+## Permissions of macOS
+
+The guide of [16-permissions.md](../spec/16-permissions.md) was built without a Mac. Use a signed package in
+Applications. Repeat the steps with (a) on macOS 13 or 14, 26 and 27.3 or later; 27.0 to 27.2 if there is
+one. Before each step run `tccutil reset All dev.koda.app` in Terminal and start Koda again.
+
+1. **The list (a).** Settings → This computer. Seven rows, each with a reason and a state. Nothing asked
+   anything at the start of Koda.
+2. **Microphone (a).** Press the microphone in the chat. macOS asks. Refuse. Press it again: System Settings
+   opens at Microphone, and the guide beside it points at the switch and offers no drag. Turn it on. The
+   guide is glad, goes, and Koda comes to the front. macOS may offer "Quit & Reopen" itself: choose Later and
+   dictate.
+3. **Accessibility and the screen (a).** Press Allow at Accessibility. Up to 27.2: the page opens, the
+   guide stands beside it with two dots, and the icon can be dragged from it into the list. On 27.3 and
+   later: the sentence says +, and the page is System & App Protection Override. Press +, and drop the icon
+   on the window that opens: Koda is selected there. Choose the apps, not "Bypass System Protections", and
+   check what an agent can click. Run the self-test ("Check") after each choice and write down which one passes.
+4. **The screen (a).** The second step follows without a press. After the switch the guide says that Koda
+   has to restart. "Later" leaves the row "Ready after a restart". "Restart Koda" asks when an agent works, and
+   Koda comes back with the same chats. The row says Allowed.
+5. **The name in the lists.** In the steps 2 to 4 macOS lists Koda and no "Electron" or "Koda Helper", also
+   after the guide watched the screen for some seconds (`screen-check` is a process of its own).
+6. **The window.** Move System Settings, also to a second display left of the first with another scale: the
+   guide follows. Make it as wide as the screen: the guide covers only its sidebar. Minimise it: the guide
+   hides. Close it: the guide closes. Drag the guide away by its card: it stays there. Start from a
+   full-screen Koda: both windows are on the same desktop.
+7. **The focus.** Type in System Settings while the guide appears: no key is lost. A click on a button of
+   the guide does not bring the main window of Koda to the front.
+8. **Keyboard and VoiceOver.** Control-F6 moves to the guide. Tab reaches each button, Escape closes it.
+   VoiceOver reads the title and the sentence of each scene.
+9. **Reduce motion.** Turn it on in macOS, then only in Koda: the guide stands still in both cases.
+10. **Notifications.** "Send a test" shows one. Turn them off in System Settings and send another: the row
+    says Not allowed, and its button opens the page of Koda.
+11. **Folders.** "Check" makes macOS ask once for each folder. Refuse one: the row says Not allowed and the
+    guide opens Files & Folders.
+12. **Local network.** "Check" makes macOS ask. The second press opens its page. Write down whether
+    `Privacy_LocalNetwork` leads to the page itself or only to the top of Privacy & Security.
+13. **Login item.** Turn on "Launch at login", then turn Koda off in System Settings. The row says Not
+    allowed and the guide opens Login Items.
+14. **The disk image.** Start Koda from its disk image and from Downloads right after the download (macOS
+    then runs a hidden copy). Allow at Accessibility asks to move Koda first. "Move to Applications" ends it,
+    and Koda starts from Applications with its data.
+15. **An update of the unsigned track.** Give Accessibility, install the next build over it. The row says
+    "Not working", "Repair" says to remove the older Koda, and Allowed comes only after that.
+16. **A development build** (`pnpm dev`). The guide says that macOS calls it Electron, and its icon adds
+    Electron.app.
 
 ## Phones and hosts
 

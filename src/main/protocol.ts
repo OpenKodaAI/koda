@@ -1,6 +1,6 @@
 import { normalize, join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { protocol, session } from 'electron';
+import { protocol, session, type Protocol } from 'electron';
 
 /** The renderer origin in production (L03 §5.8, L01 §3.1). */
 export const APP_SCHEME = 'app';
@@ -46,12 +46,15 @@ export function registerAppScheme(): void {
   ]);
 }
 
-/** Serves `rendererDir` under `app://koda/` with the production CSP; refuses path traversal. */
-export function serveRenderer(rendererDir: string): void {
+/**
+ * Serves `rendererDir` under `app://koda/` with the production CSP; refuses path traversal. A window
+ * with a session of its own gives that session's `protocol`.
+ */
+export function serveRenderer(rendererDir: string, to: Protocol = protocol): void {
   const root = normalize(rendererDir);
   // Reading the built bundle must never require a file: exception in the renderer session.
   const files = session.fromPartition('koda-main');
-  protocol.handle(APP_SCHEME, async (request) => {
+  to.handle(APP_SCHEME, async (request) => {
     const url = new URL(request.url);
     if (url.host !== 'koda') return new Response('not found', { status: 404 });
     const file = normalize(join(root, decodeURIComponent(url.pathname)));

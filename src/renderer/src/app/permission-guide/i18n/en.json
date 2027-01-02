@@ -1,0 +1,72 @@
+{
+  "title": {
+    "accessibility": "Let Koda click and type",
+    "screen": "Let Koda see the screen",
+    "microphone": "Let Koda hear you",
+    "notifications": "Let Koda notify you",
+    "files": "Let Koda open your folders",
+    "localNetwork": "Let Koda use your network",
+    "loginItem": "Let Koda start with your Mac"
+  },
+  "reason": {
+    "accessibility": "Your agents can then use the apps on this computer when you ask for it.",
+    "screen": "Your agents can then see what they click.",
+    "microphone": "Koda listens only while you dictate.",
+    "notifications": "You then hear when an agent needs you.",
+    "files": "For projects in Desktop, Documents or Downloads.",
+    "localNetwork": "For your phone, your hosts and the models on your network.",
+    "loginItem": "You turned on “Launch at login” in Koda, and macOS holds it back."
+  },
+  "how": {
+    "drag": "Drag Koda into the list “{pane}”. If Koda is there already, turn on its switch.",
+    "dragNoName": "Drag Koda into the list that opened. If Koda is there already, turn on its switch.",
+    "add": "Press + under “{pane}” and choose {app}.",
+    "addOverride": "Press + under “{pane}” and choose {app}. Then choose the apps that your agents may use.",
+    "switch": "Under “{pane}”, turn on the switch next to {app}."
+  },
+  "note": {
+    "drop": "You can also drop Koda on the window with your apps.",
+    "stale": "macOS still has an older Koda in the list. Select it, press −, then add Koda again.",
+    "development": "Development build: macOS calls it “{app}”."
+  },
+  "pane": {
+    "accessibility": "Accessibility",
+    "deviceControl": "Device Control and Data Access",
+    "override": "System & App Protection Override",
+    "screenRecording": "Screen Recording",
+    "screenAndAudio": "Screen & System Audio Recording",
+    "microphone": "Microphone",
+    "notifications": "Notifications",
+    "files": "Files & Folders",
+    "localNetwork": "Local Network",
+    "loginItems": "Login Items",
+    "loginItemsAndExtensions": "Login Items & Extensions"
+  },
+  "given": {
+    "title": "That worked",
+    "last": "Koda has what it needs.",
+    "more": "On to the next one."
+  },
+  "restart": {
+    "title": "Now restart Koda",
+    "reason": "macOS lets Koda see the screen only after a restart. Your chats and tasks stay as they are."
+  },
+  "move": {
+    "title": "First, move Koda to Applications",
+    "image": "Koda runs from its disk image, and macOS forgets a permission given there.",
+    "copy": "macOS runs Koda from a hidden copy and forgets its permissions. Koda has to be in Applications."
+  },
+  "step": "Step {at} of {of}",
+  "drag": "Drag me",
+  "action": {
+    "finder": "Show in Finder",
+    "settings": "Open System Settings",
+    "done": "Done",
+    "skip": "Skip",
+    "notNow": "Not now",
+    "restart": "Restart Koda",
+    "later": "Later",
+    "move": "Move to Applications",
+    "close": "Close"
+  }
+}

@@ -206,9 +206,7 @@ export function computerRig(overrides: Partial<ComputerDeps<string>> = {}) {
       platform: 'linux',
       screen: () => 'granted',
       accessibility: () => true,
-      askScreen: async () => undefined,
-      askAccessibility: () => undefined,
-      openSettings: async () => undefined,
+      request: async () => ({ openedSettings: false, relaunchRequired: false }),
     },
     killBrowser: (pid, pgid) => {
       killed.push([pid, pgid]);

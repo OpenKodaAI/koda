@@ -8,6 +8,7 @@ import { isKodaError } from '@koda/contracts/errors';
 import type { HostTarget, PinnedFile } from '@koda/contracts/host-builds';
 import { selectBaseEnvironment } from '@koda/contracts/security/child-env';
 import { anchorKeychain } from '../bridge/keychain';
+import { GUIDE_FILE, guideAddon } from '../permissions/addon';
 import { withApp } from './desk-app';
 import type { Step } from './runner';
 
@@ -112,6 +113,17 @@ export const keychainStep = (resources: string): Step => ({
       if (!said || !/^keychain: -\d+$/.test(said)) throw error;
       return `loaded, macOS says ${said.slice('keychain: '.length)}`;
     }
+  },
+});
+
+/** Main loads the addon of the guide and looks once. Nobody is asked for anything. */
+export const guideStep = (resources: string): Step => ({
+  name: 'koda-guide',
+  run() {
+    if (!existsSync(join(resources, GUIDE_FILE))) return Promise.resolve('not in this build');
+    const seen = guideAddon([resources], process.platform)?.settings();
+    if (!seen) throw new Error('it does not load, or its answer has another shape');
+    return Promise.resolve(`loaded, the settings are ${seen.open ? 'open' : 'closed'}`);
   },
 });
 

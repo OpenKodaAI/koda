@@ -5,7 +5,7 @@ import { app } from 'electron';
 import type { BuildManifest } from '@koda/contracts/build-manifest';
 import { realMainClock } from '../crash-history';
 import { smokeCore } from './core';
-import { helperSteps, keychainStep, partsStep, ripgrepStep } from './helpers';
+import { guideStep, helperSteps, keychainStep, partsStep, ripgrepStep } from './helpers';
 import { driverStep, modulesStep, terminalStep, waylandStep } from './processes';
 import { SmokeReportSchema, type SmokeReport } from './report';
 import { runSteps, type Step } from './runner';
@@ -59,7 +59,7 @@ export async function runSmoke({ reportFile }: { reportFile?: string | undefined
     terminalStep(folder),
     driverStep,
     ...(process.platform === 'linux' ? [waylandStep(folder)] : []),
-    ...(process.platform === 'darwin' ? [keychainStep(resources)] : []),
+    ...(process.platform === 'darwin' ? [keychainStep(resources), guideStep(resources)] : []),
     ripgrepStep(join(process.resourcesPath, 'app.asar.unpacked')),
     ...(manifest ? [partsStep(resources, manifest), ...helperSteps(resources, manifest)] : []),
   ];

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Activity } from '@koda/contracts/host-bridge';
 import { createBridgeHandlers, type HostApi } from './bridge-handlers';
 import { FakeMainClock } from './fake-core.test-support';
+import type { OsPermissions } from './permissions/permissions';
 import { decideQuit, staysAlive } from './quit-gate';
 import { mainStrings } from './strings';
 
@@ -190,6 +191,37 @@ describe('main bridge handlers', () => {
     expect(await call('os.microphone', { action: 'settings' })).toEqual({
       state: 'not-determined',
       openedSettings: true,
+    });
+  });
+
+  it('L26 §5.14: answers about the permissions once the app is ready', async () => {
+    const { host, clock, call: early } = fakeHost();
+    expect(await early('os.permissions.read', {})).toEqual({ items: [] });
+    expect(await early('os.permissions.request', { kind: 'screen' })).toEqual({
+      outcome: 'unavailable',
+    });
+    const guide: OsPermissions = {
+      handlers: {
+        'os.permissions.read': () =>
+          Promise.resolve({ items: [{ kind: 'screen', state: 'denied' }] }),
+        'os.permissions.request': () => Promise.resolve({ outcome: 'guided' }),
+      },
+      requestForComputer: () => Promise.resolve({ openedSettings: true, relaunchRequired: true }),
+      microphoneSettings: () => Promise.resolve(false),
+    };
+    const call = createBridgeHandlers({
+      ...{ host, clock, strings: mainStrings('en') },
+      permissions: () => guide,
+    });
+    expect(await call('os.permissions.read', {})).toEqual({
+      items: [{ kind: 'screen', state: 'denied' }],
+    });
+    expect(await call('os.permissions.request', { kind: 'screen', stale: true })).toEqual({
+      outcome: 'guided',
+    });
+    // The page of the microphone comes with the guide beside it.
+    expect(await call('os.microphone', { action: 'settings' })).toMatchObject({
+      openedSettings: false,
     });
   });
 

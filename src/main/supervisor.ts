@@ -157,6 +157,7 @@ export class Supervisor<P> {
           | 'tray.action'
           | 'computer.displaysChanged'
           | 'computerDriver.port'
+          | 'os.permissionsChanged'
           | 'update.state';
       }
     >,

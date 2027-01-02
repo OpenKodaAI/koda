@@ -43,12 +43,18 @@ export function testHooksDefine(mode: string | boolean): Record<string, string> 
  * nothing uses what it exports, so an `index.ts` no longer pulls a whole feature into the code that
  * a window loads first (L27 §5.2 B19). `test/vite/side-effects.test.ts` keeps `LOADS` complete.
  */
-const LOADS = /\/src\/renderer\/src\/(main\.tsx|services\/phone\/address\.ts)$/;
+const LOADS = /\/src\/renderer\/src\/((main|guide)\.tsx|services\/phone\/address\.ts)$/;
 const OURS = /\/src\/(renderer\/src|contracts)\/.*\.(tsx?|json)$/;
 export const hasSideEffects = (id: string): boolean => !OURS.test(id) || LOADS.test(id);
 
 /** Renderer config shared by the Electron build, the web build and Vitest. */
 export const rendererRoot = resolve(import.meta.dirname, 'src/renderer');
+
+/** The app, and the small window beside the settings of macOS (`docs/spec/16-permissions.md`). */
+export const rendererPages = {
+  index: resolve(rendererRoot, 'index.html'),
+  guide: resolve(rendererRoot, 'guide.html'),
+};
 
 export const rendererConfig: UserConfig = {
   root: rendererRoot,
