@@ -31,6 +31,8 @@ export interface InstallFacts {
 }
 export interface RuntimeModel {
   slug: string;
+  /** How the program names the model, where that is not the slug. */
+  name?: string;
   efforts: EffortLevel[];
   defaultEffort: EffortLevel | null;
 }
@@ -42,6 +44,8 @@ export interface ProbeResult extends RuntimeProbe {
 export interface Command {
   timeoutMs?: number;
   runtimeEnvKeys?: readonly string[];
+  /** The one program whose sign-in with Google its terms allow here (L05 §5.11). */
+  googleSignIn?: true;
   argv: [string, ...string[]];
   env: Record<string, string>;
   cwd: string;

@@ -177,7 +177,8 @@ export function syncCli(
   const planned = [...new Map(listing.map((l) => [l.slug, l])).values()]
     .slice(0, PROVIDER_LIMITS.listedModelsPerConnection)
     .map((l) => {
-      const p = plan(ctx, row, false, { slug: l.slug, tools: true });
+      const named = l.name === undefined ? {} : { name: l.name };
+      const p = plan(ctx, row, false, { slug: l.slug, tools: true, ...named });
       const profile = {
         ...p.profile,
         runtime,

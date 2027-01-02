@@ -75,7 +75,25 @@ export function riskClasses(
 }
 const file = z.object({ path: text });
 const edits = z.array(z.object({ before: file.optional(), after: file.optional() })).max(128);
-function pathInputs(kind: ExternalKind, tool: string, a: Record<string, unknown>) {
+/**
+ * ACP names a file in `locations`. The input of the tool belongs to the agent, which may call it
+ * `path`, `file_path`, `filePath` or `Path`. Every file that is named anywhere is judged (R5912).
+ */
+const located = z.array(z.object({ path: text }).loose()).max(128);
+const PATH_NAMES = ['path', 'file_path', 'filePath', 'Path'];
+function acpPaths(a: Record<string, unknown>, locations: unknown) {
+  const named = PATH_NAMES.filter((name) => a[name] !== undefined).map((name) =>
+    text.parse(a[name]),
+  );
+  const paths = [...named, ...located.parse(locations ?? []).map((place) => place.path)];
+  return z.array(text).min(1).parse(paths);
+}
+function pathInputs(
+  kind: ExternalKind,
+  tool: string,
+  a: Record<string, unknown>,
+  locations?: unknown,
+) {
   if (kind === 'claude-cli' && ['Glob', 'Grep', 'LS'].includes(tool))
     return [text.parse(a.path ?? '.')];
   if (kind === 'claude-cli')
@@ -89,6 +107,7 @@ function pathInputs(kind: ExternalKind, tool: string, a: Record<string, unknown>
   }
   if (kind === 'codex') return a.path ? [text.parse(a.path)] : [];
   if (kind === 'acp' && tool === 'move') return [text.parse(a.from), text.parse(a.to)];
+  if (kind === 'acp') return acpPaths(a, locations);
   return [text.parse(a.path)];
 }
 
@@ -112,7 +131,7 @@ async function commandFacts(start: ExternalStart, kind: ExternalKind, a: Record<
     .string()
     .min(1)
     .max(1_048_576)
-    .parse(kind === 'copilot' ? a.fullCommandText : a.command);
+    .parse(kind === 'copilot' ? a.fullCommandText : (a.command ?? a.CommandLine));
   const cwd = await target(start, text.parse(a.resolvedWorkingDirectory ?? a.cwd ?? start.cwd));
   return { shell: { line, cwd, env: Object.keys(args.parse(a.env ?? {})) } };
 }
@@ -128,7 +147,7 @@ export async function requestFacts(
   if (classes.length !== 1 || !knownTool(kind, tool)) return {};
   const access = classes[0];
   if (access === 'read' || access === 'write' || access === 'delete') {
-    const targets = new Set(pathInputs(kind, tool, a));
+    const targets = new Set(pathInputs(kind, tool, a, input.locations));
     const paths = await Promise.all(
       [...targets].map(async (p) => ({ path: await target(start, p), access })),
     );

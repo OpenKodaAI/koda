@@ -5,6 +5,7 @@ import type { ProcessSpawner } from '../../processes';
 import type { BridgeReason } from '../policy';
 import type { ExternalKind } from '../ports';
 import type { Executable, Machine } from './ports';
+import { HOME_PLACES, UNIX_PLACES } from './places';
 import { probe, quota } from './probe';
 import { ProbeProcesses } from './process';
 import { findOnWindows, type RemoteWindows } from './remote-windows';
@@ -36,9 +37,6 @@ export interface RemoteHost {
   lend(port: number): Promise<{ port: number; close(): Promise<void> }>;
   forward: NonNullable<Machine['forward']>;
 }
-
-/** Where installers put a CLI that a login shell does not search (L05 §5.4). */
-const PLACES = ['.local/bin', '.claude/local', '.npm-global/bin', '.bun/bin'];
 
 const FIND = `look() {
   case $1 in /*) ;; *) return ;; esac
@@ -109,11 +107,7 @@ export function remoteMachine(
     return {
       async find(command: string) {
         const home = host.home();
-        const places = [
-          ...PLACES.map((place) => posix.join(home, place)),
-          '/opt/homebrew/bin',
-          '/usr/local/bin',
-        ];
+        const places = [...HOME_PLACES.map((place) => posix.join(home, place)), ...UNIX_PLACES];
         return read(await host.script(FIND, [command, ...places]));
       },
       make: (path: string) => host.script(MAKE, [path]),

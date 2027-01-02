@@ -46,7 +46,7 @@ it.skipIf(process.platform === 'win32').each(['2.1.999', '3.0.0'])(
     const id = await login();
     expect(installs.facts(id, null).mediation).toBe('helper');
     expect(
-      installs.service.capabilities({ credentialId: idSchema('crd').parse(id) }),
+      installs.service.capabilities({ credentialId: idSchema('crd').parse(id) }, caller),
     ).toMatchObject({
       permissionModes: ['ask', 'auto-edit', 'plan', 'full-access'],
     });

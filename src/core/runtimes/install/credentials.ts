@@ -1,4 +1,5 @@
 import { PROVIDER_LIMITS } from '@koda/contracts/entities/provider';
+import { agentCli } from '@koda/contracts/providers/agent-clis';
 import { brandInfo } from '@koda/contracts/providers/brands';
 import type { InstallKind } from '@koda/contracts/entities/runtime-access';
 import { KodaError } from '../../kernel';
@@ -48,9 +49,9 @@ function check(tx: WriteTx, row: Login, label: string) {
     !row.config_dir &&
     tx.conn
       .prepare(
-        "select 1 from provider_credentials where kind='cli' and runtime=? and host_id is ? and config_dir is null",
+        "select 1 from provider_credentials where kind='cli' and installation=? and host_id is ? and config_dir is null",
       )
-      .get(row.runtime, row.host_id)
+      .get(row.installation, row.host_id)
   )
     throw new KodaError('runtime.system_login_exists');
   if (
@@ -113,7 +114,7 @@ export async function addLogin(
   const rt = runtime(installation),
     m = s.machine(host),
     id = d.ids.next('crd');
-  const brand = s.definition(installation).brand;
+  const { brand } = agentCli(installation);
   const connectionId =
     family(installation) === 'acp'
       ? agent(d, installation.slice(4)).view.connectionId

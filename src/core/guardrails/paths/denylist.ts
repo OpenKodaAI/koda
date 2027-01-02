@@ -41,6 +41,13 @@ const AGENT_CLIS = [
   '.config/github-copilot',
   '.gemini',
   '.grok',
+  '.vibe',
+  '.qwen',
+  '.kimi-code',
+  '.minimax',
+  '.minimax-code',
+  '.config/opencode',
+  '.local/share/opencode',
 ];
 
 const HISTORIES = [

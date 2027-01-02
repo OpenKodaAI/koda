@@ -340,6 +340,8 @@ export interface CliAccess {
 }
 export interface CliListing {
   slug: string;
+  /** How the program names a model whose slug is not its name. */
+  name?: string;
   efforts: ModelProfile['efforts'];
   defaultEffort: ModelProfile['defaultEffort'];
 }

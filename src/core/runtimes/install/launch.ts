@@ -4,6 +4,7 @@ import { isolatedEnv, overrides } from './local';
 import type { Login } from './credentials';
 import type { Discovery } from './detection';
 import type { InstallDeps, InstallFacts } from './ports';
+import type { Entry } from './registry';
 
 export function facts(s: Discovery, row: Login, check = true): InstallFacts {
   const { installation, host_id: hostId, runtime } = row;
@@ -44,6 +45,16 @@ export function facts(s: Discovery, row: Login, check = true): InstallFacts {
     ]),
   };
 }
+/** What only a program that Koda knows gets: its own variables and its rules for asking. */
+function known({ session, googleSignIn }: Entry, env: Record<string, string>) {
+  const own = Object.entries(session?.env ?? {});
+  for (const [name, value] of own) env[name] = JSON.stringify(value);
+  return {
+    ...(own.length ? { runtimeEnvKeys: own.map(([name]) => name) } : {}),
+    ...(session ? { session } : {}),
+    ...(googleSignIn ? { googleSignIn } : {}),
+  };
+}
 export function launch(
   d: InstallDeps,
   s: Discovery,
@@ -59,14 +70,16 @@ export function launch(
   if (custom && (host || (custom.google && (!row.config_dir || login))))
     throw new KodaError('runtime.blocked_by_policy');
   const e = s.definition(row.installation);
+  if (login && !custom && !e.login) throw new KodaError('runtime.blocked_by_policy');
   const argv: [string, ...string[]] = [
     ...(executable.launch ?? ([executable.path] as const)),
-    ...(custom?.view.args ?? (login ? e.login : e.args)),
+    ...(custom?.view.args ?? (login ? (e.login ?? []) : e.args)),
   ];
   const env = login
     ? overrides(m.platform, row.runtime, row.config_dir)
     : isolatedEnv(m, row.runtime, row.config_dir);
-  if (!custom || login) return { argv, env };
+  if (login) return { argv, env };
+  if (!custom) return { argv, env, ...known(e, env) };
   if (childId !== null) Object.assign(env, d.secrets.resolveForSpawn(custom.refs, { childId }));
   return { argv, env, runtimeEnvKeys: custom.view.env };
 }

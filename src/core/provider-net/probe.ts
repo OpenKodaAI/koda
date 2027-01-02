@@ -89,7 +89,7 @@ export function createProbe(deps: ProbeDeps) {
       return openRouter(input);
     const brand = connection.brand === TEST_PROVIDER_BRAND ? undefined : BRANDS[connection.brand];
     if (brand && brand.listModelsPath === null) {
-      if (connection.brand === 'copilot' || connection.brand === 'acp')
+      if (!brand.credentialKinds.includes('api-key'))
         throw new KodaError('provider.subscription_unsupported', { detail: 'CLI runtime (L05)' });
       return oneToken(input);
     }

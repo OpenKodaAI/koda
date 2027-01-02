@@ -1,7 +1,6 @@
 {
   "claude-cli": {
     "binary": "claude",
-    "brand": "anthropic",
     "minVersion": "2.1.295",
     "maxTestedVersion": "2.1.358",
     "blocked": false,
@@ -12,9 +11,9 @@
     "oneShot": false,
     "fullAccessAckVersion": 1,
     "installCommand": {
-      "darwin": "npm install -g @anthropic-ai/claude-code",
-      "win32": "npm install -g @anthropic-ai/claude-code",
-      "linux": "npm install -g @anthropic-ai/claude-code"
+      "darwin": "curl -fsSL https://claude.ai/install.sh | bash",
+      "win32": "powershell -ExecutionPolicy ByPass -c \"irm https://claude.ai/install.ps1 | iex\"",
+      "linux": "curl -fsSL https://claude.ai/install.sh | bash"
     },
     "isolatedHome": "unverified",
     "steer": false,
@@ -24,7 +23,6 @@
   },
   "codex": {
     "binary": "codex",
-    "brand": "openai",
     "minVersion": "0.160.0",
     "maxTestedVersion": "0.180.0",
     "blocked": false,
@@ -35,9 +33,9 @@
     "oneShot": false,
     "fullAccessAckVersion": 1,
     "installCommand": {
-      "darwin": "npm install -g @openai/codex",
-      "win32": "npm install -g @openai/codex",
-      "linux": "npm install -g @openai/codex"
+      "darwin": "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
+      "win32": "powershell -ExecutionPolicy ByPass -c \"irm https://chatgpt.com/codex/install.ps1 | iex\"",
+      "linux": "curl -fsSL https://chatgpt.com/codex/install.sh | sh"
     },
     "isolatedHome": "unverified",
     "steer": true,
@@ -49,7 +47,6 @@
   "copilot": {
     "binary": "copilot",
     "copilotTransport": "tcp",
-    "brand": "copilot",
     "minVersion": "1.0.115",
     "maxTestedVersion": "1.0.129",
     "blocked": false,
@@ -60,9 +57,9 @@
     "oneShot": false,
     "fullAccessAckVersion": 1,
     "installCommand": {
-      "darwin": "npm install -g @github/copilot",
+      "darwin": "curl -fsSL https://gh.io/copilot-install | bash",
       "win32": "npm install -g @github/copilot",
-      "linux": "npm install -g @github/copilot"
+      "linux": "curl -fsSL https://gh.io/copilot-install | bash"
     },
     "isolatedHome": "unverified",
     "steer": false,
@@ -70,9 +67,39 @@
     "args": [],
     "login": ["login"]
   },
+  "antigravity": {
+    "googleSignIn": true,
+    "binary": "agy",
+    "minVersion": "1.6.2",
+    "maxTestedVersion": "1.6.2",
+    "blocked": false,
+    "disclosureVersion": 1,
+    "bridgeTokenVia": "file",
+    "mediation": "acp",
+    "kodaSandbox": [],
+    "oneShot": false,
+    "fullAccessAckVersion": 1,
+    "installCommand": {
+      "darwin": "curl -fsSL https://antigravity.google/cli/install.sh | bash",
+      "win32": "powershell -ExecutionPolicy ByPass -c \"irm https://antigravity.google/cli/install.ps1 | iex\"",
+      "linux": "curl -fsSL https://antigravity.google/cli/install.sh | bash"
+    },
+    "isolatedHome": "unverified",
+    "steer": false,
+    "reportsUsage": false,
+    "args": ["acp"],
+    "login": ["login"],
+    "session": {
+      "modes": {
+        "ask": "default",
+        "auto-edit": "default",
+        "plan": "plan",
+        "full-access": "default"
+      }
+    }
+  },
   "grok": {
     "binary": "grok",
-    "brand": "xai",
     "minVersion": null,
     "maxTestedVersion": null,
     "blocked": false,
@@ -82,16 +109,213 @@
     "kodaSandbox": [],
     "oneShot": false,
     "fullAccessAckVersion": 1,
-    "installCommand": {},
+    "installCommand": {
+      "darwin": "curl -fsSL https://x.ai/cli/install.sh | bash",
+      "win32": "powershell -ExecutionPolicy ByPass -c \"irm https://x.ai/cli/install.ps1 | iex\"",
+      "linux": "curl -fsSL https://x.ai/cli/install.sh | bash"
+    },
     "isolatedHome": "unverified",
     "steer": false,
     "reportsUsage": false,
     "args": ["agent", "stdio"],
-    "login": ["login"]
+    "login": ["login"],
+    "session": {
+      "meta": {
+        "yoloMode": false,
+        "autoMode": false
+      }
+    }
+  },
+  "vibe": {
+    "binary": "vibe-acp",
+    "minVersion": "3.0.0",
+    "maxTestedVersion": "3.2.10",
+    "blocked": false,
+    "disclosureVersion": 1,
+    "bridgeTokenVia": "file",
+    "mediation": "acp",
+    "kodaSandbox": [],
+    "oneShot": false,
+    "fullAccessAckVersion": 1,
+    "installCommand": {
+      "darwin": "curl -LsSf https://mistral.ai/vibe/install.sh | bash",
+      "win32": "uv tool install --python 3.14 mistral-vibe",
+      "linux": "curl -LsSf https://mistral.ai/vibe/install.sh | bash"
+    },
+    "isolatedHome": "unverified",
+    "steer": false,
+    "reportsUsage": false,
+    "args": [],
+    "login": ["--setup"],
+    "session": {
+      "modes": {
+        "ask": "ask",
+        "auto-edit": "ask",
+        "plan": "ask",
+        "full-access": "ask"
+      }
+    }
+  },
+  "kimi": {
+    "binary": "kimi",
+    "minVersion": "2.0.1",
+    "maxTestedVersion": "2.12.0",
+    "blocked": false,
+    "disclosureVersion": 1,
+    "bridgeTokenVia": "file",
+    "mediation": "acp",
+    "kodaSandbox": [],
+    "oneShot": false,
+    "fullAccessAckVersion": 1,
+    "installCommand": {
+      "darwin": "curl -fsSL https://code.kimi.ai/kimi-code/install.sh | bash",
+      "win32": "powershell -ExecutionPolicy ByPass -c \"irm https://code.kimi.ai/kimi-code/install.ps1 | iex\"",
+      "linux": "curl -fsSL https://code.kimi.ai/kimi-code/install.sh | bash"
+    },
+    "isolatedHome": "unverified",
+    "steer": false,
+    "reportsUsage": false,
+    "args": ["acp"],
+    "login": ["login"],
+    "session": {
+      "modes": {
+        "ask": "default",
+        "auto-edit": "default",
+        "plan": "plan",
+        "full-access": "default"
+      }
+    }
+  },
+  "qwen": {
+    "binary": "qwen",
+    "minVersion": "0.26.2",
+    "maxTestedVersion": "0.36.0",
+    "blocked": false,
+    "disclosureVersion": 1,
+    "bridgeTokenVia": "file",
+    "mediation": "acp",
+    "kodaSandbox": [],
+    "oneShot": false,
+    "fullAccessAckVersion": 1,
+    "installCommand": {
+      "darwin": "npm install -g @qwen-code/qwen-code@latest",
+      "win32": "npm install -g @qwen-code/qwen-code@latest",
+      "linux": "npm install -g @qwen-code/qwen-code@latest"
+    },
+    "isolatedHome": "unverified",
+    "steer": false,
+    "reportsUsage": false,
+    "args": ["--acp"],
+    "login": [],
+    "session": {
+      "modes": {
+        "ask": "default",
+        "auto-edit": "default",
+        "plan": "plan",
+        "full-access": "default"
+      }
+    }
+  },
+  "minimax": {
+    "binary": "mcode",
+    "minVersion": "0.9.0",
+    "maxTestedVersion": "0.9.4",
+    "blocked": false,
+    "disclosureVersion": 1,
+    "bridgeTokenVia": "file",
+    "mediation": "acp",
+    "kodaSandbox": [],
+    "oneShot": false,
+    "fullAccessAckVersion": 1,
+    "installCommand": {
+      "darwin": "curl -fsSL https://filecdn.minimax.chat/public/install.sh | bash",
+      "win32": "powershell -ExecutionPolicy ByPass -c \"irm https://filecdn.minimax.chat/public/install.ps1 | iex\"",
+      "linux": "curl -fsSL https://filecdn.minimax.chat/public/install.sh | bash"
+    },
+    "isolatedHome": "unverified",
+    "steer": false,
+    "reportsUsage": false,
+    "args": ["acp", "--no-ptc"],
+    "login": ["login"],
+    "session": {
+      "modes": {
+        "auto-edit": "default",
+        "plan": "plan",
+        "full-access": "default"
+      },
+      "options": {
+        "permissionMode": "default"
+      }
+    }
+  },
+  "opencode": {
+    "binary": "opencode",
+    "minVersion": "2.0.0",
+    "maxTestedVersion": "2.7.0",
+    "blocked": false,
+    "disclosureVersion": 1,
+    "bridgeTokenVia": "file",
+    "mediation": "acp",
+    "kodaSandbox": [],
+    "oneShot": false,
+    "fullAccessAckVersion": 1,
+    "installCommand": {
+      "darwin": "curl -fsSL https://opencode.ai/v2/install | bash",
+      "win32": "npm install -g @opencode/cli",
+      "linux": "curl -fsSL https://opencode.ai/v2/install | bash"
+    },
+    "isolatedHome": "unverified",
+    "steer": false,
+    "reportsUsage": false,
+    "args": ["acp"],
+    "login": ["auth", "login"],
+    "session": {
+      "modes": {
+        "ask": "build",
+        "auto-edit": "build",
+        "plan": "plan",
+        "full-access": "build"
+      },
+      "env": {
+        "OPENCODE_CONFIG_CONTENT": {
+          "permissions": [
+            {
+              "action": "*",
+              "resource": "*",
+              "effect": "ask"
+            }
+          ],
+          "agents": {
+            "build": {
+              "permissions": [
+                {
+                  "action": "*",
+                  "resource": "*",
+                  "effect": "ask"
+                }
+              ]
+            },
+            "plan": {
+              "permissions": [
+                {
+                  "action": "*",
+                  "resource": "*",
+                  "effect": "ask"
+                },
+                {
+                  "action": "edit",
+                  "resource": "*",
+                  "effect": "deny"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
   },
   "acp": {
     "binary": null,
-    "brand": "acp",
     "minVersion": null,
     "maxTestedVersion": null,
     "blocked": false,
@@ -106,6 +330,6 @@
     "steer": false,
     "reportsUsage": false,
     "args": [],
-    "login": []
+    "login": null
   }
 }

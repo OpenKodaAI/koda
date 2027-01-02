@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { AGENT_CLI_KINDS } from '../providers/agent-clis';
 import { ENV_NAME } from '../security/acp-env';
 import { Sha256Schema } from './uploads';
 import { idSchema } from '../schemas/ids';
@@ -15,8 +16,7 @@ import { EnforcementLevelSchema, EnforcementRowKeySchema } from './runtime';
 
 export const AcpAgentIdSchema = idSchema('acp');
 export const InstallKindSchema = z.union([
-  CliRuntimeSchema.exclude(['acp']),
-  z.literal('grok'),
+  z.enum(AGENT_CLI_KINDS),
   z.templateLiteral(['acp:acp_', z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/)]),
 ]);
 export const RuntimeFlagSchema = z.union([InstallKindSchema, z.literal('acp')]);

@@ -9,6 +9,7 @@ import type {
 import * as z from 'zod';
 import { KodaError } from '../../kernel';
 import { acpSelects } from '../acp-options';
+import { openCalls } from './acp-calls';
 import { helper } from './config';
 import { decode, signedOut } from './events';
 import { MAX_FRAME } from './lines';
@@ -24,17 +25,26 @@ function servers(c: Channel): McpServer[] {
   return [{ name: 'koda', ...entry, env: [] }];
 }
 
+/** What an agent that Koda does not know may offer. Its `auto` may mean that nothing is asked. */
+const MODES = {
+  ask: ['ask', 'default'],
+  plan: ['plan'],
+  'auto-edit': ['acceptEdits', 'ask', 'default'],
+  'full-access': ['acceptEdits', 'auto', 'default'],
+};
+/** A known program has one mode for each of Koda's. Another one could act without asking (R5912). */
+function modeOf({ start, launch }: Channel, values: string[]) {
+  const { modes } = launch.session ?? {};
+  if (!modes) return MODES[start.permissionMode].find((val) => values.includes(val));
+  const mode = modes[start.permissionMode];
+  if (mode === undefined || !values.includes(mode))
+    throw new KodaError('runtime.blocked_by_policy');
+  return mode;
+}
 function select(c: Channel, category: string, values: string[]) {
   switch (category) {
-    case 'mode': {
-      const names = {
-        ask: [],
-        plan: ['plan'],
-        'auto-edit': ['acceptEdits', 'auto'],
-        'full-access': ['acceptEdits', 'auto', 'default'],
-      };
-      return names[c.start.permissionMode].find((val) => values.includes(val));
-    }
+    case 'mode':
+      return modeOf(c, values);
     case 'model':
       return c.start.model.slug;
     case 'thought_level':
@@ -71,6 +81,23 @@ async function configure(
     throw new KodaError('runtime.blocked_by_policy');
 }
 
+const ownOptions = z.array(z.object({ id: z.string(), currentValue: z.unknown() }).loose());
+const valueOf = (raw: unknown, id: string) =>
+  ownOptions.safeParse(raw ?? []).data?.find((option) => option.id === id)?.currentValue;
+/** The options of a known program that decide whether it asks. Without them it does not start. */
+async function insist(c: Channel, agent: ClientContext, sessionId: string, raw: unknown) {
+  for (const [configId, value] of Object.entries(c.launch.session?.options ?? {})) {
+    if (valueOf(raw, configId) === value) continue;
+    const { configOptions } = await agent.request('session/set_config_option', {
+      sessionId,
+      configId,
+      value,
+    });
+    if (valueOf(configOptions, configId) !== value)
+      throw new KodaError('runtime.blocked_by_policy');
+  }
+}
+
 /** ACP reserves this code for "Authentication required". The message is vendor text. */
 const isAuthRequired = ({ RequestError }: Sdk, error: unknown) =>
   error instanceof RequestError && error.code === -32000;
@@ -90,16 +117,21 @@ function connect({ ClientApp, ndJsonStream }: Sdk, c: Channel) {
     },
   });
   const app = new ClientApp();
+  const calls = openCalls();
   app.onNotification('session/update', ({ params }) => {
     if (c.id !== params.sessionId) return;
     try {
-      for (const event of decode('acp', params.update)) c.emit(event);
+      const { update } = params;
+      const call =
+        update.sessionUpdate === 'tool_call' || update.sessionUpdate === 'tool_call_update';
+      for (const event of decode('acp', call ? calls.follow(update) : update)) c.emit(event);
     } catch {
       c.fail();
     }
   });
   app.onRequest('session/request_permission', async ({ params }) => {
-    const { toolCall, options } = params;
+    const { options } = params;
+    const toolCall = calls.whole(params.toolCall);
     const allow =
       !c.oneShot &&
       params.sessionId === c.id &&
@@ -138,14 +170,11 @@ async function configureSession(
   session: NewSessionResponse | LoadSessionResponse,
 ) {
   const selects = acpSelects(session.configOptions);
+  await insist(c, agent, sessionId, session.configOptions);
   await configure(c, agent, sessionId, selects);
-  if (session.modes && !selects.has('mode')) {
-    const modeId = select(
-      c,
-      'mode',
-      session.modes.availableModes.map((m) => m.id),
-    );
-    if (modeId && modeId !== session.modes.currentModeId)
+  if (!selects.has('mode')) {
+    const modeId = modeOf(c, session.modes?.availableModes.map((m) => m.id) ?? []);
+    if (modeId && modeId !== session.modes?.currentModeId)
       await agent.request('session/set_mode', { sessionId, modeId });
   }
   const old = record.parse(session).models;
@@ -171,7 +200,8 @@ export async function acp(c: Channel): Promise<Protocol> {
   });
   if (init.protocolVersion !== PROTOCOL_VERSION || (c.id && !init.agentCapabilities?.loadSession))
     throw new KodaError('runtime.version_unsupported');
-  const args = { cwd: c.start.cwd, mcpServers: servers(c) };
+  const { meta } = c.launch.session ?? {};
+  const args = { cwd: c.start.cwd, mcpServers: servers(c), ...(meta ? { _meta: meta } : {}) };
   const session = await (
     c.id
       ? agent.request<LoadSessionResponse>('session/load', { ...args, sessionId: c.id })

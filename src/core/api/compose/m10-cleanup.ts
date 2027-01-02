@@ -16,6 +16,8 @@ const KEY_PAGES: Partial<Record<ProviderBrand, string>> = {
   openrouter: 'https://openrouter.ai/settings/keys',
   mistral: 'https://console.mistral.ai/api-keys',
   deepseek: 'https://platform.deepseek.com/api_keys',
+  kimi: 'https://www.kimi.ai/code/console',
+  minimax: 'https://platform.minimax.io/console/plan',
 };
 /** What a list of copied keys says about a vendor. */
 export const keyPageOf = (brand: string): { vendor: string; rotateUrl?: string } => {

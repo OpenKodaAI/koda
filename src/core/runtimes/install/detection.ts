@@ -78,7 +78,7 @@ export function discovery(
       disclosureAccepted: accepted,
       disclosureVersion: entry.disclosureVersion,
       ...(platform ? { installable: !blocked && !!entry.installCommand[platform] } : {}),
-      ...(!kind.startsWith('acp:') ? { loginAvailable: !blocked && entry.login.length > 0 } : {}),
+      ...(!kind.startsWith('acp:') ? { loginAvailable: !blocked && entry.login !== null } : {}),
       oneShot:
         !blocked && entry.oneShot && !!cache.get(key(kind, host))?.tested && row?.supported === 1,
       credentials: loginViews(d, kind, host, hostId),
@@ -115,10 +115,10 @@ export function discovery(
           env: isolatedEnv(m, runtime(kind), scratch.dir),
           cwd: scratch.dir,
         });
-      const versionResult = e.binary ? await run(kind === 'grok' ? 'version' : '--version') : null;
+      const versionResult = e.binary ? await run('--version') : null;
       const version =
         versionResult?.code === 0
-          ? (/(?:^|\s)(\d+\.\d+\.\d+)(?=\s|$)/m.exec(versionResult.stdout)?.[1] ?? null)
+          ? (/(?:^|\s)v?(\d+\.\d+\.\d+)(?=\s|$)/m.exec(versionResult.stdout)?.[1] ?? null)
           : null;
       let supported =
         !e.blocked &&
