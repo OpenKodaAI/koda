@@ -20,8 +20,8 @@
   "how": {
     "drag": "Arraste o Koda para a lista “{pane}”. Se ele já estiver lá, ative o botão ao lado dele.",
     "dragNoName": "Arraste o Koda para a lista que abriu. Se ele já estiver lá, ative o botão ao lado dele.",
-    "add": "Clique em + abaixo de “{pane}” e escolha {app}.",
-    "addOverride": "Clique em + abaixo de “{pane}” e escolha {app}. Depois escolha os apps que seus agentes podem usar.",
+    "add": "Em Privacidade e Segurança, clique no primeiro + abaixo de “{pane}” e escolha {app}.",
+    "addOverride": "Em Privacidade e Segurança, clique em + abaixo de “{pane}” e escolha {app}. Depois escolha os apps que seus agentes podem usar.",
     "switch": "Em “{pane}”, ative o botão ao lado de {app}."
   },
   "note": {

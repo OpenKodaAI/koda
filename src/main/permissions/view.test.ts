@@ -38,10 +38,17 @@ describe('asking', () => {
   it('asks for the + where the list takes no drag', () => {
     const view = viewOf(ask('accessibility', '27.3'), look);
     expect(view.way).toBe('add');
-    expect(view.how).toContain('Press + under “System & App Protection Override” and choose Koda.');
+    // The name of its place too, for a person who sees another page.
+    expect(view.how).toContain(
+      'In Privacy & Security, press + under “System & App Protection Override” and choose Koda.',
+    );
     // Apple recommends to choose the apps (support.apple.com/149699), and so does Koda.
     expect(view.how).toContain('choose the apps that your agents may use');
-    expect(viewOf(ask('screen', '27.3'), look).how).not.toContain('choose the apps');
+    // The second list of that page is for sound alone.
+    expect(viewOf(ask('screen', '27.3'), look).how).toBe(
+      'In Privacy & Security, press the first + under “Screen & System Audio Recording” and choose Koda.',
+    );
+    expect(view.app).toEqual({ name: 'Koda', icon: look.icon, hint: 'Drag me' });
   });
 
   it('never offers the app to a page that takes none', () => {
