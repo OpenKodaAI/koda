@@ -59,10 +59,19 @@
   ClearErrors
 !macroend
 
+# Ends everything that runs from the folder of Koda, but not this uninstaller: with `_?=` it runs from
+# there too, and the macro of electron-builder would end it before it says what is left.
+!macro kodaStopRest
+  ${GetProcessInfo} 0 $R1 $R2 $R3 $R4 $R5
+  nsExec::Exec `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -C "Get-CimInstance -ClassName Win32_Process | ? {$$_.ProcessId -ne $R1 -and $$_.Path -and $$_.Path.StartsWith('$INSTDIR\', 'CurrentCultureIgnoreCase')} | % { Stop-Process -Id $$_.ProcessId -Force }"`
+  Pop $R1
+!macroend
+
 !macro customUnInstall
   ${IfNot} ${isUpdated}
     Var /GLOBAL kodaData
     Var /GLOBAL kodaDone
+    Var /GLOBAL kodaTry
     # The data is always that of a person, also when the app is there for everybody.
     SetShellVarContext current
     StrCpy $kodaData "$APPDATA\${PRODUCT_NAME}"
@@ -75,13 +84,21 @@
     nsExec::ExecToLog /TIMEOUT=70000 '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" $R0'
     Pop $kodaDone
     ${If} $kodaDone != "0"
-      # Everything that runs from the folder of Koda, but not this uninstaller: with `_?=` it runs from
-      # there too, and the macro of electron-builder would end it before it says what is left.
-      ${GetProcessInfo} 0 $R1 $R2 $R3 $R4 $R5
-      nsExec::Exec `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -C "Get-CimInstance -ClassName Win32_Process | ? {$$_.ProcessId -ne $R1 -and $$_.Path -and $$_.Path.StartsWith('$INSTDIR\', 'CurrentCultureIgnoreCase')} | % { Stop-Process -Id $$_.ProcessId -Force }"`
-      Pop $R1
-      Sleep 300
+      !insertmacro kodaStopRest
     ${EndIf}
+    # The helpers of Koda are the same program and end a little after it, and Windows deletes no program
+    # that runs. The line of electron-builder would leave it there and say nothing. So it goes here:
+    # within 20 seconds, and after 5 of them nothing of Koda may run any more.
+    ${For} $kodaTry 1 80
+      Delete "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+      ${IfNot} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+        ${ExitFor}
+      ${EndIf}
+      ${If} $kodaTry == 20
+        !insertmacro kodaStopRest
+      ${EndIf}
+      Sleep 250
+    ${Next}
 
     # The entries in Windows go here once more, for a Koda that could not do it.
     nsExec::Exec '"$SYSDIR\schtasks.exe" /Delete /TN "\Koda\Wake" /F'

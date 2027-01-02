@@ -74,6 +74,16 @@ describe('the uninstaller of Windows', () => {
     expect(macro('customUnInit')).toContain('StrCpy $kodaWipe 0');
   });
 
+  it('L29 §5.11: waits for the program to go before it goes on to the data', () => {
+    const wait = steps.slice(at('${For} $kodaTry'), at('${Next}'));
+    expect(wait).toMatch(
+      /Delete "\$INSTDIR\\\$\{APP_EXECUTABLE_FILENAME\}"\n\s+\$\{IfNot\} \$\{FileExists\}/,
+    );
+    expect(wait).toContain('!insertmacro kodaStopRest');
+    expect(at('nsExec::ExecToLog')).toBeLessThan(at('${For} $kodaTry'));
+    expect(at('${Next}')).toBeLessThan(at('RMDir /r "$kodaData"'));
+  });
+
   it('L29 §5.11: has each text in both languages, and no other page of parts', () => {
     const texts = [...script.matchAll(/!insertmacro kodaText \$R\d((?:\s|\\)+"[^"]+"){2}/g)];
     expect(texts).toHaveLength(script.match(/!insertmacro kodaText/g)?.length ?? 0);

@@ -21,7 +21,17 @@ function Remove($flag, $code, $keeps) {
   if ((Get-ItemProperty $run).'dev.koda.app') { throw 'the login item is still there' }
   if (Test-Path 'HKCU:\Software\Classes\koda') { throw 'koda:// is still there' }
 }
-Install; Remove '' 0 $true
+# Something has the program open for a while after Koda ended, as a helper of it can. It still goes.
+function Hold {
+  $job = Start-Job -ArgumentList "$home2\Koda.exe", $run {
+    param($exe, $run)
+    $file = [IO.File]::Open($exe, 'Open', 'Read', 'Read'); 'held'
+    while ((Get-ItemProperty $run).'dev.koda.app') { Start-Sleep -Milliseconds 100 }
+    Start-Sleep 8; $file.Close()
+  }
+  while (-not (Receive-Job $job)) { Start-Sleep -Milliseconds 100 }
+}
+Install; Hold; Remove '' 0 $true
 Install; Remove '--wipe-data' 0 $false
 # A program in its place that never ends: after 70 s the data is still there, and it says so (2).
 Install

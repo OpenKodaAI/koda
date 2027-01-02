@@ -836,6 +836,9 @@ the data folder was left in place and where it is. The same flag (without `--wip
 `deb` `prerm` to remove the login item.
 
 The question of the Windows uninstaller is a page of its own with the folder and an unticked box.
+The helpers of Koda are the same `Koda.exe` and end a little after it, and Windows deletes no program that
+runs. So the script tries for up to 20 s until the program is gone, and ends what is left of Koda after 5 s,
+before it goes on to the data and the other files.
 Without a window (`/S`) the data stays unless `--wipe-data` is given, and exit code 2 says that the
 clean-up was not whole. The script also takes the task, the login item and the `koda://` entry
 itself, for a Koda that could not; that entry only while it opens this very program. An update runs
