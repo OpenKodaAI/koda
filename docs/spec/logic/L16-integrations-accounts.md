@@ -1729,18 +1729,21 @@ RETURNING *) SELECT * FROM x`, `COPY t TO PROGRAM 'id'`, `SELECT … FOR UPDATE`
 40. A Linear `comment.created` created by a run's `create_comment` tool call is reported to L18 with
     its `vendorItemId` (fake Linear server), so an automation that replies in the thread runs once
     (L18 §10). `linux-ci`
-41. Browser without an app: for every entry whose first method is an `oauth-mcp` that the vendor opens
+
+AC 41 to 46 cover what follows the approval in the browser.
+
+47. Browser without an app: for every entry whose first method is an `oauth-mcp` that the vendor opens
     to unregistered clients, `connectMethods` returns it first and available, and the dialog opens on
     "Browser sign-in" without a field to fill (Linear, Notion, Supabase, Hugging Face, Trello and
     Airtable in the dialog test). `linux-ci`
-42. An app of one's own: every `byo-oauth` and every `device` without a client has steps, and the values to copy equal what the sign-in sends, in the spelling of
-    `redirectHost`; the dialog shows them numbered, copies a value, asks for the client ID, asks for a
+48. An app of one's own: every `byo-oauth` and every `device` without a client has steps, and the values
+    to copy equal what the sign-in sends, in the spelling of `redirectHost`; the dialog shows them numbered, copies a value, asks for the client ID, asks for a
     secret only where the vendor does, and starts the browser sign-in. A `localhost` redirect reaches
     the vendor and the listener answers it. `linux-ci`
-43. No choice that does not work: a closed method is never a control, and its sentence names what is
+49. No choice that does not work: a closed method is never a control, and its sentence names what is
     missing (`name` or `tool`); no available method has a reason; the hint that nobody has confirmed
     an entry appears only after a failed attempt. `linux-ci`
-44. Supplied clients: a file of the build or of the data directory makes the browser sign-in of its
+50. Supplied clients: a file of the build or of the data directory makes the browser sign-in of its
     vendors available without steps, the one of the data directory wins per vendor, a broken one is
     left aside without its content in the log, and the secret of a desktop app reaches the token
     endpoint from the vault and follows a new value of the file. `linux-ci`

@@ -23,7 +23,7 @@ async function open(id: string) {
 }
 
 it.each(['linear', 'notion', 'supabase', 'hugging-face', 'trello', 'airtable'])(
-  'L16 AC 41: %s opens on the browser sign-in and asks for nothing',
+  'L16 AC 47: %s opens on the browser sign-in and asks for nothing',
   async (id) => {
     const radios = await open(id);
     if (radios.length) expect(screen.getByRole('radio', { name: 'Browser sign-in' })).toBeChecked();
@@ -32,7 +32,7 @@ it.each(['linear', 'notion', 'supabase', 'hugging-face', 'trello', 'airtable'])(
   },
 );
 
-it('L16 AC 42: Dropbox leads through an app of one’s own and ends in the browser', async () => {
+it('L16 AC 48: Dropbox leads through an app of one’s own and ends in the browser', async () => {
   const user = userEvent.setup();
   const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
   const start = vi
@@ -61,7 +61,7 @@ it('L16 AC 42: Dropbox leads through an app of one’s own and ends in the brows
   expect(screen.queryByLabelText('Client secret')).toBeNull();
 });
 
-it('L16 AC 42: Google asks for the secret that its desktop app gets, and Slack for a manifest', async () => {
+it('L16 AC 48: Google asks for the secret that its desktop app gets, and Slack for a manifest', async () => {
   const user = userEvent.setup();
   const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
   await open('gmail');
@@ -73,7 +73,7 @@ it('L16 AC 42: Google asks for the secret that its desktop app gets, and Slack f
   expect(screen.getByRole('radio', { name: 'Browser sign-in with your own app' })).toBeChecked();
 });
 
-it('L16 AC 43: a closed method is a sentence after the open ones, with what to do', async () => {
+it('L16 AC 49: a closed method is a sentence after the open ones, with what to do', async () => {
   const entry = harness.core.state.connections.entry('github');
   entry.methods = entry.methods.map((method) =>
     method.type === 'cli'
@@ -91,7 +91,7 @@ it('L16 AC 43: a closed method is a sentence after the open ones, with what to d
   const fields = screen.getByLabelText('App client ID');
   expect(fields.compareDocumentPosition(closed)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 });
-it('L16 AC 43: Vercel says why its browser sign-in is closed and offers the token', async () => {
+it('L16 AC 49: Vercel says why its browser sign-in is closed and offers the token', async () => {
   await open('vercel');
   expect(screen.getByLabelText('Access token')).toBeVisible();
   expect(screen.getByRole('list', { name: 'Not available right now' })).toHaveTextContent(
@@ -99,7 +99,7 @@ it('L16 AC 43: Vercel says why its browser sign-in is closed and offers the toke
   );
 });
 
-it('L16 AC 43: only a failed attempt says that nobody has confirmed the connection, with a way to report it', async () => {
+it('L16 AC 49: only a failed attempt says that nobody has confirmed the connection, with a way to report it', async () => {
   const user = userEvent.setup();
   vi.spyOn(harness.client.integrations, 'startConnect').mockRejectedValueOnce(
     new KodaError('integrations.method_unavailable'),

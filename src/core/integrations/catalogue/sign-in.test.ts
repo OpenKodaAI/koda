@@ -16,7 +16,7 @@ const offered = async (id: string, catalogue = all()) =>
 it.each([
   ...['linear', 'jira', 'confluence', 'notion', 'sentry', 'supabase', 'cloudflare', 'datadog'],
   ...['hugging-face', 'bitbucket', 'clickup', 'airtable', 'intercom', 'stripe', 'zapier', 'trello'],
-])('L16 AC 41: %s signs in through the browser with no app to register', async (id) => {
+])('L16 AC 47: %s signs in through the browser with no app to register', async (id) => {
   expect((await offered(id))[0]).toMatchObject({ type: 'oauth-mcp', fields: [] });
 });
 
@@ -28,7 +28,7 @@ const own = [
   ...(['asana', 'hubspot', 'pagerduty'] as const).map((id) => [id, true] as const),
 ] as const;
 it.each(own)(
-  'L16 AC 42: %s leads through an app of one’s own, and asks for a secret: %s',
+  'L16 AC 48: %s leads through an app of one’s own, and asks for a secret: %s',
   async (id, secret) => {
     const [first] = await offered(id);
     expect(first?.type).toBe('byo-oauth');
@@ -39,7 +39,7 @@ it.each(own)(
   },
 );
 
-it('L16 AC 42: the steps carry the exact redirect and every permission that Koda can ask for', async () => {
+it('L16 AC 48: the steps carry the exact redirect and every permission that Koda can ask for', async () => {
   const steps = async (id: string) =>
     (await offered(id)).find((m) => m.type === 'byo-oauth')?.setup?.flatMap((s) => s.copy ?? []);
   const named = KODA_OAUTH_REDIRECTS.map((uri) => uri.replace('127.0.0.1', 'localhost'));
@@ -56,7 +56,7 @@ it('L16 AC 42: the steps carry the exact redirect and every permission that Koda
   });
 });
 
-it('L16 AC 42: every step has its sentence in both languages', () => {
+it('L16 AC 48: every step has its sentence in both languages', () => {
   const text = (bundle: unknown, key: string) =>
     key
       .split('.')
@@ -72,14 +72,14 @@ it('L16 AC 42: every step has its sentence in both languages', () => {
           expect(text(bundle, 'integrations.setup.' + step.text), step.text).toBeTypeOf('string');
 });
 
-it('L16 AC 43: nobody is warned about a method that merely waits for a check of ours', async () => {
+it('L16 AC 49: nobody is warned about a method that merely waits for a check of ours', async () => {
   const catalogue = all();
   for (const row of catalogue.entries())
     for (const method of await catalogue.methods(row.id, fresh, local))
       if (method.available) expect(method.reason, row.id + ' ' + method.type).toBeUndefined();
 });
 
-it('L16 AC 43: a closed method says what is missing by name', async () => {
+it('L16 AC 49: a closed method says what is missing by name', async () => {
   const vercel = await all().methods('vercel', fresh, local);
   expect(vercel).toMatchObject([
     {
@@ -101,7 +101,7 @@ function supplied(text: string) {
   writeFileSync(file, text);
   return file;
 }
-it('L16 AC 44: an app that somebody registered lights up its browser sign-in without a new build', async () => {
+it('L16 AC 50: an app that somebody registered lights up its browser sign-in without a new build', async () => {
   const clients = readClients(
     supplied(JSON.stringify({ version: 1, clients: { dropbox: { clientId: 'public-app' } } })),
   );
@@ -113,7 +113,7 @@ it('L16 AC 44: an app that somebody registered lights up its browser sign-in wit
   expect(catalogue.get('dropbox').auth[0]).toMatchObject({ clientId: 'public-app' });
   expect((await offered('zoom', catalogue))[0]?.type).toBe('byo-oauth');
 });
-it('L16 AC 44: the file of a person wins over the build, and a broken one is reported and left aside', () => {
+it('L16 AC 50: the file of a person wins over the build, and a broken one is reported and left aside', () => {
   const build = { version: 1, clients: { zoom: { clientId: 'a' }, dropbox: { clientId: 'b' } } };
   const file = supplied(JSON.stringify({ version: 1, clients: { zoom: { clientId: 'mine' } } }));
   expect(readClients(file, undefined, build)).toEqual({
