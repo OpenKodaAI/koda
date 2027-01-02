@@ -8,7 +8,7 @@ Review the connection methods in order. `byo-oauth`.
 
 ## Your own app
 
-The dialog leads through these steps and fills in the values.
+The dialog has a shorter form of these steps, with the page to open and the values to copy.
 
 1. Open the MCP connectors of HubSpot and select “Create MCP connector”. [app.hubspot.com](https://app.hubspot.com/l/mcp-auth-apps/)
 2. Name it “Koda” and add these redirect URLs.

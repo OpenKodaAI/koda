@@ -176,14 +176,9 @@ it('L16 AC 23, 28: Postgres refuses an untrusted credential descriptor even with
     method,
   ]) {
     await expect(
-      openConnection(
-        'postgres',
-        { kind: 'new' },
-        option,
-        form('connectionString'),
-        undefined,
-        initialPostgres(),
-      ),
+      openConnection('postgres', { kind: 'new' }, option, form('connectionString'), undefined, {
+        database: initialPostgres(),
+      }),
     ).rejects.toMatchObject({ code: 'rpc.invalid_input' });
   }
   expect(execute).not.toHaveBeenCalled();
@@ -204,14 +199,9 @@ it('L16 AC 28: invalid transport choices fail before creating a Secure Form', as
     { ...unverified, confirmed: true, port: '65536' },
   ]) {
     await expect(
-      openConnection(
-        'postgres',
-        { kind: 'new' },
-        postgres,
-        form('connectionString'),
-        undefined,
-        draft,
-      ),
+      openConnection('postgres', { kind: 'new' }, postgres, form('connectionString'), undefined, {
+        database: draft,
+      }),
     ).rejects.toMatchObject({ code: 'rpc.invalid_input' });
   }
   expect(execute).not.toHaveBeenCalled();

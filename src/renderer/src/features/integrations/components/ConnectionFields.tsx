@@ -1,18 +1,35 @@
 import { useTranslation } from 'react-i18next';
-import { Field, Input, Link, Select } from '@/design-system/primitives';
+import { Lock } from 'lucide-react';
+import { Collapsible, Field, Input, Button, Link, Select } from '@/design-system/primitives';
 import { translateMessage } from '@/shared/i18n/translate-message';
 import type { AccountView, ConnectMethod, CatalogueItem } from '@/services/integrations';
 import { httpsLink } from '../lib/connection';
-import { AppSetup } from './AppSetup';
+import { regionsFor } from '../lib/methods';
 import { GithubNotice } from './GithubNotice';
+import { SetupSteps } from './SetupSteps';
 
 interface Props {
   method: ConnectMethod;
   integration: CatalogueItem;
   previous?: AccountView;
-  /** A browser sign-in that needs no app of one's own is open too. */
-  optional?: boolean;
 }
+interface FieldsProps extends Props {
+  /** The field whose secret the Core holds already. */
+  taken?: string;
+  onForget: () => void;
+  /** A page of the service opens. */
+  onOpen: () => void;
+  /** Koda takes what the person copies there. */
+  takes: boolean;
+}
+/** One console of Google serves these four entries. */
+const atGoogle: ReadonlySet<string> = new Set([
+  'gmail',
+  'google-calendar',
+  'google-drive',
+  'youtube',
+]);
+
 function shopOf(site?: string) {
   const url = httpsLink(site);
   return url?.hostname.match(/^([a-zA-Z0-9-]+)\.myshopify\.com$/)?.[1];
@@ -77,10 +94,8 @@ function CredentialField({
 
 function Region({ integration, method, previous }: Props) {
   const { t } = useTranslation('integrations');
-  const regions = integration.regions?.filter(
-    ({ mcp }) => method.type !== 'oauth-mcp' || mcp !== false,
-  );
-  if (!regions?.length) return null;
+  const regions = regionsFor(integration, method);
+  if (!regions.length) return null;
   return (
     <Field label={t('core.region')}>
       <Select
@@ -93,6 +108,26 @@ function Region({ integration, method, previous }: Props) {
   );
 }
 
+/** Few people run a GitHub or GitLab of their own, so the address stays out of the way. */
+function OwnServer({ site }: { site?: string }) {
+  const { t } = useTranslation('integrations');
+  return (
+    <Collapsible
+      defaultOpen={!!site}
+      trigger={
+        <Button size="sm" variant="ghost" className="-ml-3">
+          {t('setup.ownServer')}
+        </Button>
+      }
+      contentClassName="pt-2"
+    >
+      <Field label={t('core.baseUrl')}>
+        <Input name="baseUrl" type="url" defaultValue={site} />
+      </Field>
+    </Collapsible>
+  );
+}
+
 function needsCustomSite(id: string, method: ConnectMethod) {
   return (
     ['github', 'gitlab'].includes(id) &&
@@ -101,33 +136,61 @@ function needsCustomSite(id: string, method: ConnectMethod) {
   );
 }
 
-const inBrowser: ReadonlySet<string> = new Set(['oauth-mcp', 'oauth-pkce', 'byo-oauth']);
+/** The value is in the Core. What stands here says so, and lets the person take it back. */
+function TakenField({ label, onForget }: { label: string; onForget: () => void }) {
+  const { t } = useTranslation('integrations');
+  return (
+    <div role="status" className="flex min-h-11 items-center gap-2.5 rounded-xl bg-control px-3.5">
+      <Lock aria-hidden strokeWidth={1.75} className="size-4 shrink-0 text-fg-muted" />
+      <span className="min-w-0 flex-1 text-base">{t('setup.taken', { field: label })}</span>
+      <Button size="sm" variant="ghost" onClick={onForget}>
+        {t('setup.change')}
+      </Button>
+    </div>
+  );
+}
 
-export function ConnectionFields({ method, integration, previous, optional = false }: Props) {
+export function ConnectionFields(props: FieldsProps) {
+  const { method, integration, previous, taken, onForget, onOpen, takes } = props;
   const { t } = useTranslation('integrations');
   const guide = httpsLink(method.guideUrl);
   const fields = method.fields ?? [];
-  const steps = !!method.setup?.length;
   return (
     <div className="flex flex-col gap-4 pt-2 empty:hidden">
+      {method.setup && (method.type === 'byo-oauth' || method.type === 'device') ? (
+        <p className="text-sm text-fg-muted">
+          {t('setup.ownApp', { name: atGoogle.has(integration.id) ? 'Google' : integration.name })}
+        </p>
+      ) : null}
+      {method.setup ? <SetupSteps steps={method.setup} onOpen={onOpen} /> : null}
       {method.detected ? <p>{method.detected}</p> : null}
-      {steps ? <AppSetup integration={integration} method={method} optional={optional} /> : null}
+      {/* The steps name the scopes where the person has to pick them. */}
+      {method.scopes?.length && !method.setup ? (
+        <p className="text-sm text-fg-muted">{method.scopes.join(', ')}</p>
+      ) : null}
       {fields
         .filter((field) => !(field.name === 'region' && integration.regions?.length))
-        .map((field) => (
-          <CredentialField key={field.name} field={field} id={integration.id} previous={previous} />
-        ))}
-      {needsCustomSite(integration.id, method) ? (
-        <Field label={t('core.baseUrl')} hint={t('core.baseUrlHint', { name: integration.name })}>
-          <Input name="baseUrl" type="url" defaultValue={previous?.site} />
-        </Field>
-      ) : null}
+        .map((field) =>
+          field.name === taken ? (
+            <TakenField
+              key={field.name}
+              label={translateMessage(fieldLabel(field, integration.id))}
+              onForget={onForget}
+            />
+          ) : (
+            <CredentialField
+              key={field.name}
+              field={field}
+              id={integration.id}
+              previous={previous}
+            />
+          ),
+        )}
+      {takes && !taken ? <p className="text-sm text-fg-muted">{t('setup.takes')}</p> : null}
+      {needsCustomSite(integration.id, method) ? <OwnServer site={previous?.site} /> : null}
       <Region integration={integration} method={method} previous={previous} />
       {integration.id === 'github' && method.type === 'device' ? <GithubNotice ahead /> : null}
-      {inBrowser.has(method.type) ? (
-        <p className="text-sm text-fg-muted">{t('core.nextBrowser')}</p>
-      ) : null}
-      {guide && (steps || fields.length) ? (
+      {guide ? (
         <Link href={guide.href} external variant="muted" className="self-start text-sm">
           {t('core.guide')}
         </Link>

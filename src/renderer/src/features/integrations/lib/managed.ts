@@ -19,7 +19,7 @@ export function useServerOwner(accountId?: string) {
   const reconnect = () => {
     const state = useIntegrations.getState();
     if (alternative) state.setMcpDialogOpen(true, integration.id);
-    else state.openConnect(integration.id, { kind: 'reconnect', accountId: account.id });
+    else state.signIn(integration.id, { kind: 'reconnect', accountId: account.id });
   };
   return { query, owner: { integration, account, manage, reconnect, alternative } };
 }

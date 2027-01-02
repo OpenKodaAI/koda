@@ -87,6 +87,8 @@ export interface IntegrationAccountDeps extends EventPublisher {
     test(ctx: AccountContext): Promise<void>;
     revoke(ctx: AccountContext): Promise<'revoked' | 'manual' | 'cli'>;
   };
+  /** The clipboard, if all of its text has this shape. Absent without a desktop. */
+  clipboard?(shape: string): Promise<string | null>;
   cliToken(binary: 'gh' | 'glab', host: string, signal?: AbortSignal): Promise<string>;
   mcp: {
     stage(ctx: AccountContext, resource: string, caller: ConnectionCaller): Promise<Preview>;

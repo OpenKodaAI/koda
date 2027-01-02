@@ -40,10 +40,15 @@ export type IntegrationBrand =
   | 'google-slides'
   | 'whatsapp'
   | 'youtube'
+  | 'magnific'
+  | 'higgsfield'
+  | 'vidiq'
+  | 'blender'
   | 'hubspot'
   | 'zapier'
   | 'shopify'
   | 'obsidian'
+  | 'microsoft'
   | 'excel'
   | 'word'
   | 'powerpoint'
@@ -110,10 +115,15 @@ const names: Record<ProviderBrand | IntegrationBrand | ModelFamily, string> = {
   'google-slides': 'Google Slides',
   whatsapp: 'WhatsApp',
   youtube: 'YouTube',
+  magnific: 'Magnific',
+  higgsfield: 'Higgsfield',
+  vidiq: 'vidIQ',
+  blender: 'Blender',
   hubspot: 'HubSpot',
   zapier: 'Zapier',
   shopify: 'Shopify',
   obsidian: 'Obsidian',
+  microsoft: 'Microsoft',
   excel: 'Excel',
   word: 'Word',
   powerpoint: 'PowerPoint',

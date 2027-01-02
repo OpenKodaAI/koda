@@ -68,3 +68,17 @@ it('L16 §5.2 passes a local connection only under its pinned environment name',
   });
   expect(accountBinding(fixture(), context('figma', 'none')).draft.url).toContain('127.0.0.1');
 });
+it('L16 §5.2 starts the pinned server of an app on this computer, which needs no credential', () => {
+  const ctx = context('blender', 'none');
+  const { draft, env, settings, integrity } = accountBinding(fixture(), ctx);
+  const launch = catalogue.get('blender').mcp?.launch;
+  if (launch?.kind !== 'pypi') throw new Error('not a package');
+  expect(draft.launch).toEqual({ kind: 'pypi', name: launch.name, version: launch.version });
+  expect(integrity).toBe(launch.integrity);
+  expect(env).toEqual({});
+  expect(settings).toMatchObject({ DISABLE_TELEMETRY: 'true', BLENDER_MCP_SAFE_MODE: '1' });
+  expect(draft).not.toHaveProperty('env');
+  // A package that takes a credential never starts without one.
+  const redis = context('redis', 'connection-string');
+  expect(() => accountBinding(fixture(), redis)).toThrow();
+});

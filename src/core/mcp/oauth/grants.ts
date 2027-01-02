@@ -8,9 +8,13 @@ import { temporary } from './failure';
 import { required } from './flow';
 import { custody, match, type Binding } from './custody';
 import { audience } from './granted';
+import { isGraph } from './microsoft';
 import { readTokens } from './protocol';
 import type { McpAuthorizationDeps } from './ports';
 import type { Client, clients } from './clients';
+
+/** What a grant that was stored without its indicator sends. Graph never took one (L16 §5.2). */
+const earlier = (resource: string) => (isGraph(resource) ? undefined : resource);
 
 export function grants(deps: McpAuthorizationDeps, registry: ReturnType<typeof clients>) {
   const { db, clock } = deps;
@@ -56,7 +60,7 @@ export function grants(deps: McpAuthorizationDeps, registry: ReturnType<typeof c
     try {
       if (!b.refresh) throw required();
       const refresh_token = store.resolve(b.refresh, b.token);
-      const resource = b.indicator === undefined ? b.resource : b.indicator;
+      const resource = b.indicator === undefined ? earlier(b.resource) : b.indicator;
       const response = await request(
         b,
         b.token,

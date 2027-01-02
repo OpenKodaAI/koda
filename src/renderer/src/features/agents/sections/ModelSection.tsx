@@ -6,7 +6,6 @@ import {
   Meter,
   ModelSelect,
   Select,
-  Slider,
   Switch,
 } from '@/design-system/primitives';
 import { resolveModelEffort, ModelCredential, useRuntimePolicy } from '@/features/providers';
@@ -174,24 +173,6 @@ export function ModelSection() {
             />
           }
         />
-        <div className="flex flex-col gap-2 pt-2 pb-3">
-          <div className="flex items-baseline justify-between text-base">
-            <span>{t('model.temperature')}</span>
-            <span className="text-sm text-fg-muted tabular">{draft.temperature.toFixed(1)}</span>
-          </div>
-          <Slider
-            min={0}
-            max={1}
-            step={0.1}
-            value={draft.temperature}
-            onValueChange={(value) => set('temperature', value)}
-            aria-label={t('model.temperature')}
-            marks={[
-              { value: 0, label: t('model.precise') },
-              { value: 1, label: t('model.creative') },
-            ]}
-          />
-        </div>
         <ControlRow
           title={t('model.maxOutput')}
           info={t('model.maxOutputHint')}

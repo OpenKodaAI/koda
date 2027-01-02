@@ -8,7 +8,7 @@ Review the connection methods in order. `cli`, `device`, `token` (Authorization)
 
 ## Your own app
 
-The dialog leads through these steps and fills in the values.
+The dialog has a shorter form of these steps, with the page to open and the values to copy.
 
 1. Open the form for a new OAuth app on GitHub. Koda does not use the homepage and callback addresses, so any address works. [github.com](https://github.com/settings/applications/new)
 2. Select “Enable Device Flow” and register the app.

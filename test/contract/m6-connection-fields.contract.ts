@@ -77,10 +77,14 @@ for (const leg of LEGS)
           ]);
         const own = (await api.connectMethods({ id: 'dropbox', mode })).find(({ setup }) => setup);
         expect(own?.setup?.map(({ text }) => text.key)).toEqual(
-          ['create', 'permissions', 'redirects', 'copy'].map(
-            (s) => 'integrations.setup.dropbox.' + s,
-          ),
+          ['dropboxApp', 'dropboxRedirects', 'dropboxScopes'].map((s) => 'integrations.setup.' + s),
         );
+        // An app without the access to write would refuse it when a person turns it on.
+        expect(own?.setup?.at(-1)?.copy).toContain('files.content.write');
+        const github = await api.connectMethods({ id: 'github', mode });
+        const token = github.find((method) => method.type === 'token');
+        expect(token).toMatchObject({ takesCopied: true, setup: [{ page: expect.any(String) }] });
+        expect(github.find((method) => method.type === 'device')?.last).toBe(true);
         expect(await api.connectMethods({ id: 'zoom', mode })).toContainEqual(
           expect.objectContaining({
             type: 'oauth-pkce',

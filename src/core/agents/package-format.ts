@@ -34,7 +34,6 @@ const brain = z.object({
   modelId: model.default(null),
   fallbackModelId: model.default(null),
   fallbackAllowCrossing: z.boolean().default(false),
-  temperature: patch.temperature.default(null),
   maxOutputTokens: patch.maxOutputTokens.default(null),
   effort: AgentSchema.shape.effort.default('medium'),
   autoCompact: AgentSchema.shape.autoCompact.default('auto'),

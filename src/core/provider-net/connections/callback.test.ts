@@ -10,6 +10,26 @@ import {
 import { expect, it } from 'vitest';
 import { KODA_OAUTH_REDIRECTS } from '@koda/contracts/oauth';
 import { listenOAuth } from './index';
+it('L16 §5.1.1: names localhost for a service that refuses the number, and listens on 127.0.0.1', async () => {
+  const ctl = new AbortController();
+  const input = {
+    state: 'named',
+    ephemeral: false,
+    signal: ctl.signal,
+    host: 'localhost',
+  } as const;
+  const listener = await listenOAuth(input);
+  try {
+    expect(listener.uri).toBe('http://localhost:47613/oauth/callback');
+    const query = '?state=named&code=sample';
+    const byNumber = await fetch(KODA_OAUTH_REDIRECTS[0] + query);
+    expect(byNumber.status).toBe(400);
+    expect((await fetch(listener.uri + query)).status).toBe(200);
+    expect((await listener.callback)?.get('code')).toBe('sample');
+  } finally {
+    ctl.abort();
+  }
+});
 it('L15 AC 7, L15 AC 9, L15 AC 28: reserve all fixed ports, fall back to ephemeral DCR and keep invalid callbacks out', async () => {
   const ctl = new AbortController();
   const open = (ephemeral = false) =>

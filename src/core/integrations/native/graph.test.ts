@@ -68,7 +68,7 @@ it('L16 AC 27: known SharePoint sites browse only their returned drives', async 
     Response.json({ value: [] }),
   ]);
   expect((await native.execute(ctx, 'list_site_folder', { site: 'site-id' })).data).toEqual([
-    { externalId: 'drive:d:root', name: 'Documents', kind: 'drive' },
+    { externalId: 'drive:d:root', name: 'Documents', kind: 'drive', drive: 'd', item: 'root' },
   ]);
   expect(requests[0]?.url).toBe(root + '/sites/site-id/drives');
   expect(

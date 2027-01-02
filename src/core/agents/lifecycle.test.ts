@@ -192,7 +192,6 @@ describe('agents.duplicate (L10 §5.3)', () => {
         patch: {
           instructions: 'A second version of the instructions.',
           limits: { maxSteps: 90 },
-          temperature: 1.1,
         },
       },
       LOCAL,
@@ -203,7 +202,6 @@ describe('agents.duplicate (L10 §5.3)', () => {
       name: 'Rune copy',
       instructions: 'A second version of the instructions.',
       instructionsVersion: 1,
-      temperature: 1.1,
       limits: { maxSteps: 90 },
       modelId: updated.value.modelId,
     });

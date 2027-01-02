@@ -1,6 +1,6 @@
 import * as z from 'zod';
 import { createHash } from 'node:crypto';
-import { label, parse } from './validation';
+import { extra, label, parse } from './validation';
 import type { Client } from './request';
 import { findChannel } from './youtube';
 import { shopIdentity } from './shopify';
@@ -18,18 +18,18 @@ export async function signIn(c: Client) {
       return { externalId: calendar.id, name: calendar.summary, handle: calendar.id };
     }
     case 'microsoft': {
-      const drive = parse(
+      // The profile, not the drive: a person can have Outlook or Teams without a OneDrive.
+      const user = parse(
         z.object({
           id: label,
-          owner: z.object({ user: z.object({ id: label, displayName: label }) }),
+          displayName: extra(label),
+          mail: extra(label),
+          userPrincipalName: label,
         }),
-        (await c.json('/v1.0/me/drive')).data,
+        (await c.json('/v1.0/me?$select=id,displayName,mail,userPrincipalName')).data,
       );
-      return {
-        externalId: drive.owner.user.id,
-        name: drive.owner.user.displayName,
-        handle: drive.id,
-      };
+      const handle = user.mail ?? user.userPrincipalName;
+      return { externalId: user.id, name: user.displayName ?? handle, handle };
     }
     case 'youtube': {
       const unnamed = { externalId: c.accountId, name: 'YouTube', handle: c.accountId };

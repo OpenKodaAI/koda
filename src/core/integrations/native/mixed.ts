@@ -1,6 +1,6 @@
 import { pages } from './pages';
-import { parse } from './validation';
-import { all, pulls, bucket } from './bitbucket';
+import { extra, page as address, parse, words } from './validation';
+import { all, pulls, pullFacts, bucket } from './bitbucket';
 import { projects } from './vercel';
 import * as z from 'zod';
 import { identifier, label, identity, intercomHeaders } from './identity';
@@ -20,12 +20,32 @@ function respond(message_type: 'comment' | 'note') {
     ).data;
   });
 }
-const conversation = z.object({ id: identifier, state: label });
+const conversation = z.object({
+  id: identifier,
+  state: label,
+  title: extra(label),
+  read: extra(z.boolean()),
+  updated_at: extra(z.int()),
+  source: extra(
+    z.object({
+      subject: extra(words),
+      body: extra(words),
+      author: extra(z.object({ name: extra(label), email: extra(label) })),
+    }),
+  ),
+});
 export const intercomTools = {
   search_contacts: operation(
     z.strictObject({ email: z.email() }),
     z.object({
-      data: z.array(z.object({ id: identifier, name: label.nullish(), email: label.nullish() })),
+      data: z.array(
+        z.object({
+          id: identifier,
+          name: label.nullish(),
+          email: label.nullish(),
+          phone: extra(label),
+        }),
+      ),
     }),
     async (c, a) =>
       (
@@ -40,7 +60,18 @@ export const intercomTools = {
     z.object({
       data: z.union([
         z.array(z.never()).max(0),
-        z.object({ articles: z.array(z.object({ id: identifier, title: label })) }),
+        z.object({
+          articles: z.array(
+            z.object({
+              id: identifier,
+              title: label,
+              description: extra(words),
+              url: extra(address),
+              state: extra(label),
+              updated_at: extra(z.int()),
+            }),
+          ),
+        }),
       ]),
     }),
     async (c, a) =>
@@ -84,7 +115,22 @@ export const intercomTools = {
   reply: respond('comment'),
   add_note: respond('note'),
 };
-const deployment = z.object({ uid: label, name: label, state: label.optional() });
+const deployment = z.object({
+  uid: label,
+  name: label,
+  state: label.optional(),
+  projectId: extra(label),
+  target: extra(label),
+  created: extra(z.int()),
+  inspectorUrl: extra(address),
+  meta: extra(
+    z.object({
+      githubCommitRef: extra(label),
+      githubCommitSha: extra(label),
+      githubCommitMessage: extra(words),
+    }),
+  ),
+});
 export const vercelTools = {
   ...projects,
   list_deployments: operation(
@@ -121,7 +167,7 @@ export const vercelTools = {
   ),
 };
 const repo = { workspace: slug, repo: slug };
-const pr = z.object({ id: positive, title: label, state: label });
+const pr = z.object({ id: positive, title: label, state: label, ...pullFacts });
 export const bitbucketTools = {
   ...bucket,
   list_pull_requests: operation(z.strictObject(repo), z.array(pr), (c, a) => all(c, pulls(a), pr)),

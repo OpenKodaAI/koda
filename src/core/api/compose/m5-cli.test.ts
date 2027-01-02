@@ -1,14 +1,18 @@
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, it, vi, onTestFinished } from 'vitest';
 import { desktop, launchTestDb } from '../../../../test/fixtures/mcp-launch/testing';
-import { buildForgeCli, createForgeCli } from './m5-cli';
+import { buildForgeCli, createForgeCli, installFolders } from './m5-cli';
 
-function fixture() {
+function fixture(folders: (home: string) => string[] = () => []) {
   const t = launchTestDb();
   const spawn = vi.spyOn(t.mcpSpawner, 'spawn');
-  const source = { PATH: t.home, HOME: t.home, GH_TOKEN: 'fixture', NODE_OPTIONS: 'unsafe' };
-  const cli = createForgeCli(t, t.mcpSpawner, source, []);
+  const cli = createForgeCli(
+    t,
+    t.mcpSpawner,
+    { PATH: t.home, HOME: t.home, GH_TOKEN: 'fixture', NODE_OPTIONS: 'unsafe' },
+    folders(t.home),
+  );
   onTestFinished(async () => {
     await cli.close();
     t.close();
@@ -78,18 +82,6 @@ it.skipIf(process.platform === 'win32')(
 );
 
 it.skipIf(process.platform === 'win32')(
-  'L16 AC 11: finds a CLI where its installer writes it, without the search path of a shell',
-  async () => {
-    const f = fixture();
-    await f.install('echo found-fixture');
-    const source = { PATH: join(f.home, 'absent'), HOME: f.home };
-    const dock = createForgeCli(f, f.mcpSpawner, source, [f.home]);
-    onTestFinished(() => dock.close());
-    expect(await dock.cliToken('gh', 'github.com')).toBe('found-fixture');
-  },
-);
-
-it.skipIf(process.platform === 'win32')(
   'L16 AC 11: rejects empty, excessive, multiline and failed output without diagnostics',
   async () => {
     const f = fixture();
@@ -129,3 +121,29 @@ it.skipIf(process.platform === 'win32')(
     }
   },
 );
+
+it.skipIf(process.platform === 'win32')(
+  'L16 §5.1: finds a CLI of Homebrew although the app that Finder opened has a short PATH',
+  async () => {
+    const f = fixture((home) => [join(home, 'homebrew')]);
+    await mkdir(join(f.home, 'homebrew'));
+    await f.install('echo brew-fixture', 'homebrew/gh');
+    expect(await f.cliAvailable('gh', { kind: 'new' }, desktop)).toBe(true);
+    // What the PATH of the person names comes first.
+    await f.install('echo path-fixture');
+    expect(await f.cliToken('gh', 'github.com')).toBe('path-fixture');
+  },
+);
+
+it('L16 §5.1: knows where each system installs the CLI', () => {
+  const home = '/Users/maya';
+  expect(installFolders('darwin', { HOME: home })).toEqual([
+    '/opt/homebrew/bin',
+    '/usr/local/bin',
+    '/Users/maya/.local/bin',
+  ]);
+  expect(installFolders('linux', { HOME: home })).toContain('/home/linuxbrew/.linuxbrew/bin');
+  // Windows gives every app the whole PATH.
+  expect(installFolders('win32', { USERPROFILE: 'C:\\Users\\maya' })).toEqual([]);
+  expect(installFolders('darwin', {})).toEqual(['/opt/homebrew/bin', '/usr/local/bin']);
+});

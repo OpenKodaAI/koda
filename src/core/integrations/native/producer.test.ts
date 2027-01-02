@@ -27,7 +27,7 @@ const reads: [string, number, string, object, object, string, string, unknown][]
     1,
     'list_events',
     { calendar: 'primary', timeMin: '2026-01-01T00:00:00Z', timeMax: '2026-01-02T00:00:00Z' },
-    { items: [{ id: 'e', status: 'confirmed', description: github.token }] },
+    { items: [{ id: 'e', status: 'confirmed', creator: github.token }] },
     'https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=2026-01-01T00%3A00%3A00Z&timeMax=2026-01-02T00%3A00%3A00Z',
     'Bearer ',
     { items: [{ id: 'e', status: 'confirmed' }] },

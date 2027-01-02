@@ -266,6 +266,306 @@
     "showMore_other": "Mostrar mais {{count}}",
     "showLess": "Mostrar menos"
   },
+  "service": {
+    "outcome": {
+      "found": "Encontrou {{items}}",
+      "created": "Criou {{items}}",
+      "changed": "Alterou {{items}}",
+      "sent": "Enviou {{items}}",
+      "deleted": "Excluiu {{items}}"
+    },
+    "items": {
+      "message_one": "{{count}} mensagem",
+      "message_other": "{{count}} mensagens",
+      "event_one": "{{count}} evento",
+      "event_other": "{{count}} eventos",
+      "file_one": "{{count}} arquivo",
+      "file_other": "{{count}} arquivos",
+      "issue_one": "{{count}} item",
+      "issue_other": "{{count}} itens",
+      "page_one": "{{count}} página",
+      "page_other": "{{count}} páginas",
+      "design_one": "{{count}} design",
+      "design_other": "{{count}} designs",
+      "deployment_one": "{{count}} item",
+      "deployment_other": "{{count}} itens",
+      "alert_one": "{{count}} alerta",
+      "alert_other": "{{count}} alertas",
+      "payment_one": "{{count}} item",
+      "payment_other": "{{count}} itens",
+      "contact_one": "{{count}} contato",
+      "contact_other": "{{count}} contatos",
+      "product_one": "{{count}} produto",
+      "product_other": "{{count}} produtos",
+      "video_one": "{{count}} vídeo",
+      "video_other": "{{count}} vídeos",
+      "media_one": "{{count}} criação",
+      "media_other": "{{count}} criações",
+      "rows_one": "{{count}} linha",
+      "rows_other": "{{count}} linhas",
+      "resource_one": "{{count}} item",
+      "resource_other": "{{count}} itens",
+      "mixed_one": "{{count}} item",
+      "mixed_other": "{{count}} itens"
+    },
+    "atService_one": "Mais {{count}} no {{service}}",
+    "atService_other": "Mais {{count}} no {{service}}",
+    "open": "Abrir",
+    "openIn": "Abrir no {{service}}",
+    "join": "Entrar",
+    "copyLink": "Copiar link",
+    "linkCopied": "Link copiado",
+    "more": "Ações de {{title}}",
+    "allText": "Mostrar tudo",
+    "lessText": "Mostrar menos",
+    "to": "Para {{names}}",
+    "unread": "Não lida",
+    "allDay": "Dia inteiro",
+    "folder": "Pasta",
+    "due": "Vence em {{day}}",
+    "making": "Criando",
+    "attachments_one": "{{count}} anexo",
+    "attachments_other": "{{count}} anexos",
+    "morePeople_one": "+{{count}}",
+    "morePeople_other": "+{{count}}",
+    "events_one": "{{number}} evento",
+    "events_other": "{{number}} eventos",
+    "users_one": "{{number}} usuário",
+    "users_other": "{{number}} usuários",
+    "views_one": "{{number}} visualização",
+    "views_other": "{{number}} visualizações",
+    "likes_one": "{{number}} curtida",
+    "likes_other": "{{number}} curtidas",
+    "units_one": "{{count}} unidade",
+    "units_other": "{{count}} unidades",
+    "stock_one": "{{count}} em estoque",
+    "stock_other": "{{count}} em estoque",
+    "noStock": "Sem estoque",
+    "rowsOf_one": "{{shown}} de {{total}} linha",
+    "rowsOf_other": "{{shown}} de {{total}} linhas",
+    "media": {
+      "image": "Imagem",
+      "video": "Vídeo",
+      "audio": "Áudio",
+      "model": "3D"
+    },
+    "fact": {
+      "branch": "Branch",
+      "commit": "Commit",
+      "duration": "Levou",
+      "author": "Iniciado por",
+      "events": "Eventos",
+      "users": "Usuários",
+      "lastSeen": "Visto por último",
+      "email": "E-mail",
+      "phone": "Telefone",
+      "place": "Onde",
+      "owner": "Responsável"
+    },
+    "action": {
+      "reply": "Responder",
+      "send": "Enviar",
+      "archive": "Arquivar",
+      "comment": "Comentar",
+      "note": "Adicionar nota",
+      "complete": "Concluir",
+      "resolve": "Resolver",
+      "acknowledge": "Reconhecer",
+      "redeploy": "Publicar de novo",
+      "promote": "Promover",
+      "restart": "Reiniciar",
+      "share": "Compartilhar",
+      "accept": "Aceitar",
+      "decline": "Recusar",
+      "cancel": "Cancelar item",
+      "delete": "Excluir"
+    },
+    "done": {
+      "reply": "Você respondeu",
+      "send": "Você enviou",
+      "archive": "Você arquivou",
+      "comment": "Você comentou",
+      "note": "Você adicionou uma nota",
+      "complete": "Você concluiu",
+      "resolve": "Você resolveu",
+      "acknowledge": "Você reconheceu",
+      "redeploy": "Você publicou de novo",
+      "promote": "Você promoveu",
+      "restart": "Você reiniciou",
+      "share": "Você compartilhou",
+      "accept": "Você aceitou",
+      "decline": "Você recusou",
+      "cancel": "Você cancelou",
+      "delete": "Você excluiu"
+    },
+    "write": {
+      "reply": "Escreva uma resposta",
+      "comment": "Escreva um comentário",
+      "note": "Escreva uma nota",
+      "send": "Enviar",
+      "hint": "Vai para o {{service}} com a sua conta."
+    },
+    "confirm": {
+      "effect": "Isso acontece na hora no {{service}}, com a sua conta. Talvez não dê para desfazer.",
+      "send": "Enviar “{{title}}”?",
+      "redeploy": "Publicar “{{title}}” de novo?",
+      "promote": "Promover “{{title}}” para produção?",
+      "restart": "Reiniciar “{{title}}”?",
+      "decline": "Recusar “{{title}}”?",
+      "cancel": "Cancelar “{{title}}”?",
+      "delete": "Excluir “{{title}}”?"
+    },
+    "ask": {
+      "title": "“{{title}}”",
+      "named": "“{{title}}” ({{ref}})",
+      "message": {
+        "reply": {
+          "label": "Rascunhar resposta",
+          "text": "Responda a {{item}}: "
+        },
+        "sum": {
+          "label": "Resumir",
+          "text": "Resuma {{item}} e diga o que eu preciso fazer."
+        }
+      },
+      "event": {
+        "prepare": {
+          "label": "Me preparar",
+          "text": "Me prepare para {{item}}."
+        },
+        "move": {
+          "label": "Achar outro horário",
+          "text": "Ache outro horário para {{item}}."
+        }
+      },
+      "file": {
+        "sum": {
+          "label": "Resumir",
+          "text": "Resuma {{item}}."
+        },
+        "ask": {
+          "label": "Perguntar sobre isto",
+          "text": "Sobre {{item}}: "
+        }
+      },
+      "issue": {
+        "work": {
+          "label": "Trabalhar nisto",
+          "text": "Trabalhe em {{item}}."
+        },
+        "split": {
+          "label": "Dividir em passos",
+          "text": "Divida {{item}} em passos pequenos."
+        }
+      },
+      "page": {
+        "sum": {
+          "label": "Resumir",
+          "text": "Resuma {{item}}."
+        },
+        "update": {
+          "label": "Atualizar",
+          "text": "Atualize {{item}} com isto: "
+        }
+      },
+      "design": {
+        "build": {
+          "label": "Transformar em código",
+          "text": "Transforme {{item}} em código."
+        },
+        "review": {
+          "label": "Revisar",
+          "text": "Revise {{item}} e diga o que melhorar."
+        }
+      },
+      "deployment": {
+        "investigate": {
+          "label": "Investigar",
+          "text": "Investigue {{item}} e diga o que aconteceu."
+        },
+        "changes": {
+          "label": "Ver o que mudou",
+          "text": "Diga o que mudou em {{item}}."
+        }
+      },
+      "alert": {
+        "investigate": {
+          "label": "Investigar",
+          "text": "Investigue {{item}} e ache a causa."
+        },
+        "fix": {
+          "label": "Corrigir",
+          "text": "Corrija a causa de {{item}}."
+        }
+      },
+      "payment": {
+        "remind": {
+          "label": "Escrever um lembrete",
+          "text": "Escreva um lembrete gentil sobre {{item}}."
+        },
+        "explain": {
+          "label": "Explicar",
+          "text": "Explique {{item}}."
+        }
+      },
+      "contact": {
+        "write": {
+          "label": "Escrever uma mensagem",
+          "text": "Escreva uma mensagem para {{item}} sobre: "
+        },
+        "history": {
+          "label": "Resumir o histórico",
+          "text": "Resuma o nosso histórico com {{item}}."
+        }
+      },
+      "product": {
+        "describe": {
+          "label": "Melhorar a descrição",
+          "text": "Melhore a descrição de {{item}}."
+        },
+        "ask": {
+          "label": "Perguntar sobre isto",
+          "text": "Sobre {{item}}: "
+        }
+      },
+      "video": {
+        "ideas": {
+          "label": "Tirar ideias",
+          "text": "Me dê ideias de vídeos a partir de {{item}}."
+        },
+        "sum": {
+          "label": "Resumir",
+          "text": "Resuma {{item}}."
+        }
+      },
+      "media": {
+        "vary": {
+          "label": "Criar uma variação",
+          "text": "Crie uma variação de {{item}}: "
+        },
+        "ask": {
+          "label": "Perguntar sobre isto",
+          "text": "Sobre {{item}}: "
+        }
+      },
+      "rows": {
+        "chart": {
+          "label": "Criar um gráfico",
+          "text": "Crie um gráfico de {{item}}."
+        },
+        "explain": {
+          "label": "Explicar",
+          "text": "Explique o que {{item}} mostra."
+        }
+      },
+      "resource": {
+        "ask": {
+          "label": "Perguntar sobre isto",
+          "text": "Sobre {{item}}: "
+        }
+      }
+    }
+  },
   "stats": {
     "up": "Subiu",
     "down": "Caiu",

@@ -94,6 +94,29 @@ These steps extend M6 on a data folder with real use (ADR 0213).
   and the number on the icon go.
 - **M6, on screen.** Keep the conversation open in the focused window while the agent asks: no row and no
   notification. Switch to another application: the row is there.
+  Open every page of a connect dialog from Koda while signed in at that service, and compare it with the
+  text of its step and with [the sources](../research/integrations/setup-pages.md): the filled-in
+  values, the names of the buttons, and the redirect addresses. Nobody has done that yet. On macOS and
+  on Windows, copy the token there, come back and confirm that Koda connects without a press, and that
+  a text copied before the page was opened is not taken. Start the app from the Finder once and confirm
+  that it finds `gh` and `glab` of Homebrew.
+
+**Cards of services (L08 §9.4).** The tables were written from the documentation of the vendors, and
+nobody has compared them with a real answer. For each connected service let an agent run its most
+common read, and compare the card with the page of the service: title, people, times in your time
+zone, state, picture and link. Press every button once on a disposable item and look at the service.
+Magnific, Higgsfield and vidIQ do not document the form of their answers, and the names of the tools
+of Higgsfield come from a third party: compare `tools/list` with the catalogue first. Their tools use
+paid credits.
+
+**Microsoft.** Sign in with a work account and with a personal one. Confirm that the sign-in ends, that
+Microsoft asks only for the permissions that are on in Koda, and that a second account can be added.
+Read a mail with a file, answer it, accept an invitation, share a file, and answer a chat of Teams with
+the work account.
+
+**Blender.** Install the add-on with the line of the connect dialog and start its server in Blender.
+Confirm that the scene is read, that a script runs only after its permission is on, and that the
+package sends nothing to the internet while it runs.
 
 ## Code, terminals and installed CLIs
 

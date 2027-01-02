@@ -11,7 +11,7 @@ import { LEGS } from './transport';
 const MISSING: Record<string, (path: string) => boolean> = {
   mock: (path) => PHONE_ONLY.test(path),
 };
-const SERVED: Record<string, number> = { mock: 646, real: 652 };
+const SERVED: Record<string, number> = { mock: 648, real: 654 };
 const connections = new Set(Object.keys(connectionMeta));
 for (const leg of LEGS) {
   const missing = MISSING[leg.name];
@@ -28,7 +28,7 @@ for (const leg of LEGS) {
           contractVersion: CONTRACT_VERSION,
           client: { kind: 'dev', version: '1' },
         });
-        expect(Object.keys(meta)).toHaveLength(652);
+        expect(Object.keys(meta)).toHaveLength(654);
         expect(expected).toHaveLength(SERVED[leg.name] ?? 0);
         expect(m6.size).toBe(89);
         // `code.startGit` came later than the rest of the module (R5887).
@@ -38,13 +38,18 @@ for (const leg of LEGS) {
             .map(([name]) => name)
             .sort(),
         ).toEqual([...m6].filter((path) => path !== 'code.startGit').sort());
-        expect(connections.size).toBe(55);
+        expect(connections.size).toBe(57);
         expect(
           Object.entries(meta)
             .filter(([, m]) => m.since === '0.6')
             .map(([name]) => name)
             .sort(),
-        ).toEqual([...connections].sort());
+          // These came later (L16 §5.1.1, §5.14).
+        ).toEqual(
+          [...connections]
+            .filter((path) => path !== 'integrations.takeCopied' && path !== 'integrations.act')
+            .sort(),
+        );
         expect([...hello.capabilities].sort()).toEqual(expected);
       } finally {
         await backend.close();

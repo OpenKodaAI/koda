@@ -15,9 +15,11 @@ export type IntegrationHostService = Pick<
   IntegrationsService,
   'setAllowOnHosts' | 'authorizeHost' | 'revokeHostGrant' | 'confirmHostGrantRevoked'
 >;
+/** What the person clicks on the card of a service, which needs the messages too (L16 §5.14). */
+export type IntegrationActionService = Pick<IntegrationsService, 'act'>;
 export type IntegrationAccountService = Omit<
   IntegrationsService,
-  keyof IntegrationPolicyService | keyof IntegrationHostService
+  keyof IntegrationPolicyService | keyof IntegrationHostService | keyof IntegrationActionService
 >;
 
 export interface IntegrationCataloguePort {

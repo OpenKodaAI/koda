@@ -3,9 +3,17 @@ import { identifier, label } from './identity';
 import { operation, slug } from './operation';
 import { post } from './request';
 import { parse } from './identity';
+import { extra, page } from './validation';
 
 const token = z.string().min(1).max(2048).optional();
-const meeting = z.object({ id: identifier, topic: label.optional() });
+const meeting = z.object({
+  id: identifier,
+  topic: label.optional(),
+  start_time: extra(label),
+  duration: extra(z.int()),
+  join_url: extra(page),
+  share_url: extra(page),
+});
 function zoomList(kind: 'meetings' | 'recordings') {
   return operation(
     z.strictObject({ user: slug, next_page_token: token }),
@@ -38,7 +46,7 @@ function payload({ topic, start_time, duration, invitees }: z.infer<typeof creat
 export const zoomTools = {
   get_meeting: operation(
     z.strictObject({ meetingId }),
-    meeting.extend({ start_time: label.optional(), duration: z.int().optional() }),
+    meeting,
     async (c, a) => (await c.json('/v2/meetings/' + a.meetingId)).data,
   ),
   get_transcript: operation(

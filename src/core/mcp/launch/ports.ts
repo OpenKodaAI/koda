@@ -20,6 +20,8 @@ export interface AccountBinding {
   draft: McpServerDraft;
   headers: Headers;
   env: Record<string, string>;
+  /** Variables of the catalogue. They are no credentials, so nothing masks them in an answer. */
+  settings?: Readonly<Record<string, string>> | undefined;
   integrity?: string | undefined;
   secretUrl?: string | undefined;
 }

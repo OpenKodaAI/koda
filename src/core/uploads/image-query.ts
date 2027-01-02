@@ -8,6 +8,7 @@ const imageFields = [
   ['link', '', 'image'],
   ['link', '', 'favicon'],
   ['file', '', 'blobId'],
+  ['service', 'items', 'image'],
 ] as const;
 
 function slots(filter: string) {

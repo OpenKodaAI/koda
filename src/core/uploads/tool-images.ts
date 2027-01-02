@@ -1,10 +1,13 @@
 /** The tools that give the model a picture (L08 §5.10, L23 §3.2). */
 const ACTION_NAMES = ['browser_screenshot', 'computer'];
 const NAMES = ['read_file', ...ACTION_NAMES];
-export const isPictureTool = (name: string) => NAMES.includes(name);
+/** A tool of an MCP server or an integration has the name of its server first (L15 §5.7). */
+const isConnected = (name: string) => name.includes('__');
+export const isPictureTool = (name: string) => NAMES.includes(name) || isConnected(name);
 /** Names for a statement. They are constants, so nothing has to be bound. */
 const list = (names: readonly string[]) => `(${names.map((name) => `'${name}'`).join(',')})`;
-export const PICTURE_TOOLS = list(NAMES);
+export const pictureTool = (column: string) =>
+  `(${column} in ${list(NAMES)} or instr(${column},'__')>0)`;
 /** Those of an action in the browser or on the screen. */
 export const ACTION_TOOLS = list(ACTION_NAMES);
 
@@ -19,7 +22,7 @@ export const visibleToolImages = `select i.blob_id,i.step_id,i.ord,c.session_id,
  join messages m on m.id=s.message_id and m.session_id=s.session_id and m.run_id=s.run_id
  join conversations d on d.id=m.conversation_id and d.id=r.conversation_id
  join blob_refs b on b.blob_id=i.blob_id and b.owner_kind='tool_result' and b.owner_id=i.step_id
- where c.tool_name in ${PICTURE_TOOLS} and c.status='done' and c.resolution is null
+ where ${pictureTool('c.tool_name')} and c.status='done' and c.resolution is null
  and s.kind='tool' and s.status='done' and d.deleted_at is null
  and m.author_kind='agent' and m.author_agent_id=c.agent_id
  and m.branch='current' and m.status not in ('deleted','superseded')`;

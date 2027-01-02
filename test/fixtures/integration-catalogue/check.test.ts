@@ -12,9 +12,9 @@ import {
 } from '../../../src/core/integrations/catalogue';
 import { IntegrationAccountViewSchema } from '../../../src/contracts/entities/integrations';
 
-it('L16 AC 14 checks all 39 vendor records offline without claiming an authenticated smoke', async () => {
+it('L16 AC 14 checks all 43 vendor records offline without claiming an authenticated smoke', async () => {
   const result = await checkIntegrations(baseline);
-  expect(result.entries).toHaveLength(39);
+  expect(result.entries).toHaveLength(43);
   expect(result.failures).toEqual([]);
   expect(
     result.entries

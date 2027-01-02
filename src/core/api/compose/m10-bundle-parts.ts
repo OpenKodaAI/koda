@@ -25,7 +25,7 @@ import type { Kernel } from './types';
  */
 
 /** The columns of an agent `a` and of its instructions `v`. */
-export const AGENT_COLUMNS = `a.name, a.role, a.temperature, a.max_output_tokens, a.compact_policy,
+export const AGENT_COLUMNS = `a.name, a.role, a.max_output_tokens, a.compact_policy,
     a.task_limit, a.max_steps_per_run, a.max_run_minutes, a.browser_profile,
     v.text as instructions`;
 export const AGENT_TEXT = `left join agent_instruction_versions v on v.agent_id = a.id
@@ -36,7 +36,6 @@ export const AgentColumns = z.object({
   effort: ReasoningEffortSchema.nullable(),
   name: z.string(),
   role: z.string(),
-  temperature: z.number().nullable(),
   max_output_tokens: z.int().nullable(),
   compact_policy: z.string(),
   task_limit: z.int(),
@@ -98,13 +97,12 @@ export function bundleParts(k: Kernel, deps: BundlePartsDeps) {
     row: AgentRow,
     permissionMode: RunBundleV1['agent']['permissionMode'],
   ): Omit<RunBundleV1['agent'], 'runtime'> {
-    const { agent_id: id, name, role, temperature, max_output_tokens: longest, effort } = row;
+    const { agent_id: id, name, role, max_output_tokens: longest, effort } = row;
     return {
       ...{ id, name, role, instructions: row.instructions ?? '' },
       locale: languages.agents(),
       timeZone: resolveZone(setting('timezone') ?? 'auto', k.clock.zone()),
       userName: profile.get()?.name ?? '',
-      ...(temperature === null ? {} : { temperature }),
       ...(longest === null ? {} : { maxOutputTokens: longest }),
       compactPolicy: row.compact_policy === 'off' ? 'off' : 'auto',
       ...(effort === null ? {} : { effort }),

@@ -2,7 +2,7 @@ import type { VendorWrites } from '../../work/intake';
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { hostname } from 'node:os';
-import type { ContextModule } from '../../context';
+import type { ContextModule, ContextResources } from '../../context';
 import { createCompactions, familyOfBrand, resolveAutoCompact } from '../../context';
 import type { CatalogueModule } from '../../catalogue';
 import type { EgressRequest, EngineRuns } from '../../engine';
@@ -108,7 +108,8 @@ export function buildRunner(
     usage: UsageLedger;
     context: ContextModule;
     content: ReturnType<typeof buildContent>;
-    libraries: ReturnType<typeof buildLibraries>['resources'];
+    libraries: ReturnType<typeof buildLibraries>['resources'] &
+      Pick<ContextResources, 'references' | 'done'>;
     /** On a host the desktop knows what an agent remembers (L24b §5.19). */
     reads?: HostReads['resources'];
     connectedSearch?: Parameters<typeof webTools>[1]['connectedSearch'];

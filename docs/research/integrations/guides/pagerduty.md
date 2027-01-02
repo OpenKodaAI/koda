@@ -8,7 +8,7 @@ Review the connection methods in order. `oauth-mcp`, `byo-oauth`, `token` (Autho
 
 ## Your own app
 
-The dialog leads through these steps and fills in the values.
+The dialog has a shorter form of these steps, with the page to open and the values to copy.
 
 1. In PagerDuty, open “Integrations”, “Developer Tools”, “App Registration” and select “New App”. This needs a manager, an admin or the owner of the account.
 2. Add “OAuth” to the app, choose “Scoped OAuth” and select these permissions.

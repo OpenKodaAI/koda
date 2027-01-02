@@ -5,7 +5,7 @@ import type {
 import type { ConnectMode, ConnectMethod } from '@koda/contracts/entities/integrations';
 import type { ConnectionCaller } from '@koda/contracts/rpc/connection-service';
 import type { MessageRef } from '@koda/contracts/errors';
-import { integrationFields, missingClient, setupSteps } from '@koda/contracts/integration-fields';
+import { integrationFields, missingClient, setupOf } from '@koda/contracts/integration-fields';
 import type { IntegrationCatalogueDeps } from './ports';
 
 export function pathDelivery(row: IntegrationEntry, method: IntegrationAuthMethod) {
@@ -59,13 +59,12 @@ export function methodsFor(
         available: !reason,
         guideUrl: auth.guideUrl,
         fields: integrationFields(row.id, auth),
+        ...setupOf(row, auth),
       };
       if (reason) method.reason = reason;
       else if (row.verifiedMethod === index) method.preferred = true;
       if ('manifest' in auth && auth.manifest) method.manifest = auth.manifest;
       if ('scopes' in auth && auth.scopes) method.scopes = [...auth.scopes];
-      const setup = setupSteps(auth, row.scopes);
-      if (setup) method.setup = setup;
       return method;
     }),
   );

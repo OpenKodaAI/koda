@@ -56,14 +56,16 @@ Microsoft takes the same address with `localhost` in place of `127.0.0.1`.
 5. Publish the app and ask for verification. Until then only the test users of the project can sign in.
    The restricted scopes of Gmail and of Drive need Google's security assessment too.
 
-### Microsoft (`microsoft`): OneDrive and SharePoint
+### Microsoft (`microsoft`): Outlook, Teams, OneDrive and SharePoint
 
 1. In [Microsoft Entra](https://entra.microsoft.com/) open “App registrations” and create one for “Any
    Entra ID Tenant + Personal Microsoft accounts”.
 2. Add the platform for mobile and desktop applications (“Public client/native”) with the redirect
-   `http://localhost:47613/oauth/callback`. Entra ignores the port of `localhost`, so one is enough.
-3. Add the delegated permissions `Files.Read.All`, `Sites.Read.All` and `offline_access`, and
-   `Files.ReadWrite.All` for writing.
+   `http://localhost/oauth/callback`. Entra ignores the port of `localhost`, so one is enough.
+3. Koda asks for the delegated permissions at the sign-in, so the registration needs no list of them. All
+   that the build can ask for: `User.Read`, `offline_access`, `Files.Read.All`, `Files.ReadWrite.All`,
+   `Sites.Read.All`, `Mail.Read`, `Mail.ReadWrite`, `Mail.Send`, `Calendars.Read`, `Calendars.ReadWrite`,
+   `Chat.Read` and `ChatMessage.Send`.
 4. Copy the application (client) ID. There is no secret.
 5. Verify the publisher. An administrator of a work tenant may still have to agree.
 

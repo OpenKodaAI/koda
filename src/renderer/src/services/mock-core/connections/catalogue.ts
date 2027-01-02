@@ -7,7 +7,9 @@ import type {
   IntegrationAccountView,
 } from '@koda/contracts/entities/integrations';
 import { summarizeAccounts } from '../../../domain/integration-summary';
+import { creativeTools } from '../../../mocks/creative-tools';
 import { integrations } from '../../../mocks/integrations';
+import { microsoft } from '../../../mocks/microsoft';
 import { fixtureId, fail } from '../kernel';
 
 import type { connectionChoices } from '@koda/contracts/integration-fields';
@@ -27,20 +29,7 @@ export type Entry = {
 };
 export function seedCatalogue(demo: boolean) {
   const entries = new Map<string, Entry>();
-  const rows: typeof integrations = [
-    ...integrations,
-    {
-      id: 'microsoft',
-      brand: 'microsoft',
-      name: 'Microsoft',
-      category: 'productivity',
-      description: 'OneDrive and SharePoint',
-      accounts: [],
-      scopes: [],
-      status: 'available',
-      agentIds: [],
-    },
-  ];
+  const rows = [...integrations, microsoft, ...creativeTools];
   for (const row of rows) {
     const { id, name, brand, category, description } = row;
     const { kind, auth, sites, multiAccount, delivery: stage } = metadata(id);

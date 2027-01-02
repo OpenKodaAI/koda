@@ -53,6 +53,8 @@ type Handlers = {
 };
 
 const OK = { ok: true } as const;
+/** No credential is longer, and an expression is never run over more. */
+const MATCH_LIMIT = 8_192;
 
 /**
  * Main's answers to every M1 Core → main call (L01 §3.6). Params arrive validated by the
@@ -158,6 +160,11 @@ export function createBridgeHandlers(deps: {
         });
       });
       return Promise.resolve(OK);
+    },
+    async 'os.clipboardMatch'({ shape }) {
+      const text = (await host.clipboard.read()).trim();
+      const fits = text.length <= MATCH_LIMIT && new RegExp(`^(?:${shape})$`).test(text);
+      return { text: fits ? text : null };
     },
     'os.setLoginItem': ({ openAtLogin }) => Promise.resolve(host.setLoginItem(openAtLogin)),
     'os.getLoginItem': () => Promise.resolve({ openAtLogin: host.getLoginItem() }),

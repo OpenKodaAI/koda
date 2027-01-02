@@ -72,7 +72,6 @@ function insert(
       permissions: { ...defaultPermissions(ctx), mode: 'ask' },
       extra: {
         fallback_model_id: s.models.fallback?.modelId ?? null,
-        temperature: brain.temperature,
         max_output_tokens: brain.maxOutputTokens,
         compact_policy: brain.autoCompact,
         memory_enabled: Number(brain.memoryEnabled),

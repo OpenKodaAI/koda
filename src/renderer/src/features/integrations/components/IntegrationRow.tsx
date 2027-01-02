@@ -15,7 +15,7 @@ function useRowAction(integration: CatalogueItem) {
   const navigate = useNavigate();
   const text = useCatalogText();
 
-  const { openConnect, setMcpDialogOpen } = useIntegrations();
+  const { signIn, setMcpDialogOpen } = useIntegrations();
 
   const { id, kind, accounts, available } = integration;
   const broken = accounts.find((row) => row.status !== 'connected');
@@ -33,7 +33,7 @@ function useRowAction(integration: CatalogueItem) {
       setMcpDialogOpen(true, id);
       return;
     }
-    openConnect(id, broken ? { kind: 'reconnect', accountId: broken.id } : { kind: 'new' });
+    signIn(id, broken ? { kind: 'reconnect', accountId: broken.id } : { kind: 'new' });
   };
   const label = link
     ? t('core.webhooks')

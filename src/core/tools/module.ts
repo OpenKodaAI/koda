@@ -16,7 +16,7 @@ import { imageForStep, type FileMedia, type ToolImageRequest } from './files/med
 import type { OutputOwner } from './files/output';
 import { createReadLedger, fileTools } from './files/catalogue';
 import { createJobManager, type JobManager } from './jobs/jobs';
-import { toolSearchTool } from './meta/tool-search';
+import { loadConnections, toolSearchTool } from './meta/tool-search';
 import {
   createToolPipeline,
   type Pipeline,
@@ -108,6 +108,11 @@ export interface ToolsModule {
   /** M9: the tools of a page and of the screen (L23 §3.2), made by `core/computer`. */
   registerComputer(specs: readonly AnyToolSpec[]): void;
   toolImage(input: ToolImageRequest): ReturnType<typeof imageForStep>;
+  /** The tools of connections that the message of a run names (L19 §5.1.2), by connection. */
+  connections(
+    run: { runId: string; sessionId: string; agentId: string },
+    origins: readonly string[],
+  ): ReadonlyMap<string, readonly string[]>;
   results: ResultStore;
   jobs: JobManager;
   facade: ToolsFacade;
@@ -184,6 +189,8 @@ export function createToolsModule(deps: ToolsModuleDeps): ToolsModule {
     async toolImage(input) {
       return output ? imageForStep(output, input) : undefined;
     },
+    connections: (run, origins) =>
+      loadConnections({ db: deps.db, registry, log }, { ...run, clock: deps.clock }, origins),
     registerForge(forge, git, policy, wait) {
       for (const spec of forgeTools(forge(git, policy, wait))) registry.register(spec);
       registry.sync();

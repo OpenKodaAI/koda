@@ -38,7 +38,7 @@ async function signIn(secret: string | undefined) {
 const stored = () =>
   f.t.db.conn.prepare("select id from secrets where owner_kind='mcp' and owner_id glob 'oac_*'");
 
-it('L16 AC 50: an app with a secret of its own shows it at the token endpoint, and keeps it in the vault', async () => {
+it('L16 AC 57: an app with a secret of its own shows it at the token endpoint, and keeps it in the vault', async () => {
   expect(await signIn('first-value')).toContain('first-value');
   expect(stored().all()).toHaveLength(1);
   const row = f.t.db.conn.prepare('select * from mcp_oauth_clients').all();
@@ -51,7 +51,7 @@ it('L16 AC 50: an app with a secret of its own shows it at the token endpoint, a
   expect(again).not.toContain('first-value');
   expect(stored().all()).toHaveLength(1);
 });
-it('L16 AC 50: an app that only has a public id stays a public client', async () => {
+it('L16 AC 57: an app that only has a public id stays a public client', async () => {
   expect(await signIn(undefined)).not.toMatch(/client_secret/);
   expect(stored().all()).toHaveLength(0);
 });

@@ -310,8 +310,8 @@ function Inputs() {
               getValueText={(value) => efforts[value]?.label ?? String(value)}
             />
           </Field>
-          <Field label={`Temperature · ${volume}`}>
-            <Slider aria-label="Temperature" value={volume} onValueChange={setVolume} />
+          <Field label={`Volume · ${volume}`}>
+            <Slider aria-label="Volume" value={volume} onValueChange={setVolume} />
           </Field>
         </div>
       </Specimen>

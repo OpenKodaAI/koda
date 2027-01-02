@@ -13,6 +13,7 @@ export { chosenMode, type ChosenMode } from './conversations/chosen-mode';
 export { CHANNEL_TURN } from './prompts/channel';
 export { joinConversation, type JoinInput } from './channels/join';
 export type { AskedCall, AskedCalls, Channels, HowItRuns } from './channels';
+export { namedThings } from './channels/mentions';
 export { handoffOf } from './channels/handoff';
 export type { ChannelLimits, ChannelsDeps, ListeningCall } from './channels/ports';
 export { createCliEngine, type CliEngine } from './cli';

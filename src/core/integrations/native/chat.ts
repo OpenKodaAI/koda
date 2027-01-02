@@ -1,7 +1,7 @@
 import * as z from 'zod';
 import { KodaError } from '../../kernel';
 import { invalid, unavailable } from './auth';
-import { identifier, label, parse } from './validation';
+import { extra, identifier, label, page, parse } from './validation';
 import { operation } from './operation';
 import { post, type Client } from './request';
 
@@ -108,7 +108,19 @@ const discordSend = operation(
 export const discordTools = {
   read_messages: operation(
     z.strictObject({ channel: snowflake }),
-    z.array(z.object({ id: identifier, content: z.string().max(8192) })),
+    z.array(
+      z.object({
+        id: identifier,
+        content: z.string().max(8192),
+        timestamp: extra(label),
+        author: extra(z.object({ username: extra(label), global_name: extra(label) })),
+        attachments: extra(
+          z.array(
+            z.object({ filename: extra(label), url: extra(page), content_type: extra(label) }),
+          ),
+        ),
+      }),
+    ),
     async (c, a) => (await c.json(`${DISCORD_API}/channels/${a.channel}/messages`)).data,
   ),
   list_guilds: operation(

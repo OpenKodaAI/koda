@@ -138,7 +138,7 @@ it('L28 §5.4 reports the complete context and storage surface on both legs', ()
 
 it('L28 §5.4 identifies every M5 cell without credit for absent or unread procedures', () => {
   expect(m5).toEqual(new Set(Object.keys(connectionMeta)));
-  expect(m5.size).toBe(55);
+  expect(m5.size).toBe(57);
   for (const row of coverageRows(m5, [])) {
     expect(row.mock.m5 && row.real.m5).toBe(true);
     expect(answered(row.mock) || answered(row.real)).toBe(false);

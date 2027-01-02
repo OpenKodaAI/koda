@@ -6,7 +6,7 @@ own documentation, with unauthenticated GET requests only. No client was registe
 so a row says what a vendor publishes, not that a real account was connected. The metadata is in the
 [snapshot](discovery.json). The rules are in
 [L16 §5.1 to §5.3.1](../../spec/logic/L16-integrations-accounts.md) and
-[ADR 0206](../../adr/0206-sign-in-that-a-person-can-finish.md).
+[ADR 0218](../../adr/0218-sign-in-that-a-person-can-finish.md).
 
 DCR is dynamic client registration (RFC 7591), CIMD a client id metadata document. “Secret” in the DCR
 column means that the vendor registers only clients that get a secret, which stays in the vault. Every

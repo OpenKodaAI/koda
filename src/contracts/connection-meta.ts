@@ -97,6 +97,7 @@ export const connectionMeta = {
   'integrations.get': { ...inventory, topics: integration },
   'integrations.listActivity': { ...inventory, topics: integration },
   'integrations.connectMethods': { ...query, access: 'local-only', topics: integration },
+  'integrations.takeCopied': { ...local, since: '0.12', sensitive: true },
   'integrations.startConnect': { ...local, sensitive: true },
   'integrations.cancelConnect': local,
   'integrations.nameAccount': local,
@@ -112,5 +113,6 @@ export const connectionMeta = {
   'integrations.revokeHostGrant': local,
   'integrations.confirmHostGrantRevoked': local,
   'integrations.checkAccount': manage,
+  'integrations.act': { ...manage, since: '0.12', scope: 'chat' },
   'integrations.connectFlow': { ...localStream, sensitive: true },
 } as const satisfies Record<string, ProcedureMeta>;

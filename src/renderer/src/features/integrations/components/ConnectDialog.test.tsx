@@ -118,7 +118,7 @@ async function pressOutside(user: ReturnType<typeof userEvent.setup>) {
   if (!scrim) throw new Error('no scrim');
   await user.pointer({ keys: '[MouseLeft]', target: scrim });
 }
-it('L16 AC 41: a click beside the dialog does not end a sign-in that waits in the browser', async () => {
+it('L16 AC 48: a click beside the dialog does not end a sign-in that waits in the browser', async () => {
   api.open.mockResolvedValueOnce({ flowId: 'waiting-flow' });
   const user = userEvent.setup({ pointerEventsCheck: 0 });
   render(<ConnectDialog />);
@@ -132,7 +132,7 @@ it('L16 AC 41: a click beside the dialog does not end a sign-in that waits in th
     expect(api.run).toHaveBeenCalledWith('integrations.cancelConnect', { flowId: 'waiting-flow' }),
   );
 });
-it('L16 AC 41: with nothing at work a click beside the dialog closes it', async () => {
+it('L16 AC 48: with nothing at work a click beside the dialog closes it', async () => {
   const user = userEvent.setup({ pointerEventsCheck: 0 });
   render(<ConnectDialog />);
   await pressOutside(user);
@@ -143,7 +143,7 @@ it.each([
   ['mcp.oauth_exchange_failed', 'invalid_client', /client ID or the secret/],
   ['mcp.oauth_exchange_failed', 'something_new', /did not complete it/],
   ['mcp.oauth_timed_out', undefined, /not finished in time/],
-])('L16 AC 42: %s with reason %s says which step failed', async (code, reason, text) => {
+])('L16 AC 49: %s with reason %s says which step failed', async (code, reason, text) => {
   api.open.mockResolvedValueOnce({ flowId: 'failing-flow' });
   const user = userEvent.setup();
   render(<ConnectDialog />);

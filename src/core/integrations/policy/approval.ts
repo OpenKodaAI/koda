@@ -22,7 +22,7 @@ function fromDefinition(row: Definition, readOnly: boolean) {
 }
 export function reviewed(
   deps: RoutingDeps,
-  tool: PolicyTool,
+  tool: Omit<PolicyTool, 'agentId'>,
   accountId: string,
   policy: IntegrationClassification,
 ) {

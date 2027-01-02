@@ -8,7 +8,7 @@ Review the connection methods in order. `cli`, `device`, `token` (PRIVATE-TOKEN)
 
 ## Your own app
 
-The dialog leads through these steps and fills in the values.
+The dialog has a shorter form of these steps, with the page to open and the values to copy.
 
 1. Open your GitLab applications and add a new one. Koda does not use the redirect URI, so any address works. [gitlab.com](https://gitlab.com/-/user_settings/applications)
 2. Clear “Confidential” and select these permissions.

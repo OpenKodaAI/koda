@@ -33,6 +33,18 @@ export function integrationsRoutes(
             service.connectMethods(input, { ...context, signal: context.stream?.signal ?? signal })
         : notImplemented('integrations.connectMethods'),
     ),
+    takeCopied: os.integrations.takeCopied.handler(
+      service
+        ? ({ input, context, signal }) =>
+            service.takeCopied(input, { ...context, signal: context.stream?.signal ?? signal })
+        : notImplemented('integrations.takeCopied'),
+    ),
+    act: os.integrations.act.handler(
+      service
+        ? ({ input, context, signal }) =>
+            service.act(input, { ...context, signal: context.stream?.signal ?? signal })
+        : notImplemented('integrations.act'),
+    ),
     startConnect: os.integrations.startConnect.handler(
       service
         ? ({ input, context, signal }) => {

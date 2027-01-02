@@ -84,6 +84,7 @@ import { installsOnHosts } from './20261231000600_installs_on_hosts';
 import { owedRewinds } from './20261231000700_owed_rewinds';
 import { seenSwitches } from './20261231000800_seen_switches';
 import { remoteLifetime } from './20270101000100_remote_lifetime';
+import { agentsDropTemperature } from './20270102000000_agents_drop_temperature';
 import { integrationMethodOrder } from './20270102000100_integration_method_order';
 import { engineChatModes } from './20270102000200_engine_chat_modes';
 import { codePlainFolders } from './20270102000300_code_plain_folders';
@@ -185,6 +186,7 @@ export const MIGRATIONS: readonly Migration[] = [
   seenSwitches,
   streamingMessages,
   remoteLifetime,
+  agentsDropTemperature,
   integrationMethodOrder,
   engineChatModes,
   codePlainFolders,

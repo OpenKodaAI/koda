@@ -8,7 +8,7 @@ Review the connection methods in order. `oauth-pkce`, `byo-oauth`.
 
 ## Your own app
 
-The dialog leads through these steps and fills in the values.
+The dialog has a shorter form of these steps, with the page to open and the values to copy.
 
 1. Open Google’s setup page for personal use, signed in with the account that you want to connect. Choose or create a project. [console.cloud.google.com](https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=desktop&isAgent=true)
 2. Keep “Desktop app” as the application type, name the client “Koda” and continue.

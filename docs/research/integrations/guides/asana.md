@@ -8,7 +8,7 @@ Review the connection methods in order. `byo-oauth`.
 
 ## Your own app
 
-The dialog leads through these steps and fills in the values.
+The dialog has a shorter form of these steps, with the page to open and the values to copy.
 
 1. Open your Asana apps, select “Create new app” and choose “MCP app”. [app.asana.com](https://app.asana.com/0/my-apps)
 2. Under “OAuth”, add these redirect URLs.

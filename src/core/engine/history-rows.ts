@@ -83,7 +83,9 @@ export function writeMessage(
   if (
     message.attachments?.length ||
     message.blocks.some(
-      (b) => ('blobId' in b && b.blobId) || ['cards', 'link', 'links', 'images'].includes(b.type),
+      (b) =>
+        ('blobId' in b && b.blobId) ||
+        ['cards', 'link', 'links', 'images', 'service'].includes(b.type),
     )
   ) {
     if (!ctx.attachments) invalidHistory();

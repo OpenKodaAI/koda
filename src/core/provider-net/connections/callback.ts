@@ -10,7 +10,7 @@ export async function bindOAuthCallback(
   port: number,
   state: string,
   signal: AbortSignal,
-  name: '127.0.0.1' | 'localhost' = '127.0.0.1',
+  host: '127.0.0.1' | 'localhost' = '127.0.0.1',
 ): Promise<OAuthCallback | null> {
   let finish: (result: URLSearchParams | null) => void = () => {};
   const callback = new Promise<URLSearchParams | null>((resolve) => {
@@ -65,7 +65,7 @@ export async function bindOAuthCallback(
   });
   const address = server.address();
   if (!ready || typeof address !== 'object' || !address) return null;
-  uri = 'http://' + name + ':' + address.port + '/oauth/callback';
+  uri = 'http://' + host + ':' + address.port + '/oauth/callback';
   signal.addEventListener('abort', close, { once: true });
   if (signal.aborted) close();
   return { uri, ephemeral: port === 0, callback, close };

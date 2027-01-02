@@ -1,4 +1,4 @@
-# 0206. Sign-in that a person can finish
+# 0218. Sign-in that a person can finish
 
 ## Context
 
@@ -16,9 +16,10 @@ An id that Koda invents fails at the vendor, and the person sees only the vendor
 1. The browser is first wherever the vendor takes it. The review of 2 January 2027
    (`docs/research/integrations/sign-in-review.md`) says what each vendor takes. Trello uses its
    official MCP server, Hugging Face its OAuth server, Intercom its European server.
-2. The dialog offers only what works. Everything else is a sentence that names what is missing.
-3. Where a vendor wants an app, the catalogue holds the steps to one as data, and the Core fills in the
-   redirects and scopes that the sign-in will send. The steps end in the browser.
+2. The dialog offers only what works (L16 §5.1, R5820). When nothing does, one sentence names what is
+   missing.
+3. Where a vendor wants an app, the dialog leads to one with the steps of L16 §5.1.1, and the redirects
+   and scopes are those that the sign-in will send. The steps end in the browser.
 4. Whoever builds or runs Koda can supply the ids of registered apps in a file. The bundled file has
    none.
 5. “Not verified” is a fact for the maintainers. A person reads it after an attempt failed, with a

@@ -25,7 +25,6 @@ export interface AgentView extends Agent, AgentRuntimeView {
   state: CoreAgent['state'];
   fallbackModelId: string | null;
   /** Null = provider default (L10 §2). */
-  temperature: number | null;
   /** Null = model default. */
   maxOutputTokens: number | null;
   autoCompact: boolean;
@@ -111,7 +110,6 @@ export function toAgentView(
     createdAt: row.createdAt,
     ...(stats ? { stats } : {}),
     fallbackModelId: row.fallbackModelId ? legacyModelId(row.fallbackModelId) : row.fallbackModelId,
-    temperature: row.temperature,
     maxOutputTokens: row.maxOutputTokens,
     autoCompact: row.autoCompact === 'auto',
     limits: row.limits,
@@ -224,7 +222,6 @@ export function agentPatch(draft: AgentView, changed: readonly string[]): AgentP
     'description',
     'mascot',
     'memoryEnabled',
-    'temperature',
     'maxOutputTokens',
   ] as const) {
     if (has(key)) Object.assign(patch, { [key]: draft[key] });

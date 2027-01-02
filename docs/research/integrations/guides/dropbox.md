@@ -8,7 +8,7 @@ Review the connection methods in order. `oauth-pkce`, `byo-oauth`.
 
 ## Your own app
 
-The dialog leads through these steps and fills in the values.
+The dialog has a shorter form of these steps, with the page to open and the values to copy.
 
 1. Open the Dropbox App Console and create an app with “Scoped access” and “Full Dropbox”. [www.dropbox.com](https://www.dropbox.com/developers/apps)
 2. On the “Permissions” tab, select these and submit.

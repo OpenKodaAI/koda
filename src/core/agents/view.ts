@@ -111,7 +111,6 @@ export function summaryOf(
     effort: row.effort,
     fallbackModelId: row.fallback_model_id,
     fallbackAllowCrossing: row.fallback_allow_crossing === 1,
-    temperature: row.temperature,
     maxOutputTokens: row.max_output_tokens,
     autoCompact: row.compact_policy,
     memoryEnabled: row.memory_enabled === 1,

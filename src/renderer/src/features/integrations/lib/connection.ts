@@ -115,14 +115,15 @@ export async function openConnection(
   method: ConnectMethod,
   form: HTMLFormElement,
   signal?: AbortSignal,
-  database?: PostgresDraft,
+  { database, secretFormId: taken }: { database?: PostgresDraft; secretFormId?: SecretFormId } = {},
 ) {
   requireOpen(signal);
   if (!supported(method, id)) throw new KodaError('rpc.invalid_input');
   const privateFields = method.fields?.filter((field) => field.secret) ?? [];
   const input = id === 'postgres' ? databaseOptions(database) : publicOptions(form, privateFields);
   const purpose = method.type === 'byo-oauth' ? 'integrations.client' : 'integrations.connect';
-  const secretFormId = await submitSecrets(id, purpose, privateFields, form, signal);
+  // What the Core took from the clipboard is in its form already (L16 §5.1.1).
+  const secretFormId = taken ?? (await submitSecrets(id, purpose, privateFields, form, signal));
   if (secretFormId) input.secretFormId = secretFormId;
   try {
     requireOpen(signal);

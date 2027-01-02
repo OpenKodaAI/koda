@@ -14,6 +14,7 @@ describe('integration UI state', () => {
     ).toEqual([
       'connectId',
       'connectMode',
+      'direct',
       'drawerId',
       'focusAccountId',
       'logId',

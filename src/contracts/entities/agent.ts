@@ -64,8 +64,6 @@ export const AgentSummarySchema = z.object({
   effort: ReasoningEffortSchema,
   fallbackModelId: ModelRef.nullable(),
   fallbackAllowCrossing: z.boolean(),
-  /** Null = provider default. */
-  temperature: z.number().nullable(),
   /** Null = model default capped at 16 000. */
   maxOutputTokens: z.number().int().nullable(),
   autoCompact: CompactPolicySchema,

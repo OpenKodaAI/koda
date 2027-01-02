@@ -83,23 +83,22 @@ function local(
       env: {},
       headers: new Headers(),
     };
-  if (
-    item.kind === 'system' ||
-    item.kind === 'binary' ||
-    method.type !== 'connection-string' ||
-    !item.envKey ||
-    item.envKey !== method.envKey
-  )
-    throw unavailable();
-  return {
-    draft: {
-      ...base,
-      launch: { kind: item.kind, name: item.name, version: item.version },
-      env: [{ key: item.envKey }],
-    },
-    env: { [item.envKey]: required(ctx.fields?.connectionString) },
+  if (item.kind === 'system' || item.kind === 'binary') throw unavailable();
+  const launch = { kind: item.kind, name: item.name, version: item.version };
+  const pinned = {
     headers: new Headers(),
     integrity: item.integrity,
+    ...(item.settings && { settings: item.settings }),
+  };
+  // A program that talks to an app on this computer needs no credential.
+  if (method.type === 'none' && !item.envKey)
+    return { ...pinned, draft: { ...base, launch }, env: {} };
+  if (method.type !== 'connection-string' || !item.envKey || item.envKey !== method.envKey)
+    throw unavailable();
+  return {
+    ...pinned,
+    draft: { ...base, launch, env: [{ key: item.envKey }] },
+    env: { [item.envKey]: required(ctx.fields?.connectionString) },
   };
 }
 export function accountBinding(d: Deps, ctx: AccountContext, expected?: string) {

@@ -8,7 +8,7 @@ Review the connection methods in order. `oauth-mcp`, `authorize-token` (byo).
 
 ## Your own app
 
-The dialog leads through these steps and fills in the values.
+The dialog has a shorter form of these steps, with the page to open and the values to copy.
 
 1. Open your Trello apps, create one, open “Trello Auth” and generate an API key. [trello.com](https://trello.com/apps/admin)
 2. Copy the key into the field below. Then select “Token” next to it, allow the access and copy the token too.

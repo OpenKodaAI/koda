@@ -1687,6 +1687,29 @@ running and without the picture (R4838). The context of a model never reads a `w
    approval (L09 §5.8.1): **It happened**, **Run it again** (only for calls Koda executed) and
    **It didn't happen**; on a paired device they are read-only.
 
+### 9.4 Cards of services (ADR 0206)
+
+A finished call of an integration puts a `service` block into the answer: what the service found or
+did, with its logo, its pictures and its links. The Core makes it from the result of the call, never
+from words of the model, so a card cannot say what the service did not. No tool takes it as input.
+
+- **Which calls.** The tables of `core/integrations/cards/services` say for each tool what kind of
+  item it gives (`SERVICE_ITEM_KINDS`) and where its facts are. A tool that is not in them, an answer
+  without items, a failure and a call of an MCP App make no card. A fact that the service did not send
+  is absent. Common names of a fact are read when the table names no path, and an answer in prose
+  gives the links to the service that it holds.
+- **How many.** A card has at most 20 items, each once by its `ref`, and counts the rest. What was
+  read (`found`) joins the last card of the same service, account and kind, if only steps and cards
+  came after it: a later answer about an item replaces what it says and keeps the rest. What was made,
+  changed, sent or deleted is a card of its own.
+- **Pictures.** The Core loads the picture of an item from a host of the service (L03 §5.10) and
+  waits for all of them at most 4 seconds after the call. An image inside an answer of an MCP server
+  is stored, the first one goes to a model that sees pictures like a screenshot does (at most 2,048
+  px), and the text of the answer names only its type, never its base64 data.
+- **Actions** are in L16 §5.14.
+- The block passes the redactor and its schema before it is stored. A failure while the card is made
+  is logged and leaves the answer without one.
+
 ## 10. Acceptance criteria
 
 All criteria run `[linux-ci]` unless tagged otherwise (core#42).
@@ -1880,6 +1903,11 @@ classes = '["read"]'` on `gmail__send` still decides with `send` (declared class
     `vault.locked` for a widening and stores a narrowing in L03's overlay, effective at once; a fifth
     pending `ask_user` in one run returns `tool.too_many_pending_inputs`; `tools.setOverride
 { deferred: false }` survives a reboot's upsert (`deferred_override`).
+47. A service read twice in one answer is one card: a later answer adds its items and corrects those
+    that were there, an item without an id stays apart, and a full card counts the rest.
+48. A picture inside the answer of an MCP server reaches the model as an image and the person on the
+    card, and its data is not in the text.
+49. A tool whose input has blocks, such as `channel_result`, refuses the card of a service.
 
 ## 11. Open contract additions
 

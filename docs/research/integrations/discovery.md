@@ -14,8 +14,10 @@ The data includes package metadata and documentation probes. A successful GET
 of a guide does not establish a working connector. A failed GET of a path does
 not rule out another path, method or registration.
 
-The snapshot was read again on 2027-01-02 and has 109 results since then. The table below is the one of
-2026-12-16. What each vendor takes today is in the [sign-in review](sign-in-review.md).
+The snapshot was read again on 2027-01-02. Seventeen results were added for the sign-in of the entries,
+and seven for Magnific, Higgsfield, vidIQ and the package of Blender, all seven with status 200. The file
+has 116 results since then. They went through the same projection. The counts above and the table below
+are those of the first day. What each vendor takes today is in the [sign-in review](sign-in-review.md).
 
 ## Six required paths
 

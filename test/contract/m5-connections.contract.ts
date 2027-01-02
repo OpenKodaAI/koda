@@ -17,7 +17,10 @@ for (const leg of LEGS) {
       const missing = rows.filter((row) => !answered(row[leg.name])).map((row) => row.path);
       expect(missing).toEqual([]);
       if (leg.name === 'mock') {
+        // `act` needs the card of a service, which an agent makes: `m5-service-cards.test.ts` and
+        // `ServiceBlock.test.tsx` click one.
         expect(rows.filter((row) => row.mock.validated === 0).map((row) => row.path)).toEqual([
+          'integrations.act',
           'integrations.authorizeHost',
           'integrations.confirmHostGrantRevoked',
           'integrations.revokeHostGrant',

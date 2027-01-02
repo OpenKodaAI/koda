@@ -48,6 +48,10 @@ export interface ContextResources {
   projectInstructions?(run: ContextRun): EnvironmentFacts['projectInstructions'];
   instructions?(run: ContextRun): readonly { source: string; text: string; mcp: boolean }[];
   subagents?(run: ContextRun): string;
+  /** What the message names with `@` besides agents (L19 §5.1.2), a line each. */
+  references?(run: ContextRun, text: string): string | null;
+  /** What the person did on the cards of services since the last run (L16 §5.14), a line each. */
+  done?(run: ContextRun): string | null;
 }
 export async function resourcesFor(
   r: ContextResources | undefined,
@@ -98,6 +102,9 @@ export async function resourcesFor(
   const deferred = [...(skills?.skills ?? []), ...(skills?.deferred ?? [])];
   return {
     knowledge,
+    // Before the tools of the run are listed, because a name loads the tools of its connection.
+    references: r?.references?.(run, query) ?? undefined,
+    done: r?.done?.(run) ?? undefined,
     memoryTools,
     extra,
     skills,

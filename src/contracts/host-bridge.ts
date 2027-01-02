@@ -372,6 +372,15 @@ export const CORE_TO_MAIN_CALLS = {
     result: Ok,
     timeoutMs: BRIDGE_TIMEOUT_MS,
   },
+  /**
+   * The text of the clipboard, only if all of it has `shape` (L16 §5.1.1). Anything else the person
+   * copied never leaves main.
+   */
+  'os.clipboardMatch': {
+    params: z.strictObject({ shape: z.string().min(1).max(200) }),
+    result: z.object({ text: z.string().max(8_192).nullable() }),
+    timeoutMs: BRIDGE_TIMEOUT_MS,
+  },
   /** `launchAtLogin` (L26 §5.7); `method` per release track (L29). */
   'os.setLoginItem': {
     params: z.strictObject({ openAtLogin: z.boolean() }),
@@ -626,6 +635,7 @@ const CoreToMainCallSchema = z.discriminatedUnion('method', [
   callSchema('os.showItemInFolder', C['os.showItemInFolder'].params),
   callSchema('os.confirm', C['os.confirm'].params),
   callSchema('os.clipboardWriteSecret', C['os.clipboardWriteSecret'].params),
+  callSchema('os.clipboardMatch', C['os.clipboardMatch'].params),
   callSchema('os.setLoginItem', C['os.setLoginItem'].params),
   callSchema('os.getLoginItem', C['os.getLoginItem'].params),
   callSchema('os.setThemeSource', C['os.setThemeSource'].params),

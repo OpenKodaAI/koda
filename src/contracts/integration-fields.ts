@@ -1,15 +1,60 @@
-import { KODA_CIMD_URL, KODA_OAUTH_REDIRECTS } from './oauth';
-import type { ConnectMethod } from './entities/integrations';
+import type { MessageRef } from './errors';
+import { KODA_CIMD_URL } from './oauth';
 import type {
   IntegrationAuthMethod,
   IntegrationCatalogue,
   IntegrationEntry,
 } from './integration-catalogue';
+import { credentialShape, moreWork, setupSteps, type SetupEntry } from './integration-setup';
 
-function field(name: string, secret = true) {
+export interface ConnectField {
+  name: string;
+  secret: boolean;
+  required: boolean;
+  label: MessageRef;
+  shape?: string;
+}
+function field(name: string, secret = true): ConnectField {
   return { name, secret, required: true, label: { key: 'integrations.field', params: { name } } };
 }
-export function integrationFields(id: string, auth: IntegrationAuthMethod) {
+export function integrationFields(id: string, auth: IntegrationAuthMethod): ConnectField[] {
+  return fieldsOf(id, auth).map((entry) => {
+    const shape = credentialShape(id, auth.type, entry.name);
+    return shape ? { ...entry, shape } : entry;
+  });
+}
+
+/**
+ * The fields that Koda can take from what the person copies (L16 §5.1.1). One Secure Form holds all
+ * the secrets of a method and is answered once, so a method with two of them is filled in by hand.
+ */
+export function copiedFields(id: string, auth: IntegrationAuthMethod): ConnectField[] {
+  const fields = integrationFields(id, auth);
+  return fields.filter((entry) => entry.secret).length > 1
+    ? []
+    : fields.filter((entry) => entry.shape);
+}
+
+/** What the dialog shows of a method beside its fields. */
+export function setupOf(row: SetupEntry, auth: IntegrationAuthMethod) {
+  const { id } = row;
+  const steps = setupSteps(row, auth);
+  return {
+    ...(moreWork(id, auth.type) ? { last: true as const } : {}),
+    ...(steps
+      ? {
+          setup: steps.map(({ text, page, copy }) => ({
+            text: { key: 'integrations.setup.' + text },
+            ...(page ? { page } : {}),
+            ...(copy ? { copy: [...copy] } : {}),
+          })),
+        }
+      : {}),
+    ...(steps && copiedFields(id, auth).length ? { takesCopied: true as const } : {}),
+  };
+}
+
+function fieldsOf(id: string, auth: IntegrationAuthMethod): ConnectField[] {
   switch (auth.type) {
     case 'client-credentials':
       return [
@@ -59,51 +104,6 @@ export function missingClient(id: string, auth: IntegrationAuthMethod) {
   }
 }
 
-type Redirecting = { redirectHost?: 'localhost' | undefined };
-/** The addresses the browser comes back to, in the spelling that the vendor accepts. */
-export function redirectsOf(auth: Redirecting): string[] {
-  return KODA_OAUTH_REDIRECTS.map((uri) =>
-    auth.redirectHost ? uri.replace('127.0.0.1', auth.redirectHost) : uri,
-  );
-}
-
-type Scopes = IntegrationEntry['scopes'];
-function copyOf(
-  copy: 'redirects' | 'redirect' | 'scopes' | 'manifest',
-  auth: IntegrationAuthMethod,
-  scopes: Scopes,
-) {
-  switch (copy) {
-    case 'redirects':
-      return redirectsOf('redirectHost' in auth ? auth : {});
-    case 'redirect':
-      return redirectsOf('redirectHost' in auth ? auth : {}).slice(0, 1);
-    case 'scopes': {
-      const all = [
-        ...('scopes' in auth ? (auth.scopes ?? []) : []),
-        ...scopes.flatMap((scope) => scope.oauthScopes ?? []),
-      ];
-      return [[...new Set(all)].join(' ')];
-    }
-    case 'manifest':
-      return undefined;
-  }
-}
-
-/** The steps to an app of one's own, with the values of this method filled in (L16 §5.2.1). */
-export function setupSteps(auth: IntegrationAuthMethod, scopes: Scopes): ConnectMethod['setup'] {
-  if (!('setup' in auth) || ('clientId' in auth && auth.clientId)) return undefined;
-  return auth.setup?.map(({ text, link, copy }) => {
-    const values = copy && copyOf(copy, auth, scopes);
-    return {
-      text: { key: 'integrations.setup.' + text },
-      ...(link ? { link } : {}),
-      ...(values ? { copy: values } : {}),
-      ...(copy === 'manifest' ? { manifest: true as const } : {}),
-    };
-  });
-}
-
 /** The sites of an entry. One without an MCP server of the vendor says so. */
 export function regionChoices(row: Pick<IntegrationEntry, 'regions' | 'mcp'>) {
   return row.regions?.map(({ id, label, mcpUrl }) => ({
@@ -116,7 +116,7 @@ export function regionChoices(row: Pick<IntegrationEntry, 'regions' | 'mcp'>) {
 /** Only the site choices and public method metadata needed by the web demo cross this boundary. */
 export function connectionChoices(catalogue: IntegrationCatalogue) {
   return catalogue.entries.map((row) => {
-    const { id, kind, regions, multiAccount, delivery, native, auth, scopes } = row;
+    const { id, kind, regions, multiAccount, delivery, native, auth } = row;
     return {
       id,
       kind,
@@ -128,7 +128,7 @@ export function connectionChoices(catalogue: IntegrationCatalogue) {
       auth: auth.map((method) => ({
         type: method.type,
         fields: integrationFields(id, method),
-        setup: setupSteps(method, scopes),
+        ...setupOf(row, method),
         guideUrl: method.guideUrl,
         ...('manifest' in method && method.manifest ? { manifest: method.manifest } : {}),
         ...('scopes' in method && method.scopes ? { scopes: [...method.scopes] } : {}),

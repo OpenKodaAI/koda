@@ -77,7 +77,7 @@ it.each([
   ['net.timeout', 'timeout'],
   ['integrations.api_credential_invalid', 'api_credential_invalid'],
 ] as const)(
-  'L16 AC 43: %s after the approval keeps the access, and a check completes the account',
+  'L16 AC 50: %s after the approval keeps the access, and a check completes the account',
   async (code, reason) => {
     const { accounts, identity, connect } = native();
     identity.mockRejectedValueOnce(new KodaError(code));
@@ -112,7 +112,7 @@ it.each([
   },
 );
 it.each(['integrations.account_expired', 'mcp.auth_required'] as const)(
-  'L16 AC 43: access that the vendor refuses at once (%s) is not kept',
+  'L16 AC 50: access that the vendor refuses at once (%s) is not kept',
   async (code) => {
     const { identity, connect } = native();
     identity.mockRejectedValueOnce(new KodaError(code));
@@ -121,7 +121,7 @@ it.each(['integrations.account_expired', 'mcp.auth_required'] as const)(
     expect(f.as.data.revokes).toBeGreaterThan(0);
   },
 );
-it('L16 AC 43: a failing reconnect leaves a working account alone and repairs a broken one', async () => {
+it('L16 AC 50: a failing reconnect leaves a working account alone and repairs a broken one', async () => {
   const { accounts, identity, connect } = native();
   const accountId = accountOf(await connect());
   const grant = row(accountId).grant_id;
@@ -142,7 +142,7 @@ it('L16 AC 43: a failing reconnect leaves a working account alone and repairs a 
   await accounts.checkAccount({ id: 'github', accountId }, caller);
   expect(row(accountId).status).toBe('expired');
 });
-it('L16 AC 43: an unchecked account of somebody who is already connected stays its own row', async () => {
+it('L16 AC 50: an unchecked account of somebody who is already connected stays its own row', async () => {
   const { accounts, identity, connect } = native();
   const first = accountOf(await connect());
   identity.mockRejectedValueOnce(new KodaError('net.timeout'));
@@ -151,7 +151,7 @@ it('L16 AC 43: an unchecked account of somebody who is already connected stays i
   await accounts.checkAccount({ id: 'github', accountId: second }, caller);
   expect(row(second)).toMatchObject({ status: 'connected', external_id: second });
 });
-it('L16 AC 43: an MCP server that cannot list its tools yet gets its tools with the check', async () => {
+it('L16 AC 50: an MCP server that cannot list its tools yet gets its tools with the check', async () => {
   const { accounts, stageNext, start, deps } = remote();
   stageNext(false);
   const flowId = await start();
@@ -176,7 +176,7 @@ it('L16 AC 43: an MCP server that cannot list its tools yet gets its tools with 
   expect(row(accountId)).toMatchObject({ status: 'connected', name: 'Work', handle: 'acme' });
   expect(deps.mcp.ready?.(accountId)).toBe(true);
 });
-it('L16 AC 44: a name that nobody types does not undo the sign-in', async () => {
+it('L16 AC 51: a name that nobody types does not undo the sign-in', async () => {
   const { accounts, stageNext, start } = remote();
   stageNext(true);
   const flowId = await start();
@@ -195,7 +195,7 @@ it('L16 AC 44: a name that nobody types does not undo the sign-in', async () => 
   await readFlow(accounts, third);
   expect(row(accountId).name).toBe('Work');
 });
-it('L16 AC 44: cancelling still gives the access back', async () => {
+it('L16 AC 51: cancelling still gives the access back', async () => {
   const { accounts, stageNext, start } = remote();
   stageNext(true);
   const flowId = await start();
@@ -204,7 +204,7 @@ it('L16 AC 44: cancelling still gives the access back', async () => {
   expect(count()).toBe(0);
   expect(f.as.data.revokes).toBe(2);
 });
-it('L16 AC 42: a browser that never comes back ends as a sign-in that took too long', async () => {
+it('L16 AC 49: a browser that never comes back ends as a sign-in that took too long', async () => {
   const { accounts, deps } = native();
   f.browser.mockResolvedValue(undefined);
   const { value } = await accounts.startConnect(
@@ -219,7 +219,7 @@ it('L16 AC 42: a browser that never comes back ends as a sign-in that took too l
   });
   expect(deps.db.conn.prepare('SELECT count(*) FROM integration_accounts').pluck().get()).toBe(0);
 });
-it('L16 AC 42: the person reads which step failed', async () => {
+it('L16 AC 49: the person reads which step failed', async () => {
   const { connect } = native();
   f.as.data.outages = [{ status: 401, body: { error: 'invalid_client' } }];
   expect(await connect()).toMatchObject({
@@ -238,7 +238,7 @@ it('L16 AC 42: the person reads which step failed', async () => {
     error: { code: 'mcp.oauth_denied' },
   });
 });
-it('L16 AC 45: an account that lost its vendor for a while is looked at again by itself', async () => {
+it('L16 AC 52: an account that lost its vendor for a while is looked at again by itself', async () => {
   const { accounts, identity, connect } = native();
   identity.mockRejectedValueOnce(new KodaError('net.unreachable'));
   const accountId = accountOf(await connect());
@@ -252,7 +252,7 @@ it('L16 AC 45: an account that lost its vendor for a while is looked at again by
   await vi.waitFor(() => expect(row(accountId).status).toBe('connected'));
   await accounts.close();
 });
-it('L16 AC 43: an account whose vendor once said who it is waits until the vendor says it again', async () => {
+it('L16 AC 50: an account whose vendor once said who it is waits until the vendor says it again', async () => {
   const { accounts, stageNext, start, deps } = remote();
   const test = vi.fn<typeof deps.mcp.test>(async () => who);
   deps.mcp.test = test;

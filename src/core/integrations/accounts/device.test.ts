@@ -269,7 +269,7 @@ function polled(...answers: (Response | KodaError)[]) {
   return { ...all, start };
 }
 const token = { access_token: 'fixture-device', token_type: 'bearer', scope: 'repo,read:org' };
-it('L16 AC 46: a network that fails while the person approves the code ends nothing', async () => {
+it('L16 AC 53: a network that fails while the person approves the code ends nothing', async () => {
   const { accounts, start, send } = polled(
     new KodaError('net.timeout'),
     new Response('<html>', { status: 502 }),
@@ -293,7 +293,7 @@ it.each([
   ['access_denied', 'mcp.oauth_denied', undefined],
   ['expired_token', 'mcp.oauth_timed_out', undefined],
   ['incorrect_client_credentials', 'mcp.oauth_exchange_failed', 'invalid_client'],
-])('L16 AC 46: %s at the token endpoint reads as %s', async (error, code, reason) => {
+])('L16 AC 53: %s at the token endpoint reads as %s', async (error, code, reason) => {
   const { accounts, start } = polled(Response.json({ error }));
   const { flowId, step } = await start();
   await step(5000);
@@ -302,7 +302,7 @@ it.each([
   if (failed?.state !== 'failed') return;
   expect(failed.error.message.params?.reason).toBe(reason);
 });
-it('L16 AC 46: an app without the device flow says so', async () => {
+it('L16 AC 53: an app without the device flow says so', async () => {
   const { accounts, send } = setup('https://github.com/login/device');
   send.mockReset();
   send.mockResolvedValueOnce(Response.json({ error: 'device_flow_disabled' }, { status: 400 }));

@@ -1,3 +1,5 @@
+import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
 import { harness } from '../../../../test/fixtures/mcp-launch/harness';
 import { createMcpLauncher, type AccountBinding } from './index';
@@ -126,4 +128,37 @@ it('L15 §5.2 revalidates the catalogue URL on every new lease before dialing', 
   f.request.draft.url = 'https://different.test/mcp';
   await expect(f.manager.acquire(server, 'use')).rejects.toMatchObject({ code: 'mcp.hash_stale' });
   expect(f.h.peers).toHaveLength(1);
+});
+it('L16 §5.2 gives a local server its fixed variables, which are no secrets and stay readable', async ({
+  onTestFinished,
+}) => {
+  const f = await fixture();
+  onTestFinished(f.close);
+  const { id, h, manager } = f;
+  const script = join(h.home, 'variables.cjs');
+  const print = 'process.stderr.write([process.env.FIXED, process.env.PRIVATE].join() + "\\n")';
+  await writeFile(script, `${print}; process.stdin.resume();`);
+  const request: AccountBinding = {
+    draft: {
+      name: 'candidate',
+      transport: 'stdio',
+      scope: { kind: 'workspace' },
+      launch: { kind: 'binary', command: process.execPath },
+      args: [script],
+      env: [{ key: 'PRIVATE' }],
+    },
+    headers: new Headers(),
+    env: { PRIVATE: 'synthetic-private' },
+    settings: { FIXED: 'true-and-public' },
+  };
+  const candidate = await manager.stageAccount(id, request, async () => true, signal);
+  await vi.waitFor(async () => {
+    const files = await readdir(h.logs);
+    const text = (
+      await Promise.all(files.map((file) => readFile(join(h.logs, file), 'utf8')))
+    ).join();
+    expect(text).toContain('true-and-public');
+    expect(text).not.toContain('synthetic-private');
+  });
+  await candidate.close();
 });

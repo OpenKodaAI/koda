@@ -8,7 +8,7 @@ Review the connection methods in order. `oauth-pkce`, `byo-oauth`, `client-crede
 
 ## Your own app
 
-The dialog leads through these steps and fills in the values.
+The dialog has a shorter form of these steps, with the page to open and the values to copy.
 
 1. Open the Zoom App Marketplace, build a “General app” and let users manage it. [marketplace.zoom.us](https://marketplace.zoom.us/develop/create)
 2. Turn on “Use Public Client OAuth” and enter this redirect URL for the public client.

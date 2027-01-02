@@ -8,7 +8,7 @@ Review the connection methods in order. `oauth-pkce`, `byo-oauth`, `token` (X-Go
 
 ## Your own app
 
-The dialog leads through these steps and fills in the values.
+The dialog has a shorter form of these steps, with the page to open and the values to copy.
 
 1. Open the YouTube Data API in Google Cloud, choose or create a project and select “Enable”. [console.cloud.google.com](https://console.cloud.google.com/apis/library/youtube.googleapis.com)
 2. Set up the consent screen for external users and add your own address as a test user. [console.cloud.google.com](https://console.cloud.google.com/auth/overview)

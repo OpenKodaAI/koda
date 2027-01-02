@@ -3,7 +3,7 @@ import type { Migration } from './types';
 /**
  * An account names its sign-in by the place of the method in the catalogue (L16 §4.1). Hugging Face
  * got a browser sign-in before its token, PagerDuty an own app before its token, and the own app of
- * Intercom went away (ADR 0206). The accounts that were connected with a token follow their method.
+ * Intercom went away (ADR 0218). The accounts that were connected with a token follow their method.
  */
 export const integrationMethodOrder: Migration = {
   id: '20270102000100_integration_method_order',

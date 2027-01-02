@@ -16,6 +16,6 @@ export { officeType } from './sniff';
 export { sessionImage } from './block-images';
 export { FILE_BYTES, MODEL_IMAGE_BYTES, OFFICE_ARCHIVE_LIMITS } from './media-schema';
 
-export { isPictureTool, PICTURE_TOOLS, visibleToolImages } from './tool-images';
+export { isPictureTool, pictureTool, visibleToolImages } from './tool-images';
 export { releaseActionPictures } from './action-pictures';
 export { downloadFile as stageDownload, validateName as uploadName } from './bridge-intake';

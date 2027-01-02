@@ -291,6 +291,27 @@ answer the same message are told so in the turn context of their run, with the n
 and read the answers before theirs, so that none repeats another (§5.9). When one of these runs fails,
 the next one still answers (L06 §5.3 rule 4).
 
+#### 5.1.2 Other things named with `@`
+
+A message can name more than agents: a connected integration, an MCP server, a source of the agent's
+knowledge, a task (`@KODA-12`) and a file of the project. The name stays in the text, so an older
+client, a copy and a search read it as it was written. A source stands there by its identifier
+(`@kno_…`), because its title is not the person's and stays out of the message (R385). The UI shows
+the title in its place.
+
+- **Which one is meant.** At each `@` the longest name wins, without regard to case, and a name that
+  an agent has is the agent. Of the other things the order is integration, MCP server, knowledge,
+  task. A name of nothing is plain text.
+- **What the agent is told.** The turn context of the run (L07 §5.1.1) has a line for each thing: what
+  it is, its id where a tool needs one, and the beginning of the names of its tools. When the agent
+  has none of them, the line says why (not connected, off, no access) and that only the person can
+  change it. A CLI runtime gets the same lines with the message.
+- **The tools are there at once.** Deferred tools of a named connection are loaded into the session
+  before the first step, at most 24 of each, so the agent does not have to search for them.
+- **A name grants nothing.** It loads only what the agent could find with `tool_search`, and each call
+  passes the guardrails as before. The message of somebody outside (`external`) names nothing.
+- In the UI a name is a chip with the logo of the service or the icon of its kind, and opens its page.
+
 ### 5.2 Lead work
 
 The lead may answer itself, call `channel_reply` to acknowledge, `channel_assign` members,
@@ -674,6 +695,9 @@ Domain change (`chat.ts`): worker block `event` union adds `'stopped' | 'cancell
 39. Stop during the wait ends the run and the call, and nobody answers (§5.1.1).
 40. When the answer of one member fails, the members behind it still answer the same message, and the
     queue pauses only after the last of them (L06 §5.3 rule 4).
+41. A connection, a task or a source named with `@` stands in the turn context of the run, and the
+    tools of a connection are there in its first step. Without access the line says what only the
+    person can do, and no tool appears. A name that an agent has is the agent (§5.1.2).
 
 ## 11. Open contract additions
 

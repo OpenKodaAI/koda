@@ -29,6 +29,7 @@ const conversation: Conversation = {
 const context = (value: Partial<ChatContextValue> = {}): ChatContextValue => ({
   conversation,
   agents: [],
+  references: [],
   members: [],
   agentById: () => undefined,
   commands: [],

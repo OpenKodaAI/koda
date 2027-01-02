@@ -1,7 +1,7 @@
 import * as z from 'zod';
 import { KodaError } from '../../kernel';
 import { invalid } from './auth';
-import { label, parse } from './validation';
+import { extra, label, page, parse } from './validation';
 import { slug, operation } from './operation';
 import { post, type Client } from './request';
 const base = '/youtube/v3/';
@@ -11,13 +11,21 @@ const snippet = z.object({
   description: z.string().max(10000).optional(),
   channelId: slug.optional(),
   publishedAt: label.optional(),
+  channelTitle: extra(label),
+  thumbnails: extra(z.object({ medium: extra(z.object({ url: page })) })),
 });
-const item = z.object({ id: slug, snippet });
+const count = extra(z.string().regex(/^\d{1,20}$/));
+const item = z.object({
+  id: slug,
+  snippet,
+  contentDetails: extra(z.object({ duration: extra(label) })),
+  statistics: extra(z.object({ viewCount: count, likeCount: count, subscriberCount: count })),
+});
 const token = z.string().min(1).max(2048).optional();
 const fields = { pageToken: token };
 const playlist = z.object({
   id: label,
-  snippet: z.object({ resourceId: z.object({ videoId: label }), publishedAt: label.optional() }),
+  snippet: snippet.partial({ title: true }).extend({ resourceId: z.object({ videoId: label }) }),
 });
 function list(type: string, params: Record<string, string>, pageToken?: string) {
   return (
@@ -57,7 +65,8 @@ function get(type: string) {
   return operation(
     z.strictObject({ id: slug }),
     z.object({ items: z.array(item) }),
-    async (c, a) => (await c.json(base + type + '?part=snippet&id=' + a.id)).data,
+    async (c, a) =>
+      (await c.json(base + type + '?part=snippet,contentDetails,statistics&id=' + a.id)).data,
   );
 }
 export const youtubeTools = {

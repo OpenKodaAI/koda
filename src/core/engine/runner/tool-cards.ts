@@ -1,5 +1,6 @@
 import { forgeBlock, workBlock, type ToolSessionLog } from '../../tools';
 import type { EngineCtx } from '../runs/context';
+import { postServiceCard } from './service-cards';
 
 /**
  * Puts the cards of a finished tool call into the open reply of its run (L08 §5.5). The stored call
@@ -34,6 +35,14 @@ export function toolCards(
    and t.status='done' and t.executor='koda' and t.decision in ('allow','ask')`,
     )
     .pluck();
+  const service = ctx.db.conn
+    .prepare<[string, string, string, string, string], string>(
+      `select t.integration_account_id from tool_calls t
+  join tool_definitions d on d.name=t.tool_name and d.origin='integration' and d.origin_ref=?
+  where t.step_id=? and t.run_id=? and t.session_id=? and t.agent_id=?
+   and t.status='done' and t.decision in ('allow','ask')`,
+    )
+    .pluck();
   return (tx, call, blocks) => {
     const { stepId, runId, sessionId, agentId } = call;
     const id = messageOf(runId);
@@ -49,6 +58,12 @@ export function toolCards(
       if (tool) {
         const card = workBlock(tool, block);
         if (card) ctx.appendIn(tx, id, card, stepId);
+        continue;
+      }
+      if (block.type === 'service') {
+        const account = service.get(block.integrationId, stepId, runId, sessionId, agentId);
+        if (account && account === block.accountId && block.toolCallId === stepId)
+          postServiceCard(ctx, tx, id, block, stepId);
         continue;
       }
       if (

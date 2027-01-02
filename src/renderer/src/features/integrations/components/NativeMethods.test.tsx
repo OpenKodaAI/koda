@@ -50,13 +50,15 @@ it.each(combos)(
         {
           type: 'oauth-mcp',
           available: false,
-          reason: { key: 'integrations.registration_missing', params: { name: 'Example' } },
+          reason: { key: 'integrations.registration_missing' },
         },
         { type, available: true, fields },
       ],
       { kind: 'add' },
     );
-    await screen.findByText(/Koda has no app of its own at Example yet/);
+    await screen.findByRole('button', { name: /Continue with/ });
+    // The way that is closed takes no place: neither a dead choice nor its reason.
+    expect(screen.queryByText('This sign-in method needs an app registration.')).toBeNull();
     expect(screen.queryByRole('radio')).toBeNull();
     const values: Record<string, string> = {};
     for (const name of names) {
@@ -90,10 +92,10 @@ const mixed: ConnectMethod[] = [
 const regions = ['us', 'eu', 'au'].map((id) => ({
   id,
   label: id.toUpperCase(),
-  ...(id === 'au' ? { mcp: false as const } : {}),
+  ...(id === 'us' ? {} : { mcp: false as const }),
 }));
 
-it('L16 AC 27: a browser sign-in leaves out a region without a server, REST sends the selected one', async () => {
+it('L16 AC 27: an MCP sign-in stays at the only site with a server, REST sends the explicitly selected region', async () => {
   const entry = harness.core.state.connections.entry('intercom');
   entry.view.regions = regions;
   const start = show('intercom', mixed);
@@ -101,11 +103,7 @@ it('L16 AC 27: a browser sign-in leaves out a region without a server, REST send
   const region = () => screen.getByRole('combobox', { name: 'Region' });
   expect(await screen.findByRole('radio', { name: 'Browser sign-in' })).toBeChecked();
   expect(region()).toHaveTextContent('US');
-  region().focus();
-  await user.keyboard('{Enter}');
-  expect(await screen.findByRole('option', { name: 'EU' })).toBeVisible();
-  expect(screen.queryByRole('option', { name: 'AU' })).toBeNull();
-  await user.keyboard('{Escape}');
+  expect(region()).toBeDisabled();
   await user.click(screen.getByRole('radio', { name: 'API token' }));
   region().focus();
   await user.keyboard('{Enter}');
@@ -121,26 +119,23 @@ it('L16 AC 27: a browser sign-in leaves out a region without a server, REST send
 
 it('L16 AC 4, 27: reconnect binds the Intercom account and region, and shows the actual reason as text', async () => {
   const entry = harness.core.state.connections.entry('intercom');
-  const accountId = fixtureId('acc', 'au-app');
+  const accountId = fixtureId('acc', 'eu-app');
   const handle = '<img src=x onerror="bad()">';
   entry.view.regions = regions;
   entry.view.accounts = [
-    testAccount('au-app', {
+    testAccount('eu-app', {
       handle,
       status: 'error',
       statusReason: { key: 'integrations.unreachable' },
-      region: 'au',
+      region: 'eu',
     }),
   ];
   const mode = { kind: 'reconnect', accountId } as const;
   const start = show('intercom', mixed, mode);
   expect(await screen.findByRole('radio', { name: 'API token' })).toBeChecked();
   expect(screen.queryByRole('radio', { name: 'Browser sign-in' })).toBeNull();
-  expect(screen.getByRole('list', { name: 'Not available right now' })).toHaveTextContent(
-    'Browser sign-in · Unavailable for this connection',
-  );
   expect(screen.getByRole('combobox')).toBeDisabled();
-  expect(screen.getByRole('combobox')).toHaveTextContent('AU');
+  expect(screen.getByRole('combobox')).toHaveTextContent('EU');
   expect(screen.getByText('The provider could not be reached.')).toBeVisible();
   expect(document.body.textContent).toContain(handle);
   expect(document.querySelector('img[src=x]')).toBeNull();
@@ -150,7 +145,7 @@ it('L16 AC 4, 27: reconnect binds the Intercom account and region, and shows the
   expect(start.mock.calls[0]?.[0]).toMatchObject({
     mode,
     method: 'token',
-    input: { region: 'au' },
+    input: { region: 'eu' },
   });
 });
 
@@ -196,7 +191,7 @@ it.each([
           ],
     );
     const input = await screen.findByLabelText('App client ID');
-    // The only way in that works asks for no choice, and no dead one stands beside it.
+    // The only way in asks for no choice, also beside one that is closed.
     expect(screen.queryByRole('radio')).toBeNull();
     fireEvent.input(input, { target: { value: 'fixture-public-app' } });
     await userEvent.click(screen.getByRole('button', { name: /Continue with/ }));
@@ -229,32 +224,29 @@ it('L16 AC 4: Shopify keeps the approved shop and does not send its URL as an ac
   });
 });
 
-it('L16 AC 14, 43: a closed method says its own reason, and the open one carries no warning', async () => {
+it('L16 AC 14, 41, 56: a way in that the vendor closed takes no place, and nothing warns about the one that is left', async () => {
   show('vercel', [
     { type: 'oauth-mcp', available: false, reason: { key: 'integrations.vendor_auth_changed' } },
     { type: 'token', available: true, fields: [field('token')] },
   ]);
-  const closed = await screen.findByRole('list', { name: 'Not available right now' });
-  expect(closed).toHaveTextContent(/Browser sign-in.*provider has changed/);
+  expect(await screen.findByLabelText('Access token')).toHaveAttribute('type', 'password');
+  expect(screen.queryByText(/has not been verified|provider has changed/)).toBeNull();
   expect(screen.queryByRole('radio')).toBeNull();
-  expect(screen.getByLabelText('Access token')).toHaveAttribute('type', 'password');
-  expect(screen.queryByText(/later update|not been verified/i)).toBeNull();
+  expect(screen.queryByText(/later update/i)).toBeNull();
 });
 
 it('L16 AC 23: a malformed PostgreSQL method cannot turn a public value into a connection string', async () => {
   show('postgres', [
     { type: 'connection-string', available: true, fields: [field('account', false)] },
   ]);
-  expect(await screen.findByRole('list', { name: 'Not available right now' })).toHaveTextContent(
-    'Connection string · Unavailable for this connection',
-  );
+  expect(await screen.findByText('Unavailable for this connection')).toBeVisible();
   expect(screen.queryByRole('radio')).toBeNull();
   expect(screen.queryByRole('textbox')).toBeNull();
-  expect(screen.getByRole('button', { name: /Continue with/ })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: /Continue with/ })).toBeNull();
   expect(screen.queryByText(/later update/i)).toBeNull();
 });
 
-it.each(['pagerduty', 'bitbucket'])(
+it.each(['intercom', 'bitbucket'])(
   'L16 AC 23, 27: %s uses the protected client form for confidential OAuth',
   async (id) => {
     const start = show(id, mixed);

@@ -287,6 +287,10 @@ and length, without copying the backing allocation. During inspection, hash each
 view directly before serializing section 12. Never expand media into a JSON array
 of numbers (R508).
 
+The turn context also holds what the message names with `@` besides agents (L19 §5.1.2), and what the
+person did on the cards of services since the last run of the session started (L16 §5.14), in an
+`untrusted_content` envelope.
+
 This keeps BP3 valid across turns and keeps the snippets an answer cited in the context that follows.
 
 ### 5.2 Koda system prompt

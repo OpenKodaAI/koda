@@ -3,7 +3,7 @@ import * as z from 'zod';
 const id = z.string().trim().min(1).max(512);
 const client = z.strictObject({ clientId: id });
 /**
- * The apps that whoever builds or runs Koda registered with a vendor (L16 §5.3.1, ADR 0206). A
+ * The apps that whoever builds or runs Koda registered with a vendor (L16 §5.3.1, ADR 0218). A
  * client id is public. Google also issues a secret with the id of a desktop app, asks for it in the
  * token exchange, and says itself that such an app cannot keep it secret.
  */

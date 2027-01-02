@@ -31,21 +31,9 @@ const oauth = {
 };
 const clientId = label.optional();
 /**
- * How a person gets an app of their own at the vendor, as short steps (L16 §5.2.1). `text` names a
- * string of the renderer, `link` opens the page of the vendor, and `copy` is what the step needs.
+ * The vendor takes no `127.0.0.1` for an app of a person, so the browser comes back by this name.
+ * Microsoft ignores the port of `localhost` alone.
  */
-const setup = z
-  .array(
-    z.strictObject({
-      text: z.string().regex(/^[a-z][A-Za-z]*\.[a-z][A-Za-z]*$/),
-      link: publicUrl.optional(),
-      copy: z.enum(['redirects', 'redirect', 'scopes', 'manifest']).optional(),
-    }),
-  )
-  .min(1)
-  .max(6)
-  .optional();
-/** The vendor takes no `127.0.0.1` for an app of a person, so the browser comes back by this name. */
 const redirectHost = z.literal('localhost').optional();
 const secretField = z.string().regex(/^[A-Za-z_][A-Za-z_0-9]{0,127}$/);
 const header = z.string().regex(/^[A-Za-z0-9-]{1,128}$/);
@@ -61,7 +49,6 @@ const standardAuth = z.discriminatedUnion('type', [
     type: z.literal('device'),
     ...oauth,
     clientId,
-    setup,
     deviceUrl: publicUrl,
     tokenUrl: publicUrl,
   }),
@@ -82,7 +69,6 @@ const standardAuth = z.discriminatedUnion('type', [
     tokenUrl: publicUrl.optional(),
     confidential: z.boolean().optional(),
     redirectHost,
-    setup,
   }),
   z.strictObject({
     type: z.literal('token'),
@@ -91,6 +77,7 @@ const standardAuth = z.discriminatedUnion('type', [
     prefix: z.string().max(64),
     guideUrl,
     scopes: scopeList,
+    manifest: text.optional(),
   }),
   z.strictObject({ type: z.literal('secret-url'), guideUrl }),
   z.strictObject({
@@ -106,7 +93,6 @@ const standardAuth = z.discriminatedUnion('type', [
     authorizeUrl: publicUrl,
     keyOwner: z.enum(['koda', 'byo']),
     clientId,
-    setup,
   }),
   z.strictObject({
     type: z.literal('client-credentials'),
@@ -159,6 +145,8 @@ const mcp = z.strictObject({
         integrity: label,
         args: list,
         envKey: secretField.optional(),
+        /** Switches of the program. They are public and the same for everyone: never a credential. */
+        settings: z.record(secretField, label).optional(),
       }),
     ])
     .optional(),

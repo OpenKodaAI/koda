@@ -75,7 +75,7 @@ it('L16 AC 3 and L16 AC 4: fresh confidential forms reuse only the same bound re
   ).toHaveLength(1);
 });
 
-it('L16 AC 48: a vendor that takes only the name gets a redirect to localhost, without a secret', async () => {
+it('L16 AC 55: a vendor that takes only the name gets a redirect to localhost, without a secret', async () => {
   const { accounts, deps } = fixture();
   const issuer = 'https://issuer.test';
   const entry = deps.catalogue.get('github');

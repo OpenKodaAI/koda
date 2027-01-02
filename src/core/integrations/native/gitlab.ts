@@ -4,6 +4,7 @@ import { KodaError } from '../../kernel';
 import type { Client } from './request';
 import { identifier, label, parse, identity } from './identity';
 import { content, created, message, operation, path, positive } from './operation';
+import { extra, page, words } from './validation';
 const objectId = z.string().regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/);
 async function verifyFormat(c: Client, project: number, sha: string) {
   const remote = parse(
@@ -20,8 +21,26 @@ async function verifyFormat(c: Client, project: number, sha: string) {
 }
 const project = { project: positive };
 const item = { ...project, iid: positive };
-const issue = z.object({ iid: positive, title: z.string().max(1024), state: label });
-const pipeline = z.object({ id: identifier, status: label });
+const person = z.object({ name: label });
+const issue = z.object({
+  iid: positive,
+  title: z.string().max(1024),
+  state: label,
+  web_url: extra(page),
+  author: extra(person),
+  assignees: extra(z.array(person)),
+  labels: extra(z.array(label)),
+  due_date: extra(label),
+  updated_at: extra(label),
+});
+const pipeline = z.object({
+  id: identifier,
+  status: label,
+  ref: extra(label),
+  sha: extra(label),
+  web_url: extra(page),
+  updated_at: extra(label),
+});
 export const pushBranch = operation(
   z.strictObject({ ...project, repoId: label, branch: label, sha: objectId }),
   z.object({ sha: objectId }),
@@ -50,7 +69,16 @@ export const pushBranch = operation(
 export const gitlabTools = {
   list_repositories: operation(
     z.strictObject({}),
-    z.array(z.object({ id: identifier, path_with_namespace: label })),
+    z.array(
+      z.object({
+        id: identifier,
+        path_with_namespace: label,
+        description: extra(words),
+        web_url: extra(page),
+        star_count: extra(z.int()),
+        last_activity_at: extra(label),
+      }),
+    ),
     async (c) => (await gitlabApi(c, 'Projects')).all({ membership: true }),
   ),
   list_merge_requests: operation(z.strictObject(project), z.array(issue), async (c, a) =>

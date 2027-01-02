@@ -8,7 +8,7 @@ Review the connection methods in order. `byo-oauth`, `token` (Authorization).
 
 ## Your own app
 
-The dialog leads through these steps and fills in the values.
+The dialog has a shorter form of these steps, with the page to open and the values to copy.
 
 1. Open your Slack apps, select “Create New App”, then “From a manifest”, and choose your workspace. [api.slack.com](https://api.slack.com/apps)
 2. Paste this manifest and create the app.

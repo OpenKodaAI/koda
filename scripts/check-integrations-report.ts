@@ -35,7 +35,7 @@ const source = readFileSync(
   'utf8',
 ).replaceAll('\r\n', '\n');
 // Updating the allowlist requires reviewing every new outbound target independently.
-z.literal('d457fb183bc4dc573b76872228b5553408f9bfe66837f2255f8a54ac33161112').parse(
+z.literal('b1082113bacf99e541e86712b1cfb72a1ee1189b48ce4e6741931baa9d35c319').parse(
   createHash('sha256').update(source).digest('hex'),
 );
 const { checked, observations } = snapshot.parse(JSON.parse(source));
@@ -52,7 +52,7 @@ const bundled = z
           verifiedMethod: z.int().nonnegative().optional(),
         }),
       )
-      .length(40),
+      .length(44),
   })
   .parse(
     JSON.parse(

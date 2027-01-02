@@ -1,10 +1,11 @@
-import { boards } from './trello';
+import { boards, boardCard } from './trello';
 import { post, fileLimit } from './request';
 import { deliver, fileResult } from './files';
 import { parse } from './identity';
 import { readFile as dropboxRead } from './dropbox';
 import * as z from 'zod';
 import { identifier, label } from './identity';
+import { extra, page, words } from './validation';
 import { operation, created, slug } from './operation';
 import { driveId, browse as driveBrowse } from './drive';
 import { dropboxId, browse as dropboxBrowse } from './dropbox';
@@ -20,30 +21,40 @@ export const trelloTools = {
   ...boards,
   list_boards: operation(
     z.strictObject({}),
-    z.array(named),
+    z.array(named.extend({ desc: extra(words), shortUrl: extra(page) })),
     async (c) => (await c.json('/1/members/me/boards')).data,
   ),
   create_card: operation(
     z.strictObject({ idList: slug, name: label }),
-    named,
+    boardCard,
     async (c, a) => (await c.json('/1/cards?' + new URLSearchParams(a), { method: 'POST' })).data,
     (d) => d.id,
   ),
 };
 const driveFile = z.object({ id: driveId, name: label, mimeType: label });
+/** What a person needs to know a file again. Not asked for by the connector of the knowledge. */
+const foundFile = driveFile.extend({
+  webViewLink: extra(page),
+  thumbnailLink: extra(page),
+  modifiedTime: extra(label),
+  size: extra(label),
+  owners: extra(z.array(z.object({ displayName: label }))),
+});
 const file = { id: driveId };
 export const driveTools = {
   search: operation(
     z.strictObject({ query: label, pageToken: z.string().min(1).max(4096).optional() }),
     z.object({
-      files: z.array(driveFile),
+      files: z.array(foundFile),
       nextPageToken: z.string().optional(),
       incompleteSearch: z.boolean().optional(),
     }),
     async (c, a) => {
       const query = new URLSearchParams({
         q: a.query,
-        fields: 'nextPageToken,incompleteSearch,files(id,name,mimeType)',
+        fields:
+          'nextPageToken,incompleteSearch,' +
+          'files(id,name,mimeType,webViewLink,thumbnailLink,modifiedTime,size,owners(displayName))',
         ...(a.pageToken ? { pageToken: a.pageToken } : {}),
       });
       return (await c.json('/drive/v3/files?' + query)).data;
@@ -133,7 +144,15 @@ export const driveTools = {
   ),
 };
 const selected = z.strictObject({ path: dropboxId });
-const hit = z.object({ metadata: z.object({ metadata: named }) });
+const hit = z.object({
+  metadata: z.object({
+    metadata: named.extend({
+      path_display: extra(z.string().max(4096)),
+      size: extra(z.int()),
+      server_modified: extra(label),
+    }),
+  }),
+});
 export const dropboxTools = {
   search: operation(
     z.strictObject({ query: label, cursor: z.string().min(1).max(8192).optional() }),

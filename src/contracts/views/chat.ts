@@ -1,3 +1,4 @@
+import type { ServiceBlockEntity, ServiceItemEntity } from '../entities/service-card';
 import type { Id } from '../ids';
 import type { UploadFlags } from '../entities/uploads';
 import type { ID, ISODate, Tone } from './common';
@@ -276,6 +277,10 @@ export interface ChartBlock {
 }
 
 /** Every rich element a message can contain. Rendered by features/chat BlockRenderer. */
+/** The card of a service, and one item on it. The Core builds both from what the service said. */
+export type ServiceBlock = ServiceBlockEntity;
+export type ServiceItem = ServiceItemEntity;
+
 export type MessageBlock =
   | {
       type: 'mcp-app';
@@ -355,6 +360,8 @@ export type MessageBlock =
   | { type: 'ci'; repoId: ID; pipelineId: ID }
   | { type: 'issue'; repoId: ID; number: number }
   | { type: 'artifact'; artifactId: ID; agentId: ID }
+  /** What a tool of an integration found or did (L08 §9.4). */
+  | ServiceBlock
   | {
       type: 'sources';
       sources: (Pick<LinkPreview, 'title' | 'url' | 'site' | 'brand' | 'favicon'> & {

@@ -5,6 +5,7 @@
 export type * from './ports';
 export { forgeBlock } from './forge/blocks';
 export { bindImage as bindToolImage, type ToolImageRequest } from './files/media';
+export { imageMime } from './ui/image-size';
 export { htmlToMarkdown } from './web/html';
 export type { ContextToolDeps } from './context/ports';
 export { workBlock } from './work/blocks';

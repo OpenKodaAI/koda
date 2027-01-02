@@ -21,7 +21,8 @@ server".
 - Loading uses `MascotLoader`.
 
 Sample catalog: GitHub, GitLab, Linear, Jira, Slack, Discord, Gmail, Google Calendar, Google Drive,
-Notion, Figma, Sentry, Vercel, Postgres, Stripe, Telegram, Webhooks.
+Microsoft, Notion, Figma, Sentry, Vercel, Postgres, Stripe, Telegram, Webhooks, Magnific, Higgsfield,
+vidIQ, Blender.
 
 ## Accounts
 
@@ -55,16 +56,19 @@ working. Sample data: GitHub 2 accounts, Slack 2, Gmail 3 (default one expired),
 
 Modes: new, add account, reconnect account.
 
-1. What Koda will be able to do (scope list), the ways to connect that work now, and "Continue with
-   GitHub". The browser comes first where it works. With one way there is no choice to make. Where the
-   vendor wants an app of one's own, numbered steps lead to it: a link to the page of the vendor, each
-   value to copy with its button, then the field for the client ID. A way that does not work is a
-   sentence below the button, with what is missing (L16 §5.1, §5.2.1).
+0. Pressing an app whose sign-in asks for nothing opens the page of the service at once and starts at
+   step 2, where "Connect another way" leads to step 1.
+1. What Koda will be able to do (scope list), the ways that work with the easiest one selected, and what
+   that one needs: short steps, each with a button that opens the right page of the service, filled in
+   where the service allows it, and the addresses and permissions that the page asks for, ready to copy.
+   Koda picks up the token that was copied there when the person comes back, and connects by itself. A
+   pasted token connects too. "Continue with GitHub" is there for everything else. Where the vendor
+   wants an app of one's own, a sentence says so and that this happens once (L16 §5.1.1, §5.2.1).
    After a failed attempt the dialog says why, and offers to report it while nobody has confirmed the
    connection with a real account.
 2. Connecting state (logo, Koda mascot link animation, "Waiting for GitHub…", Cancel). The person is in
    the browser now, and the way back is often a click beside the dialog: that does not close it. Only
-   Cancel, the cross and Escape end the sign-in.
+   the buttons, the cross and Escape end the sign-in.
 3. Success: the new account's handle, "Choose which agents can use it" quick picker, Done. When the
    vendor gave access but did not answer Koda's first questions, the step says so: the account is
    connected, and Koda checks it again by itself (L16 §5.8).

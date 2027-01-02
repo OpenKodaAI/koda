@@ -208,6 +208,6 @@ it('L30 AC 15: an older Core without private submission never exposes credential
   capabilities.delete('secrets.submitRequested');
   await act(async () => harness.layer.connection.update({ capabilities }));
   expect(document.querySelector('input[type=password]')).toBeNull();
-  expect(submit()).toBeDisabled();
+  expect(screen.queryByRole('button', { name: /Continue with Postgres/ })).toBeNull();
   expect(harness.callsTo('secrets.createForm')).toHaveLength(0);
 });

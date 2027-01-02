@@ -5,6 +5,7 @@ import { optionalKey } from '../kernel';
 import { accountHandlers } from './accounts';
 import { connectHandlers } from './connect';
 import { serverHandlers } from './servers';
+import { serviceCardHandlers } from './service-card';
 import { authHandlers } from './auth';
 import { toolHandlers } from './tools';
 import { discoveryHandlers } from './discovery';
@@ -17,6 +18,7 @@ const handlers = {
   ...authHandlers,
   ...toolHandlers,
   ...discoveryHandlers,
+  ...serviceCardHandlers,
 } satisfies Required<Handlers>;
 type Served = keyof typeof handlers;
 const paths = Object.keys(handlers) as Served[];

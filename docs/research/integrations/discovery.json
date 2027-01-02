@@ -108,6 +108,16 @@
         "status": 401
       }
     ],
+    "blender": [
+      {
+        "url": "https://pypi.org/pypi/mcp-for-blender/json",
+        "status": 200,
+        "fields": {
+          "name": "mcp-for-blender",
+          "version": "2.7.1"
+        }
+      }
+    ],
     "calendar": [
       {
         "url": "https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest",
@@ -680,6 +690,42 @@
         }
       }
     ],
+    "higgsfield": [
+      {
+        "url": "https://mcp.higgsfield.ai/.well-known/oauth-protected-resource/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.higgsfield.ai/mcp",
+          "authorization_servers": ["https://higgsfield.ai/_clerk"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://higgsfield.ai/.well-known/oauth-authorization-server/_clerk",
+        "status": 200,
+        "fields": {
+          "issuer": "https://higgsfield.ai/_clerk",
+          "authorization_endpoint": "https://higgsfield.ai/_clerk/oauth/authorize",
+          "token_endpoint": "https://higgsfield.ai/_clerk/oauth/token",
+          "registration_endpoint": "https://higgsfield.ai/_clerk/oauth/register",
+          "client_id_metadata_document_supported": true,
+          "code_challenge_methods_supported": ["S256"],
+          "token_endpoint_auth_methods_supported": [
+            "client_secret_basic",
+            "none",
+            "client_secret_post"
+          ],
+          "revocation_endpoint": "https://higgsfield.ai/_clerk/oauth/token/revoke",
+          "grant_types_supported": [
+            "authorization_code",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:device_code"
+          ],
+          "authorization_response_iss_parameter_supported": true,
+          "device_authorization_endpoint": "https://higgsfield.ai/_clerk/oauth/device_authorization"
+        }
+      }
+    ],
     "hubspot": [
       {
         "url": "https://mcp.hubspot.com/.well-known/oauth-protected-resource",
@@ -839,6 +885,52 @@
             "client_secret_post",
             "none"
           ]
+        }
+      }
+    ],
+    "magnific": [
+      {
+        "url": "https://mcp.magnific.com/.well-known/oauth-protected-resource",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.magnific.com",
+          "authorization_servers": ["https://auth.magnific.com/realms/mcp"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://auth.magnific.com/.well-known/oauth-authorization-server/realms/mcp",
+        "status": 200,
+        "fields": {
+          "issuer": "https://auth.magnific.com/realms/mcp",
+          "authorization_endpoint": "https://auth.magnific.com/realms/mcp/protocol/openid-connect/auth",
+          "token_endpoint": "https://auth.magnific.com/realms/mcp/protocol/openid-connect/token",
+          "registration_endpoint": "https://auth.magnific.com/realms/mcp/clients-registrations/openid-connect",
+          "client_id_metadata_document_supported": true,
+          "code_challenge_methods_supported": ["plain", "S256"],
+          "token_endpoint_auth_methods_supported": [
+            "private_key_jwt",
+            "client_secret_basic",
+            "client_secret_post",
+            "tls_client_auth",
+            "client_secret_jwt",
+            "none"
+          ],
+          "revocation_endpoint": "https://auth.magnific.com/realms/mcp/protocol/openid-connect/revoke",
+          "grant_types_supported": [
+            "authorization_code",
+            "client_credentials",
+            "implicit",
+            "password",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:device_code",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer",
+            "urn:ietf:params:oauth:grant-type:token-exchange",
+            "urn:ietf:params:oauth:grant-type:uma-ticket",
+            "urn:openid:params:grant-type:ciba"
+          ],
+          "authorization_response_iss_parameter_supported": true,
+          "device_authorization_endpoint": "https://auth.magnific.com/realms/mcp/protocol/openid-connect/auth/device"
         }
       }
     ],
@@ -1231,6 +1323,32 @@
             "urn:vercel:params:oauth:client-assertion-type:oidc-bearer",
             "none"
           ]
+        }
+      }
+    ],
+    "vidiq": [
+      {
+        "url": "https://mcp.vidiq.com/.well-known/oauth-protected-resource/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.vidiq.com/mcp",
+          "authorization_servers": ["https://mcp.vidiq.com/mcp"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://mcp.vidiq.com/.well-known/oauth-authorization-server/mcp",
+        "status": 200,
+        "fields": {
+          "issuer": "https://mcp.vidiq.com/mcp",
+          "authorization_endpoint": "https://mcp.vidiq.com/mcp/authorize",
+          "token_endpoint": "https://mcp.vidiq.com/mcp/token",
+          "registration_endpoint": "https://mcp.vidiq.com/mcp/register",
+          "client_id_metadata_document_supported": true,
+          "code_challenge_methods_supported": ["S256"],
+          "token_endpoint_auth_methods_supported": ["none"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "authorization_response_iss_parameter_supported": true
         }
       }
     ],
