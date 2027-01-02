@@ -148,6 +148,11 @@ export async function rewind(ctx: EngineCtx, input: RewindInput, principal: Prin
       if (!ctx.git)
         throw new KodaError('rewind.no_checkpoint', { params: { messageId: target.id } });
       const runs = laterRuns(ctx.db, chain, target);
+      // A folder without Git has what the file tools kept, as a conversation without a project has.
+      if (!ctx.git.holds(conv.worktree_id, runs) && keptByTools(ctx.db, runs))
+        return await ctx.git.alone(conv.worktree_id, () =>
+          restoreAndCommit(ctx, input, principal, target, chain),
+        );
       return await ctx.git.restore(conv.worktree_id, runs, input, (paths, skipped) =>
         committed(ctx, input, principal, paths, skipped),
       );
@@ -157,6 +162,14 @@ export async function rewind(ctx: EngineCtx, input: RewindInput, principal: Prin
     ctx.maintenance.delete(input.conversationId);
   }
 }
+
+const keptByTools = (db: Pick<Db, 'conn'>, runs: string[]) =>
+  db.conn
+    .prepare(
+      `select 1 from checkpoints where kind = 'preimage' and status = 'ok'
+         and run_id in (select value from json_each(?)) limit 1`,
+    )
+    .get(JSON.stringify(runs)) !== undefined;
 
 async function restoreAndCommit(
   ctx: EngineCtx,

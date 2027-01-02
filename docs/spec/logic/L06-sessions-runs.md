@@ -933,7 +933,8 @@ when the child is final.
 
 The worktree writer reservation is separate from these slots (L20 §5.15,
 R2354). It applies to a coding session whose effective run mode permits
-writes. Include reservations made earlier in the same dispatch pass.
+writes. Projects that share files share one writer: a folder without Git
+with any project inside it or around it (L20 §5.15, R5885). Include reservations made earlier in the same dispatch pass.
 An open approval, pause or transient hold of the writer cannot admit a
 second writer. Recheck `worktree-busy` on a new pass and recheck the
 reservation when returning from a wait. A waiting native turn releases
@@ -1366,6 +1367,9 @@ kept in renderer state, and stopping is a safety control.
 At M6, select the checkpoint mechanism by the conversation's worktree
 binding (R2361, ADR 0141). File tools use preimages outside registered
 worktrees, including in directories that happen to contain a Git repository.
+A project without Git (L20 §5.3.1) has a worktree and no Git. Its runs use preimages too, and a rewind
+restores them under the writer reservation of the folder. A run that began without Git keeps
+preimages to its end, also when the folder becomes a repository meanwhile (R5884).
 
 1. **When.** At dispatch of every run whose execution target is a git worktree and whose effective
    mode is not `plan`, the engine calls L20's `createCheckpoint(worktreeId, { sessionId, label:
@@ -1389,7 +1393,9 @@ worktrees, including in directories that happen to contain a Git repository.
 3. **Outside git**, the run's start checkpoint has `kind = 'preimage'` and every Koda file tool
    records a preimage of each path before its first write in the run (`file_preimages`), and after
    each write to that path updates the row's `after_sha256`; changes made by shell commands outside
-   git cannot be rewound, and the rewind dialog says so.
+   git cannot be rewound, and the rewind dialog says so. An agent CLI writes with its own tools, so
+   nothing of it can be rewound there. The review in which a person trusts a folder without Git says
+   both before the first write (R5884).
 4. **Restore.** Let C be the start checkpoint of the run the target message triggered and E the
    `end_tree_sha` of the latest run of the session that has one. Affected paths =
    `changedPaths(C.tree_sha, E)` (L20). Conflict = any affected path whose current content differs from E
