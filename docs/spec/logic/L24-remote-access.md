@@ -365,11 +365,12 @@ device that lost its access hears why inside the encrypted channel, never in the
 | `in_use`         | something of the user is at all five ports            | each 60 s                                 |
 | `not_allowed`    | this account of the computer may not change Tailscale | each 60 s                                 |
 | `failed`         | anything else                                         | each 60 s                                 |
-| `funnel`         | the address of Koda is open to the internet           | never: the person has to see it           |
+| `funnel`         | the address of Koda is open to the internet           | not by time: the person has to see it     |
 
 - **The switch stays on** for these reasons, also when `remote.enable` or `remote.configure` meets one:
   the state is `error`, and what is missing happens outside of Koda. A look reads the status and changes
-  nothing. When nothing is in the way any more Koda opens the address (R5904).
+  nothing. When nothing is in the way any more Koda opens the address (R5904). "Retry", a change of the
+  network and a start try at once, for every reason, and look for a Funnel each time.
 - At a start with remote access off or with another way in, Koda removes a mapping that an earlier Core
   left.
 

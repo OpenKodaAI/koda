@@ -24,7 +24,8 @@ Remote access over Tailscale did not work on a Mac where Tailscale was installed
    address is one origin, and a page there could read the keys of the phone.
 4. Koda writes down what it mapped before it maps it. Only that, or what leads to its own listener, is
    replaced or removed.
-5. An address that Funnel made public is never opened again by itself.
+5. After a Funnel Koda does not look again by time. "Retry", a change of the network and a start try the
+   address, and it opens only when Funnel is off for it.
 
 ## Considered and not built
 

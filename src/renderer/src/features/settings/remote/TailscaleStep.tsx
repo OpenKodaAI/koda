@@ -31,7 +31,7 @@ export function TailscaleStep({ status }: { status: RemoteStatus }) {
   if (key !== 'remote.tailscale_unavailable' || reason === undefined) return null;
   return (
     <>
-      {/* Koda does not open by itself what somebody made public. */}
+      {/* After a Funnel Koda does not look again by time (R5904). */}
       {reason === 'funnel' ? null : <p className={note}>{t('remoteAccess.tailscale.waits')}</p>}
       {reason === 'https_disabled' ? (
         <p className={note}>{t('remoteAccess.tailscale.https')}</p>
