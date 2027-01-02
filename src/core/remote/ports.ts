@@ -274,14 +274,27 @@ export interface RemoteShell {
   file(path: string): { bytes: Uint8Array; type: string } | undefined;
 }
 
-/** `tailscale serve` (L24 §5.1). `up` fails with `remote.tailscale_unavailable`. */
+/**
+ * `tailscale serve` (L24 §5.1). `up` fails with `remote.tailscale_unavailable` and a reason. It can have
+ * done half of it then, and `down` takes that away.
+ */
 export interface TailnetFront {
-  /** Maps the tailnet name to the loopback port and gives its origin. */
+  /** Maps the tailnet name to the loopback port and gives its origin, which can have a port. */
   up(port: number): Promise<string>;
-  /** Rejects with the reason `funnel` when the name is open to the internet by now. */
-  check(): Promise<void>;
-  /** Removes only what `up` added. */
+  /** Why `up` would fail now, as far as Tailscale says it without a change. */
+  obstacle(): Promise<KodaError | undefined>;
+  /**
+   * False when the address of `up` is not there any more: another account, another name, a reset.
+   * Rejects with the reason `funnel` when it is open to the internet by now.
+   */
+  check(): Promise<boolean>;
+  /** Removes only what Koda added, also in a run before this one. */
   down(): Promise<void>;
+}
+/** What Koda keeps about its mapping over restarts. It is read with a schema. */
+export interface TailnetMemory {
+  read(): unknown;
+  write(record: { name: string; port: number; target: string | null }): void;
 }
 
 export type RelayState = 'attached' | 'connecting' | 'error';

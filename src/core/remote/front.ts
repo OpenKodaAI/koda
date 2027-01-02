@@ -36,8 +36,11 @@ export interface FrontDeps {
 export interface Front {
   readonly address: Address;
   readonly certificate: ServerCertificate | undefined;
-  /** `lan`: another certificate when the time of this one is nearly over. */
-  renew(): Promise<void>;
+  /**
+   * `lan`: another certificate when the time of this one is nearly over. `tailscale`: false when its
+   * address is gone and the front has to open again.
+   */
+  renew(): Promise<boolean>;
   /** The network changed. Only a relay has something to do. */
   nudge(): void;
   close(): Promise<void>;
@@ -56,7 +59,7 @@ async function openRelay(config: ReachConfig, keys: KeyPair, deps: FrontDeps): P
   return {
     address: { origin, hosts: [], secure: true },
     certificate: undefined,
-    renew: () => Promise.resolve(),
+    renew: () => Promise.resolve(true),
     nudge: () => relay.nudge(),
     close: () => relay.stop(),
   };
@@ -117,12 +120,13 @@ export async function openFront(
       return certificate;
     },
     async renew() {
-      if (config.reach === 'tailscale') await tailnet?.check();
-      if (!certificate) return;
+      if (config.reach === 'tailscale') return (await tailnet?.check()) ?? true;
+      if (!certificate) return true;
       const next = await certificateFor(certificate.name, deps);
-      if (next.fingerprint === certificate.fingerprint) return;
+      if (next.fingerprint === certificate.fingerprint) return true;
       certificate = next;
       listener.renew(next);
+      return true;
     },
     nudge: () => undefined,
     async close() {
