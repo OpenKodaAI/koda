@@ -121,7 +121,12 @@ export const m4 = new Set([
   'uploads.cancel',
   'uploads.commit',
   'uploads.fromPaths',
+  'voice.allowMicrophone',
   'voice.capabilities',
+  'voice.downloadModel',
+  'voice.microphone',
+  'voice.removeModel',
+  'voice.setup',
   'voice.speak',
   'voice.transcribe',
 ]);

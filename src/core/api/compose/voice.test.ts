@@ -1,6 +1,5 @@
 import { expect, it, vi } from 'vitest';
 import { createInProcessClient } from '..';
-import { sizeOf, SPEECH_FILES } from '../../speech/model';
 import { fakeHostBridge, openTestCore } from '../testing';
 
 it('L14 §5.5.1, §5.5.2: serves dictation on this computer and the microphone of the system', async ({
@@ -29,9 +28,8 @@ it('L14 §5.5.1, §5.5.2: serves dictation on this computer and the microphone o
     language: 'auto',
     route: null,
     models: [],
-    local: { state: 'absent', received: 0, bytes: sizeOf(SPEECH_FILES), host: 'huggingface.co' },
+    local: { state: 'absent', received: 0, bytes: 251_846_613, host: 'huggingface.co' },
   });
-  expect(sizeOf(SPEECH_FILES)).toBe(251_846_613);
 
   await expect(phone.voice.downloadModel({})).rejects.toMatchObject({ code: 'rpc.forbidden' });
   await voice.downloadModel({});

@@ -125,5 +125,31 @@ for (const leg of LEGS) {
       expect((await memory.acceptModelDownload({})).value.kind).toBe('local');
       expect((await knowledge.acceptOcrDownload({})).value.ok).toBe(true);
     }, 30000);
+    it('L14 §5.5.1, §5.5.2: sets dictation up at the computer, and says what its model and microphone are', async () => {
+      const {
+        client: { voice, settings },
+      } = await team();
+      expect(await voice.setup({})).toMatchObject({
+        with: 'auto',
+        language: 'auto',
+        route: null,
+        models: [],
+        speech: null,
+        local: { state: 'absent', received: 0, host: 'huggingface.co' },
+      });
+      expect((await voice.downloadModel({})).value).toEqual({ ok: true });
+      expect((await voice.setup({})).local.state).not.toBe('ready');
+      expect((await voice.removeModel({})).value).toEqual({ ok: true });
+      expect((await voice.setup({})).local).toMatchObject({ state: 'absent', received: 0 });
+      await settings.set({ key: 'voice.dictationWith', value: 'local' });
+      await settings.set({ key: 'voice.dictationLanguage', value: 'pt' });
+      expect(await voice.setup({})).toMatchObject({ with: 'local', language: 'pt', route: null });
+      // Neither leg has the desktop whose system would answer.
+      expect(await voice.microphone({})).toEqual({ state: 'unsupported' });
+      expect((await voice.allowMicrophone({ action: 'ask' })).value).toEqual({
+        state: 'unsupported',
+        openedSettings: false,
+      });
+    }, 30000);
   });
 }
