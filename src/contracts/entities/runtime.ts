@@ -93,7 +93,6 @@ export const RuntimeRateLimitSchema = z.object({
     .max(16),
 });
 
-/** L05 §3.2: the 18 normalised events every runtime emits (`compaction.*` counts as two). */
 /** What the row of a CLI's tool call says: the kind of work, the tool and what it works on. */
 export const RuntimeToolViewSchema = z.object({
   kind: ToolCallKindSchema,
@@ -103,6 +102,7 @@ export const RuntimeToolViewSchema = z.object({
 });
 export type RuntimeToolView = z.infer<typeof RuntimeToolViewSchema>;
 
+/** L05 §3.2: the 18 normalised events every runtime emits (`compaction.*` counts as two). */
 export const RuntimeEventSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('turn.started'),
