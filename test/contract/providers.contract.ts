@@ -23,6 +23,10 @@ const SEEDED = [
   'deepseek',
   'ollama',
   'copilot',
+  'kimi',
+  'minimax',
+  'qwen',
+  'opencode',
 ];
 
 async function codeOf(call: Promise<unknown>): Promise<string> {
@@ -103,7 +107,11 @@ for (const leg of LEGS) {
       const id = (brand: string) => list.find((p) => p.brand === brand)?.id ?? '';
       expect(
         await codeOf(
-          client.providers.addCredential({ connectionId: id('google'), kind: 'cli', label: 'Sub' }),
+          client.providers.addCredential({
+            connectionId: id('deepseek'),
+            kind: 'cli',
+            label: 'Sub',
+          }),
         ),
       ).toBe('provider.subscription_unsupported');
       expect(await codeOf(client.providers.removeConnection({ id: id('openai') }))).toBe(

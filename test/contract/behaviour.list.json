@@ -5,11 +5,11 @@
     "settings.set",
     "secrets.submitRequested",
     "conversations.update",
+    "runtimes.detect",
     "app.revealPath",
     "approvals.answer",
     "conversations.create",
     "guardrails.setBudget",
-    "runs.retry",
-    "secrets.createForm"
+    "runs.retry"
   ]
 }

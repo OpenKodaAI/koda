@@ -62,7 +62,7 @@ function vendor(kind: Vendor, permissionMode: PermissionMode, options = OPTIONS[
 
 for (const kind of Object.keys(ASKING) as Vendor[])
   it.each(['ask', 'auto-edit', 'plan'] as const)(
-    `L05 §5.7 R5912: ${kind} starts in the mode that asks, whatever it was left in (%s)`,
+    `L05 AC 45 R5912: ${kind} starts in the mode that asks, whatever it was left in (%s)`,
     async (permissionMode) => {
       const f = vendor(kind, permissionMode);
       if (kind === 'minimax' && permissionMode === 'ask')
@@ -93,7 +93,7 @@ it.each([
   ['kimi', [model]],
   ['minimax', [model]],
 ] as const)(
-  'L05 §5.7 R5912: %s does not start when it no longer offers the mode that asks',
+  'L05 AC 45 R5912: %s does not start when it no longer offers the mode that asks',
   async (kind, options) => {
     const { runtime, start } = vendor(
       kind,

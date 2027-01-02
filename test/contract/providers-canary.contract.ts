@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { AGENT_CLI_KINDS, agentCli } from '@koda/contracts/providers/agent-clis';
 import type { KodaClient } from '@koda/contracts/rpc';
 import { meta } from '@koda/contracts/rpc';
 import { CONTRACT_VERSION } from '@koda/contracts/version';
@@ -74,7 +75,7 @@ async function script(client: KodaClient, step: Step, hooks: Hooks): Promise<voi
   const options = await step('providers.subscriptionOptions', () =>
     client.providers.subscriptionOptions({}),
   );
-  expect(options?.map((o) => o.brand)).toEqual(['anthropic', 'openai', 'copilot', 'xai']);
+  expect(options?.map((o) => o.brand)).toEqual(AGENT_CLI_KINDS.map((kind) => agentCli(kind).brand));
   const rows = (await step('providers.list', () => client.providers.list({}))) ?? [];
   const anthropic = rows.find((row) => row.brand === 'anthropic');
   const ollama = rows.find((row) => row.brand === 'ollama');

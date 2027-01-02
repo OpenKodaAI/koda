@@ -141,7 +141,7 @@ it.skipIf(process.platform === 'win32')(
 );
 
 it.skipIf(process.platform === 'win32')(
-  'L05 §5.4 R5913: a CLI that runs on Node works in an app that was started from the Dock',
+  'L05 AC 46 R5913: a CLI that runs on Node works in an app that was started from the Dock',
   async () => {
     const { dir, deps, installs, terminal, peer, detect, flag, login } = current();
     // Only the login shell knows the folder of Node, as with nvm or Homebrew.

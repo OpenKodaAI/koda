@@ -99,8 +99,8 @@ it('L05 §2.1 R5912: every program of the table has its record, one provider and
   }
 });
 
-unix.each(Object.keys(PLACES) as Vendor[])(
-  'L05 §5.3 R5912: %s is found where its installer puts it, signed in from Koda, and lists its models',
+it.skipIf(process.platform === 'win32').each(Object.keys(PLACES) as Vendor[])(
+  'L05 AC 45 R5912: %s is found where its installer puts it, signed in from Koda, and lists its models',
   async (kind) => {
     const { dir, installs, terminal } = current();
     const { service, providers } = installs;
