@@ -126,7 +126,9 @@ export async function startSshContainer(options: SshContainerOptions): Promise<S
       put,
       async restart() {
         link.cut();
-        await dockerOk(['restart', '--time=2', id]);
+        // Not `docker restart`: it keeps the disk mounted, and systemd leaves it read-only when it ends.
+        await dockerOk(['stop', '--time=2', id]);
+        await dockerOk(['start', id]);
         link.restore();
       },
       close,

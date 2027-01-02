@@ -141,6 +141,8 @@ describeSsh('L28 §5.3: the container with an init', () => {
       await expect
         .poll(async () => (await run(again, `${user} is-active probe`)).out, { timeout: 20_000 })
         .toBe('active\n');
+      // A computer that starts again can write, and so can its programs.
+      expect(await run(again, 'touch after && echo written')).toMatchObject({ out: 'written\n' });
     },
     600_000,
   );
