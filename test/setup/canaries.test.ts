@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto';
+import { once } from 'node:events';
 import { mkdirSync, writeFileSync, symlinkSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import { Worker } from 'node:worker_threads';
 import Database from 'better-sqlite3';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { tempDir } from '../../src/core/kernel/testing';
@@ -81,6 +84,35 @@ describe('L28 I2: synthetic secrets in a scenario', () => {
     mkdirSync(join(dir.path, 'crash'));
     writeFileSync(join(dir.path, 'crash', 'state.json'), marker);
     await expect(scan(['Crashpad'])).rejects.toThrow(/in file crash\/state\.json$/);
+  });
+
+  // On Windows a lock of SQLite keeps everybody from the bytes under it, the same process too.
+  it('reads a file that another thread has locked when that one lets it go', async () => {
+    const dir = tempDir();
+    onTestFinished(dir.cleanup);
+    const marker = makeCanary();
+    const db = new Database(join(dir.path, 'other.db'));
+    db.pragma('journal_mode = WAL');
+    db.exec('create table notes (text text) strict');
+    const writer = new Worker(
+      `const { parentPort, workerData } = require('node:worker_threads');
+       const db = new (require(workerData.sqlite))(workerData.path);
+       db.exec('begin immediate');
+       parentPort.postMessage('locked');
+       setTimeout(() => { db.exec('commit'); db.close(); }, 500);`,
+      {
+        eval: true,
+        workerData: {
+          sqlite: createRequire(import.meta.url).resolve('better-sqlite3'),
+          path: join(dir.path, 'other.db'),
+        },
+      },
+    );
+    const ended = once(writer, 'exit');
+    await once(writer, 'message');
+    await assertCanaryFree({ markers: [marker], roots: [dir.path] });
+    await ended;
+    db.close();
   });
 
   it('checks TEXT and BLOB contents across SQLite overflow pages and file chunk boundaries', async () => {

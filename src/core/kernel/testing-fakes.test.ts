@@ -1,6 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { FakeClock } from './clock';
-import { fakeAnchor, fakeSandbox, settleOnClock } from './testing';
+import { fakeAnchor, fakeSandbox, onceFree, settleOnClock } from './testing';
+
+it('onceFree does it again while a file is held, and stops at any other error', () => {
+  const answers = (...codes: string[]) => {
+    let asked = 0;
+    const act = () => {
+      const code = codes[asked++];
+      if (code) throw Object.assign(new Error(code), { code });
+      return asked;
+    };
+    return { act, asked: () => asked };
+  };
+  expect(onceFree(answers('EBUSY', 'EPERM').act)).toBe(3);
+  const gone = answers('ENOENT');
+  expect(() => onceFree(gone.act)).toThrow('ENOENT');
+  expect(gone.asked()).toBe(1);
+});
 
 describe('M3 kernel fakes', () => {
   it('FakeClock.nextDueIn reports the earliest pending timer', () => {

@@ -11,6 +11,7 @@ import {
 import { basename, dirname, join } from 'node:path';
 import Database from 'better-sqlite3';
 import { enableVectors } from '../src/core/db/vectors';
+import { onceFree } from '../src/core/kernel/testing';
 import type { RecordedRequest } from './fake-provider-http';
 
 const BASE32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
@@ -109,7 +110,9 @@ function checkFile(path: string, overlap: number, check: Check) {
     const bytes = Buffer.alloc(CHUNK_BYTES + overlap);
     let previous = 0;
     for (;;) {
-      const n = readSync(fd, bytes, previous, CHUNK_BYTES, null);
+      // Windows lets nobody read what SQLite has locked, and a Core that a test ended at once has
+      // readers that close after it.
+      const n = onceFree(() => readSync(fd, bytes, previous, CHUNK_BYTES, null));
       if (!n) return;
       const chunk = bytes.subarray(0, previous + n);
       check(chunk, 'file');

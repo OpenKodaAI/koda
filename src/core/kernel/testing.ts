@@ -18,23 +18,28 @@ export function realTempDir(prefix: string): string {
 }
 
 const HELD = ['EBUSY', 'EPERM', 'ENOTEMPTY', 'EMFILE', 'ENFILE'];
-/**
- * Removes a test directory. Close every database and file in it first: Windows refuses to delete
- * an open file (`EBUSY`), and the folder of a process that was stopped until the system has ended
- * it. The retries only absorb that and a scanner, about 10 s in all. The ones of `rmSync` count for
- * each file, so a program that lived on with many of them would hold a test for minutes.
- */
-export function removeDir(path: string): void {
+/** Does it again while another thread, a program or a scanner holds the file, about 10 s in all. */
+export function onceFree<T>(act: () => T): T {
   const pause = new Int32Array(new SharedArrayBuffer(4));
   for (let left = 50; ; left -= 1) {
     try {
-      return rmSync(path, { recursive: true, force: true });
+      return act();
     } catch (error) {
       const { code = '' } = error as NodeJS.ErrnoException;
       if (left === 0 || !HELD.includes(code)) throw error;
       Atomics.wait(pause, 0, 0, 200);
     }
   }
+}
+
+/**
+ * Removes a test directory. Close every database and file in it first: Windows refuses to delete
+ * an open file (`EBUSY`), and the folder of a process that was stopped until the system has ended
+ * it. The retries of `rmSync` count for each file, so a program that lived on with many of them
+ * would hold a test for minutes.
+ */
+export function removeDir(path: string): void {
+  onceFree(() => rmSync(path, { recursive: true, force: true }));
 }
 
 export function tempDir(prefix = 'koda-test-'): { path: string; cleanup(): void } {
