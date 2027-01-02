@@ -200,37 +200,47 @@ one. Before each step run `tccutil reset All dev.koda.app` in Terminal and start
    dictate.
 3. **Accessibility and the screen (a).** Press Allow at Accessibility. Up to 27.2: the page opens, the
    guide stands beside it with two dots, and the icon can be dragged from it into the list. On 27.3 and
-   later: the sentence says +, and the page is System & App Protection Override. Press +, and drop the icon
-   on the window that opens: Koda is selected there. Choose the apps, not "Bypass System Protections", and
-   check what an agent can click. Run the self-test ("Check") after each choice and write down which one passes.
-4. **The screen (a).** The second step follows without a press. After the switch the guide says that Koda
+   later see the next step.
+4. **The two lists of 27.3 (a).** Close System Settings, press Allow at Accessibility and write down which page
+   opens: "System & App Protection Override", "Accessibility" (only assistive tools, nothing can be added),
+   the top of Privacy & Security, or none. Repeat it with System Settings open at another page. If it is not
+   the first one, follow only the sentence of the guide: it has to lead there. Write down whether
+   `open "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility"` in
+   Terminal does the same. No question of macOS comes up, and Koda is under "Recently Requested" behind the +.
+   Drag the icon onto the list itself and write down whether it takes it. Do the same with Screen & System
+   Audio Recording, in its first list. Then press + and drop the icon on the window that opens: Koda is
+   selected there.
+5. **What "Choose Apps" allows.** On 27.3 choose one app, not "Bypass System Protections". The guide sees the
+   permission. Check that an agent can click in that app, and what it is told in another one. Choose no app at
+   all: write down what the row in the settings and the self-test ("Check") say.
+6. **The screen (a).** The second step follows without a press. After the switch the guide says that Koda
    has to restart. "Later" leaves the row "Ready after a restart". "Restart Koda" asks when an agent works, and
    Koda comes back with the same chats. The row says Allowed.
-5. **The name in the lists.** In the steps 2 to 4 macOS lists Koda and no "Electron" or "Koda Helper", also
+7. **The name in the lists.** In the steps 2 to 6 macOS lists Koda and no "Electron" or "Koda Helper", also
    after the guide watched the screen for some seconds (`screen-check` is a process of its own).
-6. **The window.** Move System Settings, also to a second display left of the first with another scale: the
+8. **The window.** Move System Settings, also to a second display left of the first with another scale: the
    guide follows. Make it as wide as the screen: the guide covers only its sidebar. Minimise it: the guide
    hides. Close it: the guide closes. Drag the guide away by its card: it stays there. Start from a
    full-screen Koda: both windows are on the same desktop.
-7. **The focus.** Type in System Settings while the guide appears: no key is lost. A click on a button of
+9. **The focus.** Type in System Settings while the guide appears: no key is lost. A click on a button of
    the guide does not bring the main window of Koda to the front.
-8. **Keyboard and VoiceOver.** Control-F6 moves to the guide. Tab reaches each button, Escape closes it.
-   VoiceOver reads the title and the sentence of each scene.
-9. **Reduce motion.** Turn it on in macOS, then only in Koda: the guide stands still in both cases.
-10. **Notifications.** "Send a test" shows one. Turn them off in System Settings and send another: the row
+10. **Keyboard and VoiceOver.** Control-F6 moves to the guide. Tab reaches each button, Escape closes it.
+    VoiceOver reads the title and the sentence of each scene.
+11. **Reduce motion.** Turn it on in macOS, then only in Koda: the guide stands still in both cases.
+12. **Notifications.** "Send a test" shows one. Turn them off in System Settings and send another: the row
     says Not allowed, and its button opens the page of Koda.
-11. **Folders.** "Check" makes macOS ask once for each folder. Refuse one: the row says Not allowed and the
+13. **Folders.** "Check" makes macOS ask once for each folder. Refuse one: the row says Not allowed and the
     guide opens Files & Folders.
-12. **Local network.** "Check" makes macOS ask. The second press opens its page. Write down whether
+14. **Local network.** "Check" makes macOS ask. The second press opens its page. Write down whether
     `Privacy_LocalNetwork` leads to the page itself or only to the top of Privacy & Security.
-13. **Login item.** Turn on "Launch at login", then turn Koda off in System Settings. The row says Not
+15. **Login item.** Turn on "Launch at login", then turn Koda off in System Settings. The row says Not
     allowed and the guide opens Login Items.
-14. **The disk image.** Start Koda from its disk image and from Downloads right after the download (macOS
+16. **The disk image.** Start Koda from its disk image and from Downloads right after the download (macOS
     then runs a hidden copy). Allow at Accessibility asks to move Koda first. "Move to Applications" ends it,
     and Koda starts from Applications with its data.
-15. **An update of the unsigned track.** Give Accessibility, install the next build over it. The row says
+17. **An update of the unsigned track.** Give Accessibility, install the next build over it. The row says
     "Not working", "Repair" says to remove the older Koda, and Allowed comes only after that.
-16. **A development build** (`pnpm dev`). The guide says that macOS calls it Electron, and its icon adds
+18. **A development build** (`pnpm dev`). The guide says that macOS calls it Electron, and its icon adds
     Electron.app.
 
 ## Phones and hosts

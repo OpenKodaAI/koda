@@ -278,6 +278,17 @@ describe('the app itself', () => {
     expect(next.log).toEqual(['register accessibility', 'open Privacy_Accessibility']);
     expect(next.state.view?.way).toBe('add');
   });
+
+  it('still carries the app there, for a list that takes the drag after all', async () => {
+    const next = fixture({ version: '27.3' });
+    next.state.seen = { open: true, box };
+    await next.start('screen');
+    await next.act('drag');
+    expect(next.log).toContain('drag /Applications/Koda.app');
+    next.has.add('screen');
+    await next.pass(2_500);
+    expect(next.state.view?.phase).toBe('given');
+  });
 });
 
 describe('what nobody can see', () => {

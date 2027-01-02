@@ -35,10 +35,13 @@ export function macVersion(text: string): { major: number; minor: number } {
 }
 
 const SCHEME = 'x-apple.systempreferences:';
+/**
+ * The older address first: two people saw it lead to the right list on macOS 27.3, and one saw the
+ * newer one do nothing in its last test version. macOS never says that a page was not found.
+ */
 const privacy = (anchor: string) => [
-  `${SCHEME}com.apple.settings.PrivacySecurity.extension?${anchor}`,
-  // The address of macOS 12 still leads to the same page.
   `${SCHEME}com.apple.preference.security?${anchor}`,
+  `${SCHEME}com.apple.settings.PrivacySecurity.extension?${anchor}`,
 ];
 
 /**

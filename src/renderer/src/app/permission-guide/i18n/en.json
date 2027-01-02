@@ -20,8 +20,8 @@
   "how": {
     "drag": "Drag Koda into the list “{pane}”. If Koda is there already, turn on its switch.",
     "dragNoName": "Drag Koda into the list that opened. If Koda is there already, turn on its switch.",
-    "add": "Press + under “{pane}” and choose {app}.",
-    "addOverride": "Press + under “{pane}” and choose {app}. Then choose the apps that your agents may use.",
+    "add": "In Privacy & Security, press the first + under “{pane}” and choose {app}.",
+    "addOverride": "In Privacy & Security, press + under “{pane}” and choose {app}. Then choose the apps that your agents may use.",
     "switch": "Under “{pane}”, turn on the switch next to {app}."
   },
   "note": {

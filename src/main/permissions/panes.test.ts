@@ -46,9 +46,13 @@ it('opens only pages of the system settings', () => {
   expect(pane('notifications', '26.1').urls).toEqual([
     'x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=dev.koda.app',
   ]);
-  expect(pane('accessibility', '13.0').urls[0]).toBe(
-    'x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility',
-  );
+});
+
+it('opens the address that was seen to work on macOS 27.3', () => {
+  for (const version of ['13.0', '27.3'])
+    expect(pane('accessibility', version).urls[0]).toBe(
+      'x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility',
+    );
 });
 
 it('has the name of the login items of each system', () => {
