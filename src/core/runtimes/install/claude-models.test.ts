@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, it, onTestFinished } from 'vitest';
+import { expect, it, onTestFinished, vi } from 'vitest';
 import { migratedTestDb } from '../../db/testing';
 import { tempDir } from '../../kernel/testing';
 import { probeSpawner } from './fixture';
@@ -91,7 +91,6 @@ it('L05 AC 14 takes the models of Claude Code and the levels of each from its ow
       { slug: 'claude-haiku-4-5', efforts: [], defaultEffort: null },
     ],
   });
-  const { readFileSync } = await import('node:fs');
   const noted = readFileSync(calls, 'utf8')
     .trim()
     .split('\n')
@@ -127,4 +126,15 @@ it.each([
 it('L05 §5.6 a version that states no levels at all leaves them unknown', async () => {
   const { run } = claude(success([{ value: 'opus', displayName: 'Opus' }]));
   expect((await run()).listing).toEqual([{ slug: 'opus', efforts: null, defaultEffort: null }]);
+});
+
+it('L05 §5.6 a Claude Code that never answers holds the sign-in for 15 seconds, and no more', async () => {
+  const { run, clock, calls } = claude('');
+  const result = run();
+  await vi.waitFor(() => expect(readFileSync(calls, 'utf8')).toContain('"sent"'), 20_000);
+  clock.advance(15_000);
+  expect(await result).toMatchObject({
+    signedIn: true,
+    listing: ['opus', 'sonnet', 'haiku'].map((slug) => ({ slug, efforts: null })),
+  });
 });
