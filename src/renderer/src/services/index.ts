@@ -145,6 +145,7 @@ export {
   type Transcript,
 } from './views/chat';
 export { activityLine, toolCallView } from './views/tools';
+export { toolTitle } from './views/tool-title';
 export {
   approvalAbout,
   detailRow,

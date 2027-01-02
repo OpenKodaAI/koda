@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { legacyEntityId, type OutputOf } from '@/services';
+import { legacyEntityId, toolTitle, type OutputOf } from '@/services';
 import { useMessageText } from '../store/use-agents';
 
 export type FeedItem = OutputOf<'agents.activity'>['items'][number];
@@ -25,6 +25,7 @@ export function useFeedText(): (item: FeedItem) => FeedText {
       const name = (key: string, code: unknown) =>
         i18n.exists(`${key}.${String(code)}`) ? t(`${key}.${String(code)}`) : String(code);
       if ('outcome' in params) params.outcome = name('automations:run', params.outcome);
+      if (typeof params.tool === 'string') params.tool = toolTitle(params.tool);
       if (params.status === '') params.status = name('tasks:status', params.state);
       const reason = 'code' in params ? `errors:${String(params.code)}` : undefined;
       const detail = reason && i18n.exists(reason) ? t(reason) : undefined;

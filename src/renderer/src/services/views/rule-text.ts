@@ -2,6 +2,7 @@ import type { Approval } from '@koda/contracts/entities/approval';
 import type { RuleFields, RuleMatcher } from '@koda/contracts/entities/guardrails';
 import type { MessageRef } from '@koda/contracts/errors';
 import type { Translate } from './agents';
+import { toolTitle } from './tool-title';
 
 const PREVIEW = 'guardrails.rule.preview';
 
@@ -28,7 +29,7 @@ function subject(matcher: RuleMatcher, toolName: string, translate: Translate): 
     case 'recipient':
       return { key: `${PREVIEW}.recipient`, params: { target: matcher.target } };
     case 'tool':
-      return { key: `${PREVIEW}.tool`, params: { toolName } };
+      return { key: `${PREVIEW}.tool`, params: { toolName: toolTitle(toolName) } };
   }
 }
 
