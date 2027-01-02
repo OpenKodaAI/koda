@@ -44,7 +44,7 @@ async function running() {
 const text = (events: readonly { type: string }[]) =>
   events.flatMap((e) => (e.type === 'text.delta' && 'text' in e ? [String(e.text)] : [])).join('');
 
-it('R5850, R5853 Codex gets the bridge as a server it may use, with time for the person to answer', async () => {
+it('L05 AC 47 (R5850, R5853): Codex gets the bridge as a server it may use, with time for the person to answer', async () => {
   const { p, finish } = await running();
   expect(p.out).toContainEqual(
     expect.objectContaining({
@@ -64,7 +64,7 @@ it('R5850, R5853 Codex gets the bridge as a server it may use, with time for the
   await finish();
 });
 
-it('R5856 a question about a tool goes to the guardrails with the id of the call it is about', async () => {
+it('L05 AC 47 (R5856): a question about a tool goes to the guardrails with the id of the call it is about', async () => {
   const { p, deps, replyTo, finish } = await running();
   vi.mocked(deps.permission).mockResolvedValueOnce(true).mockResolvedValueOnce(false);
   p.emit(item('started', mcpItem('github', 'search', { id: 'other', arguments: { name: 'y' } })));
@@ -108,7 +108,7 @@ it('R5856 a form of a tool server reaches the person, and a question that Codex 
   await finish();
 });
 
-it('R5856 every request of the protocol gets an answer of its own, and only unused ones an error', async () => {
+it('L05 AC 47 (R5856): every request of the protocol gets an answer of its own, and only unused ones an error', async () => {
   const { p, replyTo, finish } = await running();
   const refused: string[] = [];
   for (const [n, method] of CODEX_SERVER_REQUESTS.entries()) {
@@ -181,7 +181,7 @@ it('R5856 the first question of a turn is answered although the reply that names
   await registry.close();
 });
 
-it('R5856 what a helper of Codex asks and does belongs to the turn, and its words do not', async () => {
+it('L05 AC 47 (R5856): what a helper of Codex asks and does belongs to the turn, and its words do not', async () => {
   const { p, deps, replyTo, finish } = await running();
   vi.mocked(deps.permission).mockResolvedValue(true);
   p.emit(commandQuestion(60, HELPER));
@@ -219,7 +219,7 @@ it('R5856 what a helper of Codex asks and does belongs to the turn, and its word
   ]);
 });
 
-it('R5857 a message that Codex sends at once is shown once, apart from the one before it', async () => {
+it('L05 AC 47 (R5857): a message that Codex sends at once is shown once, apart from the one before it', async () => {
   const { p, finish } = await running();
   const say = (itemId: string, delta: string) =>
     p.emit({ method: 'item/agentMessage/delta', params: { ...ROOT, itemId, delta } });

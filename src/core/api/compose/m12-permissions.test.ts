@@ -68,7 +68,7 @@ function service(tested: Partial<DesktopPermissions> = {}, blocked = false) {
 }
 
 describe('L26 §5.14: the permissions of this computer', () => {
-  it('lists what main reads, and passes on what it did', async () => {
+  it('L26 AC 30: lists what main reads, and passes on what it did', async () => {
     const t = core();
     expect(await t.client.system.permissions.list({})).toEqual({ items: ITEMS });
     const { value } = await t.client.system.permissions.request({ kind: 'screen', still: true });
@@ -79,7 +79,7 @@ describe('L26 §5.14: the permissions of this computer', () => {
     });
   });
 
-  it('has nothing to show without an app beside it', async () => {
+  it('L26 AC 30: has nothing to show without an app beside it', async () => {
     const t = core(true);
     expect(await t.client.system.permissions.list({})).toEqual({ items: [] });
     await expect(t.client.system.permissions.request({ kind: 'screen' })).rejects.toMatchObject({
@@ -87,7 +87,7 @@ describe('L26 §5.14: the permissions of this computer', () => {
     });
   });
 
-  it('belongs to this computer: no phone reads or asks', async () => {
+  it('L26 AC 30: belongs to this computer: no phone reads or asks', async () => {
     const t = core();
     const phone = createInProcessClient(t.core, DEVICE);
     for (const call of [
@@ -98,7 +98,7 @@ describe('L26 §5.14: the permissions of this computer', () => {
     expect(t.bridge.calls.filter(({ method }) => method.startsWith('os.permissions'))).toEqual([]);
   });
 
-  it('says which grant does not work, and asks for that one anew', async () => {
+  it('L26 AC 30: says which grant does not work, and asks for that one anew', async () => {
     const t = service({ accessibility: 'stale' });
     const { items } = await t.services.list();
     expect(items).toContainEqual({ kind: 'accessibility', state: 'stale' });
@@ -110,7 +110,7 @@ describe('L26 §5.14: the permissions of this computer', () => {
     expect(t.asked).toEqual([{ kind: 'accessibility', stale: true }, { kind: 'screen' }]);
   });
 
-  it('knows from a refused notification that they are off', async () => {
+  it('L26 AC 30: knows from a refused notification that they are off', async () => {
     const state = async (blocked: boolean) =>
       (await service({}, blocked).services.list()).items.find(
         ({ kind }) => kind === 'notifications',
@@ -119,7 +119,7 @@ describe('L26 §5.14: the permissions of this computer', () => {
     expect(await state(true)).toBe('denied');
   });
 
-  it('tests a new grant, and tells every window', async () => {
+  it('L26 AC 31: tests a new grant, and tells every window', async () => {
     const t = service();
     expect(t.hostMessage({ type: 'os.permissionsChanged' })).toBe(true);
     await expect.poll(() => t.topics).toEqual(['app', 'computer', 'voice']);

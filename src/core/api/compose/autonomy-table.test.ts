@@ -111,7 +111,7 @@ const SOURCES: Record<string, (t: Desktop, mode: PermissionMode) => Promise<[str
 };
 
 describe.each(Object.keys(SOURCES))('the mode chosen %s', { timeout: 240_000 }, (source) => {
-  it('L09 §5.1: does what its label says', async () => {
+  it('L09 AC 82: does what its label says', async () => {
     const t = await opened();
     const open = SOURCES[source];
     if (!open) throw new Error(source);

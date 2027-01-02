@@ -91,7 +91,7 @@ describe('L20 AC 19 worktree writers', () => {
   });
 });
 
-describe('ADR 0212: writers in folders without Git', () => {
+describe('L20 AC 48: writers in folders without Git', () => {
   function at(path: string, git: 0 | 1, hostId: string | null = null) {
     const tree = projectFixture(h);
     h.db.write(({ conn }) => {

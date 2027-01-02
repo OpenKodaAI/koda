@@ -34,7 +34,7 @@ const saved = (proposed: ReturnType<typeof run>['proposedRule']): CompiledRule[]
       ]
     : [];
 
-describe('Full access: "Edits, runs and publishes without asking" (R5841)', () => {
+describe('L09 AC 83, Full access: "Edits, runs and publishes without asking" (R5841)', () => {
   const free = { mode: 'full-access', taint: 'tainted', firstUse: false } as const;
 
   it.each<ToolClass[]>([['execute'], ['delete'], ['publish'], ['write', 'network'], ['write']])(
@@ -122,7 +122,7 @@ const DESTRUCTIVE = [
   'kill -9 -1; true',
 ];
 
-describe('a line that no rule can describe is not a destructive one (R5842)', () => {
+describe('L09 AC 84: a line that no rule can describe is not a destructive one (R5842)', () => {
   it.each(DAILY)('runs without a question in Full access: %s', (line) => {
     for (const call of [shell(line), codex(line)]) {
       expect(run(call, { mode: 'full-access' }).reasons).toEqual(['mode_full-access']);
@@ -138,7 +138,7 @@ describe('a line that no rule can describe is not a destructive one (R5842)', ()
   });
 });
 
-describe('"Always allow" holds for the next call (R5843)', () => {
+describe('L09 AC 85: "Always allow" holds for the next call (R5843)', () => {
   it('names the command inside the shell of a CLI, and matches it again', () => {
     const asked = run(codex('npm test'));
     expect(asked).toMatchObject({ decision: 'ask', alwaysOffered: true });

@@ -23,7 +23,7 @@ async function codex(peer = false) {
   return { ...f, args };
 }
 
-it('R5854 a tool that fails tells the CLI what went wrong', async () => {
+it('L05 AC 47 (R5854): a tool that fails tells the CLI what went wrong', async () => {
   const { invoke, args, t, turn } = await codex();
   const { data, code } = await invoke(args, call('read_file', { path: 'missing.txt' }));
   expect(code).toBe(0);

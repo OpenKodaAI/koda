@@ -43,7 +43,7 @@ async function modeIn(t: Desktop, id: string) {
 const grants = (t: Desktop) =>
   t.db.prepare('select mode, own_mode as own from chat_mode_grants order by id').all();
 
-describe('a mode chosen in a chat', { timeout: 120_000 }, () => {
+describe('L09 AC 86: a mode chosen in a chat', { timeout: 120_000 }, () => {
   it('holds in that chat alone, and after a restart', async () => {
     const { t, agent, conversationId } = await opened();
     const second = (

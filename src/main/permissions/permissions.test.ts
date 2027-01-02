@@ -105,7 +105,7 @@ describe('what is there', () => {
 });
 
 describe('asking', () => {
-  it('asks the system first for the microphone, and leads to the switch after a refusal', async () => {
+  it('L26 AC 31: asks the system first for the microphone, and leads to the switch after a refusal', async () => {
     const first = fixture();
     expect(await first.request('microphone')).toBe('asked');
     expect(first.log).toEqual(['ask microphone', 'changed']);
@@ -122,7 +122,7 @@ describe('asking', () => {
     expect(refused.guides).toEqual([[{ kind: 'microphone', stale: false }]]);
   });
 
-  it('asks for control and for the screen together, the screen last', async () => {
+  it('L26 AC 31: asks for control and for the screen together, the screen last', async () => {
     const steps = [
       { kind: 'accessibility', stale: false },
       { kind: 'screen', stale: false },

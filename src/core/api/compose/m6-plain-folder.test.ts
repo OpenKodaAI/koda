@@ -43,7 +43,7 @@ async function session(app: Desktop, worktreeId: `wtr_${string}`, name = 'Writer
   return { conversationId: value.id, send };
 }
 
-it('ADR 0212: a folder without Git is a project that a person can trust', async () => {
+it('L20 AC 46: a folder without Git is a project that a person can trust', async () => {
   const app = await desktop();
   const { code } = app.client;
   const { added, repoId, worktreeId } = await plain(app);
@@ -109,7 +109,7 @@ it('ADR 0212: a conversation in a folder without Git goes on in the same folder'
   expect(fork.value.worktreeId).toBe(worktreeId);
 });
 
-it('ADR 0212: each thing that only Git can do says that there is no repository', async () => {
+it('L20 AC 46: each thing that only Git can do says that there is no repository', async () => {
   const app = await desktop();
   const { code, tasks } = app.client;
   const { repoId, worktreeId } = await plain(app);
@@ -153,7 +153,7 @@ it('ADR 0212: each thing that only Git can do says that there is no repository',
   expect((await code.listRepos({})).items).toEqual([]);
 });
 
-it('ADR 0212: `git init` turns the same project into a repository, and back', async () => {
+it('L20 AC 46: `git init` turns the same project into a repository, and back', async () => {
   const app = await desktop();
   const { code } = app.client;
   const { root, repoId, worktreeId } = await plain(app);
@@ -191,7 +191,7 @@ it('ADR 0212: `git init` turns the same project into a repository, and back', as
   expect(existsSync(join(root, 'c.md'))).toBe(true);
 });
 
-it('ADR 0212: a repository with more in it than `git init` writes is for the person to read', async () => {
+it('L20 AC 46: a repository with more in it than `git init` writes is for the person to read', async () => {
   const app = await desktop();
   const { code } = app.client;
   const { root, repoId, worktreeId } = await plain(app);
@@ -225,7 +225,7 @@ it('ADR 0212: Koda starts a repository when the person asks for one, and nothing
   expect((await code.startGit({ repoId })).value).toMatchObject({ id: repoId });
 });
 
-it('ADR 0212: a folder in a repository, and one with repositories in it, are folders', async () => {
+it('L20 AC 47: a folder in a repository, and one with repositories in it, are folders', async () => {
   const app = await desktop();
   const { code } = app.client;
   const parent = join(await realpath(app.home), 'work');
@@ -246,7 +246,7 @@ it('ADR 0212: a folder in a repository, and one with repositories in it, are fol
   });
 });
 
-it('L03 §5.13: nobody makes a project of the home folder or of the inside of a repository', async () => {
+it('L20 AC 47, L03 §5.13: nobody makes a project of the home folder or of the inside of a repository', async () => {
   const app = await desktop();
   const { code } = app.client;
   const add = async (path: string) =>

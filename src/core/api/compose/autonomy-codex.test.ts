@@ -118,7 +118,7 @@ describe.skipIf(noLauncher)('an agent that Codex runs', { timeout: 240_000 }, ()
     expect(await p.outcome('run npm test')).toBe('accept');
   });
 
-  it('R5843: "Always allow" holds for the same command, also after a restart', async () => {
+  it('L09 AC 85 (R5843): "Always allow" holds for the same command, also after a restart', async () => {
     const p = await connected();
     const runId = await p.send('run npm test');
     await expect.poll(() => p.status(runId), POLL).toBe('waiting_approval');
@@ -138,7 +138,7 @@ describe.skipIf(noLauncher)('an agent that Codex runs', { timeout: 240_000 }, ()
     expect(await p.outcome('run npm test')).toBe('accept');
   });
 
-  it('R5845: a mode chosen while Codex works counts from its next request', async () => {
+  it('L09 AC 87 (R5845): a mode chosen while Codex works counts from its next request', async () => {
     const p = await connected();
     await p.accept();
     const runId = await p.send('run npm test\nrun npm run build\nedit notes.md');

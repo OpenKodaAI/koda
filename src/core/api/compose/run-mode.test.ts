@@ -16,7 +16,7 @@ const row = (over: Partial<RunModeRow> = {}): RunModeRow => ({
 const yes = () => true;
 const no = () => false;
 
-describe('modeOfRun', () => {
+describe('L09 AC 87: modeOfRun', () => {
   it('follows a lower mode in every run', () => {
     for (const over of [{}, { unattended: 1 }, { runtime: 'codex' }, { host_id: 'hst_1' }])
       expect(modeOfRun(row(over), 'full-access', 'ask', no)).toBe('ask');
