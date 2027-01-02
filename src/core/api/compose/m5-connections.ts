@@ -208,6 +208,8 @@ export function buildConnections(
     postgres,
     signing,
     cliToken: cli.cliToken,
+    clipboard: async (shape) =>
+      (await k.ports.hostBridge?.call('os.clipboardMatch', { shape }))?.text ?? null,
     blobs: storage.blobs,
     media: { fetchImage: (...a) => active.get().runner.media.fetchImage(...a) },
     mcp: accountServers({ catalogue, policy, launcher: servers, tools: client }),

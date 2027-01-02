@@ -59,10 +59,23 @@ export const ConnectionOptionsSchema = z.strictObject({
   email: label.optional(),
   account: label.optional(),
 });
+/** One thing to do at the service, with the page where it is done (L16 §5.1.1). */
+export const SetupStepSchema = z.strictObject({
+  text: MessageRefSchema,
+  /** `{name}` stands for what the person typed in the field of that name. */
+  page: z.string().startsWith('https://').max(4096).optional(),
+  /** What that page asks for and Koda knows. */
+  copy: z.array(z.string().min(1).max(4096)).max(8).optional(),
+});
 export const ConnectMethodSchema = z.strictObject({
   type: ConnectMethodTypeSchema,
   available: z.boolean(),
   preferred: z.literal(true).optional(),
+  /** More work than the other ways into the service. The dialog shows it after them. */
+  last: z.literal(true).optional(),
+  setup: z.array(SetupStepSchema).min(1).max(6).optional(),
+  /** Koda can take what the person copies at the service (`takeCopied`). */
+  takesCopied: z.literal(true).optional(),
   detected: z.string().optional(),
   reason: MessageRefSchema.optional(),
   guideUrl: z.string().optional(),
@@ -75,6 +88,8 @@ export const ConnectMethodSchema = z.strictObject({
         label: MessageRefSchema,
         secret: z.boolean(),
         required: z.boolean(),
+        /** How a value starts and how long it is, as the source of a regular expression. A hint. */
+        shape: z.string().min(1).max(200).optional(),
       }),
     )
     .optional(),
@@ -200,6 +215,7 @@ export type IntegrationActivityView = z.infer<typeof IntegrationActivityViewSche
 export type IntegrationGrantView = z.infer<typeof IntegrationGrantViewSchema>;
 export type IntegrationHostGrant = z.infer<typeof IntegrationHostGrantSchema>;
 export type IntegrationDetails = z.infer<typeof IntegrationDetailsSchema>;
+export type SetupStep = z.infer<typeof SetupStepSchema>;
 export type ConnectMethod = z.infer<typeof ConnectMethodSchema>;
 export type ConnectMethodType = z.infer<typeof ConnectMethodTypeSchema>;
 export type ConnectMode = z.infer<typeof ConnectModeSchema>;

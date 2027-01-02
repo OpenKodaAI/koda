@@ -157,6 +157,25 @@ describe('main bridge handlers', () => {
     expect(clipboard.value).toBe('something the user copied');
   });
 
+  it('L16 §5.1.1: gives the clipboard to the Core only when all of it has the shape', async () => {
+    const { call, clipboard } = fakeHost();
+    const shape = 'github_pat_\\w{20,300}|ghp_\\w{36}';
+    const token = 'ghp_' + 'a'.repeat(36);
+    for (const [held, text] of [
+      [` ${token}\n`, token],
+      [`my token is ${token}`, null],
+      [`${token}\n${token}`, null],
+      ['a private note', null],
+      ['', null],
+      ['ghp_' + 'a'.repeat(9_000), null],
+    ] as const) {
+      clipboard.value = held;
+      expect(await call('os.clipboardMatch', { shape })).toEqual({ text });
+      // Looking changes nothing for the person.
+      expect(clipboard.value).toBe(held);
+    }
+  });
+
   it('passes the isolated legacy reader result to the Core', async () => {
     const { host, call } = fakeHost();
     const data = { preferences: '{"state":{"theme":"light"}}', origin: 'file://' };

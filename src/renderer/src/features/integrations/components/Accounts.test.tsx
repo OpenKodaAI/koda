@@ -169,7 +169,7 @@ it('L16 AC 36: device panel names the verified host and rejects unsafe destinati
     />
   );
   const { rerender } = render(panel('https://example.org/device'));
-  expect(screen.getByRole('link', { name: 'Open example.org' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Copy code and open example.org' })).toBeTruthy();
   rerender(panel('file:///tmp/example'));
   expect(screen.queryByRole('link')).toBeNull();
 });

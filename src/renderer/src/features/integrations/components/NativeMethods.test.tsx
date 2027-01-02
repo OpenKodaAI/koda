@@ -56,7 +56,10 @@ it.each(combos)(
       ],
       { kind: 'add' },
     );
-    await screen.findByText('This sign-in method needs an app registration.');
+    await screen.findByRole('button', { name: /Continue with/ });
+    // The way that is closed takes no place: neither a dead choice nor its reason.
+    expect(screen.queryByText('This sign-in method needs an app registration.')).toBeNull();
+    expect(screen.queryByRole('radio')).toBeNull();
     const values: Record<string, string> = {};
     for (const name of names) {
       const input = document.querySelector<HTMLInputElement>('input[name="' + name + '"]');
@@ -126,7 +129,7 @@ it('L16 AC 4, 27: reconnect binds the Intercom account and region, and shows the
   const mode = { kind: 'reconnect', accountId } as const;
   const start = show('intercom', mixed, mode);
   expect(await screen.findByRole('radio', { name: 'API token' })).toBeChecked();
-  expect(screen.getByRole('radio', { name: 'MCP sign-in' })).toBeDisabled();
+  expect(screen.queryByRole('radio', { name: 'MCP sign-in' })).toBeNull();
   expect(screen.getByRole('combobox')).toBeDisabled();
   expect(screen.getByRole('combobox')).toHaveTextContent('EU');
   expect(screen.getByText('The provider could not be reached.')).toBeVisible();
@@ -184,9 +187,8 @@ it.each([
           ],
     );
     const input = await screen.findByLabelText('App client ID');
-    // The only way in asks for no choice; beside one that is closed, it is the chosen one.
-    if (device) expect(screen.queryByRole('radio')).toBeNull();
-    else expect(screen.getByRole('radio', { name: 'Your OAuth app' })).toBeChecked();
+    // The only way in asks for no choice, also beside one that is closed.
+    expect(screen.queryByRole('radio')).toBeNull();
     fireEvent.input(input, { target: { value: 'fixture-public-app' } });
     await userEvent.click(screen.getByRole('button', { name: /Continue with/ }));
     await waitFor(() => expect(start).toHaveBeenCalledOnce());
@@ -218,7 +220,7 @@ it('L16 AC 4: Shopify keeps the approved shop and does not send its URL as an ac
   });
 });
 
-it('L16 AC 14: the method reason takes precedence over guesses about delivery', async () => {
+it('L16 AC 14, 41: says what the release knows of the way in that is left', async () => {
   show('vercel', [
     { type: 'oauth-mcp', available: false, reason: { key: 'integrations.vendor_auth_changed' } },
     {
@@ -228,12 +230,9 @@ it('L16 AC 14: the method reason takes precedence over guesses about delivery', 
       reason: { key: 'integrations.unverified_notice' },
     },
   ]);
-  const disabled = await screen.findByRole('radio', { name: 'MCP sign-in' });
-  expect(disabled).toBeDisabled();
-  expect(disabled).toHaveAccessibleDescription(/provider has changed/);
-  const fallback = screen.getByRole('radio', { name: 'API token' });
-  expect(fallback).toBeChecked();
-  expect(fallback).toHaveAccessibleDescription(/has not been verified/);
+  expect(await screen.findByText(/has not been verified/)).toBeVisible();
+  expect(screen.queryByText(/provider has changed/)).toBeNull();
+  expect(screen.queryByRole('radio')).toBeNull();
   expect(screen.getByLabelText('Access token')).toHaveAttribute('type', 'password');
   expect(screen.queryByText(/later update/i)).toBeNull();
 });
@@ -242,9 +241,10 @@ it('L16 AC 23: a malformed PostgreSQL method cannot turn a public value into a c
   show('postgres', [
     { type: 'connection-string', available: true, fields: [field('account', false)] },
   ]);
-  expect(await screen.findByRole('radio')).toBeDisabled();
+  expect(await screen.findByText('Unavailable for this connection')).toBeVisible();
+  expect(screen.queryByRole('radio')).toBeNull();
   expect(screen.queryByRole('textbox')).toBeNull();
-  expect(screen.getByRole('button', { name: /Continue with/ })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: /Continue with/ })).toBeNull();
   expect(screen.queryByText(/later update/i)).toBeNull();
 });
 

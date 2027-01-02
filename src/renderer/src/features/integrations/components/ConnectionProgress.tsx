@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Input, Timestamp, toast } from '@/design-system/primitives';
+import { Button, Field, Input, Timestamp } from '@/design-system/primitives';
 import { useCommand } from '@/services/data/hooks';
 import { translateMessage } from '@/shared/i18n/translate-message';
 import type { FlowEvent } from '../lib/flow';
 import { httpsLink } from '../lib/connection';
+import { copyText } from '../lib/copy-text';
 import { McpAuthClient } from './mcp/McpAuthClient';
 import { ConnectingStep } from './ConnectingStep';
 
@@ -31,7 +32,7 @@ export function ConnectionProgress({ flowId, event, brand, name }: Props) {
         }}
       >
         <Field label={t('core.name')}>
-          <Input name="name" required maxLength={256} />
+          <Input name="name" required maxLength={256} defaultValue={name} autoFocus />
         </Field>
         <Field label={t('core.handle')}>
           <Input name="handle" maxLength={512} />
@@ -53,21 +54,15 @@ export function ConnectionProgress({ flowId, event, brand, name }: Props) {
         <span>
           {t('core.expires')} <Timestamp date={expiresAt} />
         </span>
-        <Button
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(userCode);
-              toast({ title: t('core.copied') });
-            } catch {
-              toast({ title: t('core.copyFailed'), tone: 'danger' });
-            }
-          }}
-        >
-          {t('core.copy')}
-        </Button>
+        {/* One press: the code is ready to be pasted on the page that opens. */}
         <Button asChild variant="primary">
-          <a href={link.href} rel="noreferrer" target="_blank">
-            {t('core.open', { host: link.host })}
+          <a
+            href={link.href}
+            rel="noreferrer"
+            target="_blank"
+            onClick={() => void copyText(userCode)}
+          >
+            {t('core.copyAndOpen', { host: link.host })}
           </a>
         </Button>
       </div>

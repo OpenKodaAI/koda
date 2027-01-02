@@ -1,13 +1,25 @@
 import { useTranslation } from 'react-i18next';
-import { Field, Input, Button, Link, toast, Select } from '@/design-system/primitives';
+import { Lock } from 'lucide-react';
+import { Collapsible, Field, Input, Button, Link, Select } from '@/design-system/primitives';
 import { translateMessage } from '@/shared/i18n/translate-message';
 import type { AccountView, ConnectMethod, CatalogueItem } from '@/services/integrations';
 import { httpsLink } from '../lib/connection';
+import { regionsFor } from '../lib/methods';
+import { SetupSteps } from './SetupSteps';
 
 interface Props {
   method: ConnectMethod;
   integration: CatalogueItem;
   previous?: AccountView;
+}
+interface FieldsProps extends Props {
+  /** The field whose secret the Core holds already. */
+  taken?: string;
+  onForget: () => void;
+  /** A page of the service opens. */
+  onOpen: () => void;
+  /** Koda takes what the person copies there. */
+  takes: boolean;
 }
 function shopOf(site?: string) {
   const url = httpsLink(site);
@@ -73,14 +85,13 @@ function CredentialField({
 
 function Region({ integration, method, previous }: Props) {
   const { t } = useTranslation('integrations');
-  const usOnly = integration.id === 'intercom' && method.type === 'oauth-mcp';
-  const regions = integration.regions?.filter(({ id }) => !usOnly || id === 'us');
-  if (!regions?.length) return null;
+  const regions = regionsFor(integration, method);
+  if (!regions.length) return null;
   return (
     <Field label={t('core.region')}>
       <Select
         name="region"
-        disabled={!!previous?.region || usOnly}
+        disabled={!!previous?.region || regions.length < (integration.regions?.length ?? 0)}
         defaultValue={previous?.region ?? regions[0]?.id}
         options={regions.map(({ id, label }) => ({ value: id, label }))}
       />
@@ -88,55 +99,86 @@ function Region({ integration, method, previous }: Props) {
   );
 }
 
+/** Few people run a GitHub or GitLab of their own, so the address stays out of the way. */
+function OwnServer({ site }: { site?: string }) {
+  const { t } = useTranslation('integrations');
+  return (
+    <Collapsible
+      defaultOpen={!!site}
+      trigger={
+        <Button size="sm" variant="ghost" className="-ml-3">
+          {t('setup.ownServer')}
+        </Button>
+      }
+      contentClassName="pt-2"
+    >
+      <Field label={t('core.baseUrl')}>
+        <Input name="baseUrl" type="url" defaultValue={site} />
+      </Field>
+    </Collapsible>
+  );
+}
+
 function needsCustomSite(id: string, method: ConnectMethod) {
   return (
-    ['github', 'gitlab', 'datadog'].includes(id) &&
+    ['github', 'gitlab'].includes(id) &&
     method.type !== 'cli' &&
     !method.fields?.some((field) => field.name === 'baseUrl')
   );
 }
 
-export function ConnectionFields({ method, integration, previous }: Props) {
+/** The value is in the Core. What stands here says so, and lets the person take it back. */
+function TakenField({ label, onForget }: { label: string; onForget: () => void }) {
+  const { t } = useTranslation('integrations');
+  return (
+    <div role="status" className="flex min-h-11 items-center gap-2.5 rounded-xl bg-control px-3.5">
+      <Lock aria-hidden strokeWidth={1.75} className="size-4 shrink-0 text-fg-muted" />
+      <span className="min-w-0 flex-1 text-base">{t('setup.taken', { field: label })}</span>
+      <Button size="sm" variant="ghost" onClick={onForget}>
+        {t('setup.change')}
+      </Button>
+    </div>
+  );
+}
+
+export function ConnectionFields(props: FieldsProps) {
+  const { method, integration, previous, taken, onForget, onOpen, takes } = props;
   const { t } = useTranslation('integrations');
   const guide = httpsLink(method.guideUrl);
   const fields = method.fields ?? [];
   return (
     <div className="flex flex-col gap-4 pt-2 empty:hidden">
+      {method.setup ? <SetupSteps steps={method.setup} onOpen={onOpen} /> : null}
       {method.detected ? <p>{method.detected}</p> : null}
-      {method.scopes?.length ? (
+      {/* The steps name the scopes where the person has to pick them. */}
+      {method.scopes?.length && !method.setup ? (
         <p className="text-sm text-fg-muted">{method.scopes.join(', ')}</p>
       ) : null}
       {fields
         .filter((field) => !(field.name === 'region' && integration.regions?.length))
-        .map((field) => (
-          <CredentialField key={field.name} field={field} id={integration.id} previous={previous} />
-        ))}
-      {needsCustomSite(integration.id, method) ? (
-        <Field label={t('core.baseUrl')}>
-          <Input name="baseUrl" type="url" defaultValue={previous?.site} />
-        </Field>
-      ) : null}
+        .map((field) =>
+          field.name === taken ? (
+            <TakenField
+              key={field.name}
+              label={translateMessage(fieldLabel(field, integration.id))}
+              onForget={onForget}
+            />
+          ) : (
+            <CredentialField
+              key={field.name}
+              field={field}
+              id={integration.id}
+              previous={previous}
+            />
+          ),
+        )}
+      {takes && !taken ? <p className="text-sm text-fg-muted">{t('setup.takes')}</p> : null}
+      {needsCustomSite(integration.id, method) ? <OwnServer site={previous?.site} /> : null}
       <Region integration={integration} method={method} previous={previous} />
       {guide ? (
         <Link href={guide.href} external variant="muted" className="self-start text-sm">
           {t('core.guide')}
         </Link>
-      ) : null}
-      {method.manifest ? (
-        <Button
-          size="sm"
-          variant="secondary"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(method.manifest ?? '');
-              toast({ title: t('core.copied') });
-            } catch {
-              toast({ title: t('core.copyFailed'), tone: 'danger' });
-            }
-          }}
-        >
-          {t('core.manifest')}
-        </Button>
       ) : null}
     </div>
   );

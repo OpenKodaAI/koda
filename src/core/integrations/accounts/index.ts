@@ -2,6 +2,7 @@ import { AccountLifetime } from './lifetime';
 import { ConnectModeSchema } from '@koda/contracts/entities/integrations';
 import { activity } from './activity';
 import { connect } from './adoption';
+import { copied } from './copied';
 import { context, prepare } from './credentials';
 import { forgeCredential } from './forge';
 export { bindGitAccount } from './forge';
@@ -22,6 +23,7 @@ export function createIntegrationAccounts(
   const { list, view, account } = projections(d);
   const history = activity(d);
   const flows = connections(d, (input, flow) => connect(d, input, flow, lifetime));
+  const clipboard = copied(d);
   const checks = health(d, account, lifetime);
   const { remove, revokeAll } = removals(d, lifetime, flows.cancelIntegration);
   const result = <T>(value: T) => ({ value, changeSeq: d.feed.head() });
@@ -62,11 +64,15 @@ export function createIntegrationAccounts(
       if (mode.kind === 'reconnect') load(d.db, mode.accountId, id);
       return d.catalogue.methods(id, ConnectModeSchema.parse(mode), caller);
     },
+    takeCopied: clipboard.takeCopied,
     startConnect: flows.startConnect,
     cancelConnect: flows.cancelConnect,
     nameAccount: flows.nameAccount,
     connectFlow: flows.connectFlow,
-    cancelClient: flows.cancelClient,
+    cancelClient(clientId) {
+      clipboard.forget(clientId);
+      return flows.cancelClient(clientId);
+    },
     async setDefaultAccount({ id, accountId }, caller) {
       d.db.write((tx) => setDefault(d, tx, id, accountId, caller.principal));
       await d.reindex?.(id);

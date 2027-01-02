@@ -5,8 +5,6 @@
     "webhooks": "New automation",
     "method": "Connection method",
     "guide": "Open setup guide",
-    "manifest": "Copy Slack manifest",
-    "copy": "Copy code",
     "open": "Open {{host}}",
     "expires": "Expires",
     "region": "Region",
@@ -62,7 +60,8 @@
       "authorize-token": "Authorize token",
       "client-credentials": "Client credentials"
     },
-    "accountAttention": "{{account}} needs attention"
+    "accountAttention": "{{account}} needs attention",
+    "copyAndOpen": "Copy code and open {{host}}"
   },
   "credentials": {
     "shop": "Store subdomain",
@@ -182,7 +181,8 @@
       "add": "Add a {{name}} account",
       "reconnect": "Reconnect {{name}}"
     },
-    "accountAddedTitle": "{{name}} account added"
+    "accountAddedTitle": "{{name}} account added",
+    "otherWay": "Connect another way"
   },
   "mcp": {
     "viewLog": "View log",
@@ -1093,5 +1093,47 @@
     "changes": "Accept changed tool descriptions",
     "changesHint": "Koda asks you anyway when a changed tool can do more than before.",
     "originsHint": "What the pages that this server shows in a chat may reach."
+  },
+  "setup": {
+    "title": "Set it up",
+    "takes": "Copy it there and come back. Koda picks it up from the clipboard and connects by itself.",
+    "taken": "{{field}} copied",
+    "change": "Change",
+    "copy": "Copy {{value}}",
+    "ownServer": "I use my own server",
+    "token": "Create a token there and copy it.",
+    "githubToken": "The form is filled in already. Pick the repositories that Koda may use, create the token and copy it.",
+    "gitlabToken": "The form is filled in already. Create the token and copy it.",
+    "discordApp": "Create an application there. Its name is the name of your bot.",
+    "discordToken": "Press “Reset Token”, copy the token, and turn on “Message Content Intent” on the same page.",
+    "telegramToken": "Send the message to BotFather, pick a name for your bot and copy the token that it answers with.",
+    "linearToken": "Under “Personal API keys”, create a key and copy it.",
+    "sentryToken": "Create a token that can read your organization, projects and events, and copy it.",
+    "stripeToken": "Create a restricted key with only the access that you want to give, and copy it.",
+    "huggingFaceToken": "The form is filled in already. Create the token and copy it.",
+    "airtableToken": "Create a token, choose its scopes and bases, and copy it.",
+    "bitbucketToken": "Press “Create API token with scopes”, choose Bitbucket and copy the token. Then type the e-mail of your Atlassian account here.",
+    "pagerdutyToken": "Open your profile, then User Settings > API Access. Create a user token and copy it.",
+    "slackToken": "Koda's app is filled in already. Create it, press “Install to Workspace”, and under “OAuth & Permissions” copy the token that starts with xoxp-.",
+    "slackApp": "Koda's app is filled in already. Create it, and under “Basic Information” copy the client ID and the client secret.",
+    "googleApp": "Sign in with the account that you want to connect and follow the page. It makes the app and shows a client ID and a client secret. Copy each of them. Google shows the secret only once.",
+    "youtubeApi": "Turn on the YouTube Data API for your project.",
+    "youtubeKey": "Press “Create credentials”, choose “API key” and copy it.",
+    "microsoftApp": "Name the app Koda and allow accounts of any organization and personal accounts. As redirect URI choose “Public client/native” and paste this address. Register it and copy the “Application (client) ID”.",
+    "dropboxApp": "Create an app with scoped access.",
+    "dropboxRedirects": "In the app's settings, add these three addresses as redirect URIs.",
+    "dropboxScopes": "Under “Permissions”, turn these on and press “Submit”. Then copy the app key from “Settings”.",
+    "zoomApp": "Choose “Server-to-Server OAuth”, add the scopes for users, meetings and cloud recordings, and activate the app. Then copy the account ID, the client ID and the client secret.",
+    "zoomOauth": "Create an app that users sign in to, and allow these redirect addresses.",
+    "zoomScopes": "Add these scopes. Then copy the client ID.",
+    "asanaApp": "Create an app of the type “MCP app” and add these addresses as redirect URLs. Then copy the client ID and the client secret.",
+    "hubspotApp": "Press “Create MCP connector” and add these addresses as redirect URLs. Then copy the client ID and the client secret.",
+    "trelloKey": "Create an app there, open its “API key” page and paste the key here.",
+    "trelloToken": "Allow Koda to read your boards, and paste the token that Trello shows.",
+    "shopifyApp": "Create an app, install it in your store, and copy the client ID and the client secret from its settings.",
+    "whatsappApp": "Create an app and add WhatsApp to it.",
+    "whatsappIds": "Open the app. The phone number ID is under WhatsApp > API Setup, and the app secret under App settings > Basic.",
+    "whatsappToken": "Create a system user with access to the app, and generate a token that does not expire.",
+    "zapierUrl": "Add an MCP server, choose “Other” as the client, and copy its URL with the token."
   }
 }

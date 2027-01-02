@@ -97,6 +97,7 @@ export const connectionMeta = {
   'integrations.get': { ...inventory, topics: integration },
   'integrations.listActivity': { ...inventory, topics: integration },
   'integrations.connectMethods': { ...query, access: 'local-only', topics: integration },
+  'integrations.takeCopied': { ...local, since: '0.12', sensitive: true },
   'integrations.startConnect': { ...local, sensitive: true },
   'integrations.cancelConnect': local,
   'integrations.nameAccount': local,

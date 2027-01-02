@@ -292,6 +292,7 @@ selected account. Check the purpose and the owner before probing (R741).
 
 | Name                                   | Input                                                                                                                                                                                                                                                                                                                          | Output                                                                          | Principal                                                                                                                                                               | Errors                                                                             |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `integrations.takeCopied`              | `{ id, method, begin? }` (§5.1.1; local-only)                                                                                                                                                                                                                                                                                  | `{ found: { field, value } \| { field, secretFormId } \| null }`                |
 | `integrations.startConnect`            | `{ id, mode: {kind:'new'}\|{kind:'add'}\|{kind:'reconnect', accountId}, method, input? }` — `input` carries non-secret values (client id, base URL) and secret values (token, client secret, secret URL, connection string) only as a `secretFormId` from an L03 Secure Form, claimed for the account with `secrets.claimForm` | `{ flowId }`                                                                    | local-only                                                                                                                                                              | `integrations.method_unavailable`, `integrations.not_found`                        |
 | `integrations.cancelConnect`           | `{ flowId }`                                                                                                                                                                                                                                                                                                                   | `{ ok }`                                                                        | local-only                                                                                                                                                              |                                                                                    |
 | `integrations.nameAccount`             | `{ flowId, name, handle }` (when identity is `ask`)                                                                                                                                                                                                                                                                            | `{ ok }`                                                                        | local-only                                                                                                                                                              |                                                                                    |
@@ -460,14 +461,24 @@ tool prefix filter to both preview and later refreshes.
 
 `connectMethods` returns the entry's `auth` list in order, each marked `available`:
 `cli` is available only when the binary exists and `gh auth token --hostname <h>` /
-`glab config get token --host <h>` exits 0. The `device` method requires a registered
+`glab config get token --host <h>` exits 0. Look for the binary in the absolute entries of
+`PATH` (R1421) and then in the folders where the installers of the system put it: an app
+opened from the Finder has a `PATH` of four system folders, so a `gh` of Homebrew was never
+found (R5820). The `device` method requires a registered
 client ID. When GitHub or GitLab has no project registration, offer the public
 application ID as a required field (R3247). A blank or missing ID cannot start
 the grant. A self-managed site always requires the user's own application.
 `byo-oauth`
-is always available and shows the guide. The dialog preselects the first available method with verified evidence where one
-exists. A missing project registration makes only the dependent option unavailable.
-Retain the rest of that entry's ordered methods and guides. If none verifies, keep the
+is always available. A missing project registration makes only the dependent option unavailable.
+Retain the rest of that entry's ordered methods and guides.
+
+**What the dialog shows (R5820).** The dialog lists only the methods that are available, in this
+order: those that ask for no value, those that ask for a credential, and those that need an app of
+the person's own (`last`). Within each, the order of the catalogue holds. It selects the method that
+the account has, else the one with `preferred`, else the first. One method shows no choice. A method
+that is not available has no row and no text, except in two cases: no method is left, or the account
+signed in with that one. Then its reason stands above the form. The order is one of the view. A
+method keeps its index in the catalogue, which the account row stores. If none verifies, keep the
 entry and show the §5.2 notice before an explicit attempt. A missing required parameter
 never becomes a placeholder on the wire (R553, R559).
 
@@ -510,6 +521,44 @@ non-standard-port authorization-server origin (L03 §5.11 "Confirmed authorizati
 L15 §5.8 `oauth_allowed_origins_json`) is never offered for an integration; a base URL the user
 enters for a self-hosted vendor (GHES, self-managed GitLab) is user configuration in L03 §5.11's
 sense, as a user-added server origin is for L15.
+
+#### 5.1.1 Setting it up at the service (R5821)
+
+Nobody should have to read a manual to connect an app. What Koda knows about the page where a
+credential is made, it uses.
+
+- **Steps.** `setup` of a method lists what the person does at the service: a short text, the page
+  itself, and the values that the page asks for and Koda knows (redirect addresses). Where a service
+  takes values in the address, the page opens filled in: the permissions of a GitHub token, the
+  scopes of a GitLab token, the manifest of the Slack app. `{field}` in an address stands for what
+  the person typed in that field. An empty field gets the focus and nothing opens. The steps are in
+  `src/contracts/integration-setup.ts`, their sources in
+  `docs/research/integrations/setup-pages.md`. The guide stays as a second link.
+- **What was copied.** A field can have a `shape`, a pattern of how the service writes it. Pressing
+  the button of a page calls `takeCopied` with `begin: true`, and the Core remembers a digest of what
+  the clipboard holds then. Each time the window gets the focus again the dialog calls `takeCopied`,
+  and the Core asks main for the clipboard (`os.clipboardMatch`, L01 §3). Main answers only a text
+  that matches a shape of this method as a whole. The Core takes only a new one. A value that is no
+  secret fills its field. A secret goes from the Core into a submitted Secure Form and only the id of
+  that form is answered, so neither the renderer nor an RPC result ever has it. A watch belongs to
+  one client, one app and one method, lasts 30 minutes and ends with the client. The dialog says that
+  Koda takes the value before the person leaves. Without a desktop (a headless Core, the web
+  preview, the phone) nothing is taken and the person pastes. A method with two secrets is filled in
+  by hand, because a Secure Form is answered once.
+- **No second press.** When no required field is open any more, the dialog connects: after the last
+  value was taken, and after a paste whose text has the shape of its field. Typing never submits. A
+  shape is never a validation error: a service can change how it writes a token.
+- **One press.** Pressing an app, "Reconnect" or "Add account" begins the sign-in at once when the
+  selected method is `oauth-mcp` or `oauth-pkce`, asks for no value and leaves no region to choose:
+  the page of the service asks for the consent. "Connect another way" ends that flow and shows the
+  form, and so does a flow that fails. A `cli` sign-in has no page that asks, so it waits for the
+  button. A link into Koda (`?integration=`) never begins a sign-in.
+- **Device code.** The button that opens the page copies the code as well.
+- **Google asks for the secret (R5822).** The token endpoint refuses a desktop client without its
+  `client_secret`, also with PKCE, so the `byo-oauth` methods of Google are `confidential`.
+- **Microsoft's redirect (R5822).** The registration page refuses `http://127.0.0.1` and the service
+  ignores the port of `http://localhost` only. `redirectHost: 'localhost'` on a method changes the
+  name in the address. Koda still listens on 127.0.0.1 alone.
 
 ### 5.2 Catalogue: auth path per integration
 
@@ -1481,8 +1530,8 @@ operation and account. Keep native alternatives visible alongside MCP methods.
 Offer Intercom MCP only for the US region. Preserve the existing region and the
 Shopify store on reconnect. Prefer the account's current method when still
 available. Show an actual failure reason when present and reserve the expired
-sign-in warning for expired accounts. Keep unavailable methods disabled with their
-reason and leave later connectors gated.
+sign-in warning for expired accounts. Leave unavailable methods out as in §5.1 (R5820)
+and leave later connectors gated.
 
 **Batched tool review (R1540).** The inbox link `?review=<integration id>` opens
 one review dialog for the integration's account-owned servers after inventory paging.
@@ -1495,7 +1544,7 @@ UI changes required:
 
 1. `Integration.auth` becomes `'oauth' | 'api-key' | 'local' | 'byo'`; the connect step shows a
    method choice when more than one is available, a device-code panel (user code with copy,
-   "Open <host>"), a BYO form (client id, optional secret, guide link, Slack manifest copy), and a
+   "Open <host>"), a BYO form (client id, optional secret, the steps of §5.1.1, guide link), and a
    base-URL field for GitHub Enterprise / GitLab self-managed / Datadog site.
 2. `IntegrationActivity.action` becomes `{ key, params }`, translated by the renderer.
 3. Success step: name and handle fields when identity is `ask`.
@@ -1665,6 +1714,16 @@ RETURNING *) SELECT * FROM x`, `COPY t TO PROGRAM 'id'`, `SELECT … FOR UPDATE`
 40. A Linear `comment.created` created by a run's `create_comment` tool call is reported to L18 with
     its `vendorItemId` (fake Linear server), so an automation that replies in the thread runs once
     (L18 §10). `linux-ci`
+41. Only ways that work: for every app of the catalogue without Koda's own client, the dialog has no
+    disabled option, the first is selected, and the reason of a closed one shows only when it is the
+    account's own or none is left. `linux-ci`
+42. One press: an app whose selected method asks for nothing starts one flow when pressed, also under
+    StrictMode, and none from a link. "Connect another way" cancels it. `linux-ci`
+43. What was copied: nothing is read before a page was opened. A token copied after that connects, and
+    neither the renderer nor the answer has it. What the clipboard held before, a text already taken,
+    another client and a watch of more than 30 minutes take nothing. `linux-ci`
+44. A pasted value with the shape of its field connects, another one and a typed one do not.
+    `linux-ci`
 
 ## 11. Open contract additions
 

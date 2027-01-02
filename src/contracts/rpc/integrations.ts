@@ -51,6 +51,24 @@ export const integrationsContract = {
     )
     .output(page(IntegrationActivityViewSchema, 50)),
   connectMethods: oc.input(z.strictObject({ id, mode })).output(z.array(ConnectMethodSchema)),
+  /**
+   * What the person copied at the service since `begin` (L16 §5.1.1). A secret stays in the Core:
+   * the answer names the Secure Form that holds it.
+   */
+  takeCopied: oc
+    .input(commandInput({ id, method: ConnectMethodTypeSchema, begin: z.literal(true).optional() }))
+    .output(
+      commandResult(
+        z.strictObject({
+          found: z
+            .union([
+              z.strictObject({ field: label, value: label }),
+              z.strictObject({ field: label, secretFormId: SecureFormIdSchema }),
+            ])
+            .nullable(),
+        }),
+      ),
+    ),
   startConnect: oc
     .input(
       commandInput({

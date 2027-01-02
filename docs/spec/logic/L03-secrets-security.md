@@ -169,8 +169,8 @@ content, application calls, challenges and authorization events. The additional 
 `mcp.testDraft`, `mcp.startAuth`, `mcp.provideAuthClient`,
 `mcp.readResource`, `mcp.getPrompt`, `mcp.applyImport`,
 `mcp.respondElicitation`, `mcp.appAvailable`, `mcp.appToolCall`, `mcp.authFlow`,
-`integrations.startConnect`, `integrations.setApiCredential`, `integrations.setAllowOnHosts`,
-`integrations.connectFlow`.
+`integrations.takeCopied`, `integrations.startConnect`, `integrations.setApiCredential`,
+`integrations.setAllowOnHosts`, `integrations.connectFlow`.
 M6 protects path grants, trust previews, identity and undo payloads, terminal input and
 streams, private workflow inputs, log streams, and ACP setup and sign-in. The sensitive
 calls are `code.getRepo`, `code.addProject`, `code.createGitProfile`,
@@ -562,6 +562,10 @@ ref: SecretRef, hint: string | null })[]`. New entries default to `secret` when 
   principal `local-desktop` only (never remote, never `agent:`), native confirm, 5 per minute, audit
   event. The UI hides a revealed value after 30 s; `secrets.copy` makes main write the clipboard and
   clear it after 60 s if it still holds the value.
+- **Reading the clipboard.** Only the Core asks for it, only through main (`os.clipboardMatch`) and only
+  for the credential of an integration whose page the person has just opened from Koda (L16 §5.1.1). Main
+  answers nothing but a text that matches the shape of that credential as a whole. The renderer keeps
+  no permission to read it (§5.12), and a secret taken this way goes into a submitted Secure Form.
 - **Allow on hosts** (`login` entries only; L23 §5.11, L24b §5.20). A `login` entry is used by
   host browsers only when its `allow_on_hosts` flag is on. The switch is set by
   `secrets.setAllowOnHosts`, local-only (never from a device, never by an agent), and turning it

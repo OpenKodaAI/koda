@@ -17,7 +17,7 @@ export function IntegrationsSidePanel() {
   const integrations = useIntegrationViews().data ?? [];
   const servers = useMcpServers().data;
   const agents = useAgentViews().data ?? [];
-  const openConnect = useIntegrations((state) => state.openConnect);
+  const signIn = useIntegrations((state) => state.signIn);
   const attention = integrations.flatMap((integration) =>
     integration.accounts
       .filter((account) => account.status !== 'connected')
@@ -55,7 +55,7 @@ export function IntegrationsSidePanel() {
                 onClick={() =>
                   account.statusReason?.key === 'integrations.vendor_auth_changed'
                     ? useIntegrations.getState().setMcpDialogOpen(true, integration.id)
-                    : openConnect(integration.id, { kind: 'reconnect', accountId: account.id })
+                    : signIn(integration.id, { kind: 'reconnect', accountId: account.id })
                 }
               >
                 {t(
