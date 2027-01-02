@@ -142,6 +142,10 @@ describe('seeded brand rows (L04 §2.1, R99)', () => {
       'deepseek',
       'ollama',
       'copilot',
+      'kimi',
+      'minimax',
+      'qwen',
+      'opencode',
     ]);
     h.providers.stop();
     h.providers.start({ safeMode: false });

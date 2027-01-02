@@ -263,7 +263,7 @@ describe('onboarding "Connect a model" outcomes (L26 §5.9)', () => {
     const plan = screen.getByRole('button', { name: /^runtime\.name\.kimi/ });
     expect(plan).toHaveTextContent('subscription.state.missing');
     expect(plan).toHaveTextContent('subscription.action.missing');
-    const key = screen.getByLabelText('connect.field');
+    const key = screen.getByPlaceholderText('connect.keyPlaceholder');
     expect(plan.compareDocumentPosition(key)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(key).toBeVisible();
 
@@ -272,9 +272,9 @@ describe('onboarding "Connect a model" outcomes (L26 §5.9)', () => {
     await flush();
     expect(screen.getByRole('button', { name: /^runtime\.name\.qwen/ })).toBeEnabled();
     expect(screen.queryByText('runtime.name.kimi')).not.toBeInTheDocument();
-    expect(screen.getByLabelText('connect.field')).not.toBeVisible();
+    expect(screen.getByPlaceholderText('connect.keyPlaceholder')).not.toBeVisible();
 
-    await user().click(plan.isConnected ? plan : screen.getByRole('button', { name: /\.qwen/ }));
+    await user().click(screen.getByRole('button', { name: /\.qwen/ }));
     await flush();
     expect(harness.callsTo('runtimes.openInstaller')).toMatchObject([{ input: { kind: 'qwen' } }]);
   });

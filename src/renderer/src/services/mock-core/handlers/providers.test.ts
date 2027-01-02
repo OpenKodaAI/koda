@@ -177,11 +177,11 @@ describe('mock providers.* (L04 §3)', () => {
     expect(again.value).toEqual({ added: 0, removed: 0, updated: 0 });
   });
 
-  it('L04 AC 25: Google refuses direct subscription credentials', async () => {
+  it('L04 AC 25: a brand without a program of its vendor refuses a subscription', async () => {
     const { client } = core();
     await expect(
       client.providers.addCredential({
-        connectionId: seededConnectionId('google'),
+        connectionId: seededConnectionId('deepseek'),
         kind: 'cli',
         label: 'Login',
       }),

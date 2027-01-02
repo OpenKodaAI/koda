@@ -90,8 +90,8 @@ describe('addCredential (L04 §3, §5.2)', () => {
     expect(codeOf(() => addKey(conn.id, 'a'))).toBe('provider.label_taken');
   });
 
-  it('L04 AC 25: kind cli is refused with provider.subscription_unsupported, even for google', () => {
-    for (const brand of ['google', 'anthropic'] as const) {
+  it('L04 AC 25: kind cli is refused with provider.subscription_unsupported without the CLI runtimes', () => {
+    for (const brand of ['deepseek', 'google', 'anthropic'] as const) {
       const conn = seeded(brand);
       expect(
         codeOf(() =>

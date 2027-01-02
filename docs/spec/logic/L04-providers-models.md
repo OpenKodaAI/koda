@@ -1386,8 +1386,8 @@ ISODate` and `stale: boolean`.
 23. A public `http://` custom base URL with a key is refused with `provider.insecure_url`;
     `http://192.168.1.5:1234` is accepted.
 24. A redirect from the provider to another host is not followed with the key attached.
-25. `providers.addCredential` with kind `cli` for brand `google` is refused with
-    `provider.subscription_unsupported`.
+25. `providers.addCredential` with kind `cli` for a brand without a program of its vendor, such as `deepseek`, is
+    refused with `provider.subscription_unsupported`. For Google it starts the Antigravity CLI and nothing else.
 26. Crossing hops: a run on a `cli` credential hits `usage_limit`; its fallback is on an `api-key`
     connection with `allowCrossing = false` → no call is made to the fallback, a
     `model.fallback_blocked` notice is appended, and the run is held `usage-limit` with
