@@ -1,4 +1,4 @@
-import { isAbsolute } from 'node:path';
+import { delimiter, isAbsolute, posix } from 'node:path';
 import * as z from 'zod';
 import type { ConnectMode } from '@koda/contracts/entities/integrations';
 import type { ConnectionCaller } from '@koda/contracts/rpc/connection-service';
@@ -81,17 +81,37 @@ async function capture(clock: Clock, child: SpawnedProcess, signal: AbortSignal)
   }
 }
 
-export function createForgeCli(k: Context, spawner: ProcessSpawner, source: NodeJS.ProcessEnv) {
+/**
+ * Where Homebrew and the installers put `gh` and `glab`. An app that Finder or a desktop launcher
+ * opens gets a PATH without these folders, and a CLI that is there would count as missing.
+ */
+export function installFolders(platform: NodeJS.Platform, source: NodeJS.ProcessEnv): string[] {
+  if (platform === 'win32') return [];
+  return [
+    '/opt/homebrew/bin',
+    '/usr/local/bin',
+    ...(platform === 'linux' ? ['/home/linuxbrew/.linuxbrew/bin'] : []),
+    ...(source.HOME ? [posix.join(source.HOME, '.local/bin')] : []),
+  ];
+}
+
+export function createForgeCli(
+  k: Context,
+  spawner: ProcessSpawner,
+  source: NodeJS.ProcessEnv,
+  folders: readonly string[] = [],
+) {
   const closing = new AbortController();
   const pending = new Set<Promise<string>>();
   const env = inheritedEnvironment({ source, platform: process.platform });
+  const search = [env.PATH ?? '', ...folders].join(delimiter);
   async function run(binary: Binary, host: string, signal: AbortSignal) {
     check(binary, host);
     try {
       signal.throwIfAborted();
       const cwd = env.HOME ?? env.USERPROFILE;
       if (!cwd || !isAbsolute(cwd)) expired();
-      const command = await resolveLaunchExecutable(binary, env.PATH ?? '');
+      const command = await resolveLaunchExecutable(binary, search);
       if (!command || /\.(bat|cmd)$/i.test(command)) expired();
       signal.throwIfAborted();
       const args =
@@ -150,5 +170,7 @@ export function buildForgeCli(
   k: Context,
   area: { processes: Pick<ProcessesArea['processes'], 'spawner'> },
 ) {
-  return createForgeCli(k, area.processes.spawner, __KODA_TEST_HOOKS__ ? {} : process.env);
+  if (__KODA_TEST_HOOKS__) return createForgeCli(k, area.processes.spawner, {});
+  const folders = installFolders(process.platform, process.env);
+  return createForgeCli(k, area.processes.spawner, process.env, folders);
 }
