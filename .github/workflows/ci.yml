@@ -246,7 +246,8 @@ jobs:
       - *setup
       - uses: ./.github/actions/sandbox
         with:
-          packages: musl-tools gcc-mingw-w64-x86-64 xvfb xterm
+          # Without its end the name also brings the compiler with POSIX threads, which nothing uses.
+          packages: musl-tools gcc-mingw-w64-x86-64-win32 xvfb xterm
       - run: pnpm helpers linux-x64 --sanitize --test
         env:
           KODA_REQUIRE_X11: '1'
