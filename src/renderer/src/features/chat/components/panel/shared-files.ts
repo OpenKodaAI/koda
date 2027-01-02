@@ -1,4 +1,5 @@
-import type { Message } from '@/domain';
+import { brandLabel } from '@/design-system/brands';
+import type { Message, ServiceItem } from '@/domain';
 import { attachmentImageRef } from '../model';
 
 export interface SharedFile {
@@ -18,6 +19,15 @@ export interface SharedFile {
   /** Set for files attached to a message: their position in `message.attachments`. */
   attachmentIndex?: number;
 }
+
+/** What an agent made or changed at a service, and not what it only found there. */
+const made: ReadonlySet<ServiceItem['kind']> = new Set<ServiceItem['kind']>([
+  'file',
+  'page',
+  'design',
+  'media',
+  'video',
+]);
 
 /** Files, images and links shared in a conversation, newest first. */
 export function sharedFiles(messages: Message[]): SharedFile[] {
@@ -81,6 +91,18 @@ export function sharedFiles(messages: Message[]): SharedFile[] {
           detail: block.site,
           at: message.createdAt,
           messageId: message.id,
+        });
+      if (block.type === 'service' && (block.outcome === 'created' || block.outcome === 'changed'))
+        block.items.forEach((item, place) => {
+          if (!item.url || !made.has(item.kind)) return;
+          result.push({
+            id: `${id}-${place}`,
+            name: item.title,
+            kind: 'link',
+            detail: brandLabel(block.integrationId),
+            at: message.createdAt,
+            messageId: message.id,
+          });
         });
     });
   }

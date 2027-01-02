@@ -19,9 +19,11 @@ import {
   IntegrationDetailsSchema,
   IntegrationGrantsViewSchema,
 } from '../entities/integrations';
+import { ServiceActionSchema } from '../entities/service-card';
 import { SecureFormIdSchema } from '../entities/vault';
 import { MessageRefSchema } from '../schemas/error';
 import { idSchema } from '../schemas/ids';
+import { SERVICE_ACTION_TEXT_MAX } from '../service-cards';
 import {
   commandInput,
   commandResult,
@@ -129,6 +131,24 @@ export const integrationsContract = {
   revokeHostGrant: oc.input(commandInput({ ...account, grantId })).output(integration),
   confirmHostGrantRevoked: oc.input(commandInput({ grantId })).output(OkResultSchema),
   checkAccount: oc.input(commandInput(account)).output(commandResult(IntegrationAccountViewSchema)),
+  /**
+   * What the person clicks on the card of a service (L08 §9.4). The Core reads the item from the
+   * stored card and builds the call itself. Errors: `message.not_found`, `db.conflict` (the card
+   * changed), `integrations.*`, `mcp.*`, `guardrail.killed`.
+   */
+  act: oc
+    .input(
+      commandInput({
+        messageId: idSchema('msg'),
+        /** The place of the card among the blocks of the message. */
+        block: z.int().min(0).max(10_000),
+        ref: z.string().min(1).max(512),
+        action: ServiceActionSchema,
+        /** The words of a reply or a comment. */
+        text: z.string().trim().min(1).max(SERVICE_ACTION_TEXT_MAX).optional(),
+      }),
+    )
+    .output(OkResultSchema),
   connectFlow: oc
     .input(z.strictObject({ flowId, streamId: StreamIdSchema.optional() }))
     .output(eventIterator(streamFrame(IntegrationConnectEventSchema, z.int().nonnegative()))),

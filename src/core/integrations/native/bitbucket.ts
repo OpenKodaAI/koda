@@ -5,9 +5,11 @@ import { positive, operation, slug, message, created } from './operation';
 import { post, type Client } from './request';
 import { denied } from './auth';
 import { pages } from './pages';
+import { extra, page, words } from './validation';
 const repo = { workspace: slug, repo: slug };
 const item = { ...repo, issueId: positive };
 const sha = z.string().regex(/^[0-9a-f]{40}$/);
+const links = extra(z.object({ html: z.object({ href: page }) }));
 const pipeline = z.object({ uuid: label, target: z.object({ commit: z.object({ hash: sha }) }) });
 function base(a: { workspace: string; repo: string }) {
   return '/2.0/repositories/' + a.workspace + '/' + a.repo;
@@ -19,10 +21,10 @@ function pull(a: { workspace: string; repo: string; issueId: number }) {
   return pulls(a) + '/' + a.issueId;
 }
 export async function all<T>(c: Client, path: string, schema: z.ZodType<T>) {
-  const page = z.object({ values: z.array(schema), next: z.url().optional() });
+  const listed = z.object({ values: z.array(schema), next: z.url().optional() });
   return (
     await pages(undefined, async (url) => {
-      const data = parse(page, (await c.json(url ?? path)).data);
+      const data = parse(listed, (await c.json(url ?? path)).data);
       if (data.next) {
         const next = new URL(data.next);
         if (
@@ -39,7 +41,19 @@ export async function all<T>(c: Client, path: string, schema: z.ZodType<T>) {
     })
   ).items;
 }
-const project = z.object({ uuid: label, full_name: label });
+const project = z.object({
+  uuid: label,
+  full_name: label,
+  description: extra(words),
+  updated_on: extra(label),
+  links,
+});
+/** What a pull request says beside what Koda needs of it. */
+export const pullFacts = {
+  links,
+  author: extra(z.object({ display_name: label })),
+  updated_on: extra(label),
+};
 const pr = z.object({
   id: positive,
   author: z.object({ uuid: label }),

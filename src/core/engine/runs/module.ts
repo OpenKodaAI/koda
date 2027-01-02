@@ -54,6 +54,7 @@ export function createEngineCore(deps: EngineRunsDeps) {
     driver: () => driver,
     channels: () => late.channels,
     appendIn: (...args) => writer.appendIn(...args),
+    updateIn: (...args) => writer.updateIn(...args),
     answerFailed: (...args) => answerFailed(...args),
     work: {
       row: (...args) => writer.work.row(...args),

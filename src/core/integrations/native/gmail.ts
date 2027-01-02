@@ -4,6 +4,7 @@ import { label, parse } from './identity';
 import { fileLimit, post, type Client } from './request';
 import { deliver } from './files';
 import { invalid } from './auth';
+import { facts, mailFacts, summaries } from './gmail-facts';
 import { KodaError } from '../../kernel';
 const base = '/gmail/v1/users/me/';
 const addresses = z.array(z.email().max(254)).min(1).max(50);
@@ -100,7 +101,14 @@ async function readMessage(c: Client, id: string) {
   const headers = data.payload.headers?.filter((h) =>
     /^(subject|message-id|from|to|date)$/i.test(h.name),
   );
-  return { id, text: text.join('\n'), attachments, threadId: data.threadId, headers };
+  return {
+    id,
+    text: text.join('\n'),
+    attachments,
+    threadId: data.threadId,
+    headers,
+    ...facts(data.payload.headers ?? []),
+  };
 }
 const modify = { id: slug };
 const labels = z.array(slug).min(1).max(100);
@@ -109,17 +117,18 @@ export const gmailTools = {
   search_threads: operation(
     z.strictObject({ q: label, pageToken: token }),
     z.object({
-      threads: z.array(z.object({ id: slug, snippet: z.string().max(8192).optional() })).optional(),
+      threads: z
+        .array(z.object({ id: slug, snippet: z.string().max(8192).optional(), ...mailFacts.shape }))
+        .optional(),
       nextPageToken: token,
     }),
-    async (c, a) =>
-      (
-        await c.json(
-          base +
-            'threads?' +
-            new URLSearchParams({ q: a.q, ...(a.pageToken ? { pageToken: a.pageToken } : {}) }),
-        )
-      ).data,
+    async (c, a) => {
+      const query = new URLSearchParams({
+        q: a.q,
+        ...(a.pageToken ? { pageToken: a.pageToken } : {}),
+      });
+      return summaries(c, (await c.json(base + 'threads?' + query)).data);
+    },
   ),
   read_message: operation(
     z.strictObject(modify),
@@ -129,6 +138,7 @@ export const gmailTools = {
       attachments: z.array(attachment),
       threadId: slug.optional(),
       headers: part.shape.headers,
+      ...mailFacts.shape,
     }),
     (c, a) => readMessage(c, a.id),
   ),
@@ -175,10 +185,13 @@ export const gmailTools = {
         .data,
   ),
   archive: operation(
-    z.strictObject(modify),
+    z
+      .strictObject({ id: slug.optional(), threadId: slug.optional() })
+      .refine((a) => (a.id === undefined) !== (a.threadId === undefined)),
     created,
-    async (c, a) =>
-      (await c.json(base + 'messages/' + a.id + '/modify', post({ removeLabelIds: ['INBOX'] })))
-        .data,
+    async (c, a) => {
+      const item = a.threadId ? 'threads/' + a.threadId : 'messages/' + String(a.id);
+      return (await c.json(base + item + '/modify', post({ removeLabelIds: ['INBOX'] }))).data;
+    },
   ),
 };

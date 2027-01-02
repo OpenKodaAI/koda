@@ -113,5 +113,6 @@ export const connectionMeta = {
   'integrations.revokeHostGrant': local,
   'integrations.confirmHostGrantRevoked': local,
   'integrations.checkAccount': manage,
+  'integrations.act': { ...manage, since: '0.12', scope: 'chat' },
   'integrations.connectFlow': { ...localStream, sensitive: true },
 } as const satisfies Record<string, ProcedureMeta>;

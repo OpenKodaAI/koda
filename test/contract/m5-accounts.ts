@@ -86,6 +86,10 @@ export async function accountCases({ client: { integrations: api, agents } }: Co
     api.confirmHostGrantRevoked({ grantId: 'ihg_' + suffix }),
     'integrations.host_grant_not_found',
   );
+  await refusal(
+    api.act({ messageId: 'msg_' + suffix, block: 0, ref: '1', action: 'reply', text: 'Hi' }),
+    'message.not_found',
+  );
   await refusal(api.checkAccount(account), 'integrations.account_not_found');
   await refusal(api.disconnectAccount(account), 'integrations.account_not_found');
   await refusal(api.disconnectAll({ id: 'missing' }), 'integrations.not_found');

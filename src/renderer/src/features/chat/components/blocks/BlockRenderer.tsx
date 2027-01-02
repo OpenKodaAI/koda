@@ -27,6 +27,7 @@ import { LinkBlock } from './links/LinkBlock';
 import { LinksBlock } from './links/LinksBlock';
 import { AudioBlock } from './media/AudioBlock';
 import { ImagesBlock } from './media/ImagesBlock';
+import { ServiceBlock } from './service/ServiceBlock';
 import { ErrorBlock } from './simple/ErrorBlock';
 import { FileBlock } from './simple/FileBlock';
 import { MemoryBlock } from './simple/MemoryBlock';
@@ -41,6 +42,8 @@ import { WorkerBlock } from './work/WorkerBlock';
 export interface BlockRendererProps {
   block: MessageBlock;
   context: BlockContext;
+  /** The place of the block in its message: an action on the card of a service names it. */
+  index?: number;
   /** Makes decision and form blocks controlled: called with the answered block. */
   onChange?: (next: MessageBlock) => void;
 }
@@ -96,7 +99,7 @@ function RequestBlock({ block, context, onChange }: BlockRendererProps & { block
 }
 
 /** Renders any message block. The switch is exhaustive: a new block type fails to compile. */
-export function BlockRenderer({ block, context, onChange }: BlockRendererProps) {
+export function BlockRenderer({ block, context, index, onChange }: BlockRendererProps) {
   switch (block.type) {
     case 'text':
       return <TextBlock block={block} />;
@@ -151,6 +154,8 @@ export function BlockRenderer({ block, context, onChange }: BlockRendererProps) 
       return <AgentsCard agentIds={block.agentIds} />;
     case 'channel':
       return <ChannelCard conversationId={block.conversationId} />;
+    case 'service':
+      return <ServiceBlock block={block} context={context} index={index} />;
     case 'sources':
       return <SourcesBlock block={block} />;
     case 'memory':

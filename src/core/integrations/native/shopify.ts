@@ -1,7 +1,7 @@
 import * as z from 'zod';
 import { operation, positive } from './operation';
 import { post, type Client } from './request';
-import { label, parse } from './validation';
+import { extra, label, page, parse } from './validation';
 import { invalid } from './auth';
 const endpoint = '/admin/api/2026-07/graphql.json';
 function gid(type: string) {
@@ -44,6 +44,16 @@ const pageInfo = z
   .object({ hasNextPage: z.boolean(), endCursor: cursor.nullable() })
   .refine((p) => !p.hasNextPage || p.endCursor !== null);
 const product = z.object({ id: gid('Product'), title: label });
+const money = z.object({ amount: label, currencyCode: label });
+/** A product as a list shows it. Changing one sends back its id and title alone. */
+const listed = product.extend({
+  status: extra(label),
+  totalInventory: extra(z.int()),
+  onlineStoreUrl: extra(page),
+  updatedAt: extra(label),
+  featuredMedia: extra(z.object({ preview: z.object({ image: z.object({ url: page }) }) })),
+  priceRangeV2: extra(z.object({ minVariantPrice: money })),
+});
 const order = gid('Order');
 const entity = { id: gid('InventoryItem'), sku: label.nullable() };
 function list<T>(name: string, fields: string, item: z.ZodType<T>) {
@@ -110,11 +120,25 @@ const changes = {
   changeFromQuantity: z.int(),
 };
 export const shopifyTools = {
-  list_products: list('products', 'id title', product),
+  list_products: list(
+    'products',
+    'id title status totalInventory onlineStoreUrl updatedAt ' +
+      'featuredMedia{preview{image{url}}} priceRangeV2{minVariantPrice{amount currencyCode}}',
+    listed,
+  ),
   list_orders: list(
     'orders',
-    'id name updatedAt',
-    z.object({ id: order, name: label, updatedAt: label }),
+    'id name createdAt updatedAt displayFinancialStatus displayFulfillmentStatus ' +
+      'totalPriceSet{shopMoney{amount currencyCode}}',
+    z.object({
+      id: order,
+      name: label,
+      updatedAt: label,
+      createdAt: extra(label),
+      displayFinancialStatus: extra(label),
+      displayFulfillmentStatus: extra(label),
+      totalPriceSet: extra(z.object({ shopMoney: money })),
+    }),
   ),
   list_customers: list(
     'customers',

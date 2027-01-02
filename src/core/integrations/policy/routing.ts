@@ -1,6 +1,7 @@
 import type { ToolClass } from '@koda/contracts/entities/tool';
 import { classifyTool, policies } from './classify';
 import { connectedAccounts } from './eligible';
+import { personRuns } from './person';
 import { exposeTool, selectTool } from './selectors';
 import type { PolicyTool, RoutingDeps } from './ports';
 
@@ -29,5 +30,11 @@ export function routing(deps: RoutingDeps) {
   function connected(id: string, agentId: string) {
     return connectedAccounts(deps, id, agentId).length > 0;
   }
-  return { connected, classify, expose: (tool: PolicyTool) => exposeTool(deps, tool), route };
+  return {
+    connected,
+    classify,
+    expose: (tool: PolicyTool) => exposeTool(deps, tool),
+    route,
+    personRuns: personRuns(deps),
+  };
 }

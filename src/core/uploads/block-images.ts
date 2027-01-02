@@ -44,6 +44,7 @@ export function blockImages({ db, blobs }: UploadResources) {
     from blob_refs r join tool_calls t on t.step_id=r.owner_id
     where r.owner_kind='tool_result' and r.blob_id=? and t.session_id=?
     and ((t.tool_name='render_block' and t.status='running' and t.run_id=?)
+    or (t.integration_account_id is not null and t.status='done' and t.resolution is null)
     or exists(select 1 from (${visibleToolImages}) i join runs target on target.id=?
       and target.agent_id=i.agent_id and target.session_id=i.session_id
       where i.step_id=t.step_id and i.blob_id=r.blob_id))`);

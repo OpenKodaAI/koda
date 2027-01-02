@@ -10,11 +10,12 @@ import {
   COMPUTER_STATES,
 } from '../views/computer';
 import { ComputerSessionIdSchema, ComputerTakeoverSchema } from './computer';
+import { ServiceBlockSchema } from './service-card';
 import { BlobIdSchema } from './storage';
 import { BlobUrlSchema } from './uploads';
 
 /**
- * The 28 `MessageBlock` types (L06 §5.11, `views/chat.ts`) as Zod schemas, so `messages.*` and
+ * The 31 `MessageBlock` types (L06 §5.11, `views/chat.ts`) as Zod schemas, so `messages.*` and
  * `sessions.events` outputs are validated at the boundary. The view types in `views/chat.ts` stay
  * the UI's; `m3-entities.test.ts` checks the block set and the image-source rule. Image sources
  * are `data:` or `koda-blob://` URLs (L08 §9.3, L03 media rules), never a remote URL.
@@ -362,6 +363,8 @@ export const MessageBlockSchema = z.discriminatedUnion('type', [
   z.object({ type: t('ci'), repoId: Id, pipelineId: Id }),
   z.object({ type: t('issue'), repoId: Id, number: Count }),
   z.object({ type: t('artifact'), artifactId: Id, agentId: Id }),
+  /** What a tool of an integration found or did (L08 §9.4). */
+  ServiceBlockSchema,
   z.object({
     type: t('sources'),
     sources: z

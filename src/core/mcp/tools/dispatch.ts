@@ -62,10 +62,14 @@ export function activeTool(db: Db, policy: PolicyClasses, id: string, name: stri
     throw new KodaError('mcp.tool_changed');
   return { server, row };
 }
+/** Whether a tool takes these arguments. It throws for a schema that cannot be read. */
+export function takes(schema: Readonly<Record<string, unknown>>, args: Args): boolean {
+  const json = schema as Observed['tool']['inputSchema'];
+  return new AjvJsonSchemaValidator().getValidator(json)(args).valid;
+}
 function validate(row: Observed, args: Args) {
   try {
-    const validate = new AjvJsonSchemaValidator().getValidator(row.tool.inputSchema);
-    if (validate(args).valid) return;
+    if (takes(row.tool.inputSchema, args)) return;
   } catch {
     throw new KodaError('mcp.invalid_config');
   }

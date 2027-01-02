@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import type { Agent, Message, MessageBlock } from '@/domain';
 import { approvalFacts } from '@/shared/lib/approval-facts';
 import { cn } from '@/shared/lib/cn';
@@ -12,6 +13,7 @@ import {
 } from '../model';
 import { FreeContext } from '../context/FreeContext';
 import { BlockRenderer, type BlockAnswers } from '../blocks';
+import { addToDraft } from '../composer/add-to-draft';
 import { useActivityDetail } from '../blocks/use-activity';
 import { shownBlocks } from '../../lib/activity';
 import { useChat } from '../chat-context';
@@ -64,6 +66,10 @@ export function AgentBlocks({
   // An answer that failed before its reason was kept in the message (L06 §5.11).
   const unsaid =
     message.status === 'failed' && !message.blocks.some(({ type }) => type === 'error');
+  const compose = useCallback(
+    (text: string) => addToDraft(conversation.id, text),
+    [conversation.id],
+  );
   const context = {
     conversationId: conversation.id,
     messageId: message.id,
@@ -71,12 +77,13 @@ export function AgentBlocks({
     agentId: agent?.id,
     retry: canRetry ? async () => (await retryMessage(message.id)) !== undefined : undefined,
     freeContext: canRetry ? <FreeContext /> : undefined,
+    compose: readOnly ? undefined : compose,
     answers: readOnly ? undefined : answers,
   };
 
   return (
     <div className={cn('flex flex-col gap-3', className)}>
-      {shownBlocks(message.blocks, compact).map(({ key, block, last }) => {
+      {shownBlocks(message.blocks, compact).map(({ key, block, index, last }) => {
         if (block.type === 'text' && streaming && last) {
           return <StreamingText key={key} text={block.markdown} />;
         }
@@ -89,7 +96,7 @@ export function AgentBlocks({
         }
         return (
           <div key={key} className="min-w-0">
-            <BlockRenderer block={block} context={context} />
+            <BlockRenderer block={block} context={context} index={index} />
           </div>
         );
       })}

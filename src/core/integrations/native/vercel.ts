@@ -2,6 +2,7 @@ import * as z from 'zod';
 import { KodaError } from '../../kernel';
 import { SecureFormIdSchema } from '@koda/contracts/entities/vault';
 import { parse, label } from './identity';
+import { extra, page } from './validation';
 import { slug, operation } from './operation';
 import { post } from './request';
 import { unavailable, invalid } from './auth';
@@ -39,7 +40,15 @@ export const projects = {
   ),
   get_deployment: operation(
     z.strictObject(deployment),
-    z.object({ id: slug, name: label, readyState: label }),
+    z.object({
+      id: slug,
+      name: label,
+      readyState: label,
+      projectId: extra(label),
+      target: extra(label),
+      createdAt: extra(z.int()),
+      inspectorUrl: extra(page),
+    }),
     async (c, a) => (await c.json('/v13/deployments/' + a.deploymentId + query(a.teamId))).data,
   ),
   get_build_logs: operation(

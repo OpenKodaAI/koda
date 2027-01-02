@@ -29,11 +29,23 @@ function validate(schema: Record<string, unknown>, args: Record<string, unknown>
   }
 }
 
-function safeBlocks(value: unknown, call: ToolCallRequest, target: DynamicToolTarget) {
+/** Only a card that this call made, for the account and the integration that it used. */
+function safeBlocks(
+  value: unknown,
+  call: ToolCallRequest,
+  target: DynamicToolTarget,
+  integrationId: string | null,
+) {
   const parsed = z.array(MessageBlockSchema).max(4).safeParse(value);
   if (!parsed.success) return [];
   return parsed.data.filter((b) => {
     if (b.type === 'text') return b.markdown === 'mcp.app_available_off';
+    if (b.type === 'service')
+      return (
+        b.toolCallId === call.stepId &&
+        b.integrationId === integrationId &&
+        (b.accountId ?? null) === target.accountId
+      );
     return b.type === 'mcp-app' && b.toolCallId === call.stepId && b.serverId === target.serverId;
   });
 }
@@ -72,7 +84,12 @@ function executable(
       return {
         output: result.text,
         isError: result.isError === true,
-        blocks: safeBlocks(result.blocks, call, target),
+        blocks: safeBlocks(
+          result.blocks,
+          call,
+          target,
+          current.origin === 'integration' ? current.originRef : null,
+        ),
       };
     },
   });
