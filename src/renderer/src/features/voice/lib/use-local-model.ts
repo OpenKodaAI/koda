@@ -4,8 +4,9 @@ import { useCommand, useDataLayer, useQuery } from '@/services';
 export function useLocalModel(enabled = true) {
   const atComputer = useDataLayer().target !== 'pwa';
   const query = useQuery('voice.setup', {}, { enabled });
-  const download = useCommand('voice.downloadModel');
-  const remove = useCommand('voice.removeModel');
+  // `LocalModelProgress` says what failed, where the person is.
+  const download = useCommand('voice.downloadModel', { failNotice: false });
+  const remove = useCommand('voice.removeModel', { failNotice: false });
   const model = query.data?.local;
   return {
     query,

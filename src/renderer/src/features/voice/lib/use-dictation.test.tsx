@@ -46,12 +46,31 @@ describe('L14 §5.5.1: dictation on this computer', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it('keeps a recording that was not understood, says so once and tries it again', async () => {
+    const h = await showMicrophone({ prepare: ready });
+    await speak();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not transcribe');
+    expect(h.toasts).toHaveLength(0);
+    await hears(h, 'Second time');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry transcription' }));
+    expect(await screen.findByText('Second time')).toBeInTheDocument();
+    expect(h.callsTo('uploads.begin')).toHaveLength(1);
+  });
+
   it('asks nobody to transcribe a recording without any sound', async () => {
     device.level = 0;
     const h = await showMicrophone({ prepare: ready });
     await speak();
     expect(screen.getByRole('alert')).toHaveTextContent('The recording holds no sound.');
     expect(h.callsTo('uploads.begin')).toHaveLength(0);
+  });
+
+  it('believes no silence that the browser did not measure', async () => {
+    Object.assign(device, { level: 0, measure: 'suspended' });
+    const h = await showMicrophone({ prepare: ready });
+    await hears(h, 'Heard anyway');
+    await speak();
+    expect(await screen.findByText('Heard anyway')).toBeInTheDocument();
   });
 });
 

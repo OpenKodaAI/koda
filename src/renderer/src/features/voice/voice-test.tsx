@@ -18,6 +18,8 @@ export const device = {
   /** The samples that the microphone gives. */
   level: 0.5,
   type: 'audio/webm;codecs=opus',
+  /** What the browser says about the context that measures. */
+  measure: 'running',
   request: vi.fn(),
   stopTrack: vi.fn(),
 };
@@ -36,6 +38,7 @@ class Recorder extends EventTarget {
   }
 }
 class Live {
+  state = device.measure;
   createAnalyser = () => ({
     fftSize: 32,
     getFloatTimeDomainData: (samples: Float32Array) => samples.fill(device.level),
@@ -59,7 +62,11 @@ export function installDevice() {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { webcrypto } = await vi.importActual<{ webcrypto: Crypto }>('node:crypto');
     vi.stubGlobal('crypto', webcrypto);
-    Object.assign(device, { level: 0.5, type: 'audio/webm;codecs=opus' });
+    Object.assign(device, {
+      level: 0.5,
+      type: 'audio/webm;codecs=opus',
+      measure: 'running',
+    });
     device.request.mockReset();
     device.stopTrack.mockReset();
     device.request.mockResolvedValue({ getTracks: () => [{ stop: device.stopTrack }] });

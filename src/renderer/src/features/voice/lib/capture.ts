@@ -129,6 +129,7 @@ export async function recordVoice(
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } });
   let context: AudioContext | undefined;
   let taken: { blob: Blob; silent: boolean };
+  let measured: boolean;
   try {
     signal.throwIfAborted();
     context = new AudioContext();
@@ -136,6 +137,8 @@ export async function recordVoice(
     levels.fftSize = 2048;
     context.createMediaStreamSource(stream).connect(levels);
     taken = await capture(stream, signal, levels, type, reduced ? 1000 : MEASURE_MS, update);
+    // A browser can hold the measure back. Then a zero says nothing about the microphone.
+    measured = context.state === 'running';
   } finally {
     stream.getTracks().forEach((track) => track.stop());
     await context?.close();
@@ -144,6 +147,6 @@ export async function recordVoice(
   return {
     bytes: await audioBytes(taken.blob, signal),
     webm: type === WEBM,
-    silent: taken.silent,
+    silent: measured && taken.silent,
   };
 }

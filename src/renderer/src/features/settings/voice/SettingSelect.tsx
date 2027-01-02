@@ -23,7 +23,7 @@ export function SettingSelect({
 }: SettingSelectProps) {
   const { t } = useTranslation('settings');
   const save = useSave();
-  const command = useCommand('settings.set');
+  const command = useCommand('settings.set', { failNotice: false });
   const change = async (next: string) => {
     if (await command.run({ key: settingKey, value: next })) save.saved(row.id);
   };

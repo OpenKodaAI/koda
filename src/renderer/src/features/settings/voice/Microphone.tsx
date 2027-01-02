@@ -15,7 +15,7 @@ export function Microphone() {
   const { target } = useDataLayer();
   const place = permissionPlace(target);
   const query = useQuery('voice.microphone', {}, { enabled: place !== 'browser' });
-  const allow = useCommand('voice.allowMicrophone');
+  const allow = useCommand('voice.allowMicrophone', { failNotice: false });
   const { refetch } = query;
   useEffect(() => {
     if (place === 'browser') return;

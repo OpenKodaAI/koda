@@ -68,10 +68,12 @@ export function useDictation(insert: (text: string) => void, agentId?: `agt_${st
     try {
       const upload = await attempt.upload.run();
       if (active.current !== attempt) return;
-      const result = await runCommand('voice.transcribe', {
-        upload,
-        ...(agentId ? { agentId } : {}),
-      });
+      const result = await runCommand(
+        'voice.transcribe',
+        { upload, ...(agentId ? { agentId } : {}) },
+        // The bar over the message box says it, with the way to try again.
+        { handled: ['voice.unavailable'] },
+      );
       attempt.accepted = true;
       if (active.current !== attempt) return;
       const text = result.text.trim();

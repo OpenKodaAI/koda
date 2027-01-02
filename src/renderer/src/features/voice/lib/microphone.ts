@@ -16,7 +16,11 @@ export const permissionPlace = (target: KodaTarget): PermissionPlace =>
 export async function askForMicrophone(target: KodaTarget): Promise<MicrophoneProblem | undefined> {
   if (target !== 'desktop') return undefined;
   try {
-    const { state } = await runCommand('voice.allowMicrophone', { action: 'ask' });
+    const { state } = await runCommand(
+      'voice.allowMicrophone',
+      { action: 'ask' },
+      { failNotice: false },
+    );
     if (state === 'denied') return 'refused';
     return state === 'restricted' ? 'managed' : undefined;
   } catch {
