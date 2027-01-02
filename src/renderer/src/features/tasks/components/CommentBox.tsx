@@ -2,7 +2,8 @@ import { ArrowUp } from 'lucide-react';
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Agent } from '@/domain';
-import { Button, IconButton, Kbd } from '@/design-system/primitives';
+import { Button, fieldBox, IconButton, Kbd } from '@/design-system/primitives';
+import { cn } from '@/shared/lib/cn';
 import { MentionTextarea } from './MentionTextarea';
 
 export interface CommentBoxProps {
@@ -46,11 +47,9 @@ export function CommentBox({ onSubmit, agents, canReopen }: CommentBoxProps) {
   };
 
   return (
-    <form
-      onSubmit={submit}
-      className="flex w-full flex-col gap-1 rounded-lg bg-surface p-1.5 focus-within:border-line-strong"
-    >
+    <form onSubmit={submit} className={cn('flex w-full flex-col gap-1 rounded-lg p-1.5', fieldBox)}>
       <MentionTextarea
+        variant="plain"
         value={text}
         onValueChange={setText}
         agents={agents}
@@ -62,7 +61,7 @@ export function CommentBox({ onSubmit, agents, canReopen }: CommentBoxProps) {
         autoGrow
         minRows={1}
         maxRows={6}
-        className="border-0 bg-transparent px-1.5 py-1 shadow-none focus-within:ring-0 hover:border-0 focus-visible:ring-0 focus-visible:outline-none"
+        className="px-1.5 py-1"
       />
       <div className="flex items-center justify-between gap-2 pl-1.5">
         <span className="text-2xs text-fg-muted touch:hidden">

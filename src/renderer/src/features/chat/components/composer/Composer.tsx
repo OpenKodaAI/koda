@@ -2,7 +2,7 @@ import { Upload } from 'lucide-react';
 import { useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Presence } from '@/design-system/motion';
-import { Textarea, toast } from '@/design-system/primitives';
+import { fieldBox, Textarea, toast } from '@/design-system/primitives';
 import { useNarrowWindow } from '@/shared/hooks/use-window-width';
 import { cn } from '@/shared/lib/cn';
 import { platform } from '@/shared/lib/platform';
@@ -169,11 +169,7 @@ export function Composer({ onFocusPending }: ComposerProps) {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
       }}
       onDrop={onDrop}
-      className={cn(
-        'relative rounded-3xl bg-surface transition-colors duration-(--duration-fast)',
-        // White on white has no edge in the light theme: there the shadow draws it.
-        'focus-within:bg-raised light:focus-within:shadow-float',
-      )}
+      className={cn('relative rounded-3xl', fieldBox)}
     >
       <Presence>
         {menu.open && menu.kind ? (
@@ -205,6 +201,7 @@ export function Composer({ onFocusPending }: ComposerProps) {
             ) : null}
             <Textarea
               ref={input}
+              variant="plain"
               id={composerInputId(id)}
               autoGrow
               minRows={narrow ? 1 : 2}
@@ -227,10 +224,7 @@ export function Composer({ onFocusPending }: ComposerProps) {
               onPointerDown={mentions.onPointerDown}
               onKeyDown={onKeyDown}
               onPaste={onPaste}
-              className={cn(
-                'relative rounded-none border-0 bg-transparent p-0 text-base shadow-none hover:border-0 focus-visible:border-0 focus-visible:ring-0',
-                hasMentions && 'text-transparent caret-fg',
-              )}
+              className={cn('relative text-base', hasMentions && 'text-transparent caret-fg')}
             />
           </div>
         )}

@@ -111,7 +111,9 @@ than 44 px, and the variants `touch:` and `phone:` only for what no token covers
 there; hide the words around it with `touch:hidden` too.
 
 All of them are capsules. A text field is a line on the page that lights up from the left with the
-keyboard; search is a filled capsule; a `Textarea` is a filled box.
+keyboard; search is a filled capsule; a `Textarea` is a filled box. Where the box around the text is
+the field (the composer of a chat, a comment, the instructions of an automation), the `Textarea` is
+`plain` and the box has `fieldBox`: one box answers the pointer and the keyboard, never two (R5870).
 
 - Fields: label above in `text-xs text-fg-muted`, 6px to the control, hint or error
   6px below in `text-xs`. Placeholders are always `text-fg-muted`.
@@ -165,7 +167,7 @@ translated strings for `label`, `closeLabel`, `clearLabel`, `removeLabel`…
 **Inputs** — controlled with `value` + `onValueChange` unless noted.
 
 - `Input` — native input props plus `size` (`sm | md | lg`; `lg` is for the one question of a page), `variant` (`line` default, `pill` for search and toolbars), `leading`, `trailing`, `invalid`, `containerClassName`. Give it a label (`Field`) or `aria-label`. Number fields are `type="number"` with the unit in `trailing`. `controlFrame` / `controlSize` give the same metrics to custom fields.
-- `Textarea` (`autoGrow` default **on**, `minRows` 3, `maxRows` 12, `invalid`), `SearchInput` (`value`, `onValueChange`, `clearLabel`, `kbd`; Esc clears).
+- `Textarea` (`variant` `filled | plain`, `autoGrow` default **on**, `minRows` 3, `maxRows` 12, `invalid`), `SearchInput` (`value`, `onValueChange`, `clearLabel`, `kbd`; Esc clears).
 - `Select` and `Combobox` — `options: { value, label, description?, icon?, triggerIcon?, disabled? }[]`, `placeholder`, `size`, `invalid`, `variant` (`fill` default; `plain` is the value and its chevrons without a fill, for the right end of a `ControlRow`); Combobox adds `searchPlaceholder`, `emptyText`. Option icons sit centred against the label and description. `triggerIcon` is what the closed control shows instead of `icon` when the list's visual would not fit the control height (agent pickers: `md` avatar in the list, `sm` in the trigger).
 - `Checkbox` and `Switch` — Radix props (`checked`, `onCheckedChange`) plus `label`, `description` (Checkbox) / `size` `sm | md` (Switch). On and checked are the neutral accent, off is the grey `track`.
 - `RadioGroup` (`options`, `variant` `default | card`, `orientation`), `SegmentedControl` (`options` — each may be `disabled` with a `disabledHint` such as "Coming soon", shown as a tooltip and read with the option —, `size` `sm | md | lg`, `fullWidth`), `Slider` (`min`, `max`, `step`, `marks`, `getValueText`, `onValueCommit`).
