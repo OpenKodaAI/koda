@@ -187,7 +187,8 @@ screen. These have no fixed number; their budget is the committed baseline.
 - **Dev overlay**: `KODA_PERF=1` shows fps, event-loop p99, RSS and the last slow operations in a
   corner overlay (renderer + `diagnostics.perfLive`).
 - Perf tests run with the fake model (L28) and seeded workloads only; no network except the
-  OpenSSH fixture for B26.
+  OpenSSH fixture for B26. A measurement works on a copy of its workload, and that copy is on the disk
+  before the measurement begins: the first `fsync` of the app would write it out otherwise (R5819).
 
 ## 6. Failure and recovery
 

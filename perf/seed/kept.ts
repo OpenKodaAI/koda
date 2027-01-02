@@ -1,8 +1,11 @@
 import {
+  closeSync,
   constants,
   cpSync,
   existsSync,
+  fsyncSync,
   mkdtempSync,
+  openSync,
   readdirSync,
   realpathSync,
   rmSync,
@@ -47,11 +50,28 @@ export function tempFolder(): string {
 export const removeFolder = (path: string) =>
   rmSync(path, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 
+/**
+ * The system keeps a copy in its memory for a while. The first `fsync` of the app would write out all
+ * of it, and a measurement would count the disk of the runner: seconds of the first quit (B23).
+ */
+function onDisk(dir: string): void {
+  for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const file = openSync(join(entry.parentPath, entry.name), 'r+');
+    try {
+      fsyncSync(file);
+    } finally {
+      closeSync(file);
+    }
+  }
+}
+
 /** A copy of a workspace that was built before. */
 export function copyKept(spec: SeedSpec, now?: number) {
   const source = keptDir(spec, now);
   if (!existsSync(source)) throw new Error(`no ${spec.name} workspace: run \`pnpm perf:seed\``);
   const dir = tempFolder();
   cpSync(source, dir, { recursive: true, mode: constants.COPYFILE_FICLONE });
+  onDisk(dir);
   return { dir, cleanup: () => removeFolder(dir) };
 }

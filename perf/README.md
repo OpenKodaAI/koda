@@ -31,10 +31,11 @@ when the last ten runs became slower.
 ## Workspaces
 
 `seed/index.ts` is what other tests may use. `await seededCopy(SMALL)` gives a data directory that
-the test may change, with a `cleanup`. `idOf('cnv', 3)` names the third conversation, and
-`seedTime(Date.now())` is a clock that fits the data. `LARGE` has the 200,000 messages and the
-1,000,000 rows of usage of L27 §5.1. A workspace is made once for each day and kept in
-`node_modules/.cache/koda-perf`, because its reports end with the day.
+the test may change, with a `cleanup`. The copy is on the disk already, so no `fsync` of the app
+pays for it. `idOf('cnv', 3)` names the third conversation, and `seedTime(Date.now())` is a clock
+that fits the data. `LARGE` has the 200,000 messages and the 1,000,000 rows of usage of L27 §5.1. A
+workspace is made once for each day and kept in `node_modules/.cache/koda-perf`, because its reports
+end with the day.
 
 ## A new measurement
 

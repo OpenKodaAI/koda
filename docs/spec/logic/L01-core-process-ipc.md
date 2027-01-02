@@ -603,7 +603,7 @@ Drain on quit: stop accepting new runs and triggers; ask runtimes to interrupt w
 `interrupted` (resumable, L06). A tool call aborted by the drain whose executor had started and
 that is in L08 §4.1's remote-effect set becomes `unknown`, never `cancelled` (L08 §4.1, L06 §6.2;
 core#7); one in the process set ends `cancelled` with `tool.terminated`. Then terminate child process groups (SIGTERM, 3 s, SIGKILL; Windows Job Object
-close); `wal_checkpoint(TRUNCATE)` with 2 s budget; set `boot.lastShutdown = clean`; release lock;
+close); set `boot.lastShutdown = clean`; `wal_checkpoint(TRUNCATE)`, which has no budget of its own (R5819); release lock;
 wait 100 ms so what the drain queued on the ports (stream `end` frames, the
 `system.leaveSafeMode` reply) is posted; exit 0. Default `deadlineMs` 15 000 for quit/update, 5 000 for OS shutdown.
 
