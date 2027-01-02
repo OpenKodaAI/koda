@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { join } from 'node:path';
 import { writeFileSync, existsSync } from 'node:fs';
 import { migratedTestDb } from '../../db/testing';
+import { idSchema } from '@koda/contracts/schemas/ids';
 import { caller } from './fixture';
 import { installFixture, kind } from './install-fixture';
 
@@ -33,6 +34,44 @@ it.skipIf(process.platform === 'win32')(
     const id = await login();
     expect(installs.facts(id, null).mediation).toBe('helper');
     expect(installs.tokenVia(kind)).toBe('file');
+  },
+);
+it.skipIf(process.platform === 'win32').each(['2.1.999', '3.0.0'])(
+  'L05 §5.3 R5910: Claude Code %s, newer than any tested one, still asks before it acts',
+  async (version) => {
+    const { installs, peer, detect, flag, login } = current();
+    peer(version, 0, '--permission-prompt-tool --effort');
+    expect((await detect()).value[0]).toMatchObject({ supported: true, version });
+    await flag();
+    const id = await login();
+    expect(installs.facts(id, null).mediation).toBe('helper');
+    expect(
+      installs.service.capabilities({ credentialId: idSchema('crd').parse(id) }),
+    ).toMatchObject({
+      permissionModes: ['ask', 'auto-edit', 'plan', 'full-access'],
+    });
+  },
+);
+it.skipIf(process.platform === 'win32')(
+  'L05 §5.3 R5910: a Claude Code that lost the permission tool offers no mode that would need it',
+  async () => {
+    const { installs, peer, detect, flag, login } = current();
+    peer('3.0.0', 0, '--effort');
+    await detect();
+    await flag();
+    const id = await login();
+    expect(installs.facts(id, null).mediation).toBe('none');
+  },
+);
+it.skipIf(process.platform === 'win32').each([
+  ['2.1.295', true],
+  ['2.1.294', false],
+])(
+  'L05 §5.3 R5911: Claude Code %s is supported = %s, by the first version with what Koda needs',
+  async (version, supported) => {
+    const { peer, detect } = current();
+    peer(version);
+    expect((await detect()).value[0]).toMatchObject({ installed: true, supported });
   },
 );
 it.skipIf(process.platform === 'win32')(

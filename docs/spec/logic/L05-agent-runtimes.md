@@ -518,13 +518,13 @@ session still has access to the stored bytes. The text result keeps its untruste
 
 ### 5.3 CLI detection
 
-| Kind         | Binary                                          | Version command     | Minimum version                                        | Extra detection                                                                                       |
-| ------------ | ----------------------------------------------- | ------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `claude-cli` | `claude`                                        | `claude --version`  | pinned in `resources/runtimes.json` (M6 spike sets it) | `claude --help` → `--effort`, `--permission-prompt-tool`, `--include-partial-messages`, `auth status` |
-| `codex`      | `codex`                                         | `codex --version`   | idem                                                   | `codex app-server --help` exists                                                                      |
-| `copilot`    | `copilot` (spawned by `@microsoft/copilot-sdk`) | `copilot --version` | idem                                                   | SDK handshake                                                                                         |
-| `grok`       | `grok` (Grok Build)                             | `grok version`      | idem                                                   | ACP launch args from the ACP registry entry                                                           |
-| `acp:<id>`   | user command                                    | none required       | —                                                      | ACP `initialize` response (`protocolVersion`, `agentCapabilities`, `authMethods`)                     |
+| Kind         | Binary                                          | Version command     | Minimum version                                  | Extra detection                                                                                       |
+| ------------ | ----------------------------------------------- | ------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `claude-cli` | `claude`                                        | `claude --version`  | `resources/runtimes.json` (see "Versions" below) | `claude --help` → `--effort`, `--permission-prompt-tool`, `--include-partial-messages`, `auth status` |
+| `codex`      | `codex`                                         | `codex --version`   | idem                                             | `codex app-server --help` exists                                                                      |
+| `copilot`    | `copilot` (spawned by `@microsoft/copilot-sdk`) | `copilot --version` | idem                                             | SDK handshake                                                                                         |
+| `grok`       | `grok` (Grok Build)                             | `grok version`      | idem                                             | ACP launch args from the ACP registry entry                                                           |
+| `acp:<id>`   | user command                                    | none required       | —                                                | ACP `initialize` response (`protocolVersion`, `agentCapabilities`, `authMethods`)                     |
 
 - Search the selected path exclusively if set. Otherwise use the sanitized inherited `PATH`
   and known directories. An explicit local `runtimes.detect` also reads the login shell's search
@@ -573,8 +573,22 @@ session still has access to the stored bytes. The text result keeps its untruste
   `maxTestedVersion`, `blocked` (bool), `disclosureVersion`, `bridgeTokenVia` (`file` \| `env`,
   §5.6), `mediation` (the mediation path verified for the pinned version, §5.6), `kodaSandbox`
   (per OS, §5.9.1), `oneShot` (§5.13), `fullAccessAckVersion` (§5.15), `installCommand` (per OS) and
-  `isolatedHome` (§5.5). A newer CLI than `maxTestedVersion` runs with a "not yet tested with this
-  version" label.
+  `isolatedHome` (§5.5).
+- **Versions (R5910, R5911).** CLIs update themselves, often daily, so an upper limit is wrong the
+  day after a release. No version above `minVersion` is refused, loses a permission mode or gets a
+  label. `minVersion` is the first version that has what the adapter needs, measured on the real
+  program, and not the newest one of the day. What a newer version took away is found by asking the
+  program: the flags in `claude --help`, `codex app-server --help`, the protocol version of the
+  Copilot SDK and of ACP. Without it the login offers only what stays safe (§5.9), or the start
+  fails with a catalogued error. `maxTestedVersion` records what was last tried and only gates
+  one-shot calls (§5.13). `blocked` is for a program that must not run at all.
+
+  | Kind         | `minVersion` | What decides it (measured 2027-01-02)                                                                                                                          |
+  | ------------ | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `claude-cli` | 2.1.295      | The first version whose help lists `--permission-prompt-tool`, and the first one with `onFailure: block` for hooks. 2.1.251 has neither.                       |
+  | `codex`      | 0.160.0      | `initialize`, `account/read`, `model/list` and `thread/start` answer, and the generated types of the approval requests are the same as in 0.178.0 and 0.180.0. |
+  | `copilot`    | 1.0.115      | The SDK speaks protocol 4. 1.0.112 answers with protocol 3 and the SDK refuses it; 1.0.115 and later work.                                                     |
+
 - `setPath` rejects an unsupported version with `runtime.version_unsupported` before
   replacing the selected path or its cached capabilities. Automatic detection still reports
   an installed binary below the minimum with `supported = false` (R3941).
@@ -739,11 +753,11 @@ them to internal form fields. The same check still applies to the displayed form
 | `copilot`    | `handler`: the SDK `onPermissionRequest` handler                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `acp`        | `acp`: `session/request_permission` (only for calls the agent chooses to send there)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
-A tested Claude installation that supports permission prompts uses
+A Claude installation that supports permission prompts uses
 the helper for file-based bridge authentication. Direct HTTP requires
 the environment transport. The same registry entry drives both the
-reported enforcement and launch. An untested version or absent prompt
-tool still selects `none` (R2398).
+reported enforcement and launch. An absent prompt tool selects `none` (R2398). How new the program
+is does not matter: what its own help lists decides (R5910).
 
 **Helper delivery (R3430).** Open only a canonical, private, single-link
 token file. Recheck its identity across the read. A file argument precludes
