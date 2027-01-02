@@ -27,7 +27,8 @@ closing, the workspace folder and the review of earlier settings.
 | **About**         | About                            |
 
 `/settings/:section` takes the name of a section: it opens the page that has it and scrolls to it, so a
-link stays right when a section moves (`lib/settings-index.ts`).
+link stays right when a section moves (`lib/settings-index.ts`). Another page starts at its
+top.
 
 A section is a list of **setting rows** on the page, without boxes and without lines: label on the left,
 control on the right, min height 44px. A description is in

@@ -104,7 +104,8 @@ export function SettingsPage() {
         {listed && !hits ? (
           <SettingsIndex onSelect={open} />
         ) : (
-          <PageBody className="max-w-[720px] pb-16">
+          // Another page starts at its top, wherever this one was scrolled to.
+          <PageBody key={hits ? 'search' : pageOf(active).id} className="max-w-[720px] pb-16">
             <SettingsSearchContext value={{ query, matches: hits?.matches ?? null, absent }}>
               {hits ? (
                 <SettingsSearchResults
