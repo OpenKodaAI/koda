@@ -1,23 +1,15 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vitest/config';
+import { ciLimits } from './test/setup/patience';
 import { mockConnectionDefine, rendererConfig, rendererRoot, testHooksDefine } from './vite.shared';
 
 const contracts = resolve(import.meta.dirname, 'src/contracts');
 /** Unit and contract tests run with the test hooks on (fake brand, fake provider base). */
 const egressGuard = resolve(import.meta.dirname, 'test/setup/egress-guard.ts');
 const gitConfig = resolve(import.meta.dirname, 'test/setup/git-config.ts');
+const waits = resolve(import.meta.dirname, 'test/setup/waits.ts');
+const screenWaits = resolve(import.meta.dirname, 'test/setup/screen-waits.ts');
 const define = { ...testHooksDefine(true), ...mockConnectionDefine() };
-/**
- * CI runners (the Windows one above all) are several times slower than a desk machine, and the
- * 5 s default has failed tests there that only derive a key or boot a Core. The limit bounds a
- * hang; no test waits on it. Locally the defaults stay, so a slow test is still noticed. The same
- * holds for `expect.poll`, which gives up after one second by itself.
- */
-const LIMIT = process.platform === 'linux' ? 30_000 : 60_000;
-const ciLimits = process.env.CI
-  ? { testTimeout: LIMIT, hookTimeout: LIMIT, expect: { poll: { timeout: LIMIT / 2 } } }
-  : {};
-
 /**
  * Projects (RECONCILIATION R13): `web` runs the renderer tests in jsdom; `node` runs the Core and
  * contract-package and Electron-main (pure parts) tests in plain Node, in forked processes because of the native SQLite driver.
@@ -39,7 +31,7 @@ export default defineConfig({
           root: rendererRoot,
           environment: 'jsdom',
           globals: true,
-          setupFiles: ['./src/test-setup.ts'],
+          setupFiles: ['./src/test-setup.ts', waits, ...(process.env.CI ? [screenWaits] : [])],
           include: ['src/**/*.test.{ts,tsx}'],
           css: false,
         },
@@ -66,7 +58,7 @@ export default defineConfig({
             // The rules of the measurements. The measurements themselves are `*.perf.ts`.
             'perf/**/*.test.ts',
           ],
-          setupFiles: [egressGuard, gitConfig],
+          setupFiles: [egressGuard, gitConfig, waits],
           pool: 'forks',
         },
       },
@@ -77,7 +69,7 @@ export default defineConfig({
           root: import.meta.dirname,
           environment: 'node',
           include: ['packages/*/src/**/*.test.ts'],
-          setupFiles: [egressGuard, gitConfig],
+          setupFiles: [egressGuard, gitConfig, waits],
           pool: 'forks',
         },
       },
@@ -90,7 +82,7 @@ export default defineConfig({
           root: import.meta.dirname,
           environment: 'node',
           include: ['test/contract/**/*.contract.ts'],
-          setupFiles: [egressGuard, gitConfig],
+          setupFiles: [egressGuard, gitConfig, waits],
           pool: 'forks',
         },
       },
@@ -107,7 +99,7 @@ export default defineConfig({
           root: import.meta.dirname,
           environment: 'node',
           include: ['test/contract/**/*.contract.ts'],
-          setupFiles: [egressGuard, gitConfig],
+          setupFiles: [egressGuard, gitConfig, waits],
           pool: 'forks',
           // The real-Core leg (L28 §5.4): needs the test build (`electron-vite build --mode test`,
           // which `pnpm test:contract:real` runs) so the Core honours KODA_TEST_PROVIDER_BASE.
@@ -123,7 +115,7 @@ export default defineConfig({
           root: import.meta.dirname,
           environment: 'node',
           include: ['test/helpers/**/*.test.ts'],
-          setupFiles: [egressGuard, gitConfig],
+          setupFiles: [egressGuard, gitConfig, waits],
           pool: 'forks',
         },
       },
@@ -139,7 +131,8 @@ export default defineConfig({
           root: import.meta.dirname,
           environment: 'node',
           include: ['src/core/**/*.ssh.ts', 'test/ssh-container/**/*.ssh.ts'],
-          setupFiles: [egressGuard, gitConfig],
+          setupFiles: [egressGuard, gitConfig, waits],
+          ...ciLimits,
           testTimeout: 60_000,
           pool: 'forks',
         },
@@ -155,7 +148,8 @@ export default defineConfig({
           root: import.meta.dirname,
           environment: 'node',
           include: ['src/core/**/*.ssh-win.ts', 'test/ssh-windows/**/*.ssh-win.ts'],
-          setupFiles: [egressGuard, gitConfig],
+          setupFiles: [egressGuard, gitConfig, waits],
+          ...ciLimits,
           testTimeout: 60_000,
           pool: 'forks',
         },

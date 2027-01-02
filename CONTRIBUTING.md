@@ -26,8 +26,8 @@ Useful URLs: `/#/_ds` is the design system gallery. Startup overrides for testin
 1. Open it against `main`. A draft is enough to start the checks. A branch alone starts none.
 2. Before that, run `pnpm check`, and `pnpm e2e` when a screen changed. The rest runs on GitHub, because it
    needs three systems: you do not need a Mac to send a change.
-3. CI runs only what your files can break. A document takes a few minutes, a change of the Core about half an
-   hour. The check `ci` at the end is the one that counts.
+3. CI runs only what your files can break. A document takes a few minutes, a change of the Core about 40
+   minutes. The check `ci` at the end is the one that counts.
 4. Something failed? The job has the same command in its log as you have here (`pnpm check:static`,
    `pnpm test`, `pnpm test:contract:real`, `pnpm e2e`…). A test that fails only now and then is a bug of its
    own. Say so in the pull request, and do not skip it.

@@ -787,6 +787,11 @@ Flaky tests: CI retries only e2e tests, once. A test that needed a retry twice i
 quarantined (tagged, still run, not gating) with an issue; quarantined tests must be fixed or
 deleted within 14 days; ≤ 5 quarantined at a time, otherwise the next merge is blocked.
 
+The runners of CI are several times slower than a desk machine. There, a wait that names no time of its own
+(`expect.poll`, `vi.waitFor`, `vi.waitUntil`, `findBy…`) lasts half the limit of its test, and both are in
+`test/setup/patience.ts`. Elsewhere it gives up after a second, so a slow test is still noticed. The time only bounds
+a hang: no test may depend on its length.
+
 ### 5.10 Property tests and harness pieces for other documents' criteria
 
 Property tests (`fast-check`, ≥ 1,000 cases per property, seed printed on failure) for every parser
