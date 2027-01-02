@@ -7,6 +7,7 @@ import {
   CORE_PORT_REQUEST_CHANNEL,
   QUIT_REQUEST_CHANNEL,
   GRANT_DROPPED_FILES_CHANNEL,
+  WINDOW_LOOK_CHANNEL,
 } from '@koda/contracts/desktop-ipc';
 import { AnswerBarrier } from './answer-flush';
 import { createBackground, type Background } from './background';
@@ -45,6 +46,7 @@ import { createTray, type Tray } from './tray/tray';
 import { desktopUpdates } from './updates/desktop';
 import { repositoryPage } from './updates/names';
 import { createMainWindow, navigateChat } from './window';
+import { applyLook } from './window-frame';
 import { recoverWindow } from './window-recovery';
 
 const devServerUrl = app.isPackaged ? undefined : process.env['ELECTRON_RENDERER_URL'];
@@ -236,6 +238,10 @@ if (bare) {
     void handleDrop(event, paths, client, (params) =>
       supervisor.callCore('paths.grant', params, MAIN_TO_CORE_CALLS['paths.grant'].timeoutMs),
     ).catch(() => {});
+  });
+  ipcMain.on(WINDOW_LOOK_CHANNEL, (event, look: unknown) => {
+    const window = trusted(event) ? BrowserWindow.fromWebContents(event.sender) : null;
+    if (window) applyLook(window, look);
   });
   // Only one of our windows may ask; the request goes through the same gate as Cmd+Q.
   ipcMain.on(QUIT_REQUEST_CHANNEL, (event) => {

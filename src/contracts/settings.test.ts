@@ -104,6 +104,7 @@ describe('settings registry (L26 §5.1)', () => {
     expect(device).toEqual(
       [
         'theme',
+        'translucentFrame',
         'density',
         'locale',
         'reduceMotion',

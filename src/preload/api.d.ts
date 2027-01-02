@@ -1,3 +1,5 @@
+import type { WindowLook } from '@koda/contracts/desktop-ipc';
+
 /** Typed surface exposed by the preload script (`window.koda`). */
 export interface KodaBridge {
   platform: string;
@@ -13,6 +15,10 @@ export interface KodaBridge {
    * agents are working. Closing the window alone does not quit on macOS.
    */
   quit(): void;
+  /** The system draws a material behind this window (macOS, Windows 11 22H2 and later). */
+  frameMaterial?: boolean;
+  /** Keeps what the system draws of the window in the look of the page (ADR 0211). */
+  setLook?(look: WindowLook): void;
   /** A close barrier only. All answers go straight to the Core. */
   onAnswerFlush?(handler: () => Promise<boolean>): void;
 }

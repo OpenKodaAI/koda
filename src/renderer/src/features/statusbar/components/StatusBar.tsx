@@ -40,7 +40,7 @@ export function StatusBar({ children }: StatusBarProps) {
   return (
     <footer
       aria-label={t('title')}
-      className={cn('relative flex h-dock shrink-0 items-center gap-4 overflow-hidden px-3')}
+      className="relative flex h-dock shrink-0 items-center gap-4 overflow-hidden px-3 on-frame"
     >
       <div ref={setSide} className={cn(side, dimmed)}>
         {left.map((entry) =>

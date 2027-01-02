@@ -133,6 +133,30 @@ xdg-desktop-portal` and with a changed scale. The next start works.
   again and start. `libinput list-devices` shows "Koda virtual input" only during the session. Repeat
   the steps for the stop and for the input, with the layout of the first and of the second place.
 
+## The frame of the window
+
+These steps are for ADR 0211. No test sees what the system draws behind a window. Do each step in the
+dark and in the light theme of Koda, and once with the theme of the system set to the other one.
+
+- **macOS, look.** Put the window over a white page, a black terminal and a colourful picture. The bar,
+  the sidebar and the strip take a soft colour from what is behind, every word is easy to read, and the
+  page stays opaque. Move the window: the colour follows. There is no violet light.
+- **macOS, window.** The corners are round and the window has its shadow. At the start, at a reload and
+  while you resize it fast nothing flashes white, black or see-through. Full screen, a second space and
+  Stage Manager look right. Click another app: the frame becomes quiet and still readable.
+- **macOS, less.** Turn "Reduce transparency" on while Koda runs: the frame is solid at once. Turn it
+  off: the blur is back. Repeat with "Increase contrast".
+- **Windows 11, look.** The same look over a white, a black and a colourful window. Maximise, restore,
+  snap to a half, drag to a screen with another scale: no black or white edge, no frame of the system,
+  and the three buttons stay visible and answer in both themes.
+- **Windows 11, less.** Turn "Transparency effects" off and on while Koda runs, use the battery saver, and
+  turn a contrast theme on. The frame is solid and readable in each.
+- **Windows 10, Linux.** The frame is solid, and the appearance settings do not offer "Translucent frame".
+- **The setting.** Turn "Translucent frame" off and on. It changes at once, without a flash, and stays
+  after a restart.
+- **Other windows.** The note of a data update has the theme of the system. The sign and the panel of
+  desktop use look as before.
+
 ## Phones and hosts
 
 These steps extend M13, M14, M15, M23 and M24. The spikes on [ssh2](../research/spikes/ssh2.md), the

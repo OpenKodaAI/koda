@@ -71,7 +71,7 @@ export function OnboardingPage() {
 
   return (
     <motion.div
-      className="relative flex h-full flex-col overflow-hidden ambient text-fg"
+      className="relative flex h-full flex-col overflow-hidden bg-frame text-fg"
       animate={{ opacity: leaving ? 0 : 1 }}
       transition={{ duration: duration.slow, ease: ease.out }}
       onAnimationComplete={() => (landing === null ? undefined : void navigate(landing))}

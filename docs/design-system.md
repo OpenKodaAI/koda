@@ -36,7 +36,7 @@ design system.
 
 | Utility suffix                                  | Role                                                                     |
 | ----------------------------------------------- | ------------------------------------------------------------------------ |
-| `frame`                                         | window around the page; `ambient` puts a still violet light on it        |
+| `frame`                                         | window around the page, without decoration; see [the frame](#the-frame)  |
 | `canvas`                                        | page background                                                          |
 | `control` / `-hover` / `-press`                 | what can be pressed or typed in, and a thing on the page                 |
 | `thumb`                                         | the chosen part of a segmented control or of the navigation              |
@@ -61,6 +61,18 @@ every token colour keeps 4.5:1 on the row and on the changed-word highlight stac
 replaced with its darker `#4b535d` (Shiki `colorReplacements`).
 
 `fg-faint` is for chevrons, line numbers and disabled text only — in a filled field it does not pass AA.
+
+### The frame
+
+On macOS and on Windows 11 from 22H2 the system draws a soft blur of what is behind the window, and
+the frame lets it through (ADR 0211). Everywhere else, and for a person who asks the system for less
+transparency or more contrast or turns "Translucent frame" off, it is the solid `frame`.
+
+- `<html data-frame="translucent|solid">` says which. The variant `translucent:` is for the rare style
+  that needs to know, and is never true where the frame is solid.
+- Put `on-frame` on what lies straight on the frame: the bar, the sidebar, the strip. Inside it `fg-secondary`, `fg-muted`, `fg-faint` and the words in state colours are a
+  little stronger while the frame is translucent, so that they pass AA over every desktop.
+- The page, the side panel, the first use, menus and dialogs stay opaque and need nothing.
 
 Per-agent and categorical colors are **hues**, not tokens: build them with
 `oklch(L C <hue>)` via helpers in `design-system/mascots/color.ts` and `tokens/index.ts`

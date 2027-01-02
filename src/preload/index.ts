@@ -4,7 +4,9 @@ import {
   ANSWER_FLUSHED_CHANNEL,
   CORE_PORT_CHANNEL,
   CORE_PORT_REQUEST_CHANNEL,
+  FRAME_MATERIAL_ARGUMENT,
   QUIT_REQUEST_CHANNEL,
+  WINDOW_LOOK_CHANNEL,
   type CorePortMessage,
 } from '@koda/contracts/desktop-ipc';
 import type { KodaBridge } from './api';
@@ -45,6 +47,8 @@ const bridge: KodaBridge = {
   grantDroppedFiles: droppedFiles(),
   requestPort: () => ipcRenderer.send(CORE_PORT_REQUEST_CHANNEL),
   quit: () => ipcRenderer.send(QUIT_REQUEST_CHANNEL),
+  frameMaterial: process.argv.includes(FRAME_MATERIAL_ARGUMENT),
+  setLook: (look) => ipcRenderer.send(WINDOW_LOOK_CHANNEL, look),
   onAnswerFlush: (handler) => {
     flush = handler;
   },

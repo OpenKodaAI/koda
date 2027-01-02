@@ -10,10 +10,13 @@ import { localOnlyWriter, type SettingsWriter, type SettingValues } from './valu
 export type ChatWidth = 'narrow' | 'comfortable' | 'wide';
 
 /**
- * Domain preferences plus the presentation values owned by the shell: the interface font size (root
- * scale), the chat column width, and how dates and times are written (L26 §5.5).
+ * Domain preferences plus the presentation values owned by the shell: the frame of the window, the
+ * interface font size (root scale), the chat column width, and how dates and times are written
+ * (L26 §5.5).
  */
 export interface AppPreferences extends Preferences, Required<Omit<DateChoice, 'locale'>> {
+  /** The frame lets through what is behind the window, where the system can draw that. */
+  translucentFrame: boolean;
   /** Interface font size in px, 12–15. 13 is the design baseline. */
   fontSize: number;
   chatWidth: ChatWidth;
@@ -25,6 +28,7 @@ export const fontSizeRange = { min: 12, max: 15, base: 13 } as const;
 /** The registry defaults (L26 §5.1) the window shows until `koda.boot` or the Core says more. */
 export const preferenceDefaults: AppPreferences = {
   theme: 'system',
+  translucentFrame: true,
   density: 'comfortable',
   locale: 'en',
   reduceMotion: false,
@@ -76,7 +80,7 @@ function previousOf(
 /**
  * User preferences that drive presentation (L30 §5.9 row 32): a projection of `settings.all`
  * (device keys plus the workspace notification keys). Nothing is persisted here; `koda.boot`
- * mirrors the five first-paint values (L26 §2.4).
+ * mirrors the six first-paint values (L26 §2.4).
  */
 export const usePreferences = create<PreferencesState>()((set, get) => ({
   ...preferenceDefaults,

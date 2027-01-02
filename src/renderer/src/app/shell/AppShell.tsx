@@ -33,8 +33,8 @@ import { useTabSync } from './use-tab-sync';
 import { NARROW_BELOW, OVERLAY_BELOW, useWindowWidth } from '@/shared/hooks/use-window-width';
 
 /**
- * Window frame: title bar, sidebar, the page and its panel floating on the ambient light, and the
- * strip with the navigation under them.
+ * Window frame: title bar, sidebar, the page and its panel, and the strip with the navigation under
+ * them. The body paints the frame, which is translucent where the system can blur what is behind.
  */
 export function AppShell() {
   useFirstRun();
@@ -70,7 +70,7 @@ function ShellFrame() {
     <div
       className={cn(
         // Clipped and not hidden: what waits outside must not scroll in when it gets the focus.
-        'flex h-full flex-col overflow-clip ambient',
+        'flex h-full flex-col overflow-clip',
         !narrow && 'min-h-150 min-w-240',
       )}
     >

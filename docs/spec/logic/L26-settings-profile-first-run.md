@@ -79,9 +79,10 @@ locale; one word → its first two letters; empty → `?`.
 
 ### 2.4 Boot cache (renderer)
 
-`localStorage['koda.boot'] = { theme, locale, density, fontSize, reduceMotion, v: 1 }`, written by
-the renderer whenever those values change, read before the Core answers so the first paint has the
-right theme and language. The Core is the source of truth; on mismatch the Core value wins.
+`localStorage['koda.boot'] = { theme, locale, density, fontSize, reduceMotion, translucentFrame,
+v: 1 }`, written by the renderer whenever those values change, read before the Core answers so the
+first paint has the right theme, frame and language. The Core is the source of truth; on mismatch the
+Core value wins.
 
 ## 3. Contract
 
@@ -175,6 +176,7 @@ the names).
 | Key                                                              | UI row                                           | Scope            | Type / default / range                                                                                                    | Policy | Effect                                                                                                                                                                            |
 | ---------------------------------------------------------------- | ------------------------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `theme`                                                          | Appearance → Theme; user menu                    | D                | `dark \| light \| system`, default `system` (the mock's `dark` ignores the OS choice)                                     | R      | renderer applies class; `system` follows `prefers-color-scheme` live; main sets `nativeTheme.themeSource` for the local desktop                                                   |
+| `translucentFrame`                                               | Appearance → Translucent frame                   | D                | bool, `true`                                                                                                              | R      | renderer and main: the frame lets through what is behind the window where the system has a material for it; the row is shown only there (ADR 0211)                                |
 | `density`                                                        | Appearance → Density                             | D                | `comfortable \| compact`, `comfortable`                                                                                   | R      | renderer                                                                                                                                                                          |
 | `locale`                                                         | Language → Language; user menu                   | D                | `en \| pt-BR`; first-run default from `app.getPreferredSystemLanguages()[0]` (`pt*` → `pt-BR`, else `en`)                 | R      | renderer i18n immediately; for `local-desktop` main rebuilds menus, tray and OS-notification texts; a device's value drives its own push texts (L24)                              |
 | `agentLocale`                                                    | Language → Agents reply in                       | W                | `en \| pt-BR`; first-run default = the desktop's first-run `locale`                                                       | R      | language of agents' system prompts (L00 §4.5, L07 `{locale}`) and of starter seeds (L10); new turns only, running turns unchanged                                                 |
@@ -504,7 +506,9 @@ The Core asks main to change the login item (`os.setLoginItem { openAtLogin }`) 
 the value; an answer `ok: false` fails the write with `settings.precondition`
 (`params.reason = 'login_item'`) and the value stays as it was (§6); a headless Core fails with
 `core.no_host`. A local-desktop `theme` change is sent to main as `os.setThemeSource` after commit
-(a failure is only logged). The track comes from the build manifest (L29 §2). When a macOS install moves from the unsigned to
+(a failure is only logged). At a start nothing changes, so the page sends its theme and
+`translucentFrame` to main itself, before its first frame and after each change (`koda:window-look`,
+ADR 0211). Until then main draws in the theme of the system. The track comes from the build manifest (L29 §2). When a macOS install moves from the unsigned to
 the signed track, main registers the app service and then removes the LaunchAgent, at the first
 start of the signed build that finds one. A LaunchAgent that macOS cannot replace stays. At a start
 main also gives an entry of Linux or of a LaunchAgent the path that Koda has now, because an AppImage

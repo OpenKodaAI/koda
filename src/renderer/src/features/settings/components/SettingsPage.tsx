@@ -7,6 +7,7 @@ import { useDataLayer } from '@/services';
 import { useHotkey } from '@/shared/hooks/use-hotkey';
 import { usePageBar, usePageTab, useWayBack } from '@/shared/layout';
 import { cn } from '@/shared/lib/cn';
+import { hasFrameMaterial } from '@/shared/lib/platform';
 import { SettingsSearchContext } from '../lib/search-context';
 import {
   filterSettings,
@@ -50,7 +51,7 @@ export function SettingsPage() {
 
   const { shortcuts } = useShortcuts();
 
-  const absent = rowsAbsentOn(useDataLayer().target);
+  const absent = rowsAbsentOn(useDataLayer().target, hasFrameMaterial());
   const hits = useMemo(() => {
     if (!query.trim()) return null;
     const here = settingsIndex.filter((entry) => !absent.has(entry.id));

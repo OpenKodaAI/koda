@@ -109,7 +109,7 @@ export const settingsIndex: SettingEntry[] = [
   ]),
   ...rows('computer', 'browserProfiles', ['browserProfiles']),
   ...rows('computer', 'signIns', ['signIns']),
-  ...rows('appearance', 'theme', ['theme']),
+  ...rows('appearance', 'theme', ['theme', 'translucentFrame']),
   ...rows('appearance', 'layout', [
     'activityDetail',
     'density',
@@ -266,10 +266,18 @@ const COMPUTER_ROWS: ReadonlySet<string> = new Set([
   'confirmClose',
   'workspaceFolder',
 ]);
+/** Where the system draws no material behind the window, the frame has nothing to let through. */
+const SOLID_FRAME: ReadonlySet<string> = new Set(['translucentFrame']);
+const PHONE_ROWS: ReadonlySet<string> = new Set([...COMPUTER_ROWS, ...SOLID_FRAME]);
 const NO_ROWS: ReadonlySet<string> = new Set();
 
-export const rowsAbsentOn = (target: 'desktop' | 'web' | 'pwa'): ReadonlySet<string> =>
-  target === 'pwa' ? COMPUTER_ROWS : NO_ROWS;
+export const rowsAbsentOn = (
+  target: 'desktop' | 'web' | 'pwa',
+  frameMaterial: boolean,
+): ReadonlySet<string> => {
+  if (target === 'pwa') return PHONE_ROWS;
+  return frameMaterial ? NO_ROWS : SOLID_FRAME;
+};
 
 export function filterSettings(
   entries: SettingEntry[],

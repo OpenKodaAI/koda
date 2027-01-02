@@ -16,6 +16,17 @@
 @custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
 @custom-variant mac (&:where([data-platform='mac'], [data-platform='mac'] *));
 @custom-variant win (&:where([data-platform='win'], [data-platform='win'] *));
+/*
+ * The system draws a material behind the window and the frame lets it through (ADR 0211). Solid for
+ * people who ask the system for less transparency or more contrast, also while the app runs.
+ */
+@custom-variant translucent {
+  @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
+    &:where([data-frame='translucent'], [data-frame='translucent'] *) {
+      @slot;
+    }
+  }
+}
 /* `motion-reduce:` / `motion-safe:` also follow the in-app "Reduce motion" preference. */
 @custom-variant motion-reduce {
   @media (prefers-reduced-motion: reduce) {
@@ -57,9 +68,18 @@
   /* What is chosen inside a segmented control or the navigation pill. */
   --thumb: rgb(255 255 255 / 0.17);
 
-  /* The light around the page, so the black of it reads as an object. Still, and never on it. */
-  --glow-a: rgb(99 102 241 / 0.17);
-  --glow-b: rgb(192 82 142 / 0.13);
+  /* How much of the frame is its own colour where the system draws a material behind the window, and
+     the words that lie on it then. They pass AA over every wallpaper, even without the blur and the
+     dimming of the system (main/window-frame-tokens.test.ts). */
+  --frame-tint: 84%;
+  --on-frame-secondary: #d0d0d0;
+  --on-frame-muted: #bababa;
+  --on-frame-faint: #9a9a9a;
+  --on-frame-success: #34d399;
+  --on-frame-warning: #fbbf24;
+  --on-frame-danger: #ff9c9c;
+  --on-frame-info: #8fbfff;
+  --on-frame-ai: #beb6ff;
 
   /* Text: white at 100, 74, 60 and 54%. The last one is as faint as text that is read can be. */
   --fg: #ffffff;
@@ -143,8 +163,15 @@
   --control-press: rgb(0 0 0 / 0.14);
   --thumb: #ffffff;
 
-  --glow-a: rgb(99 102 241 / 0.16);
-  --glow-b: rgb(214 92 150 / 0.13);
+  --frame-tint: 86%;
+  --on-frame-secondary: #37373c;
+  --on-frame-muted: #494950;
+  --on-frame-faint: #5b5b61;
+  --on-frame-success: #00563a;
+  --on-frame-warning: #664300;
+  --on-frame-danger: #96171b;
+  --on-frame-info: #124799;
+  --on-frame-ai: #4534ae;
 
   --fg: #0a0a0b;
   --fg-secondary: #3d3d42;
@@ -463,6 +490,7 @@
   body {
     margin: 0;
     overflow: hidden;
+    /* The frame of the window. The shell and the first run lie on it and paint nothing. */
     background: var(--bg-frame);
     color: var(--fg);
     font-family: var(--font-sans);
@@ -473,6 +501,12 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     user-select: none;
+  }
+
+  body {
+    @variant translucent {
+      background: color-mix(in srgb, var(--bg-frame) var(--frame-tint), transparent);
+    }
   }
 
   /* Text content is selectable; chrome is not. */
@@ -514,12 +548,19 @@
   -webkit-app-region: no-drag;
 }
 
-/* The frame of the window: a still, quiet light in two corners. */
-@utility ambient {
-  background-color: var(--bg-frame);
-  background-image:
-    radial-gradient(60vw 70vh at 0% 0%, var(--glow-a), transparent 70%),
-    radial-gradient(55vw 70vh at 100% 100%, var(--glow-b), transparent 70%);
+/* A part of the window that lies on the frame and not on the page: quiet words are stronger there
+   while something shows through. */
+@utility on-frame {
+  @variant translucent {
+    --fg-secondary: var(--on-frame-secondary);
+    --fg-muted: var(--on-frame-muted);
+    --fg-faint: var(--on-frame-faint);
+    --success: var(--on-frame-success);
+    --warning: var(--on-frame-warning);
+    --danger: var(--on-frame-danger);
+    --info: var(--on-frame-info);
+    --ai: var(--on-frame-ai);
+  }
 }
 
 @utility tabular {

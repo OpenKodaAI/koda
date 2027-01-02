@@ -25,6 +25,7 @@ export const MOCK_SETTINGS_ENV = {
 
 export const MOCK_SETTING_DEFAULTS: Record<string, MockSettingDef> = {
   theme: { scope: 'device', default: 'system' },
+  translucentFrame: { scope: 'device', default: true },
   density: { scope: 'device', default: 'comfortable' },
   locale: { scope: 'device', default: 'en' },
   agentLocale: { scope: 'workspace', default: 'en' },
