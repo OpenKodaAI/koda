@@ -6,10 +6,12 @@ import {
   unlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { expect, it, vi } from 'vitest';
+import { idSchema } from '@koda/contracts/schemas/ids';
 import { migratedTestDb } from '../../db/testing';
 import { isKodaError } from '../../kernel';
+import { caller } from './fixture';
 import { installFixture } from './install-fixture';
 
 const current = installFixture(migratedTestDb);
@@ -135,5 +137,30 @@ it.skipIf(process.platform === 'win32')(
     expect(existsSync(join(dir.path, 'reads'))).toBe(false);
     await detect();
     expect(existsSync(join(dir.path, 'reads'))).toBe(true);
+  },
+);
+
+it.skipIf(process.platform === 'win32')(
+  'L05 §5.4 R5913: a CLI that runs on Node works in an app that was started from the Dock',
+  async () => {
+    const { dir, deps, installs, terminal, peer, detect, flag, login } = current();
+    // Only the login shell knows the folder of Node, as with nvm or Homebrew.
+    const bin = join(dir.path, 'node-bin');
+    mkdirSync(bin);
+    writeFileSync(join(bin, 'koda-test-node'), '#!/bin/sh\nexec /bin/sh "$@"\n', { mode: 0o700 });
+    writeFileSync(deps.shell, `#!/bin/sh\necho "KODA_PATH=${bin}"\n`, { mode: 0o700 });
+    const path = peer();
+    const program = readFileSync(path, 'utf8').replace(
+      '#!/bin/sh',
+      '#!/usr/bin/env koda-test-node',
+    );
+    writeFileSync(path, program);
+
+    expect((await detect()).value[0]).toMatchObject({ installed: true, version: '2.1.351' });
+    await flag();
+    const credentialId = idSchema('crd').parse(await login());
+    expect((await installs.service.probe({ credentialId }, caller)).value.signedIn).toBe(true);
+    await installs.service.signIn({ credentialId }, caller);
+    expect(terminal.mock.calls[0]?.[0].path?.split(delimiter)).toContain(bin);
   },
 );

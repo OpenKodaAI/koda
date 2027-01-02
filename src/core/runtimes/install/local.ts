@@ -37,7 +37,13 @@ export function localMachine(d: InstallDeps) {
           ...(d.platform === 'win32'
             ? WINDOWS_PLACES.map(([name, place]) => join(env[name] ?? '', place))
             : UNIX_PLACES),
-        ].filter((p) => isAbsolute(p));
+        ].filter(isAbsolute);
+  /**
+   * A program from a package manager starts Node by its name, and starts programs of the person. An
+   * app from the Dock has neither on its search path, so the child gets the one that found it (R5913).
+   */
+  const share = () => (env.PATH = [...new Set(dirs)].join(delimiter));
+  share();
   const fail = () => new KodaError('runtime.not_executable');
   /** `null` when the file is absent. A file that may not run fails. */
   function accept(path: string) {
@@ -125,6 +131,7 @@ export function localMachine(d: InstallDeps) {
           !p.startsWith('\\\\'),
       );
     dirs.unshift(...new Set(candidates));
+    share();
   }
   function privateDir(parts: string[], create: boolean, root = data) {
     let path = root;
