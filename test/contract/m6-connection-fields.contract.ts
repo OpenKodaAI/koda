@@ -67,13 +67,17 @@ for (const leg of LEGS)
             ['email', true],
           ],
         ]);
-        expect(await fields('gmail', 'byo-oauth')).toEqual([[['clientId', false]]]);
-        expect(await fields('intercom', 'byo-oauth')).toEqual([
-          [
-            ['clientId', false],
-            ['clientSecret', true],
-          ],
-        ]);
+        for (const id of ['gmail', 'intercom'])
+          expect(await fields(id, 'byo-oauth')).toEqual([
+            [
+              ['clientId', false],
+              ['clientSecret', true],
+            ],
+          ]);
+        const github = await api.connectMethods({ id: 'github', mode });
+        const token = github.find((method) => method.type === 'token');
+        expect(token).toMatchObject({ takesCopied: true, setup: [{ page: expect.any(String) }] });
+        expect(github.find((method) => method.type === 'device')?.last).toBe(true);
         expect(await api.connectMethods({ id: 'zoom', mode })).toContainEqual(
           expect.objectContaining({
             type: 'oauth-pkce',
