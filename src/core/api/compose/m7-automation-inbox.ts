@@ -176,8 +176,10 @@ export function automationInbox(
         run.output_message_id === null ? undefined : mentions.inMessage(run.output_message_id);
       const item = said && mentionItem(names, said, run.run_id ?? undefined);
       if (item) inbox.add({ ...item, ...at }, tx);
-      // Posted already, or nobody asked for it.
+      // Posted already, or nobody asked for it. A routine reports in the chat of its agent, so one
+      // that had nothing to say there has nothing to say here (L25 §5.2).
       const quiet =
+        row.owner_kind === 'agent' ||
         run.status !== 'success' ||
         run.cause === 'test' ||
         run.output_message_id !== null ||
@@ -193,7 +195,7 @@ export function automationInbox(
           titleKey: 'inbox.automation_result',
           titleParams,
           ...(run.summary ? { bodyText: run.summary } : {}),
-          href: row.owner_kind === 'agent' ? place.href : `${place.href}?run=${automationRunId}`,
+          href: `${place.href}?run=${automationRunId}`,
           coalesceKey: `automation-result:${automationId}`,
         },
         tx,
@@ -205,11 +207,7 @@ export function automationInbox(
   return {
     /** The automation works again: what the inbox said about it is over. */
     resolved(automationId: string): void {
-      const ids = k.db.conn
-        .prepare('select id from inbox_items where coalesce_key = ? and read_at is null')
-        .pluck()
-        .all(troubleKey(automationId)) as string[];
-      if (ids.length > 0) inbox.markRead(ids, true);
+      k.db.write((tx) => inbox.resolve({ coalesceKey: troubleKey(automationId) }, 'closed', tx));
     },
   };
 }

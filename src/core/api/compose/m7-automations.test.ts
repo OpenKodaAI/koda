@@ -111,6 +111,27 @@ it('L18 AC 19, 75: the result reaches the chosen conversation once, and a failed
   expect(failed()).toBe(1);
 });
 
+it('L25 AC 44: a routine that worked says nothing in the inbox, and one that failed does', async () => {
+  const t = await desktop();
+  const { agent } = await t.chat();
+  const { name, agentId, prompt, trigger } = draft(agent.id);
+  const { value } = await t.client.routines.create({ name, agentId, prompt, trigger });
+  const told = () =>
+    t.db
+      .prepare("select title_key from inbox_items where kind in ('automation', 'failed')")
+      .pluck()
+      .all();
+  await t.load([done]);
+  await t.client.automations.runNow({ id: value.id });
+  await reaches(t, 'success');
+  await t.load([{ error: { kind: 'context_length' } }]);
+  await t.client.automations.runNow({ id: value.id });
+  // The inbox reads the events in order, so it knew about the first run before.
+  await expect
+    .poll(() => (t.clock.advance(1_000), told()), POLL)
+    .toEqual(['inbox.automation_failed']);
+});
+
 it('L18 AC 9: the fifth failure pauses the automation and leaves one item in the inbox', async () => {
   const t = await desktop();
   const { agent } = await t.chat();
