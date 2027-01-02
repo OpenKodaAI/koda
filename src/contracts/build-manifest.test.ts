@@ -65,11 +65,11 @@ it('every host with `koda-hook` has its other programs on the list of parts', ()
   }
 });
 
-it('only a package for macOS has the addon of the Keychain', () => {
-  const addon = 'addons/koda-keychain.node';
+it('only a package for macOS has the addons of main', () => {
+  const addons = ['addons/koda-keychain.node', 'addons/koda-guide.node'];
   expect(packageParts('darwin')).toEqual(PackagePartSchema.options);
   for (const platform of ['linux', 'win32'])
     expect(packageParts(platform)).toEqual(
-      PackagePartSchema.options.filter((part) => part !== addon),
+      PackagePartSchema.options.filter((part) => !addons.includes(part)),
     );
 });

@@ -72,7 +72,9 @@ export function helpers(root: string, targets: readonly string[], env: Env) {
     put(root, 'out/' + part.replace(/^host-/, ''), `${part} signed by ${by}`);
   }
   for (const target of targets)
-    if (target.startsWith('darwin')) put(root, `out/helpers/${target}/koda-keychain.node`, 'addon');
+    if (target.startsWith('darwin'))
+      for (const addon of ['koda-keychain', 'koda-guide'])
+        put(root, `out/helpers/${target}/${addon}.node`, 'addon');
 }
 /** `windows-helpers.ps1`. */
 export function signWindowsHelpers(root: string) {

@@ -51,8 +51,9 @@ export const PackagePartSchema = z.enum([
   'host-helpers/darwin-arm64/koda-hook',
   'host-helpers/darwin-arm64/koda-desk',
   'addons/koda-keychain.node',
+  'addons/koda-guide.node',
 ]);
-/** The parts of a package for a system. Main loads the addons itself, and only macOS has one. */
+/** The parts of a package for a system. Main loads the addons itself, and only macOS has any. */
 export const packageParts = (platform: string): PackagePart[] =>
   PackagePartSchema.options.filter((part) => platform === 'darwin' || !part.startsWith('addons/'));
 export const MissingPartSchema = z.strictObject({
