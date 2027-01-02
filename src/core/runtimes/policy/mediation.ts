@@ -46,10 +46,9 @@ export interface MediationDeps {
 }
 const denied = () => new KodaError('runtime.blocked_by_policy');
 const digest = (args: unknown) => createHash('sha256').update(canonicalJson(args)).digest('hex');
-const model = z.union([
-  z.string(),
-  z.object({ modelResult: z.string() }).transform((r) => r.modelResult),
-]);
+/** What the model reads of a call, and whether the call did what it asked. */
+const answerSchema = z.object({ ok: z.boolean(), text: z.string() });
+export type RuntimeAnswer = z.output<typeof answerSchema>;
 async function untilAborted<T>(work: Promise<T>, signal: AbortSignal) {
   let abort: () => void = () => undefined;
   const interrupted = new Promise<never>((_, reject) => {
@@ -103,8 +102,9 @@ export function createRuntimeMediation(d: MediationDeps) {
       const facts = await untilAborted(requestFacts(start, tool, input, classes), signal);
       if (name !== undefined) {
         assertActive(start, turn, pid, signal);
-        if (phase === 'prompt' || !d.definitions(start, turn).some((def) => def.name === name))
-          return false;
+        if (!d.definitions(start, turn).some((def) => def.name === name)) return false;
+        // Koda decides about its own tool when the call arrives. A CLI that asks as well, as Claude
+        // Code does in its plan mode, gets the same answer twice (R5850).
         d.relay?.(turn, callId);
         return true;
       }
@@ -135,15 +135,15 @@ export function createRuntimeMediation(d: MediationDeps) {
       if (decision.decision === 'deny') return false;
       if (decision.decision === 'ask' && !(await approved())) return false;
       assertActive(start, turn, pid, signal);
-      const tracked = trackWrite(turn, callId, {
-        start,
-        pid,
-        paths: facts.paths?.filter((p) => p.access === 'write').map((p) => p.path) ?? [],
-        tainted: decision.taint === 'tainted',
-      });
-
-      const released = d.settle?.(request.stepId, callId, tracked) ?? tracked;
+      const released = d.settle?.(request.stepId, callId, true) ?? true;
       open = undefined;
+      if (released)
+        trackWrite(turn, callId, {
+          start,
+          pid,
+          paths: facts.paths?.filter((p) => p.access === 'write').map((p) => p.path) ?? [],
+          tainted: decision.taint === 'tainted',
+        });
       return released;
 
       async function approved() {
@@ -168,18 +168,23 @@ export function createRuntimeMediation(d: MediationDeps) {
     }
   };
   function trackWrite(turn: ExternalTurn, callId: string, write: Write) {
-    if (!write.paths.length) return true;
+    if (!write.paths.length) return;
     const pending = writes.get(turn) ?? new Map<string, Write>();
-    if (pending.has(callId) || pending.size >= 256) return false;
-    pending.set(callId, write);
+    // One call can ask more than once: for each file, or again after its first try failed.
+    const prior = pending.get(callId);
+    pending.set(callId, {
+      ...write,
+      paths: [...new Set([...(prior?.paths ?? []), ...write.paths])],
+      tainted: write.tainted || !!prior?.tainted,
+    });
     writes.set(turn, pending);
-    return true;
   }
-  async function finished(start: ExternalStart, turn: ExternalTurn, callId: string) {
+  async function finished(start: ExternalStart, turn: ExternalTurn, callId: string, ok = true) {
     const pending = writes.get(turn);
     const write = pending?.get(callId);
     if (!write || write.start !== start) return;
     pending?.delete(callId);
+    if (!ok) return;
     if (!write.tainted && d.taint.state(start.sessionId) !== 'tainted') return;
     for (const path of write.paths) {
       assertActive(start, turn, write.pid, turn.signal);
@@ -201,25 +206,28 @@ export function createRuntimeMediation(d: MediationDeps) {
       );
     }
   }
-  const call: Callback<string> = async (start, turn, raw, parent) => {
+  const call: Callback<RuntimeAnswer> = async (start, turn, raw, parent) => {
     const signal = AbortSignal.any([parent, turn.signal, start.signal]);
     const { tool, input, pid, callId } = requestSchema.parse(raw);
     assertActive(start, turn, pid, signal);
-    if (!d.definitions(start, turn).some((def) => def.name === tool)) throw denied();
+    if (!d.definitions(start, turn).some((def) => def.name === tool))
+      throw new KodaError('tool.not_found');
+    // The CLI's own notice of this call gives way to the row that Koda writes.
+    d.relay?.(turn, callId);
     const output = await d.run(
       {
         runId: turn.runId,
         stepId: d.ids.next('stp'),
         sessionId: start.sessionId,
         agentId: start.agentId,
-        providerCallId: callId,
+        providerCallId: digest([turn.runId, callId]),
         toolName: tool,
         args: input,
       },
       signal,
     );
     assertActive(start, turn, pid, signal);
-    return model.parse(output);
+    return answerSchema.parse(output);
   };
   const clientTool: Callback<unknown> = async (start, turn, raw, parent) => {
     const signal = AbortSignal.any([parent, turn.signal, start.signal]);

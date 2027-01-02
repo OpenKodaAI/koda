@@ -698,9 +698,11 @@ as arguments. Its MCP mode exchanges one JSON-RPC message per line.
 
 The Claude hook can defer a call to the permission-prompt tool. Match the same process,
 turn, call identifier, input, resolved targets and policy decision. Consume this deferred
-request at most once. Evaluate the actual Koda MCP call in L08, including any approval,
+request at most once. An entry that the CLI never comes back for gives way after 256 others.
+Evaluate the actual Koda MCP call in L08, including any approval,
 after verifying that the exact tool is exposed. A permission check of the transport alone
-never dispatches a tool (R3133). A requested idle compaction reports its completion to the
+never dispatches a tool (R3133), and it passes in the hook and in the prompt alike, because the
+call itself meets Koda's decision (R5850). A requested idle compaction reports its completion to the
 owning process even without a live turn. Ignore unsolicited or repeated acknowledgements.
 
 Keep the local bridge and launch files in private directories under the Core's temporary
@@ -715,7 +717,11 @@ verified helper or an incompatible hook fails before launch. A one-shot launch c
 bridge. Bind every operation to the engine's original session and turn objects, the live
 process and the persisted run. On loss of authority, stop pending work and close only its
 own requests. Keep mediated call identifiers in memory until the engine drains the turn,
-so reported tool events do not create a second execution record (R3134).
+so reported tool events do not create a second execution record (R3134). The bridge reads the
+CLI's own identifier of a tool call from `_meta` (`callId` of Codex, `claudecode/toolUseId` of Claude
+Code), so the row of the CLI and the row of Koda are one. One identifier can ask for more than one
+permission, such as a command that runs again without its sandbox. Each one is a decision of its
+own, and all of them end when the CLI reports the call finished (R5856).
 
 Route ACP file requests to the scoped file tools and terminal requests to the shell and
 job tools. Only a terminal created by this turn is addressable. Preserve argument
@@ -748,12 +754,32 @@ tool still selects `none` (R2398).
 **Helper delivery (R3430).** Open only a canonical, private, single-link
 token file. Recheck its identity across the read. A file argument precludes
 environment fallback. Verify a hook decision or the JSON-RPC reply for
-the original request ID before writing a single line to stdout. Wait for
-the write to complete before processing another request. Allow ten seconds
+the original request ID before writing a single line to stdout. Lines never mix: the next one
+starts when the one before it is out. Allow ten seconds
 for output delivery after the reply, separately from the wait for a human decision.
 On failure, never send a second decision or retry a call. Return a deny
-decision for hook errors, or exit 2 if stdout itself fails. Exit 1 on
-MCP failure. Diagnostics and bearer material never enter either stream.
+decision for hook errors, or exit 2 if stdout itself fails. Diagnostics and bearer material never
+enter either stream.
+
+**Calls side by side (R5851).** The MCP helper serves the CLI for as long as the CLI runs, and one
+call never ends or holds back another. It carries every call on its own connection, so a call that
+waits for the person does not delay `approve` or the next tool. A call that fails is answered with
+JSON-RPC error `-32603` and the text `runtime.hook_unreachable`, and the helper goes on. When the CLI
+gives a call up (`notifications/cancelled`), the helper closes the connection of that call, the Core
+stops the call, and nothing is answered. No other notice gets an answer. The bridge answers a method that it does not serve with
+`-32601`. The helper exits 1 only for a line that is no JSON-RPC message, for one over the size
+limit, or when stdout is gone.
+
+**What the model reads (R5854).** A tool call over the bridge answers with the text that a native
+agent would read, for every outcome: the result, or `Error <code>: <detail>` with MCP `isError`. So a
+refusal of the person, a rule, a time limit and a missing file are four different answers. A call
+that the CLI asks Koda to approve and that is refused says that the person, or a rule they set, said
+no. Before, every one of them read `runtime.blocked_by_policy`, and the agent told the person about
+a refusal that nobody had made.
+
+**What the CLI lists (R5858).** `tools/list` has every tool that the turn exposes, without
+`tool_search`. A CLI reads the list once and puts long lists behind a search of its own, so what
+Koda's `tool_search` loads into a session would never reach it.
 
 **Local launch (R3431).** Resolve the executable in the host at launch
 ([ADR 0167](../../adr/0167-local-runtime-helper.md)). Pass its fixed prefix
@@ -1270,9 +1296,10 @@ upload (core4#5–7, R73); this section keeps only what the adapter does.
    never raises the installation's verified mediation. When Claude lacks prompt support, the
    bridge serves MCP tools without offering `approve` or accepting hook-based approvals (§5.7).
 3. **Rejected calls never stop a session** (core4#6). A bad MAC, stale nonce or malformed body is
-   answered `401` and the connection closed; unauthenticated connections are capped at 4
-   concurrent with a 1 s read deadline, and on a forward at 60, where the oldest gives way to a new
-   one (R4846); the audit event `runtime.bridge_rejected { hostId,
+   answered `401` and the connection closed; unauthenticated connections are capped at 60
+   concurrent with a 1 s read deadline, and the oldest gives way to a new one (R4846). The same
+   holds on this computer, where the cap was 4: a CLI starts a hook helper for each tool of a
+   message at once, and the fifth was refused, and its tool with it (R5852). The audit event `runtime.bridge_rejected { hostId,
 sessionId, count }` is written at most once a minute per session. The session is ended only for
    a connection whose challenge proof verifies under another live process's key of the namespace
    (L24b §5.31 item 5). (The earlier

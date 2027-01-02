@@ -21,13 +21,18 @@ export function operationInput(kind: ExternalKind, input: Record<string, unknown
 
 type Pending = { start: ExternalStart; pid: number; digest: string };
 
+const PENDING = 256;
+
 /** Only the matching permission-prompt call may continue a deferred PreToolUse review. */
 export function permissionPrompts() {
   const pending = new WeakMap<ExternalTurn, Map<string, Pending>>();
   return {
     defer(turn: ExternalTurn, id: string, op: Pending) {
       const calls = pending.get(turn) ?? new Map<string, Pending>();
-      if (calls.size >= 32 || calls.has(id)) return false;
+      // A CLI can end a call after its hook and before its prompt. Such an entry gives way.
+      const [oldest] = calls.keys();
+      if (calls.size >= PENDING && oldest !== undefined) calls.delete(oldest);
+      calls.delete(id);
       calls.set(id, op);
       pending.set(turn, calls);
       return 'ask' as const;

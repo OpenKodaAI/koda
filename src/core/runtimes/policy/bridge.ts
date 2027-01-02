@@ -1,10 +1,11 @@
 import { privateRuntimeFile } from './scratch';
-import { Server, createMcpHandler, PROTOCOL_VERSION_META_KEY } from '@modelcontextprotocol/server';
+import { Server, createMcpHandler } from '@modelcontextprotocol/server';
 import * as z from 'zod';
-import { KodaError } from '../../kernel';
+import { KodaError, isKodaError } from '../../kernel';
 import { listenRuntimeBridge } from '../../provider-net';
 import { canonicalJson, toolDigest } from '../../tools';
 import type { BridgeDeps } from './ports';
+import { args, cliCallId, rpcHeaders, rpcSchema } from './rpc';
 
 type Active = NonNullable<ReturnType<BridgeDeps['active']>>;
 interface ForwardBinding {
@@ -15,53 +16,19 @@ interface ForwardBinding {
 }
 const failed = () => new KodaError('runtime.hook_unreachable');
 const tool = z.string().min(1).max(128);
-const args = z.record(z.string(), z.unknown());
 const hook = z.object({
   hook_event_name: z.literal('PreToolUse').optional(),
   tool_name: tool,
   tool_input: args,
   tool_use_id: tool.optional(),
 });
-const rpc = z.object({
-  jsonrpc: z.literal('2.0'),
-  id: z.union([z.string().max(128), z.int()]).optional(),
-  method: z.enum([
-    'initialize',
-    'server/discover',
-    'notifications/initialized',
-    'ping',
-    'tools/list',
-    'tools/call',
-  ]),
-  params: args.optional(),
-});
-function mcpHeaders({ params, method }: z.output<typeof rpc>) {
-  const headers = new Headers({
-    'content-type': 'application/json',
-    accept: 'application/json, text/event-stream',
-  });
-  const version = args.safeParse(params?._meta).data?.[PROTOCOL_VERSION_META_KEY];
-  if (version !== undefined) {
-    headers.set(
-      'mcp-protocol-version',
-      z
-        .string()
-        .regex(/^\d{4}-\d{2}-\d{2}$/)
-        .parse(version),
-    );
-    headers.set('mcp-method', method);
-    if (method === 'tools/call')
-      headers.set(
-        'mcp-name',
-        z
-          .string()
-          .regex(/^[A-Za-z0-9_.-]{1,128}$/)
-          .parse(params?.name),
-      );
-  }
-  return headers;
-}
 const approve = z.object({ tool_name: tool, input: args, tool_use_id: tool.optional() });
+/** What the model of the CLI reads. A person or a rule of theirs decided it, and no fault. */
+const REFUSED = 'Error guardrail.denied: the person, or a rule they set in Koda, said no.';
+const said = (text: string, ok = true) => ({
+  ...(ok ? {} : { isError: true }),
+  content: [{ type: 'text' as const, text }],
+});
 function current(d: BridgeDeps, a: Active | null): a is Active {
   const live = d.active();
   return (
@@ -87,7 +54,6 @@ function dispatch(d: BridgeDeps, forward?: ForwardBinding) {
   let sequence = 0;
   return async (path: string, value: unknown, signal: AbortSignal) => {
     const a = bound();
-    const callId = () => 'bridge-' + ++sequence;
     async function check(phase: 'hook' | 'prompt', tool: string, input: unknown, id?: string) {
       if (!current(d, a) || signal.aborted || !canPrompt(a.start) || tool === 'mcp__koda__approve')
         return false;
@@ -109,7 +75,9 @@ function dispatch(d: BridgeDeps, forward?: ForwardBinding) {
         },
       });
     }
-    const message = rpc.parse(value);
+    const message = rpcSchema.parse(value);
+    // A notice has no answer. A call that was given up ends with its connection (R5851).
+    if (message.id === undefined) return '';
     const handler = createMcpHandler(
       () => {
         const server = new Server(
@@ -143,30 +111,28 @@ function dispatch(d: BridgeDeps, forward?: ForwardBinding) {
           try {
             if (!current(d, a)) throw failed();
             const { name, arguments: input = {} } = params;
-            let text: string;
             if (name === 'approve') {
               const p = approve.parse(input);
               const allow = (await check('prompt', p.tool_name, p.input, p.tool_use_id)) === true;
-              text = JSON.stringify(
-                allow
-                  ? { behavior: 'allow', updatedInput: p.input }
-                  : { behavior: 'deny', message: 'runtime.blocked_by_policy' },
-              );
-            } else {
-              text = await d.mediation.call(
-                a.start,
-                a.turn,
-                { pid: a.pid, callId: callId(), tool: name, input },
-                signal,
+              return said(
+                JSON.stringify(
+                  allow
+                    ? { behavior: 'allow', updatedInput: p.input }
+                    : { behavior: 'deny', message: REFUSED },
+                ),
               );
             }
+            const id = cliCallId(params) ?? 'bridge-' + ++sequence;
+            const { text, ok } = await d.mediation.call(
+              a.start,
+              a.turn,
+              { pid: a.pid, callId: id, tool: name, input },
+              signal,
+            );
             if (!current(d, a) || signal.aborted) throw failed();
-            return { content: [{ type: 'text' as const, text }] };
-          } catch {
-            return {
-              isError: true,
-              content: [{ type: 'text' as const, text: 'runtime.blocked_by_policy' }],
-            };
+            return said(text, ok);
+          } catch (error) {
+            return said(`Error ${isKodaError(error) ? error.code : 'tool.invalid_input'}`, false);
           }
         });
         return server;
@@ -177,7 +143,7 @@ function dispatch(d: BridgeDeps, forward?: ForwardBinding) {
       const response = await handler.fetch(
         new Request('http://127.0.0.1/mcp', {
           method: 'POST',
-          headers: mcpHeaders(message),
+          headers: rpcHeaders(message),
           body: JSON.stringify(message),
           signal,
         }),

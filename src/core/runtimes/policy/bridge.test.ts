@@ -48,7 +48,7 @@ async function fixture(socket = false, file = false) {
     signal: abort.signal,
   };
   const permission = vi.fn<RuntimeMediation['permission']>(async () => true);
-  const call = vi.fn(async () => 'model result');
+  const call = vi.fn(async () => ({ ok: true, text: 'model result' }));
   let counter = 1;
   const random = (n: number) => Buffer.alloc(n, counter++);
   const tokenFile = join(dir.path, 'token');

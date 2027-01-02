@@ -1,5 +1,5 @@
 import type { Decision, DecisionInput } from '../../guardrails';
-import type { ExternalStart, ExternalTurn } from '../../runtimes';
+import type { ExternalStart, ExternalTurn, RuntimeAnswer } from '../../runtimes';
 import { canonicalJson, toolDigest, type ToolCallRequest } from '../../tools';
 import { blocked, type RuntimeAccess } from './m6-bridge-access';
 import type { M6BridgeDeps } from './m6-bridge';
@@ -28,7 +28,8 @@ export function runtimeActions(k: Kernel, d: M6BridgeDeps, scope: TurnScope) {
   const { waits, pipeline } = d.runner();
   const tools = pipeline();
   const permissions = new Map<string, Entry>();
-  const executing = new Map<string, ToolCallRequest>();
+  // One call of a CLI can ask more than once, so an id can have several approved actions.
+  const executing = new Map<string, ToolCallRequest[]>();
   const authority = {
     scope: toolDigest(
       canonicalJson([
@@ -88,15 +89,15 @@ export function runtimeActions(k: Kernel, d: M6BridgeDeps, scope: TurnScope) {
     const entry = permissions.get(stepId);
     if (!entry) return false;
     permissions.delete(stepId);
-    if (!allowed || !authority.active() || executing.has(id)) {
+    if (!allowed || !authority.active()) {
       tools.runtimeStatus(entry.call, 'denied', entry.reason);
       return false;
     }
     if (!tools.runtimeStatus(entry.call, 'running')) return false;
-    executing.set(id, entry.call);
+    executing.set(id, [...(executing.get(id) ?? []), entry.call]);
     return true;
   }
-  async function run(call: ToolCallRequest, parent: AbortSignal) {
+  async function run(call: ToolCallRequest, parent: AbortSignal): Promise<RuntimeAnswer> {
     const revoked = new AbortController();
     const signal = AbortSignal.any([parent, scope.signal, revoked.signal]);
     const visible = () => access.tools(turn.runId).some((t) => t.name === call.toolName);
@@ -113,8 +114,13 @@ export function runtimeActions(k: Kernel, d: M6BridgeDeps, scope: TurnScope) {
     signal.addEventListener('abort', cancel, { once: true });
     try {
       const output = await tools.runRuntime(call, signal, { ...authority, active });
-      if (output.status !== 'done' || signal.aborted || !authority.active()) throw blocked();
-      return output.modelResult;
+      // The pipeline says in the words for the model why a call did not go through. An agent that
+      // reads only a code guesses, and tells the person something that did not happen (R5854).
+      if (revoked.signal.aborted) return { ok: false, text: 'Error guardrail.denied: not_exposed' };
+      if (signal.aborted || !authority.active()) throw blocked();
+      if (output.status === 'done') return { ok: true, text: output.modelResult };
+      const text = output.modelResult || `Error ${output.errorCode ?? 'run.outcome_unknown'}`;
+      return { ok: false, text };
     } finally {
       off();
       signal.removeEventListener('abort', cancel);
@@ -127,17 +133,19 @@ export function runtimeActions(k: Kernel, d: M6BridgeDeps, scope: TurnScope) {
     run,
     audit: record,
     finished(id: string, ok: boolean) {
-      const call = executing.get(id);
-      if (!call) return;
+      const calls = executing.get(id);
+      if (!calls) return;
       if (!scope.active()) throw blocked();
-      if (tools.runtimeStatus(call, ok ? 'done' : 'failed')) executing.delete(id);
+      const open = calls.filter((call) => !tools.runtimeStatus(call, ok ? 'done' : 'failed'));
+      if (open.length) executing.set(id, open);
+      else executing.delete(id);
     },
     close() {
       for (const [stepId, entry] of permissions) {
         revoke(stepId);
         tools.runtimeStatus(entry.call, 'denied', 'superseded');
       }
-      for (const call of executing.values()) tools.runtimeStatus(call, 'cancelled');
+      for (const call of [...executing.values()].flat()) tools.runtimeStatus(call, 'cancelled');
       permissions.clear();
       executing.clear();
     },

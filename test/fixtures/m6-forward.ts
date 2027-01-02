@@ -128,7 +128,7 @@ export function forwarded(
     await close.mock.results[0]?.value;
   });
   const permission = vi.fn<RuntimeMediation['permission']>(async () => true);
-  const call = vi.fn(async () => 'accepted');
+  const call = vi.fn(async () => ({ ok: true, text: 'accepted' }));
   const mediation: RuntimeMediation = {
     permission,
     hook: permission,
