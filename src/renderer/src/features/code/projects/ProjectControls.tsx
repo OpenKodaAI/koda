@@ -7,21 +7,26 @@ import { useNavigate } from 'react-router';
 import { Button, IconButton, Menu, MenuItem } from '@/design-system/primitives';
 import { useCommand } from '@/services';
 import { GitProfileSubmenu } from '../shared/GitProfileSubmenu';
-import { projectInput, type Project, type RepoDetails } from '@/services/code';
+import { hasGit, projectInput, type Project, type RepoDetails } from '@/services/code';
 
 // The sidebar is there from the start; its dialogs are not.
 const ProjectSettings = lazyPart(() => import('./ProjectSettings'), 'ProjectSettings');
 const NewWorktreeDialog = lazyPart(() => import('./NewWorktreeDialog'), 'NewWorktreeDialog');
 
 export type ProjectDialog = 'settings' | 'new';
-type ProjectProps = { repo: Pick<Project, 'id' | 'defaultBranch'> };
-export function ProjectMenuItems({ open }: { open: (dialog: ProjectDialog) => void }) {
+type ProjectProps = { repo: Pick<Project, 'id' | 'defaultBranch' | 'git'> };
+export function ProjectMenuItems({
+  repo,
+  open,
+}: ProjectProps & { open: (dialog: ProjectDialog) => void }) {
   const { t } = useTranslation('code');
   return (
     <>
-      <MenuItem icon={<GitBranchPlus strokeWidth={1.75} />} onSelect={() => open('new')}>
-        {t('trees.new')}
-      </MenuItem>
+      {hasGit(repo) && (
+        <MenuItem icon={<GitBranchPlus strokeWidth={1.75} />} onSelect={() => open('new')}>
+          {t('trees.new')}
+        </MenuItem>
+      )}
       <MenuItem icon={<Settings2 strokeWidth={1.75} />} onSelect={() => open('settings')}>
         {t('projects.settings')}
       </MenuItem>
@@ -64,11 +69,13 @@ export function ProjectControls({ repo }: { repo: Project<RepoDetails> }) {
           </IconButton>
         }
       >
-        <ProjectMenuItems open={open} />
+        <ProjectMenuItems repo={repo} open={open} />
         {/* The header button says it from a tablet up. */}
-        <div className="md:hidden">
-          <GitProfileSubmenu repo={repo} />
-        </div>
+        {hasGit(repo) && (
+          <div className="md:hidden">
+            <GitProfileSubmenu repo={repo} />
+          </div>
+        )}
       </Menu>
       <ProjectDialogs repo={repo} dialog={dialog} onClose={() => open(undefined)} />
     </>

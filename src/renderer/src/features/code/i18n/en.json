@@ -535,7 +535,8 @@
     "remove": "Forget project",
     "removeHint": "Remove {{name}} from Koda? All files stay on disk.",
     "moreWorktrees_one": "{{count}} more worktree",
-    "moreWorktrees_other": "{{count}} more worktrees"
+    "moreWorktrees_other": "{{count}} more worktrees",
+    "any": "Any folder works, with or without a Git repository."
   },
   "trees": {
     "keep": "Keep this worktree after merge",
@@ -585,5 +586,17 @@
     "rate-limited": "Request limit reached",
     "reset": "Resets at {{time}}",
     "connect": "Manage accounts"
+  },
+  "folder": {
+    "label": "Folder",
+    "title": "This project is a folder",
+    "without": "Agents and terminals work in it. It has no Git repository, so there are no changes, branches or pull requests to show.",
+    "inside": "Agents and terminals work in it. It is part of the Git repository {{name}}. Add that one as a project to see its changes.",
+    "contains": "Agents and terminals work in it. It has Git repositories in it: {{names}}. Add one as a project to see its changes.",
+    "startGit": "Start a Git repository",
+    "startChat": "Start a chat here",
+    "chooseAgent": "Agent",
+    "review": "Agents will read and change the files in this folder. They will follow the instructions in it, such as AGENTS.md.",
+    "undo": "This folder has no Git repository. Koda can undo what its own file tools change. It cannot undo what a command or an agent CLI such as Claude Code changes."
   }
 }

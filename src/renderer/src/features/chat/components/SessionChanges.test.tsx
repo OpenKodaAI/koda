@@ -157,3 +157,25 @@ it('L20 §9.3: a truncated change list shows a lower bound and never a clean che
   expect(await panel.findByText('0+')).toBeVisible();
   expect(panel.queryByText(empty)).toBeNull();
 });
+
+it('R5886: a session in a folder without Git names the folder, and asks for no changes', async () => {
+  const sourceControl = vi.fn(async () => clean);
+  const plain = {
+    ...exampleRepo,
+    name: 'notes',
+    owner: 'local',
+    host: 'local',
+    git: false,
+  } as const;
+  peer = codePeer({
+    listRepos: async () => ({ items: [plain], nextCursor: null }),
+    sourceControl,
+  });
+  const panel = await show();
+  expect(await panel.findByText(en.panel.noGit)).toBeVisible();
+  const opens = screen.getByRole('link', { name: new RegExp(en.header.openFolder) });
+  expect(opens).toHaveTextContent('notes');
+  expect(opens).not.toHaveTextContent(tree.branch);
+  expect(panel.queryByRole('alert')).toBeNull();
+  expect(sourceControl).not.toHaveBeenCalled();
+});

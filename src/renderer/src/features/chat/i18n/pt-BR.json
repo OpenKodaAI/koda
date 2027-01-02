@@ -298,7 +298,8 @@
     "delete": "Excluir conversa",
     "deleteTitle": "Excluir {{name}}?",
     "deleteDescription": "Ela sai das suas conversas agora, e as mensagens e os arquivos são apagados após 30 dias. Não é possível desfazer. O que o agente lembra continua.",
-    "deleted": "{{name}} excluída"
+    "deleted": "{{name}} excluída",
+    "openFolder": "Abrir o projeto"
   },
   "panel": {
     "members": "Membros",
@@ -308,7 +309,8 @@
     "changesUnavailable": "As alterações desta worktree estão indisponíveis.",
     "truncated": "A lista de arquivos está incompleta.",
     "noChanges": "Nenhuma alteração pendente ainda.",
-    "vsBase": "em relação a {{base}}"
+    "vsBase": "em relação a {{base}}",
+    "noGit": "Esta pasta não tem um repositório Git, então o Koda não lista as alterações."
   },
   "empty": {
     "title": "Comece uma conversa com {{name}}",

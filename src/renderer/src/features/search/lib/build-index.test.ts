@@ -35,4 +35,14 @@ describe('buildIndex', () => {
     const items = buildIndex(data([]), [], t);
     expect(items.some((item) => item.id.startsWith('command:agents.configure.'))).toBe(false);
   });
+
+  it('names a project without Git by its folder, with no owner and no branch', () => {
+    const repo = { id: 'notes', name: 'notes', owner: 'local', worktrees: [{ branch: 'HEAD' }] };
+    const plain = { ...repo, git: false } as unknown as SearchData['repos'][number];
+    const found = buildIndex({ ...data([]), repos: [plain] }, [], t).find(
+      (item) => item.title === 'notes',
+    );
+    expect(found).toBeDefined();
+    expect(found?.subtitle).toBeUndefined();
+  });
 });

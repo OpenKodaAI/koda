@@ -298,7 +298,8 @@
     "delete": "Delete conversation",
     "deleteTitle": "Delete {{name}}?",
     "deleteDescription": "It leaves your chats now, and its messages and files are erased after 30 days. This cannot be undone. What the agent remembers stays.",
-    "deleted": "{{name}} deleted"
+    "deleted": "{{name}} deleted",
+    "openFolder": "Open the project"
   },
   "panel": {
     "members": "Members",
@@ -308,7 +309,8 @@
     "changesUnavailable": "Changes are unavailable for this worktree.",
     "truncated": "Only part of the file list is shown.",
     "noChanges": "No uncommitted changes yet.",
-    "vsBase": "vs {{base}}"
+    "vsBase": "vs {{base}}",
+    "noGit": "This folder has no Git repository, so Koda does not list its changes."
   },
   "empty": {
     "title": "Start a conversation with {{name}}",

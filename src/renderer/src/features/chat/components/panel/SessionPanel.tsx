@@ -1,9 +1,10 @@
-import { GitBranch } from 'lucide-react';
+import { Folder, GitBranch } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ComingSoon, SectionHeader } from '@/design-system/primitives';
 import { ConversationFiles } from '@/features/agents';
 import type { FileChange } from '@/domain';
+import { hasGit } from '@/services/code';
 import { cn } from '@/shared/lib/cn';
 import { useChat } from '../chat-context';
 import { ConversationContextPanel } from '../context/ConversationContextPanel';
@@ -28,7 +29,9 @@ const statusTone: Record<FileChange['status'], string> = {
 
 function ChangesStatus() {
   const { t } = useTranslation('chat');
-  const { sourceQuery } = useChat();
+  const { sourceQuery, repo } = useChat();
+  if (repo && !hasGit(repo))
+    return <p className="px-2 py-3 text-xs text-fg-muted">{t('panel.noGit')}</p>;
   if (sourceQuery?.status === 'unavailable') return <ComingSoon />;
   if (sourceQuery?.error)
     return (
@@ -53,6 +56,9 @@ export function SessionPanel() {
   const { t } = useTranslation('chat');
   const { conversation, worktree, sourceControl, repo } = useChat();
   const changes = sourceControl?.changes;
+  // A folder without Git is on no branch.
+  const folder = repo && !hasGit(repo) ? repo.name : undefined;
+  const Mark = folder ? Folder : GitBranch;
   const truncated = sourceControl?.truncated;
   const changesUrl = worktree ? `/code/${worktree.repoId}/changes/${worktree.id}` : undefined;
 
@@ -61,21 +67,23 @@ export function SessionPanel() {
       {worktree ? (
         <div className="flex flex-col gap-0.5 px-2">
           <span className="flex items-start gap-2 font-mono text-sm text-fg">
-            <GitBranch
+            <Mark
               aria-hidden
               strokeWidth={1.75}
               className="mt-0.5 size-3.5 shrink-0 text-fg-muted"
             />
-            <span className="min-w-0 wrap-anywhere">{worktree.branch}</span>
+            <span className="min-w-0 wrap-anywhere">{folder ?? worktree.branch}</span>
           </span>
-          <span className="pl-5.5 text-xs text-fg-muted">
-            {[
-              repo ? `${repo.owner}/${repo.name}` : null,
-              t('panel.vsBase', { base: worktree.baseBranch }),
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </span>
+          {folder ? null : (
+            <span className="pl-5.5 text-xs text-fg-muted">
+              {[
+                repo ? `${repo.owner}/${repo.name}` : null,
+                t('panel.vsBase', { base: worktree.baseBranch }),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+          )}
         </div>
       ) : null}
       <section className="flex flex-col gap-0.5">

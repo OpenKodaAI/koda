@@ -10,10 +10,13 @@ import {
   PageHeader,
   Skeleton,
 } from '@/design-system/primitives';
+import { hasGit } from '@/services/code';
+import { FolderPage } from '../projects/FolderPage';
 import { ProjectControls, ForgeNotice } from '../projects/ProjectControls';
 import { CodeQueryState } from './CodeQueryState';
 import { useRepo } from '../hooks/use-repo';
 import { CodeTabs, type CodeTab } from './CodeTabs';
+import { FolderTabs } from './FolderTabs';
 import { GitProfileButton } from './GitProfileButton';
 import { HostMark } from './HostMark';
 import { WorktreeSwitcher } from './WorktreeSwitcher';
@@ -69,6 +72,7 @@ export function CodeFrame({ repoId, tab, worktreeId, children }: CodeFrameProps)
     );
   }
 
+  const git = !repo || hasGit(repo);
   return (
     <Page className="@container/code">
       <PageHeader
@@ -76,7 +80,7 @@ export function CodeFrame({ repoId, tab, worktreeId, children }: CodeFrameProps)
         title={
           repo ? (
             <span>
-              <span className="text-fg-muted">{repo.owner}/</span>
+              {git && <span className="text-fg-muted">{repo.owner}/</span>}
               {repo.name}
             </span>
           ) : (
@@ -86,19 +90,29 @@ export function CodeFrame({ repoId, tab, worktreeId, children }: CodeFrameProps)
         actions={
           repo ? (
             <>
-              <span className="flex min-w-0 max-md:hidden">
-                <GitProfileButton repo={repo} />
-              </span>
-              {worktree && <WorktreeSwitcher repo={repo} current={worktree} />}
+              {git && (
+                <span className="flex min-w-0 max-md:hidden">
+                  <GitProfileButton repo={repo} />
+                </span>
+              )}
+              {git && worktree && <WorktreeSwitcher repo={repo} current={worktree} />}
               <ProjectControls key={repo.id} repo={repo} />
             </>
           ) : null
         }
-        tabs={repo ? <CodeTabs repoId={repoId} worktreeId={worktree?.id} value={tab} /> : undefined}
+        tabs={
+          !repo ? undefined : git ? (
+            <CodeTabs repoId={repoId} worktreeId={worktree?.id} value={tab} />
+          ) : (
+            <FolderTabs repoId={repoId} terminal={tab === 'terminal'} />
+          )
+        }
       />
       {repo && <ForgeNotice repo={repo} />}
       {status === 'error' && <CodeQueryState query={query} />}
-      <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+      <div className="flex min-h-0 flex-1 flex-col">
+        {repo && !git && tab !== 'terminal' ? <FolderPage key={repo.id} repo={repo} /> : children}
+      </div>
     </Page>
   );
 }

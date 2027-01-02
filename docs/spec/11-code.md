@@ -10,6 +10,18 @@ reached. A project that waits for its review shows the button "Review project". 
 page is on the page, never in this header, so the name of the project stays whole. Then the tabs: **Changes** · **Pull
 requests** (count) · **Issues** (count) · **Pipelines** (CI glyph) · **Terminal**.
 
+### A project without Git
+
+A project can be any folder. Without a Git repository the header shows a folder icon and only the
+name: no Git profile and no worktree switcher. The tabs are **Folder** · **Terminal**. The Folder page
+says "This project is a folder", one sentence on why there are no changes (or which repository is around
+it or in it), "Start a chat here" with a menu of the agents once the project is trusted, and a
+quiet "Start a Git repository" when that is possible. Nobody has to use it. Any other address of the
+project shows this page. When the folder becomes a repository, the page turns into Changes by itself.
+
+The dialog "Add project" says "Any folder works, with or without a Git repository." The review of such a
+project says what Koda can undo there and what it cannot.
+
 ### Git profile (who agents work as)
 
 Each project works under one Git profile (see 13 — Settings → Git → Profiles): its own pick, or the
@@ -121,4 +133,5 @@ exit code when it is known, else "Process ended". A pane says its name only besi
 - Picking a Git profile in the header updates the commit panel line at once; Undo restores it.
 - On a GitLab project, GitHub profiles are listed but disabled with the reason, and the reverse.
 - The header does not overflow at a 1280px window with the right panel open.
+- A folder without Git shows no error, no branch and no count of changes anywhere.
 - PR merge box covers all five states across the pull requests of the sample data.

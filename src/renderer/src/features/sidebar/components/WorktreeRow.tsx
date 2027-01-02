@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { Worktree } from '@/domain';
+import { cn } from '@/shared/lib/cn';
 import { Collapse } from '@/design-system/motion';
 import { StatusGlyph, Tag } from '@/design-system/primitives';
 import { useSidebarContext } from '../hooks/sidebar-context';
@@ -10,10 +11,12 @@ import { SidebarRow } from './SidebarRow';
 
 export interface WorktreeRowProps {
   worktree: Worktree;
+  /** The name of the folder, when the project has no Git: no branch and no lines to count. */
+  folder?: string | undefined;
 }
 
 /** A worktree under a project: status, name, branch in mono, diff stat; expands to sessions. */
-export function WorktreeRow({ worktree }: WorktreeRowProps) {
+export function WorktreeRow({ worktree, folder }: WorktreeRowProps) {
   const { t } = useTranslation('sidebar');
   const { conversations } = useSidebarContext();
   const { go, pathname } = useSidebarNav();
@@ -37,17 +40,19 @@ export function WorktreeRow({ worktree }: WorktreeRowProps) {
       }}
       trailingAlign="top"
       trailing={
-        <span className="flex items-center gap-1.5 text-2xs tabular">
-          <span className="text-success">+{worktree.added}</span>
-          <span className="text-danger">−{worktree.removed}</span>
-          {worktree.checks === 'failing' ? (
-            <span
-              role="img"
-              aria-label={t('row.checksFailing')}
-              className="size-1.5 rounded-full bg-danger-mark"
-            />
-          ) : null}
-        </span>
+        folder ? null : (
+          <span className="flex items-center gap-1.5 text-2xs tabular">
+            <span className="text-success">+{worktree.added}</span>
+            <span className="text-danger">−{worktree.removed}</span>
+            {worktree.checks === 'failing' ? (
+              <span
+                role="img"
+                aria-label={t('row.checksFailing')}
+                className="size-1.5 rounded-full bg-danger-mark"
+              />
+            ) : null}
+          </span>
+        )
       }
       below={
         sessions.length ? (
@@ -67,10 +72,12 @@ export function WorktreeRow({ worktree }: WorktreeRowProps) {
       />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate font-medium">{worktree.name}</span>
-          {worktree.primary ? <Tag size="sm">{t('row.primary')}</Tag> : null}
+          <span className="truncate font-medium">{folder ?? worktree.name}</span>
+          {worktree.primary && !folder ? <Tag size="sm">{t('row.primary')}</Tag> : null}
         </span>
-        <span className="truncate font-mono text-2xs text-fg-muted">{worktree.branch}</span>
+        <span className={cn('truncate text-2xs text-fg-muted', !folder && 'font-mono')}>
+          {folder ? t(`status.${worktree.status}`) : worktree.branch}
+        </span>
       </span>
     </SidebarRow>
   );

@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import {
+  Folder,
   FolderGit2,
   GitPullRequest,
   GitPullRequestDraft,
@@ -19,6 +20,7 @@ import type {
   TaskStatus,
 } from '@/domain';
 import { legacyEntityId, type CoreAutomation } from '@/services';
+import { hasGit, projectName } from '@/services/code';
 import type { RegisteredCommand } from '../store';
 import { SETTINGS_SECTIONS } from './built-in-commands';
 import type { SearchItem } from './results';
@@ -29,7 +31,7 @@ export interface SearchData {
   conversations: Conversation[];
   tasks: Task[];
   automations: CoreAutomation[];
-  repos: (Pick<Repo, 'id' | 'name' | 'owner'> & {
+  repos: (Pick<Repo, 'id' | 'name' | 'owner' | 'git'> & {
     worktrees: Pick<Repo['worktrees'][number], 'name' | 'branch'>[];
   })[];
   pullRequests: Pick<
@@ -161,10 +163,12 @@ export function buildIndex(
     items.push({
       id: `repo:${repo.id}`,
       group: 'projects',
-      title: `${repo.owner}/${repo.name}`,
-      subtitle: repo.worktrees.map((worktree) => worktree.branch).join(' · '),
-      keywords: repo.worktrees.map((worktree) => worktree.name),
-      leading: { kind: 'icon', icon: FolderGit2 },
+      title: projectName(repo),
+      subtitle: hasGit(repo)
+        ? repo.worktrees.map((worktree) => worktree.branch).join(' · ')
+        : undefined,
+      keywords: hasGit(repo) ? repo.worktrees.map((worktree) => worktree.name) : [],
+      leading: { kind: 'icon', icon: hasGit(repo) ? FolderGit2 : Folder },
       href: `/code/${repo.id}`,
     });
   }

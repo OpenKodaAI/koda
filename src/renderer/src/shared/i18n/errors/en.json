@@ -58,7 +58,7 @@
     "write_failed": "Could not save the export. Check the destination folder."
   },
   "folder": {
-    "forbidden": "Koda is not allowed to use this folder.",
+    "forbidden": "Koda does not work in the whole home folder, in system folders, in Git’s own folders or in its own data. Choose another folder.",
     "untrusted": "Trust this folder first."
   },
   "fs": {
@@ -358,7 +358,7 @@
     "index_locked": "Another Git operation holds a lock on this repository. Wait for it to finish. If no Git process is running, delete the index.lock file in the .git folder.",
     "lfs_missing": "Install Git LFS before pushing this branch.",
     "network": "Git could not reach the remote repository.",
-    "not_a_repository": "Choose a Git repository.",
+    "not_a_repository": "This folder has no Git repository.",
     "not_pushed": "Push this branch before opening a pull request.",
     "nothing_staged": "Stage at least one change before committing.",
     "path_not_changed": "This file has no changes in the selected comparison.",

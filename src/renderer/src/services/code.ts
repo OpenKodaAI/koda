@@ -27,6 +27,15 @@ import type { TerminalView as TerminalRecord } from '@koda/contracts/entities/te
 export type TerminalView = TerminalRecord & { generation?: number };
 export type { TerminalEvent, TerminalSize } from '@koda/contracts/entities/terminals';
 
+/**
+ * A project can be a folder without a Git repository (L20 §5.1). It has one place to work in, and no
+ * branch, no changes and no forge. Everything that asks Git looks at this first.
+ */
+export const hasGit = (repo: Pick<Repo, 'git'>) => repo.git !== false;
+/** What a list calls a project: `owner/name`, or only the name of a folder without Git. */
+export const projectName = (repo: Pick<Repo, 'git' | 'owner' | 'name'>) =>
+  hasGit(repo) ? `${repo.owner}/${repo.name}` : repo.name;
+
 /** URL aliases are a web presentation detail. Only contract ids cross the transport. */
 export const projectInput = (repoId: string) => ({ repoId: coreEntityId('rep', repoId) });
 export const treeInput = (worktreeId: string) => ({ worktreeId: coreEntityId('wtr', worktreeId) });
@@ -136,7 +145,7 @@ export function useProjectActivity(
 ) {
   const lists = usePagedQueries(
     'code.listPulls',
-    useMemo(() => openLists(projects), [projects]),
+    useMemo(() => openLists(projects.filter(hasGit)), [projects]),
   );
   const ready =
     projects

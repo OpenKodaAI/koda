@@ -1,7 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/design-system/primitives';
 import { useCommand } from '@/services';
-import { projectInput, type Project, type RepoDetails, type TrustPreview } from '@/services/code';
+import {
+  hasGit,
+  projectInput,
+  type Project,
+  type RepoDetails,
+  type TrustPreview,
+} from '@/services/code';
 import { CommandError } from '../shared/CommandError';
 
 type ReviewProps = {
@@ -16,6 +22,8 @@ export function ProjectReview({ repo, preview, refresh, disabled }: ReviewProps)
   const config = useCommand('code.confirmGitConfig');
   const approve = useCommand('code.approveScripts');
   const trusted = repo.trust === 'trusted';
+  // Without Git nobody has a configuration to compare or to confirm again.
+  const git = hasGit(repo);
   const input = projectInput(repo.id);
   const busy = disabled || [trust, config, approve].some((cmd) => cmd.state === 'pending');
   const changed = preview.changedKeys;
@@ -37,8 +45,10 @@ export function ProjectReview({ repo, preview, refresh, disabled }: ReviewProps)
     <section className="flex flex-col gap-2 text-sm">
       <h3 className="font-semibold">{t(trusted ? 'review.trusted' : 'review.required')}</h3>
       <code className="break-all">{preview.realpath}</code>
-      <p className="text-fg-muted">{t('review.warning')}</p>
+      <p className="text-fg-muted">{t(git ? 'review.warning' : 'folder.review')}</p>
+      {!git && <p>{t('folder.undo')}</p>}
       {trusted &&
+        git &&
         (changed ? (
           changed.length > 0 && (
             <div className="text-warning">
@@ -65,7 +75,7 @@ export function ProjectReview({ repo, preview, refresh, disabled }: ReviewProps)
           </div>
         ))}
       </dl>
-      <code className="text-xs break-all text-fg-muted">{preview.gitConfigHash}</code>
+      {git && <code className="text-xs break-all text-fg-muted">{preview.gitConfigHash}</code>}
       {(['setup', 'archive'] as const).map((kind) => {
         const script = preview[kind];
         if (!script) return null;
@@ -91,7 +101,7 @@ export function ProjectReview({ repo, preview, refresh, disabled }: ReviewProps)
       })}
       <CommandError error={error} />
       <div className="flex flex-wrap gap-2">
-        {(!trusted || !changed || changed.length > 0) && (
+        {(!trusted || (git && (!changed || changed.length > 0))) && (
           <Button variant="primary" disabled={busy} onClick={() => void confirm()}>
             {t(trusted ? 'review.confirm' : 'review.trust')}
           </Button>

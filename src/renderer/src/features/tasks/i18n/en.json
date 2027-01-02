@@ -285,7 +285,8 @@
       "finished": "Finished the work",
       "failed": "Stopped with an error",
       "stopped": "Stopped before finishing"
-    }
+    },
+    "noGit": "The project has no Git repository"
   },
   "automation": {
     "when": "When {{event}}",

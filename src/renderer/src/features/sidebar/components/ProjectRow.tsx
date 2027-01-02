@@ -1,4 +1,4 @@
-import { ChevronRight, FolderGit2 } from 'lucide-react';
+import { ChevronRight, Folder, FolderGit2 } from 'lucide-react';
 import type { Repo } from '@/domain';
 import { GitProviderMark } from '@/design-system/brands';
 import { Collapse } from '@/design-system/motion';
@@ -15,6 +15,7 @@ import {
   ProjectMenuItems,
   type ProjectDialog,
 } from '@/features/code';
+import { hasGit, projectName } from '@/services/code';
 import { RowMenu } from './RowMenu';
 import { SidebarRow } from './SidebarRow';
 import { WorktreeRow } from './WorktreeRow';
@@ -26,7 +27,7 @@ export interface ProjectRowProps {
   isLast: boolean;
 }
 
-/** A repository; expands to its worktrees and their sessions. */
+/** A project; expands to its worktrees and their sessions. */
 export function ProjectRow({ repo, section, index, isLast }: ProjectRowProps) {
   const [dialog, open] = useState<ProjectDialog>();
   const { hosts } = useSidebarContext();
@@ -37,7 +38,9 @@ export function ProjectRow({ repo, section, index, isLast }: ProjectRowProps) {
   const toggleExpanded = useSidebarStore((state) => state.toggleExpanded);
   const href = `/code/${repo.id}`;
   const host = hosts.get(repo.hostId);
-  const name = `${repo.owner}/${repo.name}`;
+  const name = projectName(repo);
+  const git = hasGit(repo);
+  const Local = git ? FolderGit2 : Folder;
   const active = isUnder(pathname, href) && !pathname.startsWith(`${href}/changes/`);
 
   return (
@@ -78,8 +81,8 @@ export function ProjectRow({ repo, section, index, isLast }: ProjectRowProps) {
             sectionId={section.id}
             leading={
               <>
-                <ProjectMenuItems open={open} />
-                <GitProfileSubmenu repo={repo} />
+                <ProjectMenuItems repo={repo} open={open} />
+                {git ? <GitProfileSubmenu repo={repo} /> : null}
               </>
             }
           />
@@ -87,7 +90,11 @@ export function ProjectRow({ repo, section, index, isLast }: ProjectRowProps) {
         below={
           <Collapse open={expanded} className="flex flex-col gap-px pt-px">
             {repo.worktrees.map((worktree) => (
-              <WorktreeRow key={worktree.id} worktree={worktree} />
+              <WorktreeRow
+                key={worktree.id}
+                worktree={worktree}
+                folder={git ? undefined : repo.name}
+              />
             ))}
           </Collapse>
         }
@@ -101,12 +108,12 @@ export function ProjectRow({ repo, section, index, isLast }: ProjectRowProps) {
           )}
         />
         {repo.host === 'local' ? (
-          <FolderGit2 strokeWidth={1.75} className="size-3.5 shrink-0 text-fg-muted" />
+          <Local strokeWidth={1.75} className="size-3.5 shrink-0 text-fg-muted" />
         ) : (
           <GitProviderMark provider={repo.host} className="text-fg-muted" />
         )}
         <span className="truncate font-medium">
-          <span className="text-fg-muted">{repo.owner}/</span>
+          {git ? <span className="text-fg-muted">{repo.owner}/</span> : null}
           {repo.name}
         </span>
       </SidebarRow>

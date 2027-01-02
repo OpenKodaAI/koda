@@ -1,10 +1,10 @@
-import { FileDiff, FolderGit2, GitPullRequest, ShieldAlert } from 'lucide-react';
+import { FileDiff, Folder, FolderGit2, GitPullRequest, ShieldAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { BrandIcon } from '@/design-system/brands';
 import { StatusGlyph, Tooltip } from '@/design-system/primitives';
-import { useOpenPulls, usePipelines, type Project } from '@/services/code';
+import { hasGit, useOpenPulls, usePipelines, type Project } from '@/services/code';
 import { changedLines, firstWorktrees } from '../lib/project-card';
 import { runHistory } from '../lib/run-history';
 import { DiffStat } from '../shared/DiffStat';
@@ -26,6 +26,8 @@ export function ProjectCard({ repo, to, live }: ProjectCardProps) {
   const lines = changedLines(repo.worktrees);
   const { shown, more } = firstWorktrees(repo.worktrees, ROWS);
   const served = live && repo.host !== 'local';
+  const git = hasGit(repo);
+  const Local = git ? FolderGit2 : Folder;
   return (
     <article className="flex h-full flex-col rounded-lg bg-surface">
       <Link
@@ -35,14 +37,16 @@ export function ProjectCard({ repo, to, live }: ProjectCardProps) {
         <span className="flex items-center gap-3">
           <span aria-hidden className="flex size-8 shrink-0 items-center justify-center">
             {repo.host === 'local' ? (
-              <FolderGit2 strokeWidth={1.75} className="size-6 text-fg-muted" />
+              <Local strokeWidth={1.75} className="size-6 text-fg-muted" />
             ) : (
               <BrandIcon brand={repo.host} size={26} label={null} color />
             )}
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-base font-medium text-fg">{repo.name}</span>
-            <span className="truncate text-xs text-fg-muted">{repo.owner}</span>
+            <span className="truncate text-xs text-fg-muted">
+              {git ? repo.owner : t('folder.label')}
+            </span>
           </span>
           {repo.trust === 'untrusted' ? (
             <Tooltip content={t('review.required')}>
@@ -65,7 +69,7 @@ export function ProjectCard({ repo, to, live }: ProjectCardProps) {
           ) : null}
         </span>
       </Link>
-      <ul aria-label={t('header.worktrees')} className="p-1.5">
+      <ul aria-label={t(git ? 'header.worktrees' : 'folder.label')} className="p-1.5">
         {shown.map((tree) => (
           <li key={tree.id}>
             <Link
@@ -75,9 +79,11 @@ export function ProjectCard({ repo, to, live }: ProjectCardProps) {
               <StatusGlyph
                 status={tree.status}
                 size={14}
-                label={t(`worktreeStatus.${tree.status}`)}
+                label={git ? t(`worktreeStatus.${tree.status}`) : undefined}
               />
-              <span className="min-w-0 flex-1 truncate">{tree.name}</span>
+              <span className="min-w-0 flex-1 truncate">
+                {git ? tree.name : t(`worktreeStatus.${tree.status}`)}
+              </span>
               {tree.added || tree.removed ? (
                 <DiffStat added={tree.added} removed={tree.removed} />
               ) : null}
