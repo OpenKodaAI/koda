@@ -55,6 +55,13 @@ successful method. A dynamic registration cannot certify a project metadata clie
 Run the public check again on the release candidate. Record any drift, the reviewed
 method indexes and the selected release catalogue separately from scheduled job history.
 
+Open every page of a connect dialog from Koda while signed in at that service, and compare it with the
+text of its step and with [the sources](../research/integrations/setup-pages.md): the filled-in
+values, the names of the buttons, and the redirect addresses. Nobody has done that yet. On macOS and
+on Windows, copy the token there, come back and confirm that Koda connects without a press, and that
+a text copied before the page was opened is not taken. Start the app from the Finder once and confirm
+that it finds `gh` and `glab` of Homebrew.
+
 ## Code, terminals and installed CLIs
 
 Use the release build and disposable projects. Record the commit, OS, Git
