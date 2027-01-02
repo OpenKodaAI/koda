@@ -171,7 +171,8 @@ screen. These have no fixed number; their budget is the committed baseline.
   the history (`perf-history.json`, kept by a cache); they never fail the job. **Trend alarm**: when the median of the last 10 runs of a
   metric on `main` is more than 30 % worse than the median of the 10 runs before them, the job
   posts a warning annotation, and the job `perf-trend` opens (or updates) one issue per metric
-  labelled `perf-trend`. Only that job may write, and it runs nothing but `perf/issues.ts`.
+  labelled `perf-trend`. A median of zero is compared with nothing. Only that job may write, and it runs
+  nothing but `perf/issues.ts`.
 - **Release run**: the release workflow runs the full suite on `hosted-mac` and `hosted-win` and keeps
   each result as an artifact of the run (`perf-hosted-mac`, `perf-hosted-win`); no other job waits for
   it. A person adds `ref-mac` and `ref-win` where these computers exist. The result table
