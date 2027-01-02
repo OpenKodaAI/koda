@@ -51,6 +51,24 @@ static bool ready(SOCKET s, SHORT event, int64_t deadline) {
   }
 }
 
+/*
+ * Another thread ends a wait with `shutdown` (`line_cut`). WSAPoll does not wake for that, but the
+ * next call on the socket fails. So a wait returns after `LOOK` too, and its caller tries again.
+ */
+enum { LOOK = 250 };
+
+static bool look(SOCKET s, SHORT event, int64_t deadline) {
+  INT wait = LOOK;
+  if (deadline > 0) {
+    int64_t left = deadline - now_ms();
+    if (left <= 0) return false;
+    if (left < LOOK) wait = (INT)left;
+  }
+  WSAPOLLFD p = {s, event, 0};
+  int n = WSAPoll(&p, 1, wait);
+  return n == 0 || (n > 0 && (p.revents & POLLNVAL) == 0);
+}
+
 sock connect_port(uint16_t port, int64_t deadline) {
   struct sockaddr_in to;
   u_long on = 1;
@@ -84,7 +102,7 @@ void close_socket(sock s) {
 
 long socket_read(sock s, void *into, size_t len, int64_t deadline) {
   for (;;) {
-    if (!ready(s, POLLIN, deadline)) return -1;
+    if (!look(s, POLLIN, deadline)) return -1;
     int got = recv(s, into, len > INT_MAX ? INT_MAX : (int)len, 0);
     if (got >= 0) return got;
     if (WSAGetLastError() != WSAEWOULDBLOCK) return -1;
@@ -94,7 +112,7 @@ long socket_read(sock s, void *into, size_t len, int64_t deadline) {
 bool socket_write(sock s, const void *from, size_t len, int64_t deadline) {
   const char *at = from;
   while (len > 0) {
-    if (!ready(s, POLLOUT, deadline)) return false;
+    if (!look(s, POLLOUT, deadline)) return false;
     int put = send(s, at, len > INT_MAX ? INT_MAX : (int)len, 0);
     if (put > 0) {
       at += put;
