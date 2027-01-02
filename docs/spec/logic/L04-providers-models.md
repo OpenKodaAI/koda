@@ -504,20 +504,25 @@ credential and window, including after recovery (R3266).
 
 ### 5.1 Connection kinds
 
-| Kind      | Brands                                                                                                 | Calls go through                                                 | Auth                                          | Model list from                    |
-| --------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- | --------------------------------------------- | ---------------------------------- |
-| `api-key` | anthropic, openai, google, xai, openrouter, mistral, deepseek                                          | native runtime, AI SDK 7 provider package                        | key from vault, in the provider's header      | provider `GET /models` ∩ catalogue |
-| `cli`     | anthropic (`claude`), openai (`codex`), copilot (`copilot` SDK), xai (Grok Build), acp (any ACP agent) | external runtime (L05)                                           | the CLI's own login; Koda never reads it      | the CLI (L05 §5.6) ∩ catalogue     |
-| `local`   | ollama, custom (LM Studio preset)                                                                      | native runtime, `ollama` provider or `@ai-sdk/openai-compatible` | none                                          | server API (§5.7)                  |
-| `custom`  | custom                                                                                                 | native runtime, `@ai-sdk/openai-compatible`                      | optional key (`api-key` credential) or `none` | `GET {baseUrl}/models`             |
+| Kind      | Brands                                                                                                                                                     | Calls go through                                                 | Auth                                          | Model list from                    |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------- | ---------------------------------- |
+| `api-key` | anthropic, openai, google, xai, openrouter, mistral, deepseek, kimi and minimax (the key of a plan, R5915)                                                 | native runtime, AI SDK 7 provider package                        | key from vault, in the provider's header      | provider `GET /models` ∩ catalogue |
+| `cli`     | the brand of each program in `AGENT_CLIS` (L05 §5.3): anthropic, openai, copilot, google, xai, mistral, kimi, qwen, minimax, opencode; acp (any ACP agent) | external runtime (L05)                                           | the CLI's own login; Koda never reads it      | the CLI (L05 §5.6) ∩ catalogue     |
+| `local`   | ollama, custom (LM Studio preset)                                                                                                                          | native runtime, `ollama` provider or `@ai-sdk/openai-compatible` | none                                          | server API (§5.7)                  |
+| `custom`  | custom                                                                                                                                                     | native runtime, `@ai-sdk/openai-compatible`                      | optional key (`api-key` credential) or `none` | `GET {baseUrl}/models`             |
 
-Google is `api-key` only; there is no `cli` credential for `google` (Gemini CLI and Antigravity
-terms forbid third-party use of their login; ADR 0003). This is a vendor-terms limit, not a design
-cut (R68): where the subscription option would appear for Google, its connection shows the
-key `providers.subscription_not_allowed` `{ brand }` saying the vendor's terms do not allow it and
-offering the API key path. Koda never handles a vendor's subscription tokens (ADR 0003).
-`supportsSubscription(brand)` becomes `anthropic | openai | xai | copilot`, and the `cli` option
-appears only when the runtime's feature flag is on (L05 §5.10).
+`BRANDS[brand].credentialKinds` says which kinds a brand takes, and `supportsSubscription` is true when a program
+of the vendor is in the table of L05 §5.3. Copilot, Qwen and OpenCode have only the program. DeepSeek and OpenRouter
+have only the key: no subscription is offered for them, and `cli` is refused with
+`provider.subscription_unsupported`. Google's plan works through the Antigravity CLI and never through the Gemini CLI
+(vendor terms, ADR 0003, ADR 0215). Koda never handles a vendor's subscription tokens (ADR 0003). The program runs
+only when the runtime's feature flag is on, and the page of the provider can turn it on (L05 §5.10, §9).
+
+**Keys of a plan (R5915).** Kimi Code and the M Plan of MiniMax give a key that other programs may use. Each is a brand
+with the address of the plan filled in (`https://api.kimi.ai/coding/v1`, `https://api.minimax.io/v1`) and speaks the wire
+format of OpenAI. People in China change the address of Kimi to `https://api.kimi.com/coding/v1`. The catalogue lists the
+price 0 for the models of a plan. The person pays by the month, so Koda stores no price and shows "Price unknown", never
+"Free". Plans whose vendor names the tools that may use them (Z.ai, Alibaba) get no preset.
 
 ### 5.2 Several credentials per connection
 
@@ -571,7 +576,8 @@ profile is supplied. See [verification evidence](../../testing/verify-log.md#emb
   `open_weights`; package A's Zod schema follows the verified shape.
 - **Brand → models.dev provider:** anthropic→`anthropic`, openai→`openai`, google→`google`,
   xai→`xai`, openrouter→`openrouter`, mistral→`mistral`, deepseek→`deepseek`, copilot→
-  `github-copilot`, ollama→`ollama` (when present; otherwise local-server data only).
+  `github-copilot`, kimi→`kimi-code-plan-global`, minimax→`minimax-coding-plan`, ollama→`ollama` (when present;
+  otherwise local-server data only). Qwen and OpenCode have none: their programs name the models.
 - **Background refresh:** on boot + 60 s, then every 24 h (range 6–168 h, setting
   `catalogue.refreshHours`), `GET https://models.dev/api.json` with `If-None-Match`, timeout 15 s,
   body cap 25 MB, gzip accepted. The body is validated (entries whose `type` is a kind Koda does
@@ -1097,7 +1103,7 @@ Rules:
 | `provider.pull_failed`                             | pull error                                                                                                                                                                                                                                                                                                                                                   | no         | inline error                                                                                                               | retry button                                                                             |
 | `provider.insecure_url`                            | public `http://` base URL with a key (§7)                                                                                                                                                                                                                                                                                                                    | no         | field error                                                                                                                | use `https`                                                                              |
 | `provider.key_origin_changed`                      | `updateConnection` moving the base URL to another origin while an `api-key` credential is stored (§7)                                                                                                                                                                                                                                                        | no         | field error: remove the key, change the address, enter the key again                                                       | re-enter the key                                                                         |
-| `provider.subscription_unsupported`                | `cli` credential for a brand without one (§5.1)                                                                                                                                                                                                                                                                                                              | no         | subscription option shown with the vendor-terms note `providers.subscription_not_allowed` and the API key path (§5.1, R68) | —                                                                                        |
+| `provider.subscription_unsupported`                | `cli` credential for a brand without one (§5.1), such as DeepSeek                                                                                                                                                                                                                                                                                            | no         | subscription option shown with the vendor-terms note `providers.subscription_not_allowed` and the API key path (§5.1, R68) | —                                                                                        |
 | `provider.plan_invalid`                            | plan price outside §5.12 or not a number                                                                                                                                                                                                                                                                                                                     | no         | field error                                                                                                                | —                                                                                        |
 | `provider.model_not_found`                         | a command or query names a model id that has no `models` row (`providers.profile`, `modelUsage`, `setModelEnabled`)                                                                                                                                                                                                                                          | no         | "Model not found"                                                                                                          | refresh the list                                                                         |
 | `provider.limit_reached`                           | a §5.12 cap (connections, credentials per connection, enabled models); `params.limit` names it (R99)                                                                                                                                                                                                                                                         | no         | dialog error naming the limit                                                                                              | remove one first                                                                         |
@@ -1259,8 +1265,10 @@ for local, and `null` when unknown (§9.1); `capabilities`: `vision` ⇐ `image 
 4. `ModelSelect` keeps unavailable or disabled selections visible, names the executor of CLI
    models when reported and shows "Price unknown" when prices are null.
 5. Connection: the auth segmented control (Subscription / API key) shows for brands where
-   `supportsSubscription(brand)`; "Subscription" is selectable only once the runtime flag is on
-   with an accepted disclosure. The web and desktop controls both use the offered procedures.
+   `supportsSubscription(brand)`. A provider that is not connected shows "Use your subscription" first: the
+   vendor's program, what was found on this computer and one button for the next step (L05 §9, R5917), and then "Or
+   use an API key". A connected one with a key and no login shows the same row under "Subscription", so nobody has
+   to visit Labs first. The web and desktop controls both use the offered procedures.
    Keep existing CLI accounts accessible to manage sign-in or remove a login. A CLI-only brand
    offers no key form. The API key field keeps **Reveal** and calls
    `secrets.reveal` for the credential's vault entry (`secrets.list({ ownerKind: 'provider',
@@ -1300,11 +1308,12 @@ ownerId: credentialId })`), the Core asks main for the native confirm (L03 §5.3
 11. Credential dialog (`cli`): plan picker pre-fills name and price from the bundled list; the
     price field is labelled "Monthly price you pay" and may be cleared (unknown). Nothing shows a
     plan price the user has not saved.
-12. Onboarding "Use my subscription" lists `providers.subscriptionOptions` (L26).
+12. The first start offers subscriptions as L26 §4 and L05 §9 say.
 
 ### 9.1 Contract and view type changes (R18; applied by the coordinator at M2)
 
-1. `ProviderBrand` (`domain/platform.ts`): add `copilot` and `acp` (custom ACP agent connection);
+1. `ProviderBrand` (`domain/platform.ts`): add `copilot`, `kimi`, `minimax`, `qwen`, `opencode` and `acp` (custom ACP
+   agent connection);
    `fake` exists only in the test build's schema (L28).
 2. `ReasoningEffort` (`domain/agent.ts`): widen to `'none' | 'minimal' | 'low' | 'medium' | 'high' |
 'xhigh' | 'max'`; contract type alias `EffortLevel`.
@@ -1455,6 +1464,10 @@ provider-api`, polled every 15 min while connected; a key without a limit or wit
     `isReachable(ollamaModel, openAiModel, agentId)` is `false`; with the agent's fallback set to
     that OpenAI model and `allowCrossing` on it is `true`; a model of the same connection is always
     `true`. The compaction of a session on that Ollama model calls only that model (§5.8).
+45. Subscription first (§9 item 5, R5917): the page of a provider with a program and a key shows the program first, with
+    "Not on this computer yet", "Needs an update", "Installed" or "Signed in", and one button for what is missing. The
+    button installs, looks again, shows the disclosure, and only then signs in. A brand with only a program asks for no
+    key, and a brand without one offers no subscription.
 
 ## 11. Open contract additions
 

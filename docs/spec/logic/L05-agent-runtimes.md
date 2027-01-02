@@ -8,8 +8,9 @@ A **runtime** executes an agent's turns. L05 specifies:
 
 - the single `AgentRuntime` interface and the normalised `RuntimeEvent` stream every runtime emits;
 - the **native** runtime: Koda's own loop over Vercel AI SDK 7;
-- the **external** runtimes: generic **ACP**, the user's official **`claude`** CLI, **`codex
-app-server`**, the **Copilot SDK**, and **Grok Build** over ACP;
+- the **external** runtimes: the user's official **`claude`** CLI, **`codex
+app-server`**, the **Copilot SDK**, and over **ACP** the programs of other vendors (Antigravity, Grok Build,
+  Mistral Vibe, Kimi Code, Qwen Code, MiniMax Code, OpenCode) and any agent the user adds;
 - CLI detection, the per-session **auth probe** (installed ≠ signed in), models and efforts reported
   by each CLI, multi-account through isolated config directories, permission-mode mapping;
 - the `koda` **bridge**, the only MCP server a CLI runtime receives (R7);
@@ -49,7 +50,7 @@ Primary key `(host_id, kind)`.
 | Column          | Type    | Null | Default  | Notes                                                                                                      |
 | --------------- | ------- | ---- | -------- | ---------------------------------------------------------------------------------------------------------- |
 | `host_id`       | TEXT    | no   | —        | Host, no foreign key (R4477: forgetting a host deletes its rows); `hst_local` for this machine (L24b §2.1) |
-| `kind`          | TEXT    | no   |          | `claude-cli` \| `codex` \| `copilot` \| `grok` \| `acp:<agent id>`                                         |
+| `kind`          | TEXT    | no   |          | a kind of `AGENT_CLIS` (§5.3) \| `acp:<agent id>`                                                          |
 | `path`          | TEXT    | yes  | null     | absolute realpath of the binary on that host; null = not found                                             |
 | `path_source`   | TEXT    | no   | `'auto'` | `auto` \| `user`                                                                                           |
 | `version`       | TEXT    | yes  | null     | parsed semver                                                                                              |
@@ -68,17 +69,17 @@ found with `path_source = 'user'` is never run before detection has re-checked i
 
 ### 2.2 `acp_agents` (user-defined or registry ACP agents)
 
-| Column          | Type    | Null | Default | Notes                                                                                |
-| --------------- | ------- | ---- | ------- | ------------------------------------------------------------------------------------ |
-| `id`            | TEXT PK | no   |         | `acp_…` (L00 §4.1)                                                                   |
-| `connection_id` | TEXT    | no   |         | FK `provider_connections.id` ON DELETE CASCADE (brand `acp` or `xai` for Grok Build) |
-| `registry_id`   | TEXT    | yes  | null    | id in the ACP registry, null for hand-added                                          |
-| `name`          | TEXT    | no   |         |                                                                                      |
-| `command`       | TEXT    | no   |         | executable, resolved to an absolute path at save                                     |
-| `args_json`     | TEXT    | no   | `'[]'`  | argv, never passed through a shell                                                   |
-| `env_json`      | TEXT    | no   | `'[]'`  | `{ key, secretRef? , value? }[]`; secret values are `secret://` refs (L03)           |
-| `trusted_at`    | INTEGER | yes  | null    | null = never launched; first launch needs the user's confirmation of command + env   |
-| `created_at`    | INTEGER | no   |         |                                                                                      |
+| Column          | Type    | Null | Default | Notes                                                                              |
+| --------------- | ------- | ---- | ------- | ---------------------------------------------------------------------------------- |
+| `id`            | TEXT PK | no   |         | `acp_…` (L00 §4.1)                                                                 |
+| `connection_id` | TEXT    | no   |         | FK `provider_connections.id` ON DELETE CASCADE (brand `acp`)                       |
+| `registry_id`   | TEXT    | yes  | null    | id in the ACP registry, null for hand-added                                        |
+| `name`          | TEXT    | no   |         |                                                                                    |
+| `command`       | TEXT    | no   |         | executable, resolved to an absolute path at save                                   |
+| `args_json`     | TEXT    | no   | `'[]'`  | argv, never passed through a shell                                                 |
+| `env_json`      | TEXT    | no   | `'[]'`  | `{ key, secretRef? , value? }[]`; secret values are `secret://` refs (L03)         |
+| `trusted_at`    | INTEGER | yes  | null    | null = never launched; first launch needs the user's confirmation of command + env |
+| `created_at`    | INTEGER | no   |         |                                                                                    |
 
 ### 2.3 `runtime_sessions`
 
@@ -345,15 +346,15 @@ Unknown vendor messages are logged (redacted, sampled) and dropped; they never r
   validating the agent and any explicit host. Reject an unavailable session binding.
 - The enforcement rows reach clients only through L09's `guardrails.enforcement { agentId }`, which
   returns the §5.9 rows of the agent's runtime unchanged (one RPC, one vocabulary; core#1).
-- Onboarding's "Use my subscription" (L26) is shown for a brand when `runtimes.list` reports the
-  runtime `installed`, `supported`, `flagEnabled`, `disclosureAccepted` and a credential with
-  `status = 'ok'`. The local `providers.subscriptionOptions` projection uses that same state.
+- A subscription is usable when `runtimes.list` reports the runtime `installed`, `supported`, `flagEnabled`,
+  `disclosureAccepted` and a credential with `status = 'ok'`. `providers.subscriptionOptions` uses that same state.
+  The first start and the page of a provider also offer what is not ready yet, with the step that is missing (§9).
 - Detection uses the §2.1 installation kind. `addLogin.runtime` selects that concrete
-  installation, including `grok` and `acp:<agent id>`. Both map to the ACP protocol
+  installation, such as `grok`, `kimi` or `acp:<agent id>`. They map to the ACP protocol
   while retaining distinct flags and accounts. `setFlag` also accepts `acp` for the
   generic ACP feature. A local `setPath` redeems a native file grant (L03 §5.8).
-- `list` and `detect` return at most 500 installations. Reserve four entries for built-ins.
-  Reject an ACP definition beyond the remaining 496 with `provider.limit_reached`, even
+- `list` and `detect` return at most 500 installations. Reserve an entry for each program of
+  `AGENT_CLIS`. Reject an ACP definition beyond the rest (490) with `provider.limit_reached`, even
   when reusing a connection. Leave connections and definitions unchanged (R3940).
 - `addAcpAgent.env` is an array of `{ key, secretFormId }`. Store all values in
   the vault, including values that might otherwise be treated as public. Return
@@ -518,14 +519,17 @@ session still has access to the stored bytes. The text result keeps its untruste
 
 ### 5.3 CLI detection
 
-| Kind         | Binary                                          | Version command     | Minimum version                                  | Extra detection                                                                                       |
-| ------------ | ----------------------------------------------- | ------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `claude-cli` | `claude`                                        | `claude --version`  | `resources/runtimes.json` (see "Versions" below) | `claude --help` → `--effort`, `--permission-prompt-tool`, `--include-partial-messages`, `auth status` |
-| `codex`      | `codex`                                         | `codex --version`   | idem                                             | `codex app-server --help` exists                                                                      |
-| `copilot`    | `copilot` (spawned by `@microsoft/copilot-sdk`) | `copilot --version` | idem                                             | SDK handshake                                                                                         |
-| `grok`       | `grok` (Grok Build)                             | `grok version`      | idem                                             | ACP launch args from the ACP registry entry                                                           |
-| `acp:<id>`   | user command                                    | none required       | —                                                | ACP `initialize` response (`protocolVersion`, `agentCapabilities`, `authMethods`)                     |
+| Kind                                                                 | Binary                                                         | Version command     | Minimum version                                  | Extra detection                                                                                       |
+| -------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `claude-cli`                                                         | `claude`                                                       | `claude --version`  | `resources/runtimes.json` (see "Versions" below) | `claude --help` → `--effort`, `--permission-prompt-tool`, `--include-partial-messages`, `auth status` |
+| `codex`                                                              | `codex`                                                        | `codex --version`   | idem                                             | `codex app-server --help` exists                                                                      |
+| `copilot`                                                            | `copilot` (spawned by `@microsoft/copilot-sdk`)                | `copilot --version` | idem                                             | SDK handshake                                                                                         |
+| `antigravity`, `grok`, `vibe`, `kimi`, `qwen`, `minimax`, `opencode` | `agy`, `grok`, `vibe-acp`, `kimi`, `qwen`, `mcode`, `opencode` | `--version`         | idem                                             | ACP with the arguments of `runtimes.json`; the same `initialize` as below                             |
+| `acp:<id>`                                                           | user command                                                   | none required       | —                                                | ACP `initialize` response (`protocolVersion`, `agentCapabilities`, `authMethods`)                     |
 
+- **One table (ADR 0215).** `src/contracts/providers/agent-clis.ts` names each program with its provider, its
+  runtime and its switch. `resources/runtimes.json` holds, by the same key, how it is installed, started and
+  signed in to. The database checks the form of a kind and no list of names.
 - Search the selected path exclusively if set. Otherwise use the sanitized inherited `PATH`
   and known directories. An explicit local `runtimes.detect` also reads the login shell's search
   path (Windows user registry `Path`) once per boot with a three-second limit, trying absolute
@@ -535,7 +539,13 @@ session still has access to the stored bytes. The text result keeps its untruste
   the user's `SHELL` when it is an absolute path to an existing bash, zsh, fish, ksh, dash or sh.
   Any other value falls back to `/bin/bash`, or `/bin/sh` without it (R4067). Known directories include `~/.local/bin`, `~/.claude/local`,
   `/opt/homebrew/bin`, `/usr/local/bin`, `~/.npm-global/bin`, `~/.bun/bin`, `%APPDATA%\npm`,
-  `%LOCALAPPDATA%\Programs`.
+  `%LOCALAPPDATA%\Programs`, and the folders of the vendors' installers and of pnpm, Yarn, Linuxbrew, WinGet
+  and Scoop (`install/places.ts`, R5913). A host is searched in the same places.
+- **The program gets the search path that found it (R5913).** An app that is started from the Dock has
+  `/usr/bin:/bin:/usr/sbin:/sbin`. Koda found `claude` in the folder of Homebrew and could not run it: a CLI from
+  npm starts with `#!/usr/bin/env node`, and `node` is in that same folder. So detection, the sign-in terminal, the
+  installer and the session all get the directories that were searched as their `PATH`. Only absolute
+  directories are in it.
 - Each candidate: realpath, must be a regular executable file not inside the data dir and not
   inside the workspace folder (L26 `workspaceFolder`, where imported agent files land; storage6#6);
   a candidate that fails either test is never run; run the version command with the clean env
@@ -568,7 +578,8 @@ session still has access to the stored bytes. The text result keeps its untruste
   `runtimes.json` `installCommand[os]` typed at the prompt but not run, next to a link to the
   vendor's page. The user reviews it and presses Enter; the vendor's installer puts the binary where
   it always does; detection reruns when the terminal exits. A runtime without an `installCommand`
-  for that OS (`runtime.no_installer`) shows only the link.
+  for that OS (`runtime.no_installer`) shows only the link. The command is the vendor's own installer where there is one. The
+  one of npm needs Node, which most people do not have (R5916).
 - `resources/runtimes.json` (shipped with each Koda release) holds per runtime: `minVersion`,
   `maxTestedVersion`, `blocked` (bool), `disclosureVersion`, `bridgeTokenVia` (`file` \| `env`,
   §5.6), `mediation` (the mediation path verified for the pinned version, §5.6), `kodaSandbox`
@@ -583,11 +594,15 @@ session still has access to the stored bytes. The text result keeps its untruste
   fails with a catalogued error. `maxTestedVersion` records what was last tried and only gates
   one-shot calls (§5.13). `blocked` is for a program that must not run at all.
 
-  | Kind         | `minVersion` | What decides it (measured 2027-01-02)                                                                                                                          |
-  | ------------ | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `claude-cli` | 2.1.295      | The first version whose help lists `--permission-prompt-tool`, and the first one with `onFailure: block` for hooks. 2.1.251 has neither.                       |
-  | `codex`      | 0.160.0      | `initialize`, `account/read`, `model/list` and `thread/start` answer, and the generated types of the approval requests are the same as in 0.178.0 and 0.180.0. |
-  | `copilot`    | 1.0.115      | The SDK speaks protocol 4. 1.0.112 answers with protocol 3 and the SDK refuses it; 1.0.115 and later work.                                                     |
+  | Kind                               | `minVersion`                | What decides it (measured 2027-01-02)                                                                                                                          |
+  | ---------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `claude-cli`                       | 2.1.295                     | The first version whose help lists `--permission-prompt-tool`, and the first one with `onFailure: block` for hooks. 2.1.251 has neither.                       |
+  | `codex`                            | 0.160.0                     | `initialize`, `account/read`, `model/list` and `thread/start` answer, and the generated types of the approval requests are the same as in 0.178.0 and 0.180.0. |
+  | `copilot`                          | 1.0.115                     | The SDK speaks protocol 4. 1.0.112 answers with protocol 3 and the SDK refuses it; 1.0.115 and later work.                                                     |
+  | `minimax`                          | 0.9.0                       | The first version that answers `initialize`. 0.7.0 and 0.8.2 do not.                                                                                           |
+  | `kimi`, `qwen`, `vibe`, `opencode` | 2.0.1, 0.26.2, 3.0.0, 2.0.0 | The oldest versions that were tried. Their modes are the ones of §5.7.                                                                                         |
+  | `antigravity`                      | 1.6.2                       | The only version that was tried.                                                                                                                               |
+  | `grok`                             | none                        | Any version. Without the mode of §5.7 it starts no session.                                                                                                    |
 
 - `setPath` rejects an unsupported version with `runtime.version_unsupported` before
   replacing the selected path or its cached capabilities. Automatic detection still reports
@@ -598,13 +613,15 @@ session still has access to the stored bytes. The text result keeps its untruste
 
 ### 5.4 Auth probe (installed ≠ signed in)
 
-| Runtime       | Probe (in order; first conclusive wins)                                                                         | Never                                                                                             |
-| ------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `claude-cli`  | `claude auth status` exit and structured login state. An inconclusive probe never initiates billable inference. | read `~/.claude/.credentials.json`, the keychain item, or call Anthropic endpoints with its token |
-| `codex`       | `account/read` on a short-lived `codex app-server` (no model call)                                              | read `auth.json`                                                                                  |
-| `copilot`     | SDK auth status call                                                                                            | read the CLI's token store                                                                        |
-| `grok`, `acp` | ACP `initialize`; if `authMethods` is non-empty, `session/new` on a temp dir and observe `auth_required`        | invoke an auth method other than the ones in §5.11                                                |
+| Runtime             | Probe (in order; first conclusive wins)                                                                         | Never                                                                                             |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `claude-cli`        | `claude auth status` exit and structured login state. An inconclusive probe never initiates billable inference. | read `~/.claude/.credentials.json`, the keychain item, or call Anthropic endpoints with its token |
+| `codex`             | `account/read` on a short-lived `codex app-server` (no model call)                                              | read `auth.json`                                                                                  |
+| `copilot`           | SDK auth status call                                                                                            | read the CLI's token store                                                                        |
+| ACP programs, `acp` | ACP `initialize`; if `authMethods` is non-empty, `session/new` on a temp dir and observe `auth_required`        | invoke an auth method other than the ones in §5.11                                                |
 
+- A program over ACP needs no `authMethods` to be signed out: MiniMax Code names none and answers
+  `session/new` with `-32000`. That code decides, and never the text with it (R5912).
 - A nonzero Claude CLI status means signed out even when standard output contains a
   positive login record. Discard that record and its model list on every platform (R3283).
 - Runs on credential creation, on "Test connection", on the first session per boot per credential,
@@ -628,8 +645,9 @@ session still has access to the stored bytes. The text result keeps its untruste
 
 - A `cli` credential's `config_dir` is `<dataDir>/runtimes/<runtime>/<crd_id>/` (mode 0700, L02
   §5.1), passed as `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, or the Copilot SDK config-dir option.
-  `config_dir = null` is the CLI's default login, labelled "System login"; at most one per runtime.
-- **Grok Build and generic ACP agents** have no documented config-dir variable, so an isolated
+  `config_dir = null` is the CLI's default login, labelled "System login"; at most one per program, so a person can
+  use the logins of Kimi Code and of Grok Build at the same time although both speak ACP (R5912).
+- **Programs over ACP** get no config-dir variable, so an isolated
   account uses an **isolated home**: the credential's dir is passed as `HOME`, `XDG_CONFIG_HOME`,
   `XDG_DATA_HOME`, `XDG_STATE_HOME` and `XDG_CACHE_HOME` (Windows: `USERPROFILE`, `APPDATA`,
   `LOCALAPPDATA`) on that child only. Every CLI that keeps its login under the home directory then
@@ -641,7 +659,7 @@ session still has access to the stored bytes. The text result keeps its untruste
   notices when isolation did not take.
 - **Sign-in** (`runtimes.signIn`) opens a Koda terminal through L20's internal port
   `terminals.spawnForSignIn({ argv, env, cwd, hostId })` (not an RPC; L20 §3.2), running the CLI's
-  own login command (`claude` `/login` flow, `codex login`, `copilot login`, the ACP agent's
+  own login command (`login` in `runtimes.json`: `claude auth login`, `codex login`, `copilot login`, the ACP agent's
   `authMethods` terminal command) with `env` = the runtime's config-home variable or isolated home
   (L03 §5.5 sign-in terminal) on the credential's machine (§5.14.6 for hosts); the user signs in in
   the vendor's UI; when the PTY exits 0, Koda probes. Koda never sees the token.
@@ -651,7 +669,8 @@ session still has access to the stored bytes. The text result keeps its untruste
   transport. The sign-in command still uses the credential’s isolated home (R3948).
 - For generic ACP, advertise terminal authentication. Run only the reviewed executable and
   argument prefix with a terminal method's login arguments. Reject environment changes, unknown
-  arguments, personal Google login and methods requiring the client to call `authenticate`.
+  arguments, personal Google login and methods requiring the client to call `authenticate`. The ban on the Google
+  login holds for agents that the user adds; Antigravity is Google's own way for its plan (ADR 0003).
   A reviewed Gemini key remains confined to the account probe or agent process (R2566).
 - An isolated dir starts empty: no user hooks, MCP servers or settings from the user's normal CLI
   config load, which is what makes Koda's mediation in §5.9 complete. The system login loads the
@@ -864,9 +883,18 @@ bridge] }` or `session/load`; `session/prompt`; `session/cancel`.
   the last setter the reported model must be the requested one, or the session does not start
   (R4066).
 
-**Grok Build**: an `acp` adapter launched with the command and args from the ACP registry entry for
-Grok Build; login is the CLI's SuperGrok sign-in. Connection brand `xai`, credential kind `cli`,
-runtime `acp`.
+**Programs of vendors over ACP** (R5912, ADR 0215): the same adapter, started with `args` of `runtimes.json`.
+Credential kind `cli`, runtime `acp`, the brand of the table in §5.3. `session` there says what makes the program
+ask before it acts: `modes` (§5.7), `options` and `meta` of the session, and variables in `env`. The adapter sets them
+before the first prompt and, where the program reports the value, compares it. A program that does not take them starts no session
+(`runtime.blocked_by_policy`).
+
+- A request for permission is an update of a call. What the call said before (kind, command, paths) belongs to
+  the request. Kimi Code writes the command only there.
+- The path of a change is read from `locations`, from `path` or from `file_path`. Without one the request is refused.
+- An answer "always" of the program is never chosen: Koda answers once, each time.
+- The slug of a model is the value of the program's option and can contain `/`, `#` or `$`. Its `name` is what people
+  see (R5914).
 
 **Desktop verification over ACP** (R3790). Exercise the installed command through the
 validating desktop client with a local protocol peer. The login probe uses a temporary
@@ -875,7 +903,7 @@ Select a model other than the peer's default, verify both successive prompts and
 and match each run and subscription entry to the session's credential. When the peer
 reports no token counts, retain the missing-usage marker. Clearing the session must
 retire its process. The generic peer uses Node directly. The Grok test uses a POSIX
-launcher for `grok version` and `grok agent stdio`. A real Grok installation, the Windows
+launcher for `grok --version` and `grok agent stdio`. A real Grok installation, the Windows
 Grok executable and vendor sign-in remain manual checks. A simulated terminal host
 checks each login command and the new probe after a successful exit.
 
@@ -924,8 +952,25 @@ reason; it is never a mode the runtime could honour and Koda withholds.
 | ------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `plan`        | `plan`                                                                                                             | `on-request` · `read-only`         | handler denies write/shell                     | agent mode named `plan` if offered; otherwise the agent's default mode with Koda answering every `request_permission` for a non-read kind with `reject_once`, labelled "plan enforced only for calls the agent asks about" (§5.9) |
 | `ask`         | `default` + hook `ask` for every non-read class                                                                    | `untrusted` · `workspace-write`    | handler asks for every request                 | agent default mode; Koda answers every `request_permission` by asking                                                                                                                                                             |
-| `auto-edit`   | `acceptEdits` + hook asks for `execute`/`network`/`send`…                                                          | `on-request` · `workspace-write`   | handler allows `write` in scope, asks the rest | agent mode named `acceptEdits`/`auto` if offered; otherwise the default mode with Koda allowing `edit` kinds in scope and asking the rest                                                                                         |
+| `auto-edit`   | `acceptEdits` + hook asks for `execute`/`network`/`send`…                                                          | `on-request` · `workspace-write`   | handler allows `write` in scope, asks the rest | agent mode named `acceptEdits` if offered; otherwise the default mode with Koda allowing `edit` kinds in scope and asking the rest                                                                                                |
 | `full-access` | `acceptEdits` + hook allows everything L09 does not hard-deny; with mediation `none`: `bypassPermissions` (rule 2) | `never` · `workspace-write`        | handler allows all not hard-denied             | the agent's most permissive mode that is not a bypass mode, with Koda answering every `request_permission` L09 allows with `allow_once`                                                                                           |
+
+**Programs of vendors over ACP (R5912).** The mode of each was chosen by running the real program
+([measurements](../../research/runtimes/vendor-clis.md#what-the-real-programs-did)). Every Koda mode except `plan` uses the
+mode that asks most, and Koda's guardrails answer. A mode that is not in this table is not offered for that program.
+
+| Program       | `ask`, `auto-edit`, `full-access` | `plan`   | Also set                                                           |
+| ------------- | --------------------------------- | -------- | ------------------------------------------------------------------ |
+| `antigravity` | `default`                         | `plan`   |                                                                    |
+| `grok`        | no mode: it has none              | as `acp` | `_meta` `yoloMode: false`, `autoMode: false`                       |
+| `vibe`        | `ask`                             | `ask`    | in `plan` Koda refuses each change that it asks for                |
+| `kimi`        | `default`                         | `plan`   |                                                                    |
+| `qwen`        | `default`                         | `plan`   |                                                                    |
+| `minimax`     | `default`, without `ask`          | `plan`   | option `permissionMode` `default`; it changes files without asking |
+| `opencode`    | `build`                           | `plan`   | rules "ask for everything" in `OPENCODE_CONFIG_CONTENT`            |
+
+For an agent that the user added, a mode named `auto` is used only for `full-access`: the name promises nothing, and
+in four of seven programs it means that nothing is asked.
 
 Additional rules, applied in this order:
 
@@ -1129,15 +1174,16 @@ marker of §5.15.
 
 ### 5.10 Feature flags and disclosure
 
-| Flag (L26 settings)   | Default | Requires                           |
-| --------------------- | ------- | ---------------------------------- |
-| `runtimes.claudeCli`  | off     | disclosure accepted, CLI supported |
-| `runtimes.codex`      | off     | same                               |
-| `runtimes.copilot`    | off     | same                               |
-| `runtimes.grokBuild`  | off     | same                               |
-| `runtimes.acpGeneric` | off     | same                               |
+| Flag (L26 settings)                                                                                         | Default | Requires                           |
+| ----------------------------------------------------------------------------------------------------------- | ------- | ---------------------------------- |
+| `runtimes.claudeCli`                                                                                        | off     | disclosure accepted, CLI supported |
+| `runtimes.codex`                                                                                            | off     | same                               |
+| `runtimes.copilot`                                                                                          | off     | same                               |
+| `runtimes.antigravity`, `.grokBuild`, `.mistralVibe`, `.kimiCode`, `.qwenCode`, `.minimaxCode`, `.openCode` | off     | same                               |
+| `runtimes.acpGeneric`                                                                                       | off     | same                               |
 
-- Flags live in Settings → Labs. Turning one on shows the disclosure (keys
+- Flags live in Settings → Labs. The page of a provider and the first start turn one on too, with the same
+  disclosure, before the program runs for the first time (§9). Turning one on shows the disclosure (keys
   `runtime.disclosure.<kind>.*`): Koda starts your installed CLI and does not sign in for you or read
   its credentials; use counts against your plan under the vendor's terms; which guardrails are
   partial (the §5.9 column); that on a remote host the CLI uses the sign-in made on that host; how
@@ -1150,17 +1196,19 @@ marker of §5.15.
 
 ### 5.11 Terms of use per vendor (summary of ADR 0003; revalidated at M6 and every release)
 
-| Vendor    | Allowed in Koda                                                                        | Not allowed                                                                                                                                                                                          |
-| --------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Anthropic | API keys (native); driving the user's unmodified `claude` binary signed in by the user | Koda OAuth to Claude.ai, reading/storing/proxying subscription tokens, using the Agent SDK with subscription credentials                                                                             |
-| OpenAI    | API keys; `codex app-server` with the CLI's own ChatGPT sign-in                        | pooling one account's usage for others                                                                                                                                                               |
-| GitHub    | Copilot SDK with the user's GitHub sign-in                                             | —                                                                                                                                                                                                    |
-| xAI       | API keys; Grok Build CLI over ACP with its own login                                   | — (no general policy found; re-check at M6)                                                                                                                                                          |
-| Google    | API keys only (Gemini API, Vertex)                                                     | Gemini CLI or Antigravity CLI with Google sign-in; for ACP agents from Google, Koda hides `oauth-personal`/Google-login auth methods and launches them only with a vault API key in `GEMINI_API_KEY` |
+| Vendor                                 | Allowed in Koda                                                                           | Not allowed                                                                                                                                                                                                                                                                |
+| -------------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Anthropic                              | API keys (native); driving the user's unmodified `claude` binary signed in by the user    | Koda OAuth to Claude.ai, reading/storing/proxying subscription tokens, using the Agent SDK with subscription credentials                                                                                                                                                   |
+| OpenAI                                 | API keys; `codex app-server` with the CLI's own ChatGPT sign-in                           | pooling one account's usage for others                                                                                                                                                                                                                                     |
+| GitHub                                 | Copilot SDK with the user's GitHub sign-in                                                | —                                                                                                                                                                                                                                                                          |
+| xAI                                    | API keys; Grok Build CLI over ACP with its own login, documented for other apps           | — (the page of the general terms could not be read)                                                                                                                                                                                                                        |
+| Google                                 | API keys (Gemini API, Vertex); the unmodified Antigravity CLI over ACP with its own login | Gemini CLI with a Google sign-in; tokens of Antigravity outside of it, a proxy to its models, shared accounts; for ACP agents the user adds, Koda hides `oauth-personal`/Google-login auth methods and starts a Google agent only with a vault API key in `GEMINI_API_KEY` |
+| Mistral, Kimi, Qwen, MiniMax, OpenCode | The CLI of each over ACP with its own login; the plan keys of Kimi and MiniMax            | The plan keys of Z.ai and Alibaba, which are only for named tools                                                                                                                                                                                                          |
 
-The two limits in this table that stay are vendor-terms limits (ADR 0003, R68), not design cuts:
-Gemini through API keys only, and no handling of any vendor's subscription tokens. Where the UI
-meets them it says why (message keys `runtime.vendor_terms.<vendor>`: "Google's terms don't allow
+Sources and dates: [vendor CLIs](../../research/runtimes/vendor-clis.md).
+
+The limits in this table are vendor-terms limits (ADR 0003, R68), not design cuts: no Google sign-in through the
+Gemini CLI, and no handling of any vendor's subscription tokens. Where the UI meets them it says why (message keys `runtime.vendor_terms.<vendor>`: "Google's terms don't allow
 other apps to use a Gemini sign-in; use an API key"), with a link to ADR 0003's source.
 
 ### 5.12 Limits
@@ -1740,16 +1788,28 @@ Finish an account check before allowing sign-in or removal in that row.
 - Chat header, sidebar row and approval details: the "Not enforced by Koda" marker of §5.15, fed
   by `SessionView.notEnforced: string[]` (view change, §11).
 - Full-access acknowledgement dialog (§5.15) opened from every permission-mode menu.
-- Providers → Add: "Claude subscription (Claude Code)", "ChatGPT (Codex)", "GitHub
-  Copilot", "Grok Build", "ACP agent…" entries, visible only with the flag on; each shows install
-  state, version and "Sign in" / "Add account".
+- The page of a provider with a program shows "Use your subscription" first and the API key after it (L04 §9 item
+  5). "Add ACP agent" ends the list of providers. It explains each field and fills in the commands of agents that are
+  documented but not built in.
 - Settings → Labs: flags and disclosures (new rows).
-- Onboarding "Use my subscription" (L26): gated on `runtimes.list` as in §3.3.
+- **Use your subscription (R5917).** `use-computer-accounts` holds the one way in, for the page of a provider, for what
+  was found here and for the first start. It reads `runtimes.list` of this computer and says one of four things:
+
+  | State       | Shown                         | One press does                                                                      |
+  | ----------- | ----------------------------- | ----------------------------------------------------------------------------------- |
+  | `signed-in` | "Signed in · {login}"         | the disclosure if it is not accepted, then the check of the login                   |
+  | `found`     | "Installed · {version}"       | the disclosure, a system login, the check, and the vendor's sign-in if it needs one |
+  | `outdated`  | "Needs an update · {version}" | the installer in a terminal, then as `found`                                        |
+  | `missing`   | "Not on this computer yet"    | the installer in a terminal, then as `found`                                        |
+
+  After the installer closes, Koda looks for the program again and says so when it is not there. No program of a vendor
+  runs for a login before the disclosure is accepted. A phone does not show this.
+
 - `Provider.auth = 'subscription'` covers `cli` credentials (L04 §9).
 - Activity simulator moves to the mock Core only (M3); runtime events drive agent moods (L10).
 
-UI changes required: guarantee badge + popover component; Labs section in Settings; Add
-entries for CLI and ACP; disabled-mode reason in permission menus; "Install"/"Sign in" states, also
+UI changes required: guarantee badge + popover component; Labs section in Settings; the
+subscription first on the page of a provider; disabled-mode reason in permission menus; "Install"/"Sign in" states, also
 per host; the acknowledgement dialog and the "Not enforced by Koda" marker; Labs line "Titles and
 summaries use a simple rule until Koda verifies {CLI}" (§5.13).
 
@@ -1921,6 +1981,12 @@ adapters are tested against recorded fixtures and fake binaries. §10.1 is the m
     detection result is `runtime.not_executable`.
 44. One-shot `codex` (core6#12): the one-shot invocation sends `approvalPolicy: 'untrusted'` and
     declines every command and file-change request the fake app-server sends.
+45. Programs of vendors over ACP (R5912, R5914): for each row of the table in §5.7, a peer with the recorded answers of
+    the real program is found, signed in to from Koda in an isolated home, reports signed out and signed in, and
+    lists its models under their own names. The session gets the mode, options and variables of `runtimes.json` before
+    the first prompt. A program that refuses them, or a Koda mode that the table does not have, starts no session.
+46. Search path (R5913): a CLI whose first line is `#!/usr/bin/env node`, in a folder that only the list of places knows,
+    reports its version, signs in and runs when the app itself has an empty `PATH`.
 
 ### 10.1 Manual checklist (per pinned CLI version, before each release that changes `runtimes.json`)
 

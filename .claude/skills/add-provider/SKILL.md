@@ -8,15 +8,15 @@ description: Add a model provider brand or connection kind per L04 - brand lists
 Spec: `docs/spec/logic/L04-providers-models.md` (connection kinds §5.1, credentials §5.2,
 catalogue §5.3, model sync §5.4, connection test §5.5, local discovery §5.7, retry §5.10, errors §6,
 security §7, view mapping §9, criteria §10). Runtimes that drive CLIs are L05; secrets are L03.
-Vendor terms: `docs/adr/0003-vendor-terms.md` (e.g. Google is API-key only).
+Vendor terms: `docs/adr/0003-vendor-terms.md`, with sources in `docs/research/runtimes/vendor-clis.md`
+(e.g. Google's plan works only through the Antigravity CLI). Programs of vendors: ADR 0215.
 
 ## 0. Status of the code
 
-There is **no `src/core/providers/` module yet**: no tables, adapters, catalogue or
-`providers.*` procedures. The Providers screen runs on mock data (`src/renderer/src/mocks/providers.ts`
-through `services.providers`, store `src/renderer/src/features/providers/store.ts`). If you are
-building the module, start with `add-core-module`, `db-migration` (L04 §2 tables) and
-`add-rpc-endpoint` (L04 §3); this skill covers what a new brand needs on top.
+Everything exists: `src/core/providers` (connections, sync), `src/core/catalogue` (models.dev),
+`src/core/provider-net` (probe and the AI SDK models) and `src/core/runtimes` (CLIs). A new brand is mostly a
+row in a table. The brands are `src/contracts/providers/brands.ts` and the programs of vendors
+`src/contracts/providers/agent-clis.ts` with `resources/runtimes.json`.
 
 ## 1. Decide what you are adding
 
@@ -32,6 +32,19 @@ Pick the row of L04 §5.1:
 Check the vendor's terms first (ADR 0003): a `cli`/subscription credential is offered only where
 third-party use of the login is allowed. If the brand is not in L04 §5.1 and §5.3, update L04 in
 the same change (spec first, AGENTS.md rule 1).
+
+### A program of a vendor (`cli` over ACP)
+
+1. Read the vendor's pages: may another program start it, and with which command? Note the address and the date
+   in `docs/research/runtimes/vendor-clis.md`.
+2. Run the real program in an empty home folder with a fake model. Find the mode in which it **asks** before it
+   changes a file and before it runs a command. Without one it stays under "Add ACP agent".
+3. Add the row to `AGENT_CLIS` and to `resources/runtimes.json` (`args`, `login`, `installCommand`, `session`), the
+   folder of its installer to `install/places.ts`, and its switch to `contracts/settings/engine.ts`. The
+   database checks only the form of a kind, so there is no migration.
+4. Record its answers in `test/fixtures/vendor-cli.ts`; `install/vendor-clis.test.ts` and `adapters/acp-vendors.test.ts`
+   run over every row.
+5. Add `runtime.name.<kind>` and `runtime.risks.<kind>` in both languages. Say what it does without asking.
 
 ## 2. Coordinator-owned pieces (ask, do not edit during parallel work)
 
@@ -62,14 +75,13 @@ the same change (spec first, AGENTS.md rule 1).
 
 ## 4. Renderer side
 
-- `src/renderer/src/features/providers/lib/catalog.ts`: `defaultBaseUrl` and
-  `supportsSubscription` (L04 §5.1 widens the latter to `anthropic | openai | xai | copilot`).
+- `src/renderer/src/features/providers/lib/key-pages.ts`: the page where a key is made, and `key-owner.ts` when its
+  keys have a shape of their own. The rest comes from `BRANDS`.
 - Brand label, logo and colour: `src/renderer/src/design-system/brands/` (`labels.ts`,
-  `marks.ts`, `color.ts`).
-- Description string `providers:brand.<brand>.description` in both
+  `marks.ts` or `shell-marks.ts`, `color.ts`). Never draw a logo.
+- Description string `providers:providerDescriptions.<brand>` in both
   `features/providers/i18n/en.json` and `pt-BR.json` (§9).
-- Moving the Providers store from mock to Core data is the `wire-feature-store` skill (L30 §5.3
-  row `providers.*`, milestone M2).
+- A fixture in `src/renderer/src/mocks/providers.ts` for the mock Core, with real names and limits.
 
 ## 5. Tests
 
