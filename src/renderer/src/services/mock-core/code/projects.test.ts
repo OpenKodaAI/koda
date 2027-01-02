@@ -25,7 +25,10 @@ it('L30 AC 2 and L20 §4.1 bind local grants to a window, review and trust one r
   expect((await code.listRepos({})).items).toEqual([]);
   core.state.files.offer({
     name: 'demo',
-    files: [{ name: 'main.ts', bytes: new TextEncoder().encode('hello  \n\n') }],
+    files: [
+      { name: '.git/HEAD', bytes: new Uint8Array() },
+      { name: 'main.ts', bytes: new TextEncoder().encode('hello  \n\n') },
+    ],
   });
   const [path] = (await app.pickGrants({ kind: 'directory' })).value.grants;
   if (!path) throw new Error('Missing picker grant');
@@ -210,6 +213,7 @@ it('L20 AC 4 rejects stale scripts and records a simulated failed setup without 
       name: '.koda/worktree.json',
       bytes: new TextEncoder().encode(JSON.stringify({ setup: ['exit 2'] })),
     },
+    { name: '.git/HEAD', bytes: new Uint8Array() },
     { name: 'readme.md', bytes: new TextEncoder().encode('#!example') },
   ];
   core.state.files.offer({ name: 'sample', files });
@@ -266,4 +270,30 @@ it('L24b §3.1: a folder of a host is typed, and a clone lands in the projects f
   await expect(code.cloneOnHost({ hostId, url, dir: 'work' })).rejects.toMatchObject({
     code: 'code.path_denied',
   });
+});
+it('L20 §5.3.1: a folder without Git is a project, and what needs Git says so', async () => {
+  const core = open('empty');
+  const { code, app } = core.client;
+  core.state.files.offer({ name: 'notes', files: [{ name: 'a.md', bytes: new Uint8Array() }] });
+  const [path] = (await app.pickGrants({ kind: 'directory' })).value.grants;
+  if (!path) throw new Error('Missing picker grant');
+  const { value: repo } = await code.addProject({ path });
+  expect(repo).toMatchObject({ git: false, name: 'notes' });
+  const at = { worktreeId: repo.worktrees[0]?.id as `wtr_${string}` };
+  const none = { code: 'git.not_a_repository' };
+  await expect(code.sourceControl(at)).rejects.toMatchObject(none);
+  await expect(
+    code.commit({ ...at, message: 'x', idempotencyKey: mockUlid(70) }),
+  ).rejects.toMatchObject(none);
+  await expect(
+    code.createWorktree({ repoId: repo.id, from: { ref: 'main' } }),
+  ).rejects.toMatchObject(none);
+  expect((await code.getRepo({ repoId: repo.id })).folder).toEqual({
+    contains: [],
+    canStartGit: true,
+  });
+  const { value: started } = await code.startGit({ repoId: repo.id });
+  expect(started).toMatchObject({ id: repo.id, defaultBranch: 'main' });
+  expect(started.git).toBeUndefined();
+  expect((await code.sourceControl(at)).branch).toBe('main');
 });

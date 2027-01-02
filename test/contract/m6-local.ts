@@ -46,7 +46,7 @@ export async function registerProject({ client, files }: ContractBackend) {
   const encoded = new TextEncoder();
   files?.offer({
     name: 'contract-repo',
-    files: ['note.txt', 'discard.txt'].map((name) => ({
+    files: ['.git/HEAD', 'note.txt', 'discard.txt'].map((name) => ({
       name,
       bytes: encoded.encode('updated\n'),
     })),

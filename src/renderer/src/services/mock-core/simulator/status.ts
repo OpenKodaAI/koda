@@ -57,7 +57,8 @@ export class MockStatus {
     if (!id) return {};
     for (const repo of state.code.repos.values()) {
       const tree = repo.worktrees.find((row) => row.id === id);
-      if (tree)
+      // A folder without Git is on no branch.
+      if (tree && repo.git !== false)
         return {
           worktreeId: tree.id,
           branch: tree.branch,
