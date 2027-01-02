@@ -84,7 +84,7 @@ describe.skipIf(!able || !address)('the sandbox of a host', () => {
   it('L09 AC 48: a command works in its folder, and nowhere else', async () => {
     const s = await agentWithHost({ sandbox: 'real', accepted: false });
     const { t, home, folder, session, send, calls, results } = s;
-    writeFileSync(join(home, 'secret'), 'of the user');
+    writeFileSync(join(home, 'secret'), 'seven green herons');
     expect(await targetOf(s)).toMatchObject({ status: 'active', reasonKey: null });
     scripts(folder, {
       'out.cjs': `require('fs').writeFileSync(process.argv[2], 'outside')`,
@@ -108,7 +108,7 @@ describe.skipIf(!able || !address)('the sandbox of a host', () => {
     expect(await results()).toMatch(/inside\n/);
     expect(await results()).toMatch(/refused\n/);
     expect(await results()).toMatch(/hidden\n/);
-    expect(await results()).not.toContain('of the user');
+    expect(await results()).not.toContain('green herons');
     // It had no network and read only what it may read, so nothing of the outside is in the session.
     expect(taintOf(s, runId) ?? 'trusted').toBe('trusted');
     expect(approvals(s)).toEqual([]);
@@ -143,13 +143,10 @@ describe.skipIf(!able || !address)('the sandbox of a host', () => {
     expect(seen).toEqual(['/']);
     expect(await results()).toContain('from the network');
     expect(taintOf(s, runId)).toBe('tainted');
-    // What came in makes the next command a question of its own, and then its network is one.
-    expect(second).toMatchObject({ kind: 'tool', reason_codes: '["tainted_sensitive"]' });
-    await t.client.approvals.answer({ approvalId: second.id, answer: 'allow-once' });
-    const third = await asks(s, 3);
-    expect(third).toMatchObject({ kind: 'egress' });
-    expect(third.details).toContain('other');
-    await t.client.approvals.answer({ approvalId: third.id, answer: 'deny' });
+    // Full access runs the next command after what came in, and the network stays a question.
+    expect(second).toMatchObject({ kind: 'egress' });
+    expect(second.details).toContain('other');
+    await t.client.approvals.answer({ approvalId: second.id, answer: 'deny' });
     await t.waitForRun(runId);
     expect(seen).toEqual(['/']);
     expect(t.db.prepare("select payload from events where name = 'host.exec'").all()).toHaveLength(
@@ -180,8 +177,6 @@ describe.skipIf(!able || !address)('the sandbox of a host', () => {
     const { runId } = await send(await session(), 'Fetch, then copy');
     const { id: approval } = await asks(s, 1);
     await t.client.approvals.answer({ approvalId: approval, answer: 'allow-once' });
-    const { id: copy } = await asks(s, 2);
-    await t.client.approvals.answer({ approvalId: copy, answer: 'allow-once' });
     await t.waitForRun(runId);
     expect(
       t.db.prepare('select host_id, path from tainted_files order by path').all(),
@@ -190,7 +185,7 @@ describe.skipIf(!able || !address)('the sandbox of a host', () => {
 });
 
 describe.skipIf(process.platform === 'win32')('a host without a sandbox', () => {
-  it('L09 AC 48: a command says that it has none, and asks once the session is tainted', async () => {
+  it('L09 AC 48: a command says that it has none, and asks once the session is tainted below Full access', async () => {
     const s = await agentWithHost({ accepted: false });
     const { t, id, session, send, calls } = s;
     expect(await targetOf(s)).toMatchObject({
@@ -209,14 +204,22 @@ describe.skipIf(process.platform === 'win32')('a host without a sandbox', () => 
 
     await t.client.guardrails.setAllowUnsandboxed({ hostId: id, value: true, acknowledge: true });
     await t.load([shell('echo one'), shell('echo two'), done]);
-    const { runId } = await send(await session(), 'Say both');
-    const asked = await asks(s, 2);
-    // What the first one read is unknown, so the second one is asked about even with full access.
+    const chat = await session();
+    const { runId } = await send(chat, 'Say both');
+    await t.waitForRun(runId);
+    // What the first one read is unknown. Full access runs the second one all the same (R5841).
     expect(taintOf(s, runId)).toBe('tainted');
-    expect(asked).toMatchObject({ kind: 'tool', reason_codes: '["tainted_sensitive"]' });
+    expect(approvals(s)).toHaveLength(1);
+    expect(calls(runId)).toMatchObject([{ status: 'done' }, { status: 'done' }]);
+
+    await t.client.conversations.update({ id: chat, permissionMode: 'auto-edit' });
+    await t.load([shell('echo three'), done]);
+    const lower = await send(chat, 'Say one more');
+    const asked = await asks(s, 2);
+    expect(asked).toMatchObject({ kind: 'tool' });
+    expect(JSON.parse(asked.reason_codes)).toContain('tainted_sensitive');
     expect(asked.details).toContain('approval.flag.noSandbox');
     await t.client.approvals.answer({ approvalId: asked.id, answer: 'allow-once' });
-    await t.waitForRun(runId);
-    expect(calls(runId)).toMatchObject([{ status: 'done' }, { status: 'done' }]);
+    await t.waitForRun(lower.runId);
   });
 });

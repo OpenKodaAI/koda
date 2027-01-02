@@ -2651,7 +2651,7 @@ namespaces for `bwrap`.
     bubblewrap, an `execute` runs inside it with the profile of §5.10 for the host's roots (script
     spy) and a write outside the roots fails; a mechanism that fails to start denies
     `sandbox_unavailable` until `setAllowUnsandboxed { hostId }`; with no mechanism the call carries
-    the "no sandbox" detail and a tainted one asks `tainted_sensitive` in `full-access`; with the
+    the "no sandbox" detail and a tainted one asks `tainted_sensitive` below `full-access` (R5841); with the
     relay unavailable a blocked connection raises an `egress` approval whose card states the
     unconfined network.
 49. `[linux-ci]` `delegate { model }` naming a model reachable only by crossing (L04 `allowCrossing`
