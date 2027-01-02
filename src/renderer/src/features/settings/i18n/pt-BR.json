@@ -1005,6 +1005,17 @@
     "noLimit": "Sem limite",
     "hour": "{{hour}}h"
   },
+  "permissionDefault": {
+    "others_one": "Os agentes que você criar a partir de agora começam com ele. {{count}} agente tem outro modo.",
+    "others_other": "Os agentes que você criar a partir de agora começam com ele. {{count}} agentes têm outro modo.",
+    "apply": "Usar também para eles",
+    "title_one": "Usar {{mode}} para {{count}} agente?",
+    "title_other": "Usar {{mode}} para {{count}} agentes?",
+    "confirm": "O modo que você escolheu em uma conversa continua valendo nela.",
+    "full": "Eles editam, executam comandos e publicam sem perguntar. O modo que você escolheu em uma conversa continua valendo nela.",
+    "applied_one": "{{count}} agente usa {{mode}} agora",
+    "applied_other": "{{count}} agentes usam {{mode}} agora"
+  },
   "preview": {
     "sent": "Enviado ao sistema. Se nada aparecer, permita as notificações do Koda nas configurações do sistema.",
     "blocked": "Seu sistema não deixa o Koda mostrar notificações. Permita nas configurações do sistema. A caixa de entrada continua recebendo tudo.",

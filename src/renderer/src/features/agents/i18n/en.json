@@ -826,7 +826,7 @@
         "description": "Deploy, release or make things public."
       }
     },
-    "stillAsks": "Even when allowed, Koda still asks you before the first time and whenever something looks unusual.",
+    "stillAsks": "Koda still asks before a payment, a message to somebody new, a large delete or a command that could do damage.",
     "audience": "Who can talk to this agent",
     "audiences": {
       "only-me": {

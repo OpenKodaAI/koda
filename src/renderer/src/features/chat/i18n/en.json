@@ -159,6 +159,7 @@
     "removeAttachment": "Remove {{name}}",
     "dropFiles": "Drop files to attach",
     "permission": "Permissions: {{mode}}",
+    "permissionLowered": "Permissions: {{mode}}, works as {{effective}} now",
     "permissionTitle": "What the agent may do without asking",
     "permissionHint": {
       "ask": "Asks before editing files or running commands",
@@ -166,6 +167,17 @@
       "full-access": "Edits, runs and publishes without asking",
       "plan": "Only reads and proposes a plan"
     },
+    "lowered": {
+      "agent_verified": "Works as {{mode}}: the agent itself has a lower mode.",
+      "runtime": "Works as {{mode}}: this CLI has limits that you have not accepted.",
+      "unsandboxed": "Works as {{mode}}: commands on this computer run without a sandbox.",
+      "review_pending": "Works as {{mode}} until you review what was changed outside Koda.",
+      "anchor_unconfirmed": "Works as {{mode}} until you confirm your permissions.",
+      "vault_locked": "Works as {{mode}} while the vault is locked.",
+      "other": "Works as {{mode}} now."
+    },
+    "useHere": "Use {{mode}} in this chat",
+    "openSettings": "Open Settings",
     "model": "Model",
     "runningOn": "Running on",
     "effort": "Effort",

@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -41,6 +41,28 @@ describe('GeneralSection workspace folder (L26 §3 app.chooseFolder)', () => {
       expect.objectContaining({ purpose: 'workspace' }),
     ]);
     expect(useSettingsStore.getState().workspaceFolder).toBe('/home/you/Projects/acme');
+  });
+});
+
+describe('GeneralSection default permission mode (R5847)', () => {
+  it('says that other agents keep theirs, and gives it to them on request', async () => {
+    await flush();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { items } = await harness.core.client.agents.list({});
+    expect(new Set(items.map((agent) => agent.permissions.mode))).toEqual(new Set(['ask']));
+    expect(screen.queryByText(/permissionDefault\.others/)).toBeNull();
+
+    const mode = 'auto-edit';
+    act(() => useSettingsStore.setState({ permissionMode: mode }));
+    expect(screen.getByText(/permissionDefault\.others/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'permissionDefault.apply' }));
+    const dialog = screen.getByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'permissionDefault.apply' }));
+    for (let i = 0; i < items.length + 2; i++) await flush();
+    const sent = harness.callsTo('agents.update').map((call) => call.input);
+    expect(sent).toHaveLength(items.length);
+    expect(sent[0]).toMatchObject({ patch: { permissions: { mode } } });
+    expect(screen.queryByText(/permissionDefault\.others/)).toBeNull();
   });
 });
 

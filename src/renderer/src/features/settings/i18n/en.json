@@ -1005,6 +1005,17 @@
     "noLimit": "No limit",
     "hour": "{{hour}}h"
   },
+  "permissionDefault": {
+    "others_one": "Agents that you make from now on start with it. {{count}} agent has another mode.",
+    "others_other": "Agents that you make from now on start with it. {{count}} agents have another mode.",
+    "apply": "Use it for them too",
+    "title_one": "Use {{mode}} for {{count}} agent?",
+    "title_other": "Use {{mode}} for {{count}} agents?",
+    "confirm": "A mode that you chose in a chat stays there.",
+    "full": "They edit, run commands and publish without asking. A mode that you chose in a chat stays there.",
+    "applied_one": "{{count}} agent uses {{mode}} now",
+    "applied_other": "{{count}} agents use {{mode}} now"
+  },
   "preview": {
     "sent": "Sent to your system. If nothing appears, allow notifications of Koda in the settings of your system.",
     "blocked": "Your system does not let Koda show notifications. Allow them in the settings of your system. The inbox still gets everything.",

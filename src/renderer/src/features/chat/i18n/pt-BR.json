@@ -159,6 +159,7 @@
     "removeAttachment": "Remover {{name}}",
     "dropFiles": "Solte os arquivos para anexar",
     "permission": "Permissões: {{mode}}",
+    "permissionLowered": "Permissões: {{mode}}, agora funciona como {{effective}}",
     "permissionTitle": "O que o agente pode fazer sem perguntar",
     "permissionHint": {
       "ask": "Pergunta antes de editar arquivos ou rodar comandos",
@@ -166,6 +167,17 @@
       "full-access": "Edita, executa e publica sem perguntar",
       "plan": "Só lê e propõe um plano"
     },
+    "lowered": {
+      "agent_verified": "Funciona como {{mode}}: o próprio agente tem um modo mais restrito.",
+      "runtime": "Funciona como {{mode}}: esta CLI tem limites que você não aceitou.",
+      "unsandboxed": "Funciona como {{mode}}: os comandos neste computador rodam sem sandbox.",
+      "review_pending": "Funciona como {{mode}} até você revisar o que mudou fora do Koda.",
+      "anchor_unconfirmed": "Funciona como {{mode}} até você confirmar suas permissões.",
+      "vault_locked": "Funciona como {{mode}} enquanto o cofre estiver bloqueado.",
+      "other": "Funciona como {{mode}} agora."
+    },
+    "useHere": "Usar {{mode}} nesta conversa",
+    "openSettings": "Abrir as configurações",
     "model": "Modelo",
     "runningOn": "Rodando em",
     "effort": "Esforço",

@@ -30,7 +30,8 @@ function defaultComposer(conversation: Conversation, agents: Agent[]): ComposerS
   return {
     modelId: conversation.modelId ?? lead?.modelId ?? '',
     effort: lead?.effort ?? 'medium',
-    permissionMode: conversation.kind === 'session' ? 'auto-edit' : 'ask',
+    // A chat in which nobody chose a mode has the one of its agent (L09 §5.1).
+    permissionMode: lead?.permissions.mode ?? 'ask',
   };
 }
 

@@ -226,7 +226,12 @@ A `rounded-2xl bg-surface border` box, min 2 rows (1 on a phone), grows to 10. E
   message, it joins the members and it answers. **`/` menu**: commands (`/plan`, `/clear`,
   `/compact`, `/fork`, `/review`, `/remember`…). Both are filterable lists above the composer.
 - **Bottom row, left**: `+`, permission mode menu (Ask first · Auto-edit · Full access · Plan only;
-  the default shows only its icon, other modes show their name, full access is amber).
+  the default shows only its icon, other modes show their name, full access is amber). A chat in which
+  nobody chose a mode shows the one of its agent. When something lowers the mode, the button has a
+  warning sign in place of the arrow, and the menu begins with one line that says which mode holds now
+  and why, and with the way to change that: "Use Full access in this chat" when the agent itself has a
+  lower mode, "Open Settings" when it is the sandbox, a change outside Koda or the vault, and "Review
+  full access" when a CLI has limits that nobody accepted (R5846).
 - **Bottom row, right**: model picker — the shared `ModelSelect` (ghost, opens upward): the trigger
   shows the `ModelIcon`, the whole model name and the level of effort (what runs the model is in the list, not on the button), and at the last level of the model its drawing goes on
   behind them, also while the picker is closed (R5785); the popover has
