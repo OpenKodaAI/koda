@@ -851,8 +851,24 @@ allow-scripts`, `default-src 'none'`, inline scripts and styles, images and medi
   constructors and DNS hints, as on the desktop; the PWA's own DNS resolution is the residual of §7
   and L03 T4.
 
-The app of the phone has its icon as SVG and as PNG of 180 (`apple-touch-icon`), 192 and 512 px, because
-iOS shows no SVG on the home screen (R5410).
+**The home screen.** What a phone shows there is the logo of Koda, the bot on a dark ground that is also
+the icon of the desktop app (`scripts/icon.ts`, R5776). All its pictures are opaque PNG, because iOS draws
+what is transparent black.
+
+- `apple-touch-icon` of 180 px is a link of the page, relative like every address, so it is right at the
+  address of the Core and inside the room of a relay. iOS takes it first.
+- The manifest lists 192 and 512 px twice: as `any`, and as `maskable` with a smaller bot, which every
+  shape of a launcher leaves whole. No entry has both purposes, because Safari passes over an icon that is
+  also maskable, and a list with an SVG gives Safari no icon at all
+  ([WebKit 256429](https://bugs.webkit.org/show_bug.cgi?id=256429),
+  [notes on iOS 15.4](https://firt.dev/ios-15.4b), both read on 2 January 2027). The SVG is a link of the
+  page only, for the tab (R5875, R5876).
+- The manifest is asked for with the cookies of the person (`crossorigin`), or a tunnel with a sign-in
+  would answer with its own page. The Core and the relay need none: they serve every file of the shell to
+  anyone who knows the address.
+- A phone keeps the icon from the day it was added. After a change the person removes the app from the
+  home screen and adds it again. It may have to be paired again then, because on some phones an app on
+  the home screen has a storage of its own.
 
 ### 5.13 Backup restore and devices (round 8)
 

@@ -166,6 +166,12 @@ and [hosts in a container](../research/spikes/container-host.md) say what the ho
 - **M13, phone.** Install the PWA on iOS and on Android, close it and open it again without a network.
   It shows its last state and says that the desktop is away. Receive a push while it is closed, on
   iOS with the installed app. Turn the biometric check on, lock the phone and open the app.
+- **M13, home screen.** Remove an older Koda from the home screen first, because a phone keeps the icon
+  that it was added with. Add Koda on an iPhone with Safari and on an Android phone with Chrome, from the
+  address of the code, once directly and once over a relay, and once right after the page opened. Each
+  shows the logo, the violet bot on a dark ground, with the name "Koda", and no letter, no picture of the
+  page and no white edge. On Android try a round and a square shape of the icons: the bot is whole. On iOS
+  look at the dark and the tinted icons too.
 - **M13, hand.** On an iPhone with the installed app and on an Android phone, open a conversation and press
   the field: the keyboard comes up under the composer, the bar stays on top, and the page does not zoom.
   Open More, pull the sheet down, rotate the phone. Nothing lies under the line at the foot or under
