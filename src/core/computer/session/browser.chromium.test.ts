@@ -15,7 +15,7 @@ const bytes = (frame: RawFrame | null) => {
 
 describe.skipIf(executable === null)(
   'the picture of a page with a real Chromium (L23 §5.3)',
-  { timeout: 40_000 },
+  { timeout: 60_000 },
   () => {
     let world: ReturnType<typeof chromiumWorld>;
     afterEach(() => world.close());

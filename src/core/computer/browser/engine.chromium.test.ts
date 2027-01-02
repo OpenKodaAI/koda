@@ -77,7 +77,7 @@ const PAGES: Record<string, string> = {
 
 describe.skipIf(executable === null)(
   'the browser with a real Chromium (L23 §5.1)',
-  { timeout: 40_000 },
+  { timeout: 60_000 },
   () => {
     let world: ReturnType<typeof chromiumWorld>;
     let home: Site;

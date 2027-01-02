@@ -39,8 +39,13 @@ describe.skipIf(executable === null)('a link and the rest of the page', { timeou
   const get = async (body: string) => {
     w.sites['shop.test/'] = body;
     const page = await w.call('browser_open', { url: SHOP });
-    // A frame can open a tab, and that one is in front then.
-    const tab = w.page();
+    // A page can open a tab by itself, and that one is in front then, or closed already.
+    const front = w.page();
+    const tab =
+      front
+        .context()
+        .pages()
+        .find((one) => one.url() === SHOP) ?? front;
     const download = await w.prepare('browser_download', { ref: refOf(page, 'Report') });
     // A page that moves its frames all the time can take one away in the middle of this.
     for (const frame of tab.frames())
