@@ -51,8 +51,11 @@ macOS and Windows have `-unsigned` in their name. Steps 6 to 10 can come with a 
    - Settings > Actions > General: "Read repository contents" as the default for workflows.
    - Settings > General > Releases: leave "Enable release immutability" off. A rollout changes the feeds of a
      published release. _With it on:_ no rollout can move or stop.
-   - Settings > Rules: a rule for the tags `v*` that only you can go past, and one for `main` that asks for the
-     `ci` checks.
+   - Settings > Rules: a rule for the tags `v*` that only you can go past, and one for `main` with "Require a
+     pull request", the one required check `ci`, and "Require code scanning results" of `CodeQL` for high
+     security alerts. _Without it:_ a red check tells, and stops nobody.
+   - Settings > Advanced Security: "Dependabot security updates" on. `.github/dependabot.yml` has the weekly
+     ones. Leave the default setup of code scanning off, because `codeql.yml` does its work.
 
 6. **Signature of Apple** (optional, 99 USD a year). Join the Apple Developer Program. Make a certificate of the
    kind "Developer ID Application" and export it as a `.p12` file with a password without `"` and `\`. In App

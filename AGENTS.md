@@ -20,6 +20,7 @@ Read before changing anything:
 ```bash
 pnpm install
 pnpm check         # typecheck + lint + unit tests — must pass before you say work is done
+                   # (`pnpm check:static` is its first half, without the tests)
 pnpm test          # unit tests only (Vitest: `web` project in jsdom, `node` project for Core, contracts, lint rules)
 pnpm test:contract # contract suites in test/contract/**/*.contract.ts against the mock Core (Vitest `contract`)
 pnpm test:contract:real # build + build:web, then the same suites against the mock AND a real headless
@@ -45,7 +46,8 @@ pnpm dev           # full Electron app with the real Core
 pnpm package       # installers of this system in release/ (L29 §5.1). It needs the helpers of `pnpm helpers`;
                    # KODA_PACKAGE_WITHOUT=all packs without the ones that are missing
 pnpm package:smoke # judges that package and starts it with --smoke (Linux: xvfb-run -a; --no-sandbox as root)
-pnpm audit:prod    # high and critical advisories in production dependencies
+pnpm audit:prod    # high and critical advisories in production dependencies (CI runs it on `main` and
+                   # when a pull request touches a package)
 pnpm core:info     # build, then run the headless Core once (prints system.info; --data-dir D)
 pnpm helpers       # C helpers for hosts into out/helpers (`-- linux-x64 win32-x64 --sanitize --test`)
 pnpm bundle:host   # Core bundle for a Linux host into out/host (needs Docker and `pnpm build`)
@@ -104,6 +106,13 @@ docs/spec/logic/   the logic spec. Code and spec must agree; change both in the 
 - `pnpm check` passes; `pnpm e2e` passes when you touched the renderer.
 - No new lint suppression without a comment giving the reason.
 - Docs updated; commit message says what changed and why.
+
+## CI
+
+A pull request runs the jobs that its files can break (`scripts/ci/changes.ts`, L29 §5.7), and `main` runs
+them all. The job `ci` is the one required check. A new job in `ci.yml` goes into the `needs` of `ci`, names
+its `permissions` and a `timeout-minutes`, and takes actions by their commit: `test/lint/ci-workflow.test.ts`
+checks this. A suite runs in one job only.
 
 ## Git
 

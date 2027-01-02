@@ -704,7 +704,7 @@ of a run in it, where the generated rows of `W-small` have no session events beh
 
 - Opt-in: `pnpm test:smoke`. Keys come from the vault of a dedicated smoke data dir, entered once
   through the app's Secure Form, or from `KODA_SMOKE_<BRAND>_KEY` locally. Never committed; in CI
-  only on `workflow_dispatch` with repository secrets, never on pull requests from forks.
+  only from `smoke.yml`, which a person starts, with repository secrets. No other event starts it.
 - One test per connected brand: list models, one generation with `maxOutputTokens: 16`, usage and
   cost recorded; one tool call round trip on providers that support tools. Budget ≤ US$0.05 per
   full run, asserted from the ledger.
@@ -731,7 +731,7 @@ the 2 GiB default before the test phase with Node 22.23.5. The bound is local
 to that command and does not propagate to test workers or the application.
 
 On Linux and macOS, the Node test project sets `KODA_REQUIRE_SANDBOX=1` in CI. An inactive
-probe fails the suite. The check job always reports the probe result, including failures.
+probe fails the suite and says why, so a skip never passes for a proof.
 Windows runs the platform policy tests without requiring a POSIX sandbox (R174).
 Exercise a real working directory replacement during a CLI turn with the
 workspace watcher unavailable. Repeat with the watcher enabled. If Windows
@@ -739,12 +739,16 @@ refuses the rename under a live watcher, supply the identity of another real
 directory for that root and require the same lease, journal and file checks.
 Exercise that identity substitution independently on every platform (R3832).
 
-| Gate                     | Jobs that must be green                                                                                                                                                                                                                                                                                                                                        | When                                                                      |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Push / pull request      | format, typecheck (all projects), lint (boundaries, no `electron` in core, no secret logging), unit + property + integration (Linux, macOS, Windows), contract, headless e2e (3 OSes), web e2e mock + a11y, web e2e real Core, PWA mobile, Electron e2e (Linux), `spec:coverage`                                                                               | every push to `main`, `claude/**` branches, every PR, `workflow_dispatch` |
-| Branch health            | the above + Electron e2e (macOS, Windows), packaged smoke (every shipped OS/arch), SSH container tests, perf counter gate (L27 §5.4)                                                                                                                                                                                                                           | `main` and the working branch                                             |
-| Milestone close (L00 §8) | branch health green on the milestone commit; every acceptance criterion of the milestone's documents has a passing test or, if `[manual]`, evidence; `blocking` checklist items of the milestone have evidence; every verification marker of the milestone (§1) has its recorded check; `label-only` items without evidence are listed in the milestone report | coordinator                                                               |
-| Release                  | milestone gates + release workflow (L29) + perf release run (L27) + every `blocking` checklist item with evidence for this release                                                                                                                                                                                                                             | tag                                                                       |
+| Gate                     | Jobs that must be green                                                                                                                                                                                                                                                                                                                                        | When                                      |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Pull request             | the job `ci` of `ci.yml`: every gate that the change can break (L29 §5.7)                                                                                                                                                                                                                                                                                      | every pull request, also from a fork      |
+| Branch health            | the same job with all gates, packaged smoke (every shipped OS/arch) included                                                                                                                                                                                                                                                                                   | every push to `main`, `workflow_dispatch` |
+| Milestone close (L00 §8) | branch health green on the milestone commit; every acceptance criterion of the milestone's documents has a passing test or, if `[manual]`, evidence; `blocking` checklist items of the milestone have evidence; every verification marker of the milestone (§1) has its recorded check; `label-only` items without evidence are listed in the milestone report | coordinator                               |
+| Release                  | milestone gates + release workflow (L29) + perf release run (L27) + every `blocking` checklist item with evidence for this release                                                                                                                                                                                                                             | tag                                       |
+
+`ci` is the one check that the rule for `main` asks for (ADR 0206). It waits for every other job and
+fails unless each one ended with success or was skipped because the change does not touch it. "Every
+push" in §5.1 means a run of `ci.yml` that needs that suite. CodeQL (`codeql.yml`) is a gate next to it.
 
 `pnpm spec:coverage` reads every `docs/spec/logic/L*.md` and fails on:
 
@@ -759,8 +763,8 @@ Exercise that identity substitution independently on every platform (R3832).
    `docs/testing/verify-log.md` (marker, document, line, evidence link, result).
 
 The default gate covers the full spec, including the markers of future milestones. During implementation,
-Run `pnpm contract:top-commands --check` in `pnpm check` as well as the contract job
-(R507). The action on pending agent notes adds a third `approvals.answer` call site,
+Run `pnpm contract:top-commands --check` in `pnpm check:static`, which is the first half of
+`pnpm check` and the job `static` (R507). The action on pending agent notes adds a third `approvals.answer` call site,
 alongside chat and the inbox. Check the ordering even when the ten scenarios stay
 the same. After changing command usage, review `pnpm contract:top-commands`, refresh
 the list with `--write` and run the scripted cases on both Cores.
@@ -947,8 +951,8 @@ Criteria without a tag run on `linux-ci`.
 11. Git fixtures in SHA-256 format pass every L20 test that SHA-1 fixtures pass.
 12. The production bundle contains no `test.` procedure names and no `FakeLanguageModel` symbol,
     and neither the Core's scripted player nor the fixture tools (R125).
-13. CI workflow triggers include `main`, `claude/**`, pull requests and `workflow_dispatch`
-    (asserted by a test that parses `.github/workflows/ci.yml`).
+13. CI runs for pushes to `main`, for every pull request and for `workflow_dispatch`, and for no other
+    branch (asserted by a test that parses `.github/workflows/ci.yml`).
 14. I8: after every headless scenario, in the job that runs it, no child process survives; S16
     `[windows-ci]`.
 15. Every parser listed in §5.10 has a property test file; a test fails if a listed parser has none.

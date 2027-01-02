@@ -1,5 +1,4 @@
 import {
-  appendFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -36,9 +35,8 @@ import { sandboxOrSkip } from '../kernel/testing';
  * where the probe does not report `active` (no bwrap or socat, restricted user namespaces, no
  * sandbox-exec): there the fail-closed path is what ships, covered in sandbox.test.ts.
  *
- * A skip is never silent: each skipped case carries the probe's reason, and with
- * `KODA_SANDBOX_REPORT` set (CI) the probe outcome is appended to that file as one JSON line,
- * which the workflow prints as ran or skipped (`.github/workflows/ci.yml`).
+ * A skip is never silent: each skipped case carries the probe's reason, and on CI it is a failure
+ * (`KODA_REQUIRE_SANDBOX`, set in `vitest.config.ts`).
  */
 
 const platform = process.platform;
@@ -99,11 +97,6 @@ beforeAll(async () => {
   const probed = probeLog.records.find((r) => r.msg === 'sandbox.probed');
   const detail = typeof probed?.['detail'] === 'string' ? probed['detail'] : null;
   skipNote = `real sandbox ${status}: ${sandbox.reason() ?? 'no reason'}${detail ? ` (${detail})` : ''}`;
-  const report = process.env['KODA_SANDBOX_REPORT'];
-  if (report) {
-    const line = { platform, status, reason: sandbox.reason(), detail };
-    appendFileSync(report, `${JSON.stringify(line)}\n`);
-  }
   if (!active) return;
   upstream = createServer((socket) => {
     socket.on('data', () =>

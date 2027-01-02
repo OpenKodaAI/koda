@@ -1,0 +1,40 @@
+name: Set up
+description: pnpm, Node and the packages of the lockfile, after the checkout.
+
+inputs:
+  cache:
+    description: >-
+      Takes packages from the cache of pnpm. `false` where a job ships or measures what it compiled: the
+      cache also keeps what another job compiled, perhaps on a newer Ubuntu (R5619).
+    default: 'true'
+  scripts:
+    description: Lets packages run the scripts of their install. `false` in a job that may write.
+    default: 'true'
+  chromium:
+    description: Installs the browser of Playwright.
+    default: 'false'
+  electron:
+    description: Downloads the program of Electron, which comes on first use otherwise.
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 22
+        cache: ${{ inputs.cache == 'true' && 'pnpm' || '' }}
+        package-manager-cache: false
+    - if: inputs.scripts == 'true'
+      shell: bash
+      run: pnpm install --frozen-lockfile
+    - if: inputs.scripts != 'true'
+      shell: bash
+      run: pnpm install --frozen-lockfile --ignore-scripts
+    - if: inputs.chromium == 'true'
+      shell: bash
+      run: pnpm exec playwright install --with-deps chromium
+    - if: inputs.electron == 'true'
+      shell: bash
+      run: node node_modules/electron/install.js

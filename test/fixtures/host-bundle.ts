@@ -17,7 +17,7 @@ const RELEASES = 'https://releases.koda.invalid';
 
 /**
  * True where `pnpm bundle:host` made the Core for the Linux host of the container from this commit.
- * The CI jobs `host-bundle` and `ssh-musl` do, and set `KODA_REQUIRE_HOST_BUNDLE`, so that no test is left out there.
+ * The CI jobs `ssh` and `ssh-musl` do, and set `KODA_REQUIRE_HOST_BUNDLE`, so that no test is left out there.
  */
 export const hasHostBundle =
   process.platform === 'linux' &&

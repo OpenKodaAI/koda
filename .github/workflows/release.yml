@@ -23,6 +23,7 @@ env:
 jobs:
   check:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     environment: release
     permissions:
       contents: read
@@ -32,17 +33,12 @@ jobs:
       mac: ${{ steps.tracks.outputs.mac }}
       windows: ${{ steps.tracks.outputs.windows }}
     steps:
-      # The object ids of this repository are SHA-256, which `actions/checkout` cannot read. The token
-      # goes in through the environment: arguments are visible to every process.
       - &checkout
-        name: Check out
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          git clone --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The notes need the history since the tag before.
+          fetch-depth: 0
+          persist-credentials: false
       - &pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       # No cache in this file: another workflow could have put something else into it.
@@ -81,6 +77,7 @@ jobs:
   helpers:
     needs: check
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
@@ -106,6 +103,7 @@ jobs:
     needs: [check, helpers]
     if: needs.check.outputs.windows == 'true'
     runs-on: windows-2025
+    timeout-minutes: 30
     environment: release
     permissions:
       contents: read
@@ -133,6 +131,7 @@ jobs:
   helpers-macos:
     needs: check
     runs-on: macos-15
+    timeout-minutes: 45
     environment: release
     permissions:
       contents: read
@@ -162,6 +161,7 @@ jobs:
     # `helpers-windows` does not run on the unsigned track.
     if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 90
     permissions:
       contents: read
     env:
@@ -368,6 +368,7 @@ jobs:
     needs: [check, bundles, package-linux, package-desktop]
     if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     environment: release
     permissions:
       contents: write

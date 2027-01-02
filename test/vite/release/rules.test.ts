@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readWorkflow, type Workflow } from '../../fixtures/release/workflow';
 
-/** What an attacker of the release would look for (L29 §5.7, §6). `ci.yml` has its own owner. */
+/** What an attacker of the release would look for (L29 §5.7, §6). `test/lint/ci-workflow.test.ts` has the rules of every workflow. */
 const root = resolve(import.meta.dirname, '../../..');
 const NAMES = ['release.yml', 'rollout.yml', 'pages.yml', 'integrations.yml'] as const;
 const source = (name: string) => readFileSync(join(root, '.github/workflows', name), 'utf8');
@@ -18,13 +18,6 @@ describe.each(NAMES)('%s', (name) => {
   const steps = jobsOf(workflow).flatMap(([job, { steps: all }]) =>
     all.map((step) => ({ job, ...step })),
   );
-
-  it('L29 AC 11: takes every action by its commit and says which version that is', () => {
-    const uses = text.split('\n').filter((line) => /^\s*(?:- )?uses: (?!\*)/.test(line));
-    expect(uses.length).toBeGreaterThan(0);
-    for (const line of uses)
-      expect(line).toMatch(/uses: (?:&[\w-]+ )?[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
-  });
 
   it('L29 AC 11: has no right by itself, and each job names its own', () => {
     expect(workflow.permissions).toEqual({});

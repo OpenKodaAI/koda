@@ -1,0 +1,26 @@
+name: Sandbox of Linux
+description: >-
+  Lets bubblewrap start on a runner (L09 §5.10). Ubuntu keeps user namespaces from programs without a
+  profile, and the one that it has for `bwrap` takes the rights of what runs inside. On another system
+  this does nothing.
+
+inputs:
+  packages:
+    description: More packages of Ubuntu for the job.
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - if: runner.os == 'Linux'
+      shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+      run: |
+        sudo apt-get update
+        # Words, and not one name.
+        # shellcheck disable=SC2086
+        sudo apt-get install -y bubblewrap socat $PACKAGES
+        sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+        profile=/etc/apparmor.d/bwrap-userns-restrict
+        if [ -f "$profile" ]; then sudo apparmor_parser -R "$profile"; fi

@@ -496,7 +496,7 @@ for every public release on both tracks.
   system and processor in the header of every program, the newest glibc symbol, no link, no path that
   is there twice, no hook of the test build and no folder of the build computer. A program for another system
   is left out while the bundle is made, and one that is still there fails it.
-- The `host-bundle` CI job builds `linux-x64` twice and starts it on Debian 11 as a plain user without a
+- The `ssh` CI job builds `linux-x64` twice and starts it on Debian 11 as a plain user without a
   network (R4656). Then a desktop installs it over OpenSSH, runs an agent on it, restarts the host and
   updates it. `ssh-musl` does the same with `linux-musl-x64` and Alpine. `host-bundles` builds the other
   six, and `host-bundles-start` starts those files on their own system (R5286).
@@ -507,47 +507,62 @@ for every public release on both tracks.
 - On a signed track the helpers in a bundle have the signature of the project (§5.4). `node.exe` keeps the one
   of the Node.js project. The natives of a bundle are covered by the pinned SHA-256 on both tracks (R31).
 - The same bundle serves the headless mode used for development (`pnpm core:headless`).
-- The `host-bundle` CI job installs the real tarball in the OpenSSH container and runs S11 (and S12 once
+- The `ssh` CI job installs the real tarball in the OpenSSH container and runs S11 (and S12 once
   M10 phase 2 starts, R29); the `ssh-windows` job does the same with the `win32-x64` zip against
   the runner's own OpenSSH Server (L28 §5.3 SSH server fixture (d), scenario S16); `ssh-musl` runs S11 against an
   Alpine container.
 
 ### 5.7 CI workflows
 
-**As built (R5666).** The rows of the table are jobs of `ci.yml`, with these differences. `check` runs the
-static checks and all unit tests of a system in one job, on Linux, macOS and Windows, and the contract
-suite is a job of its own (`contract`). `e2e-web` and `e2e-electron` do not wait for `check`: a failed
-unit test used to end the job before any screen was tried. `e2e-electron` runs on the three systems, and
-the tests that need an X server or a POSIX shell are skipped where there is none. It starts Electron
-with `--no-sandbox` on Linux. A push is checked on the head of its branch, and a pull request on its merge
-ref (`refs/pull/N/merge`): the branch of a fork is not in this repository, or is another one with the same
-name (R5714).
+ADR 0206 has the reasons. `ci.yml` runs for a push to `main`, for a pull request and for a person. A
+pull request is checked on its merge ref (`refs/pull/N/merge`), because the branch of a fork is not in
+this repository, or is another one with the same name (R5714). A new commit there ends the run of the one
+before it. A run of `main` is never stopped.
+
+**What a change touches.** The job `changes` reads the files of a pull request and names areas
+(`scripts/ci/changes.ts`). Each other job asks for one. `main` and a run by hand have all of them.
+
+| Area           | Touched by                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| none           | documents in the root, `docs/` but for the folders of the next row                                                        |
+| `unit`         | `docs/spec`, `docs/research`, `docs/testing` and the other workflows, which unit tests read; and everything below         |
+| `app`          | the screens (`src/renderer`, `e2e`); and everything below                                                                 |
+| `core`         | every other path, also one that no rule knows                                                                             |
+| `package`      | the lockfile, `package.json`, patches, helpers, resources, the scripts of the packages and of the bundles, the smoke mode |
+| `dependencies` | the lockfile, every `package.json`, the audit and its exceptions                                                          |
+| all            | `ci.yml`, `.github/actions`, `scripts/ci`                                                                                 |
 
 **`.github/workflows/ci.yml`**
 
-```yaml
-on:
-  push:
-    branches: [main, 'claude/**']
-  pull_request:
-  workflow_dispatch:
-concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: true }
-```
+| Job                  | Runs on                                                 | What it does                                                                                                                                                                                         | Area      |
+| -------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| `static`             | Linux                                                   | `format:check`, `check:static` (types, lint, spec coverage), the production build; `audit:prod` for `dependencies`                                                                                   | always    |
+| `unit`               | Linux, in 3 parts                                       | every unit, property and headless test, with the sandbox and a browser                                                                                                                               | `unit`    |
+| `unit-systems`       | macOS and Windows, in 3 parts each                      | the same for the Core and the relay. The screens run in jsdom, which is the same everywhere                                                                                                          | `core`    |
+| `contract`           | Linux                                                   | the contract suite on the mock Core and the real one, and the bundle checks (L30 §10 #1)                                                                                                             | `app`     |
+| `e2e-web`            | Linux                                                   | Playwright and a11y on the mock Core, `@core-flow` tests on a real one, the app of the phone (L28 §5.1)                                                                                              | `app`     |
+| `e2e-electron`       | Linux (xvfb), macOS, Windows                            | the real app (L28 §5.6), with `--no-sandbox` on Linux. What needs an X server or a POSIX shell is skipped where there is none                                                                        | `app`     |
+| `perf`               | ubuntu-24.04                                            | L27 suite: counter gate, timing report. `perf-trend` writes the alarms, on `main` only                                                                                                               | `app`     |
+| `helpers`            | Linux                                                   | builds the programs for Linux and Windows hosts of both processors (§5.2) and tests them, also with the sanitizers                                                                                   | `core`    |
+| `helpers-systems`    | ubuntu-24.04-arm, Windows x64 and arm64                 | tests those very files on the real system                                                                                                                                                            | `core`    |
+| `helpers-macos`      | macOS                                                   | builds and tests `koda-disclaim` and the others for a Mac                                                                                                                                            | `core`    |
+| `ssh`                | Linux                                                   | checks the pins of Node, builds the `linux-x64` bundle twice, starts it on a plain Debian 11, then runs every test of hosts against the OpenSSH container, with and without the installed Core (L28) | `core`    |
+| `ssh-musl`           | Linux                                                   | the `linux-musl-x64` bundle on a plain Alpine, then the Alpine OpenSSH container: S11 with and without the installed Core, a restart of the host and an update                                       | `core`    |
+| `ssh-windows`        | Windows, for PowerShell 5 and 7                         | the OpenSSH Server of the runner, the `win32-x64` bundle, the Windows SSH leg (L28) against `localhost`                                                                                              | `core`    |
+| `host-bundles`       | Linux                                                   | builds the other six bundles with the helpers of their jobs; starts `portable` on Debian 11 with Node 24                                                                                             | `core`    |
+| `host-bundles-start` | ubuntu-24.04-arm, macOS arm64 and x64, windows-11-arm   | unpacks and starts the others where they belong (R5286)                                                                                                                                              | `core`    |
+| `package-smoke`      | macOS, Windows and ubuntu-24.04, each for x64 and arm64 | `pnpm package` for the processor of the runner, then starts the packaged app with `--smoke`, installs it and takes it away                                                                           | `package` |
+| `deb-newest-ubuntu`  | the newest Ubuntu                                       | the `deb` of ubuntu-24.04 with the restriction of user namespaces on (R5671)                                                                                                                         | `package` |
+| `ci`                 | Linux                                                   | fails unless each job above ended with success or was not needed. The one required check                                                                                                             | always    |
 
-| Job             | Runs on                                                                                                                                 | Steps                                                                                                                                                                                                                                                                                                                                                          | Gate               |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| `check`         | ubuntu-24.04                                                                                                                            | clone, pnpm install (frozen), `format:check`, `typecheck`, `lint`, `pnpm audit:prod`, `spec:coverage`                                                                                                                                                                                                                                                          | push/PR            |
-| `test`          | matrix ubuntu-24.04, macos-15, windows-2025; plus one ubuntu-24.04 leg on Node 22                                                       | Vitest `node` + `web` projects (sharded ×4 on Linux), property tests, contract suite, headless e2e                                                                                                                                                                                                                                                             | push/PR            |
-| `e2e-web`       | ubuntu-24.04                                                                                                                            | `build` and `build:web`, renderer bundle checks (L30 §10 #1), Playwright e2e + a11y (mock), `@core-flow` tests against a headless real Core, PWA mobile (L28 §5.1)                                                                                                                                                                                             | push/PR            |
-| `e2e-electron`  | ubuntu-24.04 (xvfb) on push/PR; + macos-15, windows-2025 on `main`/`claude/**`                                                          | build with test hooks, rebuild natives, `node node_modules/electron/install.js`, `xvfb-run -a pnpm e2e:electron` on Linux (L28 §5.6)                                                                                                                                                                                                                           | as stated          |
-| `ssh`           | ubuntu-24.04                                                                                                                            | build `koda-core` linux-x64 tarball (Debian 11 container), Docker OpenSSH container tests with the tarball installed (L28), B26 (L27)                                                                                                                                                                                                                          | `main`/`claude/**` |
-| `ssh-windows`   | windows-2025                                                                                                                            | enable the runner's OpenSSH Server, build `koda-winsup` and the `win32-x64` core zip, run the Windows SSH leg (L28) against `localhost`                                                                                                                                                                                                                        | `main`/`claude/**` |
-| `ssh-musl`      | ubuntu-24.04                                                                                                                            | build the `linux-musl-x64` bundle, start it on a plain Alpine, then the Alpine OpenSSH container: S11 with and without the installed Core, a restart of the host and an update                                                                                                                                                                                 | `main`/`claude/**` |
-| `host-bundles`  | ubuntu-24.04                                                                                                                            | build `linux-arm64`, `linux-musl-arm64`, `darwin-*`, `win32-arm64` and `portable` with the helpers of their jobs; start `portable` on Debian 11 with Node 24; `host-bundles-start` unpacks and starts the others on ubuntu-24.04-arm, macos-15, macos-15-intel and windows-11-arm (R5286)                                                                      | `main`/`claude/**` |
-| `helpers`       | matrix ubuntu-24.04, macos-15, windows-2025                                                                                             | build `koda-hook`, the git helper, `koda-desk`, `koda-disclaim`, `koda-winsup`, `koda-netbridge` for every host platform (§5.2); Linux builds the programs for Windows and for both processors, and `helpers-windows` (x64 and arm64) and `helpers-linux-arm` test those very files on the real system; `pnpm test:helpers`, on Linux also with the sanitizers | push, PR           |
-| `perf`          | ubuntu-24.04                                                                                                                            | L27 suite: counter gate, timing report, trend alarm                                                                                                                                                                                                                                                                                                            | `main`/`claude/**` |
-| `package-smoke` | matrix macos-15 (arm64), macos-15-intel (x64), windows-2025 (x64), windows-11-arm (arm64), ubuntu-24.04 (x64), ubuntu-24.04-arm (arm64) | `pnpm package --publish never` for the runner's architecture (signed when secrets exist, otherwise unsigned), then launch the packaged binary with `--smoke`                                                                                                                                                                                                   | `main`/`claude/**` |
-| `soak`          | ubuntu-24.04, weekly schedule                                                                                                           | L27 `W-soak` (B27)                                                                                                                                                                                                                                                                                                                                             | report only        |
+**The other workflows.** `codeql.yml` reads the app, the C programs and the workflows for security holes, in
+every pull request, on `main` and once a week. `smoke.yml` calls real vendors (L28 §5.8). `soak.yml` runs
+`W-soak` once a week (L27, B27). `integrations.yml` asks the vendors of the catalogue once a week (L16).
+
+**Rules for every workflow**, which `test/lint/ci-workflow.test.ts` holds: an action of others comes by its
+commit, with its version next to it; a workflow has no right by itself, and each job names its own and a
+time limit; a checkout leaves no token behind; a workflow that a pull request starts reads no secret, and
+writes nothing but the result of CodeQL.
 
 The runner labels are GitHub-hosted labels published at the time of writing; the M0 CI spike
 confirms each is available to the repository. If an architecture's native runner is not
@@ -563,18 +578,14 @@ compiled. A terminal module compiled on a newer Ubuntu does not load on an older
 
 Common steps:
 
-- **Checkout:** CI keeps the plain `git clone --depth 1 --branch "$REF"` step on every OS (the
-  repository uses SHA-256 object IDs and `actions/checkout` initialises a SHA-1 repository). On
-  Windows it runs in `bash` (Git for Windows). `release.yml` clones in full with tags (no
-  `--depth`), because the release notes need the history since the previous tag. The new workflows give the
-  token to git through its environment, where no other process reads it.
-- Node 24 (matches Electron 45's Node) for build jobs; the `test` job's Node 22 leg keeps the
-  `engines.node >=22` promise (R16). pnpm via `pnpm/action-setup`, pnpm store cache, Electron and
-  electron-builder caches keyed by lockfile.
-- Native rebuild cached per OS/arch/lockfile hash.
-- Every ubuntu job that starts Electron or bubblewrap first runs
-  `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0` (Ubuntu 24.04 runners restrict
-  unprivileged user namespaces). The run of the installed `deb` turns it on again.
+- **Checkout:** `actions/checkout`, without its token in the files. `release.yml` takes the whole history with
+  the tags, because the release notes need what came since the tag before.
+- **Set up:** `.github/actions/setup` has pnpm, Node 22 (the promise of `engines.node`, R16) and the
+  packages of the lockfile, with Chromium or Electron where a job asks for it. `host-bundles` starts `portable`
+  on Node 24. A job that may write lets no package run a script.
+- **Sandbox:** every Linux job that starts Electron or bubblewrap first uses `.github/actions/sandbox`. It
+  sets `kernel.apparmor_restrict_unprivileged_userns=0` (Ubuntu runners restrict unprivileged user
+  namespaces) and unloads the profile of a newer Ubuntu for `bwrap`. The run of the installed `deb` turns it on again.
 
 `--smoke` mode (main process flag, `src/main/smoke/`, test of the real packaged artifact) runs these
 steps one after the other, also after a failure, and prints one JSON report. A step that hangs or a
@@ -885,22 +896,22 @@ no date and no folder of the build computer, so one lockfile gives the same byte
 
 ## 7. Security
 
-| Threat                                      | Control                                                                                                                                                                                                                                                                        |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Tampered installer or update (signed track) | code signing on macOS/Windows; SHA-512 in feeds; publisher check                                                                                                                                                                                                               |
-| Tampered installer (unsigned track)         | HTTPS from GitHub Releases; `SHA256SUMS` signed with minisign and documented verification commands; the user's first-launch override is a deliberate, documented step                                                                                                          |
-| Spoofed "new version" notice                | notify-mode feeds are accepted only with a valid minisign signature; the download page URL is built from the repository constant, not taken from the feed                                                                                                                      |
-| Tampered Linux update                       | feed signature verified before use; downloaded SHA-512 must equal the signed feed's; AppImage signature and its trusted comment's version checked (§5.5)                                                                                                                       |
-| Tampered app files after install            | ASAR integrity fuse; `OnlyLoadAppFromAsar`; on the unsigned macOS track the ad-hoc signature detects modification but not replacement                                                                                                                                          |
-| Local code injection via env/CLI            | fuses `RunAsNode`, `NODE_OPTIONS`, `--inspect` off; DevTools off in packaged builds                                                                                                                                                                                            |
-| Supply chain                                | frozen lockfile; `onlyBuiltDependencies` allow-list for install scripts; Dependabot for security updates; `pnpm audit:prod` in `check`: a high or critical advisory in a production dependency fails, except one of the list in `scripts/audit-exceptions.json` (criterion 22) |
-| Release secrets leak                        | secrets only in the `release` environment with required reviewer; not exposed to PR workflows                                                                                                                                                                                  |
-| Crash data leaving the machine              | upload only after the user turns it on; an allow-list envelope builder (never a redactor) with a canary test; minidumps never uploaded; export is explicit, logs redacted; dumps opt-in and unredacted (§5.9)                                                                  |
-| Crash endpoint spoofing                     | the endpoint is a setting changed only from the local desktop; `https:` required; the envelope holds nothing worth stealing by design                                                                                                                                          |
-| Tampered managed runtime or host helper     | pinned SHA-256 in the build manifest inside the app; CI verifies the vendor's signed checksums before pinning; mirror checked against the same pin (§5.10)                                                                                                                     |
-| `Koda Desk.app` on a Mac host is changed    | one hash over its files, modes and signature; the Core compares it before each start of the app and starts no other one (L24b §2.6); on the signed track macOS checks the signature as well, on the unsigned one a changed app loses the permissions of the person             |
-| Remote host runs a tampered core            | pinned SHA-256 + signature verification (L24b)                                                                                                                                                                                                                                 |
-| OAuth client document altered               | `pages.yml` publishes only from `main`; CI check on `redirect_uris` (L16 owns the document and its review rules)                                                                                                                                                               |
+| Threat                                      | Control                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tampered installer or update (signed track) | code signing on macOS/Windows; SHA-512 in feeds; publisher check                                                                                                                                                                                                                                                                                                                                                 |
+| Tampered installer (unsigned track)         | HTTPS from GitHub Releases; `SHA256SUMS` signed with minisign and documented verification commands; the user's first-launch override is a deliberate, documented step                                                                                                                                                                                                                                            |
+| Spoofed "new version" notice                | notify-mode feeds are accepted only with a valid minisign signature; the download page URL is built from the repository constant, not taken from the feed                                                                                                                                                                                                                                                        |
+| Tampered Linux update                       | feed signature verified before use; downloaded SHA-512 must equal the signed feed's; AppImage signature and its trusted comment's version checked (§5.5)                                                                                                                                                                                                                                                         |
+| Tampered app files after install            | ASAR integrity fuse; `OnlyLoadAppFromAsar`; on the unsigned macOS track the ad-hoc signature detects modification but not replacement                                                                                                                                                                                                                                                                            |
+| Local code injection via env/CLI            | fuses `RunAsNode`, `NODE_OPTIONS`, `--inspect` off; DevTools off in packaged builds                                                                                                                                                                                                                                                                                                                              |
+| Supply chain                                | frozen lockfile; `onlyBuiltDependencies` allow-list for install scripts; Dependabot for new versions and security updates, actions by their commit, CodeQL over the code and the workflows; `pnpm audit:prod` in `static`, on `main` and when a change touches a package: a high or critical advisory in a production dependency fails, except one of the list in `scripts/audit-exceptions.json` (criterion 22) |
+| Release secrets leak                        | secrets only in the `release` environment with required reviewer; not exposed to PR workflows                                                                                                                                                                                                                                                                                                                    |
+| Crash data leaving the machine              | upload only after the user turns it on; an allow-list envelope builder (never a redactor) with a canary test; minidumps never uploaded; export is explicit, logs redacted; dumps opt-in and unredacted (§5.9)                                                                                                                                                                                                    |
+| Crash endpoint spoofing                     | the endpoint is a setting changed only from the local desktop; `https:` required; the envelope holds nothing worth stealing by design                                                                                                                                                                                                                                                                            |
+| Tampered managed runtime or host helper     | pinned SHA-256 in the build manifest inside the app; CI verifies the vendor's signed checksums before pinning; mirror checked against the same pin (§5.10)                                                                                                                                                                                                                                                       |
+| `Koda Desk.app` on a Mac host is changed    | one hash over its files, modes and signature; the Core compares it before each start of the app and starts no other one (L24b §2.6); on the signed track macOS checks the signature as well, on the unsigned one a changed app loses the permissions of the person                                                                                                                                               |
+| Remote host runs a tampered core            | pinned SHA-256 + signature verification (L24b)                                                                                                                                                                                                                                                                                                                                                                   |
+| OAuth client document altered               | `pages.yml` publishes only from `main`; CI check on `redirect_uris` (L16 owns the document and its review rules)                                                                                                                                                                                                                                                                                                 |
 
 ## 8. Performance
 
@@ -928,8 +939,8 @@ View type changes (R18): `UpdateState` as in §3 (adds `mode` and `pageUrl`, rep
 
 Criteria without a tag run on `linux-ci` (L28 §1).
 
-1. `ci.yml` triggers on pushes to `main` and `claude/**`, on pull requests and on
-   `workflow_dispatch` (parsed by a test, L28 AC13).
+1. `ci.yml` triggers on pushes to `main`, on pull requests and on `workflow_dispatch` (parsed by a
+   test, L28 AC13).
 2. `package-smoke` passes on each of the six runner/architecture pairs: Core boots, `sqlite-vec`
    KNN returns a row, `node-pty` echoes, driver process loads, each helper answers its stub, report
    exits 0 in ≤ 60 s `[macos-ci]` `[windows-ci]`.
@@ -982,7 +993,7 @@ ready`; a feed with a wrong SHA-512 ends in `error` and nothing is installed; a 
     `managed-runtimes.json` or Node's `SHASUMS256.txt` signature does not verify; the build
     manifest lists `managedRuntimes` and `hostHelpers` for every platform of §5.6 and §5.2.
 18. Each `koda-core` bundle of §5.6 (`linux-musl-x64` and `win32-x64` included) passes S11 in its
-    CI job (`host-bundle`, `ssh-musl`, `ssh-windows`) or, where CI has no host behind SSH, starts on its
+    CI job (`ssh`, `ssh-musl`, `ssh-windows`) or, where CI has no host behind SSH, starts on its
     own system (`host-bundles-start`, R5286) `[windows-ci]`; the `portable` bundle starts on Node
     24 with no native module present.
 19. A release dry-run without a native runner for one architecture publishes that artifact with
@@ -994,7 +1005,7 @@ ready`; a feed with a wrong SHA-512 ends in `error` and nothing is installed; a 
     `wipeData: true`, prints its steps and exits within 60 s, and a forced timeout makes the script
     report the data folder left in place `[windows-ci]`.
 21. Installer artifacts above 200 MB fail the job.
-22. `pnpm audit:prod` with a high or critical advisory fails `check`. A registry that does not answer
+22. `pnpm audit:prod` with a high or critical advisory fails `static`. A registry that does not answer
     three times fails it too, with another message (R5269). An exception names one advisory, one
     package, one dependency path, the reason and a last day at most 90 days away. The same advisory on
     another path fails, and so does an exception that is over or matches nothing (R5270).

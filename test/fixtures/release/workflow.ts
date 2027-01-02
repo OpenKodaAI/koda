@@ -202,7 +202,8 @@ async function runJob(run: JobRun) {
       Object.entries(step.with).map(([key, text]) => [key, filled(contexts, text)]),
     );
     try {
-      if (step.name === 'Check out') cpSync(run.checkout, folder, { recursive: true });
+      if (step.uses?.startsWith('actions/checkout@'))
+        cpSync(run.checkout, folder, { recursive: true });
       else if (step.uses?.startsWith('actions/upload-artifact@')) {
         const count = upload(store, folder, given['name'] ?? '', given['path'] ?? '');
         if (count === 0 && given['if-no-files-found'] === 'error') throw new Error('No files');

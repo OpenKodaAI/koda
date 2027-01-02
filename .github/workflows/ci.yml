@@ -1,150 +1,151 @@
+# What a change has to pass (L28 §5.9, L29 §5.7). The job `ci` at the end is the one that `main` asks
+# for: it is green when every other gate is. A pull request runs the jobs that its files can break
+# (`scripts/ci/changes.ts`), and `main` runs them all.
 name: CI
 
 on:
   push:
-    branches: [main, 'claude/**']
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
+# A new commit ends the run of the one before it in a pull request. A run of `main` is never stopped.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  check:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      unit: ${{ steps.changes.outputs.unit }}
+      app: ${{ steps.changes.outputs.app }}
+      core: ${{ steps.changes.outputs.core }}
+      package: ${{ steps.changes.outputs.package }}
+      dependencies: ${{ steps.changes.outputs.dependencies }}
+    steps:
+      # A pull request is checked as it would be merged, also one from a fork. The commit before tells
+      # what it changes.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - id: changes
+        run: node --experimental-strip-types --no-warnings scripts/ci/changes.ts
+
+  # What needs no run of the app: format, types, lint, the links between spec and tests, known holes in
+  # what Koda ships, and the production build.
+  static:
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &setup
+        uses: ./.github/actions/setup
+      - run: pnpm format:check
+      - run: pnpm check:static
+      # An advisory of today is not the fault of a change that touches no package.
+      - if: needs.changes.outputs.dependencies == 'true'
+        run: pnpm audit:prod
+      - run: pnpm build
+
+  # Every unit test, on Linux. A sandbox or a browser that does not start fails here (L09 AC 26, L23).
+  unit:
+    name: unit (ubuntu-latest, ${{ matrix.shard }}/3)
+    needs: changes
+    if: needs.changes.outputs.unit == 'true'
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        shell: bash
+        shard: [1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
     steps:
-      # A plain clone instead of actions/checkout: this repository uses SHA-256 object ids, and
-      # checkout@v4 initialises a SHA-1 repository before fetching, which the server rejects.
-      - name: Check out
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # In the environment, because every program can read the arguments of another.
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The change as it would be merged: the branch of a fork is not in this repository.
-            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
-            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
-            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
-            git checkout -q FETCH_HEAD
-          else
-            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - *checkout
+      - &setup-chromium
+        uses: ./.github/actions/setup
         with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # L09 AC 26/45 run against the real sandbox (bubblewrap + socat). Ubuntu 23.10+ restricts
-      # unprivileged user namespaces through AppArmor; the runner lifts it for the tests (the
-      # documented user fix, L09 §5.10). The library's seccomp helper makes a second, nested user
-      # namespace inside bubblewrap's: where an AppArmor profile admits bubblewrap but strips
-      # its children's capabilities (`bwrap-userns-restrict`), that one is refused and the probe
-      # reports `userns_restricted`. The profile is unloaded when present; the state is printed.
-      - if: matrix.os == 'ubuntu-latest'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y bubblewrap socat minisign
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-          profile=/etc/apparmor.d/bwrap-userns-restrict
-          if [ -f "$profile" ]; then sudo apparmor_parser -R "$profile" && echo "unloaded $profile"; fi
-          sysctl kernel.apparmor_restrict_unprivileged_userns kernel.apparmor_restrict_unprivileged_unconfined || true
-          ls /etc/apparmor.d | grep -i -E 'bwrap|userns' || echo "no bwrap AppArmor profile file"
-          bwrap --version
-          sudo aa-status 2>/dev/null | grep -i bwrap || echo "no bwrap AppArmor profile loaded"
-      - if: matrix.os == 'ubuntu-latest'
-        run: pnpm format:check
-      # The tests of computer use drive a real browser (L23). Without it they would be skipped.
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm check
+          chromium: true
+      - uses: ./.github/actions/sandbox
+        with:
+          packages: minisign
+      - run: pnpm test --shard ${{ matrix.shard }}/3
         env:
           KODA_REQUIRE_CHROMIUM: '1'
-          # sandbox.posix.test.ts appends the probe outcome here (next step).
-          KODA_SANDBOX_REPORT: ${{ runner.temp }}/koda-sandbox.jsonl
-      # In one run PowerShell stopped starting halfway, and nothing in the log said why. The tests
-      # of Windows hosts need it here.
-      - name: What the runner looks like after a failure
-        if: failure() && matrix.os == 'ubuntu-latest'
-        run: |
-          pwsh -NoProfile -Command "'PowerShell starts'" || echo "PowerShell ended with $?"
-          free -m; df -h / /tmp /dev/shm; ulimit -a
-          cat /proc/sys/fs/inotify/max_user_instances
-          ls -ld /tmp /tmp/.dotnet* ~/.cache/powershell/* || true
-          ps -eo pid,ppid,etimes,rss,nlwp,args --sort=-rss | cut -c1-160 | head -40
-      # The real-sandbox suites skip where the probe is not `active` (L09 §5.10 fails closed
-      # there). Say which, on the job page and in its summary, so a skip never passes for a proof.
-      - name: Real sandbox suite ran or skipped
-        if: always() && matrix.os != 'windows-latest'
-        env:
-          REPORT: ${{ runner.temp }}/koda-sandbox.jsonl
-          OS: ${{ matrix.os }}
-        run: |
-          if [ ! -s "$REPORT" ]; then
-            echo "::error title=Real sandbox::no probe report: sandbox.posix.test.ts did not run"
-            exit 1
-          fi
-          line=$(tail -n 1 "$REPORT")
-          if printf '%s' "$line" | grep -q '"status":"active"'; then
-            msg="RAN against the real sandbox: $line"
-            echo "::notice title=Real sandbox ($OS)::$msg"
-          else
-            msg="SKIPPED, the probe is not active (execute fails closed): $line"
-            echo "::warning title=Real sandbox ($OS)::$msg"
-          fi
-          printf '### Real sandbox (%s)\n\n%s\n' "$OS" "$msg" >> "$GITHUB_STEP_SUMMARY"
-      - run: pnpm build
 
-  # The screens in a browser: the web build on the mock Core and on a real one, and the PWA of a phone
-  # (L28 §5.1). A job of its own, so a failed unit test does not hide what the screens do.
-  e2e-web:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    defaults:
-      run:
-        shell: bash
+  # The Core on the other systems. The screens run in jsdom, which is the same on all of them.
+  unit-systems:
+    name: unit (${{ matrix.os }}, ${{ matrix.shard }}/3)
+    needs: changes
+    if: needs.changes.outputs.core == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+        shard: [1, 2, 3]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    permissions:
+      contents: read
     steps:
-      - name: Check out
+      - *checkout
+      - *setup-chromium
+      - run: pnpm exec vitest run --project node --project relay --shard ${{ matrix.shard }}/3
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # In the environment, because every program can read the arguments of another.
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The change as it would be merged: the branch of a fork is not in this repository.
-            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
-            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
-            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
-            git checkout -q FETCH_HEAD
-          else
-            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+          KODA_REQUIRE_CHROMIUM: '1'
+
+  # The mock Core and a real headless Core must agree (L28 §5.4, L30 §10 #1-2). The reporter fails the
+  # run when a procedure has no answer on a side that serves it.
+  contract:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - *setup
+      - run: pnpm test:contract:real --reporter=default --reporter=./test/contract/matrix-reporter.ts
+
+  # The screens in a browser: on the mock Core, on a real one, and the app of the phone (L28 §5.1).
+  e2e-web:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - *setup-chromium
       # The clipboard belongs to the person only where there is a window.
       - run: xvfb-run -a pnpm exec vitest run --project node src/core/computer/browser/clipboard.chromium.test.ts
         env:
           KODA_REQUIRE_CHROMIUM: '1'
       - run: pnpm e2e
-      - name: Core flows against a headless real Core (L28 AC 4, 21)
-        run: pnpm e2e:core-flows
+      - run: pnpm e2e:core-flows
       - run: pnpm e2e:pwa
       # It packs the page that was built for the line above.
       - run: pnpm build:relay --out out/relay
@@ -152,230 +153,106 @@ jobs:
         if: failure()
         run: find test-results -name error-context.md -exec tail -n 200 {} +
 
-  # The real app: main, the Core in its process and the window (L28 §5.6). The Electron binary
-  # downloads on first use; Linux needs a virtual display.
+  # The real app: main, the Core in its process and the window (L28 §5.6).
   e2e-electron:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
-    defaults:
-      run:
-        shell: bash
+    timeout-minutes: 45
+    permissions:
+      contents: read
     steps:
-      - name: Check out
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # In the environment, because every program can read the arguments of another.
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The change as it would be merged: the branch of a fork is not in this repository.
-            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
-            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
-            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
-            git checkout -q FETCH_HEAD
-          else
-            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - *checkout
+      - uses: ./.github/actions/setup
         with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: node node_modules/electron/install.js
-      - if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y bubblewrap socat
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-          profile=/etc/apparmor.d/bwrap-userns-restrict
-          if [ -f "$profile" ]; then sudo apparmor_parser -R "$profile"; fi
-      - if: runner.os == 'Linux'
-        run: xvfb-run -a pnpm e2e:electron
-      - if: runner.os != 'Linux'
-        run: pnpm e2e:electron
+          electron: true
+      - uses: ./.github/actions/sandbox
+      - run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} pnpm e2e:electron
       - name: What the window showed where a test failed
         if: failure()
         run: find test-results-electron -name error-context.md -exec tail -n 200 {} +
 
-  # Contract suite (L28 §5.4, L30 §10 #1-2): the mock Core and a real headless Core over dev
-  # attach must agree, and the built renderer bundles must pass the sentinel and Zod checks.
-  contract:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        shell: bash
+  # The budgets of L27 §5.2. A counter over its budget fails the job. A time never does: it goes to
+  # the page of the job and to the history, which a cache carries from run to run.
+  perf:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
     steps:
-      - name: Check out
+      - *checkout
+      - uses: ./.github/actions/setup
+        with:
+          cache: false
+          electron: true
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: perf-history.json
+          key: perf-history-${{ github.run_id }}
+          restore-keys: perf-history-
+      - run: pnpm perf --runner ci-linux --history perf-history.json
+      - if: always() && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: perf-history.json
+          key: perf-history-${{ github.run_id }}-${{ github.run_attempt }}
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: perf
+          path: test-results/perf
+
+  # One issue for each time that became worse on `main` (L27 §5.4). It is the only job here that may
+  # write, so it runs one program and nothing of the app.
+  perf-trend:
+    needs: perf
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - *checkout
+      - uses: ./.github/actions/setup
+        with:
+          scripts: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: perf
+          path: test-results/perf
+      - run: node --experimental-strip-types --no-warnings perf/issues.ts
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          # In the environment, because every program can read the arguments of another.
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The change as it would be merged: the branch of a fork is not in this repository.
-            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
-            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
-            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
-            git checkout -q FETCH_HEAD
-          else
-            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm contract:top-commands --check
-      # Mock leg alone, then both legs: `test:contract:real` builds the Core with `--mode test`,
-      # so the spawned Core honours KODA_TEST_PROVIDER_BASE and the providers, catalogue and
-      # model-policy suites run their network cases against the fake provider server (L28 §5.3).
-      # The reporter fails the run when a procedure has no answer on a leg that serves it.
-      - run: pnpm test:contract
-      - run: pnpm test:contract:real --reporter=default --reporter=./test/contract/matrix-reporter.ts
+          GH_REPO: ${{ github.repository }}
 
-  # Remote hosts against OpenSSH in a container without a network (L28 §5.3 (b), R4469). The image
-  # comes from `test/ssh-container/Dockerfile`; without Docker the job fails.
-  ssh:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Check out
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # In the environment, because every program can read the arguments of another.
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The change as it would be merged: the branch of a fork is not in this repository.
-            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
-            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
-            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
-            git checkout -q FETCH_HEAD
-          else
-            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # The sandbox of a host makes user namespaces inside the container, as in the job `check`.
-      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      # The installer brings the real helpers to the container.
-      - run: |
-          sudo apt-get update
-          sudo apt-get install -y musl-tools
-          node scripts/helpers.mjs linux-x64
-      - run: pnpm test:ssh
-        env:
-          # The container with an init needs `--privileged`. The machine ends with the job (R4488).
-          KODA_SSH_PRIVILEGED: '1'
-
-  # Remote hosts against the OpenSSH Server of the runner, once for each default shell
-  # (L28 §5.3 (d)).
-  ssh-windows:
-    needs: helpers
-    strategy:
-      fail-fast: false
-      matrix:
-        shell: [powershell, pwsh]
-    runs-on: windows-latest
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Check out
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # In the environment, because every program can read the arguments of another.
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The change as it would be merged: the branch of a fork is not in this repository.
-            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
-            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
-            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
-            git checkout -q FETCH_HEAD
-          else
-            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - uses: actions/download-artifact@v4
-        with:
-          name: helpers
-          path: out/helpers
-      # The Core for a Windows host, built where its packages are (L29 §5.6).
-      - run: pnpm build
-      - run: pnpm bundle:host win32-x64
-      - shell: pwsh
-        run: ./test/ssh-windows/setup.ps1 -Report "$env:RUNNER_TEMP/koda-ssh-windows.json" -Shell ${{ matrix.shell }}
-      - run: pnpm test:ssh:windows
-        env:
-          KODA_SSH_WINDOWS: ${{ runner.temp }}/koda-ssh-windows.json
-          KODA_REQUIRE_HOST_BUNDLE: '1'
-
-  # The C programs that Koda puts on a host (L29 §5.2). Linux builds them all. Windows tests the very
-  # files that Linux built, because a release takes them from there.
+  # The C programs that Koda puts on a host (L29 §5.2). Linux builds them all, and the jobs after this
+  # one take the very files, because a release takes them from there.
   helpers:
+    needs: changes
+    if: needs.changes.outputs.core == 'true'
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        shell: bash
+    timeout-minutes: 30
+    permissions:
+      contents: read
     steps:
-      - name: Check out
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # In the environment, because every program can read the arguments of another.
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The change as it would be merged: the branch of a fork is not in this repository.
-            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
-            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
-            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
-            git checkout -q FETCH_HEAD
-          else
-            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - *checkout
+      - *setup
+      - uses: ./.github/actions/sandbox
         with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: |
-          sudo apt-get update
-          sudo apt-get install -y musl-tools gcc-mingw-w64-x86-64 bubblewrap xvfb xterm
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          packages: musl-tools gcc-mingw-w64-x86-64 xvfb xterm
       - run: pnpm helpers linux-x64 --sanitize --test
         env:
           KODA_REQUIRE_X11: '1'
       # The compiler for the ARM programs (R5280). The script checks its hash before it runs.
-      - uses: actions/cache@v4
+      - &zig
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: out/tools
           key: zig-${{ hashFiles('scripts/zig.json') }}
@@ -386,117 +263,155 @@ jobs:
       - run: pnpm exec vitest run --project node src/core/api/compose/m10-host-cli
         env:
           KODA_REQUIRE_HELPERS: '1'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: helpers
           path: out/helpers
           if-no-files-found: error
 
-  # The Core for hosts (L29 §5.6): built twice from one commit, then started on the oldest system
-  # that it serves, as a plain user and without a network.
-  host-bundle:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        shell: bash
+  # The same files on the systems that they are for.
+  helpers-systems:
+    needs: helpers
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04-arm, windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
     steps:
-      - name: Check out
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # In the environment, because every program can read the arguments of another.
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The change as it would be merged: the branch of a fork is not in this repository.
-            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
-            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
-            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
-            git checkout -q FETCH_HEAD
-          else
-            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - *checkout
+      - *setup
+      - &helpers
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          name: helpers
+          path: out/helpers
+      - uses: ./.github/actions/sandbox
+        with:
+          packages: xvfb xterm
+      # An artifact forgets who may run a file.
+      - if: runner.os == 'Linux'
+        run: chmod +x out/helpers/linux-arm64/*
+      - name: Close what a new Windows puts over the whole screen
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          # "Let's finish setting up your device" covers the window of the tests and takes its clicks.
+          $asks = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement'
+          New-Item -Path $asks -Force | Out-Null
+          Set-ItemProperty -Path $asks -Name ScoobeSystemSettingEnabled -Value 0 -Type DWord
+          Stop-Process -Name WWAHost -Force -ErrorAction SilentlyContinue
+      # Without a desktop these tests fail, and do not only stay out.
+      - run: pnpm exec vitest run --project helpers
+        env:
+          KODA_REQUIRE_X11: ${{ runner.os == 'Linux' && '1' || '' }}
+          KODA_REQUIRE_DESKTOP: ${{ runner.os == 'Windows' && '1' || '' }}
+
+  # Only a Mac has the compiler of Apple, and the responsible process of L23 §5.11.
+  helpers-macos:
+    needs: changes
+    if: needs.changes.outputs.core == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - *setup
+      - run: pnpm helpers darwin-arm64 darwin-x64
+      # The folder of a Mac for temporary files is too long for the name of a socket.
+      - run: pnpm exec vitest run --project helpers
+        env:
+          TMPDIR: /private/tmp
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: helpers-macos
+          path: out/helpers
+          if-no-files-found: error
+
+  # Remote hosts against OpenSSH in a container without a network (L28 §5.3 (b), R4469), with the Core
+  # that a release brings to them (L29 §5.6). That Core is built twice from one commit, and starts on
+  # the oldest system that it serves.
+  ssh:
+    needs: changes
+    if: needs.changes.outputs.core == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - *setup
+      # The servers of a run start in the sandbox of the host, and its container uses this kernel.
+      - uses: ./.github/actions/sandbox
+        with:
+          packages: musl-tools
       # The pins of Node against the list that its project signed (L29 §5.10).
       - run: node --experimental-strip-types --no-warnings scripts/package/publish/index.ts node-pins
+      - run: pnpm helpers linux-x64
       - run: pnpm build
       - run: pnpm bundle:host linux-x64
-      - run: |
+      - name: The second bundle is the same file
+        run: |
           cp out/host/linux-x64.json "$RUNNER_TEMP/first.json"
           rm -rf out/host/natives
           pnpm bundle:host linux-x64
           cmp out/host/linux-x64.json "$RUNNER_TEMP/first.json"
       - run: scripts/host-bundle/smoke.sh out/host/koda-core-*-linux-x64.tar.gz
-      # The servers of a run start in the sandbox of the host, and its container uses this kernel. A
-      # profile of the runner for `/usr/bin/bwrap` counts inside the container too (see `check`).
-      - run: |
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-          profile=/etc/apparmor.d/bwrap-userns-restrict
-          if [ -f "$profile" ]; then sudo apparmor_parser -R "$profile" && echo "unloaded $profile"; fi
-      # The same bundle on a host behind OpenSSH: a run, a restart of the host and an update. Then an
-      # npm server with the Node that the bundle was made with.
-      - run: >-
-          pnpm exec vitest run --project ssh --maxWorkers=1
-          src/core/api/compose/m10-core.ssh.ts src/core/api/compose/m10-host-runtimes.ssh.ts
-          src/core/api/compose/m10-credentials.ssh.ts src/core/api/compose/m10-delegate.ssh.ts
+      - run: pnpm test:ssh
         env:
           KODA_REQUIRE_HOST_BUNDLE: '1'
+          # The container with an init needs `--privileged`. The machine ends with the job (R4488).
+          KODA_SSH_PRIVILEGED: '1'
 
-  # The same Core for a host with musl (L29 AC 18): the tests of the job `host-bundle` again, with
-  # Alpine behind OpenSSH.
+  # The same for a host with musl (L29 AC 18), with Alpine behind OpenSSH.
   ssh-musl:
+    needs: changes
+    if: needs.changes.outputs.core == 'true'
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        shell: bash
+    timeout-minutes: 45
+    permissions:
+      contents: read
     steps:
-      - name: Check out
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # In the environment, because every program can read the arguments of another.
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The change as it would be merged: the branch of a fork is not in this repository.
-            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
-            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
-            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
-            git checkout -q FETCH_HEAD
-          else
-            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - uses: actions/cache@v4
-        with:
-          path: out/tools
-          key: zig-${{ hashFiles('scripts/zig.json') }}
+      - *checkout
+      - *setup
+      - uses: ./.github/actions/sandbox
+      - *zig
       - run: pnpm build
       - run: pnpm bundle:host linux-musl-x64
       - run: scripts/host-bundle/smoke.sh out/host/koda-core-*-linux-musl-x64.tar.gz
-      # The sandbox of the host, as in the job `host-bundle`.
-      - run: |
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-          profile=/etc/apparmor.d/bwrap-userns-restrict
-          if [ -f "$profile" ]; then sudo apparmor_parser -R "$profile" && echo "unloaded $profile"; fi
       - run: >-
-          pnpm exec vitest run --project ssh --maxWorkers=1
-          test/ssh-container src/core/api/compose/m10-host.ssh.ts
-          src/core/api/compose/m10-core.ssh.ts
+          pnpm test:ssh
+          test/ssh-container src/core/api/compose/m10-host.ssh.ts src/core/api/compose/m10-core.ssh.ts
         env:
           KODA_HOST_TARGET: linux-musl-x64
+          KODA_REQUIRE_HOST_BUNDLE: '1'
+
+  # Against the OpenSSH Server of the runner, once for each default shell (L28 §5.3 (d)).
+  ssh-windows:
+    needs: helpers
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - *setup
+      - *helpers
+      # The Core for a Windows host, built where its packages are (L29 §5.6).
+      - run: pnpm build
+      - run: pnpm bundle:host win32-x64
+      - shell: pwsh
+        run: ./test/ssh-windows/setup.ps1 -Report "$env:RUNNER_TEMP/koda-ssh-windows.json" -Shell ${{ matrix.shell }}
+      - run: pnpm test:ssh:windows
+        env:
+          KODA_SSH_WINDOWS: ${{ runner.temp }}/koda-ssh-windows.json
           KODA_REQUIRE_HOST_BUNDLE: '1'
 
   # The Cores for the other systems (L29 §5.6). One Linux computer builds them all, and
@@ -504,39 +419,16 @@ jobs:
   host-bundles:
     needs: [helpers, helpers-macos]
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        shell: bash
+    timeout-minutes: 30
+    permissions:
+      contents: read
     steps:
-      - name: Check out
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # In the environment, because every program can read the arguments of another.
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The change as it would be merged: the branch of a fork is not in this repository.
-            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
-            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
-            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
-            git checkout -q FETCH_HEAD
-          else
-            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - uses: actions/cache@v4
-        with:
-          path: out/tools
-          key: zig-${{ hashFiles('scripts/zig.json') }}
-      # `koda-winsup` and `koda-disclaim` go into the bundles. An artifact forgets who may run a file.
-      - uses: actions/download-artifact@v4
+      - *checkout
+      - *setup
+      - *zig
+      # Every host gets its helpers, so they come from the jobs that built them.
+      - &all-helpers
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: helpers*
           path: out/helpers
@@ -545,11 +437,12 @@ jobs:
       - run: >-
           pnpm bundle:host linux-arm64 linux-musl-arm64 darwin-arm64 darwin-x64 win32-arm64 portable
       # `portable` runs on the Node of the host, which has to be of the pinned major version.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+          package-manager-cache: false
       - run: scripts/host-bundle/smoke.sh out/host/koda-core-*-portable.tar.gz "$(which node)"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: host-bundles
           path: out/host/koda-core-*
@@ -558,6 +451,7 @@ jobs:
           if-no-files-found: error
 
   host-bundles-start:
+    name: host-bundles-start (${{ matrix.target }})
     needs: host-bundles
     strategy:
       fail-fast: false
@@ -569,28 +463,12 @@ jobs:
           - { os: macos-15-intel, target: darwin-x64, file: darwin-x64.tar.gz }
           - { os: windows-11-arm, target: win32-arm64, file: win32-arm64.zip }
     runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        shell: bash
+    timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
-      - name: Check out
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # In the environment, because every program can read the arguments of another.
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The change as it would be merged: the branch of a fork is not in this repository.
-            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
-            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
-            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
-            git checkout -q FETCH_HEAD
-          else
-            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-      - uses: actions/download-artifact@v4
+      - *checkout
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: host-bundles
           path: out/host
@@ -599,148 +477,11 @@ jobs:
       - if: runner.os != 'Linux'
         run: sh scripts/host-bundle/start.sh out/host/koda-core-*-${{ matrix.file }} ${{ matrix.target }}
 
-  # The programs for ARM hosts were made on x64 (R5280), so here they run on the real processor.
-  helpers-linux-arm:
-    needs: helpers
-    runs-on: ubuntu-24.04-arm
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Check out
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # In the environment, because every program can read the arguments of another.
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The change as it would be merged: the branch of a fork is not in this repository.
-            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
-            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
-            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
-            git checkout -q FETCH_HEAD
-          else
-            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - uses: actions/download-artifact@v4
-        with:
-          name: helpers
-          path: out/helpers
-      - run: |
-          chmod +x out/helpers/linux-arm64/*
-          sudo apt-get update
-          sudo apt-get install -y bubblewrap xvfb xterm
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - run: pnpm exec vitest run --project helpers
-        env:
-          KODA_REQUIRE_X11: '1'
-
-  helpers-windows:
-    needs: helpers
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, windows-11-arm]
-    runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Check out
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # In the environment, because every program can read the arguments of another.
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The change as it would be merged: the branch of a fork is not in this repository.
-            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
-            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
-            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
-            git checkout -q FETCH_HEAD
-          else
-            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - uses: actions/download-artifact@v4
-        with:
-          name: helpers
-          path: out/helpers
-      - name: Close what a new Windows puts over the whole screen
-        shell: pwsh
-        run: |
-          # "Let's finish setting up your device" covers the window of the tests and takes its clicks.
-          $asks = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement'
-          New-Item -Path $asks -Force | Out-Null
-          Set-ItemProperty -Path $asks -Name ScoobeSystemSettingEnabled -Value 0 -Type DWord
-          Stop-Process -Name WWAHost -Force -ErrorAction SilentlyContinue
-      - run: pnpm exec vitest run --project helpers
-        env:
-          # Without a desktop the tests of `koda-desk.exe` fail here, and do not only stay out.
-          KODA_REQUIRE_DESKTOP: '1'
-
-  # Only a Mac has the compiler of Apple, and the responsible process of L23 §5.11.
-  helpers-macos:
-    runs-on: macos-latest
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Check out
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # In the environment, because every program can read the arguments of another.
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The change as it would be merged: the branch of a fork is not in this repository.
-            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
-            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
-            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
-            git checkout -q FETCH_HEAD
-          else
-            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm helpers darwin-arm64 darwin-x64
-      # The folder of a Mac for temporary files is too long for the name of a socket.
-      - run: pnpm exec vitest run --project helpers
-        env:
-          TMPDIR: /private/tmp
-      - uses: actions/upload-artifact@v4
-        with:
-          name: helpers-macos
-          path: out/helpers
-          if-no-files-found: error
-
   # The packaged app on the six systems that Koda ships for (L29 §5.7). A cross build has no native
-  # modules of the other processor, so each one is packed where it runs. Never on a pull request:
-  # it takes long, and the branches of the project have it already.
+  # modules of the other processor, so each one is packed where it runs.
   package-smoke:
-    if: github.event_name == 'push'
-    needs: [helpers, helpers-macos]
+    needs: [changes, helpers, helpers-macos]
+    if: needs.changes.outputs.package == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -753,53 +494,22 @@ jobs:
           - ubuntu-24.04-arm
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
-    defaults:
-      run:
-        shell: bash
+    permissions:
+      contents: read
     steps:
-      - name: Check out
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # In the environment, because every program can read the arguments of another.
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The change as it would be merged: the branch of a fork is not in this repository.
-            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
-            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
-            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
-            git checkout -q FETCH_HEAD
-          else
-            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-      - uses: pnpm/action-setup@v4
-      # Without the cache of pnpm: it carries what another job compiled, and that job may run on a newer
-      # Ubuntu, whose C library this one does not have.
-      - uses: actions/setup-node@v4
+      - *checkout
+      - uses: ./.github/actions/setup
         with:
-          node-version: 22
-      - run: pnpm install --frozen-lockfile
-      # Every package carries the helpers of every host, so they come from the job that built them.
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: helpers*
-          path: out/helpers
-          merge-multiple: true
+          cache: false
+      - *all-helpers
       # Without the profile of the .deb, Ubuntu gives no user namespace to Chromium or to `bwrap`.
-      - if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb bubblewrap socat
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - uses: ./.github/actions/sandbox
+        with:
+          packages: xvfb
       - run: pnpm package
-      - if: runner.os == 'Linux'
-        run: xvfb-run -a pnpm package:smoke --report smoke.json
-      - if: runner.os != 'Linux'
-        run: pnpm package:smoke --report smoke.json
+      - run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} pnpm package:smoke --report smoke.json
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package-smoke-${{ matrix.os }}
           path: smoke.json
@@ -812,7 +522,7 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
           xvfb-run -a pnpm package:smoke --no-installers --installed /opt/Koda --confined
       - if: matrix.os == 'ubuntu-24.04'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: deb-x64
           path: release/Koda-*.deb
@@ -824,79 +534,26 @@ jobs:
         run: |
           mkdir -p ~/.config/autostart
           printf '[Desktop Entry]\nType=Application\nName=Koda\nExec=/opt/Koda/koda --hidden\n' > ~/.config/autostart/dev.koda.app.desktop
-          time sudo apt-get remove -y koda
+          sudo apt-get remove -y koda
           test ! -e ~/.config/autostart/dev.koda.app.desktop
           test ! -e /opt/Koda/koda
-
       # L29 AC 20 [windows-ci]: whole with a real Koda, and told when Koda does not end.
-      # Windows PowerShell and not pwsh: only it writes a program with Add-Type.
       - if: runner.os == 'Windows'
         shell: powershell
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $setup = (Get-ChildItem release/Koda-Setup-*.exe)[0].FullName
-          $home2 = "$env:LOCALAPPDATA\Programs\Koda"; $data = "$env:APPDATA\Koda"
-          $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-          function Install {
-            Start-Process $setup '/S' -Wait
-            New-Item -ItemType Directory -Force $data | Out-Null; Set-Content "$data\canary.txt" 'x'
-            Set-ItemProperty $run 'dev.koda.app' "`"$home2\Koda.exe`" --hidden"
-            schtasks /Create /TN '\Koda\Wake' /TR 'cmd /c exit' /SC ONCE /ST 23:59 /F | Out-Null
-            New-Item -Force 'HKCU:\Software\Classes\koda\shell\open\command' -Value "`"$home2\Koda.exe`" `"%1`"" | Out-Null
-          }
-          function Remove($flag, $code, $keeps) {
-            # `_?=` keeps the uninstaller in its place, so that the wait is for the real one.
-            $p = Start-Process "$home2\Uninstall Koda.exe" "/S $flag _?=$home2" -Wait -PassThru
-            if ($p.ExitCode -ne $code) { throw "exit $($p.ExitCode), not $code" }
-            if (Test-Path "$home2\Koda.exe") { throw 'the program is still there' }
-            if ((Test-Path "$data\canary.txt") -ne $keeps) { throw "data kept: not $keeps" }
-            if (Get-ScheduledTask -TaskPath '\Koda\' -TaskName Wake -ErrorAction SilentlyContinue) { throw 'the task is still there' }
-            if ((Get-ItemProperty $run).'dev.koda.app') { throw 'the login item is still there' }
-            if (Test-Path 'HKCU:\Software\Classes\koda') { throw 'koda:// is still there' }
-          }
-          Install; Remove '' 0 $true
-          Install; Remove '--wipe-data' 0 $false
-          # A program in its place that never ends: after 70 s the data is still there, and it says so (2).
-          Install
-          Remove-Item "$home2\Koda.exe"
-          Add-Type -OutputType WindowsApplication -OutputAssembly "$home2\Koda.exe" -TypeDefinition 'class P { static void Main() { System.Threading.Thread.Sleep(600000); } }'
-          Remove '--wipe-data' 2 $true
+        run: ./scripts/package/windows/remove-test.ps1
 
   # Ubuntu 26.04 has a profile of its own for `/usr/bin/bwrap` (R5671). The package was built on the older
   # one, whose C library both have.
   deb-newest-ubuntu:
-    if: github.event_name == 'push'
     needs: package-smoke
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    defaults:
-      run:
-        shell: bash
+    permissions:
+      contents: read
     steps:
-      - name: Check out
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # In the environment, because every program can read the arguments of another.
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The change as it would be merged: the branch of a fork is not in this repository.
-            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
-            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
-            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
-            git checkout -q FETCH_HEAD
-          else
-            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - uses: actions/download-artifact@v4
+      - *checkout
+      - *setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: deb-x64
           path: release
@@ -908,140 +565,35 @@ jobs:
           test -e /etc/apparmor.d/bwrap-userns-restrict
           xvfb-run -a pnpm package:smoke --no-installers --installed /opt/Koda --confined
 
-  # Real-provider smoke (L28 §5.8): opt-in, manual runs only, with repository secrets; never on
-  # pull requests (forks get no secrets) and never on push.
-  smoke:
-    if: github.event_name == 'workflow_dispatch'
+  # The one check that the rule for `main` asks for (docs/release.md). A job that the change did not need
+  # is skipped, and any other end than that or success fails this one.
+  ci:
+    if: always()
+    needs:
+      - changes
+      - static
+      - unit
+      - unit-systems
+      - contract
+      - e2e-web
+      - e2e-electron
+      - perf
+      - helpers
+      - helpers-systems
+      - helpers-macos
+      - ssh
+      - ssh-musl
+      - ssh-windows
+      - host-bundles
+      - host-bundles-start
+      - package-smoke
+      - deb-newest-ubuntu
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        shell: bash
+    timeout-minutes: 5
+    permissions: {}
     steps:
-      - name: Check out
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - env:
+          JOBS: ${{ toJSON(needs) }}
         run: |
-          # In the environment, because every program can read the arguments of another.
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The change as it would be merged: the branch of a fork is not in this repository.
-            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
-            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
-            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
-            git checkout -q FETCH_HEAD
-          else
-            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm test:smoke
-        env:
-          KODA_SMOKE_ANTHROPIC_KEY: ${{ secrets.KODA_SMOKE_ANTHROPIC_KEY }}
-          KODA_SMOKE_OPENAI_KEY: ${{ secrets.KODA_SMOKE_OPENAI_KEY }}
-          KODA_SMOKE_GOOGLE_KEY: ${{ secrets.KODA_SMOKE_GOOGLE_KEY }}
-          KODA_SMOKE_XAI_KEY: ${{ secrets.KODA_SMOKE_XAI_KEY }}
-          KODA_SMOKE_OPENROUTER_KEY: ${{ secrets.KODA_SMOKE_OPENROUTER_KEY }}
-          KODA_SMOKE_MISTRAL_KEY: ${{ secrets.KODA_SMOKE_MISTRAL_KEY }}
-          KODA_SMOKE_DEEPSEEK_KEY: ${{ secrets.KODA_SMOKE_DEEPSEEK_KEY }}
-
-  # The budgets of L27 §5.2. A counter over its budget fails the job. A time never does: it goes to
-  # the page of the job and to the history, which a cache carries from run to run.
-  perf:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    permissions:
-      contents: read
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Check out
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # In the environment, because every program can read the arguments of another.
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The change as it would be merged: the branch of a fork is not in this repository.
-            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
-            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
-            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
-            git checkout -q FETCH_HEAD
-          else
-            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      # No shared store: its `node-pty` was built on a newer Ubuntu, whose C library this one does not have.
-      - run: pnpm install --frozen-lockfile
-      - run: node node_modules/electron/install.js
-      - uses: actions/cache/restore@v4
-        with:
-          path: perf-history.json
-          key: perf-history-${{ github.run_id }}
-          restore-keys: perf-history-
-      - run: pnpm perf --runner ci-linux --history perf-history.json
-      - if: always() && github.ref == 'refs/heads/main'
-        uses: actions/cache/save@v4
-        with:
-          path: perf-history.json
-          key: perf-history-${{ github.run_id }}-${{ github.run_attempt }}
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: perf
-          path: test-results/perf
-
-  # One issue for each time that became worse on `main` (L27 §5.4). It is the only job here that may
-  # write, so it runs one program and nothing of the app.
-  perf-trend:
-    needs: perf
-    if: always() && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      issues: write
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Check out
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # In the environment, because every program can read the arguments of another.
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
-          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          export GIT_CONFIG_VALUE_0
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The change as it would be merged: the branch of a fork is not in this repository.
-            # A repository has commits of 64 or of 40 characters, and the clone must be of the same kind.
-            git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
-            git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
-            git checkout -q FETCH_HEAD
-          else
-            git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
-          fi
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: pnpm install --frozen-lockfile --ignore-scripts
-      - uses: actions/download-artifact@v4
-        with:
-          name: perf
-          path: test-results/perf
-      - run: node --experimental-strip-types --no-warnings perf/issues.ts
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          jq -r 'to_entries[] | "\(.value.result)\t\(.key)"' <<< "$JOBS" | sort
+          jq -e 'all(.result == "success" or .result == "skipped")' <<< "$JOBS" > /dev/null

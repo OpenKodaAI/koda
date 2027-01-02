@@ -55,7 +55,8 @@
     "e2e:electron": "electron-vite build --mode test && playwright test -c playwright.electron.config.ts",
     "e2e:core-flows": "electron-vite build --mode test && playwright test --trace off -c e2e/core-flows/playwright.config.ts",
     "screenshots": "playwright test --trace off --project=screenshots",
-    "check": "pnpm contract:top-commands --check && pnpm typecheck && pnpm lint && pnpm spec:coverage --ratchet && pnpm test",
+    "check": "pnpm check:static && pnpm test",
+    "check:static": "pnpm contract:top-commands --check && pnpm typecheck && pnpm lint && pnpm spec:coverage --ratchet",
     "audit:prod": "node --experimental-strip-types scripts/audit.ts",
     "package:smoke": "node --experimental-strip-types scripts/package/smoke.ts"
   },

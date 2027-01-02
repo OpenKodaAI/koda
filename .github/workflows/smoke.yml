@@ -1,0 +1,39 @@
+# Calls to the real vendors with the keys of this repository (L28 §5.8). A person starts it. No other
+# event does, so a pull request never comes near a key.
+name: smoke
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: smoke
+  cancel-in-progress: false
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          cache: false
+      - run: pnpm test:smoke
+        env:
+          KODA_SMOKE_ANTHROPIC_KEY: ${{ secrets.KODA_SMOKE_ANTHROPIC_KEY }}
+          KODA_SMOKE_OPENAI_KEY: ${{ secrets.KODA_SMOKE_OPENAI_KEY }}
+          KODA_SMOKE_GOOGLE_KEY: ${{ secrets.KODA_SMOKE_GOOGLE_KEY }}
+          KODA_SMOKE_XAI_KEY: ${{ secrets.KODA_SMOKE_XAI_KEY }}
+          KODA_SMOKE_OPENROUTER_KEY: ${{ secrets.KODA_SMOKE_OPENROUTER_KEY }}
+          KODA_SMOKE_MISTRAL_KEY: ${{ secrets.KODA_SMOKE_MISTRAL_KEY }}
+          KODA_SMOKE_DEEPSEEK_KEY: ${{ secrets.KODA_SMOKE_DEEPSEEK_KEY }}
