@@ -1808,7 +1808,18 @@
     "relayInvalid": "Enter an address that starts with https://.",
     "certificateUntil": "Valid until {{date}}",
     "certificateLater": "Koda makes the certificate when remote access is on.",
-    "pairNeedsOn": "Turn on remote access to pair a device."
+    "pairNeedsOn": "Turn on remote access to pair a device.",
+    "tailscale": {
+      "open": {
+        "missing": "Get Tailscale",
+        "outdated": "Get the new version",
+        "needs_approval": "Open the list of computers",
+        "https_disabled": "Turn on HTTPS"
+      },
+      "waits": "Koda looks again by itself and goes on when it is done.",
+      "https": "The certificate puts the name of this computer in a public list.",
+      "first": "The device needs Tailscale too, in the same network. The first connection can take a minute."
+    }
   },
   "log": {
     "export": "Export as CSV",

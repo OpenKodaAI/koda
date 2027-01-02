@@ -69,6 +69,9 @@ Theme, language, density, reduce motion and mascot animation are wired to `usePr
 - A way in that needs an address asks for it first and is saved together with it: the Core refuses
   the one without the other. The command for a relay carries the room of this computer. A tunnel and
   a relay say who can read what.
+- Under the switch, a problem with Tailscale is one sentence with the next step, and a button when a page
+  of Tailscale solves it: get it, approve this computer, turn on HTTPS. The switch stays on, and the
+  section says that Koda looks again by itself. The state follows without a press (L24 §5.1.1, R5904).
 - **Pair a device** shows a QR code, its text and the time that is left. When a device takes the
   code, the dialog shows six digits to compare, what the device may do and for how long. Read is
   always on, chat is on at first, everything else is off. Closing the dialog ends the code.

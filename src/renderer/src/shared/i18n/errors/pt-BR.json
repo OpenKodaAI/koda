@@ -704,7 +704,7 @@
     "rate_limited": "Tentativas demais. Aguarde um momento.",
     "relay_unreachable": "O relay não respondeu. Confira o endereço.",
     "room_not_allowed": "O relay não aceita este computador. Adicione a sala dele à lista do relay.",
-    "tailscale_unavailable": "O Tailscale não está em execução neste computador.",
+    "tailscale_unavailable": "O Tailscale ainda não funciona neste computador.",
     "tls_required": "Esta forma de acesso exige um endereço criptografado.",
     "verification_failed": "O dispositivo não confirmou que é você. Tente novamente.",
     "verification_required": "Desbloqueie o Koda neste dispositivo para continuar.",
