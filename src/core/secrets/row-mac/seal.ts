@@ -3,7 +3,7 @@ import type { CoveredRows } from '../covered-rows';
 import { keyOf, readCoveredRows } from '../covered-rows';
 import { clearAnchorValue, writeMetaAnchor } from './anchor';
 import { applyOverlay, readOverlay } from './overlay';
-import { RESETS_META_KEY, UNCONFIRMED_META_KEY, writeMeta } from './report';
+import { RESETS_META_KEY, clearUnconfirmed, writeMeta } from './report';
 import { deleteCovered, markUnsigned, updateCovered } from './sql';
 import { STATE_TABLE, readState, stateHash, writeState } from './state';
 import type { CoveredEntry, Row, StateRow } from './types';
@@ -111,7 +111,7 @@ export function sealCovered(
     );
   }
   writeMeta(conn, RESETS_META_KEY, undefined, options.at);
-  writeMeta(conn, UNCONFIRMED_META_KEY, undefined, options.at);
+  clearUnconfirmed(conn, options.at);
   writeMeta(conn, SEAL_MARKER_KEY, true, options.at);
   return { stateHash: hash, sealed };
 }

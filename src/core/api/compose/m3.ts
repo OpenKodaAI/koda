@@ -81,6 +81,7 @@ export function buildM3(
     sessionTarget?: ProjectAccess['sessionTarget'];
     hosts?: GuardrailsDeps['hosts'];
     hostSandboxes?: HostSandboxStatus;
+    modes: GuardrailsDeps['modes'];
     runtimeEnforcement?: NonNullable<PolicyEnvironment['runtimeEnforcement']>;
     secrets: Secrets;
     signing: CoveredSigning;
@@ -227,6 +228,7 @@ export function buildM3(
     signing,
     denylist,
     tools: toolClasses,
+    modes: deps.modes,
     env: {
       ...(deps.runtimeEnforcement ? { runtimeEnforcement: deps.runtimeEnforcement } : {}),
       killEngaged,

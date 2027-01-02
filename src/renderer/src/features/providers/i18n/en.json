@@ -461,7 +461,7 @@
     "title": "Review full access",
     "keep": "Keep {{mode}}",
     "use": "Use full access",
-    "limits": "Unattended runs, runs started on other devices and runs with untrusted input still use Auto-edit or a stricter mode.",
+    "limits": "Runs that nobody watches, runs started on other devices and messages from outside still use Auto-edit or a stricter mode.",
     "legend": "M means Koda checks before the action. O means the CLI sandbox enforces the limit. A means Koda can respond only after the action. N means Koda cannot guarantee the limit.",
     "ownConfig": "Your system login may override some CLI settings.",
     "guarantee": {

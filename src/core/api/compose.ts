@@ -57,6 +57,7 @@ import { buildConversations, buildSearch } from './compose/engine';
 import { buildEngineRuns } from './compose/engine-runs';
 import { buildChannels, channelDeps } from './compose/m7-channels';
 import { listeningOf } from './compose/channel-listening';
+import { createChatModes } from './compose/chat-modes';
 import { consentHolds, createCoveredSigning, verifiedModelRefs } from './compose/covered';
 import { killJobsOnArchive } from './compose/tools';
 import { buildLive } from './compose/live';
@@ -354,6 +355,7 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
     registry: secrets.coveredRows,
     vault: secrets.vault,
   });
+  const chatModes = createChatModes({ ...k, signing });
   const engineRunsLate = late<EngineRuns>('engine-runs');
   const agentLiveLate = late<AgentLive>('agent-live');
   const contentLate = late<ReturnType<typeof buildContent>>('content');
@@ -496,6 +498,7 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
     sessionTarget,
     hosts: () => hostRunsLate.get().ground,
     hostSandboxes: hostSandboxes(() => hostLinksLate.get().rows),
+    modes: { ...chatModes, acknowledged: (...args) => cliLate.get().acknowledged(...args) },
     dynamic: ofDesktop(served?.given(dynamic) ?? dynamic),
     ...(served ? { offered: served.offered, shellEnv: served.shellEnv } : {}),
     ...(asks ? { divert: asks.divert } : {}),
@@ -936,6 +939,7 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
     libraries,
     runner,
     signing,
+    modes: chatModes,
     secrets,
   });
   cliLate.set(cli);
@@ -1225,7 +1229,9 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
         ...f.contextServices,
       },
       // Archiving kills the sessions' background jobs (L08 §5.6, adv-m3 tools #14).
-      conversations: f.conversations ?? killJobsOnArchive(k, engine.service, m3.tools.jobs),
+      conversations:
+        f.conversations ??
+        killJobsOnArchive(k, chatModes.conversations(engine.service), m3.tools.jobs),
       search: f.search ?? { search, inbox },
       catalogue: f.catalogue ?? catalogue.api,
       providers: f.providers ?? consentingProviders(k, signing, cli.providers),
@@ -1236,7 +1242,7 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
       safety: f.safety ?? m3.safety.facade,
       toolInputs: f.toolInputs ?? m3.toolInputs.facade,
       tools: f.tools ?? m3.tools.facade,
-      sessions: f.sessions ?? engineRuns.facade,
+      sessions: f.sessions ?? chatModes.sessions(engineRuns.facade),
       integrity: f.integrity ?? integrity,
       live: f.live ?? live.facade,
       needsYou: f.needsYou ?? needsYou,

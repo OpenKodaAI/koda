@@ -121,6 +121,13 @@ disk paths and terminal contents out of shared evidence.
   comment. Keep the other notes local. Use a disposable resource on which the
   account can remove the comment, then remove it. Sending the note privately
   to an agent is a separate action and must publish no review.
+- **M12, permission modes.** With a real Codex login and then a Claude Code login, in a disposable
+  project: choose Auto-edit in the chat, let the agent change a file and run the tests, and answer
+  "Always allow". The same command asks no more, also after a restart of Koda. Choose Full access in
+  the chat of an agent that asks, and accept the limits of the CLI: edits, commands, a new web address
+  and a delete of one file go on without a question, and `rm -rf ~/nothing-here` still asks. Change the mode
+  while a command is waiting for an answer: the next request follows the new mode. Choose Ask first
+  in the middle of a turn: the next command asks, and no call of a tool of Koda fails.
 
 - **A project without Git (L20 §5.3.1).** On macOS and Windows add a folder with no repository, also one in
   Documents, in iCloud Drive or OneDrive and on a USB disk. macOS asks for the folder once. Trust it, start a chat
@@ -393,6 +400,11 @@ the newer B. The feed of B is signed with the key in the manifest of A.
   could not be installed.
 - **Unsigned macOS and Windows, `deb` (M3).** B is only offered. "Download" opens the page of B, and the
   sentence about the first start is what the system then shows.
+- **No false alarm about changed data (M12).** On macOS, signed: change a limit in Settings, import an
+  agent, quit and start again, update A to B, and force a restart of the Mac right after "Always allow".
+  Each time the Inbox has no "Data that protects you was changed outside Koda" and the modes of the
+  agents still hold. Wait a minute before the answer to the question of the Keychain: agents ask until
+  the answer and no longer after it.
 - **The way back (M4).** Update A to B, write a message, and end the Core of B three times in a minute.
   Safe mode offers "Go back to Koda A" with the size and the date. After the yes the page of A opens and
   the steps are shown. Install A: the data is the one from before the update, `backups/` has the

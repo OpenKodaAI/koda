@@ -14,6 +14,24 @@ export function kindOf(start: ExternalStart): ExternalKind {
       return 'acp';
   }
 }
+/**
+ * Tools of Claude Code that touch only its own session: the list of its tasks, its background tasks,
+ * the search for its tools and the start of a subagent, whose calls come here one by one (R5848).
+ */
+const OWN = Object.fromEntries(
+  [
+    'TodoWrite',
+    'TaskCreate',
+    'TaskGet',
+    'TaskList',
+    'TaskUpdate',
+    'TaskOutput',
+    'TaskStop',
+    'ToolSearch',
+    'Agent',
+    'Task',
+  ].map((tool) => [tool, null]),
+);
 const mapping: Record<ExternalKind, Readonly<Record<string, ToolClass | null>>> = {
   'claude-cli': {
     Read: 'read',
@@ -27,6 +45,7 @@ const mapping: Record<ExternalKind, Readonly<Record<string, ToolClass | null>>> 
     Bash: 'execute',
     WebFetch: 'network',
     WebSearch: 'network',
+    ...OWN,
   },
   codex: { commandExecution: 'execute', fileChange: 'write' },
   copilot: { shell: 'execute', write: 'write', read: 'read', url: 'network' },

@@ -146,7 +146,7 @@ export async function create(
           .prepare('delete from agent_drafts where id = ? and client_id = ?')
           .run(input.draftId, draftOwner(call));
       }
-      return { id, outputDir, changeSeq: ctx.feed.head() };
+      return { id, outputDir };
     });
   };
   let result;
@@ -159,5 +159,5 @@ export async function create(
   ensureOutputDir(ctx, ctx.covered?.storage(result.id).outputDir ?? result.outputDir, result.id);
   const row = ctx.store.get(result.id);
   if (!row) throw new KodaError('agent.not_found');
-  return { value: agentOf(row, ctx.views), changeSeq: result.changeSeq };
+  return { value: agentOf(row, ctx.views), changeSeq: ctx.feed.head() };
 }

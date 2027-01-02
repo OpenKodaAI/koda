@@ -58,12 +58,12 @@ it('L05 AC 30 carries the letters that the person signed, which say what the hos
   expect(bare.issue().ackRows).toContainEqual({ key: 'taint', letter: 'N' });
 });
 
-it('L05 AC 30 carries no grant with a lower mode, and no lower mode than the caps of the run', async () => {
+it('L05 AC 30 carries no grant with a lower mode, and the mode that the run has there', async () => {
   const p = await peer();
   await p.grant();
-  for (const caps of [{ unattended: true }, { tainted: true }]) {
+  for (const caps of [{ unattended: true }, { tainted: true, unattended: true }]) {
     const login = p.issue({ caps });
-    expect(login.permissionMode).toBe('ask');
+    expect(login.permissionMode).toBe('auto-edit');
     expect(login).not.toHaveProperty('fullAccessAckId');
     expect(login).not.toHaveProperty('ackRows');
   }

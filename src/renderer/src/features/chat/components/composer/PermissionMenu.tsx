@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { permissionModeIcons } from '@/design-system/icons';
 import {
@@ -13,13 +13,17 @@ import type { PermissionMode } from '@/domain';
 import { usePermissionGate, type RuntimeTarget } from '@/features/providers';
 import { useChatTarget } from '../use-chat-target';
 import { cn } from '@/shared/lib/cn';
+import { LoweredMode, loweredMode } from './LoweredMode';
+import { useChatMode } from './use-chat-mode';
 
 const modes: PermissionMode[] = ['ask', 'auto-edit', 'full-access', 'plan'];
 
 export interface PermissionMenuProps {
+  /** The mode that the chat was opened with. */
   value: PermissionMode;
   switching?: boolean;
-  onChange: (mode: PermissionMode) => void;
+  /** Resolves when the choice is stored. */
+  onChange: (mode: PermissionMode) => Promise<void>;
 }
 
 /** What the agent may do without asking. The default (ask) shows only its icon; full access is amber. */
@@ -35,15 +39,18 @@ export function PermissionMenu(props: PermissionMenuProps) {
   return <TargetMenu {...props} target={target} />;
 }
 function TargetMenu({
-  value,
+  value: loaded,
   onChange,
   target,
   switching,
 }: PermissionMenuProps & { target: RuntimeTarget }) {
-  const gate = usePermissionGate(target, value, onChange, switching);
+  const { mode: value, choose } = useChatMode(target, loaded, onChange);
+  const gate = usePermissionGate(target, value, (mode) => void choose(mode), switching);
   const { t } = useTranslation('chat');
   const Icon = permissionModeIcons[value];
-  const full = value === 'full-access';
+  const lowered = loweredMode(gate.policy.view, value);
+  const full = value === 'full-access' && !lowered;
+  const name = t(`common:permission.${value}`);
   return (
     <>
       {gate.dialog}
@@ -54,23 +61,35 @@ function TargetMenu({
             disabled={switching}
             variant="ghost"
             size="md"
-            aria-label={t('composer.permission', { mode: t(`common:permission.${value}`) })}
+            aria-label={
+              lowered
+                ? t('composer.permissionLowered', {
+                    mode: name,
+                    effective: t(`common:permission.${lowered.effective}`),
+                  })
+                : t('composer.permission', { mode: name })
+            }
             className={cn('shrink-0 px-2', full && 'text-warning hover:text-warning')}
             icon={<Icon strokeWidth={1.75} className="size-4" />}
             iconRight={
-              value === 'ask' ? undefined : (
+              lowered ? (
+                <TriangleAlert strokeWidth={1.75} className="size-3.5 text-warning" />
+              ) : value === 'ask' ? undefined : (
                 <ChevronDown strokeWidth={1.75} className="hidden size-3 opacity-60 @sm:block" />
               )
             }
           >
             {value === 'ask' ? null : (
               // The mode name drops out on a narrow composer; the icon and the label stay.
-              <span className="hidden @lg:inline">{t(`common:permission.${value}`)}</span>
+              <span className="hidden @lg:inline">{name}</span>
             )}
           </Button>
         }
         contentClassName="w-72"
       >
+        {lowered && (
+          <LoweredMode mode={lowered} {...(gate.reason(value) ? {} : { onKeep: gate.choose })} />
+        )}
         <MenuLabel>{t('composer.permissionTitle')}</MenuLabel>
         <MenuRadioGroup value={value} onValueChange={(next) => gate.choose(next as PermissionMode)}>
           {modes.map((mode) => {

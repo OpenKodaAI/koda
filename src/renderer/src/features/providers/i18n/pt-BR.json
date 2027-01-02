@@ -461,7 +461,7 @@
     "title": "Revisar acesso total",
     "keep": "Manter {{mode}}",
     "use": "Usar acesso total",
-    "limits": "Execuções sem supervisão, iniciadas em outros dispositivos ou com dados não confiáveis continuam no modo de edição automática ou em um modo mais restrito.",
+    "limits": "Execuções sem supervisão, iniciadas em outros dispositivos ou por mensagens de fora continuam no modo de edição automática ou em um modo mais restrito.",
     "legend": "M indica que o Koda verifica antes da ação. O indica que o isolamento da CLI aplica o limite. A indica que o Koda só pode agir depois. N indica que o Koda não pode garantir o limite.",
     "ownConfig": "Seu login do sistema pode substituir algumas configurações da CLI.",
     "guarantee": {

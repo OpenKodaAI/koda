@@ -265,6 +265,7 @@ const M1_TABLES: Record<string, readonly string[]> = {
   '20270101000000_engine_streaming_messages': [],
   '20270101000100_remote_lifetime': [],
   '20270102000100_integration_method_order': [],
+  '20270102000200_engine_chat_modes': ['chat_mode_grants'],
   '20270102000300_code_plain_folders': [],
   '20270102000800_model_defaults_ultra': [],
   '20270102000900_providers_resync': [],
@@ -303,7 +304,7 @@ describe('M1 schema', () => {
   it('registers the migrations through M10 and applies them in id order', () => {
     const ids = MIGRATIONS.map((m) => m.id).sort();
     expect(ids).toEqual(Object.keys(M1_TABLES).sort());
-    expect(ids).toHaveLength(91);
+    expect(ids).toHaveLength(92);
     expect(SCHEMA_HEAD).toBe('20270102000900_providers_resync');
     expect(t.db.conn.prepare('select id from schema_migrations order by id').pluck().all()).toEqual(
       ids,

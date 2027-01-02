@@ -89,7 +89,7 @@ export async function createTeam(ctx: AgentsContext, input: Input, call: CallCon
 
   // Everything below reads under the write lock, so a repeat of the run that started while this
   // one awaited sees what this one recorded (idempotent, §5.10).
-  const { changeSeq, planned, existing } = ctx.db.write((tx) => {
+  const { planned, existing } = ctx.db.write((tx) => {
     const existing = recorded(ctx, run);
     const planned = plan(ctx, root, input, existing);
     const selected = new Set<string>(input.starters.map((s) => s.id));
@@ -144,7 +144,7 @@ export async function createTeam(ctx: AgentsContext, input: Input, call: CallCon
       const pick = lead ?? first;
       if (pick) ctx.settings.setLeadAgentId(tx, pick, call.principal);
     }
-    return { changeSeq: ctx.feed.head(), planned, existing };
+    return { planned, existing };
   });
 
   await signNewAgents(
@@ -161,5 +161,8 @@ export async function createTeam(ctx: AgentsContext, input: Input, call: CallCon
     return id;
   });
   for (const id of agents) await ctx.conversations.openDm(id, call.principal);
-  return { value: agents.map((id) => agentOf(requireAgent(ctx, id), ctx.views)), changeSeq };
+  return {
+    value: agents.map((id) => agentOf(requireAgent(ctx, id), ctx.views)),
+    changeSeq: ctx.feed.head(),
+  };
 }

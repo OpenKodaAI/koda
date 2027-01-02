@@ -182,7 +182,7 @@ describe('L09 AC 27 / L08 AC 23: native Git decisions', () => {
     ];
     expect(evaluate(input, policy, opts)).toMatchObject({ decision: 'ask', alwaysOffered: false });
     expect(
-      evaluate(input, policyContext({ mode: 'full-access', taint: 'tainted' }), opts).reasons,
+      evaluate(input, policyContext({ mode: 'auto-edit', taint: 'tainted' }), opts).reasons,
     ).toContain('tainted_sensitive');
   });
 });

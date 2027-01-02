@@ -41,3 +41,12 @@ export const postgresEntry = grantEntry({
   ],
   narrower: (_column, a) => a,
 });
+
+/** What a person allowed an agent in one chat, above the mode of the agent (L09 §5.1). */
+export const chatModesEntry = grantEntry({
+  table: 'chat_mode_grants',
+  owner: 'L09 §5.1',
+  key: ['id'],
+  columns: ['id', 'conversation_id', 'agent_id', 'mode', 'own_mode'],
+  narrower: (_column, a) => a,
+});

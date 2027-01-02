@@ -4,6 +4,7 @@ import { bulkDeleteFolders } from '../argv/deletes';
 import type { PathJudge } from '../argv/judge';
 import { withCallEnv } from '../argv/command';
 import { parseCommandLine } from '../argv/parse';
+import { peeled } from '../argv/peel';
 import { placedPaths, type Placed } from '../argv/places';
 import { classifyReadOnly } from '../argv/readonly';
 import { expandedCommands, type CommandLine } from '../argv/types';
@@ -20,12 +21,16 @@ import type { CallFacts, PathTarget, PolicyContext } from './types';
 
 export interface Analysis {
   line: CommandLine | null;
+  /** The line as written, when `line` is the one that it hands to a shell (`argv/peel.ts`). */
+  outer: CommandLine | null;
   classes: ToolClass[];
   paths: PathTarget[];
   /** Every sensitive-pattern read target (step 18 asks unless a read rule covers each). */
   sensitiveReads: string[];
   scanFound: boolean;
   dangerous: boolean;
+  /** Publishes a package, or pushes where nobody can tell (step 21, not in Full access). */
+  publishReview: boolean;
   gitConfigWrite: boolean;
   instructionWrite: boolean;
   /** Literal recursive-delete targets of the shell line or of a recursive `delete_path`. */
@@ -86,8 +91,10 @@ export function analyse(call: CallFacts, ctx: PolicyContext): Analysis {
   const classes = new Set<ToolClass>(call.classes);
   const paths: PathTarget[] = [...call.paths];
   let line: CommandLine | null = null;
+  let outer: CommandLine | null = null;
   let scanFound = false;
   let dangerous = !!(call.git?.skipHooks || call.git?.force);
+  let publishReview = false;
   let gitConfigWrite = false;
   let instructionWrite = false;
   const recursiveTargets: string[] = [];
@@ -103,13 +110,17 @@ export function analyse(call: CallFacts, ctx: PolicyContext): Analysis {
       line = { ...line, opaque: true };
       delete line.exactArgv;
     }
+    // With variables of the call, or a text that Koda changed, it is not the line that runs.
+    const asSent = !call.command.inexact && !call.command.env?.length;
+    const inner = asSent ? peeled(line) : null;
+    if (inner) [outer, line] = [line, inner];
     paths.push(...shellPaths(line, judge));
     // A working directory outside the read roots is a read outside them (adv-m3 #3).
     if (call.command.cwd !== undefined && !inAny(cwd, ctx.scope.read, ctx.scope.caseInsensitive)) {
       classes.add('read');
       paths.push({ path: cwd, access: 'read' });
     }
-    const sandboxed = sandboxApplies(call, ctx) && line.target === 'posix';
+    const sandboxed = sandboxApplies(call, ctx) && line.target === 'posix' && !outer;
     const ro = sandboxed ? classifyReadOnly(line, judge) : null;
     let readOnly = ro?.readOnly === true;
     const reads = ro && (ro.readOnly || ro.unsure) ? ro : null;
@@ -125,7 +136,8 @@ export function analyse(call: CallFacts, ctx: PolicyContext): Analysis {
       unsureReads.push(...reads.readPaths.filter(isSensitiveFile));
     }
     const danger = dangerousCommand(line, judge);
-    dangerous ||= danger.dangerous;
+    dangerous ||= danger.dangerous || call.command.inexact === true;
+    publishReview = danger.review;
     if (danger.publish) classes.add('publish');
     const placed = placedPaths(line, judge);
     // A repository that is moved or copied whole stays one, so only the place itself counts here.
@@ -162,11 +174,13 @@ export function analyse(call: CallFacts, ctx: PolicyContext): Analysis {
   ];
   return {
     line,
+    outer,
     classes: [...classes],
     paths,
     sensitiveReads,
     scanFound,
     dangerous,
+    publishReview,
     gitConfigWrite,
     instructionWrite,
     recursiveTargets,

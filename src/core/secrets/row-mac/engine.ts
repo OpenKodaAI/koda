@@ -61,6 +61,8 @@ export interface RowMacDeps {
 
 /** How long a narrowing written because main did not answer waits before the merge is retried. */
 export const MERGE_RETRY_MS = 30_000;
+/** How often an anchor that could not be read at the unlock is read again. */
+const LATE_READS = 3;
 
 export function createRowMac(deps: RowMacDeps) {
   const { db, clock, logger, registry, keys } = deps;
@@ -154,11 +156,23 @@ export function createRowMac(deps: RowMacDeps) {
     );
   const loadNow = () => ready.then(() => integrity.load());
   let unlockLoad = Promise.resolve();
-  function verifyUnlock() {
-    unlockLoad = loadNow().then(() => undefined);
-  }
-
   let retry: CancelTimer | undefined;
+  let lateReads = 0;
+  /** Main may answer late, behind a question of the Keychain: look again before asking a person. */
+  async function loadAgain(): Promise<void> {
+    const status = await loadNow();
+    if (status !== 'anchor_unconfirmed' || (await anchor()).kind !== 'bridge') return;
+    if (lateReads >= LATE_READS || !isStarted) return;
+    lateReads += 1;
+    retry ??= clock.setTimer(MERGE_RETRY_MS, () => {
+      retry = undefined;
+      void loadAgain();
+    });
+  }
+  function verifyUnlock() {
+    lateReads = 0;
+    unlockLoad = loadAgain();
+  }
 
   return {
     registry,

@@ -336,7 +336,7 @@ export const PROCEDURES: RuntimeTable = {
   'guardrails.rules': guardrailsTopics,
   'guardrails.egress': guardrailsTopics,
   'guardrails.budgets': { ...q, topics: fixed('guardrails', 'usage') },
-  'guardrails.enforcement': { ...q, topics: fixed('guardrails', 'agents') },
+  'guardrails.enforcement': { ...q, topics: fixed('guardrails', 'agents', 'vault') },
   'guardrails.explain': guardrailsTopics,
   'guardrails.audit': guardrailsTopics,
   'guardrails.createRule': guardrailsCmd,

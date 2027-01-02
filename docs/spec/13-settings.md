@@ -172,6 +172,13 @@ A section of its own (L23 §9), on the page "This computer" under the system per
 - **Saved sign-ins** — each with its sites and its last use, and never a value. "Allow on hosts" is
   off at start, its risk is beside it, and the system asks before it is stored (L23 §5.11).
 
+## General
+
+- **Default permission mode** — what it means stands under it. It is the mode of agents that are made
+  from now on. When other agents have another mode, a line says how many, and "Use it for them too"
+  gives it to them after one question. A mode that somebody chose in a chat stays (R5847). A paired
+  device sees neither the line nor the button.
+
 ## Permissions & safety
 
 What holds for every agent (L09 §9). Every row reads the Core and changes only after the Core has

@@ -128,7 +128,21 @@ export function enforcement(ctx: MockContext, target: Target): EnforcementView |
     guarantee: rt === 'acp' ? 'minimal' : 'partial',
     fullAccess: access(ctx.state, identity),
     external: { ackRequired: !!unenforced.length, unenforced },
+    ...modeOf(target, mode, access(ctx.state, identity).ackRequired),
   };
+}
+/** The mode of the chat of a session. A CLI whose limits nobody accepted has no full access. */
+function modeOf(target: Target, chosen: PermissionMode, unaccepted: boolean) {
+  if (!target.sessionId) return {};
+  const lowered = unaccepted && chosen === 'full-access';
+  return {
+    mode: lowered
+      ? { chosen, effective: 'auto-edit' as const, caps: ['runtime' as const] }
+      : { chosen, effective: chosen, caps: [] },
+  };
+}
+export function nativeMode(ctx: MockContext, target: Target) {
+  return modeOf(target, resolve(ctx, target).mode, false);
 }
 export function dispatch(
   state: MockState,

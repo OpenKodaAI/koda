@@ -43,7 +43,7 @@ export function ComposerToolbar(props: ComposerToolbarProps) {
       <PermissionMenu
         switching={props.switching}
         value={settings.permissionMode}
-        onChange={(permissionMode) => void updateComposer(id, { permissionMode })}
+        onChange={(permissionMode) => updateComposer(id, { permissionMode })}
       />
       <div className="min-w-0 flex-1" />
       <ModelPicker

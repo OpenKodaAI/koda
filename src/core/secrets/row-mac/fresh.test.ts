@@ -83,6 +83,16 @@ const CASES: Case[] = [
     narrow: { tls: 'verify-full', risk_accepted_at: null },
   },
   {
+    table: 'chat_mode_grants',
+    key: 'cnv_1/agt_1',
+    create() {
+      t.db.conn.exec(`insert into chat_mode_grants(id,conversation_id,agent_id,mode,own_mode,set_at)
+         values ('cnv_1/agt_1','cnv_1','agt_1','auto-edit','ask',0)`);
+    },
+    wide: { mode: 'full-access' },
+    narrow: { mode: 'ask' },
+  },
+  {
     table: 'guardrail_rules',
     key: 'rul_1',
     create: () => insertRule(t.db, 'rul_1', 'ask'),
