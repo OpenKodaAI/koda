@@ -792,7 +792,7 @@
     },
     "permissionAccessibility": {
       "label": "Accessibility",
-      "description": "So agents can click and type in your apps. From macOS 27.3 on it is called System & App Protection Override."
+      "description": "So agents can click and type in your apps."
     },
     "uinputOptIn": {
       "label": "Use a virtual mouse and keyboard",

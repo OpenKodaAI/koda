@@ -792,7 +792,7 @@
     },
     "permissionAccessibility": {
       "label": "Acessibilidade",
-      "description": "Para os agentes clicarem e digitarem nos seus apps. A partir do macOS 27.3, o nome é Ignorar a Proteção do Sistema e dos Apps."
+      "description": "Para os agentes clicarem e digitarem nos seus apps."
     },
     "uinputOptIn": {
       "label": "Usar mouse e teclado virtuais",

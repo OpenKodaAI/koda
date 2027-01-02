@@ -28,6 +28,7 @@ export function PermissionRow({ id, state }: { id: string; state: State }) {
   return (
     <SettingRow
       id={id}
+      description={<p className="text-sm text-fg-muted">{t(`rows.${id}.description`)}</p>}
       below={
         state === 'stale' || state === 'restricted' ? (
           <p role="status" className="-mt-2 text-sm text-fg-secondary">
