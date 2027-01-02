@@ -1,11 +1,13 @@
 #include "relay.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "../common/json.h"
 
-enum { DELIVERY = 10000, REPLY = BRIDGE_ANSWER + 256, ID_UNITS = 128 };
+/* More calls than `TOGETHER` wait until one has ended. */
+enum { DELIVERY = 10000, REPLY = BRIDGE_ANSWER + 256, ID_UNITS = 128, TOGETHER = 256 };
 
 static int decision(const char *word) {
   char text[128];
@@ -44,8 +46,9 @@ static const char *answered(const struct bytes *answer) {
 int relay_hook(const struct bridge *b) {
   struct bytes body = {0};
   struct bytes answer = {0};
+  struct line own = {NO_SOCKET, false};
   const char *word = NULL;
-  if (all_input(&body) && bridge_send(b, "/pre-tool-use", &body, &answer)) word = answered(&answer);
+  if (all_input(&body) && bridge_send(b, "/pre-tool-use", &body, &answer, &own)) word = answered(&answer);
   bytes_free(&body);
   bytes_free(&answer);
   return word != NULL ? decision(word) : relay_deny();
@@ -54,7 +57,15 @@ int relay_hook(const struct bridge *b) {
 struct call {
   bool has_id;
   struct span id;
+  const struct bridge *through;
+  struct bytes body;
+  struct line own;
+  struct call *next;
 };
+
+/* The calls on their way. `ASIDE_CALLS` guards the list and the count. */
+static struct call *open_calls;
+static size_t open_count;
 
 static bool version(struct span object) {
   struct span value;
@@ -109,22 +120,95 @@ static bool reply(const struct call *call, const struct bytes *answer, struct by
          bytes_text(out, "}\n", REPLY);
 }
 
-static bool carry(const struct bridge *b, const unsigned char *line, size_t len) {
-  struct bytes body = {0};
+/* What a call gets that the bridge did not answer, so the program stays for the next one. */
+static bool unanswered(const struct call *call, struct bytes *out) {
+  return bytes_text(out, "{\"jsonrpc\":\"2.0\"", REPLY) && add(out, ",\"id\":", call->id) &&
+         bytes_text(out,
+                    ",\"error\":{\"code\":-32603,\"message\":\"runtime.hook_unreachable\"}}\n",
+                    REPLY);
+}
+
+static void forget(struct call *call) {
+  aside_take(ASIDE_CALLS);
+  struct call **at = &open_calls;
+  while (*at != call) at = &(*at)->next;
+  *at = call->next;
+  open_count--;
+  aside_wake();
+  aside_give(ASIDE_CALLS);
+  bytes_free(&call->body);
+  free(call);
+}
+
+/* Carries one call on its own thread. Only an output that nobody takes ends the program. */
+static void carry(void *given) {
+  struct call *call = given;
   struct bytes answer = {0};
   struct bytes out = {0};
-  struct call call;
-  bool good = parse_call((struct span){(const char *)line, len}, &call) &&
-              bytes_add(&body, line, len, BRIDGE_REQUEST) && bridge_send(b, "/mcp", &body, &answer);
-  if (good && (call.has_id || answer.len > 0))
-    good = reply(&call, &answer, &out) && output_write(out.data, out.len, now_ms() + DELIVERY);
-  bytes_free(&body);
+  bool good = bridge_send(call->through, "/mcp", &call->body, &answer, &call->own);
+  /* The CLI expects nothing for a notice, and nothing for a call that it gave up. */
+  if (call->has_id && !line_was_cut(&call->own)) {
+    if (!good || !reply(call, &answer, &out)) {
+      bytes_drop(&out, out.len);
+      good = unanswered(call, &out);
+    }
+    aside_take(ASIDE_OUTPUT);
+    if (!good || !output_write(out.data, out.len, now_ms() + DELIVERY)) aside_leave(1);
+    aside_give(ASIDE_OUTPUT);
+  }
   bytes_free(&answer);
   bytes_free(&out);
+  forget(call);
+}
+
+/* `notifications/cancelled` is for this program: the call that it names ends here. */
+static bool gives_up(const struct call *call, struct span text) {
+  struct span value;
+  struct span id;
+  if (call->has_id || json_member(text, "method", &value) != JSON_FOUND ||
+      !json_is(value, "notifications/cancelled"))
+    return false;
+  if (json_member(text, "params", &value) == JSON_FOUND &&
+      json_member(value, "requestId", &id) == JSON_FOUND && rpc_id(id)) {
+    aside_take(ASIDE_CALLS);
+    for (struct call *c = open_calls; c != NULL; c = c->next)
+      if (c->has_id && json_same(c->id, id)) line_cut(&c->own);
+    aside_give(ASIDE_CALLS);
+  }
+  return true;
+}
+
+static void open_call(struct call *call) {
+  aside_take(ASIDE_CALLS);
+  while (open_count >= TOGETHER) aside_wait();
+  call->next = open_calls;
+  open_calls = call;
+  open_count++;
+  aside_give(ASIDE_CALLS);
+  /* Without a thread the call holds the reader back, and is carried all the same. */
+  if (!aside_run(carry, call)) carry(call);
+}
+
+/* False for a line that is no call: no answer could match it. */
+static bool take_line(const struct bridge *b, const unsigned char *at, size_t len) {
+  struct call *call = calloc(1, sizeof *call);
+  if (call == NULL) return false;
+  call->through = b;
+  call->own.to = NO_SOCKET;
+  struct span text = {NULL, 0};
+  bool good = bytes_add(&call->body, at, len, BRIDGE_REQUEST);
+  if (good) text = (struct span){(const char *)call->body.data, call->body.len};
+  good = good && parse_call(text, call);
+  if (good && !gives_up(call, text)) {
+    open_call(call);
+    return true;
+  }
+  bytes_free(&call->body);
+  free(call);
   return good;
 }
 
-/* Carries the whole lines of `held` and keeps the rest. */
+/* Starts the whole lines of `held` and keeps the rest. */
 static bool lines(const struct bridge *b, struct bytes *held) {
   size_t from = 0;
   bool good = true;
@@ -133,7 +217,7 @@ static bool lines(const struct bridge *b, struct bytes *held) {
     if (end == NULL) break;
     size_t len = (size_t)(end - held->data) - from;
     if (len > BRIDGE_REQUEST) return false;
-    if (len > 0) good = carry(b, held->data + from, len);
+    if (len > 0) good = take_line(b, held->data + from, len);
     from += len + 1;
   }
   bytes_drop(held, from);
@@ -147,7 +231,12 @@ int relay_mcp(const struct bridge *b) {
   long got = 0;
   while (good && (got = input_read(part, sizeof part)) > 0)
     good = bytes_add(&held, part, (size_t)got, BRIDGE_REQUEST + sizeof part) && lines(b, &held);
-  good = good && got == 0 && (held.len == 0 || carry(b, held.data, held.len));
+  good = good && got == 0 && (held.len == 0 || take_line(b, held.data, held.len));
   bytes_free(&held);
-  return good ? 0 : 1;
+  /* The other threads still use the key, so nothing is cleaned up under them. */
+  if (!good) aside_leave(1);
+  aside_take(ASIDE_CALLS);
+  while (open_count > 0) aside_wait();
+  aside_give(ASIDE_CALLS);
+  return 0;
 }
