@@ -54,6 +54,10 @@ const darwin = (arch) => ({
       // The newer calls keep their items only for an app with a profile of Apple.
       '-Wno-deprecated-declarations',
     ],
+    'koda-guide': [
+      ...['CoreFoundation', 'CoreGraphics'].flatMap((name) => ['-framework', name]),
+      ...['-isystem', nodeHeaders(), '-bundle', '-undefined', 'dynamic_lookup'],
+    ],
   },
   suffix: '',
   // Before the hash is taken: a manifest pins these bytes, and nobody signs them again (R5559).
@@ -64,7 +68,7 @@ const darwin = (arch) => ({
     'koda-desk': [...POSIX, 'desk', 'desk/posix', 'desk/mac'],
   },
   // Main loads it. No host gets it, so it is not in the manifest, and the signature of the app covers it.
-  addons: { 'koda-keychain': 'keychain' },
+  addons: { 'koda-keychain': 'keychain', 'koda-guide': 'guide' },
   // A person gives the permissions of macOS to an app, so this one is no file of its own.
   apps: { 'koda-desk': { name: 'Koda Desk.app', id: 'dev.koda.desk', from: 'desk/mac' } },
 });

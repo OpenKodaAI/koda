@@ -1,11 +1,11 @@
 import type { Activity } from '@koda/contracts/host-bridge';
 import type { Principal } from '@koda/contracts/principal';
-import type { Boot, Health, Hello, KodaOutputs, SystemInfo } from '@koda/contracts/rpc';
+import type { Boot, Health, Hello, KodaInputs, KodaOutputs, SystemInfo } from '@koda/contracts/rpc';
 import { toIso, type Clock, type EventBus, type KernelEvents } from '../../kernel';
 import type { ChangeFeed } from '../../db';
 import { watchChanges } from '../feed-stream';
 import type { StreamRegistry } from '../ports';
-import type { Implementer, MaybePromise } from './shared';
+import { call, type Implementer, type MaybePromise } from './shared';
 
 /**
  * Package P1 (L01 §3.3): `system.*`, `feed.*`, `streams.*`. Unlike the module facades this one is
@@ -29,7 +29,19 @@ export interface SystemFacade {
   metrics(): KodaOutputs['system']['v1']['metrics'];
 }
 
-export function systemRoutes(os: Implementer, system: SystemFacade) {
+/** `system.permissions.*` (L26 §5.14). */
+export interface PermissionsFacade {
+  list(): Promise<KodaOutputs['system']['permissions']['list']>;
+  request(
+    input: KodaInputs['system']['permissions']['request'],
+  ): Promise<KodaOutputs['system']['permissions']['request']>;
+}
+
+export function systemRoutes(
+  os: Implementer,
+  system: SystemFacade,
+  permissions?: PermissionsFacade,
+) {
   const ok = () => ({ value: { ok: true as const }, changeSeq: system.feed.head() });
   return {
     system: {
@@ -49,6 +61,14 @@ export function systemRoutes(os: Implementer, system: SystemFacade) {
         system.leaveSafeMode();
         return ok();
       }),
+      permissions: {
+        list: os.system.permissions.list.handler(
+          call('system.permissions.list', permissions?.list),
+        ),
+        request: os.system.permissions.request.handler(
+          call('system.permissions.request', permissions?.request),
+        ),
+      },
       v1: {
         version: os.system.v1.version.handler(() => system.version()),
         metrics: os.system.v1.metrics.handler(() => system.metrics()),

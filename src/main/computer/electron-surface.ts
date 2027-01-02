@@ -25,6 +25,8 @@ const windows = new WeakSet<BrowserWindow>();
 
 /** The sign, the panel and the mark are no windows a person opened. */
 export const isSurface = (window: BrowserWindow): boolean => windows.has(window);
+/** Another small window of Koda that no person opened as a window of the app. */
+export const asSurface = (window: BrowserWindow): void => void windows.add(window);
 export const contentsOf = (surface: Surface): WebContents | undefined => surfaces.get(surface);
 
 /** A frameless window above everything that never takes the focus (L23 §5.7). */

@@ -209,17 +209,18 @@ describe('the windows of Koda', () => {
 
 describe('permissions', () => {
   const system = (over: Partial<PermissionSystem> = {}) => {
-    const urls: string[] = [];
+    const asked: string[] = [];
     const all: PermissionSystem = {
       platform: 'darwin',
       screen: () => 'denied',
       accessibility: () => true,
-      askScreen: () => Promise.reject(new Error('denied')),
-      askAccessibility: () => undefined,
-      openSettings: async (url) => void urls.push(url),
+      request(kind) {
+        asked.push(kind);
+        return Promise.resolve({ openedSettings: true, relaunchRequired: kind === 'screen' });
+      },
       ...over,
     };
-    return { urls, permissions: createPermissions(all) };
+    return { asked, permissions: createPermissions(all) };
   };
 
   it('says what macOS says, and nothing it does not know', () => {
@@ -232,26 +233,20 @@ describe('permissions', () => {
     });
   });
 
-  it('opens the right page of the settings', async () => {
-    const { urls, permissions } = system();
+  // The pages themselves: `../permissions`.
+  it('leads to the guide on macOS, and to nothing elsewhere', async () => {
+    const { asked, permissions } = system();
     expect(await permissions.request('screen')).toEqual({
       openedSettings: true,
       relaunchRequired: true,
     });
-    expect(await permissions.request('accessibility')).toEqual({
-      openedSettings: true,
-      relaunchRequired: false,
-    });
-    expect(urls.map((url) => url.split('?')[1])).toEqual([
-      'Privacy_ScreenCapture',
-      'Privacy_Accessibility',
-    ]);
+    expect(asked).toEqual(['screen']);
     const other = system({ platform: 'linux' });
     expect(await other.permissions.request('screen')).toEqual({
       openedSettings: false,
       relaunchRequired: false,
     });
-    expect(other.urls).toEqual([]);
+    expect(other.asked).toEqual([]);
   });
 });
 

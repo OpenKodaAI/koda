@@ -17,6 +17,7 @@ import { nativeDialog } from './computer/native-dialogs';
 import { realMainClock } from './crash-history';
 import { readLegacySettings } from './legacy/client';
 import { loginItem } from './login-item/electron';
+import { createMicrophone } from './microphone';
 import type { HostApi } from './bridge-handlers';
 
 function filters(extensions: string[] | undefined) {
@@ -118,6 +119,12 @@ export function electronHost(): HostApi {
           workingSetKib: memory.workingSetSize,
         })),
       online: () => net.isOnline(),
+    }),
+    microphone: createMicrophone({
+      platform: process.platform,
+      status: () => systemPreferences.getMediaAccessStatus('microphone'),
+      ask: () => systemPreferences.askForMediaAccess('microphone'),
+      openSettings: (url) => shell.openExternal(url),
     }),
   };
 }

@@ -27,7 +27,11 @@ describe('settings index', () => {
         expect(t(`rows.${entry.id}.label`)).not.toBe('');
         expect(t(`groups.${entry.group}`)).not.toBe('');
       }
-      for (const section of settingsSections) expect(t(`sections.${section}`)).not.toBe('');
+      for (const section of settingsSections) {
+        expect(t(`sections.${section}`)).not.toBe('');
+        // Its line in the quick search.
+        expect(t(`commands.section.${section}`)).not.toBe('');
+      }
     }
   });
 });

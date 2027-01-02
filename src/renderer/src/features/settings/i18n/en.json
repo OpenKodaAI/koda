@@ -253,7 +253,8 @@
     "agents": "Agents",
     "remote": "Remote access",
     "hosts": "Hosts",
-    "computer": "Computer use"
+    "computer": "Computer use",
+    "permissions": "System permissions"
   },
   "groups": {
     "memorySearch": "Memory",
@@ -299,7 +300,7 @@
     "channelLimits": "Channel limits",
     "archivedAgents": "Archived agents",
     "computerBrowser": "Browser",
-    "computerScreen": "This computer",
+    "computerScreen": "Control of this computer",
     "browserProfiles": "Browser profiles",
     "signIns": "Saved sign-ins",
     "remoteAccess": "Remote access",
@@ -317,7 +318,8 @@
     "runtimeLimits": "Process limits",
     "maintenance": "Maintenance",
     "folders": "Folders, worktrees and terminal",
-    "mcpRuntimes": "Programs for MCP servers"
+    "mcpRuntimes": "Programs for MCP servers",
+    "systemPermissions": "System permissions"
   },
   "rows": {
     "addAgents": {
@@ -789,10 +791,12 @@
       "description": "It can use every app. It asks before each session."
     },
     "permissionScreen": {
-      "label": "Screen recording permission"
+      "label": "Screen recording",
+      "description": "So agents see the apps that they use on this computer."
     },
     "permissionAccessibility": {
-      "label": "Accessibility permission"
+      "label": "Accessibility",
+      "description": "So agents can click and type in your apps."
     },
     "uinputOptIn": {
       "label": "Use a virtual mouse and keyboard",
@@ -945,6 +949,26 @@
     },
     "mcpRuntimes": {
       "label": "Node.js and uv"
+    },
+    "permissionMicrophone": {
+      "label": "Microphone",
+      "description": "To dictate messages. Koda listens only while you do."
+    },
+    "permissionNotifications": {
+      "label": "Notifications",
+      "description": "To tell you when an agent needs you or is done."
+    },
+    "permissionFiles": {
+      "label": "Desktop, Documents and Downloads",
+      "description": "Only for projects that you keep there."
+    },
+    "permissionLocalNetwork": {
+      "label": "Local network",
+      "description": "For your phone, your hosts and the models on your network."
+    },
+    "permissionLoginItem": {
+      "label": "Login item",
+      "description": "Only if you turn on “Launch at login” under General."
     }
   },
   "options": {
@@ -1172,7 +1196,9 @@
       "safety": "Settings: Permissions & safety",
       "agents": "Settings: Agents",
       "remote": "Settings: Remote access",
-      "hosts": "Settings: Hosts"
+      "hosts": "Settings: Hosts",
+      "permissions": "Settings: System permissions",
+      "computer": "Settings: Computer use"
     },
     "themeDark": "Switch to dark theme",
     "themeLight": "Switch to light theme",
@@ -1735,15 +1761,11 @@
         "unsupported": "Not needed here"
       },
       "hint": {
-        "stale": "The system says allowed, but Koda cannot use it. Remove Koda from the list, add it again, and open Koda again.",
+        "stale": "The desktop says allowed, but Koda cannot use it. Check again, or start Koda again.",
         "restricted": "A rule of this computer blocks it. Ask the person who manages it."
       },
-      "relaunch": "Quit Koda and open it again after you allow it.",
-      "open": "Open system settings",
-      "openOf": "Open system settings: {{label}}",
       "check": "Check again",
-      "checkOf": "Check again: {{label}}",
-      "unavailable": "Not available"
+      "checkOf": "Check again: {{label}}"
     },
     "uinput": {
       "rule": "Your account needs access to /dev/uinput. Koda does not change this for you. Save this rule as {{file}}, then restart the computer:",
@@ -2033,11 +2055,45 @@
     "shortcuts": "Shortcuts",
     "agents": "Agents",
     "safety": "Safety",
-    "computer": "Computer use",
+    "computer": "This computer",
     "providers": "Providers",
     "integrations": "Integrations",
     "devices": "Devices",
     "privacy": "Privacy & data",
     "about": "About"
+  },
+  "permissions": {
+    "about": "What the system of this computer lets Koda do. Koda asks when you use a feature, and never before.",
+    "notNeeded": "Koda needs neither Full Disk Access nor Input Monitoring.",
+    "state": {
+      "granted": "Allowed",
+      "denied": "Not allowed",
+      "not-determined": "Not asked yet",
+      "restricted": "Blocked on this computer",
+      "stale": "Not working",
+      "needs-restart": "Ready after a restart",
+      "unknown": "Unknown",
+      "off": "Not needed now"
+    },
+    "action": {
+      "allow": "Allow",
+      "repair": "Repair",
+      "restart": "Restart Koda",
+      "check": "Check",
+      "test": "Send a test"
+    },
+    "actionOf": "{{action}}: {{label}}",
+    "hint": {
+      "stale": "The system says allowed, but it does not work. An older Koda is still in the list.",
+      "restricted": "A rule of this computer blocks it. Ask the person who manages it."
+    },
+    "said": {
+      "asked": "Your computer asks you now. Choose Allow.",
+      "network": "If your computer asks, choose Allow. If it does not, press the button again to see the switch.",
+      "guided": "Koda waits beside System Settings and shows you what to do.",
+      "opened": "The settings of Windows are open.",
+      "restarting": "Koda restarts now.",
+      "unavailable": "The settings of your system did not open. Open them yourself and look for Koda."
+    }
   }
 }

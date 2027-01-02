@@ -3,6 +3,7 @@
 export type SettingsSectionId =
   | 'profile'
   | 'general'
+  | 'permissions'
   | 'computer'
   | 'appearance'
   | 'language'
@@ -33,7 +34,7 @@ export const settingsPages = [
   { id: 'shortcuts', sections: ['shortcuts'] },
   { id: 'agents', sections: ['agents', 'memory', 'automations'] },
   { id: 'safety', sections: ['safety'] },
-  { id: 'computer', sections: ['computer'] },
+  { id: 'computer', sections: ['permissions', 'computer'] },
   { id: 'providers', sections: ['providers', 'labs'] },
   { id: 'integrations', sections: ['integrations', 'git', 'tasks'] },
   { id: 'devices', sections: ['hosts', 'remote'] },
@@ -89,6 +90,15 @@ export const settingsIndex: SettingEntry[] = [
   ...rows('general', 'startup', ['launchAtLogin', 'keepAwake', 'landingPage']),
   ...rows('general', 'conversations', ['sendWith', 'confirmClose', 'permissionMode']),
   ...rows('general', 'workspace', ['workspaceFolder']),
+  ...rows('permissions', 'systemPermissions', [
+    'permissionMicrophone',
+    'permissionScreen',
+    'permissionAccessibility',
+    'permissionNotifications',
+    'permissionFiles',
+    'permissionLocalNetwork',
+    'permissionLoginItem',
+  ]),
   ...rows('computer', 'computerBrowser', ['browserEnabled', 'browserEngine', 'browserHeadless']),
   ...rows('computer', 'browserLimits', [
     'browserIdleMinutes',
@@ -96,12 +106,7 @@ export const settingsIndex: SettingEntry[] = [
     'takeOverMinutes',
     'framesRetentionDays',
   ]),
-  ...rows('computer', 'computerScreen', [
-    'desktopEnabled',
-    'permissionScreen',
-    'permissionAccessibility',
-    'uinputOptIn',
-  ]),
+  ...rows('computer', 'computerScreen', ['desktopEnabled', 'uinputOptIn']),
   ...rows('computer', 'screenLimits', [
     'desktopMaxMinutes',
     'desktopMaxActions',
@@ -265,6 +270,13 @@ const COMPUTER_ROWS: ReadonlySet<string> = new Set([
   'sendWith',
   'confirmClose',
   'workspaceFolder',
+  'permissionMicrophone',
+  'permissionScreen',
+  'permissionAccessibility',
+  'permissionNotifications',
+  'permissionFiles',
+  'permissionLocalNetwork',
+  'permissionLoginItem',
 ]);
 /** Where the system draws no material behind the window, the frame has nothing to let through. */
 const SOLID_FRAME: ReadonlySet<string> = new Set(['translucentFrame']);

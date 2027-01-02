@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'electron-vite';
 import { testBuildMarker } from './scripts/release-bundle';
-import { rendererConfig, targetDefine, testHooksDefine } from './vite.shared';
+import { rendererConfig, rendererPages, targetDefine, testHooksDefine } from './vite.shared';
 
 const alias = { '@koda/contracts': resolve(import.meta.dirname, 'src/contracts') };
 
@@ -39,6 +39,8 @@ export default defineConfig(({ command, mode }) => ({
           'smoke-modules': resolve(import.meta.dirname, 'src/core/host/smoke-entry.ts'),
           // The process that moves the pointer (L23 §5.4, ADR 0192).
           'computer-driver': resolve(import.meta.dirname, 'src/driver/entry.ts'),
+          // Asks macOS anew for the permission to see the screen (L26 §5.14).
+          'screen-check': resolve(import.meta.dirname, 'src/main/permissions/screen-entry.ts'),
           'koda-hook': resolve(import.meta.dirname, 'src/core/host/runtime-helper-entry.ts'),
           'core-cli': resolve(import.meta.dirname, 'src/core/host/node-entry.ts'),
         },
@@ -58,6 +60,7 @@ export default defineConfig(({ command, mode }) => ({
           index: resolve(import.meta.dirname, 'src/preload/index.ts'),
           'computer-indicator': resolve(import.meta.dirname, 'src/preload/computer-indicator.ts'),
           'computer-panel': resolve(import.meta.dirname, 'src/preload/computer-panel.ts'),
+          'permission-guide': resolve(import.meta.dirname, 'src/preload/permission-guide.ts'),
         },
         output: { format: 'cjs', entryFileNames: '[name].cjs' },
       },
@@ -69,6 +72,10 @@ export default defineConfig(({ command, mode }) => ({
     plugins: [...(rendererConfig.plugins ?? []), testBuildMarker(mode)],
     define: { ...targetDefine('desktop'), ...testHooksDefine(mode) },
     // electron-vite leaves it off. Unminified code is twice as much to read at each start.
-    build: { ...rendererConfig.build, minify: true },
+    build: {
+      ...rendererConfig.build,
+      minify: true,
+      rollupOptions: { ...rendererConfig.build?.rollupOptions, input: rendererPages },
+    },
   },
 }));

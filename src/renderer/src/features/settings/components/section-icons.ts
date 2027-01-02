@@ -23,6 +23,7 @@ export const sectionIcons: Record<SettingsSectionId, LucideIcon> = {
   profile: UserRound,
   agents: conceptIcons.agent,
   safety: conceptIcons.permission,
+  permissions: conceptIcons.permission,
   computer: conceptIcons.computer,
   memory: conceptIcons.memory,
   tasks: conceptIcons.task,

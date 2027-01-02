@@ -21,9 +21,7 @@ const card = (page: Page, kind: 'browser' | 'screen' = 'browser') =>
 async function allowScreen(page: Page) {
   await page.goto('/#/settings/computer');
   await page.getByRole('switch', { name: 'Let agents control this computer' }).click();
-  await page
-    .getByRole('button', { name: 'Open system settings: Accessibility permission' })
-    .click();
+  await page.getByRole('button', { name: 'Allow: Accessibility' }).click();
   await expect(page.locator('[data-setting="permissionAccessibility"]')).toContainText('Allowed');
 }
 

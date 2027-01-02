@@ -150,6 +150,8 @@ export const PROCEDURES: RuntimeTable = {
   'system.health': q,
   'system.activity': q,
   'system.leaveSafeMode': c,
+  'system.permissions.list': { ...q, topics: fixed('app') },
+  'system.permissions.request': c,
   'system.v1.version': q,
   'system.v1.metrics': q,
   'feed.changes': s,

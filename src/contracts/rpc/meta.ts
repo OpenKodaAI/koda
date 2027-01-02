@@ -42,6 +42,20 @@ export const l01Meta = {
     since: '0.2',
     idempotent: true,
   },
+  /** Only this computer has them, and only its person is asked (L26 §5.14). */
+  'system.permissions.list': {
+    kind: 'query',
+    access: 'local-only',
+    since: '0.12',
+    topics: () => ['app'],
+  },
+  'system.permissions.request': {
+    kind: 'command',
+    access: 'local-only',
+    since: '0.12',
+    idempotent: true,
+    maxInputBytes: SMALL_INPUT,
+  },
   'system.v1.version': {
     kind: 'query',
     access: 'remote-allowed',

@@ -2,11 +2,13 @@ import { useTranslation } from 'react-i18next';
 import { Badge } from '@/design-system/primitives';
 import type { ComputerStatus } from '@/services';
 import { SettingGroup } from '../components/SettingGroup';
-import { PermissionRow } from './PermissionRow';
 import { BooleanRow, NumberRow, type ComputerSettings } from './SettingRows';
 import { UinputRow } from './UinputRow';
 
-/** The control of this computer: experimental, off at start, and what the system must allow. */
+/**
+ * The control of this computer: experimental, and off at start. What the system has to allow for it
+ * stands above, with every other permission (`../permissions`).
+ */
 export function ScreenGroup({
   settings,
   status,
@@ -16,7 +18,6 @@ export function ScreenGroup({
 }) {
   const { t } = useTranslation('settings');
   const { platformSupport, permissions, needsRelaunch } = status;
-  const unavailable = platformSupport === 'unavailable';
   // The way into a Wayland desktop is its portal, unless the portal has not answered yet (L23 §5.4).
   const unknown =
     platformSupport === 'wayland-portal' && permissions.accessibility === 'not-determined';
@@ -46,19 +47,6 @@ export function ScreenGroup({
               ) : null}
             </>
           }
-        />
-        <PermissionRow
-          id="permissionScreen"
-          kind="screen"
-          state={permissions.screen}
-          unavailable={unavailable}
-        />
-        <PermissionRow
-          id="permissionAccessibility"
-          kind="accessibility"
-          state={permissions.accessibility}
-          unavailable={unavailable}
-          noSettings={unknown}
         />
         {platformSupport === 'wayland-no-portal' ? (
           <UinputRow on={settings.values?.['computer.desktop.uinputOptIn']} />
