@@ -61,6 +61,13 @@ export function mediaPolicy(d: MediaPolicyDeps) {
     return { ...(transcription ? { transcription } : {}), ...(speech ? { speech } : {}) };
   }
 
+  function transcribers() {
+    return directory
+      .models()
+      .filter((m) => specialist(m, 'transcription'))
+      .map((m) => m.id);
+  }
+
   function denial(
     call: Call,
     budgetCode: 'knowledge.budget_paused' | 'guardrail.denied' = 'guardrail.denied',
@@ -112,7 +119,11 @@ export function mediaPolicy(d: MediaPolicyDeps) {
     purpose: 'transcription' | 'speech',
   ) {
     const { modelId, agentId, conversationId } = req;
-    if (paths(agentId)[purpose] !== modelId) throw new KodaError('voice.unavailable');
+    // The one of the agent, or the one that a person chose for dictation (L14 §5.5).
+    const may =
+      paths(agentId)[purpose] === modelId ||
+      (purpose === 'transcription' && transcribers().includes(modelId));
+    if (!may) throw new KodaError('voice.unavailable');
     const attribution = {
       ...(agentId ? { agentId: agent.parse(agentId) } : {}),
       ...(conversationId ? { conversationId } : {}),
@@ -141,6 +152,7 @@ export function mediaPolicy(d: MediaPolicyDeps) {
 
   const voice: VoiceProvider = {
     paths,
+    transcribers,
     isReachable: (from, to, id) => d.policy.isReachable(from, to, id),
     transcribe,
     async speak(input) {

@@ -166,9 +166,16 @@ export const contextDataMeta = {
   'uploads.cancel': { ...chat, allowedAtCriticalDisk: true },
   'blobs.url': read,
   'blobs.read': { ...read, ...privateCall },
-  'voice.capabilities': { ...read, topics: () => ['agents', 'providers', 'settings'] },
-  'voice.transcribe': { ...chat, timeoutMs: 120_000 },
+  'voice.capabilities': { ...read, topics: () => ['agents', 'providers', 'settings', 'voice'] },
+  // Ten minutes of speech on a slow computer take their time.
+  'voice.transcribe': { ...chat, timeoutMs: USER_WAIT_TIMEOUT_MS },
   'voice.speak': { ...chat, timeoutMs: 120_000 },
+  'voice.setup': { ...read, since: '0.12', topics: () => ['providers', 'settings', 'voice'] },
+  'voice.downloadModel': { ...local, since: '0.12' },
+  'voice.removeModel': { ...local, since: '0.12', allowedAtCriticalDisk: true },
+  // Nobody says when a person changes it in the settings of the system.
+  'voice.microphone': { ...localQuery, since: '0.12', topics: () => ['voice'] },
+  'voice.allowMicrophone': { ...local, since: '0.12', timeoutMs: USER_WAIT_TIMEOUT_MS },
   'artifacts.list': { ...read, topics: collection('artifacts') },
   'artifacts.ofConversation': { ...read, since: '0.12', topics: () => ['artifacts'] },
   'artifacts.get': { ...read, topics: () => ['artifacts'] },

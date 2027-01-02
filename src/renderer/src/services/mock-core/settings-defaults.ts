@@ -95,6 +95,8 @@ export const MOCK_SETTING_DEFAULTS: Record<string, MockSettingDef> = {
   'tools.trashRetentionDays': { scope: 'workspace', default: 7 },
   'memory.consolidation': { scope: 'workspace', default: true },
   'memory.embeddingDownloadAccepted': { scope: 'workspace', default: false },
+  'voice.dictationWith': { scope: 'workspace', default: 'auto' },
+  'voice.dictationLanguage': { scope: 'workspace', default: 'auto' },
   'automations.maxRunsPerHour': { scope: 'workspace', default: 100 },
   'automations.autoPauseAfter': { scope: 'workspace', default: 5 },
   'automations.webhookBaseUrl': { scope: 'workspace', default: null },

@@ -7,10 +7,11 @@ import { createMirroredFiles } from './mirrored';
 import type { UploadsModule } from './ports';
 import type { UploadResources } from './resources';
 import { createVoice } from './voice';
-import type { AudioWriter } from './voice-ports';
+import type { AudioWriter, DictationPorts } from './voice-ports';
 
 export interface UploadsDeps extends UploadResources, Adaptation, AudioWriter {
   settings: AvatarProfile;
+  dictation: DictationPorts;
   untrusted: Untrusted;
 }
 

@@ -1,25 +1,25 @@
 import { toStoredTopic } from '@koda/contracts/topics';
 import * as z from 'zod';
 import { MessageBlockSchema, AudioBlockSchema } from '@koda/contracts/entities/message-blocks';
-import { ModelIdSchema, splitModelId } from '@koda/contracts/entities/model';
-import { idSchema } from '@koda/contracts/schemas/ids';
 import type { ContextCaller, ContextService } from '@koda/contracts/rpc/context-service';
 import type { Principal } from '@koda/contracts/principal';
 import { KodaError } from '../kernel';
 import { messageLocation } from './attachment-store';
 import type { BlobVisibility } from './blob-owners';
 import { blobUrl } from './blobs';
+import { createDictation, modelOf, sameWay } from './dictation';
 import { FILE_BYTES, MAX_AUDIO_BYTES } from './media-schema';
 import type { UploadClaims } from './ports';
 import { discardReceipt } from './receipts';
 import type { UploadResources } from './resources';
 import { readBlob } from './source';
 import { audioAllowed } from './transcripts';
-import type { VoiceProvider, AudioWriter } from './voice-ports';
+import type { VoiceProvider, AudioWriter, DictationPorts } from './voice-ports';
 
 export interface VoiceDeps extends AudioWriter {
   provider: VoiceProvider;
   visibility: BlobVisibility;
+  dictation: DictationPorts;
 }
 type Dictation = Parameters<ContextService<'voice'>['transcribe']>[0] & {
   agentId?: string | undefined;
@@ -46,24 +46,25 @@ function spokenText(raw: string, blockIndex?: number) {
 
 export function createVoice(deps: UploadResources, claims: UploadClaims, ports: VoiceDeps) {
   const { provider, visibility } = ports;
+  const { speech, microphone } = ports.dictation;
   const { db, blobs, feed } = deps;
-  function paths(principal: Principal, agentId?: string) {
+  const dictation = createDictation(provider, ports.dictation);
+  function mayUse(principal: Principal, agentId?: string) {
     if (agentId && principal !== 'local-desktop' && !visibility.agent(principal, agentId))
       throw new KodaError('blob.forbidden');
-    return provider.paths(agentId);
   }
   const capabilities: ContextService<'voice'>['capabilities'] = ({ agentId }, { principal }) => {
-    const { transcription, speech } = paths(principal, agentId);
-    const route = transcription ? splitModelId(ModelIdSchema.parse(transcription)) : undefined;
+    mayUse(principal, agentId);
+    const { transcription, speech } = provider.paths(agentId);
+    const route = dictation.route(agentId);
     const needs: ('speech-model' | 'transcription-model')[] = [];
     if (!route) needs.push('transcription-model');
     if (!speech) needs.push('speech-model');
     return {
       dictation: !!route,
       speech: !!speech,
-      ...(route
-        ? { via: { providerId: idSchema('prv').parse(route.connectionId), model: route.slug } }
-        : {}),
+      ...(route ? { route } : {}),
+      ...(transcription ? { via: modelOf(transcription) } : {}),
       ...(needs.length ? { needs } : {}),
     };
   };
@@ -75,18 +76,18 @@ export function createVoice(deps: UploadResources, claims: UploadClaims, ports: 
       if (!file.mime.startsWith('audio/') || !file.durationMs)
         throw new KodaError('voice.unavailable');
       if (!audioAllowed(file)) throw new KodaError('voice.too_long');
-      const modelId = paths(principal, agentId).transcription;
-      if (!modelId) throw new KodaError('voice.unavailable');
+      mayUse(principal, agentId);
+      const way = dictation.way(agentId);
+      if (!way) throw new KodaError('voice.unavailable');
       const audio = await readBlob(deps, file.blobId, MAX_AUDIO_BYTES);
+      mayUse(principal, agentId);
       if (
         claims.inspect(principal, uploadId).blobId !== file.blobId ||
-        paths(principal, agentId).transcription !== modelId
+        !sameWay(dictation.way(agentId), way)
       )
         throw new KodaError('voice.unavailable');
-      const value = await provider.transcribe({
-        purpose: 'transcription',
+      const value = await dictation.transcribe(way, {
         principal,
-        modelId,
         agentId,
         language,
         audio,
@@ -115,7 +116,8 @@ export function createVoice(deps: UploadResources, claims: UploadClaims, ports: 
     return deps.mutex.run('speech:' + messageId, async () => {
       const { conversationId, raw, agentId } = load(principal, messageId);
       const { text, index } = spokenText(raw, blockIndex);
-      const modelId = paths(principal, agentId).speech;
+      mayUse(principal, agentId);
+      const modelId = provider.paths(agentId).speech;
       if (!modelId) throw new KodaError('voice.unavailable');
       const bytes = await provider.speak({
         purpose: 'speech',
@@ -165,5 +167,17 @@ export function createVoice(deps: UploadResources, claims: UploadClaims, ports: 
       }
     });
   }
-  return { capabilities, transcribe, speak } satisfies ContextService<'voice'>;
+  return {
+    capabilities,
+    transcribe,
+    speak,
+    setup: dictation.setup,
+    downloadModel: (_, caller) => speech.download(caller),
+    removeModel: (_, caller) => speech.remove(caller),
+    microphone: async () => ({ state: (await microphone('read')).state }),
+    allowMicrophone: async ({ action }) => ({
+      value: await microphone(action),
+      changeSeq: feed.head(),
+    }),
+  } satisfies ContextService<'voice'>;
 }

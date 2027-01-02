@@ -100,6 +100,7 @@ describe('settings of an archive (L02 §5.10)', () => {
       'computer.desktop.enabled': true,
       'runtimes.codex': true,
       'memory.embeddingDownloadAccepted': true,
+      'voice.dictationWith': 'prv_01J0000000000000000000000A:whisper-1',
       permissionMode: 'full-access',
       'of.another.version': 'https://x.test',
     });
@@ -116,6 +117,7 @@ describe('settings of an archive (L02 §5.10)', () => {
       'computer.desktop.enabled': 'setting_reset',
       'runtimes.codex': 'setting_reset',
       'memory.embeddingDownloadAccepted': 'setting_reset',
+      'voice.dictationWith': 'setting_reset',
       permissionMode: 'covered_reset',
     });
   });
@@ -126,6 +128,7 @@ describe('settings of an archive (L02 §5.10)', () => {
       timezone: 'Europe/Lisbon',
       'backup.keep': 14,
       'updates.auto': false,
+      'voice.dictationLanguage': 'pt',
       permissionMode: 'plan',
       'guardrails.denylistExtra': ['**/x'],
     };

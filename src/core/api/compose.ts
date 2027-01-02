@@ -561,6 +561,7 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
     models,
     runs: engineRunsLate,
     signing,
+    guarded: () => runner.guarded,
   });
   contentLate.set(content);
   const connections = buildConnections(k, {

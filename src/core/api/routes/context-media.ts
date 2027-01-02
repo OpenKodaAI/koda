@@ -51,6 +51,31 @@ export function contextMedia(os: Implementer, services: ContextServices = {}) {
           ? ({ input, context: caller }) => voice.speak(input, caller)
           : notImplemented('voice.speak'),
       ),
+      setup: os.voice.setup.handler(
+        voice
+          ? ({ input, context: caller }) => voice.setup(input, caller)
+          : notImplemented('voice.setup'),
+      ),
+      downloadModel: os.voice.downloadModel.handler(
+        voice
+          ? ({ input, context: caller }) => voice.downloadModel(input, caller)
+          : notImplemented('voice.downloadModel'),
+      ),
+      removeModel: os.voice.removeModel.handler(
+        voice
+          ? ({ input, context: caller }) => voice.removeModel(input, caller)
+          : notImplemented('voice.removeModel'),
+      ),
+      microphone: os.voice.microphone.handler(
+        voice
+          ? ({ input, context: caller }) => voice.microphone(input, caller)
+          : notImplemented('voice.microphone'),
+      ),
+      allowMicrophone: os.voice.allowMicrophone.handler(
+        voice
+          ? ({ input, context: caller }) => voice.allowMicrophone(input, caller)
+          : notImplemented('voice.allowMicrophone'),
+      ),
     },
     blobs: {
       url: os.blobs.url.handler(

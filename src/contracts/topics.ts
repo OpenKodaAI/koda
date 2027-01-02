@@ -68,6 +68,7 @@ export const PLAIN_COLLECTIONS = [
   'status',
   'app',
   'vault',
+  'voice',
 ] as const;
 
 export type EntityPrefix = keyof typeof ENTITY_PREFIXES;

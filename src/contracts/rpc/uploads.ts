@@ -14,6 +14,13 @@ import {
   UploadRefSchema as upload,
   Sha256Schema as sha256,
 } from '../entities/uploads';
+import {
+  DictationRouteSchema,
+  MicrophoneActionSchema,
+  MicrophoneAnswerSchema,
+  MicrophoneStateSchema,
+  VoiceSetupSchema,
+} from '../entities/voice';
 import { commandInput, commandResult, OkResultSchema } from './common';
 
 const count = z.int().nonnegative();
@@ -75,6 +82,9 @@ export const voiceContract = {
     z.strictObject({
       dictation: z.boolean(),
       speech: z.boolean(),
+      /** The way that the microphone of the chat takes. Absent while nothing can transcribe. */
+      route: DictationRouteSchema.optional(),
+      /** The model that transcribes an attached recording. */
       via: z
         .strictObject({ providerId: idSchema('prv'), model: z.string().min(1).max(512) })
         .optional(),
@@ -102,6 +112,13 @@ export const voiceContract = {
       }),
     )
     .output(commandResult(z.strictObject({ audioBlock: AudioBlockSchema }))),
+  setup: oc.input(z.strictObject({})).output(VoiceSetupSchema),
+  downloadModel: oc.input(commandInput({})).output(OkResultSchema),
+  removeModel: oc.input(commandInput({})).output(OkResultSchema),
+  microphone: oc.input(z.strictObject({})).output(z.strictObject({ state: MicrophoneStateSchema })),
+  allowMicrophone: oc
+    .input(commandInput({ action: MicrophoneActionSchema }))
+    .output(commandResult(MicrophoneAnswerSchema)),
 };
 export const setAvatar = oc.input(commandInput({ uploadId })).output(commandResult(UserSchema));
 export const pickGrants = oc

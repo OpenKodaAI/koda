@@ -19,6 +19,7 @@ export const ENTRIES = [
   'koda-hook',
   'pty-host',
   'reader-entry',
+  'speech-worker',
   'status-worker',
   'storage-recount',
   'upload-reconcile',
