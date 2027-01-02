@@ -149,7 +149,7 @@ only for the server origin they were created for).
 | `client_id`                     | TEXT    | no   | CIMD URL, catalogue id, DCR-issued id or user's id                                              |
 | `bound_origin`                  | TEXT    | yes  | `dcr` and `byo`: the MCP server origin the registration is for; null for `cimd`/`preregistered` |
 | `client_secret_ref`             | TEXT    | yes  | `secret://…`; only `byo` confidential clients                                                   |
-| `registration_access_token_ref` | TEXT    | yes  | RFC 7592 token from DCR                                                                         |
+| `registration_access_token_ref` | TEXT    | yes  | vault record of a DCR client: RFC 7592 token and, when the AS issued one, the ref of its secret |
 | `registration_client_uri`       | TEXT    | yes  | RFC 7592 management URI                                                                         |
 | `redirect_uris_json`            | TEXT    | no   | as registered (the fixed loopback URIs of §5.8, or one ephemeral URI for a per-flow DCR)        |
 | `created_at`                    | INTEGER | no   |                                                                                                 |
@@ -768,8 +768,11 @@ simulated peers and sentinel environment values in the fixture tree (R588).
 
 - Transport: Streamable HTTP only; servers that answer the initial POST with 404/405 and expect
   the 2024-11-05 HTTP+SSE transport fail with `mcp.transport_unsupported`. Protocol versions
-  accepted: `2026-07-28`, `2025-11-25`, `2025-06-18` (negotiated by the SDK); older →
-  `mcp.protocol_version_unsupported`.
+  accepted: `2026-07-28`, `2025-11-25`, `2025-06-18`, `2025-03-26` (negotiated by the SDK); older →
+  `mcp.protocol_version_unsupported`. The SDK asks with `server/discover` first. A server that
+  answers this question with 404, 405 or a server error is an older one: the SDK goes on with
+  `initialize`, and only the answer to that one counts (R5834). The question has 15 s over HTTP and
+  3 s over stdio.
 - URL rules: `https:` required except `http://127.0.0.1|localhost|[::1]` (e.g. the Figma desktop
   server, L16). Redirects are not followed for MCP requests.
 - Static auth (`auth_kind='headers'`): header values from the vault, sent only to the configured
@@ -811,12 +814,16 @@ simulated peers and sentinel environment values in the fixture tree (R588).
   authoritative. Never infer a pre-registered client from an arbitrary discovered issuer.
   A catalogue row without an issuer may use DCR or BYO. Compare sites including private
   suffixes. Ignore unknown metadata extensions and validate each consumed field.
-- OAuth discovery: on 401, read `resource_metadata` from `WWW-Authenticate`; else try
-  `/.well-known/oauth-protected-resource<path>` then `/.well-known/oauth-protected-resource`
-  (RFC 9728). The PRM `resource` must equal the server URL or be a path prefix of it on the same
+- OAuth discovery: on 401, read `resource_metadata` from `WWW-Authenticate`; then try
+  `/.well-known/oauth-protected-resource<path>` and `/.well-known/oauth-protected-resource`
+  (RFC 9728). The first place with a readable document counts: a wrong status, a page of HTML or
+  JSON of another shape moves on to the next one. An optional field may be `null` (R5830). The PRM
+  `resource` must equal the server URL or be a path prefix of it on the same
   origin (`mcp.oauth_resource_mismatch` otherwise). AS metadata: RFC 8414 well-known, then OpenID
   discovery. The metadata `issuer` must equal the issuer identifier the discovery URL was built
-  from (RFC 8414 §3.3; otherwise `mcp.oauth_issuer_mismatch`). `code_challenge_methods_supported` must
+  from, apart from one slash at the end (RFC 8414 §3.3; otherwise `mcp.oauth_issuer_mismatch`). For
+  a catalogue entry it must be the issuer of the entry, or one on the origin of the MCP server
+  itself: each region of Datadog is an issuer of its own. `code_challenge_methods_supported` must
   include `S256` (`mcp.oauth_pkce_unsupported`). `authorization_endpoint` must pass
   `isOpenableExternalUrl(url, 'server')` (L03 §5.12: `https:`, or `http:` on a loopback host such as
   the exempt user-configured loopback origin); otherwise `mcp.oauth_metadata_invalid` and nothing is opened.
@@ -829,8 +836,10 @@ simulated peers and sentinel environment values in the fixture tree (R588).
   `KODA_OAUTH_REDIRECTS` in `src/contracts`). The same list is in the CIMD document (L16 §5.3), in
   every DCR registration and in the BYO guides. The flow binds the first free port of the three; if
   none is free and the AS has a `registration_endpoint`, it performs a per-flow DCR with one
-  ephemeral-port URI (that registration is used for that flow only and deleted with RFC 7592 when
-  the flow ends); otherwise `mcp.oauth_ports_unavailable`.
+  ephemeral-port URI. That registration serves one flow and the grant that comes out of it, and it is
+  deleted with RFC 7592 together with that grant: without its client the grant could not be renewed
+  (R5833). A flow without a grant deletes it at its end. Without a `registration_endpoint` the flow
+  fails with `mcp.oauth_ports_unavailable`.
 - Client registration, first match wins:
   1. **Pre-registered**: a client id the L16 catalogue ships, used only for the resources the
      catalogue entry binds to that issuer.
@@ -839,10 +848,15 @@ simulated peers and sentinel environment values in the fixture tree (R588).
      entries bound to that issuer, and for a user-added server only when the issuer's registrable
      domain equals the server's (otherwise DCR or BYO below, after the confirmation above).
   3. **DCR** (RFC 7591) when `registration_endpoint` exists: `client_name: "Koda"`,
-     `token_endpoint_auth_method: "none"`, `grant_types: ["authorization_code","refresh_token"]`,
+     `token_endpoint_auth_method: "none"`, or, for an AS that does not list `none`, its
+     `client_secret_basic` or `client_secret_post`; `grant_types`: `authorization_code`, and
+     `refresh_token` unless the AS lists its grant types without it;
      `redirect_uris` = `KODA_OAUTH_REDIRECTS`; stored with `bound_origin` = the server origin and
      reused only for that origin (other accounts of the same server reuse it; other servers of the
-     same issuer register their own).
+     same issuer register their own). A secret that the AS issues, asked for or not, is a vault
+     secret of its own that only the token and revocation endpoints receive. It is used the way that
+     the AS answered, and until it expires (R5832). A sign-in that follows an expired grant registers
+     again, because the vendor may have forgotten the client.
   4. **BYO**: the flow enters `needs-client`; the user pastes a client id (and secret for a
      confidential client, stored in the vault), registered by them with `KODA_OAUTH_REDIRECTS`. Resume the same flow through
      `mcp.provideAuthClient` only from the originating client in `needs-client`. Reject
@@ -851,21 +865,40 @@ simulated peers and sentinel environment values in the fixture tree (R588).
      with the bound secret in the Core. Retire the duplicate form, reject a mismatch and
      never overwrite the shared registration (R2170).
 - Authorization request: system browser via main's `os.openExternal { url, source: 'server' }` (L01 §3.6); PKCE S256 with a 64-byte
-  verifier; `state` 32 random bytes; `resource` = canonical server URI (RFC 8707, no fragment,
-  lowercase scheme and host); `scope` = the `scope` from `WWW-Authenticate` if present, else the
-  intersection of PRM `scopes_supported` and what L16 requests, else omitted. The loopback listener
+  verifier; `state` 32 random bytes; `resource` = the PRM's own name for the server (RFC 8707 and RFC 9728
+  §7.3; the server URL when there is no PRM). The OAuth API of a native connector is no MCP server
+  and gets no `resource`: Microsoft refuses a request that has one (R5831). `scope` = the `scope`
+  from `WWW-Authenticate` if present, else the
+  intersection of PRM `scopes_supported` and what L16 requests, else all of `scopes_supported`,
+  which is the order of the MCP specification; `offline_access` is added when the vendor lists it.
+  The loopback listener
   binds `127.0.0.1` only, serves only `/oauth/callback`, answers any request without the flow's
   exact `state` with 400 and stays open, and closes on the valid callback or after 10 min. A local
   page therefore cannot end a flow.
 - Callback checks: `state` matches (`mcp.oauth_state_mismatch`); when AS metadata has
-  `authorization_response_iss_parameter_supported`, `iss` equals the issuer (RFC 9207,
-  `mcp.oauth_issuer_mismatch`). The listener answers with a static page in en/pt-BR from the app
+  `authorization_response_iss_parameter_supported`, `iss` is there, and an `iss` that is there
+  equals the issuer (RFC 9207, `mcp.oauth_issuer_mismatch`). A catalogue entry without an issuer
+  (Bitbucket) knows only the origin of its sign-in page, and compares that. The listener answers with a static page in en/pt-BR from the app
   bundle and no script.
 - Token request: the authorization-code exchange and every refresh request carry the same
-  `resource` as the authorization request (RFC 8707).
-- Token response checks: `token_type` = Bearer; if the access token is a JWT, its `aud` must contain
-  the canonical resource and its `iss` the issuer (`mcp.oauth_audience_mismatch`); opaque tokens are
-  accepted as is. Tokens go straight to the vault; only refs are stored.
+  `resource` as the authorization request (RFC 8707). A client secret goes into the `Authorization`
+  header, or into the form when the AS lists `client_secret_post` and not `client_secret_basic`.
+- Token response checks (R5830): `token_type` = Bearer in any case and with any space around it, and
+  a response without one is Bearer. The access token is any visible ASCII. `expires_in` is a number
+  or a number in quotes, and a missing one means that nobody knows the end. An answer with `error`
+  is a refusal also with HTTP 200. The `aud` of a JWT from a user-added server must contain the
+  resource or its PRM name, and its `iss` must be the issuer (`mcp.oauth_audience_mismatch`). A claim
+  that the token does not have says nothing. The token of a catalogue entry is opaque to Koda, also
+  when it looks like a JWT: RFC 9068 §6 tells a client not to read it, Microsoft's documentation does
+  too, and the entry fixes the issuer, the endpoints and the server already (ADR 0207). Tokens
+  go straight to the vault; only refs are stored.
+- Granted scopes: the `scope` of the response, else what was asked for. A permission that comes back
+  as the full address of the one asked for counts as that one (Microsoft), and a refresh token
+  proves `offline_access`.
+- A sign-in that fails names its step: `mcp.oauth_registration_failed`, `mcp.oauth_refused` (the
+  sign-in page sent an error), `mcp.oauth_exchange_failed`, `mcp.oauth_denied`,
+  `mcp.oauth_timed_out`. `params.reason` is one word of a closed list, such as `invalid_client` or
+  `timeout`. No other text of the vendor reaches a person or a log (R5835).
 - Use: a token is attached only to requests whose origin and path prefix match the grant's
   `resource`. **No token passthrough**: tokens are never given to agents, tools, CLI runtimes,
   other servers, MCP App frames, or logs; Koda never accepts a token from an MCP server to use
@@ -886,6 +919,9 @@ simulated peers and sentinel environment values in the fixture tree (R588).
   pass the rejected headers to the Core so a late response for an old token does not
   trigger a second rotation. Recheck grant identity at dispatch and commit. Rotation stores the
   new refresh token before the old is discarded (one SQLite transaction plus vault write). A
+  timeout, a dead network, a 5xx or `temporarily_unavailable` decides nothing: the grant stays
+  `valid`, the request fails with `net.unreachable`, and the next one tries again (R5833). Only an
+  answer about the grant expires it. A
   `403 insufficient_scope` starts a step-up flow with the union of scopes (needs the user; the run
   is `waiting_input`, §4.5).
 - Revocation on remove/disconnect: RFC 7009 `revocation_endpoint` for the refresh then access token
@@ -1357,29 +1393,31 @@ Runtime events: `mcp.runtime_installed` (`{ kind, version }`, bus) and `mcp.runt
 
 ## 6. Failure and recovery
 
-| Failure                                              | What the user sees                                                                                                           | Retry                                                                         |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Package install fails (network, integrity mismatch)  | row `error` "Install failed" + View log                                                                                      | manual; integrity or lock mismatch never retried                              |
-| Runtime missing (no `node` ≥ 20 / `uv` ≥ 0.4)        | row `attention: runtime-missing` with "Install Node.js for Koda" (managed runtime, §5.17) or the system install link         | after consent and install, or a system install, then Start                    |
-| Managed runtime download or checksum fails           | runtime job error; inbox `mcp.runtime_failed`                                                                                | download retried from the mirror; a checksum mismatch never with the same pin |
-| Sandbox unavailable                                  | switch disabled with the reason (`no_os_sandbox`, `userns_restricted`) and the `oci` alternative                             | the user applies L29's fix, uses `oci`, or runs it unsandboxed after consent  |
-| Spawn fails / exits before initialize                | `error` + log tail                                                                                                           | backoff §4.2                                                                  |
-| Crash loop                                           | `failed`, inbox item                                                                                                         | manual                                                                        |
-| Tool returns `isError`                               | preserve the untrusted result for the model and record non-retryable `mcp.tool_error` (R754). Do not reissue a remote write. |
-| Tool call timeout                                    | tool result `mcp.tool_timeout` in the run; MCP `notifications/cancelled` sent                                                | model decides; never auto-retried for non-`read` tools                        |
-| 401 during use                                       | grant refresh; if refresh fails → `needs-auth`, the run is `waiting_input` with a sign-in request and inbox item (R5)        | after reconnect                                                               |
-| Vault locked (passphrase mode)                       | the server cannot start; runs needing it are held `credentials` (L00 §5.1)                                                   | on `vault.unlocked`                                                           |
-| Tool changed mid-run                                 | the changed tool disappears from the next step; a running call completes                                                     | after review                                                                  |
-| Host offline (remote stdio)                          | server `stopped` with reason `host-offline`; runs needing it hold (`offline`)                                                | on `host.connected`                                                           |
-| Core crash                                           | children reaped at boot (L01); servers return to `stopped` and restart on demand                                             | automatic on first use                                                        |
-| Registry down                                        | cached list with age                                                                                                         | next search                                                                   |
-| Elicitation unanswered                               | after 10 min the server receives `cancel`                                                                                    | none                                                                          |
-| Sensitive elicitation                                | the server receives `decline`; the run sees `mcp.elicitation_sensitive`                                                      | none                                                                          |
-| OAuth ports busy                                     | `mcp.oauth_ports_unavailable` naming the three ports                                                                         | user frees a port and retries                                                 |
-| Core stops during a token refresh                    | nothing; at boot a grant found `refreshing` returns to `valid` and refreshes on next use (§4.4)                              | automatic                                                                     |
-| Elicitation with no live run                         | nothing; the server receives `cancel`, the call returns `mcp.elicitation_expired` (§4.5)                                     | none                                                                          |
-| AS metadata names a non-https authorization endpoint | sign-in fails with `mcp.oauth_metadata_invalid`; no browser opens                                                            | none (server's configuration)                                                 |
-| AS on a private address or non-443 port              | sign-in dialog asks to confirm that origin (`mcp.oauth.private_issuer_risk`); declined → `cancelled`                         | after the user confirms                                                       |
+| Failure                                              | What the user sees                                                                                                                                           | Retry                                                                         |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Package install fails (network, integrity mismatch)  | row `error` "Install failed" + View log                                                                                                                      | manual; integrity or lock mismatch never retried                              |
+| Runtime missing (no `node` ≥ 20 / `uv` ≥ 0.4)        | row `attention: runtime-missing` with "Install Node.js for Koda" (managed runtime, §5.17) or the system install link                                         | after consent and install, or a system install, then Start                    |
+| Managed runtime download or checksum fails           | runtime job error; inbox `mcp.runtime_failed`                                                                                                                | download retried from the mirror; a checksum mismatch never with the same pin |
+| Sandbox unavailable                                  | switch disabled with the reason (`no_os_sandbox`, `userns_restricted`) and the `oci` alternative                                                             | the user applies L29's fix, uses `oci`, or runs it unsandboxed after consent  |
+| Spawn fails / exits before initialize                | `error` + log tail                                                                                                                                           | backoff §4.2                                                                  |
+| Crash loop                                           | `failed`, inbox item                                                                                                                                         | manual                                                                        |
+| Tool returns `isError`                               | preserve the untrusted result for the model and record non-retryable `mcp.tool_error` (R754). Do not reissue a remote write.                                 |
+| Tool call timeout                                    | tool result `mcp.tool_timeout` in the run; MCP `notifications/cancelled` sent                                                                                | model decides; never auto-retried for non-`read` tools                        |
+| 401 during use                                       | grant refresh; if refresh fails → `needs-auth`, the run is `waiting_input` with a sign-in request and inbox item (R5)                                        | after reconnect                                                               |
+| Vault locked (passphrase mode)                       | the server cannot start; runs needing it are held `credentials` (L00 §5.1)                                                                                   | on `vault.unlocked`                                                           |
+| Tool changed mid-run                                 | the changed tool disappears from the next step; a running call completes                                                                                     | after review                                                                  |
+| Host offline (remote stdio)                          | server `stopped` with reason `host-offline`; runs needing it hold (`offline`)                                                                                | on `host.connected`                                                           |
+| Core crash                                           | children reaped at boot (L01); servers return to `stopped` and restart on demand                                                                             | automatic on first use                                                        |
+| Registry down                                        | cached list with age                                                                                                                                         | next search                                                                   |
+| Elicitation unanswered                               | after 10 min the server receives `cancel`                                                                                                                    | none                                                                          |
+| Sensitive elicitation                                | the server receives `decline`; the run sees `mcp.elicitation_sensitive`                                                                                      | none                                                                          |
+| OAuth ports busy                                     | `mcp.oauth_ports_unavailable` naming the three ports                                                                                                         | user frees a port and retries                                                 |
+| Core stops during a token refresh                    | nothing; at boot a grant found `refreshing` returns to `valid` and refreshes on next use (§4.4)                                                              | automatic                                                                     |
+| Elicitation with no live run                         | nothing; the server receives `cancel`, the call returns `mcp.elicitation_expired` (§4.5)                                                                     | none                                                                          |
+| A step of the sign-in fails                          | the step and, when the vendor gave one that Koda knows, the reason (`mcp.oauth_registration_failed`, `mcp.oauth_refused`, `mcp.oauth_exchange_failed`; §5.8) | user signs in again                                                           |
+| The network drops or the vendor is down in a refresh | the call fails with `net.unreachable`; the grant stays (§5.8)                                                                                                | automatic on the next use                                                     |
+| AS metadata names a non-https authorization endpoint | sign-in fails with `mcp.oauth_metadata_invalid`; no browser opens                                                                                            | none (server's configuration)                                                 |
+| AS on a private address or non-443 port              | sign-in dialog asks to confirm that origin (`mcp.oauth.private_issuer_risk`); declined → `cancelled`                                                         | after the user confirms                                                       |
 
 An MCP tool call is an L08 tool call: its lifecycle, the outcome-unknown classes and the
 resolution options are defined once in L08 §4.1 and L06 §6.2. This module only reports whether the
@@ -1573,7 +1611,8 @@ Criteria not verifiable on Linux CI are marked so.
 9. A callback with a wrong `state` is answered 400, stores no token and leaves the flow in
    `awaiting-browser`; a valid callback afterwards completes it. A wrong `iss` fails with
    `mcp.oauth_issuer_mismatch`. `linux-ci`
-10. A JWT access token whose `aud` lacks the resource is rejected with `mcp.oauth_audience_mismatch`;
+10. A JWT access token of a user-added server whose `aud` lacks the resource is rejected with
+    `mcp.oauth_audience_mismatch`, and one of a catalogue entry is taken as it is;
     AS metadata whose `issuer` differs from the discovery issuer fails with
     `mcp.oauth_issuer_mismatch`. `linux-ci`
 11. A grant's token is never sent to a different origin (test server B receives no Authorization
@@ -1682,7 +1721,7 @@ Criteria not verifiable on Linux CI are marked so.
 41. An `oci` server with env key `API_KEY` is started with `-e API_KEY` (name only) and the image by
     digest with `--network none`; the fake `docker` records an argv that contains no secret value.
     `linux-ci`
-42. The token exchange and every refresh request carry `resource=<canonical URI>`; a grant left in
+42. The token exchange and every refresh request carry the `resource` of the authorization request; a grant left in
     `refreshing` by a killed Core is `valid` after restart and the next call refreshes it once.
     `linux-ci`
 43. Further guarantees: a `403 insufficient_scope` during a call puts the run in `waiting_input`
@@ -1690,6 +1729,19 @@ Criteria not verifiable on Linux CI are marked so.
     `mcp.testDraft` for a stdio draft returns the consent summary and spawns nothing before the user
     confirms it; a static header value is sent to the configured origin and absent from a request to
     any other origin (including the AS). `linux-ci`
+44. The recorded public metadata of every vendor of the catalogue that signs in with a browser
+    (`test/fixtures/mcp-oauth/recorded.json`, from 2 January 2027) passes discovery, gives the
+    vendor's own `resource` name and asks for the scopes that the vendor names. `linux-ci`
+45. An AS without `none` registers Koda with a secret: the secret is in the vault alone, goes out the
+    way that the AS lists, and renews the grant. Tokens with `:`, `"Bearer "`, a lower-case
+    `bearer`, `null` fields and an `expires_in` in quotes connect. The request to an API outside MCP
+    has no `resource`. `linux-ci`
+46. A refresh that meets a timeout, a 5xx or `temporarily_unavailable` leaves the grant `valid`, and
+    `invalid_grant` expires it. A grant of a one-flow registration can be refreshed. A refusal at the
+    registration, at the sign-in page or at the exchange ends with the code of that step and a
+    reason from the closed list, and the vendor's own text appears nowhere. `linux-ci`
+47. A server that answers `server/discover` with 404, 405 or 500 and then `initialize` with
+    `2025-03-26` connects; a server that answers `initialize` that way does not. `linux-ci`
 
 ## 11. Open contract additions
 

@@ -1,13 +1,23 @@
 import * as z from 'zod';
+import { SecretRefSchema } from '@koda/contracts/entities/vault';
 import type { WriteTx } from '../../db';
-import { endpoint } from './discovery';
+import { endpoint, invalid } from './discovery';
 import type { Client } from './clients';
 import type { McpAuthorizationDeps } from './ports';
 
 const management = z.strictObject({
   client: z.string(),
-  uri: z.string(),
-  token: z.string(),
+  /** Where the vendor takes the registration back. Most give no such address. */
+  uri: z.string().optional(),
+  token: z.string().optional(),
+  /** The secret that the vendor gave this registration, and where the vendor wants to see it. */
+  issued: z
+    .strictObject({
+      secret: SecretRefSchema,
+      post: z.boolean(),
+      expiresAt: z.int().optional(),
+    })
+    .optional(),
   origin: z.string(),
   issuer: z.string(),
   policy: z.strictObject({
@@ -16,6 +26,8 @@ const management = z.strictObject({
     allowedOrigins: z.array(z.string()),
   }),
 });
+
+export type Registration = z.infer<typeof management>;
 
 export function registrationCleanup(
   { db, secrets, net }: McpAuthorizationDeps,
@@ -41,12 +53,17 @@ export function registrationCleanup(
   function removeLocal(c: Client) {
     return db.write((tx) => forget(tx, c.id));
   }
-  function managementRequest(c: Client, signal: AbortSignal) {
+  function registration(c: Client) {
     const ref = c.registration_access_token_ref;
     if (!ref) return undefined;
     const data = management.parse(JSON.parse(secrets.store.resolve(ref)));
     if (data.client !== c.client_id || data.issuer !== c.issuer || data.origin !== c.bound_origin)
-      return undefined;
+      throw invalid();
+    return data;
+  }
+  function managementRequest(c: Client, signal: AbortSignal) {
+    const data = registration(c);
+    if (!data?.uri || !data.token) return undefined;
     const request = new Request(endpoint(data.uri), {
       method: 'DELETE',
       headers: { authorization: 'Bearer ' + data.token },
@@ -54,23 +71,16 @@ export function registrationCleanup(
     });
     return { request, policy: data.policy };
   }
-  async function unregister(c: Client, signal: AbortSignal, ephemeral = false) {
+  async function unregister(c: Client, signal: AbortSignal) {
     try {
       const operation = managementRequest(c, signal);
-      if (!ephemeral && !removeLocal(c)) return false;
-      if (!operation) return !c.registration_access_token_ref;
+      if (!removeLocal(c)) return false;
+      if (!operation) return true;
       const response = await net.send(operation.request, operation.policy);
       await response.body?.cancel();
-      if (ephemeral)
-        db.write((tx) => {
-          tx.conn
-            .prepare('UPDATE mcp_oauth_clients SET registration_access_token_ref=NULL WHERE id=?')
-            .run(c.id);
-          secrets.store.deleteOwned(tx, 'mcp', c.id, 'system');
-        });
       return response.ok;
     } catch {
-      if (!ephemeral) removeLocal(c);
+      removeLocal(c);
       return false;
     }
   }
@@ -79,16 +89,14 @@ export function registrationCleanup(
     if (!c || busy(id)) return true;
     return unregister(c, signal);
   }
-  async function release(c: Client, ephemeral = false) {
+  async function release(c: Client) {
     const count = (leases.get(c.id) ?? 1) - 1;
     if (count) {
       leases.set(c.id, count);
       return;
     }
     leases.delete(c.id);
-    const signal = new AbortController().signal;
-    if (ephemeral) await unregister(c, signal, true);
-    await cleanup(c.id, signal);
+    await cleanup(c.id, new AbortController().signal);
   }
-  return { cleanup, release, forget };
+  return { cleanup, release, forget, registration };
 }

@@ -7,6 +7,7 @@ import type { McpAuthorizationDeps } from './ports';
 
 export interface Channel extends AuthorizationIO {
   policy: OAuthPolicy;
+  signal: AbortSignal;
   configHash: string | null;
   privateUrl: boolean;
 }
@@ -56,6 +57,7 @@ export async function channel(
   }
   const io: Channel = {
     policy,
+    signal: flow.signal,
     configHash: server?.configHash ?? null,
     privateUrl:
       !!serverId &&
