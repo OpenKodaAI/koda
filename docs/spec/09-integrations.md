@@ -55,7 +55,13 @@ working. Sample data: GitHub 2 accounts, Slack 2, Gmail 3 (default one expired),
 
 Modes: new, add account, reconnect account.
 
-1. What Koda will be able to do (scope list) + "Continue with GitHub" (OAuth) or API key field.
+1. What Koda will be able to do (scope list), the ways to connect that work now, and "Continue with
+   GitHub". The browser comes first where it works. With one way there is no choice to make. Where the
+   vendor wants an app of one's own, numbered steps lead to it: a link to the page of the vendor, each
+   value to copy with its button, then the field for the client ID. A way that does not work is a
+   sentence below the button, with what is missing (L16 §5.1, §5.2.1).
+   After a failed attempt the dialog says why, and offers to report it while nobody has confirmed the
+   connection with a real account.
 2. Connecting state (logo, Koda mascot link animation, "Waiting for GitHub…", Cancel).
 3. Success: the new account's handle, "Choose which agents can use it" quick picker, Done.
 

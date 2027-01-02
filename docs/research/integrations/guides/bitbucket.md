@@ -6,9 +6,17 @@ Review only Bitbucket tools on the shared Atlassian service. Native access requi
 
 Review the connection methods in order. `oauth-mcp`, `byo-oauth`, `token` (Authorization).
 
-Register the supported loopback callbacks exactly. Confirm vendor support before entering credentials.
+## Your own app
 
-- `http://127.0.0.1:47613/oauth/callback`
+The dialog leads through these steps and fills in the values.
+
+1. In Bitbucket, open the settings of your workspace, then “OAuth consumers”, and select “Add consumer”.
+2. Name it “Koda” and enter this callback URL.
+
+   - `http://127.0.0.1:47613/oauth/callback`
+
+3. Allow reading the account, repositories, pull requests and pipelines. Add writing for what your agents may change.
+4. Save, open the consumer and copy the key and the secret into the fields below.
 
 ## Permissions to review
 

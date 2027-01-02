@@ -6,11 +6,18 @@ Create a remote MCP auth app in your developer account. Confirm callback support
 
 Review the connection methods in order. `byo-oauth`.
 
-Register the supported loopback callbacks exactly. Confirm vendor support before entering credentials.
+## Your own app
 
-- `http://127.0.0.1:47613/oauth/callback`
-- `http://127.0.0.1:47614/oauth/callback`
-- `http://127.0.0.1:47615/oauth/callback`
+The dialog leads through these steps and fills in the values.
+
+1. Open the MCP connectors of HubSpot and select “Create MCP connector”. [app.hubspot.com](https://app.hubspot.com/l/mcp-auth-apps/)
+2. Name it “Koda” and add these redirect URLs.
+
+   - `http://localhost:47613/oauth/callback`
+   - `http://localhost:47614/oauth/callback`
+   - `http://localhost:47615/oauth/callback`
+
+3. Create it, then copy the client ID and the client secret into the fields below.
 
 ## Permissions to review
 

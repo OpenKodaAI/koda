@@ -13,3 +13,9 @@ Public documentation reviewed 2026-12-16 for L16.
 **Published example, 2026-12-29.** Slack's documented signing example reproduces with `node:crypto`. See the [M7 check](verification.md#event-signatures-and-bridges-2026-12-29).
 
 **Unverified.** No authenticated session or webhook delivery was used. Workspace retention, multi-receiver support, mention coverage, token rotation settings and successful app installation were not tested.
+
+## Sign-in review, 2027-01-02
+
+**PKCE.** With [PKCE on](https://docs.slack.dev/authentication/using-pkce/) Slack takes `http://localhost` as
+the redirect of a desktop app and asks for no secret. An app cannot turn PKCE off again. The manifest turns it
+on and has the three redirects.

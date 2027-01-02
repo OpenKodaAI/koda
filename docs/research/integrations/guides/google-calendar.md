@@ -6,11 +6,13 @@ Enable the API in Google Cloud. Configure the consent screen and test users, sel
 
 Review the connection methods in order. `oauth-pkce`, `byo-oauth`.
 
-Register the supported loopback callbacks exactly. Confirm vendor support before entering credentials.
+## Your own app
 
-- `http://127.0.0.1:47613/oauth/callback`
-- `http://127.0.0.1:47614/oauth/callback`
-- `http://127.0.0.1:47615/oauth/callback`
+The dialog leads through these steps and fills in the values.
+
+1. Open Google’s setup page for personal use, signed in with the account that you want to connect. Choose or create a project. [console.cloud.google.com](https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=desktop&isAgent=true)
+2. Keep “Desktop app” as the application type, name the client “Koda” and continue.
+3. Copy the client ID and the client secret into the fields below.
 
 ## Permissions to review
 

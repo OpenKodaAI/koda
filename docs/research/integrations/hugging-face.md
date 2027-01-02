@@ -9,3 +9,10 @@ Public documentation reviewed 2026-12-16 for L16.
 **Host access (L16 §5.11).** A host copy requires rotation at the issuer and confirmation. Organization-level revocation leaves access to other resources intact. Rotate the underlying token to invalidate the host copy.
 
 **Unverified.** No authenticated session or webhook delivery was used. Minimal MCP permissions, dynamic signing, replay protection, retry schedule, retention, MCP-specific rates and per-repository receiver count remain open.
+
+## Sign-in review, 2027-01-02
+
+**Browser sign-in.** The [issuer](https://huggingface.co/.well-known/oauth-authorization-server) registers a
+client and gives it a secret. Koda asks for `openid profile read-mcp read-repos`, and for `inference-api` with
+the write permission. The names are in the [OAuth guide](https://huggingface.co/docs/hub/oauth). The token
+stays as the second way.

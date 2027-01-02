@@ -6,11 +6,17 @@ Register a desktop application in Entra. Choose delegated permissions, mobile an
 
 Review the connection methods in order. `oauth-pkce`, `byo-oauth`.
 
-Register the supported loopback callbacks exactly. Confirm vendor support before entering credentials.
+## Your own app
 
-- `http://127.0.0.1:47613/oauth/callback`
-- `http://127.0.0.1:47614/oauth/callback`
-- `http://127.0.0.1:47615/oauth/callback`
+The dialog leads through these steps and fills in the values.
+
+1. Open Microsoft Entra, go to “App registrations” and select “New registration”. [entra.microsoft.com](https://entra.microsoft.com/)
+2. For the account types, choose “Any Entra ID Tenant + Personal Microsoft accounts”.
+3. For the redirect URI, choose “Public client/native” and enter this address.
+
+   - `http://localhost:47613/oauth/callback`
+
+4. Register the app and copy the application (client) ID into the field below.
 
 ## Permissions to review
 

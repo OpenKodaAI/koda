@@ -6,11 +6,20 @@ Register a general app with PKCE or choose a Server-to-Server app and enter acco
 
 Review the connection methods in order. `oauth-pkce`, `byo-oauth`, `client-credentials`.
 
-Register the supported loopback callbacks exactly. Confirm vendor support before entering credentials.
+## Your own app
 
-- `http://127.0.0.1:47613/oauth/callback`
-- `http://127.0.0.1:47614/oauth/callback`
-- `http://127.0.0.1:47615/oauth/callback`
+The dialog leads through these steps and fills in the values.
+
+1. Open the Zoom App Marketplace, build a “General app” and let users manage it. [marketplace.zoom.us](https://marketplace.zoom.us/develop/create)
+2. Turn on “Use Public Client OAuth” and enter this redirect URL for the public client.
+
+   - `http://127.0.0.1:47613/oauth/callback`
+
+3. Under “Scopes”, add these permissions.
+
+   `user:read:user meeting:read:list_meetings cloud_recording:read:list_user_recordings cloud_recording:read:meeting_transcript meeting:read:meeting meeting:write:meeting meeting:update:meeting`
+
+4. Copy the public client ID, not the normal one, into the field below.
 
 ## Permissions to review
 

@@ -827,13 +827,16 @@ simulated peers and sentinel environment values in the fixture tree (R588).
 - **Loopback redirect URIs.** Koda registers three fixed ports: `http://127.0.0.1:47613/oauth/callback`,
   `http://127.0.0.1:47614/oauth/callback`, `http://127.0.0.1:47615/oauth/callback` (constant
   `KODA_OAUTH_REDIRECTS` in `src/contracts`). The same list is in the CIMD document (L16 §5.3), in
-  every DCR registration and in the BYO guides. The flow binds the first free port of the three; if
+  every DCR registration and in the BYO guides. A catalogued vendor that refuses an address in the
+  redirect has `redirectHost: 'localhost'` (L16 §2.1): the redirect then reads `http://localhost:<port>/…`,
+  the listener still binds only 127.0.0.1, and it answers only to that name. The flow binds the first free port of the three; if
   none is free and the AS has a `registration_endpoint`, it performs a per-flow DCR with one
   ephemeral-port URI (that registration is used for that flow only and deleted with RFC 7592 when
   the flow ends); otherwise `mcp.oauth_ports_unavailable`.
 - Client registration, first match wins:
-  1. **Pre-registered**: a client id the L16 catalogue ships, used only for the resources the
-     catalogue entry binds to that issuer.
+  1. **Pre-registered**: a client id that a build or an installation supplies (L16 §5.3.1), used only for
+     the resources the catalogue entry binds to that issuer. A vendor that gives a desktop app a secret
+     gets it at the token endpoint, from the vault.
   2. **CIMD** when the owner configuration is active (L16 §5.3) and AS metadata has `client_id_metadata_document_supported: true`: `client_id` =
      the constant `KODA_CIMD_URL` (value, content and hosting in L16 §5.3). Used for catalogue
      entries bound to that issuer, and for a user-added server only when the issuer's registrable
@@ -1566,7 +1569,8 @@ Criteria not verifiable on Linux CI are marked so.
    ±20 %. `linux-ci`
 7. The fake OAuth server flow: 401 → PRM → AS metadata → CIMD client (catalogue-bound issuer) →
    loopback callback on port 47613 → token; the authorization request carries
-   `code_challenge_method=S256` and `resource=<canonical URI>`. `linux-ci`
+   `code_challenge_method=S256` and `resource=<canonical URI>`. A redirect with the name `localhost`
+   reaches the same listener, which refuses every other `Host`. `linux-ci`
 8. With CIMD unsupported and `registration_endpoint` present, DCR is used with
    `KODA_OAUTH_REDIRECTS`; a second account of the same server reuses it; a second server on another
    origin of the same issuer registers its own client. `linux-ci`

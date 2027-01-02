@@ -38,3 +38,8 @@ L13 sync is separate from L18, which defines no Graph webhook preset here.
 **Not verified.** Hosted MCP registration and token reuse, independent grants, download
 destinations, page-change coverage by drive delta and tenant quotas need controlled tests. No
 account, installation or callback was exercised. This record alone cannot pass L16 AC 14.
+
+## Sign-in review, 2027-01-02
+
+**Redirects.** Entra ignores the port of `http://localhost` and compares the path
+([rules](https://learn.microsoft.com/en-us/entra/identity-platform/reply-url)). One address is enough.
