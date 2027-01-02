@@ -1,11 +1,11 @@
 import { KodaError, isKodaError } from '../kernel';
-import type { AgentsContext } from './context';
+import { agentChange, type AgentsContext } from './context';
 
 /**
  * Signing the covered columns of new agents (L03 §5.14, L10 §2 `perm_mac`). Inserts commit
- * unsigned first (a row at or below its defaults loads as it is; a wider one is not trusted above
- * `ask` until signed), then one covered write signs every new row. While the vault cannot sign,
- * the rows stay unsigned: L09 §5.19 caps them and M's load resets a wider one at the next unlock.
+ * unsigned first, held at their defaults (`inserted`, R5840); then one covered write gives every
+ * new row what was chosen for it and signs it. While the vault cannot sign, the rows stay at those
+ * defaults: nothing unsigned may widen, and the next load finds nothing to report.
  */
 export async function signNewAgents(ctx: AgentsContext, ids: readonly string[]): Promise<void> {
   const covered = ctx.covered;
@@ -13,13 +13,18 @@ export async function signNewAgents(ctx: AgentsContext, ids: readonly string[]):
   try {
     const ticket = await covered.prepare(ids);
     ctx.db.write((tx) => {
-      for (const id of ids) {
-        if (ctx.store.get(id)) covered.signNew(tx, id, ticket);
+      const signed = ids.filter((id) => ctx.store.get(id));
+      for (const id of signed) covered.signNew(tx, id, ticket);
+      if (signed.length > 0) {
+        ctx.feed.append(
+          tx,
+          signed.map((id) => agentChange(id)),
+        );
       }
     });
   } catch (error) {
     if (isKodaError(error) && error.code === 'vault.locked') return;
-    ctx.logger.warn('new agents left unsigned', { error });
+    ctx.logger.warn('new agents left at their defaults', { error });
   }
 }
 
