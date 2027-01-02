@@ -121,6 +121,16 @@ function build(
         fetch,
         includeUsage: true,
       })(slug);
+    case 'kimi':
+    case 'minimax':
+      // The address of the vendor's plan for coding takes the wire format of OpenAI (R5915).
+      return createOpenAICompatible({
+        name: brand,
+        baseURL: e.base,
+        apiKey,
+        fetch,
+        includeUsage: true,
+      })(slug);
     case 'custom':
       return createOpenAICompatible({
         name: 'custom',
@@ -130,7 +140,7 @@ function build(
         ...(keyed ? { apiKey } : {}),
       })(slug);
     default:
-      // `copilot` and `acp` are CLI runtimes (L05, M6); `fake` is handled before.
+      // The others are programs of a vendor or of the person (L05); `fake` is handled before.
       throw new KodaError('provider.subscription_unsupported', {
         detail: `no native model for ${brand}`,
       });

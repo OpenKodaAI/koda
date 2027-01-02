@@ -1,6 +1,6 @@
 import type { OutputOf } from '@/services';
 import type { Provider, ProviderBrand } from '@/domain';
-import { coreProviderId } from '@/services';
+import { agentCli, coreProviderId, isAgentCli } from '@/services';
 
 type RuntimeEntry = OutputOf<'runtimes.list'>[number];
 export type AcpAgent = OutputOf<'runtimes.addAcpAgent'>['value'];
@@ -22,29 +22,13 @@ export function targetOf(hostId: Installation['hostId']) {
   return hostId === localTarget ? {} : { hostId };
 }
 export function family(kind: Installation['kind']) {
-  switch (kind) {
-    case 'claude-cli':
-    case 'codex':
-    case 'copilot':
-    case 'grok':
-      return kind;
-    default:
-      return 'acp';
-  }
+  return isAgentCli(kind) ? kind : 'acp';
 }
 export function protocol(kind: Installation['kind']) {
-  const key = family(kind);
-  return key === 'grok' ? 'acp' : key;
+  return agentCli(kind).runtime;
 }
-const brands = {
-  'claude-cli': 'anthropic',
-  codex: 'openai',
-  copilot: 'copilot',
-  grok: 'xai',
-  acp: 'acp',
-} as const;
 export function forBrand(entry: Installation, brand: ProviderBrand) {
-  return brands[family(entry.kind)] === brand;
+  return agentCli(entry.kind).brand === brand;
 }
 export function matchesProvider(entry: Installation, provider: Provider) {
   if (!forBrand(entry, provider.brand)) return false;

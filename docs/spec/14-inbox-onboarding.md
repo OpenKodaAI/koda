@@ -51,8 +51,10 @@ wide button. The button keeps its place from step to step; a quiet way on stands
    button counts them ("Start with 3 teammates"). They come from onboarding's own starter team
    (`services.onboarding.starterTeam()`, `StarterAgent`, copy under `onboarding:team.starters`);
    they are not templates and never appear in the Templates tab.
-2. **Connect a model** — what Koda found on this computer comes first (a signed-in CLI, a local server),
-   and one press uses it. Else one field takes a key or an address. Koda knows whose key it is and tries
+2. **Connect a model** — what Koda found on this computer comes first (the CLI of a vendor, a local server),
+   and one press uses it. Pressing the mark of a vendor puts its program in this list too, with "Install and sign
+   in" when it is not here. Else one field takes a key or an address; it is not there for a vendor that has only
+   its program. Koda knows whose key it is and tries
    it at once; only when several makers use its shape does it ask whose it is. "I'll do this later".
    When the system has no keychain, the passphrase is asked for here, where the key needs it.
 3. **Your team is ready** — the chosen ones stand together, the first in the middle; "Optional" (search

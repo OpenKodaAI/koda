@@ -6,10 +6,10 @@
     "secrets.submitRequested",
     "conversations.create",
     "conversations.update",
+    "runtimes.detect",
     "app.revealPath",
     "approvals.answer",
     "guardrails.setBudget",
-    "runs.retry",
-    "secrets.createForm"
+    "runs.retry"
   ]
 }

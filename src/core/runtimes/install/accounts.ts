@@ -1,4 +1,5 @@
 import type { InstallKind } from '@koda/contracts/entities/runtime-access';
+import { agentCliOf } from '@koda/contracts/providers/agent-clis';
 import { KodaError } from '../../kernel';
 import type { CliAccess } from '../../providers';
 import { authorized, changed } from './authority';
@@ -7,7 +8,6 @@ import { facts, launch } from './launch';
 import type { Discovery } from './detection';
 import type { InstallDeps } from './ports';
 import type { LoginState } from './login-state';
-import { builtins } from './registry';
 import { acp } from './acp';
 
 const STOP_BOUND_MS = 5000;
@@ -171,7 +171,7 @@ export function accounts(d: InstallDeps, s: Discovery, state: LoginState) {
         .prepare('select brand from provider_connections where id=?')
         .pluck()
         .get(connection);
-      const kind = builtins.find((k) => s.definition(k).brand === brand);
+      const kind = typeof brand === 'string' ? agentCliOf(brand) : undefined;
       if (kind) return create(kind, null, true, label, connection);
       const ids = d.db.conn
         .prepare('select id from acp_agents where connection_id=?')

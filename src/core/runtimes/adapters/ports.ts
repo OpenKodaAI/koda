@@ -1,5 +1,6 @@
 import type { RuntimeCapabilities, RuntimeEvent } from '@koda/contracts/entities/runtime';
 import type { InstallKind } from '@koda/contracts/entities/runtime-access';
+import type { PermissionMode } from '@koda/contracts/entities/common';
 import type { Clock } from '../../kernel';
 import type { Workspace } from '../../workspace';
 import type {
@@ -24,6 +25,12 @@ export interface AdapterLaunch {
   oneShot: boolean;
   steer: boolean;
   effort: boolean;
+  /** How a session of a known ACP program starts so that it asks before it acts (L05 §5.7). */
+  session?: {
+    modes?: Readonly<{ [mode in PermissionMode]?: string | undefined }> | undefined;
+    options: Readonly<Record<string, string>>;
+    meta?: Readonly<Record<string, boolean>> | undefined;
+  };
   /** Registry and consent revision. Changes require a fresh start. */
   revision: string;
   fullAccessAuthorized: boolean;

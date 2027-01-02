@@ -1,6 +1,7 @@
 import { expect } from 'vitest';
 import type { EnforcementView } from '@koda/contracts/entities/guardrails';
 import { CliRuntimeSchema } from '@koda/contracts/entities/provider';
+import { AGENT_CLI_KINDS } from '@koda/contracts/providers/agent-clis';
 import type { ContractBackend } from './transport';
 import { refusal } from './m6-local';
 
@@ -50,7 +51,7 @@ export async function demoInstalls({ client, files }: ContractBackend) {
   const { app, code, runtimes, providers } = client;
   const kind = 'codex';
   const flag = { kind, enabled: true } as const;
-  expect(await runtimes.list({})).toHaveLength(4);
+  expect(await runtimes.list({})).toHaveLength(AGENT_CLI_KINDS.length);
   await expect(runtimes.setFlag(flag)).rejects.toMatchObject({
     code: 'runtime.disclosure_required',
   });

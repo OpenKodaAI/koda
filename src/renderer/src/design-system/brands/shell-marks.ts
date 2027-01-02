@@ -38,6 +38,10 @@ export const providerMarks: Record<ProviderBrand, BrandMark> = {
   mistral: logo(lobe.mistral, lobe.mistralColor, hex.mistral),
   deepseek: logo(lobe.deepseek, lobe.deepseekColor, hex.deepseek),
   copilot: logo(copilot.art, undefined, copilot.hex),
+  kimi: logo(lobe.kimi, lobe.kimiColor, hex.kimi),
+  minimax: logo(lobe.minimax, lobe.minimaxColor, hex.minimax),
+  qwen: logo(lobe.qwen, lobe.qwenColor, hex.qwen),
+  opencode: logo(lobe.opencode),
   custom: { kind: 'interface', Icon: Server },
   acp: { kind: 'interface', Icon: Bot },
 };

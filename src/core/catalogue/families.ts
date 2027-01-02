@@ -144,6 +144,8 @@ const FAMILIES: Record<string, Family> = {
 export function familyOf(brand: ProviderBrand | 'fake'): Family {
   switch (brand) {
     case 'copilot':
+    case 'qwen':
+    case 'opencode':
     case 'acp':
       return FAMILIES['cli'] as Family;
     case 'fake':

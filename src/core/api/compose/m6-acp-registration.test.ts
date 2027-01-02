@@ -1,3 +1,4 @@
+import { AGENT_CLI_KINDS } from '@koda/contracts/providers/agent-clis';
 import { expect, it } from 'vitest';
 import { acpDesktop } from './m6-acp-client-fixture';
 
@@ -7,11 +8,12 @@ it('L05 §3.3 counts every ACP definition against the runtime list even on a sha
   const command = process.execPath;
   const { value: first } = await runtimes.addAcpAgent({ name: 'First', command });
   const connectionId = first.connectionId;
+  // The list has room for 500: the programs that Koda knows, the first agent and the last one.
   db.prepare(
-    `with recursive seed(i) as (select 1 union all select i+1 from seed where i<494)
+    `with recursive seed(i) as (select 1 union all select i+1 from seed where i<?)
      insert into acp_agents(id,connection_id,name,command,created_at)
      select printf('acp_%026d', i), ?, 'Peer '||i, ?, 0 from seed`,
-  ).run(connectionId, command);
+  ).run(500 - AGENT_CLI_KINDS.length - 2, connectionId, command);
   const add = (name: string) => runtimes.addAcpAgent({ name, connectionId, command });
   const { value: last } = await add('Last');
   const before = await runtimes.list({});

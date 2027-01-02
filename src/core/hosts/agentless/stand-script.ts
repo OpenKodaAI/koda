@@ -46,7 +46,8 @@ unstand() {
 const FOLDERS = [
   ...['.ssh', '.gnupg', '.aws', '.azure', '.kube', '.terraform.d', '.password-store', 'keyrings'],
   ...['gcloud', 'gh', 'glab-cli', 'op', '1Password', 'Bitwarden', 'PSReadLine'],
-  ...['.claude', '.codex', '.copilot', 'github-copilot', '.gemini', '.grok'],
+  ...['.claude', '.codex', '.copilot', 'github-copilot', '.gemini', '.grok', '.vibe', '.qwen'],
+  ...['.kimi-code', '.minimax', '.minimax-code', 'opencode'],
   ...['google-chrome', 'chromium', 'microsoft-edge', 'BraveSoftware', 'firefox'],
 ].join(' | ');
 

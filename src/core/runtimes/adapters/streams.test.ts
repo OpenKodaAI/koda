@@ -32,6 +32,7 @@ it('L05 AC 1, 9, 19, 20 — ACP protocol handles a complete tool, approval, plan
           availableModes: [
             { id: 'default', name: 'Default' },
             { id: 'auto', name: 'Auto' },
+            { id: 'acceptEdits', name: 'Accept edits' },
           ],
         },
       });
@@ -88,7 +89,7 @@ it('L05 AC 1, 9, 19, 20 — ACP protocol handles a complete tool, approval, plan
     expect(p.out).toContainEqual(
       expect.objectContaining({
         method: 'session/set_mode',
-        params: expect.objectContaining({ modeId: 'auto' }),
+        params: expect.objectContaining({ modeId: 'acceptEdits' }),
       }),
     );
     await rt.send(h, turn);

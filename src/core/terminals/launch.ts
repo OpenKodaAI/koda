@@ -109,7 +109,7 @@ export async function launchPlan(d: TerminalDeps, intent: Intent) {
       throw new KodaError('code.path_denied');
   }
   if (!login && (await ws.lstat(cwd))?.kind !== 'dir') throw new KodaError('code.path_denied');
-  const source = hostId ? {} : d.env;
+  const source = hostId ? {} : { ...d.env, ...(login?.path ? { PATH: login.path } : {}) };
   const env = buildChildEnv({
     source,
     platform: ws.platform,

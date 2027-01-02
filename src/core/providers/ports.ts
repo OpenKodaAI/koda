@@ -354,6 +354,8 @@ export interface CliAccess {
 }
 export interface CliListing {
   slug: string;
+  /** How the program names a model whose slug is not its name. */
+  name?: string;
   /** `null` = the program does not say; the catalogue or the rule of L04 §5.6 decides. */
   efforts: ModelProfile['efforts'] | null;
   defaultEffort: ModelProfile['defaultEffort'];

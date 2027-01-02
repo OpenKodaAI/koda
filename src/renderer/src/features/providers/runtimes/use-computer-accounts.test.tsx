@@ -16,8 +16,8 @@ function Accounts({ onConnected }: { onConnected: (account: unknown) => void }) 
   const { accounts, use, dialogs, issue } = useComputerAccounts(onConnected);
   return (
     <>
-      {accounts.map(({ kind, name }) => (
-        <button key={kind} onClick={() => use(kind)}>
+      {accounts.map(({ kind, name, state }) => (
+        <button key={kind} data-state={state} onClick={() => use(kind)}>
           {name}
         </button>
       ))}
@@ -27,15 +27,19 @@ function Accounts({ onConnected }: { onConnected: (account: unknown) => void }) 
   );
 }
 
-it.each([{ supported: false }, { installed: false }, { hostId: 'hst_other' }])(
-  'L26 AC 18: offers no account with %o',
-  async (delta) => {
-    const h = runtimeScreen({ 'runtimes.list': () => [{ ...installed, ...delta }] });
-    h.show(<Accounts onConnected={vi.fn()} />);
-    await waitFor(() => expect(h.layer.cache.entry('runtimes.list', {}).status).toEqual('ready'));
-    expect(screen.queryByRole('button')).toBeNull();
-  },
-);
+it.each([
+  [{}, 'signed-in'],
+  [{ credentials: [] }, 'found'],
+  [{ supported: false }, 'outdated'],
+  [{ installed: false }, 'missing'],
+  [{ hostId: 'hst_other' }, null],
+  [{ kind: 'acp:acp_01JABCDEFG0123456789ABCDEF' }, null],
+])('L26 AC 18: an account with %o is %s', async (delta, state) => {
+  const h = runtimeScreen({ 'runtimes.list': () => [{ ...installed, ...delta }] });
+  h.show(<Accounts onConnected={vi.fn()} />);
+  await waitFor(() => expect(h.layer.cache.entry('runtimes.list', {}).status).toEqual('ready'));
+  expect(screen.queryByRole('button')?.dataset.state ?? null).toBe(state);
+});
 
 it('L26 AC 18: an account goes to work after its probe, and is the default of its provider', async () => {
   const setDefault = vi.fn(() => result({ ok: true }));

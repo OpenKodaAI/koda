@@ -1,4 +1,5 @@
 import type { ModelDefaults, Role } from '@koda/contracts/entities/model';
+import { agentCli } from '@koda/contracts/providers/agent-clis';
 import { KodaError } from '../kernel';
 import type { DirectoryModel, PolicyDirectory, ResolvedRole, RoleInstallation } from './ports';
 
@@ -18,9 +19,7 @@ function verified(dir: PolicyDirectory, credentialId: string, connectionId: stri
     const facts = dir.facts?.(credentialId, null);
     if (!facts?.oneShot || !facts.revision || !facts.version || facts.hostId !== null) return;
     if (facts.credentialId !== credentialId || facts.connectionId !== connectionId) return;
-    const kind = facts.installation;
-    const runtime = kind === 'grok' || kind.startsWith('acp:') ? 'acp' : kind;
-    if (facts.runtime === runtime) return facts;
+    if (facts.runtime === agentCli(facts.installation).runtime) return facts;
   } catch {
     // Missing, revoked or not detected in this boot. Never try a different credential.
   }

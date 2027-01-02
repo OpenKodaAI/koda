@@ -4,11 +4,19 @@ import { useTranslation } from 'react-i18next';
 import type { Provider } from '@/domain';
 import { ModelIcon } from '@/design-system/brands';
 import { Button, Input, toast } from '@/design-system/primitives';
-import { connectLocal, connectWithKey, useCatalogue, type ConnectOutcome } from '@/services';
+import {
+  agentCliOf,
+  connectLocal,
+  connectWithKey,
+  useCatalogue,
+  useDataLayer,
+  type ConnectOutcome,
+} from '@/services';
 import { errorText, reportError } from '../lib/actions';
-import { isLocalBrand } from '../lib/catalog';
+import { isLocalBrand, takesKey } from '../lib/catalog';
 import { useKeyInput } from '../lib/key-input';
 import { KEY_PAGES } from '../lib/key-pages';
+import { SubscriptionOffer } from '../runtimes/SubscriptionOffer';
 import { ProviderGlyph } from './ProviderGlyph';
 
 export interface NotConnectedStateProps {
@@ -16,9 +24,10 @@ export interface NotConnectedStateProps {
 }
 
 /**
- * Centred explainer for a provider that isn't connected yet: a key field (Secure Form, tested
- * before it is stored) or, for a local server, one Connect button. "Models you'll get" is the
- * brand's catalogue (`providers.catalogue`), since a disconnected row lists none.
+ * Centred explainer for a provider that isn't connected yet: the plan through the vendor's own
+ * program first, then a key field (Secure Form, tested before it is stored) or, for a local
+ * server, one Connect button. "Models you'll get" is the brand's catalogue
+ * (`providers.catalogue`), since a disconnected row lists none.
  */
 export function NotConnectedState({ provider }: NotConnectedStateProps) {
   const { t } = useTranslation('providers');
@@ -34,6 +43,7 @@ export function NotConnectedState({ provider }: NotConnectedStateProps) {
   const local = isLocalBrand(provider.brand);
   const models = catalogue.data ?? [];
   const keyPage = KEY_PAGES[provider.brand];
+  const plan = useDataLayer().target !== 'pwa' && agentCliOf(provider.brand) !== undefined;
 
   const connect = async () => {
     setVerifying(true);
@@ -72,6 +82,7 @@ export function NotConnectedState({ provider }: NotConnectedStateProps) {
           {t(`providerDescriptions.${provider.brand}`, { defaultValue: '' })}
         </p>
       </div>
+      {plan ? <SubscriptionOffer brand={provider.brand} /> : null}
       {local ? (
         <Button
           size="lg"
@@ -83,8 +94,11 @@ export function NotConnectedState({ provider }: NotConnectedStateProps) {
         >
           {t('common:actions.connect')}
         </Button>
-      ) : (
-        <>
+      ) : takesKey(provider.brand) ? (
+        <div className="flex w-full flex-col items-center gap-3">
+          {plan ? (
+            <h3 className="self-start pt-1 text-sm font-medium">{t('subscription.orKey')}</h3>
+          ) : null}
           <form
             className="flex w-full items-center gap-2"
             onSubmit={(event) => {
@@ -120,14 +134,14 @@ export function NotConnectedState({ provider }: NotConnectedStateProps) {
               href={keyPage}
               target="_blank"
               rel="noreferrer"
-              className="-mt-2 flex items-center gap-1 text-sm text-fg-muted hover:text-fg"
+              className="flex items-center gap-1 text-sm text-fg-muted hover:text-fg"
             >
               {t('notConnected.whereKey')}
               <ExternalLink strokeWidth={1.75} className="size-3" />
             </a>
           ) : null}
-        </>
-      )}
+        </div>
+      ) : null}
       {models.length ? (
         <div className="flex w-full flex-col gap-1 pt-2 text-left">
           <p className="pb-1 text-sm font-medium">{t('notConnected.youGet')}</p>

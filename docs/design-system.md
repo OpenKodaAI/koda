@@ -444,7 +444,7 @@ for "is replying" rows).
 
 - AI provider and model logos: [`@lobehub/icons-static-svg`](https://github.com/lobehub/lobe-icons) (MIT). Each SVG is imported on its own with `?raw`, so only the ~20 used files are bundled. The React package `@lobehub/icons` is not used: it peers on `@lobehub/ui` (antd).
 - Integration logos and brand colours: [`simple-icons`](https://simpleicons.org) (CC0). Named imports (`siGithub`) tree-shake to the icons used.
-- Never draw or approximate a logo. A brand in neither package gets a `Monogram` until a permissively licensed source ships it.
+- Never draw or approximate a logo. A brand in neither package gets a `Monogram` until a permissively licensed source ships it. Which vendors have a program of their own: `src/contracts/providers/agent-clis.ts`.
 - All product names, logos and brands are property of their respective owners. They are used only to identify the services Koda connects to and do not imply endorsement. Follow each vendor's brand guidelines: no recolouring beyond mono/official colours, no distortion, no logo as decoration.
 
 ## Density rules

@@ -1,5 +1,6 @@
 import { win32 } from 'node:path';
 import type { Executable } from './ports';
+import { HOME_PLACES, WINDOWS_PLACES } from './places';
 import { npmShim } from './shim';
 
 /** The agent CLIs of a Windows host (L24b §5.31), found as on a Windows desktop (L05 §5.4). */
@@ -18,11 +19,8 @@ export interface RemoteWindows {
 
 /** Where installers put a CLI. The host knows its own variables. */
 const PLACES = [
-  ...['.local\\bin', '.claude\\local', '.npm-global\\bin', '.bun\\bin'].map(
-    (place) => `%USERPROFILE%\\${place}`,
-  ),
-  '%APPDATA%\\npm',
-  '%LOCALAPPDATA%\\Programs',
+  ...HOME_PLACES.map((place) => `%USERPROFILE%\\${place.replaceAll('/', '\\')}`),
+  ...WINDOWS_PLACES.map(([name, place]) => `%${name}%\\${place}`),
 ];
 /** One byte more than a shim of npm may have. */
 const SHIM_BYTES = 4097;

@@ -4,9 +4,10 @@ import { brandLabel, ProviderIcon } from '@/design-system/brands';
 import { Tooltip } from '@/design-system/primitives';
 import { spring } from '@/design-system/tokens';
 import type { ProviderBrand } from '@/domain';
+import { takesKey } from '@/features/providers';
 import { cn } from '@/shared/lib/cn';
 import { useReducedMotion } from '@/shared/preferences';
-import { KEY_BRANDS, type ProviderChoice } from '../lib/onboarding-reducer';
+import { VENDORS, type ProviderChoice } from '../lib/onboarding-reducer';
 
 export interface KeyOwnersProps {
   chosen: ProviderChoice | null;
@@ -18,13 +19,18 @@ export interface KeyOwnersProps {
   onChoose: (brand: ProviderBrand) => void;
 }
 
-/** Whose keys the field takes. The owner of the one in it steps forward. */
+/** Who the team can think with. The chosen one, or the owner of the key in the field, steps forward. */
 export function KeyOwners({ chosen, asking, ollama, disabled, onChoose }: KeyOwnersProps) {
   const { t } = useTranslation('onboarding');
   const reduced = useReducedMotion();
-  const brands: readonly ProviderBrand[] = ollama ? [...KEY_BRANDS, 'ollama'] : KEY_BRANDS;
+  const all: readonly ProviderBrand[] = ollama ? [...VENDORS, 'ollama'] : VENDORS;
+  const brands = asking ? all.filter(takesKey) : all;
   return (
-    <div role="group" aria-label={t('connect.whose')} className="flex justify-center gap-1">
+    <div
+      role="group"
+      aria-label={t(asking ? 'connect.whose' : 'connect.vendors')}
+      className="flex flex-wrap justify-center gap-1"
+    >
       {brands.map((brand) => {
         const own = chosen === brand;
         return (

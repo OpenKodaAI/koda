@@ -1,10 +1,10 @@
 import { ArrowRight, CircleAlert, KeyRound, Link2, Lock, RotateCw } from 'lucide-react';
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { brandLabel } from '@/design-system/brands';
 import { Button, IconButton, Input, Link, Spinner } from '@/design-system/primitives';
 import type { ProviderBrand } from '@/domain';
-import { KEY_PAGES, readPasted, useKeyInput } from '@/features/providers';
+import { KEY_PAGES, readPasted, takesKey, useKeyInput } from '@/features/providers';
 import type { OnboardingAction, OnboardingState, ProviderChoice } from '../lib/onboarding-reducer';
 import { canTest } from '../lib/onboarding-reducer';
 import { KeyOwners } from './KeyOwners';
@@ -33,6 +33,12 @@ export function KeyField({ state, dispatch, onTry, onLookForOllama }: KeyFieldPr
   const name = address ? t('connect.server') : provider ? brandLabel(provider) : '';
   const ready = canTest(state);
   const asking = valid && !provider;
+  const byPlan = !!provider && !address && provider !== 'ollama' && !takesKey(provider);
+
+  // The field comes back from behind a plan, ready to take a key.
+  useEffect(() => {
+    if (!byPlan) focus();
+  }, [byPlan, focus]);
 
   const start = (owner: ProviderChoice) =>
     void onTry(owner, owner === 'other' ? readOwn() : read()).then((connected) => {
@@ -44,6 +50,11 @@ export function KeyField({ state, dispatch, onTry, onLookForOllama }: KeyFieldPr
     dispatch({ type: 'selectProvider', provider: brand });
     if (brand === 'ollama') {
       onLookForOllama?.();
+      return;
+    }
+    if (!takesKey(brand)) {
+      clear();
+      dispatch({ type: 'keyEdited', filled: false, owner: brand });
       return;
     }
     const typed = readPasted(read());
@@ -66,7 +77,7 @@ export function KeyField({ state, dispatch, onTry, onLookForOllama }: KeyFieldPr
         if (ready && provider) start(provider);
       }}
     >
-      <div className="flex flex-col">
+      <div hidden={byPlan} className="flex flex-col">
         <Input
           ref={attach}
           size="lg"
@@ -135,7 +146,7 @@ export function KeyField({ state, dispatch, onTry, onLookForOllama }: KeyFieldPr
         onChoose={choose}
       />
       <div className="flex min-h-7 flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm">
-        <FieldNote state={state} name={name} asking={asking} />
+        {byPlan ? null : <FieldNote state={state} name={name} asking={asking} />}
         {status === 'error' && ready ? (
           <Button
             type="submit"

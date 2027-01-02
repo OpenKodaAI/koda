@@ -5,6 +5,16 @@
  * checked against the live APIs before M2 closes (L28 §1, `docs/testing/verify-log.md`).
  */
 
+/** The vendors' programs, from the same Zod-free entry point as the brands that they belong to. */
+export {
+  AGENT_CLI_KINDS,
+  AGENT_CLIS,
+  agentCli,
+  agentCliOf,
+  isAgentCli,
+  type AgentCliKind,
+} from './agent-clis';
+
 /** Every `ProviderBrand` of the desktop build (L04 §9.1 item 1). The test brand `fake` is not here. */
 export const PROVIDER_BRANDS = [
   'anthropic',
@@ -16,6 +26,10 @@ export const PROVIDER_BRANDS = [
   'deepseek',
   'ollama',
   'copilot',
+  'kimi',
+  'minimax',
+  'qwen',
+  'opencode',
   'custom',
   'acp',
 ] as const;
@@ -93,13 +107,13 @@ export const BRANDS: Readonly<Record<ProviderBrandName, BrandInfo>> = {
     name: 'Google',
     defaultBaseUrl: 'https://generativelanguage.googleapis.com',
     catalogueProvider: 'google',
-    // API key only: the Gemini CLI and Antigravity terms forbid third-party use (L04 §5.1, R68).
-    credentialKinds: ['api-key'],
+    // The plan works only through Google's own Antigravity CLI, never the Gemini CLI (ADR 0003, 0215).
+    credentialKinds: ['api-key', 'cli'],
     listModelsPath: '/v1beta/models',
     probePath: null,
     auth: 'x-goog-api-key',
     extraHeaders: {},
-    supportsSubscription: false,
+    supportsSubscription: true,
     keyHintPrefixes: ['AIza'],
     seeded: true,
   },
@@ -136,12 +150,12 @@ export const BRANDS: Readonly<Record<ProviderBrandName, BrandInfo>> = {
     name: 'Mistral',
     defaultBaseUrl: 'https://api.mistral.ai/v1',
     catalogueProvider: 'mistral',
-    credentialKinds: ['api-key'],
+    credentialKinds: ['api-key', 'cli'],
     listModelsPath: '/models',
     probePath: null,
     auth: 'bearer',
     extraHeaders: {},
-    supportsSubscription: false,
+    supportsSubscription: true,
     keyHintPrefixes: [],
     seeded: true,
   },
@@ -188,6 +202,63 @@ export const BRANDS: Readonly<Record<ProviderBrandName, BrandInfo>> = {
     keyHintPrefixes: [],
     seeded: true,
   },
+  // The plan also has a key for other programs, which the vendor allows in writing (ADR 0215).
+  kimi: {
+    brand: 'kimi',
+    name: 'Kimi',
+    defaultBaseUrl: 'https://api.kimi.ai/coding/v1',
+    catalogueProvider: 'kimi-code-plan-global',
+    credentialKinds: ['api-key', 'cli'],
+    listModelsPath: '/models',
+    probePath: null,
+    auth: 'bearer',
+    extraHeaders: {},
+    supportsSubscription: true,
+    keyHintPrefixes: [],
+    seeded: true,
+  },
+  minimax: {
+    brand: 'minimax',
+    name: 'MiniMax',
+    defaultBaseUrl: 'https://api.minimax.io/v1',
+    catalogueProvider: 'minimax-coding-plan',
+    credentialKinds: ['api-key', 'cli'],
+    listModelsPath: '/models',
+    probePath: null,
+    auth: 'bearer',
+    extraHeaders: {},
+    supportsSubscription: true,
+    keyHintPrefixes: ['sk-cp-'],
+    seeded: true,
+  },
+  qwen: {
+    brand: 'qwen',
+    name: 'Qwen',
+    defaultBaseUrl: null,
+    catalogueProvider: null,
+    credentialKinds: ['cli'],
+    listModelsPath: null,
+    probePath: null,
+    auth: 'none',
+    extraHeaders: {},
+    supportsSubscription: true,
+    keyHintPrefixes: [],
+    seeded: true,
+  },
+  opencode: {
+    brand: 'opencode',
+    name: 'OpenCode',
+    defaultBaseUrl: null,
+    catalogueProvider: null,
+    credentialKinds: ['cli'],
+    listModelsPath: null,
+    probePath: null,
+    auth: 'none',
+    extraHeaders: {},
+    supportsSubscription: true,
+    keyHintPrefixes: [],
+    seeded: true,
+  },
   custom: {
     brand: 'custom',
     name: 'Custom endpoint',
@@ -212,7 +283,7 @@ export const BRANDS: Readonly<Record<ProviderBrandName, BrandInfo>> = {
     probePath: null,
     auth: 'none',
     extraHeaders: {},
-    /** An ACP agent is its own runtime, not a vendor subscription (L04 §5.1: anthropic, openai, xai, copilot). */
+    /** An own ACP agent is its own runtime, not a vendor subscription (L04 §5.1). */
     supportsSubscription: false,
     keyHintPrefixes: [],
     seeded: false,

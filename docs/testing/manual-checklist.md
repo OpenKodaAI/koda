@@ -98,6 +98,20 @@ disk paths and terminal contents out of shared evidence.
   for each installed version. Include the selected login, disclosure and
   revocation flows. A successful local protocol simulation does not certify a
   provider login. Mark an unavailable host or sign-in method as unverified.
+- <a id="vendor-clis"></a>**Vendor CLIs.** Nobody has signed in to these with a real account. For each of
+  Antigravity, Grok Build, Mistral Vibe, Kimi Code, Qwen Code, MiniMax Code and OpenCode, on macOS and on Windows,
+  with an account that may be used for tests:
+  1. Without the program, open its provider, press "Install and sign in", press Enter in the terminal and close it
+     when the installer is done. Koda must find the program, also when Koda was started from the Dock or the Start menu.
+  2. Accept the notice and sign in. The page must show the login and the real names of the models.
+  3. In "Ask", let an agent change a file in the project, change a file outside of it and run a command. Koda must ask
+     before each. In "Plan only" none may happen. For MiniMax Code use "Edit files": "Ask" must not be offered.
+  4. Allow one command for good in the program's own settings and run it from Koda. It may run without a question; the
+     notice says so.
+  5. Sign out in the program. Koda must say "Signed out" after the next check.
+- **Keys of a plan.** With a key of Kimi Code and one of the M Plan of MiniMax: connect, compare the list of models
+  with the one of the vendor, change the reasoning level, run one turn with a tool, and check that the price reads
+  "Price unknown".
 - **M18.** Repeat the [runtime and project measurements](../plan/m6-reports/measurements.md)
   on the L27 reference machines. Report the first call separately from warm
   p95, the one-MiB patch received at the window, and a same-input Git comparison

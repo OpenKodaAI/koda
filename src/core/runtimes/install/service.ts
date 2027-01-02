@@ -1,6 +1,7 @@
 import { realpathSync } from 'node:fs';
 import { isId } from '@koda/contracts/ids';
 import type { RuntimeCapabilities } from '@koda/contracts/entities/runtime';
+import { agentCli } from '@koda/contracts/providers/agent-clis';
 import { KodaError, type CancelTimer } from '../../kernel';
 import type { ExternalKind, ExternalStart, RuntimesService, SubscriptionService } from '../ports';
 import { acp, agent } from './acp';
@@ -12,8 +13,10 @@ import { facts, launch } from './launch';
 import { localMachine } from './local';
 import { loginState } from './login-state';
 import type { InstallDeps } from './ports';
-import { builtins, family, runtime, setting } from './registry';
+import { builtins, family, offered, runtime, setting } from './registry';
 import { terminals } from './terminals';
+
+const MODES = ['ask', 'auto-edit', 'plan', 'full-access'] as const;
 
 export function createRuntimeInstalls(d: InstallDeps) {
   const local = localMachine(d);
@@ -46,7 +49,7 @@ export function createRuntimeInstalls(d: InstallDeps) {
       permissionModes:
         f.mediation === 'none'
           ? ['plan', 'full-access']
-          : ['ask', 'auto-edit', 'plan', 'full-access'],
+          : MODES.filter((mode) => offered(s.definition(row.installation), mode)),
     };
   }
   const service: Omit<RuntimesService, 'acknowledgeFullAccess' | 'revokeFullAccess'> = {
@@ -156,7 +159,7 @@ export function createRuntimeInstalls(d: InstallDeps) {
       builtins.map((kind) => {
         const item = s.view(kind, null);
         return {
-          brand: s.definition(kind).brand,
+          brand: agentCli(kind).brand,
           runtime: runtime(kind),
           installed: item.installed,
           signedIn: item.credentials.some((c) => c.status === 'ok'),

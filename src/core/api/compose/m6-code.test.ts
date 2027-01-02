@@ -183,7 +183,9 @@ it('L05 AC 34: prefill the installer without Enter and repeat detection when the
       .prepare("select path from runtime_installs where kind='codex' and host_id='hst_local'")
       .get();
   expect(detected()).toBeUndefined();
-  await expect(runtimes.openInstaller({ kind: 'grok' })).rejects.toMatchObject({
+  await expect(
+    runtimes.openInstaller({ kind: 'acp:acp_01J0000000000000000000000A' }),
+  ).rejects.toMatchObject({
     code: 'runtime.no_installer',
   });
   expect(launches).toEqual([]);
@@ -191,8 +193,8 @@ it('L05 AC 34: prefill the installer without Enter and repeat detection when the
     value: { terminalId },
   } = await runtimes.openInstaller({ kind: 'codex' });
   expect(launches).toHaveLength(1);
-  expect(launches[0]?.args.join(' ')).not.toContain('npm');
-  expect(writes).toEqual(['npm install -g @openai/codex']);
+  expect(launches[0]?.args.join(' ')).not.toContain('curl');
+  expect(writes).toEqual(['curl -fsSL https://chatgpt.com/codex/install.sh | sh']);
   await expect.poll(detected).toEqual({ path: null });
   expect(await app.client.code.listTerminals({})).toContainEqual(
     expect.objectContaining({ id: terminalId, kind: 'signin', state: 'exited', exitCode: 0 }),

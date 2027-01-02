@@ -6,8 +6,14 @@ import { KodaError } from '../../kernel';
 import { claudeModels } from './claude-models';
 import { model, slug } from './runtime-model';
 import type { Command, ProbeResult, RuntimeModel } from './ports';
-import type { ProbeProcesses } from './process';
+import { isGoogle, type ProbeProcesses } from './process';
 
+/** An ACP agent makes its own ids, such as `coder(openai)` or `MiniMax-M3#thinking` (R5914). */
+const acpSlug = z.string().regex(/^[^\s\p{C}]{1,200}$/u);
+const shownName = z
+  .string()
+  .trim()
+  .regex(/^[^\p{C}]{1,120}$/u);
 const identity = z
   .string()
   .regex(/^[\w@.+-]{1,128}$/)
@@ -59,7 +65,7 @@ export function codexProbe([init, status, models]: unknown[]) {
     account.planType,
   );
 }
-export function acpProbe([init, session]: unknown[], keyed: boolean) {
+export function acpProbe([init, session]: unknown[], keyed: boolean, googleSignIn = false) {
   const { authMethods, agentCapabilities } = z
     .object({
       protocolVersion: z.literal(1),
@@ -77,11 +83,9 @@ export function acpProbe([init, session]: unknown[], keyed: boolean) {
         .default([]),
     })
     .parse(init);
-  if (!keyed && authMethods.some((a) => /google|oauth-personal/i.test(a.id + ' ' + (a.name ?? ''))))
-    throw new KodaError('runtime.blocked_by_policy');
-  const method = authMethods.find(
-    (a) => a.type === 'terminal' && !/google|oauth-personal/i.test(a.id + ' ' + (a.name ?? '')),
-  );
+  const allowed = keyed || googleSignIn;
+  if (!allowed && authMethods.some(isGoogle)) throw new KodaError('runtime.blocked_by_policy');
+  const method = authMethods.find((a) => a.type === 'terminal' && !isGoogle(a));
   const terminal =
     method &&
     z.strictObject({}).optional().safeParse(method.env).success &&
@@ -103,7 +107,11 @@ function acpListing(session: unknown) {
     .object({
       sessionId: z.string().min(1),
       models: z
-        .object({ availableModels: z.array(z.object({ modelId: slug })).max(2000) })
+        .object({
+          availableModels: z
+            .array(z.object({ modelId: z.string(), name: z.string().optional() }))
+            .max(2000),
+        })
         .optional(),
       configOptions: z.array(z.unknown()).nullish(),
     })
@@ -111,8 +119,15 @@ function acpListing(session: unknown) {
   const selects = acpSelects(response.configOptions);
   const level = selects.get('thought_level');
   const names =
-    selects.get('model')?.values ?? (response.models?.availableModels ?? []).map((m) => m.modelId);
-  return names.map((name) => model(name, level?.values, level?.currentValue));
+    selects.get('model')?.names ??
+    new Map(response.models?.availableModels.map((m) => [m.modelId, m.name]));
+  return [...names].map(([id, raw]) => {
+    const name = shownName.safeParse(raw).data;
+    return {
+      ...model(id, level?.values, level?.currentValue, acpSlug),
+      ...(name && name !== id ? { name } : {}),
+    };
+  });
 }
 async function copilot(p: ProbeProcesses, cmd: Command) {
   const { CopilotClient, RuntimeConnection } = await import('@microsoft/copilot-sdk');
@@ -200,7 +215,7 @@ export async function probe(
       case 'codex':
         return codexProbe(await p.rpc({ ...cmd, argv: [...cmd.argv, 'app-server'] }, true));
       case 'acp':
-        return acpProbe(await p.rpc(cmd, false), !!cmd.env.GEMINI_API_KEY);
+        return acpProbe(await p.rpc(cmd, false), !!cmd.env.GEMINI_API_KEY, cmd.googleSignIn);
     }
   } catch (error) {
     if (error instanceof KodaError) throw error;

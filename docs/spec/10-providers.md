@@ -19,13 +19,13 @@ how the rows in Settings lead here.
 - **Add** — one field, "Paste a key or an address" (`QuickConnect`). Koda knows whose key it is by its
   shape and tries it at once; it asks "Whose key is it?" only when several makers use that shape. An
   address is a model server, with a key if it needs one. Under it stands what Koda found on this
-  computer (a signed-in CLI, a local server), with "Use". Then come the logos of the providers, each
-  with the page where a key is made; an Ollama that was found is not shown again there.
+  computer (the CLI of a vendor, a local server), with "Use", or "Update" for a CLI that is too old. Then come
+  the logos of the providers; an Ollama that was found is not shown again there. The last line is for any
+  other agent: "Add ACP agent" opens a form that explains each field and fills in the commands of known agents.
 - **Detail** ("All providers" back link):
   - Header: large logo, name, status line, `⋯` (Remove for custom providers).
   - **Connection**: auth method segmented control where applicable (Subscription sign-in / API key /
-    Local; "Subscription" and "Switch account" read "Coming soon" until CLI runtimes land, L04 §9
-    item 5). API key field (masked, reveal through the native confirm, replace), optional base URL, "Test connection" → inline
+    Local). "Subscription" without a login shows the row of "Use your subscription" below. API key field (masked, reveal through the native confirm, replace), optional base URL, "Test connection" → inline
     result (✓ "Connected · 182 ms" or ✗ with the error). OpenRouter error: "Invalid API key" +
     "Update key".
   - **At the same time**: how many agents work on this connection (1–16) and how many requests are open (1–32).
@@ -34,8 +34,12 @@ how the rows in Settings lead here.
   - **Models**: quiet rows — `ModelIcon`, name, meta "1M context · $3 / $15", capability icons
     present on the model only (vision, tools, reasoning = lightbulb, audio, code, fast) each with a
     tooltip, and a green switch. "Refresh models".
-  - Not connected (Google): large logo, explainer, key field, "Connect", list of the models that
-    would become available.
+  - Not connected: large logo, explainer, then the ways in, the plan before the key. **Use your subscription**
+    has one row: the logo and the name of the vendor's program, what was found ("Installed · 2.1.358", "Signed
+    in · Work", "Needs an update · 1.0.0", "Not on this computer yet") and the one button that is next
+    ("Continue", "Update", "Install and sign in"). One line says what the button does. **Or use an API key** has the
+    key field, "Connect" and the link to the page where a key is made. Then the models that would become
+    available. A vendor with one way shows only that one, and a phone shows no program.
   - Local (Ollama): base URL, "Detected 2 models", "Pull a model" input.
 
 ### Models

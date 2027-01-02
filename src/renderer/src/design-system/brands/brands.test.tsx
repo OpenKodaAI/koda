@@ -99,6 +99,8 @@ describe('the copies that the shell draws', () => {
       ollama: icons.siOllama,
       openrouter: icons.siOpenrouter,
       qwen: icons.siQwen,
+      kimi: icons.siKimi,
+      minimax: icons.siMinimax,
     };
     expect(hex).toEqual(
       Object.fromEntries(Object.entries(colours).map(([key, icon]) => [key, `#${icon.hex}`])),

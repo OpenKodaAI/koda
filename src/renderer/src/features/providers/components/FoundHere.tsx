@@ -12,6 +12,8 @@ interface Found {
   brand: ProviderBrand;
   name: string;
   detail: string;
+  /** What a press does. */
+  action: string;
   busy: boolean;
   use: () => void;
 }
@@ -51,12 +53,13 @@ export function FoundHere({ servers }: FoundHereProps) {
 
   const rows: Found[] = [
     ...accounts.accounts
-      .filter(({ brand }) => !has(brand))
-      .map(({ kind, brand, name }) => ({
+      .filter(({ brand, state }) => state !== 'missing' && !has(brand))
+      .map(({ kind, brand, name, state }) => ({
         id: kind,
         brand,
         name,
-        detail: t('quick.yourPlan'),
+        detail: t(state === 'outdated' ? 'subscription.state.outdated' : 'quick.yourPlan'),
+        action: t(state === 'outdated' ? 'subscription.action.outdated' : 'quick.use'),
         busy: accounts.pending === kind,
         use: () => accounts.use(kind),
       })),
@@ -73,6 +76,7 @@ export function FoundHere({ servers }: FoundHereProps) {
           brand: server.brand,
           name,
           detail: t('quick.modelsHere', { count: server.models }),
+          action: t('quick.use'),
           busy: using === server.baseUrl,
           use: () => void useServer(server, name),
         };
@@ -83,7 +87,7 @@ export function FoundHere({ servers }: FoundHereProps) {
     <>
       {rows.length > 0 ? (
         <ul aria-label={t('quick.found')} className="-mx-3 flex flex-col">
-          {rows.map(({ id, brand, name, detail, busy, use }) => (
+          {rows.map(({ id, brand, name, detail, action, busy, use }) => (
             <li
               key={id}
               className="flex min-h-13 animate-fade-up items-center gap-3.5 rounded-xl px-3 transition-colors duration-(--duration-fast) hover:bg-hover"
@@ -95,10 +99,10 @@ export function FoundHere({ servers }: FoundHereProps) {
                 size="sm"
                 variant="secondary"
                 loading={busy}
-                aria-label={`${t('quick.use')} · ${name}`}
+                aria-label={`${action} · ${name}`}
                 onClick={use}
               >
-                {t('quick.use')}
+                {action}
               </Button>
             </li>
           ))}

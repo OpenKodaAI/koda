@@ -89,6 +89,7 @@ import { engineChatModes } from './20270102000200_engine_chat_modes';
 import { codePlainFolders } from './20270102000300_code_plain_folders';
 import { modelDefaultsUltra } from './20270102000800_model_defaults_ultra';
 import { providersResync } from './20270102000900_providers_resync';
+import { runtimesVendorClis } from './20270102010000_runtimes_vendor_clis';
 import { streamingMessages } from './20270101000000_engine_streaming_messages';
 import type { Migration } from './types';
 
@@ -188,6 +189,7 @@ export const MIGRATIONS: readonly Migration[] = [
   codePlainFolders,
   modelDefaultsUltra,
   providersResync,
+  runtimesVendorClis,
 ];
 
 /** The newest migration id: the `schema.head` of a database this binary has migrated. */

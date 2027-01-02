@@ -14,6 +14,7 @@ const STARTS: readonly (readonly [string, ProviderBrand])[] = [
   ['sk-or-', 'openrouter'],
   ['sk-proj-', 'openai'],
   ['sk-svcacct-', 'openai'],
+  ['sk-cp-', 'minimax'],
   ['AIza', 'google'],
   ['AQ.', 'google'],
   ['xai-', 'xai'],
