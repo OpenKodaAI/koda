@@ -1,13 +1,15 @@
+import type { Principal } from '@koda/contracts/principal';
 import { inBackground, type CancelTimer } from '../kernel';
-import { addItem } from './add';
-import { markAllRead, markRead, snooze, unsnooze } from './commands';
+import { addItem, restateItem } from './add';
+import { clearRead, markAllRead, markRead, snooze, unsnooze } from './commands';
 import { createInboxContext, type InboxDeps } from './context';
 import { createNoticeReader } from './notices';
 import type { InboxNotices, InboxService } from './ports';
-import { countItems, latestItems, listItems } from './queries';
+import { countItems, latestItems, listItems, type Moment } from './queries';
 import { resolveItems } from './resolve';
 import { pruneInbox } from './retention';
-import type { Lookups } from './rows';
+import { LIVE, type Lookups } from './rows';
+import { createScreen } from './screen';
 
 /**
  * The inbox shell (L25 M1). Snoozed items wake by time alone; so that clients refetch, a timer at
@@ -22,9 +24,18 @@ export function createInbox(deps: InboxDeps): InboxService {
   let lookups: Lookups = { approval: () => undefined, deferred: () => undefined };
   let notices: InboxNotices | undefined;
   const reader = createNoticeReader(deps.db, () => deps.clock.now());
+  const screen = createScreen(
+    deps.db,
+    () => deps.clock.now(),
+    () => notices,
+  );
+  const moment = (viewer?: Principal): Moment => ({
+    now: deps.clock.now(),
+    hidden: screen.hidden(viewer),
+  });
 
   const nextWake = deps.db.conn
-    .prepare('select min(snoozed_until) from inbox_items where snoozed_until > ?')
+    .prepare(`select min(snoozed_until) from inbox_items where snoozed_until > ? and ${LIVE}`)
     .pluck();
 
   const rearm = () => {
@@ -49,24 +60,41 @@ export function createInbox(deps: InboxDeps): InboxService {
     () => projection,
     () => notices,
     reader.notice,
+    moment,
   );
 
   return {
-    list: (input, viewer) =>
-      listItems(deps.db, deps.clock.now(), input, lookups, projection, viewer),
-    counts: () => countItems(deps.db, deps.clock.now(), projection),
-    latest: (count, viewer) => latestItems(deps.db, deps.clock.now(), lookups, count, viewer),
+    list: (input, viewer) => listItems(deps.db, moment(viewer), input, lookups, projection, viewer),
+    counts: (viewer) => countItems(deps.db, moment(viewer), projection),
+    latest: (count, viewer) => latestItems(deps.db, moment(viewer), lookups, count, viewer),
     markRead: (ids, read) => markRead(ctx, ids, read),
     markAllRead: (filter) => markAllRead(ctx, filter),
+    clear: (filter) => clearRead(ctx, filter),
     snooze: (id, until) => snooze(ctx, id, until),
     unsnooze: (id) => unsnooze(ctx, id),
     add: (item, tx) => addItem(ctx, item, tx),
+    restate: (item, tx) => restateItem(ctx, item, tx),
     resolve: (match, resolution, tx) => resolveItems(ctx, match, resolution, tx),
+    openKeys: (prefix, tx) =>
+      tx.conn
+        .prepare(
+          `select coalesce_key from inbox_items
+           where substr(coalesce_key, 1, length(@prefix)) = @prefix and read_at is null`,
+        )
+        .pluck()
+        .all({ prefix }) as string[],
     seen: (coalesceKey, since, tx) =>
       tx.conn
         .prepare('select 1 from inbox_items where coalesce_key = ? and at >= ? limit 1')
         .get(coalesceKey, since) !== undefined,
     ...reader,
+    looked: () =>
+      inBackground(deps.logger, 'what is on screen', () =>
+        deps.db.write((tx) => {
+          const changed = screen.look(tx);
+          if (changed) ctx.changed(tx, changed);
+        }),
+      ),
     attachNotices(next) {
       notices = next;
     },

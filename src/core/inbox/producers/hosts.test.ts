@@ -60,7 +60,7 @@ it('L25 §5.2: a lost host is one item until it is back', () => {
   record('host.disconnected', { reason: 'lost' });
   expect(items()).toEqual([expect.objectContaining({ ...offline, read: false, count: 2 })]);
   record('host.connected');
-  expect(items()).toEqual([expect.objectContaining({ ...offline, read: true })]);
+  expect(items()).toEqual([]);
 });
 
 it('L25 §5.2: a host that Koda or the user let go asks for nothing', () => {
@@ -104,7 +104,7 @@ it('L25 §5.2: what Koda left on an archived host stays until it is gone', () =>
   ]);
   left(false);
   record('host.connected');
-  expect(items()).toMatchObject([{ read: true }]);
+  expect(items()).toEqual([]);
 });
 
 it('L25 §5.2: what a host used against its run is one item for each host', () => {
@@ -143,7 +143,7 @@ it('L25 §5.2: an order that a host did not take for a day is an item until it d
     },
   ]);
   install('installing', 'installed');
-  expect(items()).toMatchObject([{ read: true }]);
+  expect(items()).toEqual([]);
 
   // A routine has no page of its own.
   record('host.automation_install_changed', {
@@ -208,7 +208,7 @@ it('L25 §5.2: an account that the host can no longer use is one item until it c
     },
   ]);
   grant('revoked');
-  expect(items()).toMatchObject([{ read: true }]);
+  expect(items()).toEqual([]);
 });
 
 it('L25 §5.2: a conversation that a host cut is an item, and one that the user cut is not', () => {

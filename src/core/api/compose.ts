@@ -95,6 +95,7 @@ import { buildPerf } from './compose/m11-perf';
 import { buildProviderNet } from './compose/provider-net';
 import { buildProviders } from './compose/providers';
 import { bootRestore } from './compose/restore';
+import { integrityNews } from './compose/integrity-news';
 import { buildRowMac } from './compose/row-mac';
 import { buildSecrets } from './compose/secrets';
 import { buildComputerMemory, buildComputerTools } from './compose/m9-tools';
@@ -1010,6 +1011,8 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
     hadStopped: autonomyLate.value?.module.standing.hadStopped,
     forgeLogin: (repoId) => code.forgeTarget(repoId)?.handle,
   });
+  const reviewed = integrityNews(k, { integrity, view: secrets.rowMac.integrity.view, inbox });
+  reviewed.follow();
   // M7 (L17): the board and its rules. They only move rows, so safe mode keeps them too.
   const tasks = buildTasks(k, {
     policy: m3.guardrails.policy,
@@ -1231,7 +1234,7 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
       toolInputs: f.toolInputs ?? m3.toolInputs.facade,
       tools: f.tools ?? m3.tools.facade,
       sessions: f.sessions ?? engineRuns.facade,
-      integrity: f.integrity ?? integrity,
+      integrity: f.integrity ?? reviewed.facade,
       live: f.live ?? live.facade,
       needsYou: f.needsYou ?? needsYou,
       work: f.work ?? withTaskSync(tasks.services, taskSync),

@@ -1,7 +1,7 @@
 import type { Clock, IdGenerator, Logger } from '../kernel';
 import type { ChangeFeed, Db, WriteTx } from '../db';
 import type { InboxEvents, InboxNotices, NoticeSource } from './ports';
-import { countItems } from './queries';
+import { countItems, type Moment } from './queries';
 
 export interface InboxDeps {
   db: Db;
@@ -44,6 +44,7 @@ export function createInboxContext(
   projection: () => boolean,
   notices: () => InboxNotices | undefined,
   notice: NoticeSource['notice'],
+  moment: () => Moment,
 ): InboxContext {
   const changed = (tx: WriteTx, ids: readonly string[]) => {
     const entries =
@@ -52,7 +53,7 @@ export function createInboxContext(
         : [{ topic: 'inbox', entityId: null, op: 'invalidate' as const }];
     tx.afterCommit(() => {
       deps.bus.emit('inbox.changed', {
-        unread: countItems(deps.db, deps.clock.now(), projection()).all,
+        unread: countItems(deps.db, moment(), projection()).all,
       });
       notices()?.changed(ids);
     });

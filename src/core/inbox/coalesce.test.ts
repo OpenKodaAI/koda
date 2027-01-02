@@ -79,18 +79,62 @@ describe('coalescing (L25 §5.5)', () => {
 describe('retention (L25 §2.2)', () => {
   const prune = () => t.db.write((tx) => pruneInbox(tx, t.clock.now()));
 
-  it('read items go after 30 days and unread ones after 90', () => {
+  it('read items go after 7 days and unread ones after 90', () => {
     const read = add({});
     const unread = add({});
     inbox.markRead([read], true);
-    t.clock.advance(30 * DAY - 1);
+    t.clock.advance(7 * DAY - 1);
     expect(prune()).toBe(0);
     t.clock.advance(1);
     expect(prune()).toBe(1);
     expect(ids()).toEqual([unread]);
-    t.clock.advance(60 * DAY);
+    t.clock.advance(83 * DAY);
     expect(prune()).toBe(1);
     expect(ids()).toEqual([]);
+  });
+
+  it('L25 AC 45: Clear takes the read items of its filter, and none that still waits', () => {
+    const news = add({});
+    const other = add({ kind: 'mention' });
+    const held = add({ kind: 'failed', needsYouKey: 'run:run_1' });
+    const unread = add({});
+    t.db.write((tx) =>
+      tx.conn
+        .prepare(
+          `insert into needs_you (key, reason, title_key, title_params, href, pending_since)
+           values ('run:run_1', 'credentials', 'inbox.run_held', '{}', '/inbox', 0)`,
+        )
+        .run(),
+    );
+    inbox.markRead([news, other, held], true);
+    inbox.clear('finished');
+    expect(ids().sort()).toEqual([other, held, unread].sort());
+    inbox.clear('all');
+    expect(ids().sort()).toEqual([held, unread].sort());
+    // It is not read and unread again: what was cleared cannot come back.
+    inbox.markRead([news], false);
+    expect(ids()).not.toContain(news);
+  });
+
+  it('a settled item goes after a day, and the 50 newest read ones stay', () => {
+    const settled = add({ kind: 'failed', needsYouKey: 'run:run_9' });
+    t.db.write((tx) => inbox.resolve({ needsYouKey: 'run:run_9' }, 'closed', tx));
+    expect(ids()).not.toContain(settled);
+    const read: string[] = [];
+    for (let n = 0; n < INBOX_RETENTION.readRows + 3; n += 1) {
+      t.clock.advance(1);
+      read.push(add({}));
+    }
+    inbox.markRead(read, true);
+    expect(prune()).toBe(3);
+    const kept = t.db.conn.prepare('select id from inbox_items').pluck().all();
+    expect(kept).toHaveLength(INBOX_RETENTION.readRows + 1);
+    for (const old of read.slice(0, 3)) expect(kept).not.toContain(old);
+    t.clock.advance(DAY);
+    expect(prune()).toBe(1);
+    expect(t.db.conn.prepare('select 1 from inbox_items where id = ?').get(settled)).toBe(
+      undefined,
+    );
   });
 
   it('keeps the question that still waits and the item that was put off', () => {
@@ -161,7 +205,11 @@ describe('retention (L25 §2.2)', () => {
     const now = t.clock.now();
     t.db.write(() => {
       for (let n = 0; n < INBOX_RETENTION.maxRows + 2; n += 1)
-        insert.run(`inb_${String(n).padStart(26, '0')}`, now - 10_000 + n, n < 2 ? null : now);
+        insert.run(
+          `inb_${String(n).padStart(26, '0')}`,
+          now - 10_000 + n,
+          n === 2 || n === 3 ? now : null,
+        );
     });
     expect(prune()).toBe(2);
     const left = t.db.conn.prepare('select id from inbox_items order by id limit 3').pluck().all();

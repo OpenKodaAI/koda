@@ -102,17 +102,18 @@ export function countRows(tx: Pick<WriteTx, 'conn'>): number {
 
 /**
  * The unread or snoozed inbox item that carries `key` (L25 §2.4): the row's `inbox_item_id`. The
- * newest one wins when a hold produced several.
+ * newest one wins when a hold produced several. A request can share its item with others, which
+ * carries the key of the first of them: `askKey` finds it.
  */
-export function itemOfKey(tx: WriteTx, key: string): string | null {
+export function itemOfKey(tx: WriteTx, key: string, askKey?: string): string | null {
   return (
     (tx.conn
       .prepare(
-        `select id from inbox_items where needs_you_key = ? and read_at is null
-         order by at desc, id desc limit 1`,
+        `select id from inbox_items where (needs_you_key = ? or coalesce_key = ?)
+           and read_at is null order by at desc, id desc limit 1`,
       )
       .pluck()
-      .get(key) as string | undefined) ?? null
+      .get(key, askKey ?? null) as string | undefined) ?? null
   );
 }
 

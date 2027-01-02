@@ -80,7 +80,7 @@ Index `(enabled, status, agent_id)`. Max 500 rows (`rule.limit_reached`). Only r
 | `classes`              | TEXT    | no   | `'[]'`    | JSON                                                                                         |
 | `reason_codes`         | TEXT    | no   | —         | JSON array, §5.2                                                                             |
 | `target`               | TEXT    | yes  | NULL      | Redacted, ≤ 512 chars; full URL for `tainted_new_url`                                        |
-| `details`              | TEXT    | no   | —         | JSON `[{ labelKey, value }]`                                                                 |
+| `details`              | TEXT    | no   | —         | JSON `[{ labelKey, value }]`; a command has its folder in a row (R5891)                      |
 | `options`              | TEXT    | no   | —         | JSON option ids offered (§5.8 table)                                                         |
 | `always_offered`       | INTEGER | no   | 0         |                                                                                              |
 | `proposed_rule`        | TEXT    | yes  | NULL      | JSON rule shown on the card                                                                  |

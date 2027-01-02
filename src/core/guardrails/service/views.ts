@@ -19,7 +19,7 @@ const MAX_VALUE = 2_000;
 
 /** `guardrails.detail.<row>`: renderer strings (listed in the package report). */
 export const detailKey = (
-  row: 'tool' | 'target' | 'command' | 'url' | 'recipient' | 'nonAtomicHead',
+  row: 'tool' | 'target' | 'command' | 'folder' | 'url' | 'recipient' | 'nonAtomicHead',
 ): string => `guardrails.detail.${row}`;
 
 /** Rules must match the exact target. A redacted proposal would grant something else. */
@@ -61,6 +61,8 @@ export function approvalDetails(
     // A variable of the call counts as an assignment before the command. Its value can be anything.
     const set = (call.command.env ?? []).map((name) => `${name}=… `).join('');
     rows.push({ labelKey: detailKey('command'), value: cut(set + call.command.line) });
+    if (call.command.cwd)
+      rows.push({ labelKey: detailKey('folder'), value: cut(call.command.cwd) });
   }
   for (const url of call.urls) rows.push({ labelKey: detailKey('url'), value: cut(url) });
   if (call.recipient)

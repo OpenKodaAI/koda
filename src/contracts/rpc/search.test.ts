@@ -40,9 +40,10 @@ async function accepts(procedure: unknown, value: unknown): Promise<boolean> {
 }
 
 describe('searchMeta (L01 §3.2, L25 §3)', () => {
-  it('covers exactly the nine M1 procedures (breakdown §2.2)', () => {
+  it('covers exactly the nine M1 procedures (breakdown §2.2) and `inbox.clear` (M12)', () => {
     expect(procedurePaths(searchContract).sort()).toEqual(Object.keys(searchMeta).sort());
     expect(Object.keys(searchMeta).sort()).toEqual([
+      'inbox.clear',
       'inbox.counts',
       'inbox.latest',
       'inbox.list',

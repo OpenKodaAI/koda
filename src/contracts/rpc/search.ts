@@ -103,6 +103,9 @@ export const markAllRead = oc
   .input(commandInput({ filter: InboxFilterSchema }))
   .output(OkResultSchema);
 
+/** L25 §3.2 `inbox.clear`: the read items of the filter leave the inbox. Errors: none. */
+export const clear = oc.input(commandInput({ filter: InboxFilterSchema })).output(OkResultSchema);
+
 /**
  * L25 §3.2 `inbox.snooze`: `until` defaults to now + 3 h and must lie 15 min–7 days ahead; a
  * pending decision is clamped to its approval's expiry and the clamped `until` is returned (§4.1).
@@ -139,7 +142,7 @@ export const conversationSearch = { inConversation, home };
 
 export const searchContract = {
   search: { query, rebuild },
-  inbox: { list, counts, latest, markRead, markAllRead, snooze, unsnooze },
+  inbox: { list, counts, latest, markRead, markAllRead, clear, snooze, unsnooze },
 };
 
 /** Inputs are a few ids or a short query; `markRead` carries up to 500 ids. */
@@ -207,6 +210,14 @@ export const searchMeta = {
     access: 'remote-allowed',
     scope: 'read',
     since: '0.2',
+    idempotent: true,
+    maxInputBytes: SMALL_INPUT,
+  },
+  'inbox.clear': {
+    kind: 'command',
+    access: 'remote-allowed',
+    scope: 'read',
+    since: '0.12',
     idempotent: true,
     maxInputBytes: SMALL_INPUT,
   },

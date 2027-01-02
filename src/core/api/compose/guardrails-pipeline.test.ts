@@ -407,7 +407,7 @@ describe(
       const pending = await client.approvals.list({ state: 'pending' });
       const card = pending.items.find((row) => row.runId === out.runId);
       if (!card) throw new Error('pending delete approval missing');
-      // L25 §9: the inbox offers the same answers, and says which one was given.
+      // L25 §9: the inbox offers the same answers, and the request leaves with the one that was given.
       const decision = async () =>
         (await client.inbox.list({ filter: 'all' })).items.find(
           (item) => item.approvalId === card.id,
@@ -417,7 +417,9 @@ describe(
       const answer = await client.approvals.answer({ approvalId: card.id, answer: 'always-allow' });
       expect(answer.value.ruleCreated).toBe(true);
       await vi.waitFor(async () =>
-        expect(await decision()).toEqual({ ...asked, resolvedOptionId: 'always-allow' }),
+        expect((await client.inbox.list({ filter: 'all' })).items).not.toContainEqual(
+          expect.objectContaining({ approvalId: card.id }),
+        ),
       );
       await expect
         .poll(

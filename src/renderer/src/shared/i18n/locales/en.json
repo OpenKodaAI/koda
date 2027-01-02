@@ -431,28 +431,48 @@
   },
   "inbox": {
     "decision": {
-      "tool": "{{agent}} asks to use a tool: {{title}}",
-      "fill": "{{agent}} asks to fill in a saved sign-in: {{title}}",
-      "screen": "{{agent}} asks to take control of the screen",
+      "run": "{{agent}} wants to run {{title}}",
+      "run_any": "{{agent}} wants to run a command",
+      "change": "{{agent}} wants to change {{title}}",
+      "change_any": "{{agent}} wants to change files",
+      "delete": "{{agent}} wants to delete {{title}}",
+      "delete_any": "{{agent}} wants to delete files",
+      "read": "{{agent}} wants to read {{title}}",
+      "read_any": "{{agent}} wants to read files",
+      "open": "{{agent}} wants to open {{title}}",
+      "open_any": "{{agent}} wants to use the web",
+      "send": "{{agent}} wants to send a message to {{title}}",
+      "send_any": "{{agent}} wants to send a message",
+      "tool": "{{agent}} wants to use {{title}}",
+      "tool_any": "{{agent}} wants to use a tool",
+      "fill": "{{agent}} wants to fill in a saved sign-in on {{title}}",
+      "fill_any": "{{agent}} wants to fill in a saved sign-in",
+      "screen": "{{agent}} wants to take control of the screen",
       "agents": "{{agent}} wants to add agents to your team",
       "channel": "{{agent}} wants to create a channel",
       "invite": "{{agent}} wants to add agents to a channel",
       "instructions": {
-        "write": "{{agent}} asks to change its instructions: {{title}}"
+        "write": "{{agent}} wants to change the instruction file {{title}}",
+        "write_any": "{{agent}} wants to change its instructions"
       },
-      "egress": "{{agent}} asks for network access: {{title}}",
-      "limit": "{{agent}} reached a limit: {{title}}",
-      "budget": "{{agent}} reached a budget: {{title}}",
+      "egress": "{{agent}} wants to connect to {{title}}",
+      "egress_any": "{{agent}} wants to use the network",
+      "limit": "{{agent}} reached a limit and asks to go on",
+      "budget": "{{agent}} reached a budget and asks to go on",
       "memory": {
-        "write": "{{agent}} asks to save a memory: {{title}}",
-        "delete": "{{agent}} asks to delete a memory: {{title}}"
+        "write": "{{agent}} wants to save a memory",
+        "delete": "{{agent}} wants to delete a memory"
       },
       "skill": {
-        "write": "{{agent}} asks to change a skill: {{title}}"
+        "write": "{{agent}} wants to change the skill {{title}}",
+        "write_any": "{{agent}} wants to change a skill"
       },
-      "remote_call": "A device asks to act for you: {{title}}",
-      "outcome_unknown": "{{agent}} needs you to check what happened: {{title}}"
+      "remote_call": "A device asks to act for you",
+      "outcome_unknown": "{{agent}} needs you to check what happened",
+      "many": "{{agent}} has {{count}} requests for you",
+      "many_any": "{{agent}} needs your answer"
     },
+    "decision_in": "In {{place}}",
     "approval_expired": "{{agent}}'s request expired before anyone answered",
     "computer_permission": "Koda cannot use the screen: this computer has not allowed it",
     "form": "{{agent}} is waiting for your answer",
@@ -540,7 +560,8 @@
     "storage_integrity": "Koda found a problem in its database. Restore a backup to fix it.",
     "backup_failed": "Koda could not make its daily backup",
     "import_report": "Items that the import turned off for you to check: {{count}}",
-    "integrity_failed": "Data that protects you was changed outside Koda, and Koda set it to the safe value",
+    "integrity_failed": "Safety settings were changed outside Koda",
+    "integrity_review": "Koda set them back to the safe values. Check what changed and confirm it.",
     "worktree_setup_failed": "The setup script of a worktree of {{repo}} failed",
     "worktree_cleanup": "Koda will remove an unused worktree of {{repo}}",
     "review_requested": "Your review is requested on pull request #{{number}}",
@@ -725,6 +746,7 @@
       "tool": "Tool",
       "target": "Target",
       "command": "Command",
+      "folder": "Folder",
       "url": "Address",
       "host": "Host",
       "nonAtomicHead": "Bitbucket may merge a newer commit if the branch changes.",

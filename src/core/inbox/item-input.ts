@@ -38,6 +38,8 @@ export const NewInboxItemSchema = z.strictObject({
   approvalId: z.string().max(64).optional(),
   needsYouKey: z.string().max(128).optional(),
   coalesceKey: z.string().max(256).optional(),
+  /** How many things it stands for. Absent: one more than the item it joins. */
+  count: z.number().int().min(1).optional(),
   /** Latest `events.seq` the item reflects (L18). */
   eventSeq: z.number().int().min(0),
   conversationId: idSchema('cnv').optional(),

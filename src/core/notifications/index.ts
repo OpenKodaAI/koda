@@ -74,8 +74,16 @@ export function createNotifications(deps: NotificationsDeps): Notifications {
     return found.read;
   }
 
+  /** Changes who looks at what, and lets the inbox follow when that is something else (§5.10). */
+  function watch(change: () => void): void {
+    const before = presence.screen();
+    change();
+    if (running && presence.screen() !== before) inbox.looked();
+  }
+
   const notices: InboxNotices = {
     added,
+    visible: presence.visible,
     changed(ids) {
       for (const id of ids)
         if (log.get(id)?.state === 'shown' && !inbox.notice(id)?.unread) delivery?.close(id);
@@ -101,7 +109,9 @@ export function createNotifications(deps: NotificationsDeps): Notifications {
       },
       status: () => ({ blocked: delivery?.blocked() ?? false }),
       setPresence({ windowId, focused, visibleRoute, lastInputAt }, caller) {
-        presence.report(caller.clientId, { windowId, focused, visibleRoute, lastInputAt });
+        watch(() =>
+          presence.report(caller.clientId, { windowId, focused, visibleRoute, lastInputAt }),
+        );
         return { value: { ok: true }, changeSeq: feed.head() };
       },
     },
@@ -109,7 +119,7 @@ export function createNotifications(deps: NotificationsDeps): Notifications {
     handle(message) {
       if (message.type === 'presence') {
         const { windowId, focused, visibleRoute, lastInputAt } = message;
-        presence.report(MAIN_CLIENT, { windowId, focused, visibleRoute, lastInputAt });
+        watch(() => presence.report(MAIN_CLIENT, { windowId, focused, visibleRoute, lastInputAt }));
         return true;
       }
       if (message.type !== 'notify.clicked') return false;
@@ -117,7 +127,7 @@ export function createNotifications(deps: NotificationsDeps): Notifications {
       if (inbox.notice(message.id)) inbox.markRead([message.id], true);
       return true;
     },
-    release: presence.release,
+    release: (clientId) => watch(() => presence.release(clientId)),
     refreshBadge,
     escalate() {
       if (running) escalation?.check();
@@ -127,6 +137,7 @@ export function createNotifications(deps: NotificationsDeps): Notifications {
       refreshBadge();
       for (const item of inbox.unreadSince(clock.now() - FRESH_MS))
         if (!log.get(item.id) && db.write((tx) => added(item, tx))) inbox.markRead([item.id], true);
+      inbox.looked();
       escalation?.check();
     },
     stop() {

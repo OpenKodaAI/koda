@@ -15,6 +15,8 @@ export interface PresenceBook {
   release(clientId: string): void;
   /** A focused window was used within `idleSeconds` (L25 §5.10). */
   active(idleSeconds: number): boolean;
+  /** What the focused windows show, as one value to compare. */
+  screen(): string;
   /** A focused window shows what `href` opens. */
   visible(href: string): boolean;
 }
@@ -45,6 +47,11 @@ export function createPresence(clock: Clock): PresenceBook {
     },
     active: (idleSeconds) =>
       focused().some((e) => clock.now() - Date.parse(e.lastInputAt) < idleSeconds * 1_000),
+    screen: () =>
+      focused()
+        .map((entry) => entry.visibleRoute ?? '')
+        .sort()
+        .join('\n'),
     visible: (href) =>
       focused().some(
         (entry) => entry.visibleRoute?.startsWith('/') && shows(entry.visibleRoute, href),
