@@ -790,8 +790,9 @@ deleted within 14 days; ≤ 5 quarantined at a time, otherwise the next merge is
 The runners of CI are several times slower than a desk machine, and now and then one stands still for half a
 minute. There, no `expect.poll`, `vi.waitFor` or `vi.waitUntil` is shorter than half the limit of a test, also where
 it names a time of its own, and `findBy…` has the same time; both are in `test/setup/patience.ts`. Elsewhere a wait
-gives up after a second or the time that it names, so a slow test is still noticed. A test or a `findBy…` that names
-a time of its own names at least the one of CI. The time only bounds a hang: no test may depend on its length.
+gives up after a second or the time that it names, so a slow test is still noticed. A test has 20
+seconds on the computer of a contributor, and 30 (Linux) or 60 (macOS, Windows) in CI. A test or a `findBy…` that
+names a time of its own names at least the one of CI. The time only bounds a hang: no test may depend on its length.
 
 ### 5.10 Property tests and harness pieces for other documents' criteria
 

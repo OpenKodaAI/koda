@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vitest/config';
-import { ciLimits } from './test/setup/patience';
+import { limits } from './test/setup/patience';
 import { mockConnectionDefine, rendererConfig, rendererRoot, testHooksDefine } from './vite.shared';
 
 const contracts = resolve(import.meta.dirname, 'src/contracts');
@@ -27,7 +27,7 @@ export default defineConfig({
         ...rendererConfig,
         test: {
           name: 'web',
-          ...ciLimits,
+          ...limits,
           root: rendererRoot,
           environment: 'jsdom',
           globals: true,
@@ -42,7 +42,7 @@ export default defineConfig({
         test: {
           name: 'node',
           globalSetup: [resolve(import.meta.dirname, 'test/setup/reader.ts')],
-          ...ciLimits,
+          ...limits,
           ...(process.env.CI && ['darwin', 'linux'].includes(process.platform)
             ? { env: { KODA_REQUIRE_SANDBOX: '1' } }
             : {}),
@@ -65,7 +65,7 @@ export default defineConfig({
       {
         test: {
           name: 'relay',
-          ...ciLimits,
+          ...limits,
           root: import.meta.dirname,
           environment: 'node',
           include: ['packages/*/src/**/*.test.ts'],
@@ -78,7 +78,7 @@ export default defineConfig({
         define,
         test: {
           name: 'contract',
-          ...ciLimits,
+          ...limits,
           root: import.meta.dirname,
           environment: 'node',
           include: ['test/contract/**/*.contract.ts'],
@@ -92,8 +92,8 @@ export default defineConfig({
         test: {
           name: 'contract-real',
           // Every case starts a Core as a program of its own, some of them two, and that takes seconds.
-          testTimeout: 30_000,
-          ...ciLimits,
+          ...limits,
+          testTimeout: Math.max(30_000, limits.testTimeout),
           // Recovery boots two Cores under the same deadline, including on single-CPU hosts.
           maxWorkers: 1,
           root: import.meta.dirname,
@@ -111,7 +111,7 @@ export default defineConfig({
         define,
         test: {
           name: 'helpers',
-          ...ciLimits,
+          ...limits,
           root: import.meta.dirname,
           environment: 'node',
           include: ['test/helpers/**/*.test.ts'],
@@ -132,7 +132,7 @@ export default defineConfig({
           environment: 'node',
           include: ['src/core/**/*.ssh.ts', 'test/ssh-container/**/*.ssh.ts'],
           setupFiles: [egressGuard, gitConfig, waits],
-          ...ciLimits,
+          ...limits,
           testTimeout: 60_000,
           pool: 'forks',
         },
@@ -149,7 +149,7 @@ export default defineConfig({
           environment: 'node',
           include: ['src/core/**/*.ssh-win.ts', 'test/ssh-windows/**/*.ssh-win.ts'],
           setupFiles: [egressGuard, gitConfig, waits],
-          ...ciLimits,
+          ...limits,
           testTimeout: 60_000,
           pool: 'forks',
         },

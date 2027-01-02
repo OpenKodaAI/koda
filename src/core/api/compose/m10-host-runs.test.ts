@@ -104,34 +104,38 @@ describe.skipIf(process.platform === 'win32')('a run on an SSH host', () => {
     expect(t.db.prepare('select count(*) from approvals').pluck().get()).toBe(0);
   });
 
-  it('L24b AC 11: loses the link before it hears that a command began', async () => {
-    const { t, fake, folder, session, send, becomes, calls, reconnects, results } =
-      await agentWithHost();
-    await t.load([shell('echo $$ > begun; echo so far; sleep 30; touch x'), done]);
-    const conversation = await session();
-    // The word that it began is still on its way when the link goes.
-    fake.link.delay(400);
-    const { runId } = await send(conversation, 'Touch x');
-    const pid = () =>
-      existsSync(join(folder, 'begun')) ? readFileSync(join(folder, 'begun'), 'utf8').trim() : '';
-    await expect
-      .poll(() => {
-        t.clock.advance(0);
-        return pid();
-      }, POLL)
-      .not.toBe('');
-    fake.link.cut({ refuse: true });
-    await becomes(runId, { status: 'held', hold_reason: 'offline' });
-    expect(gone(Number(pid()))).toBe(false);
-    fake.link.delay(0);
-    fake.link.restore();
-    await reconnects(runId);
-    expect(gone(Number(pid()))).toBe(true);
-    expect(calls(runId)).toMatchObject([{ status: 'cancelled', error_code: 'tool.terminated' }]);
-    expect(await results()).toContain('so far');
-    expect(existsSync(join(folder, 'x'))).toBe(false);
-    expect(t.db.prepare('select count(*) from approvals').pluck().get()).toBe(0);
-  });
+  it(
+    'L24b AC 11: loses the link before it hears that a command began',
+    { timeout: 60_000 },
+    async () => {
+      const { t, fake, folder, session, send, becomes, calls, reconnects, results } =
+        await agentWithHost();
+      await t.load([shell('echo $$ > begun; echo so far; sleep 30; touch x'), done]);
+      const conversation = await session();
+      // The word that it began is still on its way when the link goes.
+      fake.link.delay(400);
+      const { runId } = await send(conversation, 'Touch x');
+      const pid = () =>
+        existsSync(join(folder, 'begun')) ? readFileSync(join(folder, 'begun'), 'utf8').trim() : '';
+      await expect
+        .poll(() => {
+          t.clock.advance(0);
+          return pid();
+        }, POLL)
+        .not.toBe('');
+      fake.link.cut({ refuse: true });
+      await becomes(runId, { status: 'held', hold_reason: 'offline' });
+      expect(gone(Number(pid()))).toBe(false);
+      fake.link.delay(0);
+      fake.link.restore();
+      await reconnects(runId);
+      expect(gone(Number(pid()))).toBe(true);
+      expect(calls(runId)).toMatchObject([{ status: 'cancelled', error_code: 'tool.terminated' }]);
+      expect(await results()).toContain('so far');
+      expect(existsSync(join(folder, 'x'))).toBe(false);
+      expect(t.db.prepare('select count(*) from approvals').pluck().get()).toBe(0);
+    },
+  );
 
   it('L24b AC 16: a second run waits while the host has its one run', async () => {
     const { t, folder, id, session, send, becomes, run } = await agentWithHost();
