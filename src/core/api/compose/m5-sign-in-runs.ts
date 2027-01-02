@@ -22,7 +22,7 @@ export function signInRuns(k: Kernel, deps: McpSignInDeps) {
     join conversations c on c.id=r.conversation_id
     join messages m on m.run_id=r.id and m.session_id=s.id and m.author_agent_id=r.agent_id
     join agents a on a.id=r.agent_id and a.state='active'
-    where r.id=? and s.id=? and m.id=? and r.runtime='native' and r.host_id is null
+    where r.id=? and s.id=? and m.id=? and r.host_id is null
     and r.status='running' and s.status='active' and c.status='active' and c.deleted_at is null
     and m.status='streaming' and m.branch='current'`);
   const waiting = k.db.conn

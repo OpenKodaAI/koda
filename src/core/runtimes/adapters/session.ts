@@ -165,6 +165,7 @@ export class Session {
         proc.proc.pid,
         () => this.interrupt(),
         this.shot,
+        proc.launch.reportsUsage,
       );
       await proc.protocol.send(input.message);
     } catch (e) {

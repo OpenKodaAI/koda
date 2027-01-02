@@ -1,19 +1,23 @@
 import { createHash } from 'node:crypto';
 import * as z from 'zod';
+import type { RuntimeToolView } from '@koda/contracts/entities/runtime';
 import type { ToolClass } from '@koda/contracts/entities/tool';
 import type { Db } from '../../db';
 import type { Decision, DecisionInput, Guardrails, Taint } from '../../guardrails';
 import { KodaError, type Clock, type IdGenerator } from '../../kernel';
 import { canonicalJson, type ToolCallRequest, type ModelToolDefinition } from '../../tools';
 import { operationInput, permissionPrompts } from './prompts';
+import { runtimeWrites } from './writes';
 import type { ExternalStart, ExternalTurn, ExternalKind } from '../ports';
 import {
   kindOf,
-  knownTool,
+  ruleName,
   riskClasses,
   requestFacts,
   requestSchema,
+  rowView,
   bridged,
+  UNKNOWN,
   type RequestInput,
 } from './requests';
 
@@ -30,12 +34,13 @@ export interface MediationDeps {
   guardrails: Guardrails;
   taint: Taint;
   active(start: ExternalStart, turn: ExternalTurn, pid: number): boolean;
-  audit(input: DecisionInput, decision: Decision, callId: string): void;
+  audit(input: DecisionInput, decision: Decision, callId: string, view: RuntimeToolView): void;
   ask(
     input: DecisionInput,
     decision: Decision,
     signal: AbortSignal,
     callId: string,
+    view: RuntimeToolView,
   ): Promise<boolean>;
   settle?(stepId: string, callId: string, allowed: boolean): boolean;
   relay?(turn: ExternalTurn, callId: string): void;
@@ -46,10 +51,9 @@ export interface MediationDeps {
 }
 const denied = () => new KodaError('runtime.blocked_by_policy');
 const digest = (args: unknown) => createHash('sha256').update(canonicalJson(args)).digest('hex');
-const model = z.union([
-  z.string(),
-  z.object({ modelResult: z.string() }).transform((r) => r.modelResult),
-]);
+/** What the model reads of a call, and whether the call did what it asked. */
+const answerSchema = z.object({ ok: z.boolean(), text: z.string() });
+export type RuntimeAnswer = z.output<typeof answerSchema>;
 async function untilAborted<T>(work: Promise<T>, signal: AbortSignal) {
   let abort: () => void = () => undefined;
   const interrupted = new Promise<never>((_, reject) => {
@@ -63,11 +67,27 @@ async function untilAborted<T>(work: Promise<T>, signal: AbortSignal) {
     signal.removeEventListener('abort', abort);
   }
 }
-type Write = { start: ExternalStart; pid: number; paths: string[]; tainted: boolean };
 export function createRuntimeMediation(d: MediationDeps) {
-  const writes = new WeakMap<ExternalTurn, Map<string, Write>>();
   const classify = (kind: ExternalKind, tool: string, input: unknown) =>
     riskClasses(kind, tool, input, d.classes);
+  /**
+   * What the call would touch. A call of a known tool whose input has another shape than Koda reads
+   * is treated as a tool that Koda does not know: the person is asked, instead of nobody (R5856).
+   */
+  async function read(
+    start: ExternalStart,
+    kind: ExternalKind,
+    tool: string,
+    input: Record<string, unknown>,
+  ) {
+    const classes = classify(kind, tool, input);
+    try {
+      return { classes, facts: await requestFacts(start, tool, input, classes), readable: true };
+    } catch (error) {
+      if (!(error instanceof z.ZodError)) throw error;
+      return { classes: [...UNKNOWN], facts: {}, readable: false };
+    }
+  }
   function assertActive(
     start: ExternalStart,
     turn: ExternalTurn,
@@ -83,6 +103,7 @@ export function createRuntimeMediation(d: MediationDeps) {
       throw denied();
   }
   const prompts = permissionPrompts();
+  const writes = runtimeWrites({ ...d, assertActive });
   type Phase = 'direct' | 'hook' | 'prompt';
   const review = async (
     phase: Phase,
@@ -99,12 +120,15 @@ export function createRuntimeMediation(d: MediationDeps) {
       const name = bridged(kind, tool, input);
       if (name !== undefined && !d.definitions(start, turn).some((def) => def.name === name))
         return false;
-      const classes = classify(kind, tool, input);
-      const facts = await untilAborted(requestFacts(start, tool, input, classes), signal);
+      const { classes, facts, readable } = await untilAborted(
+        read(start, kind, tool, input),
+        signal,
+      );
       if (name !== undefined) {
         assertActive(start, turn, pid, signal);
-        if (phase === 'prompt' || !d.definitions(start, turn).some((def) => def.name === name))
-          return false;
+        if (!d.definitions(start, turn).some((def) => def.name === name)) return false;
+        // Koda decides about its own tool when the call arrives. A CLI that asks as well, as Claude
+        // Code does in its plan mode, gets the same answer twice (R5850).
         d.relay?.(turn, callId);
         return true;
       }
@@ -113,7 +137,7 @@ export function createRuntimeMediation(d: MediationDeps) {
         stepId: d.ids.next('stp'),
         sessionId: start.sessionId,
         agentId: start.agentId,
-        toolName: knownTool(kind, tool) ? tool : `cli:${kind}:${digest(tool).slice(0, 40)}`,
+        toolName: ruleName(kind, tool, input, readable),
         classes,
         argsDigest: digest(operationInput(kind, input)),
         args: input,
@@ -128,30 +152,32 @@ export function createRuntimeMediation(d: MediationDeps) {
         return prompts.defer(turn, callId, operation);
       if (phase === 'prompt' && !prompts.claim(turn, callId, operation)) return false;
       open = { stepId: request.stepId, callId };
+      const view = rowView(request.toolName, classes, facts, input);
       if (decision.decision !== 'ask') {
         const { facts: _facts, ...safe } = request;
-        d.audit({ ...safe, args: {} }, decision, callId);
+        d.audit({ ...safe, args: {} }, decision, callId, view);
       }
       if (decision.decision === 'deny') return false;
       if (decision.decision === 'ask' && !(await approved())) return false;
       assertActive(start, turn, pid, signal);
-      const tracked = trackWrite(turn, callId, {
-        start,
-        pid,
-        paths: facts.paths?.filter((p) => p.access === 'write').map((p) => p.path) ?? [],
-        tainted: decision.taint === 'tainted',
-      });
-
-      const released = d.settle?.(request.stepId, callId, tracked) ?? tracked;
+      const released = d.settle?.(request.stepId, callId, true) ?? true;
       open = undefined;
+      if (released)
+        writes.track(turn, callId, {
+          start,
+          pid,
+          paths: facts.paths?.filter((p) => p.access === 'write').map((p) => p.path) ?? [],
+          tainted: decision.taint === 'tainted',
+        });
       return released;
 
       async function approved() {
         const reviewed = digest({ request, decision });
-        if (!(await untilAborted(d.ask(request, decision, signal, callId), signal))) return false;
+        if (!(await untilAborted(d.ask(request, decision, signal, callId, view), signal)))
+          return false;
         assertActive(start, turn, pid, signal);
-        const latest = await untilAborted(requestFacts(start, tool, input, classes), signal);
-        if (reviewed !== digest({ request, decision }) || digest(latest) !== digest(facts))
+        const latest = await untilAborted(read(start, kind, tool, input), signal);
+        if (reviewed !== digest({ request, decision }) || digest(latest.facts) !== digest(facts))
           return false;
         assertActive(start, turn, pid, signal);
         const check = d.guardrails.decide({ ...request, dispatchRecheck: true });
@@ -167,64 +193,36 @@ export function createRuntimeMediation(d: MediationDeps) {
       if (open) d.settle?.(open.stepId, open.callId, false);
     }
   };
-  function trackWrite(turn: ExternalTurn, callId: string, write: Write) {
-    if (!write.paths.length) return true;
-    const pending = writes.get(turn) ?? new Map<string, Write>();
-    if (pending.has(callId) || pending.size >= 256) return false;
-    pending.set(callId, write);
-    writes.set(turn, pending);
-    return true;
-  }
-  async function finished(start: ExternalStart, turn: ExternalTurn, callId: string) {
-    const pending = writes.get(turn);
-    const write = pending?.get(callId);
-    if (!write || write.start !== start) return;
-    pending?.delete(callId);
-    if (!write.tainted && d.taint.state(start.sessionId) !== 'tainted') return;
-    for (const path of write.paths) {
-      assertActive(start, turn, write.pid, turn.signal);
-      if ((await start.workspace.realpath(path)) !== path) throw denied();
-      const file = await start.workspace.read(path);
-      if (!file) continue;
-      assertActive(start, turn, write.pid, turn.signal);
-      d.db.write((tx) =>
-        d.taint.markFile(
-          {
-            path,
-            hostId: start.hostId,
-            sha256: file.sha256,
-            sessionId: start.sessionId,
-            runId: turn.runId,
-          },
-          tx,
-        ),
-      );
-    }
-  }
-  const call: Callback<string> = async (start, turn, raw, parent) => {
+  const call: Callback<RuntimeAnswer> = async (start, turn, raw, parent) => {
     const signal = AbortSignal.any([parent, turn.signal, start.signal]);
     const { tool, input, pid, callId } = requestSchema.parse(raw);
     assertActive(start, turn, pid, signal);
-    if (!d.definitions(start, turn).some((def) => def.name === tool)) throw denied();
+    if (!d.definitions(start, turn).some((def) => def.name === tool))
+      throw new KodaError('tool.not_found');
+    // The CLI's own notice of this call gives way to the row that Koda writes.
+    d.relay?.(turn, callId);
     const output = await d.run(
       {
         runId: turn.runId,
         stepId: d.ids.next('stp'),
         sessionId: start.sessionId,
         agentId: start.agentId,
-        providerCallId: callId,
+        providerCallId: digest([turn.runId, callId]),
         toolName: tool,
         args: input,
       },
       signal,
     );
     assertActive(start, turn, pid, signal);
-    return model.parse(output);
+    return answerSchema.parse(output);
   };
   const clientTool: Callback<unknown> = async (start, turn, raw, parent) => {
     const signal = AbortSignal.any([parent, turn.signal, start.signal]);
     const request = requestSchema.parse(raw);
     assertActive(start, turn, request.pid, signal);
+    // Claude Code asks with a tool of its own, and the form of Koda takes the place of its row. The
+    // others ask with a request, whose id names no call.
+    if (start.installation === 'claude-cli') d.relay?.(turn, request.callId);
     const result = await d.clientTool(start, turn, request, signal);
     assertActive(start, turn, request.pid, signal);
     return result;
@@ -236,7 +234,7 @@ export function createRuntimeMediation(d: MediationDeps) {
     prompt: async (...args: Parameters<Callback<boolean>>) =>
       (await review('prompt', ...args)) === true,
     clientTool,
-    finished,
+    finished: writes.finished,
     riskClasses: classify,
     call,
     tools(start: ExternalStart, turn: ExternalTurn, pid: number) {

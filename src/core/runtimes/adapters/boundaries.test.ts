@@ -77,6 +77,34 @@ it('L05 AC 41 — bounds an unmetered turn and reports protocol failures without
   await registry.close();
 });
 
+it.each([false, true])(
+  'L05 AC 41 — the cap counts the minutes of the CLI, not those of an answer that is due (reports usage: %s)',
+  async (reportsUsage) => {
+    const {
+      clock,
+      deps,
+      start,
+      turn,
+      launch,
+      peers: [p],
+    } = fixture();
+    launch.reportsUsage = reportsUsage;
+    let waiting = true;
+    deps.waiting = ({ runId }) => runId === turn.runId && waiting;
+    const registry = createExternalRuntimes(deps);
+    const rt = registry.get('codex');
+    await rt.send(await rt.start(start), turn);
+    const interrupts = () => p.out.filter((m) => JSON.stringify(m).includes('turn/interrupt'));
+    for (let minute = 0; minute < 90; minute++) clock.advance(60_000);
+    expect(interrupts()).toHaveLength(0);
+    waiting = false;
+    for (let minute = 0; minute < 90; minute++) clock.advance(60_000);
+    // The budgets are the limit of a CLI that reports what it uses.
+    expect(interrupts()).toHaveLength(reportsUsage ? 0 : 1);
+    await registry.close();
+  },
+);
+
 it('L05 AC 16, 25 — idle expiry records exit once and dispatch checks the new credential revision', async () => {
   const {
     clock,

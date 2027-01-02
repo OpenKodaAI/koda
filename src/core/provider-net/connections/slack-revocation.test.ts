@@ -55,6 +55,8 @@ for (const method of ['token', 'byo-oauth'] as const) {
     async (action) => {
       const { received, routes } = await vendor({ ok: true, revoked: true });
       const { accounts, accountId, notify } = await connect(method);
+      // The sign-in reads the public metadata of the server first (L15 §5.8).
+      routes.length = 0;
       const results =
         action === 'wipe'
           ? await accounts.revokeAll()

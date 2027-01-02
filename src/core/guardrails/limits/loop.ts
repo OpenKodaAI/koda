@@ -47,6 +47,8 @@ interface RunCounters {
   steps: number;
   runningMs: number;
   runningSince: number | null;
+  waitedMs: number;
+  waitingSince: number | null;
   lastCall: string | null;
   identical: number;
   repeatedResults: number;
@@ -68,6 +70,8 @@ export interface LoopLimits {
   /** `continue` answered on the `limit` approval: grant the same amount again. */
   continued(runId: string, limit: LoopLimit): void;
   runningMs(runId: string): number;
+  /** How long the run has stood still, for an answer of the person. 0 for a run that is over. */
+  waitedMs(runId: string): number;
   end(runId: string): void;
 }
 
@@ -106,6 +110,8 @@ export function createLoopLimits(clock: Clock, limits: () => GuardrailLimits): L
         steps: config.steps ?? 0,
         runningMs: config.runningMs ?? 0,
         runningSince: null,
+        waitedMs: 0,
+        waitingSince: null,
         lastCall: config.lastCall ?? null,
         identical: config.identical ?? 0,
         repeatedResults: config.repeatedResults ?? 0,
@@ -114,13 +120,17 @@ export function createLoopLimits(clock: Clock, limits: () => GuardrailLimits): L
     },
     enterRunning(runId) {
       const c = counters(runId);
-      if (c && c.runningSince === null) c.runningSince = clock.now();
+      if (!c || c.runningSince !== null) return;
+      c.runningSince = clock.now();
+      c.waitedMs += c.waitingSince === null ? 0 : clock.now() - c.waitingSince;
+      c.waitingSince = null;
     },
     leaveRunning(runId) {
       const c = counters(runId);
       if (!c || c.runningSince === null) return;
       c.runningMs += clock.now() - c.runningSince;
       c.runningSince = null;
+      c.waitingSince = clock.now();
     },
     step(runId) {
       const c = required(runId);
@@ -157,6 +167,11 @@ export function createLoopLimits(clock: Clock, limits: () => GuardrailLimits): L
     runningMs: (runId) => {
       const c = counters(runId);
       return c ? elapsed(c) : 0;
+    },
+    waitedMs: (runId) => {
+      const c = counters(runId);
+      if (!c) return 0;
+      return c.waitedMs + (c.waitingSince === null ? 0 : clock.now() - c.waitingSince);
     },
     end(runId) {
       runs.delete(runId);

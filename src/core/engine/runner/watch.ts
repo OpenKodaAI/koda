@@ -17,6 +17,11 @@ export interface RunWatch {
    * r2 N1).
    */
   untilRunning(runId: string, signal: AbortSignal): Promise<'running' | 'ended' | 'aborted'>;
+  /**
+   * The same for a tool call. The turn of a CLI goes on while one of its calls waits for an answer,
+   * so its other calls start (L05 §5.6, R5851). A paused or held run still starts none.
+   */
+  untilCallable(runId: string, signal: AbortSignal): Promise<'running' | 'ended' | 'aborted'>;
   untilEnded(runId: string, signal: AbortSignal): Promise<RunState | 'aborted'>;
   /** Calls `onSteer` for each `run.steered` of the run appended after now; returns the stop. */
   steers(runId: string, onSteer: () => void): () => void;
@@ -30,6 +35,7 @@ const TERMINAL: ReadonlySet<string> = new Set(['completed', 'failed', 'cancelled
 
 export function createRunWatch(ctx: EngineCtx, commits: RunnerCommits): RunWatch {
   const status = ctx.db.conn.prepare('select status from runs where id = ?').pluck();
+  const external = ctx.db.conn.prepare("select runtime != 'native' from runs where id = ?").pluck();
   const steerSeq = ctx.db.conn
     .prepare(
       "select coalesce(max(seq), 0) from session_events where run_id = ? and type = 'run.steered'",
@@ -80,13 +86,19 @@ export function createRunWatch(ctx: EngineCtx, commits: RunnerCommits): RunWatch
       check();
     });
 
+  async function until(runId: string, signal: AbortSignal, going: (state: string) => boolean) {
+    const state = await waitFor(runId, signal, (s) => going(s) || TERMINAL.has(s));
+    return state === 'aborted' ? state : going(state) ? 'running' : 'ended';
+  }
+
   return {
     settled: (runId, signal) => waitFor(runId, signal, (state) => !WAITING.has(state)),
     untilEnded: (runId, signal) =>
       waitFor(runId, signal, (s) => TERMINAL.has(s) || s === 'interrupted'),
-    async untilRunning(runId, signal) {
-      const state = await waitFor(runId, signal, (s) => s === 'running' || TERMINAL.has(s));
-      return state === 'aborted' ? 'aborted' : state === 'running' ? 'running' : 'ended';
+    untilRunning: (runId, signal) => until(runId, signal, (s) => s === 'running'),
+    untilCallable(runId, signal) {
+      const waits = external.get(runId) === 1;
+      return until(runId, signal, (s) => s === 'running' || (waits && WAITING.has(s)));
     },
     steers(runId, onSteer) {
       steers.set(runId, { seq: lastSteer(runId), onSteer });

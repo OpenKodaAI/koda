@@ -587,7 +587,7 @@ they were stored (L09 §5.8). The first that holds decides:
 | an address                                                               | `open`, its host                                                                                                                                                 |
 | a recipient                                                              | `send`, the recipient                                                                                                                                            |
 | files, and one class: write, delete or read                              | `change`, `delete`, `read`, the name of the only file. The body names its folder                                                                                 |
-| a tool with a name of its own (`linear_create_issue`, `mcp__linear__…`)  | `tool`, the name in words ("linear: create issue")                                                                                                               |
+| a tool with a name of its own (`linear_create_issue`, `mcp__linear__…`)  | `tool`, the name in words ("linear · create issue", as in the conversation, L08 §9.2)                                                                            |
 | only the kind that a CLI gives its calls (`commandExecution`, `Bash`, …) | `run`, `change`, `delete`, `read`, `open` or `send` after its class, else `tool`                                                                                 |
 
 The other kinds of L09 §5.8.1 have the key of their kind: `egress` with the host, `skill.write` and

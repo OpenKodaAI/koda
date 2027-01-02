@@ -80,8 +80,15 @@ export function shortPath(path: string): string {
   return `…${separator}${all.slice(-2).join(separator)}`;
 }
 
-/** `mcp__linear__create_issue` reads "linear: create issue", and a kind of call reads nothing. */
-export function toolWords(name: string): string {
+/** The own tool of a CLI has the kind of the CLI in front, and a hash where its name is no word. */
+const OWN_TOOL = /^cli:[a-z-]+:(?:[\da-f]{40}$)?/;
+
+/**
+ * `mcp__linear__create_issue` reads "linear · create issue", as in the conversation (L08 §9.2), and
+ * a kind of call reads nothing.
+ */
+export function toolWords(tool: string): string {
+  const name = tool.replace(OWN_TOOL, '');
   if (KINDS_OF_CALLS.has(name.toLowerCase())) return '';
   const spaced = (text: string) =>
     text
@@ -89,8 +96,8 @@ export function toolWords(name: string): string {
       .replace(/[_\-.]+/g, ' ')
       .trim()
       .toLowerCase();
-  const [, server, tool] = /^mcp__(.+?)__(.+)$/.exec(name) ?? [];
-  return oneLine(server && tool ? `${spaced(server)}: ${spaced(tool)}` : spaced(name));
+  const [, server, call] = /^mcp__(.+?)__(.+)$/.exec(name) ?? [];
+  return oneLine(server && call ? `${spaced(server)} · ${spaced(call)}` : spaced(name));
 }
 
 function hostOf(url: string): string {

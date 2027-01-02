@@ -20,6 +20,7 @@ const account = z.strictObject({
   site: z.string().nullable(),
   region: z.string().nullable(),
   status: z.enum(['connected', 'expired']),
+  native: z.literal([0, 1]),
   generation: z.string().nullable(),
 });
 export function createAccountWait(
@@ -30,13 +31,13 @@ export function createAccountWait(
   const pending = new Set<() => void>();
   let closed = false;
   const lookup = k.db.conn.prepare(`select a.external_id as external,a.base_url as site,a.region,
- a.status,a.grant_id as generation from integration_accounts a
+ a.status,r.runtime='native' as native,a.grant_id as generation from integration_accounts a
  join runs r on r.id=? and r.session_id=? and r.agent_id=?
  join sessions s on s.id=r.session_id and s.conversation_id=r.conversation_id and s.status='active'
  join conversations c on c.id=r.conversation_id and c.status='active' and c.deleted_at is null
  join agents g on g.id=r.agent_id and g.state='active'
  left join mcp_oauth_grants o on o.id=a.grant_id and o.integration_account_id=a.id
- where a.id=? and a.integration_id=? and r.runtime='native' and r.host_id is null
+ where a.id=? and a.integration_id=? and r.host_id is null
  and r.status in ('running','waiting_input') and r.pause_requested=0
  and ((a.grant_id is null and a.auth_method!='oauth-mcp') or o.status='valid'
  or (o.status='expired' and a.status='expired'))
@@ -48,11 +49,14 @@ export function createAccountWait(
     ).data;
   }
   function hold(call: Call, signal: AbortSignal) {
+    const current = read(call);
+    // To hold the run of a CLI means to stop it, and its other calls can go on.
     if (
       closed ||
       signal.aborted ||
       !deps.runner.driver.messageOf(call.runId) ||
-      read(call)?.status !== 'connected'
+      current?.status !== 'connected' ||
+      current.native === 0
     )
       return;
     deps.engineRuns.transitions.apply(call.runId, 'condition', 'system', {

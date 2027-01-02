@@ -140,7 +140,13 @@ it('L05 §5.6: process ports bind before negotiation and rotate on resume with t
         threadId: 'T',
         config: {
           mcp_servers: {
-            koda: { url: 'http://127.0.0.1:15152/mcp', bearer_token_env_var: 'KODA_BRIDGE_TOKEN' },
+            koda: {
+              url: 'http://127.0.0.1:15152/mcp',
+              bearer_token_env_var: 'KODA_BRIDGE_TOKEN',
+              default_tools_approval_mode: 'approve',
+              tool_timeout_sec: 86_500,
+              startup_timeout_sec: 60,
+            },
           },
         },
       }),

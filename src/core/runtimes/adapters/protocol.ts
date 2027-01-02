@@ -23,6 +23,7 @@ export interface Channel {
   report(raw: unknown): void;
   complete(reason: Stop): void;
   fail(): void;
-  permit(id: string, tool: string, input: unknown): Promise<boolean>;
-  client(id: string, tool: string, input: unknown): Promise<unknown>;
+  /** `signal` ends a question that the CLI no longer waits for. */
+  permit(id: string, tool: string, input: unknown, signal?: AbortSignal): Promise<boolean>;
+  client(id: string, tool: string, input: unknown, signal?: AbortSignal): Promise<unknown>;
 }

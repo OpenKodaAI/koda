@@ -7,7 +7,7 @@ import type {
 import type { Db, EventStore, SettingsRepository } from '../../db';
 import { KodaError, type Clock } from '../../kernel';
 import { TOOL_CLASSES } from '@koda/contracts/entities/tool';
-import { layout } from './layout';
+import { layout, TOOL_SEARCH } from './layout';
 import {
   matches,
   dynamicCandidate,
@@ -89,6 +89,10 @@ export interface Registry extends ToolRegistry {
   enabled(name: string): boolean;
   /** Exposed definitions in context order: always-loaded, then loaded deferred tools. */
   exposed(ctx: ExposureCtx): { names: string[]; deferredActive: boolean };
+  /**
+   * Every exposed definition, for a CLI. It reads its tools once and defers them by itself, so what
+   * `tool_search` loads would never reach it (R5858).
+   */
   modelDefinitions(ctx: ExposureCtx): ModelToolDefinition[];
 }
 
@@ -281,11 +285,12 @@ export function createRegistry(deps: RegistryDeps): Registry {
       return [...inline.map((v) => ({ ...v, onDemand: v.deferred, deferred: false })), ...pending];
     },
     modelDefinitions(ctx) {
-      return arrange(ctx).inline.map(({ name, description, inputSchema }) => ({
-        name,
-        description,
-        inputSchema,
-      }));
+      return inventory(ctx, ctx.visible)
+        .filter(({ view }) => view.name !== TOOL_SEARCH)
+        .map((entry) => {
+          const { name, description, inputSchema } = detail(entry);
+          return { name, description, inputSchema };
+        });
     },
   };
   return registry;

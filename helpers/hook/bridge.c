@@ -102,7 +102,7 @@ static bool challenge(const struct bridge *b, struct http *link, struct pair *p,
 }
 
 bool bridge_send(const struct bridge *b, const char *path, const struct bytes *body,
-                 struct bytes *answer) {
+                 struct bytes *answer, struct line *own) {
   struct http link = {0};
   struct pair p;
   char sent[SHA256_TEXT + 1];
@@ -110,7 +110,8 @@ bool bridge_send(const struct bridge *b, const char *path, const struct bytes *b
   char wanted[SHA256_TEXT + 1];
   int64_t deadline = now_ms() + PATIENCE;
   link.to = b->path != NULL ? connect_path(b->path, deadline) : connect_port(b->port, deadline);
-  bool good = link.to != NO_SOCKET && challenge(b, &link, &p, deadline);
+  if (!line_open(own, link.to)) return false;
+  bool good = challenge(b, &link, &p, deadline);
   if (good) {
     mac(b, &p, "req", path, body, sent);
     good = http_post(&link, path, sent, body, answer, given, BRIDGE_ANSWER, deadline);
@@ -119,7 +120,7 @@ bool bridge_send(const struct bridge *b, const char *path, const struct bytes *b
     mac(b, &p, "res", path, answer, wanted);
     good = same_bytes(wanted, given, SHA256_TEXT);
   }
-  close_socket(link.to);
+  line_close(own);
   bytes_free(&link.ahead);
   wipe(&p, sizeof p);
   return good;

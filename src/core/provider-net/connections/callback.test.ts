@@ -53,7 +53,8 @@ it('L15 AC 7 and L15 AC 8: full loopback authorization uses first port and an ep
     const temporary = new URL(f.browser.mock.calls[1]?.[0] ?? '');
     expect(f.as.data.redirects).toEqual([temporary.searchParams.get('redirect_uri')]);
     expect(KODA_OAUTH_REDIRECTS).not.toContain(f.as.data.redirects[0]);
-    expect(f.as.data.deletes).toBe(2);
+    // The registration of the first grant goes. The temporary one stays with its own grant (§5.8).
+    expect(f.as.data.deletes).toBe(1);
   } finally {
     ctl.abort();
   }

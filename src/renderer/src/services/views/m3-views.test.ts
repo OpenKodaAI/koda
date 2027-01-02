@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Approval } from '@koda/contracts/entities/approval';
+import type { RuleFields } from '@koda/contracts/entities/guardrails';
 import type { MessageEntity } from '@koda/contracts/entities/message';
 import type { SessionStreamItem } from '@koda/contracts/entities/session-events';
 import type { StatusSnapshotEntity } from '@koda/contracts/entities/status';
@@ -14,6 +15,7 @@ import {
   toSlashCommandView,
 } from './chat';
 import { applyStatusItem, toAgentLiveView } from './status';
+import { proposedRuleText } from './rule-text';
 import { activityLine, toolCallView } from './tools';
 
 const ses = 'ses_01JM0CK0000000000000000001' as const;
@@ -294,6 +296,24 @@ describe('tool and approval view mappers (L08 §9, L09 §5.8)', () => {
       'tool.label.shell{"tool":"shell"}',
     );
     expect(toolCallView(row, translate).label).toBe('shell');
+  });
+
+  it.each([
+    ['mcp__koda__create_agent', 'koda · create agent'],
+    ['cli:codex:mcp__my-docs__find_page', 'my docs · find page'],
+    ['cli:claude-cli:TaskOutput', 'TaskOutput'],
+    ['shell', 'shell'],
+    ['mcp__', 'mcp__'],
+  ])('L08 §9.2, R5855: %s reads as "%s"', (tool, title) => {
+    const named = (ref: MessageRef) => String(ref.params?.['tool'] ?? ref.params?.['toolName']);
+    const row = { id: 'c1', kind: 'tool', label: tool, status: 'done' } as const;
+    expect(toolCallView({ ...row, labelKey: 'tool.label.used' }, named).label).toBe(title);
+    expect(activityLine({ key: 'agent.activity.tool', params: { tool } }, named)).toBe(title);
+    expect(
+      proposedRuleText({ matcher: { kind: 'tool' }, toolName: tool } as RuleFields, (ref) =>
+        ref.params?.['rule'] ? String(ref.params['rule']) : named(ref),
+      ),
+    ).toBe(title);
   });
 
   it('L08 AC 17: a failed row shows the text of its code, and other output stays', () => {

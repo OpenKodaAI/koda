@@ -72,6 +72,9 @@ function runtimeLimit(
   throw new KodaError('core.internal');
 }
 
+/** A run that stands still for an answer of the person (L06 §5.2). */
+const WAITING: ReadonlySet<string> = new Set(['waiting_approval', 'waiting_input']);
+
 function workspaceFolder(k: Kernel) {
   const selected = k.settings.get('workspaceFolder');
   if (typeof selected === 'string' && selected) return selected;
@@ -176,6 +179,7 @@ export function buildRuntimes(k: Kernel, d: Deps) {
     kill: m3.safety.killSwitch,
     budgets: m3.safety.budgets,
   });
+  const runStatus = k.db.conn.prepare('select status from runs where id=?').pluck();
   const adapters: M6BridgeDeps['adapters'] = {
     clock: k.clock,
     uuid: randomUUID,
@@ -204,6 +208,7 @@ export function buildRuntimes(k: Kernel, d: Deps) {
       if (!hostId) throw new KodaError('runtime.bridge_forward_refused');
       return d.machines.lend(hostId, port);
     },
+    waiting: ({ runId }) => WAITING.has(String(runStatus.get(runId))),
     lifecycle: (start, event) => engine.get().lifecycle(start, event),
     established: (...args) => engine.get().established(...args),
   };

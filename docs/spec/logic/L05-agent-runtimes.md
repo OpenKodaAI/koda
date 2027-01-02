@@ -283,10 +283,10 @@ Every runtime emits only these; L06 maps them 1:1 to session events.
 | `turn.started`                      | `{ turnId, model, effort }`                                                              | loop                    | claude `system/init`; codex `turn/started`; ACP prompt sent                                                     |
 | `text.delta`                        | `{ blockId, text }`                                                                      | AI SDK `text-delta`     | claude `stream_event` text deltas; codex `item/agentMessage/delta`; ACP `agent_message_chunk`                   |
 | `reasoning.delta`                   | `{ blockId, text }`                                                                      | `reasoning-delta`       | claude thinking delta; codex reasoning delta; ACP `agent_thought_chunk`                                         |
-| `tool.requested`                    | `{ callId, tool, input, riskClasses }`                                                   | model tool call         | claude hook; codex approval request; Copilot permission handler; ACP `session/request_permission` / `tool_call` |
+| `tool.requested`                    | `{ callId, tool, input, riskClasses, view? }`                                            | model tool call         | claude hook; codex approval request; Copilot permission handler; ACP `session/request_permission` / `tool_call` |
 | `tool.started`                      | `{ callId }`                                                                             | L08                     | claude `tool_use`; codex `item/started`; ACP `tool_call` status `in_progress`                                   |
 | `tool.output`                       | `{ callId, chunk }`                                                                      | L08                     | codex command output delta; ACP `tool_call_update` content                                                      |
-| `tool.finished`                     | `{ callId, status: 'ok' \| 'error' \| 'denied', resultRef }`                             | L08                     | claude `tool_result`; codex `item/completed`; ACP `tool_call_update` completed/failed                           |
+| `tool.finished`                     | `{ callId, status: 'ok' \| 'error' \| 'denied', resultRef, message? }`                   | L08                     | claude `tool_result`; codex `item/completed`; ACP `tool_call_update` completed/failed                           |
 | `plan.updated`                      | `{ items }`                                                                              | `update_plan` tool      | codex `turn/plan/updated`; ACP `plan`; claude `TodoWrite`                                                       |
 | `file.changed`                      | `{ path, diffRef }`                                                                      | L08                     | codex `fileChange` item; claude Edit/Write result; ACP diff content                                             |
 | `input.requested`                   | `{ requestId, schema }`                                                                  | `ask_user`              | ACP elicitation; codex user-input request                                                                       |
@@ -300,7 +300,14 @@ Every runtime emits only these; L06 maps them 1:1 to session events.
 
 - `tool.requested` from an external runtime carries `riskClasses` from the tool-kind map of §5.9.2.
   Its `tool_calls` row has `executor = 'runtime'` (L08 §2.2; L06 keeps no separate column,
-  core3#15).
+  core3#15). `view` is the kind and the target of the row (L08 §9.1), which the adapter knows and
+  the name of the tool does not say. Every runtime names a tool of an MCP server
+  `mcp__<server>__<tool>`, whatever its own protocol calls it: `mcpToolCall` of Codex never reaches
+  a person (R5855).
+- `tool.finished.message` is what the tool said when it failed. It is untrusted: redacted, cut to
+  4000 characters and shown as plain text. The row gets `runtime.tool_failed`. A call that was open
+  when the turn ended gets `runtime.tool_cut`. Only the recovery after a crash or a quit writes
+  `run.interrupted`, whose text says that Koda closed (R5854).
 - `usage.reported`: `reportKind` is `'per-call'` (native: one model call), `'per-turn'` (CLI
   runtimes reporting a turn's own usage) or `'cumulative'` (thread totals, codex when per-turn
   values are absent), in which case `threadRef` names the CLI thread; `calls` is the number of model
@@ -732,9 +739,11 @@ as arguments. Its MCP mode exchanges one JSON-RPC message per line.
 
 The Claude hook can defer a call to the permission-prompt tool. Match the same process,
 turn, call identifier, input, resolved targets and policy decision. Consume this deferred
-request at most once. Evaluate the actual Koda MCP call in L08, including any approval,
+request at most once. An entry that the CLI never comes back for gives way after 256 others.
+Evaluate the actual Koda MCP call in L08, including any approval,
 after verifying that the exact tool is exposed. A permission check of the transport alone
-never dispatches a tool (R3133). A requested idle compaction reports its completion to the
+never dispatches a tool (R3133), and it passes in the hook and in the prompt alike, because the
+call itself meets Koda's decision (R5850). A requested idle compaction reports its completion to the
 owning process even without a live turn. Ignore unsolicited or repeated acknowledgements.
 
 Keep the local bridge and launch files in private directories under the Core's temporary
@@ -749,7 +758,11 @@ verified helper or an incompatible hook fails before launch. A one-shot launch c
 bridge. Bind every operation to the engine's original session and turn objects, the live
 process and the persisted run. On loss of authority, stop pending work and close only its
 own requests. Keep mediated call identifiers in memory until the engine drains the turn,
-so reported tool events do not create a second execution record (R3134).
+so reported tool events do not create a second execution record (R3134). The bridge reads the
+CLI's own identifier of a tool call from `_meta` (`callId` of Codex, `claudecode/toolUseId` of Claude
+Code), so the row of the CLI and the row of Koda are one. One identifier can ask for more than one
+permission, such as a command that runs again without its sandbox. Each one is a decision of its
+own, and all of them end when the CLI reports the call finished (R5856).
 
 Route ACP file requests to the scoped file tools and terminal requests to the shell and
 job tools. Only a terminal created by this turn is addressable. Preserve argument
@@ -782,12 +795,47 @@ is does not matter: what its own help lists decides (R5910).
 **Helper delivery (R3430).** Open only a canonical, private, single-link
 token file. Recheck its identity across the read. A file argument precludes
 environment fallback. Verify a hook decision or the JSON-RPC reply for
-the original request ID before writing a single line to stdout. Wait for
-the write to complete before processing another request. Allow ten seconds
+the original request ID before writing a single line to stdout. Lines never mix: the next one
+starts when the one before it is out. Allow ten seconds
 for output delivery after the reply, separately from the wait for a human decision.
 On failure, never send a second decision or retry a call. Return a deny
-decision for hook errors, or exit 2 if stdout itself fails. Exit 1 on
-MCP failure. Diagnostics and bearer material never enter either stream.
+decision for hook errors, or exit 2 if stdout itself fails. Diagnostics and bearer material never
+enter either stream.
+
+**Calls side by side (R5851).** The MCP helper serves the CLI for as long as the CLI runs, and one
+call never ends or holds back another. It carries every call on its own connection, so a call that
+waits for the person does not delay `approve` or the next tool. A call that fails is answered with
+JSON-RPC error `-32603` and the text `runtime.hook_unreachable`, and the helper goes on. When the CLI
+gives a call up (`notifications/cancelled`), the helper closes the connection of that call, the Core
+stops the call, and nothing is answered. In the Core a waiting run starts the next call of its CLI as
+well (L06 §4.1). No other notice gets an answer. The bridge answers a method that it does not serve with
+`-32601`. The helper exits 1 only for a line that is no JSON-RPC message, for one over the size
+limit, or when stdout is gone.
+
+**What the model reads (R5854).** A tool call over the bridge answers with the text that a native
+agent would read, for every outcome: the result, or `Error <code>: <detail>` with MCP `isError`. So a
+refusal of the person, a rule, a time limit and a missing file are four different answers. A call
+that the CLI asks Koda to approve and that is refused says that the person, or a rule they set, said
+no. Before, every one of them read `runtime.blocked_by_policy`, and the agent told the person about
+a refusal that nobody had made.
+
+**One gate (R5850, [ADR 0209](../../adr/0209-one-gate-for-the-bridge.md)).** Koda decides about each
+call of its bridge when the call arrives, and asks the person when a rule or the mode says so. A
+second question in the CLI adds nothing, and where the CLI cannot ask it refuses the call and tells
+the model that the person said no. So each CLI lets the server `koda` through: Codex by
+`default_tools_approval_mode: "approve"` on that server, Claude Code by the `allow` of the hook,
+Copilot by the permission handler. ACP has no field that names the server of a call, so an agent
+that asks for its MCP calls can ask about one of Koda's, and the person may see two questions.
+
+**No time limit of a CLI (R5853).** A call may wait for the person longer than any limit that a CLI
+has by default: 300 s in Codex, 30 min without a sign of life in Claude Code. After it the CLI tells
+the model that the tool failed, and the answer of the person reaches nobody. The `koda` entry
+therefore allows 86 500 s in each CLI (`tool_timeout_sec`, `timeout`), just over a day and above the
+longest expiry of an approval. Koda's own limits end a call (L08 §5.6).
+
+**What the CLI lists (R5858).** `tools/list` has every tool that the turn exposes, without
+`tool_search`. A CLI reads the list once and puts long lists behind a search of its own, so what
+Koda's `tool_search` loads into a session would never reach it.
 
 **Local launch (R3431).** Resolve the executable in the host at launch
 ([ADR 0167](../../adr/0167-local-runtime-helper.md)). Pass its fixed prefix
@@ -828,6 +876,10 @@ credentials):
   login: its models are then `opus`, `sonnet` and `haiku`, with the levels of the rule for Claude in
   L04 §5.6 (R5860). The model is confirmed by `system/init.model`. If `--effort` is detected, the
   level goes there by name (`cli` native effort); otherwise nothing is passed.
+- Questions: `AskUserQuestion` comes through the permission prompt. Koda shows the questions as a form
+  and gives the answers back in `updatedInput.answers`, as the
+  [documentation](https://code.claude.com/docs/en/agent-sdk/user-input) has it (read 2027-01-02). Without an answer the
+  prompt is denied with the text that nobody answered (R5856).
 - Steering: a steer is written as a new user message on stdin (`steer = 'native'` if the CLI
   accepts input mid-turn per detected features, else `'queue'`). A CLI that has closed its stdin
   is stopped, and the turn ends with `runtime.process_exited` (L08 §5.7, R4048).
@@ -844,8 +896,29 @@ credentials):
   `approvalPolicy` and `sandbox.type` (R3761). In `ask`, request `untrusted` and
   `workspace-write` and require `untrusted` and `workspaceWrite` in the reply.
   A mismatch blocks dispatch. Use `turn/interrupt` for cancellation.
-- Server requests `item/commandExecution/requestApproval` and `item/fileChange/requestApproval` are
-  answered by L09 with `accept` or `decline` only. Koda never answers `acceptForSession`: "Always
+- Codex reads an error, and a method that its client does not know, as a refusal of the person. So
+  every question has an answer of its own (R5856, checked against the schemas of 0.178.0 and
+  0.180.0, which `codex app-server generate-ts` writes):
+
+  | Server request                                                                                           | Answer                                                                      |
+  | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+  | `item/commandExecution/requestApproval`                                                                  | L09, as `execute`, or as `network` for the host in `networkApprovalContext` |
+  | `item/fileChange/requestApproval`                                                                        | L09, as `write`                                                             |
+  | `item/permissions/requestApproval`                                                                       | L09; the permissions that were asked for, for this turn, or none            |
+  | `mcpServer/elicitation/request` with `_meta.codex_approval_kind = "mcp_tool_call"`                       | L09, about the tool of that server: `accept` or `decline`                   |
+  | `mcpServer/elicitation/request` with a form                                                              | the session's input service; a link is declined                             |
+  | `item/tool/requestUserInput`                                                                             | the session's input service; no answers when the person gives none          |
+  | `item/tool/call`                                                                                         | `success: false` with a text, because Koda registers no tool of that kind   |
+  | `account/chatgptAuthTokens/refresh`, `attestation/generate`, `applyPatchApproval`, `execCommandApproval` | `-32601`; Codex sends them only to a client that opts in to them            |
+
+- Helpers that Codex starts for a turn (`spawn_agent`) run in threads of their own. Koda learns them
+  from `thread/started`, `turn/started.rootTurnId` and `subAgentActivity`, answers what they ask,
+  shows their calls and counts their tokens. Their words are for the model and are not shown.
+  `serverRequest/resolved` closes a question that Codex gave up.
+- A message that Codex sends whole, without deltas, is shown like any other, and two messages have a
+  blank line between them (R5857).
+- A command or file change is answered with `accept` or `decline` only. Koda never answers
+  `acceptForSession`: "Always
   allow" creates only the L09 rule (L09 §5.8), which answers the next identical request without a
   prompt, so every later request still reaches `Guardrails.decide` and a tighter mode, a deleted
   rule, a taint ask or a first-use ask applies to it (core6#7).
@@ -857,8 +930,10 @@ credentials):
   the model stays (R5863).
 - Usage: `thread/tokenUsage/updated` (per-turn last and total; the adapter forwards the per-turn
   values with `reportKind = 'per-turn'`, or the totals with `reportKind = 'cumulative'` and
-  `threadRef` = the codex thread id when no per-turn values are present, L21 §5.2); windows from rate-limit notifications (L04 §5.11). MCP: only the `koda`
-  bridge, configured per the bridge rule above.
+  `threadRef` = the codex thread id when no per-turn values are present, L21 §5.2); windows from rate-limit notifications (L04 §5.11). MCP: Koda
+  adds the `koda` bridge alone. Codex merges that entry with the servers in the person's own
+  `config.toml`, and no option removes them. Codex asks before it calls one of their tools, and L09
+  answers as for any tool that Koda does not know.
 - Sign in with ChatGPT is the CLI's own flow (`codex login` or `account/login/start`); Koda only
   opens the URL the CLI returns.
 
@@ -866,7 +941,8 @@ credentials):
 
 - `createSession({ model, workingDirectory, mcpServers: [koda bridge], systemMessage: append })`,
   `send`, `abort`; the SDK `onPermissionRequest` handler is answered by L09 for every request kind
-  (shell, write, read, url, mcp).
+  (shell, write, read, url, mcp). A refusal is `reject` with the reason, so the model does not read
+  that nobody was there to ask. An error of a helper of Copilot does not end the turn.
 - Models from `listModels()`; effort only if the model entry reports supported reasoning efforts.
 - Auth is the SDK's GitHub device flow or the CLI's existing login.
 
@@ -964,8 +1040,8 @@ reason; it is never a mode the runtime could honour and Koda withholds.
 | ------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `plan`        | `plan`                                                                                                             | `on-request` · `read-only`         | handler denies write/shell                     | agent mode named `plan` if offered; otherwise the agent's default mode with Koda answering every `request_permission` for a non-read kind with `reject_once`, labelled "plan enforced only for calls the agent asks about" (§5.9) |
 | `ask`         | `default` + hook `ask` for every non-read class                                                                    | `untrusted` · `workspace-write`    | handler asks for every request                 | agent default mode; Koda answers every `request_permission` by asking                                                                                                                                                             |
-| `auto-edit`   | `acceptEdits` + hook asks for `execute`/`network`/`send`…                                                          | `on-request` · `workspace-write`   | handler allows `write` in scope, asks the rest | agent mode named `acceptEdits` if offered; otherwise the default mode with Koda allowing `edit` kinds in scope and asking the rest                                                                                                |
-| `full-access` | `acceptEdits` + hook allows everything L09 does not hard-deny; with mediation `none`: `bypassPermissions` (rule 2) | `never` · `workspace-write`        | handler allows all not hard-denied             | the agent's most permissive mode that is not a bypass mode, with Koda answering every `request_permission` L09 allows with `allow_once`                                                                                           |
+| `auto-edit`   | `acceptEdits` + hook asks for `execute`/`network`/`send`…                                                          | `on-request` · `workspace-write`   | handler allows `write` in scope, asks the rest | agent mode named `acceptEdits`/`auto` if offered; otherwise the default mode with Koda allowing `edit` kinds in scope and asking the rest                                                                                         |
+| `full-access` | `acceptEdits` + hook allows everything L09 does not hard-deny; with mediation `none`: `bypassPermissions` (rule 2) | `on-request` · `workspace-write`   | handler allows all not hard-denied             | the agent's most permissive mode that is not a bypass mode, with Koda answering every `request_permission` L09 allows with `allow_once`                                                                                           |
 
 **Programs of vendors over ACP (R5912).** The mode of each was chosen by running the real program
 ([measurements](../../research/runtimes/vendor-clis.md#what-the-real-programs-did)). Every Koda mode except `plan` uses the
@@ -1033,9 +1109,11 @@ workspace-write`) runs in-sandbox commands with no callback (§5.9 "Per-tool app
 Apart from rule 2, Koda never passes `bypassPermissions`, `--dangerously-skip-permissions`,
 `danger-full-access` or `--allow-all-tools`. In every other case `full-access` is delivered by
 Koda's own mediation answering allow, which keeps L09's hard denies, budgets and audit in force —
-except under rule 2 and under Codex's `never` policy, where the CLI's own sandbox
-(`workspace-write`) is the control and the `approval` row is `N` (§5.9 letters table), which the
-acknowledgement names (core6#5).
+except under rule 2 and for what Codex runs inside its own sandbox (`workspace-write`) without a
+question, where that sandbox is the control and the `approval` row is `N` (§5.9 letters table), which
+the acknowledgement names (core6#5). Codex gets `on-request` in `full-access` and not `never`: with
+`never` it asks nobody, so it refuses by itself what its sandbox stops and each tool that needs a yes,
+and the mode that allows the most does the least (R5850).
 
 ### 5.8 Child process environment
 
@@ -1113,21 +1191,21 @@ table only, and is the cell's **weakest part** under §2.5's order (`M = O < A <
 named where the letter differs by mode; "external" is the letter for an external-instruction run
 (capped at `ask`, or `plan` with mediation `none`; reads included, §5.16).
 
-| Row            | `claude-cli` (hook or helper)                             | `claude-cli` mediation `none` | `codex`                                                                                  | `copilot`                     | `acp` / Grok                         |
-| -------------- | --------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------ |
-| `approval`     | M                                                         | N                             | `plan` O; `ask` M; `auto-edit` N; `full-access` N (`never` sends no request); external M | M                             | N                                    |
-| `scope`        | N (Bash)                                                  | N                             | N (reads)                                                                                | N (shell)                     | N                                    |
-| `denylist`     | N (Bash)                                                  | N                             | N (reads)                                                                                | N (shell)                     | N                                    |
-| `cli_sandbox`  | O                                                         | O                             | O                                                                                        | N                             | N                                    |
-| `koda_sandbox` | M when `kodaSandbox` is "yes" for the OS, else N (§5.9.1) | same                          | same                                                                                     | same                          | N                                    |
-| `egress`       | N (Bash)                                                  | N                             | O                                                                                        | N (shell)                     | N                                    |
-| `taint`        | M                                                         | N                             | A                                                                                        | M                             | N                                    |
-| `loops`        | A                                                         | A                             | A                                                                                        | A                             | A                                    |
-| `budgets`      | A                                                         | A                             | A                                                                                        | A                             | A; N when the agent reports no usage |
-| `redaction`    | N                                                         | N                             | N                                                                                        | N                             | N                                    |
-| `env`          | M                                                         | M                             | M                                                                                        | M                             | M                                    |
-| `mcp`          | M; N on a host with no bridge                             | M; N on a host with no bridge | M; N on a host with no bridge                                                            | M; N on a host with no bridge | N (servers the agent loads itself)   |
-| `kill`         | A                                                         | A                             | A                                                                                        | A                             | A                                    |
+| Row            | `claude-cli` (hook or helper)                             | `claude-cli` mediation `none` | `codex`                                                                        | `copilot`                     | `acp` / Grok                         |
+| -------------- | --------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------ | ----------------------------- | ------------------------------------ |
+| `approval`     | M                                                         | N                             | `plan` O; `ask` M; `auto-edit` N; `full-access` N (as `auto-edit`); external M | M                             | N                                    |
+| `scope`        | N (Bash)                                                  | N                             | N (reads)                                                                      | N (shell)                     | N                                    |
+| `denylist`     | N (Bash)                                                  | N                             | N (reads)                                                                      | N (shell)                     | N                                    |
+| `cli_sandbox`  | O                                                         | O                             | O                                                                              | N                             | N                                    |
+| `koda_sandbox` | M when `kodaSandbox` is "yes" for the OS, else N (§5.9.1) | same                          | same                                                                           | same                          | N                                    |
+| `egress`       | N (Bash)                                                  | N                             | O                                                                              | N (shell)                     | N                                    |
+| `taint`        | M                                                         | N                             | A                                                                              | M                             | N                                    |
+| `loops`        | A                                                         | A                             | A                                                                              | A                             | A                                    |
+| `budgets`      | A                                                         | A                             | A                                                                              | A                             | A; N when the agent reports no usage |
+| `redaction`    | N                                                         | N                             | N                                                                              | N                             | N                                    |
+| `env`          | M                                                         | M                             | M                                                                              | M                             | M                                    |
+| `mcp`          | M; N on a host with no bridge                             | M; N on a host with no bridge | M; N on a host with no bridge                                                  | M; N on a host with no bridge | N (servers the agent loads itself)   |
+| `kill`         | A                                                         | A                             | A                                                                              | A                             | A                                    |
 
 The native column is `M` in every row. With the system login, the rows the user's own CLI config
 may override are `N` (note `own_config`, §5.15 item 1). A host changes letters only as §5.14.5
@@ -1171,12 +1249,12 @@ The tools of Claude Code without a class change only its own session, so no mode
 starts a subagent in the same session, and each call of the subagent runs the same `PreToolUse` hook
 (code.claude.com/docs/en/hooks.md, read 2027-01-02), so Koda decides about what it really does.
 
-| Runtime      | Kind → classes                                                                                                                                                                                                                                                                                                                                     |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `claude-cli` | `Read`, `Glob`, `Grep`, `LS` → `read`; `Write`, `Edit`, `MultiEdit`, `NotebookEdit` → `write`; `Bash` → `execute`; `WebFetch`, `WebSearch` → `network`; `TodoWrite`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskUpdate`, `TaskOutput`, `TaskStop`, `ToolSearch`, `Agent`, `Task` → none (R5848); `mcp__koda__*` → the Koda tool's own classes (L08) |
-| `codex`      | command execution → `execute`; file change → `write`                                                                                                                                                                                                                                                                                               |
-| `copilot`    | `shell` → `execute`; `write` → `write`; `read` → `read`; `url` → `network`; `mcp` → the bridged tool's classes (L15)                                                                                                                                                                                                                               |
-| `acp`        | ACP tool kinds `read`, `search` → `read`; `edit`, `move` → `write`; `delete` → `delete`; `execute` → `execute`; `fetch` → `network`; `think` → none; others → unmapped                                                                                                                                                                             |
+| Runtime      | Kind → classes                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `claude-cli` | `Read`, `Glob`, `Grep`, `LS` → `read`; `Write`, `Edit`, `MultiEdit`, `NotebookEdit` → `write`; `Bash` → `execute`; `WebFetch`, `WebSearch` → `network`; `TodoWrite`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskUpdate`, `TaskOutput`, `TaskStop`, `ToolSearch`, `Agent`, `Task` → none (R5848); `AskUserQuestion` → none, and the person gets its questions (R5856); `mcp__koda__*` → the Koda tool's own classes (L08) |
+| `codex`      | command execution → `execute`; file change → `write`; a host for a command → `network`; an MCP tool of `koda` → its own classes, of another server → unmapped                                                                                                                                                                                                                                                           |
+| `copilot`    | `shell` → `execute`; `write` → `write`; `read` → `read`; `url` → `network`; `mcp` → the bridged tool's classes (L15)                                                                                                                                                                                                                                                                                                    |
+| `acp`        | ACP tool kinds `read`, `search` → `read`; `edit`, `move` → `write`; `delete` → `delete`; `execute` → `execute`; `fetch` → `network`; `think` → none; others → unmapped                                                                                                                                                                                                                                                  |
 
 #### 5.9.3 Budgets and kill switch as a hard kill
 
@@ -1187,7 +1265,8 @@ When a budget is exceeded or the kill switch engages: `interrupt(reason)` → wa
 pauses the run. R3259 checks committed spend again before each send. Because external runtimes report usage at turn or step end,
 the overshoot is bounded by one turn; the UI says "Budgets stop the CLI after the turn that crosses
 them". Runtimes that report no usage get a duration cap instead (setting
-`runtimes.turnCapMinutes`, default 30 min per turn, range 1–240). L26 §5.1 owns this limit.
+`runtimes.turnCapMinutes`, default 30 min per turn, range 1–240). L26 §5.1 owns this limit. The cap
+counts minutes in which the CLI works, not those in which the run waits for the person (R5853).
 
 **UI labels:** the agent Permissions section and chat header show the guarantee level badge and,
 in a popover, every N and A row as plain sentences (message keys `runtime.guarantee.<key>.<letter>`),
@@ -1236,17 +1315,20 @@ other apps to use a Gemini sign-in; use an API key"), with a link to ADR 0003's 
 
 ### 5.12 Limits
 
-| Item                                        | Default | Range / setting                                                                                                                                                                                                                                                                                                                                                   |
-| ------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| concurrent CLI processes per machine        | 8       | 1–32, setting `runtimes.maxProcesses` (L26); a host Core applies its own value from its bundle. At the cap a new start disposes the oldest `idle` handle (§4.1; it resumes on its next `send` when `resumable`); with no `idle` handle the run is `held(task-limit)` (L06 §4.2, L00 §5.1 "a global limit is full") and dispatched when a process exits (core6#17) |
-| idle CLI process lifetime                   | 10 min  | 1–60 min, setting `runtimes.idleProcessMinutes` (L26)                                                                                                                                                                                                                                                                                                             |
-| interrupt ack wait before SIGTERM           | 5 s     | fixed                                                                                                                                                                                                                                                                                                                                                             |
-| SIGTERM → SIGKILL                           | 5 s     | group stop and workspace abort timer, separate from the 3 s shell grace (R2363)                                                                                                                                                                                                                                                                                   |
-| per-turn duration cap without usage reports | 30 min  | 1–240 min, setting `runtimes.turnCapMinutes` (L26)                                                                                                                                                                                                                                                                                                                |
-| stdout line from a CLI                      | 8 MB    | fixed; longer lines fail the session with `runtime.protocol_error`                                                                                                                                                                                                                                                                                                |
-| version / detection command timeout         | 5 s     | fixed (15 s over SSH, which includes channel setup)                                                                                                                                                                                                                                                                                                               |
-| hook / permission answer deadline           | 10 s    | fixed; the bridge must accept and start answering in 10 s, else deny; a decision that is `ask` keeps the request open until the approval is answered or expires (L06 §4.1 row 12a), so the hook's own timeout is set above L09's longest expiry                                                                                                                   |
-| one-shot call                               | 60 s    | fixed; timeout → L04's degraded rule for that call (§5.13)                                                                                                                                                                                                                                                                                                        |
+| Item                                         | Default  | Range / setting                                                                                                                                                                                                                                                                                                                                                   |
+| -------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| concurrent CLI processes per machine         | 8        | 1–32, setting `runtimes.maxProcesses` (L26); a host Core applies its own value from its bundle. At the cap a new start disposes the oldest `idle` handle (§4.1; it resumes on its next `send` when `resumable`); with no `idle` handle the run is `held(task-limit)` (L06 §4.2, L00 §5.1 "a global limit is full") and dispatched when a process exits (core6#17) |
+| idle CLI process lifetime                    | 10 min   | 1–60 min, setting `runtimes.idleProcessMinutes` (L26)                                                                                                                                                                                                                                                                                                             |
+| interrupt ack wait before SIGTERM            | 5 s      | fixed                                                                                                                                                                                                                                                                                                                                                             |
+| SIGTERM → SIGKILL                            | 5 s      | group stop and workspace abort timer, separate from the 3 s shell grace (R2363)                                                                                                                                                                                                                                                                                   |
+| per-turn duration cap without usage reports  | 30 min   | 1–240 min of work, setting `runtimes.turnCapMinutes` (L26)                                                                                                                                                                                                                                                                                                        |
+| stdout line from a CLI                       | 64 MB    | fixed; longer lines fail the session with `runtime.protocol_error`                                                                                                                                                                                                                                                                                                |
+| version / detection command timeout          | 5 s      | fixed (15 s over SSH, which includes channel setup)                                                                                                                                                                                                                                                                                                               |
+| hook / permission answer deadline            | 10 s     | fixed; the bridge must accept and start answering in 10 s, else deny; a decision that is `ask` keeps the request open until the approval is answered or expires (L06 §4.1 row 12a), so the hook's own timeout is set above L09's longest expiry                                                                                                                   |
+| time a CLI gives a call of the `koda` bridge | 86 500 s | fixed; written into the configuration of each CLI (§5.6)                                                                                                                                                                                                                                                                                                          |
+| questions of one turn open at a time         | 128      | fixed; a question over it is refused                                                                                                                                                                                                                                                                                                                              |
+| output of a CLI's own tool that Koda keeps   | 64 KB    | fixed; the start of the output is kept and the turn goes on                                                                                                                                                                                                                                                                                                       |
+| one-shot call                                | 60 s     | fixed; timeout → L04's degraded rule for that call (§5.13)                                                                                                                                                                                                                                                                                                        |
 
 ### 5.13 One-shot role calls
 
@@ -1355,9 +1437,10 @@ upload (core4#5–7, R73); this section keeps only what the adapter does.
    never raises the installation's verified mediation. When Claude lacks prompt support, the
    bridge serves MCP tools without offering `approve` or accepting hook-based approvals (§5.7).
 3. **Rejected calls never stop a session** (core4#6). A bad MAC, stale nonce or malformed body is
-   answered `401` and the connection closed; unauthenticated connections are capped at 4
-   concurrent with a 1 s read deadline, and on a forward at 60, where the oldest gives way to a new
-   one (R4846); the audit event `runtime.bridge_rejected { hostId,
+   answered `401` and the connection closed; unauthenticated connections are capped at 60
+   concurrent with a 1 s read deadline, and the oldest gives way to a new one (R4846). The same
+   holds on this computer, where the cap was 4: a CLI starts a hook helper for each tool of a
+   message at once, and the fifth was refused, and its tool with it (R5852). The audit event `runtime.bridge_rejected { hostId,
 sessionId, count }` is written at most once a minute per session. The session is ended only for
    a connection whose challenge proof verifies under another live process's key of the namespace
    (L24b §5.31 item 5). (The earlier
@@ -2017,6 +2100,13 @@ adapters are tested against recorded fixtures and fake binaries. §10.1 is the m
     the first prompt. A program that refuses them, or a Koda mode that the table does not have, starts no session.
 46. Search path (R5913): a CLI whose first line is `#!/usr/bin/env node`, in a folder that only the list of places knows,
     reports its version, signs in and runs when the app itself has an empty `PATH`.
+47. Calls that Koda ended by itself (R5850–R5858). With the frames of the real Codex: a call of
+    `koda` needs no second yes, and a question about a tool of another server reaches
+    `Guardrails.decide` with the server, the tool and its arguments; every server request has an
+    answer; a question of a helper thread is answered; a message without deltas is shown. A call
+    that waits for the person holds back no other call, and one that fails ends no other. A failed
+    call says what the tool said, and only a restart says that Koda closed. A row and an approval
+    name `koda · agent create`.
 
 ### 10.1 Manual checklist (per pinned CLI version, before each release that changes `runtimes.json`)
 

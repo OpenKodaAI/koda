@@ -84,7 +84,10 @@ export function watchSession(d: Deps, s: Session, signal: AbortSignal, onLoss: (
         },
         () => {
           if (signal.aborted) return;
-          if (missed >= 2) onLoss();
+          // A server that does one thing at a time answers no ping while it works on a call. The
+          // call has a time limit of its own, after which a dead server misses its pings (R5859).
+          if (s.active) ping(interval, missed);
+          else if (missed >= 2) onLoss();
           else ping(interval, missed + 1);
         },
       );

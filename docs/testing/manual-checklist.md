@@ -125,6 +125,18 @@ disk paths and terminal contents out of shared evidence.
 - **Keys of a plan.** With a key of Kimi Code and one of the M Plan of MiniMax: connect, compare the list of models
   with the one of the vendor, change the reasoning level, run one turn with a tool, and check that the price reads
   "Price unknown".
+
+- **M12, calls over the bridge (L05 §5.6, ADR 0209).** For Codex, Claude Code, Copilot and Grok, each
+  signed in: ask an agent in the mode `ask` to create another agent. Koda asks once, in the chat.
+  Allow it after more than five minutes and check that the agent exists and that the agent says so.
+  Refuse the next one and check that it says that you refused, not that an error happened. Ask for
+  three web pages at once and answer the questions in any order. Restart nothing: no row may say that
+  Koda closed. With Grok, note if it asks a second time for the same call.
+- **M12, a server of the person in Codex.** Add an MCP server to `~/.codex/config.toml`, and let the
+  agent use one of its tools. Koda asks about `server · tool`, and the tool runs after a yes.
+- **M12, a new version of Codex.** Run `codex app-server generate-ts --out DIR` and compare the methods
+  of `ServerRequest` with `CODEX_SERVER_REQUESTS` in `test/fixtures/codex-frames.ts`. A method that is
+  missing there needs an answer in `codex-requests.ts` before the version enters `runtimes.json`.
 - **M18.** Repeat the [runtime and project measurements](../plan/m6-reports/measurements.md)
   on the L27 reference machines. Report the first call separately from warm
   p95, the one-MiB patch received at the window, and a same-input Git comparison

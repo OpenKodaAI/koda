@@ -349,12 +349,16 @@ Use one supervised process and dialer per connection attempt. Release the final 
 | `starting`        | spawn error, exit, or no `initialize` in 30 s (60 s on the first start after install) | `backoff`                                        |
 | `starting` (http) | 401 / `WWW-Authenticate`                                                              | `needs-auth`                                     |
 | `ready`           | idle for `idle_stop_ms`                                                               | `stopped`                                        |
-| `ready`           | process exit, 3 missed pings, transport error                                         | `backoff`                                        |
+| `ready`           | process exit, 3 missed pings with no call open, transport error                       | `backoff`                                        |
 | `ready`           | stop / disable / config change / kill switch                                          | `stopping` → `stopped`                           |
 | `backoff`         | timer fires                                                                           | `starting`                                       |
 | `backoff`         | 5th failure within 10 min                                                             | `failed` (event `mcp.server_failed`, inbox item) |
 | `needs-auth`      | auth flow completes                                                                   | `starting`                                       |
 | `failed`          | start / restart (user)                                                                | `starting` (failure counter reset)               |
+
+A server that does one thing at a time answers no ping while it works on a call. A missed ping counts
+only when no call is open. The call has its own time limit, and a dead server misses its pings after
+it (R5859).
 
 Keep the attempt reserved until its child exits and cleanup completes. A second stop
 or shutdown joins that work. Reject new leases while stopping. Treat an unexpected
@@ -456,7 +460,8 @@ use (§6).
 `pending` → `accepted` | `declined` | `cancelled` (user) | `expired` (10 min, or run cancelled).
 An elicitation raised with no live run to wait in (`callInternal`, `previewTools`, `mcp.testDraft`,
 or an `mcp.appToolCall` whose run has ended) is answered `cancel` at once, stored as `expired`, and
-the call returns `mcp.elicitation_expired`. While an elicitation, a sign-in (`needs-auth` during a call) or a step-up is pending, the run is in
+the call returns `mcp.elicitation_expired`. The run of a CLI is a live run: a form or a sign-in that a server needs
+for a call over the bridge is shown like any other (R5859). While an elicitation, a sign-in (`needs-auth` during a call) or a step-up is pending, the run is in
 state `waiting_input` (L06; R5), not held. It never auto-answers, attended or unattended; expiry
 answers the server with `cancel` and the tool call returns `mcp.elicitation_expired`.
 
@@ -477,7 +482,8 @@ reconnection. Its tool review offers neither standalone consent nor standalone s
 A standalone account draft has no adoption step and cannot claim a reconnect wait (R1501).
 An explicit reconnect through the account service binds authorization to the identity probe.
 
-The original call deadline remains in force, with a ten-minute upper bound. Cancellation,
+The call keeps its deadline for the server's own work. The time in which the person has the question
+does not count, here and for a form, and each question expires after ten minutes (R5859). Cancellation,
 expiry, a failed or replaced flow and process recovery grant nothing. Close the input with
 the run transition, respecting Stop and pause. The original tool attempt returns
 `mcp.auth_required` after sign-in. Never replay the failed operation automatically.
@@ -494,6 +500,11 @@ tool listing after 15 seconds, including callbacks and page changes (R746).
 ### 5.1 stdio launch: no shell, pinned code
 
 Use separate private install directories per review, compare npm registry integrity to the lock, and verify the original lock before replay. Run script-enabled installs only after consent. Keep installer credentials separate from the server environment. Execute OCI images by digest, with a read-only filesystem and a writable data mount. (R592).
+
+A line on stdout that is no message of the protocol is passed over: some servers write their log
+there. One message may have 64 MiB, which pictures need. A server that refuses a call with an error of
+the protocol has answered it, so the model reads the text as a failed result and not
+`mcp.not_running` (R5859).
 
 Normalize npx and uvx exactly once before reviewing. Pin absolute binary and script paths as well as their contents. Resolve the reviewed Windows shim before execution and write each batch value in quotes that `cmd.exe` cannot leave. Reject ambiguous package selectors. (R590).
 
@@ -1258,7 +1269,7 @@ has its own 15 s budget, including all pages, even after a slow handshake (R2292
 | Tools per server exposed                | 200                                                                                                                      | fixed; more → first 200 by name, warning |
 | Tool result size inline                 | 256 KiB                                                                                                                  | larger → blob pointer (L08)              |
 | `tools/list` / `resources/read` timeout | 15 s / 30 s                                                                                                              | fixed                                    |
-| Tool call timeout                       | 120 s                                                                                                                    | 5 s – 30 min per server                  |
+| Tool call timeout                       | 120 s, without the time that the person needs for a question                                                             | 5 s – 30 min per server                  |
 | Concurrent calls per server             | 8                                                                                                                        | 1 – 32                                   |
 | Ping interval while `ready`             | starts at 30 s (stdio) / 60 s (http), doubles after each healthy ping up to 5 min; any failure resets it (L27 idle rule) | fixed                                    |
 | Core-internal calls (§5.9)              | 60 per minute per server or account                                                                                      | fixed                                    |
@@ -1729,7 +1740,8 @@ Criteria not verifiable on Linux CI are marked so.
     `refreshing` by a killed Core is `valid` after restart and the next call refreshes it once.
     `linux-ci`
 43. Further guarantees: a `403 insufficient_scope` during a call puts the run in `waiting_input`
-    with a step-up sign-in request; the L09 kill switch moves every running server to `stopped`;
+    with a step-up sign-in request, also when a CLI made the call, and the person has ten minutes
+    for it whatever the time limit of the call (R5859); the L09 kill switch moves every running server to `stopped`;
     `mcp.testDraft` for a stdio draft returns the consent summary and spawns nothing before the user
     confirms it; a static header value is sent to the configured origin and absent from a request to
     any other origin (including the AS). `linux-ci`

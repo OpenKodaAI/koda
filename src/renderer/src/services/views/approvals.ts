@@ -1,5 +1,6 @@
 import type { Approval, ApprovalAnswer } from '@koda/contracts/entities/approval';
 import type { Translate } from './agents';
+import { toolTitle } from './tool-title';
 import { proposedRuleText } from './rule-text';
 
 /** What a question is about when the name of its tool does not say it (L19 §3.5, L23 §5.5, §5.9). */
@@ -66,7 +67,7 @@ export function toApprovalCard(approval: Approval, translate: Translate): Approv
     ...(approval.kind === 'skill.write' && approval.state === 'pending' && approval.skillId
       ? { skillId: approval.skillId }
       : {}),
-    toolName: approval.toolName,
+    toolName: approval.toolName && toolTitle(approval.toolName),
     target: approval.target,
     ...(about ? { about } : {}),
     reasons: approval.reasonCodes

@@ -209,7 +209,7 @@ describe('the parameters of the message keys of the Core', () => {
   it('a screen gives the name of a tool to its label, and translates no activity of a step', () => {
     const renderer = join(ROOT, 'src/renderer/src');
     expect(readFileSync(join(renderer, 'services/views/tools.ts'), 'utf8')).toContain(
-      'translate({ key: row.labelKey, params: { tool: row.label } })',
+      'translate({ key: row.labelKey, params: { tool: toolTitle(row.label) } })',
     );
     const screens = sources(renderer).filter(
       (path) => !path.includes('mock-core') && /activityKey/.test(readFileSync(path, 'utf8')),

@@ -2,10 +2,13 @@ import { ReadBuffer, serializeMessage, type Transport } from '@modelcontextproto
 import { KodaError } from '../../kernel';
 import type { SpawnedProcess } from '../../processes';
 
+/** A tool can answer with pictures in one message. More than this ends the connection. */
+const MAX_MESSAGE = 64 * 1024 * 1024;
+
 export function supervisedPipe(child: SpawnedProcess): Transport {
   const { stdin, stdout } = child;
   if (!stdin || !stdout) throw new KodaError('mcp.spawn_failed');
-  const buffer = new ReadBuffer();
+  const buffer = new ReadBuffer({ maxBufferSize: MAX_MESSAGE });
   let state: 'fresh' | 'active' | 'closed' = 'fresh';
   function finish() {
     if (state === 'closed') return;
@@ -22,14 +25,19 @@ export function supervisedPipe(child: SpawnedProcess): Transport {
     pipe.onerror?.(new KodaError('mcp.not_running'));
     finish();
   }
+  /** `undefined` for a line that is JSON and no message: some servers write their log to stdout. */
+  function read() {
+    try {
+      return buffer.readMessage();
+    } catch {
+      return undefined;
+    }
+  }
   function consume(chunk: Buffer) {
     try {
       buffer.append(chunk);
-      let msg = buffer.readMessage();
-      while (msg && state === 'active') {
-        pipe.onmessage?.(msg);
-        msg = buffer.readMessage();
-      }
+      for (let msg = read(); msg !== null && state === 'active'; msg = read())
+        if (msg) pipe.onmessage?.(msg);
     } catch {
       failed();
     }

@@ -123,8 +123,9 @@ export class Process {
         this.complete('error', new KodaError('runtime.protocol_error'));
         void this.stop();
       },
-      permit: async (id, tool, input) => (await active()?.callback(id, tool, input, true)) === true,
-      client: async (id, tool, input) => active()?.callback(id, tool, input, false),
+      permit: async (id, tool, input, signal) =>
+        (await active()?.callback(id, tool, input, true, signal)) === true,
+      client: async (id, tool, input, signal) => active()?.callback(id, tool, input, false, signal),
     };
   }
   async open() {

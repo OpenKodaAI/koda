@@ -588,6 +588,8 @@
     "sign_in_port_busy": "The sign-in port is in use. Free it to finish signing in.",
     "start_timeout": "The command-line tool took too long to start.",
     "system_login_exists": "This computer already has a system login for that runtime.",
+    "tool_cut": "The agent finished before this tool did.",
+    "tool_failed": "The tool reported an error.",
     "version_unsupported": "Update the command-line tool to a supported version."
   },
   "terminal": {

@@ -1,4 +1,4 @@
-import { Client } from '@modelcontextprotocol/client';
+import { Client, ProtocolError } from '@modelcontextprotocol/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { KodaError } from '../../kernel';
 import { migratedTestDb, type MigratedTestDb } from '../../db/testing';
@@ -110,7 +110,7 @@ describe('MCP internal reads', () => {
     await expect(f.dispatch.callInternal(f.input)).resolves.toEqual(result);
     expect(f.call).toHaveBeenCalledExactlyOnceWith(
       { name: 'find', arguments: { q: 'topic' } },
-      expect.objectContaining({ timeout: 5000 }),
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
     expect(f.release).toHaveBeenCalledOnce();
     await expect(f.dispatch.callInternal({ ...f.input, tool: 'mutate' })).rejects.toMatchObject({
@@ -129,6 +129,18 @@ describe('MCP internal reads', () => {
     const index = project(f.server, f.rows, true, []);
     expect(index.has('mcp__demo__display')).toBe(true);
     expect(index.has('mcp__demo__invalid')).toBe(false);
+  });
+  it('L15 R5859: what a server answers as an error of the protocol reaches the caller as its answer', async () => {
+    const f = setup();
+    f.call.mockRejectedValueOnce(new ProtocolError(-32602, 'The field "since" is missing'));
+    await expect(f.dispatch.callInternal(f.input)).resolves.toEqual({
+      isError: true,
+      content: [{ type: 'text', text: 'The field "since" is missing' }],
+    });
+    f.call.mockRejectedValueOnce(new Error('private details'));
+    await expect(f.dispatch.callInternal(f.input)).rejects.toMatchObject({
+      code: 'mcp.not_running',
+    });
   });
   it('binds an account lookup to one canonical budget and one activity with no agent or content', async () => {
     const f = setup(true);

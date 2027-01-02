@@ -18,7 +18,14 @@ import {
 const challenge = z.strictObject({ nonceS: bytes, proofS: z.string().max(64) });
 export type BridgeEndpoint = { port: number } | { socketPath: string };
 export async function sendRuntimeRequest(
-  d: { clock: Clock; random: Random; endpoint: BridgeEndpoint; token: string },
+  d: {
+    clock: Clock;
+    random: Random;
+    endpoint: BridgeEndpoint;
+    token: string;
+    /** Closes the connection, and with it the call on the other side. */
+    signal?: AbortSignal;
+  },
   path: '/mcp' | '/pre-tool-use',
   body: Buffer,
 ) {
@@ -26,6 +33,7 @@ export async function sendRuntimeRequest(
   const agent = new Agent({ keepAlive: true, maxSockets: 1 });
   const deadline = new AbortController();
   const cancel = d.clock.setTimer(10_000, () => deadline.abort());
+  const signal = d.signal ? AbortSignal.any([deadline.signal, d.signal]) : deadline.signal;
   let socket: Socket | undefined;
   function post(url: string, payload: Buffer, auth?: string) {
     return new Promise<{ body: Buffer; auth: string | string[] | undefined }>((resolve, fail) => {
@@ -36,7 +44,7 @@ export async function sendRuntimeRequest(
           path: url,
           method: 'POST',
           agent,
-          signal: deadline.signal,
+          signal,
           headers: { 'Content-Type': 'application/json', ...(auth ? { 'X-Koda-Auth': auth } : {}) },
         },
         (res) => {

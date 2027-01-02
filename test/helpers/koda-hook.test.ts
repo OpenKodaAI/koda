@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { realClock } from '../../src/core/kernel';
 import { tempDir } from '../../src/core/kernel/testing';
 import { listenRuntimeBridge } from '../../src/core/provider-net';
-import { HELPER_CASES, hookAnswer } from '../fixtures/runtime-helper';
+import { HELPER_CASES, hookAnswer, UNANSWERED } from '../fixtures/runtime-helper';
 import { ended, pathFor, run, start, windows } from './program';
 
 const DENY = { code: 0, out: hookAnswer('deny') + '\n', err: '' };
@@ -129,6 +129,60 @@ describe('koda-hook', () => {
         DENY,
       );
     expect(handle).not.toHaveBeenCalled();
+  });
+
+  it('R5851 carries the next call while one waits for a person', async () => {
+    let allow: (value: string) => void = () => undefined;
+    const waiting = new Promise<string>((done) => (allow = done));
+    const answer = (id: number) => JSON.stringify({ jsonrpc: '2.0', id, result: {} });
+    const b = await bridge(async (_path, value) => {
+      const { id } = value as { id: number };
+      return id === 1 ? waiting : answer(id);
+    });
+    const child = start('koda-hook', ['mcp', ...b.withFile()]);
+    const end = ended(child);
+    const first = new Promise<string>((done) =>
+      child.stdout.once('data', (part: Buffer) => done(part.toString())),
+    );
+    child.stdin.end(CALL + CALL.replace('1,', '2,'));
+    expect(await first).toBe(answer(2) + '\n');
+    allow(answer(1));
+    expect(await end).toEqual({ code: 0, out: `${answer(2)}\n${answer(1)}\n`, err: '' });
+  });
+
+  it('R5851 ends only the call that the CLI gives up', async () => {
+    const asked: unknown[] = [];
+    let cut: () => void = () => undefined;
+    const stopped = new Promise<void>((done) => (cut = done));
+    const b = await bridge(async (_path, value, signal) => {
+      asked.push(value);
+      const { id } = value as { id: string };
+      if (id !== 'slow') return JSON.stringify({ jsonrpc: '2.0', id, result: {} });
+      child.stdin.write(
+        '{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":"sl\\u006fw"}}\n',
+      );
+      await new Promise<void>((done) => signal.addEventListener('abort', () => done()));
+      cut();
+      return '';
+    });
+    const child = start('koda-hook', ['mcp', ...b.withFile()]);
+    const end = ended(child);
+    child.stdin.write('{"jsonrpc":"2.0","id":"slow","method":"ping"}\n');
+    await stopped;
+    child.stdin.end('{"jsonrpc":"2.0","id":"next","method":"ping"}\n');
+    expect(await end).toEqual({
+      code: 0,
+      out: '{"jsonrpc":"2.0","id":"next","result":{}}\n',
+      err: '',
+    });
+    expect(asked).toHaveLength(2);
+  });
+
+  it('R5851 stays for the next call when the bridge is gone', async () => {
+    const b = await bridge(async () => '{"jsonrpc":"2.0","id":1,"result":{}}');
+    const nobody = ['--port', '1', ...b.withFile().slice(2)];
+    const { code, out } = await run('koda-hook', ['mcp', ...nobody], CALL.repeat(40));
+    expect({ code, out }).toEqual({ code: 0, out: UNANSWERED.repeat(40) });
   });
 
   it('refuses arguments that it does not know', async () => {

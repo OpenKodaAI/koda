@@ -93,8 +93,12 @@ describe('what a request asks (L25 §5.2.2)', () => {
 
   it('a tool with a name of its own is said in words', () => {
     expect(toolWords('linear_create_issue')).toBe('linear create issue');
-    expect(toolWords('mcp__linear__createIssue')).toBe('linear: create issue');
+    expect(toolWords('mcp__linear__createIssue')).toBe('linear · create issue');
     expect(toolWords('mcpToolCall')).toBe('');
+    // The tools of a CLI that no rule of Koda knows by name (L05 §5.6, R5855).
+    expect(toolWords('cli:codex:mcp__my-docs__find_page')).toBe('my docs · find page');
+    expect(toolWords('cli:acp:edit')).toBe('');
+    expect(toolWords(`cli:acp:${'0a'.repeat(20)}`)).toBe('');
   });
 
   it('a path keeps its end', () => {

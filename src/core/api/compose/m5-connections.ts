@@ -179,6 +179,7 @@ export function buildConnections(
       challenged.add(operation);
       return sign.get().authorize(operation, target, signal);
     },
+    waitedMs: m3.safety.limits.loop.waitedMs,
     elicit: (...a) => frames.get().elicit(...a),
     respondElicitation: (...a) => frames.get().respondElicitation(...a),
     appAvailable: (...a) => frames.get().appAvailable(...a),

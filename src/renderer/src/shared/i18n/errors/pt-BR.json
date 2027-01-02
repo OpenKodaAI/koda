@@ -588,6 +588,8 @@
     "sign_in_port_busy": "A porta de login está em uso. Libere a porta para concluir o login.",
     "start_timeout": "A ferramenta de linha de comando demorou para iniciar.",
     "system_login_exists": "Este computador já tem um login do sistema para este ambiente de execução.",
+    "tool_cut": "O agente terminou antes desta ferramenta.",
+    "tool_failed": "A ferramenta informou um erro.",
     "version_unsupported": "Atualize a ferramenta de linha de comando para uma versão compatível."
   },
   "terminal": {

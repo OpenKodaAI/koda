@@ -5,6 +5,10 @@ import type { AdapterDeps } from './ports';
 import type { Stop } from './protocol';
 import { usage } from './usage';
 
+/** Questions of one turn that are open at a time. A CLI and its helpers run tools side by side. */
+const MAX_CALLBACKS = 128;
+const MINUTE = 60_000;
+
 export class Turn {
   private queue: RuntimeEvent[] = [];
   private bytes = 0;
@@ -15,7 +19,7 @@ export class Turn {
   private abort = new AbortController();
   private callbacks = 0;
   private marks = Promise.resolve();
-  private deadline: CancelTimer;
+  private deadline: CancelTimer = () => {};
   private consumed = false;
   private release: (() => Promise<void>) | undefined;
   constructor(
@@ -26,9 +30,10 @@ export class Turn {
     private pid: number,
     interrupt: () => void,
     private shot: boolean,
+    reportsUsage = false,
   ) {
     this.release = shot ? undefined : deps.enterTurn?.(start, turn, pid, this.abort.signal);
-    this.deadline = deps.clock.setTimer(deps.limits().turnCapMinutes * 60000, interrupt);
+    if (!reportsUsage) this.cap(deps.limits().turnCapMinutes, interrupt);
     turn.signal.addEventListener('abort', interrupt, { once: true });
     this.cleanup = () => {
       turn.signal.removeEventListener('abort', interrupt);
@@ -41,16 +46,31 @@ export class Turn {
       turnId: turn.turnId,
     });
   }
+  /** Counts the minutes that the CLI worked, and not those that it waited for the person (R5853). */
+  private cap(minutes: number, interrupt: () => void) {
+    this.deadline = this.deps.clock.setTimer(MINUTE, () => {
+      const left = this.callbacks || this.deps.waiting?.(this.turn) ? minutes : minutes - 1;
+      if (left > 0) this.cap(left, interrupt);
+      else interrupt();
+    });
+  }
   get interrupted() {
     return this.abort.signal.aborted;
   }
   cancel() {
     this.abort.abort();
   }
-  async callback(id: string, tool: string, input: unknown, permission: boolean) {
-    if (this.interrupted || this.shot || this.callbacks >= 32) return false;
+  async callback(
+    id: string,
+    tool: string,
+    input: unknown,
+    permission: boolean,
+    withdrawn?: AbortSignal,
+  ) {
+    if (this.interrupted || this.shot || this.callbacks >= MAX_CALLBACKS) return false;
     const request = { pid: this.pid, callId: id, tool, input };
-    const { signal } = this.abort;
+    const signal = withdrawn ? AbortSignal.any([this.abort.signal, withdrawn]) : this.abort.signal;
+    if (signal.aborted) return false;
     const callback = permission ? this.deps.permission : this.deps.clientTool;
     this.callbacks++;
     let stop = () => {};
@@ -97,7 +117,7 @@ export class Turn {
       this.marks = this.marks.then(() =>
         event.status === 'ok'
           ? this.deps.finished(this.start, this.turn, event.callId)
-          : this.deps.finished(this.start, this.turn, event.callId, event.status),
+          : this.deps.finished(this.start, this.turn, event.callId, event.status, event.message),
       );
       void this.marks.catch(() => this.cancel());
     }

@@ -2,42 +2,50 @@ import * as z from 'zod';
 import { RuntimeEventSchema, type RuntimeEvent } from '@koda/contracts/entities/runtime';
 import { KodaError, toIso } from '../../kernel';
 import type { ExternalKind } from '../ports';
+import { callIdOf, codexFailure, spoken, toolView } from './tool-view';
 import { record } from './usage';
 export { usage, codexModels } from './usage';
 
 type Frame = Record<string, unknown>;
 const event = (value: unknown) => RuntimeEventSchema.parse(value);
-const plan = (items: unknown) => event({ type: 'plan.updated', items });
+const plan = (items: unknown) =>
+  event({ type: 'plan.updated', items: z.array(z.unknown()).parse(items).slice(0, 100) });
 const delta = (reason: boolean, text: unknown, blockId: unknown) =>
   event({
     type: reason ? 'reasoning.delta' : 'text.delta',
     text,
-    blockId: blockId ?? (reason ? 'reasoning' : 'text'),
+    blockId: typeof blockId === 'string' ? blockId.slice(0, 64) : reason ? 'reasoning' : 'text',
   });
-const done = (callId: unknown, status: unknown) =>
-  event({
+function done(callId: unknown, status: unknown, message?: string) {
+  const outcome =
+    status === 'denied' || status === 'declined'
+      ? 'denied'
+      : status === 'completed' || status === true
+        ? 'ok'
+        : 'error';
+  return event({
     type: 'tool.finished',
-    callId,
-    status:
-      status === 'denied' || status === 'declined'
-        ? 'denied'
-        : status === 'completed' || status === true
-          ? 'ok'
-          : 'error',
+    callId: callIdOf(callId),
+    status: outcome,
     resultRef: null,
+    ...(message && outcome === 'error' ? { message } : {}),
   });
+}
 const changed = (path: unknown) => event({ type: 'file.changed', path, diffRef: null });
 const context = (usedTokens: unknown, limitTokens: unknown) =>
   event({ type: 'context.reported', usedTokens, limitTokens });
 const model = (slug: unknown) => event({ type: 'model.changed', slug, effort: null });
-function tool(callId: unknown, tool: unknown, input: unknown) {
+/** `tool` and `input` are what the guardrails classify. `frame` has what a person reads. */
+function tool(kind: ExternalKind, rawId: unknown, name: unknown, input: unknown, frame: Frame) {
+  const callId = callIdOf(rawId);
   return [
     event({
       type: 'tool.requested',
       callId,
-      tool,
+      tool: z.string().min(1).parse(name).slice(0, 128),
       input,
       riskClasses: ['execute', 'write', 'network'],
+      view: toolView(kind, frame),
     }),
     event({ type: 'tool.started', callId }),
   ];
@@ -118,9 +126,10 @@ function claude(f: Frame): RuntimeEvent[] {
     .array(record)
     .parse(blocks)
     .flatMap((b) => {
-      if (b.type === 'tool_result') return [done(b.tool_use_id, !b.is_error)];
+      if (b.type === 'tool_result')
+        return [done(b.tool_use_id, !b.is_error, b.is_error ? spoken(b.content) : undefined)];
       if (b.type !== 'tool_use') return [];
-      const events = tool(b.id, b.name, b.input);
+      const events = tool('claude-cli', b.id, b.name, b.input, b);
       if (b.name === 'TodoWrite') events.push(plan(record.parse(b.input).todos));
       return events;
     });
@@ -134,7 +143,7 @@ function codex(f: Frame): RuntimeEvent[] {
     case 'item/reasoning/summaryTextDelta':
       return [delta(true, p.delta, p.itemId)];
     case 'item/commandExecution/outputDelta':
-      return [event({ type: 'tool.output', callId: p.itemId, chunk: p.delta })];
+      return [event({ type: 'tool.output', callId: callIdOf(p.itemId), chunk: p.delta })];
     case 'turn/plan/updated':
       return [plan(p.plan)];
     case 'thread/tokenUsage/updated': {
@@ -157,8 +166,13 @@ function codex(f: Frame): RuntimeEvent[] {
         )
       )
         return [];
-      if (started) return tool(item.id, item.type, item);
-      const events = [done(item.id, item.status)];
+      if (started) return tool('codex', item.id, item.type, item, item);
+      if (item.type === 'webSearch') {
+        // A search has no state of its own, and says what it looked for when it is over.
+        const [asked] = tool('codex', item.id, item.type, item, item);
+        return [...(asked ? [asked] : []), done(item.id, 'completed')];
+      }
+      const events = [done(item.id, item.status, codexFailure(item))];
       if (item.type === 'fileChange' && item.status === 'completed')
         for (const change of z.array(record).parse(item.changes)) events.push(changed(change.path));
       return events;
@@ -177,7 +191,7 @@ function acp(f: Frame): RuntimeEvent[] {
         : [];
     }
     case 'tool_call':
-      return tool(f.toolCallId, f.kind ?? 'other', f.rawInput);
+      return tool('acp', f.toolCallId, f.kind ?? 'other', f.rawInput, f);
     case 'tool_call_update': {
       const events: RuntimeEvent[] = [];
       for (const c of z.array(record).parse(f.content ?? [])) {
@@ -186,7 +200,7 @@ function acp(f: Frame): RuntimeEvent[] {
           events.push(
             event({
               type: 'tool.output',
-              callId: f.toolCallId,
+              callId: callIdOf(f.toolCallId),
               chunk: record.parse(c.content).text,
             }),
           );
@@ -213,11 +227,13 @@ function copilot(f: Frame): RuntimeEvent[] {
     case 'assistant.message_delta':
       return [delta(false, d.deltaContent, d.messageId)];
     case 'tool.execution_start':
-      return tool(d.toolCallId, d.toolName, d.arguments);
+      return tool('copilot', d.toolCallId, d.toolName, d.arguments, d);
     case 'tool.execution_complete':
-      return [done(d.toolCallId, d.success)];
+      return [done(d.toolCallId, d.success, spoken(record.safeParse(d.error).data?.message))];
     case 'tool.execution_partial_result':
-      return [event({ type: 'tool.output', callId: d.toolCallId, chunk: d.partialOutput })];
+      return [
+        event({ type: 'tool.output', callId: callIdOf(d.toolCallId), chunk: d.partialOutput }),
+      ];
     case 'session.plan_changed':
       return [plan(d.items ?? [d])];
     case 'session.compaction_start':

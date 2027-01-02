@@ -129,6 +129,23 @@ const base: ToolCallRowInput = {
 };
 
 describe('view mapper (L08 §9.1)', () => {
+  it('L08 AC 17: shows what a failed tool of a CLI said, and its web search as one', () => {
+    const call = { ...base, toolName: 'mcp__docs__find', viewKind: 'tool' };
+    const failed = { ...call, status: 'failed' as const };
+    expect(
+      toolCallRow({ ...failed, errorCode: 'runtime.tool_failed', preview: 'No such page' }),
+    ).toMatchObject({ status: 'failed', output: 'No such page' });
+    expect(toolCallRow({ ...failed, errorCode: 'runtime.tool_failed' })).toMatchObject({
+      output: 'runtime.tool_failed',
+    });
+    expect(toolCallRow({ ...failed, errorCode: 'fs.not_found', preview: 'x' })).toMatchObject({
+      output: 'fs.not_found',
+    });
+    expect(toolCallRow({ ...base, toolName: 'WebSearch', viewKind: 'web' })).toMatchObject({
+      labelKey: 'tool.label.searched_web',
+    });
+  });
+
   it('L08 AC 17: maps each tool to its ToolCall.kind, label key and status', () => {
     expect(toolCallRow(base)).toEqual({
       id: 'stp_1',

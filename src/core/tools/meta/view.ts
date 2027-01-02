@@ -70,6 +70,12 @@ function isDeferred({ stepId, preview }: ToolCallRowInput): boolean {
   }
 }
 
+/** Why a call failed: a code that the renderer translates, or what the tool of a CLI said. */
+function failure({ errorCode, preview, status }: ToolCallRowInput): string {
+  if (errorCode === 'runtime.tool_failed' && preview) return preview;
+  return errorCode ?? `tool.state.${status}`;
+}
+
 /** `null` for `view_kind` `block` and `none` (they produce a block or nothing, §9.1). */
 export function toolCallRow(input: ToolCallRowInput): ToolCallRowView | null {
   if (!KINDS.has(input.viewKind)) return null;
@@ -77,11 +83,11 @@ export function toolCallRow(input: ToolCallRowInput): ToolCallRowView | null {
   const status = rowStatus(input.status);
   let labelKey = LABEL_KEYS[kind];
   if (kind === 'run' && status === 'running') labelKey = 'tool.label.running';
-  if (kind === 'web' && /search/.test(input.toolName)) labelKey = 'tool.label.searched_web';
+  if (kind === 'web' && /search/i.test(input.toolName)) labelKey = 'tool.label.searched_web';
   if (kind === 'tool' && status === 'done' && isDeferred(input)) labelKey = 'tool.label.deferred';
   const output =
     status === 'failed'
-      ? (input.errorCode ?? `tool.state.${input.status}`)
+      ? failure(input)
       : kind === 'run' || kind === 'think'
         ? (input.preview ?? undefined)
         : undefined;

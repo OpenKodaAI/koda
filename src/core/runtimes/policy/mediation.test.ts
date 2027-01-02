@@ -51,7 +51,7 @@ function fixture() {
   const decide = vi.fn<(input: DecisionInput) => Decision>(() => decision);
   const ask = vi.fn(async () => true),
     active = vi.fn(() => true),
-    run = vi.fn(async () => ({ modelResult: 'shown', private: 'hidden' })),
+    run = vi.fn(async () => ({ ok: true, text: 'shown', private: 'hidden' })),
     markFile = vi.fn();
   const definitions = vi.fn(() => [
     { name: 'echo', description: 'test', inputSchema: { type: 'object' } },
@@ -143,7 +143,7 @@ it('L05 AC 42 marks a tainted mediated write once with the post-call hash', asyn
 it('L05 AC 19 rechecks tool exposure at execution and exposes only model results', async () => {
   const { m, start, turn, request, abort, run, definitions } = fixture();
   const call = { ...request, tool: 'echo', input: {} };
-  expect(await m.call(start, turn, call, abort.signal)).toBe('shown');
+  expect(await m.call(start, turn, call, abort.signal)).toEqual({ ok: true, text: 'shown' });
   definitions.mockReturnValue([]);
   await expect(m.call(start, turn, call, abort.signal)).rejects.toThrow();
   expect(run).toHaveBeenCalledTimes(1);
@@ -218,6 +218,11 @@ it('L05 AC 19, 24: MCP transport accepts only an inventoried Koda tool and leave
     false,
   );
   expect(await m.hook(start, turn, call, abort.signal)).toBe(true);
+  // Claude Code asks for it as well in its plan mode, or when a rule of the person says `ask` (R5850).
+  expect(await m.prompt(start, turn, call, abort.signal)).toBe(true);
+  expect(await m.prompt(start, turn, { ...call, tool: 'mcp__koda__missing' }, abort.signal)).toBe(
+    false,
+  );
   expect(ask).not.toHaveBeenCalled();
   expect(run).not.toHaveBeenCalled();
   await m.call(start, turn, { ...call, tool: 'echo' }, abort.signal);
@@ -261,9 +266,38 @@ it('L05 §5.6 R5912: an edit of an ACP agent is judged by every file that it nam
   expect(
     await judge('edit', { locations: [{ path: place }], rawInput: { path: 'c.txt' } }),
   ).toMatchObject(write('c.txt', 'b.txt'));
-  expect(await judge('edit', { rawInput: { content: 'x' } })).toBe(false);
+  // An edit that names no file is a call that may do anything, and the person is asked (R5856).
+  const unknown = { toolName: 'cli:acp:edit', classes: ['execute', 'write', 'network'] };
+  expect(await judge('edit', { rawInput: { content: 'x' } })).not.toHaveProperty('paths');
+  expect(decide.mock.lastCall?.[0]).toMatchObject(unknown);
   expect(await judge('execute', { rawInput: { CommandLine: 'ls' } })).toMatchObject({
     shell: { line: 'ls' },
   });
-  expect(await judge('execute', { rawInput: { note: 'no command' } })).toBe(false);
+  expect(await judge('execute', { rawInput: { note: 'no command' } })).not.toHaveProperty('shell');
+  expect(decide.mock.lastCall?.[0]).toMatchObject({ ...unknown, toolName: 'cli:acp:execute' });
+});
+
+it('R5856 calls that end between their hook and their prompt leave room for the next ones', async () => {
+  const { m, start, turn, request, abort } = fixture();
+  for (let n = 0; n < 300; n++)
+    expect(await m.hook(start, turn, { ...request, callId: `left-${n}` }, abort.signal)).toBe(
+      'ask',
+    );
+  expect(await m.prompt(start, turn, { ...request, callId: 'left-299' }, abort.signal)).toBe(true);
+});
+
+it('R5856 a write that failed or asks again does not use up the next writes', async () => {
+  const { m, t, start, turn, request, abort, markFile } = fixture();
+  const path = join(t.dir, 'notes.md');
+  const write = { ...request, tool: 'Write', input: { file_path: path } };
+  for (let n = 0; n < 300; n++) {
+    const callId = `write-${n}`;
+    expect(await m.permission(start, turn, { ...write, callId }, abort.signal)).toBe(true);
+    await m.finished(start, turn, callId, false);
+  }
+  expect(markFile).not.toHaveBeenCalled();
+  for (const _ of [1, 2]) expect(await m.permission(start, turn, write, abort.signal)).toBe(true);
+  writeFileSync(path, 'after');
+  await m.finished(start, turn, write.callId);
+  expect(markFile).toHaveBeenCalledOnce();
 });
