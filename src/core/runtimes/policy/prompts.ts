@@ -8,6 +8,7 @@ export function operationInput(kind: ExternalKind, input: Record<string, unknown
       threadId: _thread,
       itemId: _item,
       approvalId: _approval,
+      startedAtMs: _started,
       ...operation
     } = input;
     return operation;

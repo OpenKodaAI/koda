@@ -5,7 +5,7 @@ import type { Kernel } from './types';
 import type { M6BridgeDeps } from './m6-bridge';
 import { blocked } from './m6-bridge-access';
 import type { TurnScope } from './m6-bridge-actions';
-import { acpInput, codexInput, copilotInput } from './m6-bridge-input';
+import { claudeInput, codexInput, copilotInput, formInput } from './m6-bridge-input';
 import { runtimeTerminals } from './m6-bridge-terminal';
 
 const path = z.string().min(1).max(4096);
@@ -68,6 +68,9 @@ export function runtimeClient(
       return execute('ask_user', params, signal);
     };
     if (kind === 'codex' && tool === 'item/tool/requestUserInput') return codexInput(input, ask);
+    if (kind === 'codex' && tool === 'mcpServer/elicitation/request')
+      return formInput(k, input, ask);
+    if (kind === 'claude-cli' && tool === 'AskUserQuestion') return claudeInput(input, ask);
     if (kind === 'copilot' && tool === 'userInput') return copilotInput(input, ask);
     if (
       kind !== 'acp' ||
@@ -81,7 +84,7 @@ export function runtimeClient(
         await execute('write_file', write.parse(input), signal);
         return {};
       case 'elicitation/create':
-        return acpInput(k, input, ask);
+        return formInput(k, input, ask);
       default:
         return terminals.invoke(tool, input, signal);
     }

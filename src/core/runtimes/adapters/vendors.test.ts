@@ -120,7 +120,9 @@ it.each(['win32', 'darwin', 'linux'] as const)(
       },
     });
     expect(json('mcp.json')).toEqual({
-      mcpServers: { koda: { command: binary, args: [file, 'mcp', ...args] } },
+      mcpServers: {
+        koda: { command: binary, args: [file, 'mcp', ...args], timeout: 86_500_000 },
+      },
     });
     launch.helper = { command: binary, args: ['\nother'] };
     await expect(command(input, launch, scratch, 'id', false)).rejects.toMatchObject({

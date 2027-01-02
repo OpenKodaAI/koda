@@ -1,6 +1,7 @@
 import * as z from 'zod';
 import { KodaErrorSchema } from '../schemas/error';
 import { EffortLevelSchema, PermissionModeSchema } from './common';
+import { ToolCallKindSchema } from './message-blocks';
 
 /**
  * Runtime declarations are shared across transports (L05 §§3.1, 3.2 and 5.9, R103). The Core
@@ -93,6 +94,15 @@ export const RuntimeRateLimitSchema = z.object({
 });
 
 /** L05 §3.2: the 18 normalised events every runtime emits (`compaction.*` counts as two). */
+/** What the row of a CLI's tool call says: the kind of work, the tool and what it works on. */
+export const RuntimeToolViewSchema = z.object({
+  kind: ToolCallKindSchema,
+  /** `mcp__<server>__<tool>` for a tool of an MCP server, in every runtime. */
+  name: z.string().min(1).max(128),
+  target: z.string().max(512).nullable(),
+});
+export type RuntimeToolView = z.infer<typeof RuntimeToolViewSchema>;
+
 export const RuntimeEventSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('turn.started'),
@@ -108,6 +118,7 @@ export const RuntimeEventSchema = z.discriminatedUnion('type', [
     tool: z.string().min(1).max(128),
     input: z.unknown(),
     riskClasses: z.array(z.string().max(16)).max(9),
+    view: RuntimeToolViewSchema.optional(),
   }),
   z.object({ type: z.literal('tool.started'), callId: CallId }),
   z.object({ type: z.literal('tool.output'), callId: CallId, chunk: z.string() }),
@@ -116,6 +127,8 @@ export const RuntimeEventSchema = z.discriminatedUnion('type', [
     callId: CallId,
     status: z.enum(['ok', 'error', 'denied']),
     resultRef: z.string().max(128).nullable(),
+    /** What a tool that failed said. It comes from the tool, so nobody may trust it. */
+    message: z.string().max(4_000).optional(),
   }),
   z.object({ type: z.literal('plan.updated'), items: z.array(z.unknown()).max(100) }),
   z.object({

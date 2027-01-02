@@ -1,6 +1,10 @@
 import { KodaError } from '../../kernel';
 
-export const MAX_FRAME = 8 * 1024 * 1024;
+/**
+ * A longer line ends the process, and with it the turn. One line can hold the whole thread that
+ * Codex resumes, or the pictures that a tool answered with (R5854).
+ */
+export const MAX_FRAME = 64 * 1024 * 1024;
 
 export async function* lines(output: AsyncIterable<Uint8Array>, max = MAX_FRAME) {
   const decoder = new TextDecoder('utf-8', { fatal: true });

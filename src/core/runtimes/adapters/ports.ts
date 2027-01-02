@@ -23,6 +23,8 @@ export interface AdapterLaunch {
   sandboxed: boolean;
   oneShot: boolean;
   steer: boolean;
+  /** Whether the CLI says what a turn used. Only one that never does has the cap of §5.9.3. */
+  reportsUsage?: boolean;
   effort: boolean;
   /** Registry and consent revision. Changes require a fresh start. */
   revision: string;
@@ -87,6 +89,8 @@ export interface AdapterDeps {
   ): Promise<{ port: number; close(): Promise<void> }>;
   permission: Callback<boolean>;
   clientTool: Callback<unknown>;
+  /** The turn stands still for an answer of the person. Its cap does not run then. */
+  waiting?(turn: ExternalTurn): boolean;
   lifecycle(
     start: ExternalStart,
     event: { type: 'started' | 'exited'; pid: number; externalId: string | null },
@@ -102,6 +106,7 @@ export interface AdapterDeps {
     turn: ExternalTurn,
     callId: string,
     status?: 'ok' | 'error' | 'denied',
+    message?: string,
   ): Promise<void>;
 }
 

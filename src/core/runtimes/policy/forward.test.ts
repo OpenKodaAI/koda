@@ -74,7 +74,9 @@ it.skipIf(process.platform === 'win32')(
     expect(options).toMatchObject({ owner: 'runtime', streaming: true, env: {} });
     const file = (flag: string) => JSON.parse(readFileSync(argv[argv.indexOf(flag) + 1]!, 'utf8'));
     expect(file('--mcp-config')).toEqual({
-      mcpServers: { koda: { command: 'koda-hook', args: ['mcp', ...args] } },
+      mcpServers: {
+        koda: { command: 'koda-hook', args: ['mcp', ...args], timeout: 86_500_000 },
+      },
     });
     expect(file('--settings')).toMatchObject({
       hooks: {

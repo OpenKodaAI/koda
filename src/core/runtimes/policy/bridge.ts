@@ -25,6 +25,13 @@ const hook = z.object({
 const approve = z.object({ tool_name: tool, input: args, tool_use_id: tool.optional() });
 /** What the model of the CLI reads. A person or a rule of theirs decided it, and no fault. */
 const REFUSED = 'Error guardrail.denied: the person, or a rule they set in Koda, said no.';
+/**
+ * The question tool of Claude Code. It is no permission: the prompt tool carries the question to
+ * the person, and the answers go back in the input (R5856).
+ */
+const QUESTION = 'AskUserQuestion';
+const UNANSWERED = 'The person gave no answer.';
+const answersSchema = z.object({ answers: z.record(z.string(), z.string()) });
 const said = (text: string, ok = true) => ({
   ...(ok ? {} : { isError: true }),
   content: [{ type: 'text' as const, text }],
@@ -67,13 +74,28 @@ function dispatch(d: BridgeDeps, forward?: ForwardBinding) {
     }
     if (path === '/pre-tool-use') {
       const h = hook.parse(value);
-      const allow = await check('hook', h.tool_name, h.tool_input, h.tool_use_id);
+      const allow =
+        h.tool_name === QUESTION && current(d, a) && canPrompt(a.start)
+          ? 'ask'
+          : await check('hook', h.tool_name, h.tool_input, h.tool_use_id);
       return JSON.stringify({
         hookSpecificOutput: {
           hookEventName: 'PreToolUse',
           permissionDecision: allow === 'ask' ? 'ask' : allow ? 'allow' : 'deny',
         },
       });
+    }
+    async function question({ start, turn, pid }: Active, p: z.output<typeof approve>) {
+      const callId = p.tool_use_id ?? toolDigest(canonicalJson([p.tool_name, p.input]));
+      const ask = { pid, callId, tool: QUESTION, input: p.input };
+      try {
+        const { answers } = answersSchema.parse(
+          await d.mediation.clientTool(start, turn, ask, signal),
+        );
+        return { behavior: 'allow', updatedInput: { ...p.input, answers } };
+      } catch {
+        return { behavior: 'deny', message: UNANSWERED };
+      }
     }
     const message = rpcSchema.parse(value);
     // A notice has no answer. A call that was given up ends with its connection (R5851).
@@ -113,6 +135,8 @@ function dispatch(d: BridgeDeps, forward?: ForwardBinding) {
             const { name, arguments: input = {} } = params;
             if (name === 'approve') {
               const p = approve.parse(input);
+              if (p.tool_name === QUESTION && canPrompt(a.start))
+                return said(JSON.stringify(await question(a, p)));
               const allow = (await check('prompt', p.tool_name, p.input, p.tool_use_id)) === true;
               return said(
                 JSON.stringify(

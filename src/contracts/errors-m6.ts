@@ -71,6 +71,8 @@ export const M6_ERROR_CATALOGUE = {
   'runtime.sign_in_port_busy': { retryable: false },
   'runtime.start_timeout': { retryable: true },
   'runtime.system_login_exists': { retryable: false },
+  'runtime.tool_cut': { retryable: false },
+  'runtime.tool_failed': { retryable: false },
   'runtime.version_unsupported': { retryable: false },
   'terminal.exited': { retryable: false },
   'terminal.limit': { retryable: false },

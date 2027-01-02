@@ -86,10 +86,10 @@ export function enterBridgeTurn(
     callbacks,
     revoke,
     active: () => !signal.aborted && active(),
-    async finished(id: string, ok: boolean) {
+    async finished(id: string, ok: boolean, message?: string) {
       if (!active()) throw blocked();
       await mediation.finished(start, turn, id, ok);
-      actions.finished(id, ok);
+      actions.finished(id, ok, message);
     },
     async close() {
       off();

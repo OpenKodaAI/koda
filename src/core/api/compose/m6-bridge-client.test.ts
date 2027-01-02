@@ -76,9 +76,9 @@ it('L05 §5.6: ACP file operations use checked paths, current session, approval 
 
 it('L05 §5.6, L15 AC 16: ACP forms validate values and reject password fields without a question', async () => {
   const { t, request, answerForm, turn } = await acp();
-  const fields = (name: string) => ({
+  const fields = (name: string, message = 'Choose') => ({
     mode: 'form',
-    message: 'Choose',
+    message,
     requestedSchema: {
       type: 'object',
       properties: { [name]: { type: 'string', enum: ['a', 'b'] } },
@@ -90,8 +90,13 @@ it('L05 §5.6, L15 AC 16: ACP forms validate values and reject password fields w
   });
   expect(t.db.prepare('select id from agent_inputs where run_id=?').all(turn.runId)).toEqual([]);
   const response = request('elicitation/create', fields('colour'));
-  await answerForm({ colour: 'b' });
+  await answerForm({ q0: 'b' });
   expect(await response).toMatchObject({ result: { action: 'accept', content: { colour: 'b' } } });
+  const long = request('elicitation/create', fields('main-colour', 'Choose '.repeat(100)));
+  await answerForm({ q0: 'a' });
+  expect(await long).toMatchObject({
+    result: { action: 'accept', content: { 'main-colour': 'a' } },
+  });
 });
 
 it('L09 AC 71: Windows local execution respects the default and an explicit narrowing in the ACP Core', async () => {
@@ -211,5 +216,62 @@ it('L05 §5.6, L08 §5.10: field aliases preserve sensitive ids and headers for 
   await expect(
     codexInput({ questions: [{ ...text, id: 'apiKey', options: [{ label: 'A' }] }] }, ask),
   ).resolves.toEqual({ answers: { apiKey: { answers: ['A'] } } });
+  expect(ask).toHaveBeenCalledOnce();
+});
+
+it('L05 §5.6 R5856: a question or a form of Codex without limits reaches the person', async () => {
+  const f = await liveFixture('codex');
+  const p = f.peers[0];
+  const h = await f.rt.start(f.start);
+  await f.rt.send(h, f.turn);
+  const reply = async (id: number, method: string, params: object) => {
+    p.emit({ id, method, params: { threadId: 'T', turnId: 'turn', ...params } });
+    return () => p.out.find((v) => z.object({ id: z.literal(id) }).safeParse(v).success);
+  };
+  const long = 'Rewrite everything ' + 'y'.repeat(300);
+  const asked = await reply(700, 'item/tool/requestUserInput', {
+    itemId: 'i',
+    questions: [
+      {
+        id: 'plan',
+        header: 'Plan',
+        question: 'Which plan? ' + 'x'.repeat(900),
+        options: [{ label: long, description: 'z'.repeat(900) }, { label: 'Stop' }],
+      },
+    ],
+  });
+  await f.answerForm({ q0: '#1' });
+  await vi.waitFor(() =>
+    expect(asked()).toEqual({ id: 700, result: { answers: { plan: { answers: [long] } } } }),
+  );
+  const form = await reply(701, 'mcpServer/elicitation/request', {
+    serverName: 'docs',
+    mode: 'form',
+    _meta: null,
+    message: 'Where? '.repeat(100),
+    requestedSchema: {
+      type: 'object',
+      properties: { 'main-space': { type: 'string', description: 'd'.repeat(900) } },
+    },
+  });
+  await f.answerForm({ q0: 'Home' });
+  await vi.waitFor(() =>
+    expect(form()).toMatchObject({
+      id: 701,
+      result: { action: 'accept', content: { 'main-space': 'Home' } },
+    }),
+  );
+});
+
+it('L05 §5.6: what a form cuts away still counts for the credential check', async () => {
+  const ask = vi.fn(async () => JSON.stringify({ answered: true, values: { answer: 'Neither' } }));
+  const question = 'Which of these? ' + 'x'.repeat(900);
+  expect(await copilotInput({ question, choices: ['y'.repeat(300), 'Stop'] }, ask)).toEqual({
+    answer: 'Neither',
+    wasFreeform: true,
+  });
+  await expect(
+    codexInput({ questions: [{ id: 'a', question: question + ' Your password?' }] }, ask),
+  ).rejects.toMatchObject({ code: 'runtime.blocked_by_policy' });
   expect(ask).toHaveBeenCalledOnce();
 });
