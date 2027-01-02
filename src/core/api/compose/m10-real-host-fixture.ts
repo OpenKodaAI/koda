@@ -39,6 +39,14 @@ createServer((request, answer) => {
 }).listen(Number(process.argv[2]), '127.0.0.1');
 `;
 
+/** What a host says of its Core: its programs, its service and the last lines of both logs. */
+const LOOK = `
+echo '== programs'; ps -eo user,pid,ppid,etimes,stat,args | grep -v ' ps -eo'
+echo '== files'; ls -la ${HOME}/.koda/n/*/run
+echo '== service'; journalctl --no-pager --lines 400 | grep -iE 'koda|sh\\[|user@' | tail -n 60
+echo '== log'; for log in ${HOME}/.koda/n/*/data/logs/*; do echo "$log"; grep -v 'migration applied' "$log" | tail -n 40; done
+`;
+
 /** Every 5 minutes, which is the shortest interval, and first `minutes` after now. */
 export const everyFiveFrom = (minutes: number): string =>
   `${(new Date(realClock.now()).getUTCMinutes() + minutes) % 5}-59/5 * * * *`;
@@ -56,7 +64,13 @@ export function realHost(start: Parameters<typeof desktopFixture>[0]) {
     await host.container.put('dev', NODE, readFileSync(PROGRAM), '755');
     await host.container.put('dev', `${HOME}/model.mjs`, MODEL);
   }, 600_000);
-  afterEach(() => host?.container.close());
+  afterEach(async ({ task }) => {
+    // The host is gone with the test, and only it knows why its Core did not start.
+    if (task.result?.state === 'fail') console.error(await whatHappened());
+    await host?.container.close();
+  });
+  const whatHappened = async () =>
+    (await host?.container.exec(['sh', '-c', `${LOOK} 2>&1`]))?.out ?? 'no host';
 
   const as = (script: string) => host.container.exec(['sh', '-c', script], { user: 'dev' });
   /** The fake vendor of the desktop and this one have the same address, each on its own computer. */
