@@ -9,6 +9,7 @@ import { mentionsPublish, publishes } from './publish';
 import { releases } from './releases';
 import { SIGNAL_PROGRAMS, signalsEverything } from './signals';
 import { runsItsInput } from './stdin';
+import { winHides, winShellHides } from './win-hidden';
 import {
   expandedCommands,
   type CommandLine,
@@ -200,7 +201,7 @@ const patterned = (command: SimpleCommand, line: CommandLine, judge: PathJudge):
 
 /** An opaque line without an exact argv (§5.7.4, R5842). PowerShell lines are judged by words. */
 function opaqueDangerous(line: CommandLine, judge: PathJudge): boolean {
-  if (line.target === 'win32') return winHides(line);
+  if (line.target === 'win32') return winHides(line, DANGEROUS_NAMES);
   return opaqueDanger(line, judge, {
     names: DANGEROUS_NAMES,
     dangerous: patterned,
@@ -208,14 +209,6 @@ function opaqueDangerous(line: CommandLine, judge: PathJudge): boolean {
     again: (inner, at) => dangerousCommand(inner, at).dangerous,
   });
 }
-
-/** `& $x`, `.Invoke()`, a .NET method or encoded text: the words do not say what runs. */
-const WIN_HIDES = /(^|[\s;|(])[&.]\s*[$({"']|::|\.invoke|-e(nc|ncodedcommand|c)?\s|\biex\b/i;
-const winHides = (line: CommandLine) =>
-  line.raw === undefined ||
-  line.commands.some((c) => !c.program?.literal) ||
-  WIN_HIDES.test(line.raw) ||
-  line.words.some((word) => DANGEROUS_NAMES.has(word.toLowerCase()));
 
 export function dangerousCommand(line: CommandLine, judge: PathJudge): DangerResult {
   const commands = expandedCommands(line);
@@ -225,8 +218,12 @@ export function dangerousCommand(line: CommandLine, judge: PathJudge): DangerRes
   const review = packages || released.includes('unsure');
   const publish = packages || released.includes('yes');
   const inner = commandStringOf(line);
-  if (!line.opaque)
-    return { dangerous: commands.some((c) => patterned(c, line, judge)), publish, review };
+  const top = line.commands[0];
+  const hidden = line.target === 'win32' && winShellHides(line, DANGEROUS_NAMES);
+  if (!line.opaque) {
+    const dangerous = hidden || commands.some((c) => patterned(c, line, judge));
+    return { dangerous, publish, review };
+  }
   const mentioned = mentionsPublish(line);
   const all = { publish: publish || mentioned, review: review || mentioned };
   // A rule cannot name what an opaque line runs. Whether it may destroy something is another
@@ -240,13 +237,13 @@ export function dangerousCommand(line: CommandLine, judge: PathJudge): DangerRes
       review: all.review || within.review,
     };
   }
-  const top = line.commands[0];
   // `cmd` reads `/cdel` as `/c del` and drops each caret.
   const said = (text: string) =>
     top?.base === 'cmd' ? text.replace(/^\/[ck]/i, '').replaceAll('^', '') : text;
   const argWords = (top?.args ?? []).flatMap((w) => lineWords(said(w.text), line.target));
   const named = top?.inner.length === 0 && argWords.some((w) => DANGEROUS_NAMES.has(w));
-  return { ...all, dangerous: named || commands.some((c) => patterned(c, line, judge)) };
+  const matches = commands.some((c) => patterned(c, line, judge));
+  return { ...all, dangerous: hidden || named || matches };
 }
 
 /** Step 17: `git config` setting, adding, replacing or unsetting a key, or `-e`; or `> .git/…`. */

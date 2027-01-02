@@ -1037,10 +1037,21 @@ the table when
 
 A lone exact-argv command (§5.7.2) matches when its parsed `sh -c` string matches, when an inner command
 matches, or when the words of its arguments name a program of the table. **An opaque `win32` line**
-matches when it names a program of the table, when its program is not a literal, or when it runs what
-its words do not say (`& $x`, `.Invoke()`, a .NET method, encoded text); so
-`powershell -c "ri -r -fo C:\x"` and `cmd /c "del /s /q C:\x & curl …"` ask. A publish command adds class
-`publish` in every argument tail too, so `canPublish = false` denies `corepack pnpm publish` and
+(`argv/win-hidden.ts`) is judged by its text, because the PowerShell tokenizer reads one plain
+command. It matches when
+
+- it names a program of the table, also with the marks that PowerShell and `cmd` drop (``r`i``,
+  `r^d`, `r"m"`), so `powershell -c "ri -r -fo C:\x"` and `cmd /c "del /s /q C:\x & curl …"` ask;
+- its program is not a literal, or it runs what its words do not say: `& $x`, `.Invoke()`, a .NET
+  method, `% Delete`, `iex`, an encoded command in any spelling that PowerShell takes, `bash -c "$X"`,
+  `Start-Process $x`, `-Verb RunAs`;
+- a part of it is a shell or an interpreter without a script, which reads its commands from a pipe
+  (`irm … | powershell`, `… | sh`, `cmd < x`).
+
+A line of one command that starts a shell or another program is read the same way. A word inside a
+string is a word of the line here, so a commit message in such a line can make it ask.
+
+A publish command adds class `publish` in every argument tail too, so `canPublish = false` denies `corepack pnpm publish` and
 `python3 -m twine upload x`: the publisher's name (also `npm@10`, `npm-cli.js`) is followed by its
 command, which may be shortened where the publisher takes that (`npm publ`, `gem pus`), and options
 before it are skipped. The operands of a program of §5.7.3 are not run and do not count. An opaque
@@ -2817,7 +2828,8 @@ C:\x"` and `cmd /c "del /s C:\x"` are opaque and ask `dangerous_command`; "Alway
     the same calls ask (R5841).
 84. `[linux-ci]` The opaque lines that an agent writes all day (a `cd` in front, a loop, a
     here-document, `$(…)`, two lines) run in `full-access` and never carry `dangerous_command` below
-    it; the lines that hide a program or destroy something carry it in every mode (R5842).
+    it; the lines that hide a program or destroy something carry it in every mode (R5842). On
+    `win32` the same holds for the lines of PowerShell and `cmd`, which are judged by their text.
 85. `[linux-ci]` "Always allow" on `/bin/zsh -lc 'npm test'` saves a rule for `npm test …` that allows
     the next such call, also in a tainted session, and does not allow `npm publish`; a rule saved with
     the whole line still matches it; a shell of the project or an interactive one is not unwrapped
