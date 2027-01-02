@@ -150,6 +150,8 @@
     "none": "Nenhum",
     "minimal": "Mínimo",
     "xhigh": "Extra alto",
+    "ultra": "Ultra",
+    "ultra_note": "O Ultra também passa partes do trabalho a ajudantes e gasta mais do seu plano.",
     "adjusted": "Esforço ajustado para {{to}}: {{model}} não oferece {{from}}."
   },
   "model": {

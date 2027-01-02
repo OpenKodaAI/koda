@@ -1,6 +1,6 @@
 import { chipMarks } from './cells';
 import { effortLights } from './draw';
-import { effortEffect } from './effect';
+import { effortEffect, ultraEffect } from './effect';
 import { light, type Point } from './field';
 import { play } from './play';
 
@@ -17,6 +17,13 @@ const geminis = [
 const band = { width: 292, height: 42 };
 const chip = { width: 170, height: 28 };
 const of = (provider: string, slug: string) => effortEffect({ provider, slug });
+/** What is drawn with particles: by the name of the model, and at the level above `max`. */
+const particles = [
+  ...geminis.map((slug) => [slug, of('google', slug)] as const),
+  ...['gpt-6.2-sol', 'gpt-6.3-astra', 'claude-opus-5-6'].map(
+    (slug) => [`${slug} at ultra`, ultraEffect(of('', slug))] as const,
+  ),
+];
 
 describe('the drawing of the last level', () => {
   it('every line of models has its own', () => {
@@ -40,6 +47,11 @@ describe('the drawing of the last level', () => {
     expect(of('google', '').pattern).toBe('aurora');
     expect(of('codex', 'gpt-6.2-sol')).toEqual(of('openai', 'gpt-6.2-sol'));
     expect(effortEffect().pattern).toBe('ripple');
+  });
+
+  it('ultra is drawn in the colours of the model', () => {
+    const sol = of('codex', 'gpt-6.2-sol');
+    expect(ultraEffect(sol)).toEqual({ ...sol, pattern: 'swarm' });
   });
 
   it('the dots stay within their range and move', () => {
@@ -69,8 +81,7 @@ describe('the drawing of the last level', () => {
     },
   );
 
-  it.each(geminis)('the particles of %s are a function of the time', (slug) => {
-    const effect = of('google', slug);
+  it.each(particles)('the particles of %s are a function of the time', (_, effect) => {
     for (const [size, isSmall] of [
       [band, false],
       [chip, true],
@@ -91,8 +102,7 @@ describe('the drawing of the last level', () => {
     expect(effortLights(effect, { width: 0, height: 0 }, 4)).toEqual([]);
   });
 
-  it.each(geminis)('nothing bright is where %s says the level', (slug) => {
-    const effect = of('google', slug);
+  it.each(particles)('nothing bright is where %s says the level', (_, effect) => {
     const edge = band.width * 0.3;
     for (let time = 0; time < 12; time += 0.7) {
       const left = effortLights(effect, band, time).filter(({ shape, place, radius }) => {

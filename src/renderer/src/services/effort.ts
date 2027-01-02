@@ -9,11 +9,13 @@ export const EFFORT_LADDER: readonly EffortLevel[] = [
   'high',
   'xhigh',
   'max',
+  'ultra',
 ];
 
 /**
  * L04 §5.6 "Rounding a saved effort": `[]` → null; a listed level stays; otherwise the level with
- * the smallest ladder distance, ties to the lower one, and never `none` while another level exists.
+ * the smallest ladder distance, ties to the lower one, and never `none` or `ultra` while another
+ * level exists.
  */
 export function roundEffort(
   saved: EffortLevel,
@@ -22,8 +24,8 @@ export function roundEffort(
   if (efforts.length === 0) return null;
   if (efforts.includes(saved)) return saved;
   const at = EFFORT_LADDER.indexOf(saved);
-  const candidates = saved === 'none' ? efforts : efforts.filter((level) => level !== 'none');
-  const pool = candidates.length > 0 ? candidates : efforts;
+  const usual = efforts.filter((level) => level !== 'none' && level !== 'ultra');
+  const pool = saved !== 'none' && usual.length > 0 ? usual : efforts;
   let best: EffortLevel | null = null;
   let bestDistance = Infinity;
   for (const level of pool) {

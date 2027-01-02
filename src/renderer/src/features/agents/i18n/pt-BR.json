@@ -418,6 +418,9 @@
       },
       "xhigh": {
         "description": "Raciocina longamente e revisa o trabalho duas vezes. Lento e gasta muitos tokens."
+      },
+      "ultra": {
+        "description": "Pensa o máximo que pode e passa partes do trabalho a ajudantes. É o que mais gasta do seu plano."
       }
     },
     "fallback": "Modelo reserva",

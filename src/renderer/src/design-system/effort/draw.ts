@@ -7,6 +7,7 @@ import type { EffortEffect } from './effect';
 import { bubbles, lattice, orbit, tubes } from './elements';
 import { ground, paintLights, type MakeLayer, type Pen } from './paint';
 import { aurora, sparkler, streaks } from './skies';
+import { swarm } from './swarm';
 import { Stage, type EffortLight, type Size } from './stage';
 
 /** Of the particles of light, under the words of the chip. */
@@ -14,7 +15,7 @@ const QUIET = 0.46;
 
 const particles: Partial<Record<EffortEffect['pattern'], (stage: Stage) => EffortLight[]>> = {
   ...{ lattice, tubes, bubbles, orbit },
-  ...{ streaks, sparkler, aurora },
+  ...{ streaks, sparkler, aurora, swarm },
 };
 
 /**

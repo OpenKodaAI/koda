@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { EffortSlider, ModelSelect } from '@/design-system/primitives';
+import { EffortSlider, isMaximumEffort, ModelSelect } from '@/design-system/primitives';
 import type { Model, Provider, ProviderBrand, ReasoningEffort } from '@/domain';
-import { useEffortLabels, useModelSelectLabels } from '@/shared/models';
+import { useEffortLabels, useEffortNotes, useModelSelectLabels } from '@/shared/models';
 import { Specimen } from '../components/Specimen';
 import type { GallerySection } from '../section';
 
@@ -9,6 +9,8 @@ import type { GallerySection } from '../section';
 const five: ReasoningEffort[] = ['low', 'medium', 'high', 'xhigh', 'max'];
 const six: ReasoningEffort[] = ['none', ...five];
 const three: ReasoningEffort[] = ['low', 'medium', 'high'];
+/** Through Codex. */
+const withUltra: ReasoningEffort[] = [...five, 'ultra'];
 
 interface Sample {
   brand: ProviderBrand;
@@ -56,6 +58,14 @@ const samples: Sample[] = [
   { brand: 'mistral', slug: 'magistral-medium', name: 'Any other maker', levels: three },
 ];
 
+const ultras: Sample[] = (
+  [
+    ['gpt-6.2-astra', 'GPT-6.2 Astra'],
+    ['gpt-6.2-sol', 'GPT-6.2 Sol'],
+    ['gpt-6.1-terra', 'GPT-6.1 Terra'],
+  ] satisfies [string, string][]
+).map(sample('openai', withUltra));
+
 /** What `ModelSelect` needs to show one model in its button. */
 function served({ brand, slug, name, levels }: Sample): Provider {
   const model: Model = {
@@ -74,6 +84,7 @@ function One({ item }: { item: Sample }) {
   const top = item.levels.at(-1) ?? 'high';
   const [effort, setEffort] = useState<ReasoningEffort>(top);
   const labels = useEffortLabels();
+  const notes = useEffortNotes();
   const modelLabels = useModelSelectLabels();
   return (
     <div className="flex min-w-0 flex-col gap-2" data-sample={item.slug}>
@@ -85,7 +96,8 @@ function One({ item }: { item: Sample }) {
         value={item.slug}
         onValueChange={() => undefined}
         labels={modelLabels}
-        atMaximumEffort={effort === top}
+        atMaximumEffort={isMaximumEffort(effort, item.levels)}
+        atUltraEffort={effort === 'ultra'}
         triggerAddon={<span className="font-normal">{labels[effort]}</span>}
       />
       <EffortSlider
@@ -95,6 +107,7 @@ function One({ item }: { item: Sample }) {
         value={effort}
         onValueChange={setEffort}
         labels={labels}
+        notes={notes}
       />
     </div>
   );
@@ -136,6 +149,17 @@ function Effort() {
       >
         <div className="grid grid-cols-3 gap-x-5 gap-y-6">
           {samples.map((item) => (
+            <One key={item.slug} item={item} />
+          ))}
+        </div>
+      </Specimen>
+      <Specimen
+        title="Ultra, above Max"
+        description="Only through Codex. One light hands out work to others and gets it back, in the colours of the model. Max below it keeps the drawing of the maker. One line says what the level does."
+        column
+      >
+        <div className="grid grid-cols-3 gap-x-5 gap-y-6">
+          {ultras.map((item) => (
             <One key={item.slug} item={item} />
           ))}
         </div>

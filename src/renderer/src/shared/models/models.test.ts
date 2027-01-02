@@ -36,6 +36,7 @@ describe('@/shared/models', () => {
       high: 'Alto',
       xhigh: 'Extra alto',
       max: 'Máximo',
+      ultra: 'Ultra',
     });
   });
 });

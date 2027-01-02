@@ -18,6 +18,7 @@ const labels: Record<ReasoningEffort, string> = {
   high: 'High',
   xhigh: 'Extra high',
   max: 'Max',
+  ultra: 'Ultra',
 };
 
 const four: ReasoningEffort[] = ['low', 'medium', 'high', 'max'];
@@ -36,6 +37,7 @@ function Harness({ initial = 'medium', levels = four, onChange }: HarnessProps) 
       labels={labels}
       levels={levels}
       model={{ slug: 'gemini-4-carbon', provider: 'google' }}
+      notes={{ ultra: 'Helpers work too.' }}
       value={value}
       onValueChange={(next) => {
         setValue(next);
@@ -70,6 +72,9 @@ describe('effort steps', () => {
     expect(nearestEffort('minimal', ['none', 'low'])).toBe('low');
     expect(nearestEffort('xhigh', ['high', 'max'])).toBe('high');
     expect(nearestEffort('medium', [])).toBeNull();
+    // Only a person starts helpers.
+    expect(nearestEffort('max', ['low', 'ultra'])).toBe('low');
+    expect(nearestEffort('ultra', ['low', 'max'])).toBe('max');
   });
 
   it('the maximum is the last level of each model, and one level alone is none', () => {
@@ -77,6 +82,10 @@ describe('effort steps', () => {
     expect(isMaximumEffort('high', ['low', 'high', 'max'])).toBe(false);
     expect(isMaximumEffort('high', ['high'])).toBe(false);
     expect(isMaximumEffort('high', undefined)).toBe(false);
+    // `ultra` adds helpers, not thought.
+    expect(isMaximumEffort('max', ['high', 'max', 'ultra'])).toBe(true);
+    expect(isMaximumEffort('ultra', ['high', 'max', 'ultra'])).toBe(true);
+    expect(isMaximumEffort('high', ['high', 'max', 'ultra'])).toBe(false);
   });
 });
 
@@ -136,6 +145,20 @@ describe('EffortSlider', () => {
     expect(drawing()).toHaveAttribute('data-effort-drawing', 'lattice');
     fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowLeft' });
     await waitFor(() => expect(drawing()).toBeNull());
+  });
+
+  it('ultra is above max, with a drawing of its own and a line on what it does (ADR 0210)', async () => {
+    render(<Harness levels={['high', 'max', 'ultra']} initial="max" />);
+    const slider = screen.getByRole('slider');
+    expect(drawing()).toHaveAttribute('data-effort-drawing', 'lattice');
+    expect(screen.queryByText('Helpers work too.')).toBeNull();
+    fireEvent.keyDown(slider, { key: 'End' });
+    expect(slider).toHaveAttribute('aria-valuetext', 'Ultra');
+    expect(slider).toHaveAccessibleDescription('Helpers work too.');
+    await waitFor(() => expect(drawing()).toHaveAttribute('data-effort-drawing', 'swarm'));
+    fireEvent.keyDown(slider, { key: 'ArrowLeft' });
+    await waitFor(() => expect(drawing()).toHaveAttribute('data-effort-drawing', 'lattice'));
+    expect(slider).not.toHaveAccessibleDescription();
   });
 
   it('the plate is the slider too: a press on it picks the level under it', () => {

@@ -1,5 +1,12 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import {
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react';
 import type { ReasoningEffort } from '@/domain';
 import { cn } from '@/shared/lib/cn';
 import { useReducedMotion } from '@/shared/preferences';
@@ -24,6 +31,8 @@ export interface EffortSliderProps {
   model?: EffortModel | undefined;
   /** Translated level names: shown on the plate and spoken as the slider's value. */
   labels: Record<ReasoningEffort, string>;
+  /** What a level does besides thinking, in a line under the slider while it is chosen. */
+  notes?: Partial<Record<ReasoningEffort, string>>;
   'aria-label': string;
   disabled?: boolean;
   className?: string;
@@ -34,7 +43,8 @@ const KNOB = 16;
 /**
  * How hard a model thinks: a plate with the name of the level over a line with a dot per level. All
  * of it is the slider. At the last level of the model the plate becomes a band with the drawing of
- * its maker. Design and motion are those of Nocthly (see `design-system/effort`).
+ * its maker, and at `ultra` with the drawing of helpers. Design and motion are those of Nocthly (see
+ * `design-system/effort`).
  */
 export function EffortSlider({
   value,
@@ -42,12 +52,14 @@ export function EffortSlider({
   levels = [],
   model,
   labels,
+  notes,
   'aria-label': ariaLabel,
   disabled,
   className,
 }: EffortSliderProps) {
   const reduced = useReducedMotion();
   const line = useRef<HTMLDivElement>(null);
+  const noteId = useId();
   const [isHovered, setHovered] = useState(false);
   const [isDragging, setDragging] = useState(false);
   const level = nearestEffort(value, levels);
@@ -58,6 +70,8 @@ export function EffortSlider({
   const last = Math.max(1, count - 1);
   const index = levels.indexOf(level);
   const isMaximum = isMaximumEffort(level, levels);
+  const isUltra = level === 'ultra';
+  const note = notes?.[level];
   const at = index / last;
 
   const commit = (step: number) => {
@@ -108,13 +122,14 @@ export function EffortSlider({
         <AnimatePresence initial={false}>
           {isMaximum ? (
             <motion.div
+              key={isUltra ? 'ultra' : 'max'}
               className="absolute inset-0 -z-10 origin-right overflow-hidden rounded-[inherit]"
               initial={{ opacity: 0, scale: reduced ? 1 : 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: reduced ? 1 : 0.9 }}
               transition={controlMotion(reduced)}
             >
-              <EffortDrawing look="band" model={model} />
+              <EffortDrawing look="band" model={model} isUltra={isUltra} />
             </motion.div>
           ) : null}
         </AnimatePresence>
@@ -146,6 +161,7 @@ export function EffortSlider({
           aria-valuemax={count - 1}
           aria-valuenow={index}
           aria-valuetext={labels[level]}
+          aria-describedby={note ? noteId : undefined}
           aria-orientation="horizontal"
           aria-disabled={disabled || undefined}
           onKeyDown={onKeyDown}
@@ -155,6 +171,11 @@ export function EffortSlider({
           transition={{ ...controlMotion(reduced), scale: pressMotion(reduced) }}
         />
       </div>
+      {note ? (
+        <p id={noteId} className="text-xs text-fg-muted">
+          {note}
+        </p>
+      ) : null}
     </div>
   );
 }
