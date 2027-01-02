@@ -234,9 +234,11 @@ A `rounded-2xl bg-surface border` box, min 2 rows (1 on a phone), grows to 10. E
   price, check on the current one) and, under the list, the `EffortSlider` with the levels
   of the chosen model, or "No reasoning control" for one without. Context control (ring + "58%" button with a hover state; tooltip "58% of
   context used · 580K of 1M tokens — click for details"; click opens the full breakdown, see
-  below; a dashed ring when nobody reports the share), voice button (without a model that can
-  transcribe, a link to where one is connected; else click →
-  recording state with live waveform and timer, click again to stop), Send (primary circular
+  below; a dashed ring when nobody reports the share), voice button (click →
+  recording state with live waveform and timer, click again to stop; without a way to transcribe
+  the click opens a small window at the button, with "Use on this computer" and the size of the
+  download as the main action, "Use a provider" and the progress, and the recording starts when the
+  model arrived, L14 §5.5), Send (primary circular
   button; becomes **Stop** square while the agent is working).
 - Enter sends, Shift+Enter newline (or per the `sendWith` preference). While the agent works,
   Enter queues the message: the next queued message shows as one line over the composer with

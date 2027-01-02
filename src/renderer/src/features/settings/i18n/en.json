@@ -202,6 +202,53 @@
     "changed": "The provider or indexing job changed. Review the current settings before trying again.",
     "rejected": "This change failed. Check your settings and try again."
   },
+  "voice": {
+    "about": "Press the microphone of a message and speak. The words come into the message, and you send it.",
+    "auto": "Automatic",
+    "autoHint": "This computer when its model is here, else a connected provider",
+    "local": "This computer",
+    "localHint": "Free, and recordings never leave it",
+    "gone": "A model that is no longer connected",
+    "now": "Used now: {{way}}",
+    "nothing": "Nothing yet, so the microphone cannot write down what you say",
+    "noProvider": "No connected provider has a model for speech. These have one: {{brands}}.",
+    "connect": "Connect a provider",
+    "notSaved": "This was not saved. Try again.",
+    "model": "{{name}}, {{size}}, from {{host}}. Your recordings never leave this computer.",
+    "modelUnsupported": "The model does not run on a Mac with an Intel processor.",
+    "modelReady": "Ready",
+    "modelDownload": "Download ({{size}})",
+    "removeTitle": "Remove the speech model?",
+    "removeText": "Frees {{size}}. To dictate on this computer again, you download it again.",
+    "languageAuto": "Automatic",
+    "microphone": {
+      "granted": "Allowed",
+      "not-determined": "The system asks when you dictate for the first time.",
+      "ask": "Ask now",
+      "denied": {
+        "mac": "Not allowed. Turn Koda on under Privacy & Security, Microphone, then open Koda again.",
+        "win": "Not allowed. Turn on microphone access for desktop apps.",
+        "linux": "Not allowed by the system."
+      },
+      "restricted": "Your organization does not allow the microphone on this computer.",
+      "unknown": "Koda cannot read this from the system. Try dictation below to find out.",
+      "unsupported": "This system does not ask. Try dictation below to find out.",
+      "browser": "The browser asks when you dictate for the first time.",
+      "open": {
+        "mac": "Open System Settings",
+        "win": "Open Windows settings"
+      },
+      "failed": "That did not work. Try again."
+    },
+    "tryHint": "Press the microphone and say something",
+    "readBySystem": "{{voice}}, a voice of this system. It reads on this device.",
+    "readByNothing": "Nothing yet",
+    "readBetter": "For a more natural voice, connect a provider that has one: {{brands}}.",
+    "readMissing": "This system has no voice that works offline. These providers have voices: {{brands}}.",
+    "sample": "This is how Koda reads your messages aloud.",
+    "playSample": "Listen",
+    "stopSample": "Stop"
+  },
   "legacy": {
     "apply": "Apply",
     "applyKey": "Apply {{label}}",
@@ -242,6 +289,7 @@
     "notifications": "Notifications",
     "shortcuts": "Shortcuts",
     "providers": "Providers",
+    "voice": "Voice",
     "integrations": "Integrations",
     "git": "Git",
     "privacy": "Privacy & data",
@@ -311,6 +359,8 @@
     "securityLog": "Security log",
     "trustedFolders": "Trusted folders",
     "providerNetwork": "Requests to providers",
+    "dictation": "Dictation",
+    "readAloud": "Reading aloud",
     "hostTimes": "Time limits of hosts",
     "browserLimits": "Browser limits",
     "screenLimits": "Limits on this computer",
@@ -458,6 +508,30 @@
     },
     "providersList": {
       "label": "Connected providers"
+    },
+    "dictationWith": {
+      "label": "Turn speech into text with",
+      "description": "What listens when you press the microphone of a message. Recordings that you attach go to a provider."
+    },
+    "speechModel": {
+      "label": "Speech model of this computer",
+      "description": "Understands speech on this computer, without an account and without internet."
+    },
+    "dictationLanguage": {
+      "label": "Language you speak",
+      "description": "Automatic finds the language of each recording. Choose one when it gets short sentences wrong."
+    },
+    "microphone": {
+      "label": "Microphone",
+      "description": "Whether the system lets Koda use the microphone."
+    },
+    "tryDictation": {
+      "label": "Try dictation",
+      "description": "Speak and see what Koda understood. Nothing is sent to an agent."
+    },
+    "readAloudWith": {
+      "label": "Read messages aloud with",
+      "description": "The voice of “Read aloud” in the menu of a message."
     },
     "mcpApps": {
       "label": "MCP Apps (Labs)",

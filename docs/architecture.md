@@ -46,6 +46,7 @@ use the environment of their individual consumer. See
 | `mcp/`                                                          | Server lifecycle, OAuth, SDK sessions, reviewed inventories, elicitation and app frames                                             |
 | `integrations/`                                                 | Catalogue, account lifetimes, connection methods, grants, host selection and native tools                                           |
 | `memory/`, `knowledge/`, `skills/`                              | Local retrieval, document ingestion and versioned agent instructions                                                                |
+| `speech/`                                                       | Dictation on this computer: the download of its model and the worker that runs it                                                   |
 | `uploads/`, `artifacts/`                                        | Pending upload ownership, attachment conversion, agent output and frame snapshots                                                   |
 | `work/`                                                         | Tasks and workflow, task sources, automations, the webhook listener, chat bridges and routines, one folder each                     |
 | `usage/`, `status/`                                             | Call ledger with its projections and reports, the status bar and the list of sync jobs                                              |

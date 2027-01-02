@@ -47,7 +47,7 @@ function useVoiceRoute(
     return { status: directory.status, refetch: directory.refetch };
   if (active) return active;
   const route = voice.data?.via;
-  if (voice.status === 'ready' && voice.data?.dictation && route) {
+  if (voice.status === 'ready' && route) {
     return { modelId: route.providerId + ':' + route.model };
   }
   return { status: voice.status, refetch: voice.refetch };

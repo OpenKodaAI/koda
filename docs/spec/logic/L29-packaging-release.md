@@ -200,7 +200,8 @@ guided restore (§5.5).
   and a test compares them with the drawing (R5410).
 - `extraResources`: `build-manifest.json`, `THIRD_PARTY_NOTICES.txt`, the helper executables (§5.2).
   The pictures of the tray are no files: main draws them for each scale of a display (L01 §5.5, R5622).
-- macOS `Info.plist` usage strings: `NSMicrophoneUsageDescription` (voice input) and
+- macOS `Info.plist` usage strings: `NSMicrophoneUsageDescription` (voice input; main asks
+  for it, L14 §5.5.2) and
   `NSLocalNetworkUsageDescription` (LAN remote access, L24, and SSH hosts on the local network,
   L24b; required by macOS 15 for local-network connections). Screen Recording and Accessibility
   have no plist key; L23 handles the prompts.

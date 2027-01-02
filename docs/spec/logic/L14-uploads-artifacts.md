@@ -507,8 +507,8 @@ Audio input alone cannot enable speech (R501).
 
 - **Dictation** (composer mic): available when `voice.capabilities.dictation` is true, i.e. the
   speech model of this computer is there (§5.5.1), or a
-  connected provider offers a transcription model (L04 profile kind `transcription`: e.g.
-  OpenAI `gpt-4o-transcribe`, Groq Whisper, Mistral Voxtral) or the active agent's model accepts
+  connected provider offers a transcription model (L04 profile kind `transcription`; with the
+  catalogue of 2 January 2027 only Mistral's Voxtral, R5937) or the active agent's model accepts
   audio input (then a one-shot transcription call is made to that model). The Core identifies
   audio-only WebM by its track types after checking the EBML header. The renderer records with
   `MediaRecorder` (Opus/WebM, mono), shows the recording bar, uploads on stop, and
