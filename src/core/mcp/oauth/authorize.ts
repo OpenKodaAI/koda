@@ -192,6 +192,7 @@ export async function authorize(
     signal: flow.signal,
     state,
     ephemeral: !!m.registration_endpoint && method?.type !== 'byo-oauth',
+    ...(method?.type === 'byo-oauth' && method.redirectHost ? { host: method.redirectHost } : {}),
   });
   let client: Awaited<ReturnType<typeof registry.select>> | undefined;
   let keep = false;

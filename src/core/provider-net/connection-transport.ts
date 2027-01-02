@@ -40,4 +40,6 @@ export type OAuthListener = (input: {
   state: string;
   ephemeral: boolean;
   signal: AbortSignal;
+  /** The name in the address. Koda listens on 127.0.0.1 either way. */
+  host?: 'localhost' | undefined;
 }) => Promise<OAuthCallback>;

@@ -56,6 +56,8 @@ const standardAuth = z.discriminatedUnion('type', [
     authorizeUrl: publicUrl.optional(),
     tokenUrl: publicUrl.optional(),
     confidential: z.boolean().optional(),
+    /** Microsoft's form refuses `127.0.0.1` and ignores the port of `localhost` alone. */
+    redirectHost: z.literal('localhost').optional(),
   }),
   z.strictObject({
     type: z.literal('token'),
@@ -64,6 +66,7 @@ const standardAuth = z.discriminatedUnion('type', [
     prefix: z.string().max(64),
     guideUrl,
     scopes: scopeList,
+    manifest: text.optional(),
   }),
   z.strictObject({ type: z.literal('secret-url'), guideUrl }),
   z.strictObject({

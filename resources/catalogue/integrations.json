@@ -871,7 +871,8 @@
           "type": "token",
           "guideUrl": "https://docs.slack.dev/ai/slack-mcp-server/",
           "header": "Authorization",
-          "prefix": "Bearer "
+          "prefix": "Bearer ",
+          "manifest": "{\"display_information\": {\"name\": \"Koda\"}, \"oauth_config\": {\"scopes\": {\"user\": [\"channels:read\", \"channels:history\", \"groups:history\"]}}, \"settings\": {\"token_rotation_enabled\": false, \"is_mcp_enabled\": true}}"
         }
       ],
       "mcp": {
@@ -1127,7 +1128,7 @@
         {
           "type": "byo-oauth",
           "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
-          "confidential": false,
+          "confidential": true,
           "issuer": "https://accounts.google.com",
           "revokeUrl": "https://oauth2.googleapis.com/revoke",
           "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
@@ -1275,7 +1276,7 @@
         {
           "type": "byo-oauth",
           "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
-          "confidential": false,
+          "confidential": true,
           "issuer": "https://accounts.google.com",
           "revokeUrl": "https://oauth2.googleapis.com/revoke",
           "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
@@ -1411,7 +1412,7 @@
         {
           "type": "byo-oauth",
           "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
-          "confidential": false,
+          "confidential": true,
           "issuer": "https://accounts.google.com",
           "revokeUrl": "https://oauth2.googleapis.com/revoke",
           "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
@@ -4573,7 +4574,7 @@
         {
           "type": "byo-oauth",
           "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
-          "confidential": false,
+          "confidential": true,
           "issuer": "https://accounts.google.com",
           "revokeUrl": "https://oauth2.googleapis.com/revoke",
           "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
@@ -4808,7 +4809,8 @@
           "issuer": "https://login.microsoftonline.com/{tenantid}/v2.0",
           "authorizeUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
           "tokenUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-          "scopes": ["Files.Read.All", "Sites.Read.All", "offline_access"]
+          "scopes": ["Files.Read.All", "Sites.Read.All", "offline_access"],
+          "redirectHost": "localhost"
         }
       ],
       "connector": "microsoft",
