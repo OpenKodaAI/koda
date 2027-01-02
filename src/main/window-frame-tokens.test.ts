@@ -1,14 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { acrylic, hex, mac, over, type Rgb, type Theme } from '../../test/fixtures/frame-material';
 
 const css = readFileSync(
   join(import.meta.dirname, '../renderer/src/design-system/tokens/index.css'),
   'utf8',
 );
-
-type Rgb = [number, number, number];
-type Theme = 'dark' | 'light';
 
 const block = (theme: Theme) => {
   const start = css.indexOf(
@@ -21,18 +19,10 @@ const token = (theme: Theme, name: string): string => {
   if (!value) throw new Error(`no --${name} in ${theme}`);
   return value;
 };
-const hex = (value: string): Rgb => {
-  const part = (at: number) => parseInt(value.slice(at, at + 2), 16);
-  return [part(1), part(3), part(5)];
-};
 /** `rgb(255 255 255 / 0.07)`: a state layer. */
 const layer = (value: string) => {
   const [r = 0, g = 0, b = 0, alpha = 0] = (value.match(/[\d.]+/g) ?? []).map(Number);
   return { color: [r, g, b] as Rgb, alpha };
-};
-const over = (top: Rgb, alpha: number, below: Rgb): Rgb => {
-  const mix = (at: 0 | 1 | 2) => top[at] * alpha + below[at] * (1 - alpha);
-  return [mix(0), mix(1), mix(2)];
 };
 const linear = (value: number) =>
   value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4;
@@ -42,10 +32,7 @@ const contrast = (a: Rgb, b: Rgb) => {
   return (light + 0.05) / (dark + 0.05);
 };
 
-/**
- * What may be behind the window, with nothing of the blur and the dimming that the system adds: the
- * extremes, between which every wallpaper lies, and the loudest colours.
- */
+/** What may be behind the window: the extremes, between which every wallpaper lies, and loud colours. */
 const BEHIND: Rgb[] = [
   '#ffffff',
   '#000000',
@@ -60,18 +47,19 @@ describe.each(['dark', 'light'] as const)('R5873: words on the translucent frame
   const tint = parseFloat(token(theme, 'frame-tint')) / 100;
   const frame = hex(token(theme, 'bg-frame'));
   /** The frame with these layers over it, named as `control control` when two lie on each other. */
-  const ground = (behind: Rgb, states = '') =>
+  const ground = (material: Rgb, states = '') =>
     (states.match(/\S+/g) ?? []).reduce(
       (below, state) => {
         const { color, alpha } = layer(token(theme, state));
         return over(color, alpha, below);
       },
-      over(frame, tint, behind),
+      over(frame, tint, material),
     );
   const lowest = (word: string, states: (string | undefined)[]) =>
     Math.min(
-      ...BEHIND.flatMap((behind) =>
-        states.map((state) => contrast(hex(token(theme, word)), ground(behind, state))),
+      ...BEHIND.flatMap((behind) => [mac(theme, behind), acrylic(theme, behind)]).flatMap(
+        (material) =>
+          states.map((state) => contrast(hex(token(theme, word)), ground(material, state))),
       ),
     );
 
@@ -98,8 +86,14 @@ describe.each(['dark', 'light'] as const)('R5873: words on the translucent frame
     expect(lowest('on-frame-faint', [undefined, 'bg-hover'])).toBeGreaterThanOrEqual(3);
   });
 
-  it('still lets what is behind through', () => {
-    expect(tint).toBeLessThan(0.9);
+  /** The largest step of one colour channel between two things behind the window, of 255. */
+  const step = (one: Rgb, other: Rgb) =>
+    Math.max(...ground(one).map((part, at) => Math.abs(part - (ground(other)[at] ?? 0))));
+
+  it('shows that something is behind it', () => {
+    expect(step(mac(theme, hex('#ffffff')), mac(theme, hex('#000000')))).toBeGreaterThan(30);
+    // Acrylic evens out the brightness and keeps the hue.
+    expect(step(acrylic(theme, hex('#ff0000')), acrylic(theme, hex('#0000ff')))).toBeGreaterThan(8);
   });
 });
 

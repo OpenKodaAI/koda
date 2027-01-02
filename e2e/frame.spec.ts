@@ -1,23 +1,26 @@
+import { hex, mac } from '../test/fixtures/frame-material';
 import { blockingViolations } from './axe';
 import { expect, test, type Page } from './fixtures';
 
 /**
  * The translucent frame (ADR 0211). Only a system draws the material, so a page says here that it has
- * one, and a plain wallpaper lies behind it: without the blur and the dimming of a system, which is
- * the hardest case for the words.
+ * one, and a plain colour lies behind it: what the model of the material makes of a wallpaper.
  */
-async function over(page: Page, wallpaper: string) {
+async function over(page: Page, theme: 'dark' | 'light', wallpaper: string) {
   await page.addInitScript(() => {
     window.koda = {
       ...{ platform: 'darwin', frameMaterial: true },
       ...{ requestPort: () => undefined, quit: () => undefined, setLook: () => undefined },
     };
   });
-  await page.addInitScript((color) => {
-    const style = document.createElement('style');
-    style.textContent = `html { background: ${color} }`;
-    document.addEventListener('DOMContentLoaded', () => document.head.append(style));
-  }, wallpaper);
+  await page.addInitScript(
+    (color) => {
+      const style = document.createElement('style');
+      style.textContent = `html { background: ${color} }`;
+      document.addEventListener('DOMContentLoaded', () => document.head.append(style));
+    },
+    `rgb(${mac(theme, hex(wallpaper)).join(' ')})`,
+  );
 }
 const frame = (page: Page) =>
   page.evaluate(() => getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g)?.[3] ?? '1');
@@ -27,21 +30,21 @@ for (const theme of ['dark', 'light'] as const)
     test(`R5873: every word passes AA on the ${theme} frame over ${wallpaper}`, async ({
       page,
     }) => {
-      await over(page, wallpaper);
+      await over(page, theme, wallpaper);
       await page.goto(`/?theme=${theme}#/chat`);
       await expect(page.getByRole('contentinfo')).toBeVisible();
-      expect(Number(await frame(page))).toBeLessThan(0.9);
+      expect(Number(await frame(page))).toBeLessThan(0.8);
       expect(await blockingViolations(page)).toEqual([]);
     });
 
 test('R5871: the frame is solid when the system asks for it, or the person does', async ({
   page,
 }) => {
-  await over(page, '#ffffff');
+  await over(page, 'dark', '#ffffff');
   await page.goto('/?theme=dark#/settings/appearance');
   const choice = page.getByRole('switch', { name: 'Translucent frame' });
   await expect(choice).toBeChecked();
-  expect(Number(await frame(page))).toBeLessThan(0.9);
+  expect(Number(await frame(page))).toBeLessThan(0.8);
 
   // While the app runs, without a reload.
   const system = await page.context().newCDPSession(page);

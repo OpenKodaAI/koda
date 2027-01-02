@@ -14,7 +14,7 @@ have no window of their own.
 ## Decision
 
 **The system draws the material, the page tints it.** The window asks for a material and has a clear
-background. The body paints `--bg-frame` over it at 84 % (dark) and 86 % (light), and not at 100 %.
+background. The body paints `--bg-frame` over it at 72 % (dark) and 60 % (light), and not at 100 %.
 The page, the side panel, the first use and everything that floats stay opaque.
 
 | System               | Material            | Why this one                                                                                                    |
@@ -27,11 +27,36 @@ The page, the side panel, the first use and everything that floats stay opaque.
 `transparent` stays off. With it macOS gives no shadow and no round corners, and Windows does not
 maximise the window.
 
-**Words pass AA over every desktop.** The blur, the dimming and the tint of the system help, but they
-have no published values and differ by version. So the test counts without them: raw white, black and
-loud colours behind the tint. The quiet words of the frame and its state colours are a little
-stronger there (`on-frame`), because the tint alone would have to be at 95 % and nothing would be
-seen through it. The sidebar, the bar and the strip carry `on-frame`; the page does not.
+**Words pass AA over every desktop, and the desktop can be seen.** A material covers what is behind
+with a colour of its own before our tint comes on top. Counted over raw white and black the tint had
+to be 84 and 86 %, and then a white window behind the frame and a black one differ by 22 of 255 steps
+in the dark and 11 in the light: nearly nothing. So the test puts white, black and loud colours
+through a model of the material first (`test/fixtures/frame-material.ts`):
+
+| Material        | Model                                                          | Where the numbers are from                                                                                        |
+| --------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Windows acrylic | brightness of `#2c2c2c` at 96 %, of `#fcfcfc` at 85 %, own hue | published by Microsoft in [WinUI][winui]. That the window material of the system has the same is likely, not said |
+| macOS `sidebar` | `#1f1f1f` at 45 %, `#f7f7f7` at 70 %                           | **assumed.** Apple publishes no value and we found no measurement                                                 |
+
+The assumption for macOS takes the weaker cover of the two dark and of the two light materials in a
+[public imitation][imitation] of the older ones (45 and 80 %, 70 and 85 %). Its `mediumLight`, at 30 %,
+is left out: that is a judgement, and no source says which of them `sidebar` is like. The dark tint is
+as low as AA allows over the assumption. The light one could go to 40 % and stays at 60 %, which holds
+down to a cover of 58 %. [Cherry Studio][cherry], an Electron app with the same vibrancy `sidebar`, has
+55 % in both themes, and [VS Code Vibrancy][vscode] has 30 % on macOS and 80 % on acrylic.
+
+**If the real cover is weaker than assumed, quiet words fall below AA**: in the dark over a white window
+and in the light over a black one, to 3.1:1 and 2.4:1 if there were no cover at all. So the manual
+checklist has a step for it.
+
+The quiet words of the frame and its state colours are a little stronger there (`on-frame`), because
+the tint would have to be higher without that. The sidebar, the bar and the strip carry `on-frame`; the
+page does not.
+
+[winui]: https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/Materials/Acrylic/AcrylicBrush_themeresources.xaml
+[imitation]: https://gist.github.com/wwwonka/e606e4319566a2a01b52715341158876
+[cherry]: https://github.com/CherryHQ/cherry-studio/blob/v1.5.0/src/renderer/src/assets/styles/color.scss
+[vscode]: https://github.com/illixion/vscode-vibrancy-continued/blob/main/themes/Default%20Dark.json
 
 **The page decides, main follows.** The page knows the theme and the setting before it draws
 (`first-paint.js`), so it marks the document (`data-frame`) and tells main with `koda:window-look`:
@@ -52,8 +77,11 @@ runs, because the browser engine follows them as media queries.
 - Word colours of the frame have a second set of tokens. A new token for words that is used in the
   sidebar needs one too; `window-frame-tokens.test.ts` holds the contrast.
 - A new thing that lies straight on the frame must not assume an opaque colour under it.
+- Acrylic evens out the brightness of what is behind and keeps its hue. On Windows the frame follows
+  colours, and a white and a black window behind it look nearly the same.
 - The system draws the material, so no test here sees it. What a person looks at on a Mac and on
   Windows is in the [manual checklist](../testing/manual-checklist.md).
 - Checked in the sources of Electron 45.7.0 and in the documents of Microsoft on
   [system backdrops](https://learn.microsoft.com/windows/win32/api/dwmapi/ne-dwmapi-dwm_systembackdrop_type)
-  and [Mica](https://learn.microsoft.com/windows/apps/design/style/mica), on 2 January 2027.
+  and [Mica](https://learn.microsoft.com/windows/apps/design/style/mica), on 2 January 2027. The values
+  of the materials and of the other apps were read on the same day.
