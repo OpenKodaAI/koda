@@ -161,9 +161,7 @@ describe.skipIf(executable === null)('the browser tools (L23 §3.2)', { timeout:
   });
 
   it('L23 §5.5: Enter in a form that posts is a send, and Tab changes nothing', async () => {
-    const page = await open(
-      `<form method=post action="/x"><input aria-label=Note autofocus></form>`,
-    );
+    const page = await open(`<form method=post action="/x"><input aria-label=Note></form>`);
     const typing = await w.prepare('browser_type', {
       ref: refOf(page, 'Note'),
       text: 'a',
