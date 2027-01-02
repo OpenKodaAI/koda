@@ -91,17 +91,23 @@ export function removal(
         transition(d, c, id, 'ready');
         throw e;
       }
-      const result = await finish();
-      if (
-        removeBranch &&
-        found.branch === t.branch &&
-        found.branch !== 'HEAD' &&
-        found.branch !== r.default_branch
-      ) {
-        d.git.validate(found.branch, 'branch');
-        await commands(d, main.root, signal)(['branch', '-d', '--', found.branch]);
+      // Whoever hears that it is gone reads the project, so the branch goes before. Git writes its
+      // settings anew for that, and on Windows a file that is being replaced cannot be read.
+      try {
+        if (
+          removeBranch &&
+          found.branch === t.branch &&
+          found.branch !== 'HEAD' &&
+          found.branch !== r.default_branch
+        ) {
+          d.git.validate(found.branch, 'branch');
+          await commands(d, main.root, signal)(['branch', '-d', '--', found.branch]);
+        }
+      } catch (error) {
+        await finish();
+        throw error;
       }
-      return result;
+      return finish();
     });
   };
 }

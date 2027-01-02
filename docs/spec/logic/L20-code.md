@@ -775,7 +775,8 @@ polling before closing the account manager and storage (R3238).
   exposes only the final directory name with an ellipsis (R2377).
 - Cleanup: `removeWorktree` refuses a dirty tree without `force`, refuses the primary, and refuses
   while a run is active in it. `deleteBranch` defaults to true when the branch's PR is merged, else
-  false. Setting `git.autoCleanupWorktrees` (L26): `off`, or `1d`, `7d`, `30d` after merge,
+  false. The checkout leaves the list and `worktree.removed` is sent only when Git is done with the branch
+  as well, because whoever hears of it reads the project at once. Setting `git.autoCleanupWorktrees` (L26): `off`, or `1d`, `7d`, `30d` after merge,
   applied only to clean, idle worktrees; it emits `worktree.cleanup_scheduled` (inbox item) and
   deletes 24 h later unless kept. `worktree prune` runs at project open.
   `code.updateProject` accepts an optional `cleanup: { worktreeId, keep }`

@@ -104,6 +104,33 @@ describe.each(['sha1', 'sha256'] as const)('%s projects', (format) => {
     await expect(lstat(cache)).rejects.toMatchObject({ code: 'ENOENT' });
     expect(await readFile(outside, 'utf8')).toBe('outside');
   });
+  it.each([false, true])(
+    'L20 §5.4: a checkout is gone only when Git is done with its branch, also when that fails: %s',
+    async (fails) => {
+      const { api, deps, git, repoId, t } = await setup(migratedTestDb(), format, onTestFinished);
+      const { value } = await api.createWorktree({ repoId, from: { issue: 22 } }, caller);
+      const known = t.db.conn.prepare('select count(*) from worktrees where id=?').pluck();
+      const seen: unknown[] = [];
+      const { run } = deps.git;
+      deps.git.run = async (input) => {
+        if (input.argv[0] === 'branch' && input.argv[1] === '-d') {
+          seen.push(known.get(value.id));
+          if (fails) throw new KodaError('git.command_failed');
+        }
+        return run(input);
+      };
+      const removed = api.removeWorktree(
+        { worktreeId: value.id, force: true, deleteBranch: true },
+        caller,
+      );
+      if (fails) await expect(removed).rejects.toMatchObject({ code: 'git.command_failed' });
+      else await removed;
+      // Whoever hears that it is gone reads the project, and then nothing may write to it any more.
+      expect(seen).toEqual([1]);
+      expect(known.get(value.id)).toBe(0);
+      expect(await git('branch', '--list', value.branch)).toBe(fails ? value.branch : '');
+    },
+  );
   it('L20 AC 40 / L20 AC 42: fork heads require the same host, exact commit and a fresh branch, with no default push', async ({
     onTestFinished,
   }) => {
