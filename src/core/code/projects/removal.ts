@@ -45,7 +45,7 @@ export function removal(
       }
       if ((t.state === 'missing' || t.state === 'failed') && !(await d.workspace.lstat(t.path)))
         return finish();
-      const main = c.primary(repoId),
+      const main = c.mainCheckout(repoId),
         w = c.resolve(id);
       const found = (await listed(d, main.root, signal)).find((a) => a.path === w.root);
       if (!found || found.path === main.root) throw new KodaError('code.path_denied');

@@ -74,6 +74,20 @@ export function gitStore(ctx: EngineCtx) {
     return true;
   }
 
+  /**
+   * The run worked already, in a project that had no Git then. A start that is taken now would hold
+   * what it changed since, so its file tools keep what they change until it ends (ADR 0212).
+   */
+  const step = db.conn.prepare('SELECT 1 FROM steps WHERE run_id=? LIMIT 1');
+  const beganWithoutGit = (run: GitRun) => !current(run) && step.get(run.id) !== undefined;
+
+  const held = db.conn.prepare(
+    `SELECT 1 FROM checkpoints WHERE kind='git' AND worktree_id=?
+       AND run_id IN (SELECT value FROM json_each(?)) LIMIT 1`,
+  );
+  const holds = (worktreeId: string, runs: string[]) =>
+    held.get(worktreeId, JSON.stringify(runs)) !== undefined;
+
   function start(run: GitRun, snapshot: GitCheckpoint | null) {
     db.write(({ conn }) => {
       if (resolve(run.id)?.worktreeId !== run.worktreeId)
@@ -189,5 +203,15 @@ export function gitStore(ctx: EngineCtx) {
     return message;
   }
 
-  return { resolve, current, resumed, start, finish, restoreRange, forkSource };
+  return {
+    resolve,
+    current,
+    resumed,
+    beganWithoutGit,
+    holds,
+    start,
+    finish,
+    restoreRange,
+    forkSource,
+  };
 }

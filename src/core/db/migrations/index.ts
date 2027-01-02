@@ -85,6 +85,7 @@ import { owedRewinds } from './20261231000700_owed_rewinds';
 import { seenSwitches } from './20261231000800_seen_switches';
 import { remoteLifetime } from './20270101000100_remote_lifetime';
 import { integrationMethodOrder } from './20270102000100_integration_method_order';
+import { codePlainFolders } from './20270102000300_code_plain_folders';
 import { streamingMessages } from './20270101000000_engine_streaming_messages';
 import type { Migration } from './types';
 
@@ -180,6 +181,7 @@ export const MIGRATIONS: readonly Migration[] = [
   streamingMessages,
   remoteLifetime,
   integrationMethodOrder,
+  codePlainFolders,
 ];
 
 /** The newest migration id: the `schema.head` of a database this binary has migrated. */

@@ -77,6 +77,8 @@ export function createProjectGit(d: ProjectGitDeps): ProjectGit {
       }
       const { args: own, sandboxed } = policy(settings, i, hooksPath);
       const args = [...carried(machine, settings), ...own];
+      if (cmd === 'init' && !settings.some(({ key }) => key === 'init.defaultbranch'))
+        args.push('init.defaultBranch=main');
       if (i.agent && i.agent.execute !== sandboxed) throw new KodaError('guardrail.denied');
       if (i.transfer) return transfer(d, i, i.transfer, exec, settings, args, sandboxed);
       const content = storedContent(settings, i.argv);

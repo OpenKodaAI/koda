@@ -127,7 +127,7 @@ export function details(
 ): Pick<ProjectService, 'diff' | 'stashList' | 'openInEditor'> {
   return {
     async diff({ worktreeId, path, staged, contextLines = 3 }, { signal }) {
-      const w = c.resolve(worktreeId),
+      const w = c.checkout(worktreeId),
         run = commands(d, w.root, signal);
       const file = await contained(d, w.root, path);
       async function listing(paths: string[]) {
@@ -191,7 +191,7 @@ export function details(
       return finishDiff(d, file, change, data, before, signal);
     },
     stashList({ worktreeId }, { signal }) {
-      return stashes(d, c.resolve(worktreeId), signal);
+      return stashes(d, c.checkout(worktreeId), signal);
     },
     async openInEditor({ worktreeId, path }) {
       const w = c.resolve(worktreeId);

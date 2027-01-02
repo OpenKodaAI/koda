@@ -5,7 +5,7 @@ import type { ProjectPlace } from '../../code';
 import { publishEvent, type WriteTx } from '../../db';
 import type { HostDriver } from '../../hosts';
 import { KodaError } from '../../kernel';
-import type { SecretsApi } from '../../secrets';
+import { isForbiddenFolder, type SecretsApi } from '../../secrets';
 import { rulesOf } from '../../workspace';
 import type { CoveredSigning } from './covered';
 import type { Kernel } from './types';
@@ -152,6 +152,8 @@ export function hostProjectTrust(
     driver(): Promise<HostDriver>;
     /** Whether Koda may work in this folder of the host at all. */
     allowed(path: string): boolean;
+    /** The home folder there. */
+    home(): string;
   },
 ): ProjectPlace['trust'] {
   const { signing, hostId } = deps;
@@ -168,6 +170,10 @@ export function hostProjectTrust(
   }
 
   return {
+    async forbidden(path) {
+      const home = deps.home();
+      return isForbiddenFolder(path, { home, dataDirs: [], api: rulesOf(home) });
+    },
     async preview(path) {
       const { configFiles, reviewHash } = await snapshot(path);
       return { configFiles, configHash: reviewHash };

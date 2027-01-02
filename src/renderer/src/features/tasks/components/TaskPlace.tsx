@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Select } from '@/design-system/primitives';
 import { LOCAL_HOST, useHere, useHosts } from '@/features/hosts';
 import { coreEntityId } from '@/services';
-import { useProjects } from '@/services/code';
+import { projectName, useProjects } from '@/services/code';
 
 const NONE = '-';
 
@@ -40,7 +40,7 @@ export function TaskPlace({ value, onChange }: TaskPlaceProps) {
         { value: NONE, label: t('runOn.noProject'), description: t('thisComputer', here) },
         ...projects.map((project) => ({
           value: project.id,
-          label: `${project.owner}/${project.name}`,
+          label: projectName(project),
           description: hostOf(project.hostId) ?? t('thisComputer', here),
         })),
       ]}

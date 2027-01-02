@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { Agent } from '@/domain';
 import { toast } from '@/design-system/primitives';
 import { legacyEntityId, type TaskView } from '@/services';
-import { useProjects } from '@/services/code';
+import { hasGit, useProjects } from '@/services/code';
 import { AutomationHint } from './AutomationHint';
 import { CreateBranch } from './CreateBranch';
 import { DevBranchRow } from './DevBranchRow';
@@ -27,6 +27,7 @@ export function DevelopmentSection({ task, agentMap }: DevelopmentSectionProps) 
   const repo = task.repoId
     ? projects?.find((project) => project.id === legacyEntityId(task.repoId!))
     : undefined;
+  const plain = repo !== undefined && !hasGit(repo);
   const suggestions = task.linkSuggestions ?? [];
 
   const copyBranch = (name: string) => {
@@ -52,8 +53,8 @@ export function DevelopmentSection({ task, agentMap }: DevelopmentSectionProps) 
       </div>
       {dev?.branch || dev?.pull ? null : (
         <div className="flex min-h-8 items-center gap-2.5 text-sm text-fg-muted">
-          <span className="min-w-0 flex-1 truncate">{t('dev.empty')}</span>
-          <CreateBranch task={task} />
+          <span className="min-w-0 flex-1 truncate">{t(plain ? 'dev.noGit' : 'dev.empty')}</span>
+          {plain ? null : <CreateBranch task={task} />}
         </div>
       )}
       <AutomationHint task={task} />

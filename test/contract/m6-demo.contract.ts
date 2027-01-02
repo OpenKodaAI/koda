@@ -2,8 +2,8 @@ import { afterAll, describe, expect, it, TestRunner } from 'vitest';
 import { LEGS, type ContractBackend } from './transport';
 import { demoIssues, demoReviews, demoPipelines } from './m6-demo';
 import { demoAcp, demoConsent, demoInstalls } from './m6-runtimes';
-import { demoScript, demoProject } from './m6-local';
-import { realCode, realTerminal } from './m6-real';
+import { demoScript, demoProject, plainFolder } from './m6-local';
+import { realCode, realFolder, realTerminal } from './m6-real';
 import { realFeedback } from './m6-feedback';
 import { realAcp } from './m6-acp';
 import { answered, coverageRows, m6, type ContractMeta, type RunCase } from './matrix';
@@ -89,6 +89,7 @@ for (const leg of LEGS) {
         demoProject,
         'empty',
       );
+      demo('L20 AC 46 a folder without Git is a project and can start one', plainFolder, 'empty');
       demo('L20 AC 4 approve the reviewed setup and send selected notes', (b) =>
         demoScript(b.client),
       );
@@ -116,6 +117,10 @@ for (const leg of LEGS) {
       scenario(
         'L20 AC 17 starts the bundled PTY host, echoes input and restarts a terminal through dev attach',
         realTerminal,
+      );
+      scenario(
+        'L20 AC 46 a folder without Git is a project and can start one through dev attach',
+        realFolder,
       );
       scenario(
         'L30 AC 2 and L20 AC 4 exercise local Git, setup scripts, ACP and provider refusals through dev attach',

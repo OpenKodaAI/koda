@@ -9,6 +9,7 @@ import { notes } from './notes';
 import { panel } from './panel';
 import type { ProjectsDeps } from './ports';
 import { profiles } from './profiles';
+import { recognition } from './recognise';
 import { registry } from './registry';
 import { removal } from './removal';
 import { KodaError } from '../../kernel';
@@ -21,14 +22,19 @@ import { monitor } from './watch';
  */
 
 function areaOf(d: ProjectsDeps, c: Catalog, stop: AbortSignal, listeners: Set<() => void>) {
-  const watch = monitor(d, c, stop, listeners);
+  const recognise = recognition(d, c, (id) => watch.renewed(id));
+  const watch = monitor(d, c, stop, listeners, recognise.look);
   function sessionTarget(id: string) {
     const w = c.resolve(id);
     if (!c.trusted(c.row(w.repoId))) throw new KodaError('code.untrusted');
     return w;
   }
+  function gitTarget(id: string) {
+    sessionTarget(id);
+    return c.checkout(id);
+  }
   const service: ProjectService = {
-    ...registry(d, c, watch.forget),
+    ...registry(d, c, watch.forget, recognise),
     ...profiles(d),
     ...notes(d, c),
     ...creation(d, c),
@@ -39,9 +45,10 @@ function areaOf(d: ProjectsDeps, c: Catalog, stop: AbortSignal, listeners: Set<(
     d,
     c,
     watch,
+    recognise,
     service,
     sessionTarget,
-    checkpoints: checkpoints(d, sessionTarget, c.index),
+    checkpoints: checkpoints(d, gitTarget, c.index),
     gitTools: agentGitTools(d, c),
     forgeSource: forgeSource(d, c),
   };
@@ -70,7 +77,7 @@ export function projectAreas(base: ProjectsDeps, stop: AbortSignal) {
   );
   const mainOf = conn
     .prepare<[string, string], string>(
-      'select r.path from worktrees w join repos r on r.id = w.repo_id where r.host_id = ? and w.path = ?',
+      'select r.path from worktrees w join repos r on r.id = w.repo_id where r.host_id = ? and r.git = 1 and w.path = ?',
     )
     .pluck();
   const trustOf = (hostId: string | null) =>

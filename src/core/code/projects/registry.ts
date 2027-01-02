@@ -8,114 +8,50 @@ import { grant, type Catalog } from './catalog';
 import { setRetention, writeSelection } from './retention';
 import { identity } from './profiles';
 import { approvals, preview } from './review';
-import { discovery, location, listed, slug, remoteInfo } from './discovery';
-import { commands, pathsOf } from './shared';
+import { alone, columns, facts, location, listed, remoteInfo } from './discovery';
+import { refuseForbidden, surroundingsOf } from './plain';
+import { recognition, startGit } from './recognise';
+import { endForgeJob, reconcile } from './reconcile';
+import { commands, inGroups, pathsOf } from './shared';
 
-export function limits(tx: WriteTx, id: string) {
-  const rows = tx.conn.prepare('select repo_id from worktrees').pluck().all();
-  if (rows.length >= 200 || rows.filter((v) => v === id).length >= 50)
-    throw new KodaError('worktree.limit');
-}
-/** The rows of the checkouts follow what Git lists. */
-export function reconcile(
-  d: ProjectsDeps,
-  c: Catalog,
-  tx: WriteTx,
-  id: string,
-  actual: Awaited<ReturnType<typeof listed>>,
-) {
-  const r = c.row(id),
-    now = d.clock.now();
-  const known = c.trees(id);
-  for (const t of known) {
-    if (!actual.some((a) => a.path === t.path) && t.state === 'ready' && !c.busy(t.id)) {
-      tx.conn
-        .prepare("update worktrees set state='missing',updated_at=? where id=?")
-        .run(now, t.id);
-      c.feed(tx, id, t.id);
-    }
-  }
-  for (const a of actual) {
-    const existing = known.find((t) => t.path === a.path);
-    if (existing) {
-      if (
-        existing.state === 'missing' ||
-        existing.state === 'failed' ||
-        existing.branch !== a.branch
-      ) {
-        tx.conn
-          .prepare(
-            "update worktrees set state=case when state in ('missing','failed') then 'ready' else state end,branch=?,updated_at=? where id=?",
-          )
-          .run(a.branch, now, existing.id);
-        c.feed(tx, id, existing.id);
-      }
-      continue;
-    }
-    limits(tx, id);
-    const primary = a.path === r.path;
-    const tree = d.ids.next('wtr');
-    const name = primary ? 'primary' : slug(pathsOf(d).basename(a.path)) || 'tree';
-    const taken = tx.conn
-      .prepare('select 1 from worktrees where repo_id=? and name=?')
-      .get(id, name);
-    tx.conn
-      .prepare(
-        "insert into worktrees(id,repo_id,name,path,branch,base_branch,is_primary,origin_kind,state,created_at,updated_at) values(?,?,?,?,?,?,?,?,'ready',?,?)",
-      )
-      .run(
-        tree,
-        id,
-        taken ? tree.toLowerCase() : name,
-        a.path,
-        a.branch,
-        r.default_branch,
-        Number(primary),
-        primary ? 'primary' : 'ref',
-        now,
-        now,
-      );
-    c.feed(tx, id, tree);
-  }
-}
-/** Writes the rows of a repository that is there now. One that is known stays as it is. */
+/** Writes the rows of a folder that is there now. One that is known stays as it is. */
 export async function enrol(
   d: ProjectsDeps,
   c: Catalog,
   root: string,
   { principal, signal, profileId = null }: Enrolment,
 ) {
-  const { format, info, base } = await discovery(d, root, signal);
-  const trees = await listed(d, root, signal);
   const hostId = d.hostId ?? null;
+  // A linked worktree of a project that is here opens that project.
+  const known = d.db.conn
+    .prepare(
+      `select r.id from repos r join worktrees w on w.repo_id = r.id
+        where w.path = ? and r.host_id is ? and (w.is_primary = 1 or w.state <> 'missing')
+        order by w.is_primary desc limit 1`,
+    )
+    .pluck();
+  const existing = () => {
+    const id = known.get(root, hostId);
+    return typeof id === 'string' ? { value: c.repo(id), changeSeq: d.feed.head() } : undefined;
+  };
+  const found = existing();
+  if (found) return found;
+  const actual = await facts(d, root, signal);
+  if (!actual.git) await refuseForbidden(d, root);
   return d.db.write((tx) => {
-    const exists = tx.conn
-      .prepare('select id from repos where path=? and host_id is ?')
-      .pluck()
-      .get(root, hostId);
-    if (typeof exists === 'string') return { value: c.repo(exists), changeSeq: d.feed.head() };
+    const other = existing();
+    if (other) return other;
     const id = d.ids.next('rep'),
       now = d.clock.now();
     tx.conn
       .prepare(
-        'insert into repos(id,host_id,path,name,owner,forge,forge_base_url,forge_project_id,object_format,default_branch,git_profile_id,created_at,updated_at) values(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+        `insert into repos(id,host_id,path,name,owner,forge,forge_base_url,forge_project_id,git,
+           object_format,default_branch,git_profile_id,created_at,updated_at)
+         values(@id,@hostId,@root,@name,@owner,@forge,@forgeBase,@forgeProject,@git,
+           @format,@base,@profileId,@now,@now)`,
       )
-      .run(
-        id,
-        hostId,
-        root,
-        info?.name ?? pathsOf(d).basename(root),
-        info?.owner ?? 'local',
-        info?.forge ?? 'local',
-        info?.base ?? null,
-        info?.project ?? null,
-        format,
-        base ?? trees[0]?.branch,
-        profileId,
-        now,
-        now,
-      );
-    reconcile(d, c, tx, id, trees);
+      .run({ id, hostId, root, profileId, now, ...columns(d, root, actual) });
+    reconcile(d, c, tx, id, actual.trees);
     publishEvent(d, tx, 'repo.added', principal, { repoId: id });
     return { value: c.repo(id), changeSeq: c.feed(tx, id) };
   });
@@ -125,17 +61,12 @@ interface Enrolment {
   signal?: AbortSignal | undefined;
   profileId?: string | null;
 }
-/** The sync job of a project ends with what it read (L20 §4.4, R4667). */
-function endForgeJob(d: ProjectsDeps, tx: WriteTx, repoId: string) {
-  const id = 'forge:' + repoId;
-  const { changes } = tx.conn.prepare('delete from sync_jobs where id=?').run(id);
-  if (changes > 0) publishEvent(d, tx, 'sync_job.changed', 'system', { id });
-}
 type Methods =
   | 'listHosts'
   | 'listRepos'
   | 'getRepo'
   | 'addProject'
+  | 'startGit'
   | 'removeProject'
   | 'updateProject'
   | 'trustProject'
@@ -145,12 +76,20 @@ export function registry(
   d: ProjectsDeps,
   c: Catalog,
   forget: (id: string) => void = () => {},
+  recognise = recognition(d, c),
 ): Pick<ProjectService, Methods> {
   const opened = new Set<string>();
+  const around = surroundingsOf(d);
+  const here = d.db.conn.prepare('select id from repos where host_id is null').pluck();
+  /** A list names a folder as it is now. A folder that does not answer stays as it was. */
+  const lookAtAll = () =>
+    inGroups(here.all() as string[], (id) => recognise.look(id).catch(() => false));
   return {
     ...approvals(d, c),
+    startGit: startGit(d, c, recognise),
     listHosts: () => d.hosts(),
-    listRepos({ limit = 50, cursor }) {
+    async listRepos({ limit = 50, cursor }) {
+      await lookAtAll();
       const ids = d.db.conn
         .prepare('select id from repos where id>? order by id limit ?')
         .pluck()
@@ -163,12 +102,16 @@ export function registry(
     async getRepo({ repoId, preview: review }, { signal, principal }) {
       if (review && principal !== 'local-desktop')
         throw new KodaError('rpc.forbidden', { params: { reason: 'local_only' } });
-      const row = c.row(repoId);
+      c.row(repoId);
       const place = d.hostId === undefined ? undefined : d.place?.(d.hostId);
       if (review) await place?.ready(signal);
       const look = async () => {
+        const row = c.row(repoId);
         if (!d.allowed(row.path) || (await d.workspace.realpath(row.path)) !== row.path) return;
-        if (c.trusted(row) && !opened.has(repoId) && !c.projects.busy(repoId)) {
+        await recognise.look(repoId, signal);
+        recognise.follow(repoId);
+        const { git } = c.row(repoId);
+        if (git && c.trusted(row) && !opened.has(repoId) && !c.projects.busy(repoId)) {
           await c.projects
             .run(repoId, async () => {
               const w = c.primary(repoId);
@@ -178,7 +121,8 @@ export function registry(
             })
             .catch(() => undefined);
         }
-        const trees = (await d.workspace.lstat(row.path)) ? await listed(d, row.path, signal) : [];
+        const there = await d.workspace.lstat(row.path);
+        const trees = !there ? [] : git ? await listed(d, row.path, signal) : alone(row.path);
         d.db.write((tx) => reconcile(d, c, tx, repoId, trees));
       };
       if (!place) await look();
@@ -187,9 +131,13 @@ export function registry(
         await look().catch((error: unknown) => {
           if (review || !isAway(error)) throw error;
         });
+      const row = c.row(repoId);
+      const away = place ? !place.up() : false;
+      const folder = row.git || away ? undefined : await around(row.path);
       return {
         ...c.repo(repoId),
         forgeStatus: d.forge.status(repoId),
+        ...(folder ? { folder } : {}),
         ...(review ? { preview: await preview(d, c, row, signal) } : {}),
       };
     },
@@ -203,13 +151,14 @@ export function registry(
         const r = c.row(id);
         let info: ReturnType<typeof remoteInfo>;
         if (input.remoteName) {
+          const { root } = c.mainCheckout(id);
           d.git.validate(input.remoteName, 'remote');
           info = remoteInfo(
             d,
             (
               await commands(
                 d,
-                c.primary(id).root,
+                root,
                 signal,
               )(['remote', 'get-url', '--end-of-options', input.remoteName])
             ).text,
@@ -269,7 +218,10 @@ export function registry(
           tx.conn.prepare('delete from review_notes where scope glob ?').run('pr:' + repoId + '#*');
           tx.conn.prepare('delete from repos where id=?').run(repoId);
           endForgeJob(d, tx, repoId);
-          tx.afterCommit(() => opened.delete(repoId));
+          tx.afterCommit(() => {
+            opened.delete(repoId);
+            recognise.release(repoId);
+          });
           publishEvent(d, tx, 'repo.removed', principal, { repoId: r.id });
           return { value: { ok: true as const }, changeSeq: c.feed(tx, repoId, undefined, true) };
         }

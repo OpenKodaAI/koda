@@ -112,6 +112,12 @@ disk paths and terminal contents out of shared evidence.
   account can remove the comment, then remove it. Sending the note privately
   to an agent is a separate action and must publish no review.
 
+- **A project without Git (L20 §5.3.1).** On macOS and Windows add a folder with no repository, also one in
+  Documents, in iCloud Drive or OneDrive and on a USB disk. macOS asks for the folder once. Trust it, start a chat
+  there and let it write a file. Run `git init` in a terminal while the project is open: the page turns into
+  Changes and the trust stays. Rename `.git`: it is a folder again. Take the disk out: the project
+  stays what it was. Repeat on an SSH host with a folder that has no repository.
+
 ## Desktop use
 
 These steps extend M7, M8 and M9. The [spike](../research/spikes/desktop-driver-x11.md) says what

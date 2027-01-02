@@ -13,6 +13,7 @@ import { CodeQueryState, MoreRows } from '../shared/CodeQueryState';
 import { CodeFrame } from '../shared/CodeFrame';
 import { ListSkeleton } from '../shared/ListSkeleton';
 import { RepoPanel } from '../shared/RepoPanel';
+import { RepositoryOnly } from '../shared/RepositoryOnly';
 import { PullRow } from './PullRow';
 
 type Filter = PullRequest['state'];
@@ -21,6 +22,14 @@ const FILTERS: Filter[] = ['open', 'draft', 'merged', 'closed'];
 /** `/code/:repoId/pulls` — filterable list of pull requests. */
 export function PullsPage() {
   const { repoId = '' } = useParams();
+  return (
+    <RepositoryOnly repoId={repoId} tab="pulls">
+      <Pulls repoId={repoId} />
+    </RepositoryOnly>
+  );
+}
+
+function Pulls({ repoId }: { repoId: string }) {
   const { t } = useTranslation('code');
   usePageTab({ title: t('tabs.pulls'), icon: <GitPullRequest strokeWidth={1.75} /> });
   const { repo } = useRepo(repoId);

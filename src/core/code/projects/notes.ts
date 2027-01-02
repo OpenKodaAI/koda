@@ -52,7 +52,7 @@ export function notes(
       if (tree) {
         const head = await commands(
           d,
-          c.resolve(tree).root,
+          c.checkout(tree).root,
           signal,
         )(['rev-parse', '--verify', '--quiet', 'HEAD'], { acceptExit: [0, 1] });
         if (!head.exitCode) sha = d.git.oid(head.text, repo.object_format);

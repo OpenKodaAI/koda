@@ -58,7 +58,7 @@
     "write_failed": "Não foi possível salvar a exportação. Verifique a pasta de destino."
   },
   "folder": {
-    "forbidden": "O Koda não tem permissão para usar esta pasta.",
+    "forbidden": "O Koda não trabalha na pasta pessoal inteira, em pastas do sistema, nas pastas internas do Git nem nos próprios dados. Escolha outra pasta.",
     "untrusted": "Confie nesta pasta primeiro."
   },
   "fs": {
@@ -358,7 +358,7 @@
     "index_locked": "Outra operação do Git bloqueou este repositório. Aguarde a conclusão. Se nenhum processo do Git estiver em execução, exclua o arquivo index.lock na pasta .git.",
     "lfs_missing": "Instale o Git LFS antes de enviar esta branch.",
     "network": "O Git não conseguiu acessar o repositório remoto.",
-    "not_a_repository": "Escolha um repositório Git.",
+    "not_a_repository": "Esta pasta não tem um repositório Git que o Koda possa usar.",
     "not_pushed": "Envie esta branch antes de abrir uma pull request.",
     "nothing_staged": "Prepare pelo menos uma alteração antes de fazer o commit.",
     "path_not_changed": "Este arquivo não tem alterações na comparação selecionada.",

@@ -12,6 +12,7 @@ import type {
   WorkflowState,
   Worktree,
 } from '@/domain';
+import { hasGit } from '@/services/code';
 
 export type HomePull = Pick<
   PullRequest,
@@ -146,7 +147,9 @@ export interface CurrentWorktree {
  * The worktree the user is on: the one checked out on `branch` (what the status bar shows), else
  * the first repository's primary worktree.
  */
-export function currentWorktree(repos: Repo[], branch?: string): CurrentWorktree | undefined {
+export function currentWorktree(all: Repo[], branch?: string): CurrentWorktree | undefined {
+  // This is about a branch and its changes, and a folder without Git has none.
+  const repos = all.filter(hasGit);
   if (branch) {
     for (const repo of repos) {
       const worktree = repo.worktrees.find((item) => item.branch === branch);

@@ -64,6 +64,8 @@ export interface Project {
   id: string;
   /** `owner/name`. */
   name: string;
+  /** False for a folder without Git, where nobody can make a branch. */
+  git: boolean;
   defaultBranch: string;
 }
 

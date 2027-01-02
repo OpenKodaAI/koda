@@ -66,6 +66,8 @@ export interface ProjectsDeps extends EventPublisher {
   terminals: Pick<TerminalSessions, 'runScript'>;
   grants: Pick<PathGrants, 'redeem'>;
   trust: {
+    /** The home folder, a system folder and the like: nobody can trust it (L03 §5.13). */
+    forbidden(path: string): Promise<boolean>;
     preview(path: string): Promise<{ configFiles: string[]; configHash: string | null }>;
     current(path: string): string | undefined;
     sign<T>(

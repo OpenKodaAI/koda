@@ -66,7 +66,6 @@ describe.skipIf(process.platform === 'win32')(
       await expect(code.addProject({ hostId: id, path: grant })).rejects.toMatchObject(
         coded('code.path_denied'),
       );
-      await expect(add('~/work')).rejects.toMatchObject(coded('git.not_a_repository'));
       await expect(add('~/.ssh')).rejects.toMatchObject(coded('code.path_denied'));
       symlinkSync(join(home, '.ssh'), join(home, 'link'));
       mkdirSync(join(home, '.ssh'), { recursive: true });

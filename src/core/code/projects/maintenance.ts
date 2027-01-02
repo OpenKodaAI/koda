@@ -72,7 +72,7 @@ export async function maintenance(
 ) {
   const interval = Number.parseInt(String(d.settings.get('git.autoFetch') ?? '15m'), 10);
   const ids = d.db.conn
-    .prepare("select id,last_fetch_at from repos where host_id is ? and trust='trusted'")
+    .prepare("select id,last_fetch_at from repos where host_id is ? and trust='trusted' and git=1")
     .all(d.hostId ?? null) as { id: string; last_fetch_at: number | null }[];
   for (const { id, last_fetch_at } of ids) {
     if (signal.aborted) return;

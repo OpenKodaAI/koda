@@ -50,8 +50,13 @@ export function gitDir(main: string, root: string): string | null {
 }
 
 /** A path in a restored database cannot by itself become a trusted execution directory. */
-export function verifyLocal(main: string, root: string, primary: boolean) {
+export function verifyLocal(
+  main: string,
+  root: string,
+  { primary, git }: { primary: boolean; git: boolean },
+) {
   try {
+    if (!git) return primary && main === root && lstatSync(root).isDirectory();
     const common = join(main, '.git');
     if (!lstatSync(common).isDirectory() || realpathSync.native(common) !== common) return false;
     if (primary) return main === root;

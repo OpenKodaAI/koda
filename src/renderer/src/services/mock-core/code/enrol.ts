@@ -26,9 +26,13 @@ export function cloneInfo(raw: string): Named {
   return { owner, name, host };
 }
 
-function review(realpath: string, files: { name: string; bytes: Uint8Array }[]): Review {
-  const file = files.find((f) => f.name === '.koda/worktree.json');
-  const row: Review = { realpath, setup: [], archive: [], approved: new Set() };
+const inside = (files: Place['files']) =>
+  files.flatMap(({ name }) => /^([^/]+)\/\.git\//.exec(name)?.[1] ?? []);
+
+function review({ realpath, files, git }: Place): Review {
+  const file = git && files.find((f) => f.name === '.koda/worktree.json');
+  const contains = git ? [] : [...new Set(inside(files))].sort();
+  const row: Review = { realpath, setup: [], archive: [], approved: new Set(), contains };
   if (!file) return row;
   try {
     const config: unknown = JSON.parse(new TextDecoder().decode(file.bytes));
@@ -55,11 +59,14 @@ export interface Place {
   /** The name of the folder. */
   folder: string;
   files: { name: string; bytes: Uint8Array }[];
+  /** False for a folder without a Git repository. */
+  git: boolean;
 }
 
 /** A new project with one checkout. The same folder of the same computer gives the project it has. */
 export function enrol(ctx: MockContext, named: Named, place: Place) {
-  const { hostId, realpath, folder, files } = place;
+  const { hostId, realpath, folder, files, git } = place;
+  const branch = git ? 'main' : 'HEAD';
   const code = ctx.state.code;
   for (const [id, row] of code.reviews)
     if (row.realpath === realpath && code.repos.get(id)?.hostId === hostId)
@@ -75,8 +82,8 @@ export function enrol(ctx: MockContext, named: Named, place: Place) {
     displayPath: '…/' + folder,
     added: 0,
     removed: 0,
-    branch: 'main',
-    baseBranch: 'main',
+    branch,
+    baseBranch: branch,
     sessionIds: [],
     status: 'idle',
     setupState: 'none',
@@ -86,15 +93,16 @@ export function enrol(ctx: MockContext, named: Named, place: Place) {
     ...named,
     id: repoId,
     hostId,
-    defaultBranch: 'main',
+    defaultBranch: branch,
     remoteName: 'origin',
     objectFormat: 'sha1',
     trust: 'untrusted',
     worktrees: [tree],
+    ...(git ? {} : { git }),
   };
   const panel = cleanPanel();
   for (const { name: path, bytes } of files) {
-    if (path.startsWith('.git/') || path === '.koda/worktree.json') continue;
+    if (/^(?:[^/]+\/)*\.git\//.test(path) || path === '.koda/worktree.json') continue;
     if (!path || path.length > 4096 || path.includes('\0')) fail('code.path_denied');
     safePath(path);
     const binary = bytes.includes(0);
@@ -116,7 +124,7 @@ export function enrol(ctx: MockContext, named: Named, place: Place) {
       hunks: binary ? [] : [{ header: '@@ -0,0 +1,' + lines.length + ' @@', lines }],
     });
   }
-  code.reviews.set(repoId, review(realpath, files));
+  code.reviews.set(repoId, review(place));
   code.panels.set(tree.id, panel);
   code.repos.set(repoId, r);
   ctx.state.worktrees.set(tree.id, tree.id);

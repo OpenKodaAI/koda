@@ -58,6 +58,32 @@ function setup() {
 }
 
 describe('Git checkpoints and writer ownership', () => {
+  it('ADR 0212: a run in a folder without Git takes no snapshot, and none later either', async () => {
+    const s = setup();
+    s.flags.git = false;
+    await s.turn('first');
+    const { runId } = h.send(s.conversationId, 'second');
+    await s.git.begin(runId, signal);
+    s.git.leave(runId);
+    h.db.write((tx) =>
+      tx.conn
+        .prepare(
+          `INSERT INTO steps(id,run_id,session_id,ord,kind,status,created_at)
+           SELECT ?,id,session_id,0,'model','done',0 FROM runs WHERE id=?`,
+        )
+        .run(h.ids.next('stp'), runId),
+    );
+    // Somebody ran `git init` while the run waited.
+    s.flags.git = true;
+    await s.git.begin(runId, signal);
+    h.core.transitions.apply(runId, 'final', 'system');
+    s.git.leave(runId);
+    await s.git.drain();
+    expect(s.snapshots).toEqual([]);
+    expect(h.db.conn.prepare('SELECT kind FROM checkpoints').all()).toEqual([]);
+    await s.turn('third');
+    expect(s.snapshots).toEqual(['run-start', 'run-end']);
+  });
   it('L06 AC 21: records one start across reentry and keeps the last end tree through the rewind commit', async () => {
     const s = setup();
     const first = h.send(s.conversationId, 'first');

@@ -153,3 +153,24 @@ it('L20 AC 25: stale configuration refreshes its preview once without confirming
   await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
   expect(calls).toMatchObject([{ repoId: summary.id, gitConfigHash: preview.gitConfigHash }]);
 });
+
+it('R5882: the review of a folder in a repository says whose Git settings count there', async () => {
+  peer = codePeer({});
+  const plain = { ...exampleRepo, git: false, trust: 'untrusted' } as const;
+  const show = (inside?: string) => (
+    <DataLayerProvider layer={peer.layer}>
+      <ProjectReview
+        repo={{
+          ...plain,
+          folder: { ...(inside ? { inside } : {}), contains: [], canStartGit: false },
+        }}
+        preview={preview}
+        refresh={vi.fn()}
+      />
+    </DataLayerProvider>
+  );
+  const view = render(show('monorepo'));
+  expect(screen.getByText('folder.insideReview')).toBeTruthy();
+  view.rerender(show());
+  expect(screen.queryByText('folder.insideReview')).toBeNull();
+});

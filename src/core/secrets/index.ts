@@ -6,6 +6,7 @@
  */
 export { open as openSealed, seal, type RandomBytes, type Sealed } from './crypto';
 export { inspectDrop } from './path-grants';
+export { isForbiddenFolder } from './folder-paths';
 export { prepareBootSeal } from './row-mac/replacement';
 export { createCoveredSanitizer } from './row-mac/sanitizer';
 export {

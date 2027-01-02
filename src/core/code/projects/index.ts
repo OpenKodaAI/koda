@@ -45,7 +45,8 @@ export function createProjects(d: ProjectsDeps) {
     scriptTarget: (id) => byTree(id).c.resolve(id, true),
     sessionTarget,
     async authorizeSession(id, signal) {
-      const { c } = byTree(id);
+      const { c, recognise } = byTree(id);
+      await recognise.look(c.tree(id).repo_id, signal);
       const checkout = sessionTarget(id);
       const expected = grant(c.row(checkout.repoId));
       const review = await c.reviewed(checkout, signal);
@@ -128,6 +129,7 @@ export function createProjects(d: ProjectsDeps) {
       stopDefaults();
       stop.abort();
       await cancel?.();
+      for (const { recognise } of areas.all()) recognise.close();
       await Promise.all(areas.all().map(({ watch }) => watch.close()));
     },
   };

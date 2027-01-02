@@ -12,6 +12,7 @@ import { profileHandlers } from './profiles';
 import { terminalHandlers } from './terminals';
 import { panelHandlers } from './panel';
 import { noteHandlers } from './notes';
+import { refusePlain } from './plain';
 import type { Handlers } from './shared';
 
 import { listHandlers } from '../forge/lists';
@@ -39,16 +40,16 @@ const handlers = {
 
 type Served = keyof typeof handlers;
 const paths = Object.keys(handlers) as Served[];
-export const codeVersions = Object.fromEntries(paths.map((path) => [path, '0.7'])) as Record<
-  Served,
-  '0.7'
->;
+export const codeVersions = Object.fromEntries(
+  paths.map((path) => [path, path === 'code.startGit' ? '0.12' : '0.7']),
+) as Record<Served, '0.7' | '0.12'>;
 export const codeHandlers: MockHandlers = Object.fromEntries(
   paths.map((path) => {
     const handle = handlers[path] as MockHandler;
     if (path === 'providers.subscriptionOptions') return [path, handle];
     const meta = codeMeta[path];
     const run: MockHandler = (input, ctx) => {
+      refusePlain(path, input, ctx);
       const key = optionalKey(input);
       if (!key || meta.kind !== 'command' || meta.sensitive) return handle(input, ctx);
       return ctx.kernel.writeOnce(ctx.clientId + '\0' + key, queryKey(path, input), () =>

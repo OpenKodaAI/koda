@@ -4,10 +4,10 @@
     "secrets.cancelRequested",
     "settings.set",
     "secrets.submitRequested",
+    "conversations.create",
     "conversations.update",
     "app.revealPath",
     "approvals.answer",
-    "conversations.create",
     "guardrails.setBudget",
     "runs.retry",
     "secrets.createForm"

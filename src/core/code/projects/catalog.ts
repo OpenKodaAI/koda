@@ -2,69 +2,15 @@ import { verifyLocal } from './membership';
 import { assertBinding } from '../git';
 import { activity } from './activity';
 import { realpathSync } from 'node:fs';
-import {
-  RepoSchema,
-  WorktreeSchema,
-  type RepoView,
-  type WorktreeView,
-} from '@koda/contracts/entities/code';
+import { RepoSchema, WorktreeSchema } from '@koda/contracts/entities/code';
 import { KodaError } from '../../kernel';
 import type { WriteTx } from '../../db';
 import type { WorkingCopy } from '../ports';
+import { nothingToReview, plainReview } from './plain';
 import type { ProjectsDeps } from './ports';
-import { exclusive, hash, pathsOf } from './shared';
-export type Repo = {
-  id: RepoView['id'];
-  path: string;
-  host_id: string | null;
-  name: string;
-  owner: string;
-  forge: RepoView['host'];
-  forge_base_url: string | null;
-  default_branch: string;
-  remote_name: string;
-  object_format: RepoView['objectFormat'];
-  git_profile_id: string | null;
-  reviewer_agent_id: string | null;
-  ci_agent_id: string | null;
-  trust: RepoView['trust'];
-  git_config_hash: string | null;
-  git_review: string | null;
-  setup_script_hash_ok: string | null;
-  archive_script_hash_ok: string | null;
-};
-export type Tree = {
-  id: WorktreeView['id'];
-  name: string;
-  path: string;
-  branch: string;
-  repo_id: RepoView['id'];
-  base_branch: string;
-  is_primary: number;
-  keep_after_merge: number;
-  cleanup_resumed_at: number | null;
-  added: number;
-  removed: number;
-  state: WorktreeView['state'];
-  setup_state: WorktreeView['setupState'];
-  origin_pull_number: number | null;
-  origin_pull_head: WorktreeView['originPullHead'] | null;
-  status_cache: WorktreeView['status'];
-  created_at: number;
-  updated_at: number;
-};
-export function grant(r: Repo) {
-  return hash([
-    'project',
-    ...(r.host_id === null ? [] : ['host', r.host_id]),
-    r.id,
-    r.path,
-    r.git_config_hash,
-    r.setup_script_hash_ok,
-    r.archive_script_hash_ok,
-    ...(r.git_review === null ? [] : [r.git_review]),
-  ]);
-}
+import { grant, type Repo, type Tree } from './rows';
+import { exclusive, pathsOf } from './shared';
+export { grant, type Repo, type Tree } from './rows';
 /** One set for all computers, since the rows are here. */
 export const projectLocks = () => ({
   writers: exclusive(),
@@ -158,6 +104,7 @@ export function catalog(
       reviewerAgentId: r.reviewer_agent_id ?? undefined,
       ciAgentId: r.ci_agent_id ?? undefined,
       trust: trusted(r) ? 'trusted' : 'untrusted',
+      ...(r.git ? {} : { git: false }),
     });
   }
   function resolve(id: string, script: boolean | 'copy' = false): WorkingCopy {
@@ -181,16 +128,24 @@ export function catalog(
           throw new KodaError('code.path_denied');
         }
     }
-    if (d.workspace.target.kind === 'local' && !verifyLocal(r.path, t.path, !!t.is_primary))
+    const is = { primary: !!t.is_primary, git: !!r.git };
+    if (d.workspace.target.kind === 'local' && !verifyLocal(r.path, t.path, is))
       throw new KodaError('code.path_denied');
     return {
       repoId: r.id,
       root: t.path,
       mainRoot: r.path,
+      git: is.git,
       hostId: r.host_id,
       worktreeId: id,
       format: r.object_format,
     };
+  }
+  /** A checkout for something that only Git can do. */
+  function checkout(id: string) {
+    const w = resolve(id);
+    if (!w.git) throw new KodaError('git.not_a_repository');
+    return w;
   }
   function primary(repoId: string) {
     const t = trees(repoId).find((t) => t.is_primary);
@@ -200,13 +155,18 @@ export function catalog(
     }
     return resolve(t.id);
   }
+  const mainCheckout = (repoId: string) => checkout(primary(repoId).worktreeId);
   async function reviewed(w: WorkingCopy, signal = new AbortController().signal) {
     const r = row(w.repoId);
     if (!trusted(r) || !r.git_config_hash) throw new KodaError('code.untrusted');
-    const current = await d.git.inspect(w.root, signal);
+    const current = w.git
+      ? await d.git.inspect(w.root, signal)
+      : await plainReview(d, w.root, 'code.git_config_changed');
     const fresh = row(r.id);
     if (!trusted(fresh) || grant(fresh) !== grant(r)) throw new KodaError('code.untrusted');
-    if (current.gitConfigHash !== r.git_config_hash) throw new KodaError('code.git_config_changed');
+    // A folder without a `.git` brings nothing that Git runs, so there is nothing to read again.
+    if (w.git && current.gitConfigHash !== r.git_config_hash && !nothingToReview(r, current))
+      throw new KodaError('code.git_config_changed');
     return current;
   }
   async function authority(w: WorkingCopy, signal?: AbortSignal) {
@@ -233,7 +193,9 @@ export function catalog(
     treeView,
     repo,
     resolve,
+    checkout,
     primary,
+    mainCheckout,
     authority,
     reviewed,
     trusted,

@@ -16,12 +16,16 @@ async function ready(ctx: MockContext, hostId: string): Promise<MockHost> {
   return host;
 }
 
+/** The folders of a host here that are no repository. */
+const PLAIN = new Set(['Documents', 'Downloads']);
+
 function place(host: MockHost, path: string) {
   const home = host.capabilities?.folders?.home ?? '/home/dev';
   const realpath = path.replace(/^~/, home).replace(/(.)[\\/]+$/, '$1');
   const folder = realpath.split(/[\\/]/).at(-1) ?? '';
   if (!folder || /^[A-Za-z]:$/.test(folder)) fail('code.path_denied');
-  return { hostId: host.id, realpath, folder, files: [] };
+  if (realpath === home) fail('folder.forbidden');
+  return { hostId: host.id, realpath, folder, files: [], git: !PLAIN.has(folder) };
 }
 
 /** `code.addProject` for a folder that is on a host. */

@@ -535,7 +535,8 @@
     "remove": "Esquecer projeto",
     "removeHint": "Remover {{name}} do Koda? Todos os arquivos ficam no disco.",
     "moreWorktrees_one": "Mais {{count}} worktree",
-    "moreWorktrees_other": "Mais {{count}} worktrees"
+    "moreWorktrees_other": "Mais {{count}} worktrees",
+    "any": "Qualquer pasta serve, com ou sem um repositório Git."
   },
   "trees": {
     "keep": "Manter worktree após o merge",
@@ -585,5 +586,18 @@
     "rate-limited": "Limite de requisições atingido",
     "reset": "Renova em {{time}}",
     "connect": "Gerenciar contas"
+  },
+  "folder": {
+    "label": "Pasta",
+    "title": "Este projeto é uma pasta",
+    "without": "Agentes e terminais trabalham nela. Ela não tem um repositório Git, então não há alterações, branches nem pull requests para mostrar.",
+    "inside": "Agentes e terminais trabalham nela. Ela faz parte do repositório Git {{name}}. Adicione-o como projeto para ver as alterações.",
+    "contains": "Agentes e terminais trabalham nela. Há repositórios Git dentro dela: {{names}}. Adicione um como projeto para ver as alterações.",
+    "startGit": "Iniciar um repositório Git",
+    "startChat": "Iniciar um chat aqui",
+    "chooseAgent": "Agente",
+    "review": "Os agentes vão ler e mudar os arquivos desta pasta. Eles vão seguir as instruções que estão nela, como o AGENTS.md.",
+    "undo": "Esta pasta não tem um repositório Git próprio. O Koda consegue desfazer o que as ferramentas de arquivo dele mudam. Ele não consegue desfazer o que um comando ou uma CLI de agente, como o Claude Code, muda.",
+    "insideReview": "Ela faz parte do repositório Git {{name}}. Os comandos Git que os agentes executam aqui seguem as configurações e os hooks desse repositório, que não aparecem aqui. Adicione {{name}} como projeto para revisá-los."
   }
 }

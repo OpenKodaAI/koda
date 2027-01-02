@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 import type { ProjectAccess, SessionCheckout } from '../../code';
 import { isKodaError, KodaError } from '../../kernel';
 import type { EngineCtx } from '../runs/context';
-import { countSlots } from '../scheduler/slots';
+import { countSlots, writerOf } from '../scheduler/slots';
 import type { RewindInput } from '../sessions/rewind';
 import { gitStore, type GitRun } from './git-store';
 
@@ -34,6 +34,11 @@ export interface RunGitSessions {
     input: RewindInput,
     commit: (paths: string[], skipped: string[]) => T,
   ): Promise<T>;
+  /** Whether a checkpoint of Git holds the files of one of these runs. */
+  holds(worktreeId: string, runs: string[]): boolean;
+  /** Nobody else writes in the checkout until the task is done. `conversation.busy` when one does. */
+  alone<T>(worktreeId: string, task: () => Promise<T>): Promise<T>;
+  /** Without Git there is nothing to copy, so the new conversation works in the same folder. */
   fork<T>(worktreeId: string, messageId: string, create: (newTree: string) => T): Promise<T>;
 }
 
@@ -84,7 +89,9 @@ export function createGitSessions(ctx: EngineCtx, projects: () => Checkout): Run
   async function prepare(run: GitRun, signal: AbortSignal) {
     const grant = await projects().authorizeSession(run.worktreeId, signal);
     signal.throwIfAborted();
-    if (run.mode !== 'plan' && !store.resumed(run)) {
+    // A project without Git has no snapshot. The file tools keep what they change (L06 §5.13).
+    const starts = grant.git && run.mode !== 'plan' && !store.beganWithoutGit(run);
+    if (starts && !store.resumed(run)) {
       const snapshot = await capture(run, 'run-start', signal);
       signal.throwIfAborted();
       if (!grant.valid()) throw new KodaError('code.untrusted');
@@ -136,31 +143,36 @@ export function createGitSessions(ctx: EngineCtx, projects: () => Checkout): Run
     finishing.set(tree, task);
   }
 
-  async function restore<T>(
+  function restore<T>(
     tree: string,
     runs: string[],
     input: RewindInput,
     commit: (paths: string[], skipped: string[]) => T,
   ) {
+    return alone(tree, async () => {
+      const p = projects();
+      const { ref, from, to, skipped } = store.restoreRange(tree, runs, input.toMessageId);
+      const paths = await p.changedPaths(tree, from, to);
+      const restored = await p.restoreCheckpoint(tree, ref, {
+        paths,
+        endTreeSha: to,
+        force: input.force === true,
+        ...(input.expectedConflictDigest !== undefined
+          ? { expectedConflictDigest: input.expectedConflictDigest }
+          : {}),
+      });
+      return commit(restored, skipped);
+    });
+  }
+
+  async function alone<T>(tree: string, task: () => Promise<T>) {
     await finishing.get(tree);
-    if (busy(tree) || countSlots(ctx.db).writers.has(tree))
+    const slots = countSlots(ctx.db);
+    if (slots.places(tree).some(busy) || writerOf(slots, tree))
       throw new KodaError('conversation.busy');
     restoring.add(tree);
     try {
-      const p = projects();
-      return await p.withWriter(tree, async () => {
-        const { ref, from, to, skipped } = store.restoreRange(tree, runs, input.toMessageId);
-        const paths = await p.changedPaths(tree, from, to);
-        const restored = await p.restoreCheckpoint(tree, ref, {
-          paths,
-          endTreeSha: to,
-          force: input.force === true,
-          ...(input.expectedConflictDigest !== undefined
-            ? { expectedConflictDigest: input.expectedConflictDigest }
-            : {}),
-        });
-        return commit(restored, skipped);
-      });
+      return await projects().withWriter(tree, task);
     } finally {
       restoring.delete(tree);
       if (ctx.db.conn.open) ctx.poke();
@@ -170,6 +182,7 @@ export function createGitSessions(ctx: EngineCtx, projects: () => Checkout): Run
   async function fork<T>(tree: string, messageId: string, create: (newTree: string) => T) {
     await finishing.get(tree);
     const p = projects();
+    if (!p.sessionTarget(tree).git) return create(tree);
     const point = store.forkSource(tree, messageId);
     const invalid = () => new KodaError('fork.invalid_point', { params: { messageId } });
     function checkout(id: string) {
@@ -220,6 +233,8 @@ export function createGitSessions(ctx: EngineCtx, projects: () => Checkout): Run
       return { worktreeId, repoId, remoteHosts };
     },
     restore,
+    holds: store.holds,
+    alone,
     fork,
     async drain() {
       await Promise.all(finishing.values());
