@@ -359,7 +359,9 @@ url, mirrorUrl, size, sha256 }` per platform in the build manifest (`browserBuil
     this list would hold. So after each launch and before the first page of an agent the browser loads
     `http://koda-<random>.invalid/`. Only the listener of this context can answer it, once, and it
     never asks the network. Without that answer the browser is closed and the start fails with
-    `browser.page_failed` (reason `proxy`), whose text tells the person about the policy.
+    `browser.page_failed` (reason `proxy`), whose text tells the person about the policy. Silence is no
+    sign of a policy: when nothing came within 30 s, or the browser ended, the browser is closed as well,
+    but the reason is `launch`, and the agent may try once more.
   - WebRTC (edge4#17): the browser is launched with
     `--force-webrtc-ip-handling-policy=disable_non_proxied_udp` and
     `--webrtc-ip-handling-policy=disable_non_proxied_udp`; for the `chrome` and `msedge` channels,

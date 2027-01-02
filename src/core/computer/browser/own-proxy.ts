@@ -2,7 +2,8 @@ import type { BrowserContext } from 'playwright-core';
 import type { BrowserListener } from '../../egress-proxy';
 import { pageFailed } from './errors';
 
-const PROOF_MS = 10_000;
+/** As long as any page may take. A busy computer needed more than ten seconds for this one. */
+const PROOF_MS = 30_000;
 
 /**
  * Whether the browser really goes out through the listener of Koda (R5224). A policy of the computer
@@ -16,13 +17,17 @@ export async function usesListener(
 ): Promise<void> {
   const { url, answer, asked } = listener.proof();
   const page = await context.newPage();
+  let late = false;
   const said = await page
     .goto(url, { timeout: PROOF_MS })
     .then((response) => response?.text())
-    .catch(() => undefined);
+    .catch((error: unknown) => {
+      late = error instanceof Error && error.name === 'TimeoutError';
+      return undefined;
+    });
   const lost = page.isClosed();
   await page.close().catch(() => undefined);
   if (said === answer) return;
-  // It came here, or the browser ended: that is no word about another proxy.
-  throw pageFailed(asked() || lost ? 'launch' : 'proxy');
+  // It came here, the browser ended, or nothing happened at all: that is no word about another proxy.
+  throw pageFailed(asked() || lost || late ? 'launch' : 'proxy');
 }

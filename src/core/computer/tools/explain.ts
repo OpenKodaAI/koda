@@ -39,6 +39,7 @@ const REASONS: Readonly<Record<string, string>> = {
   certificate: 'The certificate of the site is not valid.',
   connection: 'The site did not answer.',
   dns: 'There is no site with this name.',
+  launch: 'The browser did not start as it should. Try once more, then tell the person.',
   proxy:
     'A policy of this computer sends the browser through another proxy, so Koda does not use it. Tell the person. Do not try again.',
   download: 'The address is a file. Use browser_download on a link to it.',
