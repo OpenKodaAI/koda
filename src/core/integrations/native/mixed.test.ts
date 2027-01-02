@@ -1,9 +1,9 @@
 import { it, expect } from 'vitest';
 import { fixture, github } from './fixture';
-it.each(['eu', 'au'])(
+it.each(['us', 'eu', 'au'])(
   'L16 AC 27: Intercom %s stays in-region for profile, search and replies',
   async (region) => {
-    const ctx = { ...github, integrationId: 'intercom', region, methodIndex: 2 };
+    const ctx = { ...github, integrationId: 'intercom', region, methodIndex: 1 };
     const { native, requests, policies } = fixture([
       Response.json({ id: '1', name: 'A', email: 'a@b.example' }),
       Response.json({ conversations: [{ id: '3', state: 'open', extra: github.token }] }),
@@ -19,7 +19,7 @@ it.each(['eu', 'au'])(
       body: 'Hello',
     });
     expect(result.data).toEqual({ id: '3' });
-    const root = 'https://api.' + region + '.intercom.io';
+    const root = 'https://api.' + (region === 'us' ? '' : region + '.') + 'intercom.io';
     expect(requests.map((r) => [r.method, r.url])).toEqual([
       ['GET', root + '/me'],
       ['POST', root + '/conversations/search'],
@@ -37,7 +37,7 @@ it.each(['eu', 'au'])(
       'write',
       'send',
     ]);
-    await expect(native.identity({ ...ctx, region: 'us' })).rejects.toMatchObject({
+    await expect(native.identity({ ...ctx, region: 'elsewhere' })).rejects.toMatchObject({
       code: 'integrations.host_not_allowed',
     });
   },

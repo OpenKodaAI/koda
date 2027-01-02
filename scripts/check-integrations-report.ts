@@ -19,6 +19,7 @@ const method = z.object({
   type: z.string(),
   issuer: z.string().optional(),
   clientId: z.string().optional(),
+  registration: z.literal('cimd').optional(),
 });
 const entry = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -34,7 +35,7 @@ const source = readFileSync(
   'utf8',
 ).replaceAll('\r\n', '\n');
 // Updating the allowlist requires reviewing every new outbound target independently.
-z.literal('30a8ac5aeaf773d10d83cc3d8623f0900e06721fa7c1d0e7bfabf3003abfac21').parse(
+z.literal('d457fb183bc4dc573b76872228b5553408f9bfe66837f2255f8a54ac33161112').parse(
   createHash('sha256').update(source).digest('hex'),
 );
 const { checked, observations } = snapshot.parse(JSON.parse(source));
@@ -140,7 +141,10 @@ function publicIssuer(expectedIssuer: string | undefined, passed: Probe[]) {
     Array.isArray(issuer.code_challenge_methods_supported) &&
     issuer.code_challenge_methods_supported.includes('S256') &&
     Array.isArray(issuer.token_endpoint_auth_methods_supported) &&
-    issuer.token_endpoint_auth_methods_supported.includes('none'),
+    // A vendor may issue a secret with the registration, as Supabase and Hugging Face do.
+    issuer.token_endpoint_auth_methods_supported.some((name) =>
+      ['none', 'client_secret_basic', 'client_secret_post'].includes(name),
+    ),
   );
 }
 
@@ -153,7 +157,7 @@ function publicPath(row: Entry, passed: Probe[], changes: Set<string>) {
   );
   const eligible = row.auth.map((auth) => {
     if (auth.type === 'oauth-mcp') {
-      if (!bound(row, passed)) return false;
+      if (auth.registration === 'cimd' || !bound(row, passed)) return false;
       return publicIssuer(auth.issuer, passed);
     }
     if (auth.type !== 'token') return false;

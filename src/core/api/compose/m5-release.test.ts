@@ -19,9 +19,10 @@ it('L16 AC 14: a reviewed fallback reaches the desktop without reordering stored
   const api = createInProcessClient(t.core).integrations;
   const methods = await api.connectMethods({ id: 'linear', mode: { kind: 'new' } });
   expect(methods).toMatchObject([
-    { type: 'oauth-mcp', available: true, reason: { key: 'integrations.unverified_notice' } },
+    { type: 'oauth-mcp', available: true },
     { type: 'token', available: true, preferred: true },
   ]);
+  expect(methods.some((method) => 'reason' in method)).toBe(false);
   expect((await api.get({ id: 'linear' })).methods).toEqual(methods);
   expect(t.core.db.conn.prepare('select count(*) from integration_accounts').pluck().get()).toBe(0);
 });

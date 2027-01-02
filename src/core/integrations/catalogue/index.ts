@@ -7,6 +7,8 @@ import {
 import { KodaError } from '../../kernel';
 import bundled from '../../../../resources/catalogue/integrations.json';
 import type { IntegrationCataloguePort } from '../ports';
+import { regionChoices } from '@koda/contracts/integration-fields';
+import { withClients } from './clients';
 import { validateCatalogue } from './validate';
 import { methodsFor } from './methods';
 import type { IntegrationCatalogueDeps } from './ports';
@@ -15,7 +17,10 @@ export type * from './ports';
 export function createIntegrationCatalogue(
   deps: IntegrationCatalogueDeps = {},
 ): IntegrationCataloguePort {
-  const entries = validateCatalogue(deps.source === undefined ? bundled : deps.source);
+  const entries = withClients(
+    validateCatalogue(deps.source === undefined ? bundled : deps.source),
+    deps.clients ?? {},
+  );
   const rows = new Map(entries.map((row) => [row.id, row]));
   function get(id: string) {
     const row = rows.get(id);
@@ -50,7 +55,7 @@ export function integrationViews(
       available: row.delivery <= delivery || catalogue.ready?.has(row.id) === true,
       delivery: row.delivery === 'm5' ? 'M5' : row.delivery === 'm6' ? 'M6' : 'M7',
       verification: row.verification ?? 'unverified',
-      regions: row.regions?.map(({ id, label }) => ({ id, label })),
+      regions: regionChoices(row),
       scopes: row.scopes.map(({ id, label, description, risky, defaultEnabled }) => ({
         id,
         label,
@@ -64,5 +69,6 @@ export function integrationViews(
   if (!result.success) throw new KodaError('core.invalid_config');
   return result.data;
 }
+export { readClients } from './clients';
 export { READY_CONNECTORS } from './ready';
 export { reviewRegistration } from './registration';

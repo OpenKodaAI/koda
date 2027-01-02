@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { join } from 'node:path';
 import type { IntegrationsService, McpService } from '@koda/contracts/rpc/connection-service';
 import {
   accountBinding,
@@ -10,6 +11,7 @@ import {
   createNativeConnectors,
   createPostgres,
   READY_CONNECTORS,
+  readClients,
   type IntegrationHostLink,
 } from '../../integrations';
 import {
@@ -100,6 +102,9 @@ export function buildConnections(
   const catalogue = createIntegrationCatalogue({
     delivery: 'm6',
     ready: READY_CONNECTORS,
+    clients: readClients(join(k.config.dataDir, 'oauth-clients.json'), (error) =>
+      k.logger.warn('integrations.clients_ignored', { code: error.code }),
+    ),
     cliAvailable: cli.cliAvailable,
   });
   const authorization = buildMcpAuth(k, {

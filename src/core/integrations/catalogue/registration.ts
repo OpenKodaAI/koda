@@ -11,12 +11,14 @@ const metadata = z.object({
 });
 
 type Registration = 'dcr' | 'cimd' | 'registered';
+/** How a client that the vendor registered may show itself: in the open, or with the secret it got. */
+const registrable = new Set(['none', 'client_secret_basic', 'client_secret_post']);
 function supports(info: z.infer<typeof metadata>, registration: Registration) {
   if (registration === 'registered') return true;
-  if (!info.token_endpoint_auth_methods_supported?.includes('none')) return false;
-  return registration === 'dcr'
-    ? !!info.registration_endpoint
-    : !!info.client_id_metadata_document_supported;
+  const methods = info.token_endpoint_auth_methods_supported;
+  if (registration === 'dcr')
+    return !!info.registration_endpoint && !!methods?.some((method) => registrable.has(method));
+  return !!methods?.includes('none') && !!info.client_id_metadata_document_supported;
 }
 
 export function reviewRegistration(

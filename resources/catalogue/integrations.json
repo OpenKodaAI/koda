@@ -147,10 +147,22 @@
         },
         {
           "type": "device",
-          "guideUrl": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+          "guideUrl": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
           "deviceUrl": "https://github.com/login/device/code",
           "tokenUrl": "https://github.com/login/oauth/access_token",
-          "scopes": ["repo", "read:org", "workflow", "user:email"]
+          "scopes": ["repo", "read:org", "workflow", "user:email"],
+          "setup": [
+            {
+              "text": "github.create",
+              "link": "https://github.com/settings/applications/new"
+            },
+            {
+              "text": "github.device"
+            },
+            {
+              "text": "github.copy"
+            }
+          ]
         },
         {
           "type": "token",
@@ -362,11 +374,24 @@
         },
         {
           "type": "device",
-          "guideUrl": "https://docs.gitlab.com/api/oauth2/",
+          "guideUrl": "https://docs.gitlab.com/integration/oauth_provider/",
           "deviceUrl": "https://gitlab.com/oauth/authorize_device",
           "tokenUrl": "https://gitlab.com/oauth/token",
           "scopes": ["api", "read_user"],
-          "revokeUrl": "https://gitlab.com/oauth/revoke"
+          "revokeUrl": "https://gitlab.com/oauth/revoke",
+          "setup": [
+            {
+              "text": "gitlab.create",
+              "link": "https://gitlab.com/-/user_settings/applications"
+            },
+            {
+              "text": "gitlab.scopes",
+              "copy": "scopes"
+            },
+            {
+              "text": "gitlab.copy"
+            }
+          ]
         },
         {
           "type": "token",
@@ -859,13 +884,27 @@
       "auth": [
         {
           "type": "byo-oauth",
-          "guideUrl": "https://docs.slack.dev/ai/slack-mcp-server/",
-          "confidential": true,
+          "guideUrl": "https://docs.slack.dev/authentication/using-pkce/",
+          "confidential": false,
           "issuer": "https://mcp.slack.com",
           "authorizeUrl": "https://slack.com/oauth/v2_user/authorize",
           "tokenUrl": "https://slack.com/api/oauth.v2.user.access",
           "scopes": ["channels:read", "channels:history", "groups:history"],
-          "manifest": "{\"display_information\": {\"name\": \"Koda\"}, \"oauth_config\": {\"scopes\": {\"user\": [\"channels:read\", \"channels:history\", \"groups:history\"]}, \"redirect_urls\": [\"http://127.0.0.1:47613/oauth/callback\", \"http://127.0.0.1:47614/oauth/callback\", \"http://127.0.0.1:47615/oauth/callback\"]}, \"settings\": {\"token_rotation_enabled\": false, \"is_mcp_enabled\": true}}"
+          "manifest": "{\"display_information\": {\"name\": \"Koda\"}, \"oauth_config\": {\"scopes\": {\"user\": [\"channels:read\", \"channels:history\", \"groups:history\"]}, \"redirect_urls\": [\"http://localhost:47613/oauth/callback\", \"http://localhost:47614/oauth/callback\", \"http://localhost:47615/oauth/callback\"], \"pkce_enabled\": true}, \"settings\": {\"token_rotation_enabled\": false, \"is_mcp_enabled\": true}}",
+          "redirectHost": "localhost",
+          "setup": [
+            {
+              "text": "slack.create",
+              "link": "https://api.slack.com/apps"
+            },
+            {
+              "text": "slack.manifest",
+              "copy": "manifest"
+            },
+            {
+              "text": "slack.copy"
+            }
+          ]
         },
         {
           "type": "token",
@@ -1126,8 +1165,8 @@
         },
         {
           "type": "byo-oauth",
-          "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
-          "confidential": false,
+          "guideUrl": "https://developers.google.com/workspace/guides/configure-mcp-servers",
+          "confidential": true,
           "issuer": "https://accounts.google.com",
           "revokeUrl": "https://oauth2.googleapis.com/revoke",
           "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
@@ -1135,7 +1174,19 @@
           "scopes": ["https://www.googleapis.com/auth/gmail.readonly"],
           "extraParams": {
             "access_type": "offline"
-          }
+          },
+          "setup": [
+            {
+              "text": "google.project",
+              "link": "https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=desktop&isAgent=true"
+            },
+            {
+              "text": "google.client"
+            },
+            {
+              "text": "google.copy"
+            }
+          ]
         }
       ],
       "connector": "google",
@@ -1274,8 +1325,8 @@
         },
         {
           "type": "byo-oauth",
-          "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
-          "confidential": false,
+          "guideUrl": "https://developers.google.com/workspace/guides/configure-mcp-servers",
+          "confidential": true,
           "issuer": "https://accounts.google.com",
           "revokeUrl": "https://oauth2.googleapis.com/revoke",
           "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
@@ -1283,7 +1334,19 @@
           "scopes": ["https://www.googleapis.com/auth/calendar.readonly"],
           "extraParams": {
             "access_type": "offline"
-          }
+          },
+          "setup": [
+            {
+              "text": "google.project",
+              "link": "https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=desktop&isAgent=true"
+            },
+            {
+              "text": "google.client"
+            },
+            {
+              "text": "google.copy"
+            }
+          ]
         }
       ],
       "connector": "google",
@@ -1410,8 +1473,8 @@
         },
         {
           "type": "byo-oauth",
-          "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
-          "confidential": false,
+          "guideUrl": "https://developers.google.com/workspace/guides/configure-mcp-servers",
+          "confidential": true,
           "issuer": "https://accounts.google.com",
           "revokeUrl": "https://oauth2.googleapis.com/revoke",
           "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
@@ -1419,7 +1482,19 @@
           "scopes": ["https://www.googleapis.com/auth/drive.readonly"],
           "extraParams": {
             "access_type": "offline"
-          }
+          },
+          "setup": [
+            {
+              "text": "google.project",
+              "link": "https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=desktop&isAgent=true"
+            },
+            {
+              "text": "google.client"
+            },
+            {
+              "text": "google.copy"
+            }
+          ]
         }
       ],
       "connector": "google",
@@ -1797,6 +1872,7 @@
           "type": "oauth-mcp",
           "guideUrl": "https://vercel.com/docs/agent-resources/vercel-mcp",
           "issuer": "https://vercel.com",
+          "registration": "cimd",
           "revokeUrl": "https://api.vercel.com/login/oauth/token/revoke"
         },
         {
@@ -2508,6 +2584,7 @@
           "label": "Make changes",
           "description": "Create and update items on your behalf.",
           "access": "write",
+          "oauthScopes": ["inference-api"],
           "tools": ["run_inference"],
           "defaultEnabled": false,
           "riskClasses": ["write"],
@@ -2537,6 +2614,13 @@
         }
       ],
       "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://huggingface.co/docs/hub/agents-mcp",
+          "issuer": "https://huggingface.co",
+          "revokeUrl": "https://huggingface.co/oauth/revoke",
+          "scopes": ["openid", "profile", "read-mcp", "read-repos"]
+        },
         {
           "type": "token",
           "guideUrl": "https://huggingface.co/docs/hub/agents-mcp",
@@ -2788,7 +2872,22 @@
           "guideUrl": "https://support.atlassian.com/bitbucket-cloud/docs/use-oauth-on-bitbucket-cloud/",
           "authorizeUrl": "https://bitbucket.org/site/oauth2/authorize",
           "tokenUrl": "https://bitbucket.org/site/oauth2/access_token",
-          "confidential": true
+          "confidential": true,
+          "setup": [
+            {
+              "text": "bitbucket.create"
+            },
+            {
+              "text": "bitbucket.callback",
+              "copy": "redirect"
+            },
+            {
+              "text": "bitbucket.permissions"
+            },
+            {
+              "text": "bitbucket.copy"
+            }
+          ]
         },
         {
           "type": "token",
@@ -2932,13 +3031,29 @@
       "auth": [
         {
           "type": "byo-oauth",
-          "guideUrl": "https://developers.asana.com/docs/using-asanas-mcp-server",
+          "guideUrl": "https://developers.asana.com/docs/integrating-with-asanas-mcp-server",
           "confidential": true,
           "issuer": "https://app.asana.com",
           "revokeUrl": "https://app.asana.com/-/oauth_revoke",
           "authorizeUrl": "https://app.asana.com/-/oauth_authorize",
           "tokenUrl": "https://app.asana.com/-/oauth_token",
-          "scopes": []
+          "scopes": [],
+          "setup": [
+            {
+              "text": "asana.create",
+              "link": "https://app.asana.com/0/my-apps"
+            },
+            {
+              "text": "asana.redirects",
+              "copy": "redirects"
+            },
+            {
+              "text": "asana.workspaces"
+            },
+            {
+              "text": "asana.copy"
+            }
+          ]
         }
       ],
       "mcp": {
@@ -2955,11 +3070,11 @@
       "brand": "trello",
       "category": "project",
       "description": "Move cards across boards and keep checklists up to date.",
-      "kind": "native",
+      "kind": "remote-mcp",
       "delivery": "m6",
       "verification": "unverified",
       "multiAccount": true,
-      "identity": "native",
+      "identity": "ask",
       "gate": "m5-verify",
       "evidence": "integrations/trello.md",
       "scopes": [
@@ -2968,7 +3083,19 @@
           "label": "Read data",
           "description": "Read what the app exposes to your account.",
           "access": "read",
-          "tools": ["list_boards", "list_lists", "list_cards", "list_comments", "search"],
+          "tools": [
+            "list_boards",
+            "list_lists",
+            "list_cards",
+            "list_comments",
+            "search",
+            "trelloReadMember",
+            "trelloReadBoard",
+            "trelloReadList",
+            "trelloReadCard",
+            "trelloReadChecklist",
+            "trelloSearch"
+          ],
           "defaultEnabled": true,
           "riskClasses": ["read"]
         },
@@ -2977,7 +3104,17 @@
           "label": "Make changes",
           "description": "Create and update items on your behalf.",
           "access": "write",
-          "tools": ["create_card", "move_card", "update_card", "comment", "archive_card"],
+          "tools": [
+            "create_card",
+            "move_card",
+            "update_card",
+            "comment",
+            "archive_card",
+            "trelloWriteCard",
+            "trelloWriteChecklist",
+            "trelloWriteBoard",
+            "trelloWriteList"
+          ],
           "defaultEnabled": false,
           "riskClasses": ["write"],
           "risky": true
@@ -3034,22 +3171,80 @@
           "match": "archive_card",
           "classes": ["write", "delete"],
           "taints": true
+        },
+        {
+          "match": "trelloReadMember",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "trelloReadBoard",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "trelloReadList",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "trelloReadCard",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "trelloReadChecklist",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "trelloSearch",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "trelloWriteCard",
+          "classes": ["write", "delete"],
+          "taints": true
+        },
+        {
+          "match": "trelloWriteChecklist",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "trelloWriteBoard",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "trelloWriteList",
+          "classes": ["write", "delete"],
+          "taints": true
         }
       ],
       "auth": [
         {
-          "type": "authorize-token",
-          "guideUrl": "https://developer.atlassian.com/cloud/trello/guides/rest-api/authorization/",
-          "keyOwner": "koda",
-          "authorizeUrl": "https://trello.com/1/authorize",
-          "scopes": ["read"]
+          "type": "oauth-mcp",
+          "guideUrl": "https://support.atlassian.com/trello/docs/connect-trello-to-ai-assistants-with-trello-mcp/",
+          "issuer": "https://auth.atlassian.com/VCeDsk8ZHncYF1g234fKtc4lNipbBhu3",
+          "revokeUrl": "https://auth.atlassian.com/oauth/revoke"
         },
         {
           "type": "authorize-token",
-          "guideUrl": "https://developer.atlassian.com/cloud/trello/guides/rest-api/authorization/",
+          "guideUrl": "https://developer.atlassian.com/cloud/trello/guides/rest-api/api-introduction/",
           "keyOwner": "byo",
           "authorizeUrl": "https://trello.com/1/authorize",
-          "scopes": ["read"]
+          "scopes": ["read"],
+          "setup": [
+            {
+              "text": "trello.key",
+              "link": "https://trello.com/apps/admin"
+            },
+            {
+              "text": "trello.token"
+            }
+          ]
         }
       ],
       "connector": "trello",
@@ -3107,6 +3302,9 @@
             "classes": ["write", "delete"]
           }
         ]
+      },
+      "mcp": {
+        "url": "https://mcp.trello.com/v1"
       },
       "events": {
         "source": "trello",
@@ -3397,7 +3595,24 @@
           "extraParams": {
             "token_access_type": "offline"
           },
-          "revokeUrl": "https://api.dropboxapi.com/2/auth/token/revoke"
+          "revokeUrl": "https://api.dropboxapi.com/2/auth/token/revoke",
+          "setup": [
+            {
+              "text": "dropbox.create",
+              "link": "https://www.dropbox.com/developers/apps"
+            },
+            {
+              "text": "dropbox.permissions",
+              "copy": "scopes"
+            },
+            {
+              "text": "dropbox.redirects",
+              "copy": "redirects"
+            },
+            {
+              "text": "dropbox.copy"
+            }
+          ]
         }
       ],
       "connector": "dropbox",
@@ -3629,7 +3844,7 @@
         },
         {
           "type": "byo-oauth",
-          "guideUrl": "https://developers.zoom.us/docs/integrations/oauth/",
+          "guideUrl": "https://developers.zoom.us/docs/integrations/pkce/",
           "confidential": false,
           "issuer": "https://zoom.us",
           "revokeUrl": "https://zoom.us/oauth/revoke",
@@ -3639,11 +3854,28 @@
             "user:read:user",
             "meeting:read:list_meetings",
             "cloud_recording:read:list_user_recordings"
+          ],
+          "setup": [
+            {
+              "text": "zoom.create",
+              "link": "https://marketplace.zoom.us/develop/create"
+            },
+            {
+              "text": "zoom.public",
+              "copy": "redirect"
+            },
+            {
+              "text": "zoom.scopes",
+              "copy": "scopes"
+            },
+            {
+              "text": "zoom.copy"
+            }
           ]
         },
         {
           "type": "client-credentials",
-          "guideUrl": "https://developers.zoom.us/docs/integrations/oauth/",
+          "guideUrl": "https://developers.zoom.us/docs/internal-apps/create/",
           "tokenUrl": "https://zoom.us/oauth/token",
           "fields": ["accountId", "clientId", "clientSecret"]
         }
@@ -3866,11 +4098,6 @@
           "revokeUrl": "https://mcp.intercom.com/token"
         },
         {
-          "type": "byo-oauth",
-          "guideUrl": "https://developers.intercom.com/docs/guides/mcp",
-          "confidential": true
-        },
-        {
           "type": "token",
           "guideUrl": "https://developers.intercom.com/docs/guides/mcp",
           "header": "Authorization",
@@ -3879,7 +4106,7 @@
       ],
       "connector": "intercom-rest",
       "native": {
-        "apiHosts": ["api.eu.intercom.io", "api.au.intercom.io"],
+        "apiHosts": ["api.intercom.io", "api.eu.intercom.io", "api.au.intercom.io"],
         "tools": [
           {
             "name": "search_conversations",
@@ -3921,6 +4148,7 @@
         {
           "id": "eu",
           "label": "EU",
+          "mcpUrl": "https://mcp.eu.intercom.com/mcp",
           "apiBase": "https://api.eu.intercom.io"
         },
         {
@@ -3953,6 +4181,7 @@
           "label": "Read data",
           "description": "Read what the app exposes to your account.",
           "access": "read",
+          "oauthScopes": ["incidents.read", "oncalls.read", "users.read"],
           "tools": ["list_incidents", "list_oncalls", "get_incident"],
           "defaultEnabled": true,
           "riskClasses": ["read"]
@@ -3962,6 +4191,7 @@
           "label": "Make changes",
           "description": "Create and update items on your behalf.",
           "access": "write",
+          "oauthScopes": ["incidents.write"],
           "tools": ["acknowledge_incident"],
           "defaultEnabled": false,
           "riskClasses": ["write"],
@@ -3995,7 +4225,34 @@
           "type": "oauth-mcp",
           "guideUrl": "https://docs.pagerduty.com/ai-automation/advance/pagerduty-mcp-server",
           "issuer": "https://app.pagerduty.com/global/oauth/anonymous",
+          "registration": "cimd",
           "revokeUrl": "https://app.pagerduty.com/global/oauth/revoke"
+        },
+        {
+          "type": "byo-oauth",
+          "guideUrl": "https://docs.pagerduty.com/ai-automation/advance/pagerduty-mcp-server",
+          "confidential": true,
+          "issuer": "https://app.pagerduty.com/global/oauth/anonymous",
+          "revokeUrl": "https://app.pagerduty.com/global/oauth/revoke",
+          "authorizeUrl": "https://app.pagerduty.com/global/oauth/authorize",
+          "tokenUrl": "https://app.pagerduty.com/global/oauth/token",
+          "scopes": ["incidents.read", "oncalls.read", "users.read"],
+          "setup": [
+            {
+              "text": "pagerduty.create"
+            },
+            {
+              "text": "pagerduty.scopes",
+              "copy": "scopes"
+            },
+            {
+              "text": "pagerduty.redirects",
+              "copy": "redirects"
+            },
+            {
+              "text": "pagerduty.copy"
+            }
+          ]
         },
         {
           "type": "token",
@@ -4468,7 +4725,21 @@
           "issuer": "https://mcp.hubspot.com",
           "authorizeUrl": "https://mcp.hubspot.com/oauth/authorize/user",
           "tokenUrl": "https://mcp.hubspot.com/oauth/v3/token",
-          "scopes": []
+          "scopes": [],
+          "redirectHost": "localhost",
+          "setup": [
+            {
+              "text": "hubspot.create",
+              "link": "https://app.hubspot.com/l/mcp-auth-apps/"
+            },
+            {
+              "text": "hubspot.redirects",
+              "copy": "redirects"
+            },
+            {
+              "text": "hubspot.copy"
+            }
+          ]
         }
       ],
       "mcp": {
@@ -4572,8 +4843,8 @@
         },
         {
           "type": "byo-oauth",
-          "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
-          "confidential": false,
+          "guideUrl": "https://developers.google.com/youtube/v3/guides/auth/installed-apps",
+          "confidential": true,
           "issuer": "https://accounts.google.com",
           "revokeUrl": "https://oauth2.googleapis.com/revoke",
           "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
@@ -4581,7 +4852,24 @@
           "scopes": ["https://www.googleapis.com/auth/youtube.readonly"],
           "extraParams": {
             "access_type": "offline"
-          }
+          },
+          "setup": [
+            {
+              "text": "youtube.api",
+              "link": "https://console.cloud.google.com/apis/library/youtube.googleapis.com"
+            },
+            {
+              "text": "youtube.consent",
+              "link": "https://console.cloud.google.com/auth/overview"
+            },
+            {
+              "text": "youtube.client",
+              "link": "https://console.cloud.google.com/auth/clients"
+            },
+            {
+              "text": "google.copy"
+            }
+          ]
         },
         {
           "type": "token",
@@ -4799,16 +5087,34 @@
           "issuer": "https://login.microsoftonline.com/{tenantid}/v2.0",
           "authorizeUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
           "tokenUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-          "scopes": ["Files.Read.All", "Sites.Read.All", "offline_access"]
+          "scopes": ["Files.Read.All", "Sites.Read.All", "offline_access"],
+          "redirectHost": "localhost"
         },
         {
           "type": "byo-oauth",
-          "guideUrl": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow",
+          "guideUrl": "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app",
           "confidential": false,
           "issuer": "https://login.microsoftonline.com/{tenantid}/v2.0",
           "authorizeUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
           "tokenUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-          "scopes": ["Files.Read.All", "Sites.Read.All", "offline_access"]
+          "scopes": ["Files.Read.All", "Sites.Read.All", "offline_access"],
+          "redirectHost": "localhost",
+          "setup": [
+            {
+              "text": "microsoft.create",
+              "link": "https://entra.microsoft.com/"
+            },
+            {
+              "text": "microsoft.accounts"
+            },
+            {
+              "text": "microsoft.redirect",
+              "copy": "redirect"
+            },
+            {
+              "text": "microsoft.copy"
+            }
+          ]
         }
       ],
       "connector": "microsoft",

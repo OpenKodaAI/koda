@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-16",
+  "checked": "2027-01-02",
   "method": "GET",
   "redirects": 0,
   "authentication": "none",
@@ -47,7 +47,11 @@
           "token_endpoint": "https://app.asana.com/-/oauth_token",
           "revocation_endpoint": "https://app.asana.com/-/oauth_revoke",
           "code_challenge_methods_supported": ["S256"],
-          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "grant_types_supported": [
+            "authorization_code",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          ],
           "token_endpoint_auth_methods_supported": ["client_secret_post", "client_secret_basic"]
         }
       }
@@ -64,11 +68,11 @@
       },
       {
         "url": "https://mcp.atlassian.com/.well-known/oauth-protected-resource/v1/mcp",
-        "status": 404
+        "status": 200
       },
       {
         "url": "https://mcp.atlassian.com/.well-known/oauth-protected-resource",
-        "status": 404
+        "status": 200
       },
       {
         "url": "https://auth.atlassian.com/.well-known/oauth-authorization-server/VCeDsk8ZHncYF1g234fKtc4lNipbBhu3",
@@ -81,7 +85,14 @@
           "revocation_endpoint": "https://auth.atlassian.com/oauth/revoke",
           "client_id_metadata_document_supported": true,
           "code_challenge_methods_supported": ["S256"],
-          "grant_types_supported": ["authorization_code", "client_credentials", "refresh_token"],
+          "grant_types_supported": [
+            "authorization_code",
+            "client_credentials",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:token-revoke",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer",
+            "urn:ietf:params:oauth:grant-type:token-exchange"
+          ],
           "token_endpoint_auth_methods_supported": [
             "none",
             "client_secret_post",
@@ -138,7 +149,10 @@
           "client_id_metadata_document_supported": true,
           "authorization_response_iss_parameter_supported": true,
           "code_challenge_methods_supported": ["S256"],
-          "grant_types_supported": ["authorization_code"],
+          "grant_types_supported": [
+            "authorization_code",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          ],
           "token_endpoint_auth_methods_supported": [
             "none",
             "private_key_jwt",
@@ -285,7 +299,11 @@
           "token_endpoint": "https://app.datadoghq.com/api/v2/oauth2/token",
           "registration_endpoint": "https://app.datadoghq.com/api/v2/oauth2/register",
           "code_challenge_methods_supported": ["S256"],
-          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "grant_types_supported": [
+            "authorization_code",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          ],
           "token_endpoint_auth_methods_supported": ["none"]
         }
       },
@@ -296,6 +314,162 @@
           "resource": "https://mcp.datadoghq.com/v1/mcp",
           "authorization_servers": ["https://mcp.datadoghq.com/v1/mcp"],
           "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://mcp.us3.datadoghq.com/.well-known/oauth-protected-resource/v1/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.us3.datadoghq.com/v1/mcp",
+          "authorization_servers": ["https://mcp.us3.datadoghq.com/v1/mcp"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://mcp.us3.datadoghq.com/.well-known/oauth-authorization-server/v1/mcp",
+        "status": 200,
+        "fields": {
+          "issuer": "https://mcp.us3.datadoghq.com/v1/mcp",
+          "authorization_endpoint": "https://us3.datadoghq.com/oauth2/v1/authorize",
+          "token_endpoint": "https://us3.datadoghq.com/api/v2/oauth2/token",
+          "registration_endpoint": "https://us3.datadoghq.com/api/v2/oauth2/register",
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": [
+            "authorization_code",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          ],
+          "token_endpoint_auth_methods_supported": ["none"]
+        }
+      },
+      {
+        "url": "https://mcp.us5.datadoghq.com/.well-known/oauth-protected-resource/v1/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.us5.datadoghq.com/v1/mcp",
+          "authorization_servers": ["https://mcp.us5.datadoghq.com/v1/mcp"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://mcp.us5.datadoghq.com/.well-known/oauth-authorization-server/v1/mcp",
+        "status": 200,
+        "fields": {
+          "issuer": "https://mcp.us5.datadoghq.com/v1/mcp",
+          "authorization_endpoint": "https://us5.datadoghq.com/oauth2/v1/authorize",
+          "token_endpoint": "https://us5.datadoghq.com/api/v2/oauth2/token",
+          "registration_endpoint": "https://us5.datadoghq.com/api/v2/oauth2/register",
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": [
+            "authorization_code",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          ],
+          "token_endpoint_auth_methods_supported": ["none"]
+        }
+      },
+      {
+        "url": "https://mcp.datadoghq.eu/.well-known/oauth-protected-resource/v1/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.datadoghq.eu/v1/mcp",
+          "authorization_servers": ["https://mcp.datadoghq.eu/v1/mcp"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://mcp.datadoghq.eu/.well-known/oauth-authorization-server/v1/mcp",
+        "status": 200,
+        "fields": {
+          "issuer": "https://mcp.datadoghq.eu/v1/mcp",
+          "authorization_endpoint": "https://app.datadoghq.eu/oauth2/v1/authorize",
+          "token_endpoint": "https://app.datadoghq.eu/api/v2/oauth2/token",
+          "registration_endpoint": "https://app.datadoghq.eu/api/v2/oauth2/register",
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": [
+            "authorization_code",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          ],
+          "token_endpoint_auth_methods_supported": ["none"]
+        }
+      },
+      {
+        "url": "https://mcp.uk1.datadoghq.com/.well-known/oauth-protected-resource/v1/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.uk1.datadoghq.com/v1/mcp",
+          "authorization_servers": ["https://mcp.uk1.datadoghq.com/v1/mcp"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://mcp.uk1.datadoghq.com/.well-known/oauth-authorization-server/v1/mcp",
+        "status": 200,
+        "fields": {
+          "issuer": "https://mcp.uk1.datadoghq.com/v1/mcp",
+          "authorization_endpoint": "https://uk1.datadoghq.com/oauth2/v1/authorize",
+          "token_endpoint": "https://uk1.datadoghq.com/api/v2/oauth2/token",
+          "registration_endpoint": "https://uk1.datadoghq.com/api/v2/oauth2/register",
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": [
+            "authorization_code",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          ],
+          "token_endpoint_auth_methods_supported": ["none"]
+        }
+      },
+      {
+        "url": "https://mcp.ap1.datadoghq.com/.well-known/oauth-protected-resource/v1/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.ap1.datadoghq.com/v1/mcp",
+          "authorization_servers": ["https://mcp.ap1.datadoghq.com/v1/mcp"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://mcp.ap1.datadoghq.com/.well-known/oauth-authorization-server/v1/mcp",
+        "status": 200,
+        "fields": {
+          "issuer": "https://mcp.ap1.datadoghq.com/v1/mcp",
+          "authorization_endpoint": "https://ap1.datadoghq.com/oauth2/v1/authorize",
+          "token_endpoint": "https://ap1.datadoghq.com/api/v2/oauth2/token",
+          "registration_endpoint": "https://ap1.datadoghq.com/api/v2/oauth2/register",
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": [
+            "authorization_code",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          ],
+          "token_endpoint_auth_methods_supported": ["none"]
+        }
+      },
+      {
+        "url": "https://mcp.ap2.datadoghq.com/.well-known/oauth-protected-resource/v1/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.ap2.datadoghq.com/v1/mcp",
+          "authorization_servers": ["https://mcp.ap2.datadoghq.com/v1/mcp"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://mcp.ap2.datadoghq.com/.well-known/oauth-authorization-server/v1/mcp",
+        "status": 200,
+        "fields": {
+          "issuer": "https://mcp.ap2.datadoghq.com/v1/mcp",
+          "authorization_endpoint": "https://ap2.datadoghq.com/oauth2/v1/authorize",
+          "token_endpoint": "https://ap2.datadoghq.com/api/v2/oauth2/token",
+          "registration_endpoint": "https://ap2.datadoghq.com/api/v2/oauth2/register",
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": [
+            "authorization_code",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          ],
+          "token_endpoint_auth_methods_supported": ["none"]
         }
       }
     ],
@@ -342,6 +516,14 @@
           "grant_types_supported": ["authorization_code"],
           "token_endpoint_auth_methods_supported": ["client_secret_basic", "client_secret_post"]
         }
+      },
+      {
+        "url": "https://mcp.dropbox.com/.well-known/oauth-protected-resource/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.dropbox.com/mcp",
+          "authorization_servers": ["https://www.dropbox.com"]
+        }
       }
     ],
     "ext-apps": [
@@ -350,7 +532,7 @@
         "status": 200,
         "fields": {
           "name": "@modelcontextprotocol/ext-apps",
-          "version": "2.0.4"
+          "version": "2.2.0"
         }
       }
     ],
@@ -468,7 +650,12 @@
           "device_authorization_endpoint": "https://oauth2.googleapis.com/device/code",
           "authorization_response_iss_parameter_supported": true,
           "code_challenge_methods_supported": ["plain", "S256"],
-          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "grant_types_supported": [
+            "authorization_code",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:device_code",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          ],
           "token_endpoint_auth_methods_supported": ["client_secret_post", "client_secret_basic"]
         }
       },
@@ -483,7 +670,12 @@
           "device_authorization_endpoint": "https://oauth2.googleapis.com/device/code",
           "authorization_response_iss_parameter_supported": true,
           "code_challenge_methods_supported": ["plain", "S256"],
-          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "grant_types_supported": [
+            "authorization_code",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:device_code",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          ],
           "token_endpoint_auth_methods_supported": ["client_secret_post", "client_secret_basic"]
         }
       }
@@ -505,7 +697,12 @@
           "authorization_endpoint": "https://mcp.hubspot.com/oauth/authorize/user",
           "token_endpoint": "https://mcp.hubspot.com/oauth/v3/token",
           "code_challenge_methods_supported": ["S256"],
-          "grant_types_supported": ["authorization_code", "refresh_token", "client_credentials"],
+          "grant_types_supported": [
+            "authorization_code",
+            "refresh_token",
+            "client_credentials",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          ],
           "token_endpoint_auth_methods_supported": ["client_secret_post"]
         }
       }
@@ -531,7 +728,12 @@
           "device_authorization_endpoint": "https://huggingface.co/oauth/device",
           "client_id_metadata_document_supported": true,
           "code_challenge_methods_supported": ["S256"],
-          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "grant_types_supported": [
+            "urn:ietf:params:oauth:grant-type:token-exchange",
+            "urn:ietf:params:oauth:grant-type:device_code",
+            "authorization_code",
+            "refresh_token"
+          ],
           "token_endpoint_auth_methods_supported": ["client_secret_basic", "client_secret_post"]
         }
       },
@@ -575,6 +777,33 @@
             "none"
           ]
         }
+      },
+      {
+        "url": "https://mcp.eu.intercom.com/.well-known/oauth-protected-resource/mcp",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.eu.intercom.com/mcp",
+          "authorization_servers": ["https://mcp.eu.intercom.com"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://mcp.eu.intercom.com/.well-known/oauth-authorization-server",
+        "status": 200,
+        "fields": {
+          "issuer": "https://mcp.eu.intercom.com",
+          "authorization_endpoint": "https://mcp.eu.intercom.com/authorize",
+          "token_endpoint": "https://mcp.eu.intercom.com/token",
+          "registration_endpoint": "https://mcp.eu.intercom.com/register",
+          "revocation_endpoint": "https://mcp.eu.intercom.com/token",
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "token_endpoint_auth_methods_supported": [
+            "client_secret_basic",
+            "client_secret_post",
+            "none"
+          ]
+        }
       }
     ],
     "linear": [
@@ -600,7 +829,11 @@
           "client_id_metadata_document_supported": true,
           "authorization_response_iss_parameter_supported": true,
           "code_challenge_methods_supported": ["S256"],
-          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "grant_types_supported": [
+            "authorization_code",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          ],
           "token_endpoint_auth_methods_supported": [
             "client_secret_basic",
             "client_secret_post",
@@ -659,7 +892,11 @@
           "client_id_metadata_document_supported": true,
           "authorization_response_iss_parameter_supported": true,
           "code_challenge_methods_supported": ["S256"],
-          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "grant_types_supported": [
+            "authorization_code",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          ],
           "token_endpoint_auth_methods_supported": [
             "client_secret_basic",
             "client_secret_post",
@@ -695,7 +932,8 @@
             "client_credentials",
             "https://curity.se/grant/accesstoken",
             "authorization_code",
-            "https://curity.se/grant/assisted-token"
+            "https://curity.se/grant/assisted-token",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
           ],
           "token_endpoint_auth_methods_supported": [
             "client_secret_post",
@@ -742,7 +980,7 @@
         "status": 200,
         "fields": {
           "name": "@modelcontextprotocol/client",
-          "version": "2.5.0"
+          "version": "2.6.0"
         }
       }
     ],
@@ -752,7 +990,7 @@
         "status": 200,
         "fields": {
           "name": "@modelcontextprotocol/node",
-          "version": "2.1.2"
+          "version": "2.1.3"
         }
       }
     ],
@@ -782,7 +1020,8 @@
           "token_endpoint_auth_methods_supported": [
             "client_secret_basic",
             "client_secret_post",
-            "none"
+            "none",
+            "private_key_jwt"
           ]
         }
       }
@@ -815,7 +1054,11 @@
           "authorization_endpoint": "https://slack.com/oauth/v2_user/authorize",
           "token_endpoint": "https://slack.com/api/oauth.v2.user.access",
           "code_challenge_methods_supported": ["S256"],
-          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "grant_types_supported": [
+            "authorization_code",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          ],
           "token_endpoint_auth_methods_supported": ["client_secret_post"]
         }
       }
@@ -874,7 +1117,11 @@
           "registration_endpoint": "https://api.supabase.com/platform/oauth/apps/register",
           "authorization_response_iss_parameter_supported": true,
           "code_challenge_methods_supported": ["S256", "plain"],
-          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "grant_types_supported": [
+            "authorization_code",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          ],
           "token_endpoint_auth_methods_supported": ["client_secret_basic", "client_secret_post"]
         }
       }
@@ -885,7 +1132,7 @@
         "status": 200,
         "fields": {
           "name": "tar",
-          "version": "8.1.9"
+          "version": "8.2.4"
         }
       }
     ],
@@ -901,7 +1148,7 @@
         "status": 200,
         "fields": {
           "name": "tldts",
-          "version": "7.6.9"
+          "version": "7.6.10"
         }
       }
     ],
@@ -909,6 +1156,42 @@
       {
         "url": "https://api.trello.com/1/members/me",
         "status": 400
+      },
+      {
+        "url": "https://mcp.trello.com/.well-known/oauth-protected-resource/v1",
+        "status": 200,
+        "fields": {
+          "resource": "https://mcp.trello.com/v1",
+          "authorization_servers": ["https://auth.atlassian.com/VCeDsk8ZHncYF1g234fKtc4lNipbBhu3"],
+          "bearer_methods_supported": ["header"]
+        }
+      },
+      {
+        "url": "https://auth.atlassian.com/.well-known/oauth-authorization-server/VCeDsk8ZHncYF1g234fKtc4lNipbBhu3",
+        "status": 200,
+        "fields": {
+          "issuer": "https://auth.atlassian.com/VCeDsk8ZHncYF1g234fKtc4lNipbBhu3",
+          "authorization_endpoint": "https://auth.atlassian.com/authorize",
+          "token_endpoint": "https://auth.atlassian.com/oauth/token",
+          "registration_endpoint": "https://auth.atlassian.com/VCeDsk8ZHncYF1g234fKtc4lNipbBhu3/dcr/register",
+          "revocation_endpoint": "https://auth.atlassian.com/oauth/revoke",
+          "client_id_metadata_document_supported": true,
+          "code_challenge_methods_supported": ["S256"],
+          "grant_types_supported": [
+            "authorization_code",
+            "client_credentials",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:token-revoke",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer",
+            "urn:ietf:params:oauth:grant-type:token-exchange"
+          ],
+          "token_endpoint_auth_methods_supported": [
+            "none",
+            "client_secret_post",
+            "client_secret_basic",
+            "private_key_jwt"
+          ]
+        }
       }
     ],
     "vercel": [
@@ -933,12 +1216,19 @@
           "client_id_metadata_document_supported": true,
           "authorization_response_iss_parameter_supported": true,
           "code_challenge_methods_supported": ["S256"],
-          "grant_types_supported": ["authorization_code", "client_credentials", "refresh_token"],
+          "grant_types_supported": [
+            "authorization_code",
+            "client_credentials",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:device_code",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          ],
           "token_endpoint_auth_methods_supported": [
             "client_secret_basic",
             "client_secret_post",
             "client_secret_jwt",
             "private_key_jwt",
+            "urn:vercel:params:oauth:client-assertion-type:oidc-bearer",
             "none"
           ]
         }
@@ -1015,7 +1305,12 @@
           "device_authorization_endpoint": "https://zoom.us/oauth/devicecode",
           "authorization_response_iss_parameter_supported": true,
           "code_challenge_methods_supported": ["plain", "S256"],
-          "grant_types_supported": ["authorization_code", "refresh_token"],
+          "grant_types_supported": [
+            "authorization_code",
+            "refresh_token",
+            "urn:ietf:params:oauth:grant-type:device_code",
+            "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          ],
           "token_endpoint_auth_methods_supported": ["client_secret_basic", "client_secret_post"]
         }
       }

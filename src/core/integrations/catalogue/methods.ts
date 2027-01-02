@@ -4,7 +4,8 @@ import type {
 } from '@koda/contracts/integration-catalogue';
 import type { ConnectMode, ConnectMethod } from '@koda/contracts/entities/integrations';
 import type { ConnectionCaller } from '@koda/contracts/rpc/connection-service';
-import { integrationFields, missingClient } from '@koda/contracts/integration-fields';
+import type { MessageRef } from '@koda/contracts/errors';
+import { integrationFields, missingClient, setupSteps } from '@koda/contracts/integration-fields';
 import type { IntegrationCatalogueDeps } from './ports';
 
 export function pathDelivery(row: IntegrationEntry, method: IntegrationAuthMethod) {
@@ -18,12 +19,13 @@ async function unavailable(
   deps: IntegrationCatalogueDeps,
   mode: ConnectMode,
   caller: ConnectionCaller,
-) {
+): Promise<MessageRef | undefined> {
   if (!deps.ready?.has(row.id) && pathDelivery(row, auth) > (deps.delivery ?? 'm5'))
-    return 'integrations.delivery_pending';
-  if (mode.kind === 'add' && !row.multiAccount) return 'integrations.method_unavailable';
+    return { key: 'integrations.delivery_pending' };
+  if (mode.kind === 'add' && !row.multiAccount) return { key: 'integrations.method_unavailable' };
   if (auth.type === 'cli') return cliReason(auth.binary, deps, mode, caller);
-  if (missingClient(row.id, auth)) return 'integrations.registration_missing';
+  if (missingClient(row.id, auth))
+    return { key: 'integrations.registration_missing', params: { name: row.name } };
   return;
 }
 
@@ -40,7 +42,7 @@ async function cliReason(
       /* Failed login probes must leave the PAT path available. */
     }
   }
-  return 'integrations.cli_missing';
+  return { key: 'integrations.cli_missing', params: { tool: binary } };
 }
 
 export function methodsFor(
@@ -58,12 +60,12 @@ export function methodsFor(
         guideUrl: auth.guideUrl,
         fields: integrationFields(row.id, auth),
       };
-      if (reason) method.reason = { key: reason };
+      if (reason) method.reason = reason;
       else if (row.verifiedMethod === index) method.preferred = true;
-      else if (row.verifiedMethod !== undefined || row.verification !== 'verified')
-        method.reason = { key: 'integrations.unverified_notice' };
       if ('manifest' in auth && auth.manifest) method.manifest = auth.manifest;
       if ('scopes' in auth && auth.scopes) method.scopes = [...auth.scopes];
+      const setup = setupSteps(auth, row.scopes);
+      if (setup) method.setup = setup;
       return method;
     }),
   );

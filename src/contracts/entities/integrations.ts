@@ -78,6 +78,17 @@ export const ConnectMethodSchema = z.strictObject({
       }),
     )
     .optional(),
+  /** The steps to an app of one's own at the vendor, in order (L16 §5.2.1). */
+  setup: z
+    .array(
+      z.strictObject({
+        text: MessageRefSchema,
+        link: z.url({ protocol: /^https$/ }).optional(),
+        copy: z.array(z.string()).min(1).optional(),
+        manifest: z.literal(true).optional(),
+      }),
+    )
+    .optional(),
 });
 export const IntegrationAccessSchema = z.enum(TOOL_ACCESS_LEVELS);
 export const IntegrationGrantViewSchema = z.strictObject({
@@ -176,7 +187,16 @@ export const IntegrationViewSchema = z.strictObject({
   delivery: z.enum(['M5', 'M6', 'M7']),
   verification: z.enum(['verified', 'failed', 'unverified']),
   available: z.boolean(),
-  regions: z.array(z.strictObject({ id: label, label })).optional(),
+  regions: z
+    .array(
+      z.strictObject({
+        id: label,
+        label,
+        /** The vendor runs no MCP server here, so only its API answers. */
+        mcp: z.literal(false).optional(),
+      }),
+    )
+    .optional(),
 });
 export const IntegrationGrantsViewSchema = IntegrationViewSchema.extend({
   grants: z.array(IntegrationGrantViewSchema),
