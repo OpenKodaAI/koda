@@ -68,7 +68,8 @@ export const guardrailsMeta = {
   'guardrails.rules': read,
   'guardrails.egress': read,
   'guardrails.budgets': { ...read, topics: () => ['guardrails', 'usage'] },
-  'guardrails.enforcement': { ...read, topics: () => ['guardrails', 'agents'] },
+  // A locked vault and a changed database lower the mode that it names (L09 §5.1).
+  'guardrails.enforcement': { ...read, topics: () => ['guardrails', 'agents', 'vault'] },
   'guardrails.explain': localRead,
   /** Reads up to 90 days of decisions: a read-worker candidate (Q15). */
   'guardrails.audit': { ...localRead, heavy: true },
