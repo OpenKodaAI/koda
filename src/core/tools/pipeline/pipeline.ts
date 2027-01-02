@@ -86,7 +86,8 @@ export interface PipelineDeps {
 
 /**
  * L06 rows 10, 17–23 (adv-m3 r2 N1): no call of a run that is not `running` starts. The gate waits
- * until the run is `running` again (`running`), terminal (`ended`) or the call's signal aborts.
+ * until the run is `running` again (`running`), terminal (`ended`) or the call's signal aborts. The
+ * turn of a CLI that waits for an answer to another call counts as `running` (L05 §5.6).
  */
 export interface RunGate {
   untilRunning(runId: string, signal: AbortSignal): Promise<'running' | 'ended' | 'aborted'>;

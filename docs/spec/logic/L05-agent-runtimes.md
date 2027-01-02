@@ -773,7 +773,8 @@ call never ends or holds back another. It carries every call on its own connecti
 waits for the person does not delay `approve` or the next tool. A call that fails is answered with
 JSON-RPC error `-32603` and the text `runtime.hook_unreachable`, and the helper goes on. When the CLI
 gives a call up (`notifications/cancelled`), the helper closes the connection of that call, the Core
-stops the call, and nothing is answered. No other notice gets an answer. The bridge answers a method that it does not serve with
+stops the call, and nothing is answered. In the Core a waiting run starts the next call of its CLI as
+well (L06 §4.1). No other notice gets an answer. The bridge answers a method that it does not serve with
 `-32601`. The helper exits 1 only for a line that is no JSON-RPC message, for one over the size
 limit, or when stdout is gone.
 

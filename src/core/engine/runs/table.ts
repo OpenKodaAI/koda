@@ -161,7 +161,8 @@ export const TRANSITIONS: readonly Row[] = [
   },
   {
     id: '12a',
-    from: ['waiting_approval'],
+    // A question of another call of the same turn can have come first.
+    from: ['waiting_approval', 'waiting_input'],
     event: 'approval_expired',
     guard: external,
     to: () => held('approval-expired'),

@@ -14,7 +14,12 @@ import { createMcpSignIn } from './m5-sign-in';
 
 export const desktop = { principal: 'local-desktop' as const, clientId: 'window' };
 export const automated = { principal: 'system' as const, clientId: '' };
-export async function signInChat(url: string, scopes?: string[], managed = false) {
+export async function signInChat(
+  url: string,
+  scopes?: string[],
+  managed = false,
+  runtime = 'native',
+) {
   const makeRunner = vi.spyOn(runners, 'buildRunner');
   const makeSearch = vi.spyOn(engines, 'buildSearch');
   const t = await openChatTest(
@@ -139,7 +144,14 @@ export async function signInChat(url: string, scopes?: string[], managed = false
   const tool = m3.tools.registry.spec('fixture_read');
   if (!tool) throw new Error('missing fixture');
   const execute = vi.spyOn(tool, 'execute').mockImplementation(async (_args, ctx) => {
-    await sign.authorize({ ...ctx, caller: automated }, target, ctx.signal);
+    // The native driver goes on with the run after the call, whoever asked for the call.
+    const as = db.prepare('update runs set runtime=? where id=?');
+    as.run(runtime, ctx.runId);
+    try {
+      await sign.authorize({ ...ctx, caller: automated }, target, ctx.signal);
+    } finally {
+      as.run('native', ctx.runId);
+    }
     throw new KodaError('mcp.auth_required');
   });
   const release = vi.spyOn(m3.safety.limits.loop, 'leaveRunning');

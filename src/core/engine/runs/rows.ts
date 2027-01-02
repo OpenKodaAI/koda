@@ -110,14 +110,21 @@ export function hasOpenAgentInput(db: Pick<Db, 'conn'>, runId: string): boolean 
   );
 }
 
-/** A blocking approval (L09) or pending agent input (L08 §2.5) keeps a paused wait open (row 20). */
+/**
+ * A blocking approval (L09), a pending agent input (L08 §2.5) or a form of an MCP server (L15 §4.5)
+ * keeps a wait open: a paused one (row 20), and the turn of a CLI that waits for several answers.
+ */
 export function hasOpenRequest(db: Pick<Db, 'conn'>, runId: string): boolean {
   return (
     db.conn
       .prepare(
         "select 1 from approvals where run_id = ? and state = 'pending' and blocking = 1 limit 1",
       )
-      .get(runId) !== undefined || hasOpenAgentInput(db, runId)
+      .get(runId) !== undefined ||
+    hasOpenAgentInput(db, runId) ||
+    db.conn
+      .prepare("select 1 from mcp_elicitations where run_id = ? and state = 'pending' limit 1")
+      .get(runId) !== undefined
   );
 }
 

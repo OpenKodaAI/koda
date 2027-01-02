@@ -297,12 +297,12 @@ export function createRunTransitions(ctx: EngineCtx): RunTransitions {
       return ctx.inTx(tx, (inner): TransitionResult => {
         const row = requireRun(inner, runId);
         // A single CLI turn can have several callbacks awaiting independent answers.
-        if (
-          row.runtime !== 'native' &&
-          (event === 'answered' || event === 'input_expired') &&
-          hasOpenRequest(inner, runId)
-        )
+        const settles = event === 'answered' || event === 'input_expired';
+        if (row.runtime !== 'native' && settles && hasOpenRequest(inner, runId))
           return { runId, from: row.status, to: row.status, row: null };
+        // The state names the first of them. The last one settles it, whichever kind it is.
+        if (row.runtime !== 'native' && settles && row.status === 'waiting_approval')
+          event = 'answered';
         const env = { ...facts, killEngaged: ctx.killSwitch.isEngaged() };
         if (env.slotFree === undefined && NEEDS_SLOT.has(event) && row.status !== 'running') {
           const full = limitFull(ctx, countSlots(inner, row.id), row);

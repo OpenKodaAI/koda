@@ -156,6 +156,19 @@ describe('the run state machine (L06 §4.1)', () => {
     expect(h.status(next.runId)).toBe('running');
   });
 
+  it('R5859: the last of several waits moves the turn of a CLI, whichever kind it was', () => {
+    const external = { runtime: 'external' } as const;
+    const cli = runIn('waiting_approval', external);
+    h.core.transitions.apply(cli, 'input_expired', 'system');
+    expect(h.status(cli)).toBe('running');
+    const expired = runIn('waiting_input', external);
+    h.core.transitions.apply(expired, 'approval_expired', 'system');
+    expect(h.run(expired)).toMatchObject({ status: 'held', hold_reason: 'approval-expired' });
+    const native = runIn('waiting_approval');
+    h.core.transitions.apply(native, 'input_expired', 'system');
+    expect(h.status(native)).toBe('waiting_approval');
+  });
+
   it('kill switch: park rows end paused(resume_to queued), refuse rows fail guardrail.killed', () => {
     const running = runIn('waiting_approval');
     h.engage(true);

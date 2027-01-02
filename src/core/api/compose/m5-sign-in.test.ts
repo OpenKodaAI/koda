@@ -2,10 +2,10 @@ import { expect, it, onTestFinished } from 'vitest';
 import { defaultRoutes, startFakeProviderServer } from '../../../../test/fake-provider-http';
 import { automated, desktop, signInChat } from './m5-sign-in-testing';
 
-async function fixture(scopes?: string[], managed = false) {
+async function fixture(scopes?: string[], managed = false, runtime?: string) {
   const provider = await startFakeProviderServer([...defaultRoutes]);
   onTestFinished(() => provider.close());
-  return signInChat(provider.url, scopes, managed);
+  return signInChat(provider.url, scopes, managed, runtime);
 }
 
 it('L15 AC 43: a model challenge releases its slot, links one inbox decision and signs in only on local authority', async () => {
@@ -57,12 +57,21 @@ it('L15 AC 43: changed peer cannot receive an in-flight grant', async () => {
   await expect.poll(f.state).toBe('completed');
   expect(f.inputs().at(-1)).toMatchObject({ type: 'input.expired' });
 });
-it('L15 AC 43: the original call deadline cuts off the pending attempt', async () => {
+it('R5859 the tool of a CLI waits for the sign-in of the person too', async () => {
+  const f = await fixture(['write'], false, 'codex');
+  expect(f.items()).toMatchObject([{ title: { key: 'mcp.auth_required' } }]);
+  expect(await f.finish((await f.start()).flowId)).toBe('completed');
+  expect(f.inputs().at(-1)).toMatchObject({ type: 'input.answered', principal: 'local-desktop' });
+  await expect.poll(f.state).toBe('completed');
+});
+it('R5859 a sign-in has its ten minutes, whatever the time limit of the call', async () => {
   const f = await fixture(['read']);
   f.browser.mockImplementationOnce(async () => {});
   const flow = await f.start();
   await expect.poll(() => f.browser.mock.calls.length).toBe(1);
-  f.t.clock.advance(30000);
+  f.t.clock.advance(9 * 60_000);
+  expect(f.state()).toBe('waiting_input');
+  f.t.clock.advance(60_000);
   expect(await f.finish(flow.flowId)).toBe('cancelled');
   expect(f.inputs().at(-1)).toMatchObject({ type: 'input.expired' });
 });

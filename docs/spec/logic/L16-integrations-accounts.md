@@ -880,8 +880,8 @@ cancel pending work on shutdown and resume overdue work on unlock.
   confirming expiry (R4020). Only a local desktop reconnect committed for that
   account, external identity, region and site answers the request. Recheck
   the signed grant, membership and live run. A health probe alone cannot answer. Expire on
-  cancellation, pause, removal, loss of access or the earlier of the tool deadline and ten
-  minutes. Preserve the original failure after reconnect. Never replay the operation automatically.
+  cancellation, pause, removal, loss of access or after ten minutes. The time limit of the
+  tool does not run while the person signs in (L08 §5.6, R5859). Preserve the original failure after reconnect. Never replay the operation automatically.
 
 ### 5.7 Disconnect
 
