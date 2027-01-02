@@ -132,6 +132,13 @@ describe('the trend of a metric', () => {
     expect(judge(run(), baseline, RUN_JOBS).failures).toEqual([]);
   });
 
+  it('compares nothing with zero, which a measurement that did not work wrote', () => {
+    const { metrics } = history(0);
+    const values = metrics['B3.ready'] ?? [];
+    for (const one of [values, values.toReversed()])
+      expect(alarms({ runner: 'ci-linux', metrics: { 'B3.ready': one } })).toEqual([]);
+  });
+
   it('waits for twenty runs and keeps thirty', () => {
     let kept: History = { runner: 'ci-linux', metrics: {} };
     for (let i = 0; i < 40; i++) {

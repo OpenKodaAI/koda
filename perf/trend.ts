@@ -40,6 +40,8 @@ export function alarms(history: History, higherIsBetter: ReadonlySet<string> = n
     if (values.length < 2 * WINDOW) return [];
     const now = median(values.slice(-WINDOW));
     const before = median(values.slice(-2 * WINDOW, -WINDOW));
+    // Nothing is so many times worse than zero.
+    if (before === 0 || now === 0) return [];
     const ratio = higherIsBetter.has(id) ? before / now : now / before;
     return ratio > WORSE ? [{ id, before, now, by: ratio - 1 }] : [];
   });

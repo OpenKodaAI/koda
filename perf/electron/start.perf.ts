@@ -65,12 +65,12 @@ test('B11, B12, B21: a window that nothing happens in, shown and hidden', async 
   await markOf(page, 'route:/home');
   await settle(15_000);
 
+  // One session for both readings: the sum begins again with each.
+  const session = await app.context().newCDPSession(page);
+  await session.send('Performance.enable');
   const scripting = async () => {
-    const session = await app.context().newCDPSession(page);
-    await session.send('Performance.enable');
     const { metrics } = await session.send('Performance.getMetrics');
-    await session.detach();
-    return metrics.find(({ name }) => name === 'ScriptDuration')?.value ?? 0;
+    return metrics.find(({ name }) => name === 'ScriptDuration')?.value ?? Number.NaN;
   };
   await page.evaluate(() => {
     const ticks = ((globalThis as { barTicks?: number[] }).barTicks = []) as number[];
@@ -85,6 +85,7 @@ test('B11, B12, B21: a window that nothing happens in, shown and hidden', async 
   const script = await scripting();
   const shown = await cpu(app, 60_000);
   const spent = ((await scripting()) - script) * 1_000;
+  await session.detach();
   const ticks = await page.evaluate(() => (globalThis as { barTicks?: number[] }).barTicks ?? []);
   record('B11.core', shown.core, 1);
   record('B11.main', shown.main, 1);
