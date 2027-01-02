@@ -125,8 +125,7 @@ describe.skipIf(process.platform === 'win32')('accounts of a run on a host', TIM
     await h.load([use, { ...use, delayMs: 600_000 }, use, said('Mine'), said('Done')]);
     const long = await h.send(await h.talk(), 'Which projects, and again later?');
     await h.until(() => s.asked).toEqual(['one']);
-    const calls = async () => (await h.calls()).length;
-    await h.until(calls).toBe(2);
+    await h.asked(2);
     const short = await h.send(await h.talk('Beside it', agentId), 'Which ones?');
     await h.until(() => h.run(short.runId)).toMatchObject({ status: 'completed' });
     expect(s.asked).toEqual(['one', 'two']);
@@ -157,6 +156,7 @@ describe.skipIf(process.platform === 'win32')('accounts of a run on a host', TIM
     const before = sent();
     h.t.clock.advance(60_000);
     await h.until(sent).toBeGreaterThan(before);
+    await h.asked(2);
     h.p.host.clock.advance(5_000);
     await h.until(() => h.run(runId)).toMatchObject({ status: 'completed' });
     expect(s.callsOf(runId)).toMatchObject([late, { status: 'done' }]);

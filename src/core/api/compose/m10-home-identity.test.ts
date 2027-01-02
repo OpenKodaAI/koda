@@ -105,6 +105,7 @@ describe.skipIf(process.platform === 'win32')('a worker of another agent', TIME,
     await h.until(() => workers.there()).toHaveLength(1);
     const [own] = workers.there();
     await h.until(() => home.hostStatus(own!.run_id)).toBe('running');
+    await h.asked(2);
     await h.away();
     h.p.host.clock.advance(MINUTE);
     await h.until(() => workers.there()).toHaveLength(2);

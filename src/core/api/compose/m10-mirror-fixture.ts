@@ -282,6 +282,10 @@ export const mirrorPair = (start: Parameters<typeof twoCores>[0]) => {
         }),
       calls: async (id = connectionId) =>
         (await createInProcessClient(p.host.core).test.fakeModel.calls({ connectionId: id })).calls,
+      /** A clock that jumps before the model was asked does not count for a late answer. */
+      async asked(times: number) {
+        await until(async () => (await this.calls()).length).toBeGreaterThanOrEqual(times);
+      },
       /** What the desktop and the host have of a session, side by side. */
       logs(conversationId: string) {
         const { id, mirror_of } = mirror(conversationId);

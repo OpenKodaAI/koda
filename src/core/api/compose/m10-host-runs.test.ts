@@ -49,6 +49,8 @@ describe.skipIf(process.platform === 'win32')('a run on an SSH host', () => {
         return calls(runId);
       }, POLL)
       .toMatchObject([{ status: 'done' }]);
+    // A clock that jumps before the model was asked does not count for a late answer.
+    await expect.poll(async () => (await t.calls()).length, POLL).toBe(2);
     // The link goes between two calls of the run.
     fake.link.cut({ refuse: true });
     t.clock.advance(5_000);

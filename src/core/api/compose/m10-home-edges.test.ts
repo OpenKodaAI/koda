@@ -235,6 +235,7 @@ describe.skipIf(process.platform === 'win32')('a run that read foreign text', TI
     ]);
     const { runId } = await home.starts();
     await h.until(() => home.results(runId)[0]?.status).toBe('done');
+    await h.asked(2);
     await h.away();
     h.p.host.clock.advance(MINUTE);
     await h.until(() => home.hostStatus(runId)).toBe('completed');

@@ -166,6 +166,7 @@ describe.skipIf(process.platform === 'win32')('budgets of host runs', { timeout:
     // Of five, one is spent and three belong to the host.
     expect(await budgets.local(1.01)).toBe('budget');
     expect(await budgets.local(1)).toBe('completed');
+    await h.asked(1);
     await h.later(LONG);
     await h.until(() => budgets.mirrored()).toBe(1.5 * USD);
     expect(await budgets.local(1.01)).toBe('budget');
@@ -173,6 +174,7 @@ describe.skipIf(process.platform === 'win32')('budgets of host runs', { timeout:
 
     await budgets.set('agent-day', 2);
     await h.until(() => budgets.caps(runId)).toEqual({ run: 3 * USD, period: 1 * USD });
+    await h.asked(2);
     await h.later(LONG);
     await h.until(() => h.run(runId)).toMatchObject({ status: 'held', hold_reason: 'budget' });
     expect([...cards(h.host), ...cards(h.t.db)]).toEqual([]);

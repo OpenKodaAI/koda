@@ -49,6 +49,7 @@ printf '%s\\n' "$*" >> "$HOME/started"
 printf '%s\\n' "$PATH" >> "$HOME/searched"
 [ ! -e "$HOME/broken" ] || exit 70
 [ ! -e "$HOME/broken-$version" ] || exit "$(cat "$HOME/broken-$version")"
+printf '%s\\n' "$version $*" >> "$HOME/waiting"
 # As the Core does: a port also without \`--loopback\`, when the name of the socket is too long.
 listens() { [ -S "$socket" ] || [ -s "\${socket%sock}port" ]; }
 until listens || [ -e "$HOME/over" ]; do sleep 0.05; done
@@ -157,8 +158,9 @@ export const twoCores =
     >();
     let core: HostCore | undefined;
     let over = false;
-    async function run(at: string): Promise<void> {
-      const version = versions().at(-1) ?? VERSION;
+    /** `start` has the version and the arguments of the program that waits for this Core. */
+    async function run(at: string, start: string): Promise<void> {
+      const [version = VERSION] = start.split(' ');
       const there = hostOptions?.(home, version) ?? {};
       const made = openTestCore(
         { hostNamespace: basename(at), appVersion: version },
@@ -183,7 +185,7 @@ export const twoCores =
       const listener = await listenForDesktop(
         {
           socket: join(at, 'run/core.sock'),
-          loopback: starts().at(-1)?.includes('--loopback') === true,
+          loopback: start.includes('--loopback'),
           detach: false,
         },
         { accept: (ws) => hostSide.accept(ws), logger: made.logger },
@@ -199,8 +201,7 @@ export const twoCores =
     const starts = () => lines('started');
     const versions = () => lines('versions');
     /** The folder of the copy of Koda that a program was started for. */
-    const spaceOf = (line: string | undefined) =>
-      /--data-dir (\S+)\/data/.exec(line ?? '')?.[1] ?? space;
+    const spaceOf = (line: string) => /--data-dir (\S+)\/data/.exec(line)?.[1] ?? space;
     const end = (how: 'close' | 'crash', at = [...running.keys()].at(-1)) => {
       const one = running.get(at ?? '');
       if (!one || at === undefined) return;
@@ -214,15 +215,16 @@ export const twoCores =
       let known = 0;
       while (!over) {
         for (const [at, { alive }] of running) if (alive.asked()) end('close', at);
-        const now = starts().length;
-        const breaks = ['broken', `broken-${versions().at(-1) ?? ''}`];
-        if (now > known && !breaks.some((name) => existsSync(join(home, name)))) {
+        // One that failed waits for nothing, however late it is seen here.
+        const waiting = lines('waiting');
+        const start = waiting.at(-1);
+        if (start !== undefined && waiting.length > known) {
           // What stops a Core finds no process of its own here.
-          const at = spaceOf(starts().at(-1));
+          const at = spaceOf(start);
           end('close', at);
-          await run(at);
+          await run(at, start);
         }
-        known = now;
+        known = waiting.length;
         await sleep(20);
       }
     })();
