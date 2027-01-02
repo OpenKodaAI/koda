@@ -122,7 +122,10 @@ it('L05 AC 13 a settings write cannot grant disclosure or duplicate a system log
       runtimes.addLogin({ runtime: 'codex', isolated: false }),
       'runtime.disclosure_required',
     );
-    await refusal(runtimes.openInstaller({ kind: 'grok' }), 'runtime.no_installer');
+    await refusal(
+      runtimes.openInstaller({ kind: 'acp:acp_01J0000000000000000000000A' }),
+      'runtime.no_installer',
+    );
   } finally {
     await backend.close();
   }

@@ -3,6 +3,7 @@ import { mkdir, realpath, rename, writeFile } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 import { promisify } from 'node:util';
 import { expect } from 'vitest';
+import { AGENT_CLI_KINDS } from '@koda/contracts/providers/agent-clis';
 import type { KodaClient } from '@koda/contracts/rpc';
 import { headlessScenario } from './headless-scenario';
 import { changes, refusal, setupProject, terminal, unknown } from './m6-local';
@@ -111,13 +112,8 @@ async function noAccount({ code }: KodaClient, repoId: string, worktreeId: strin
 }
 async function noVendor({ providers, runtimes }: KodaClient) {
   const credential = { credentialId: 'crd_' + unknown };
-  expect((await runtimes.list({})).map((r) => r.kind)).toEqual([
-    'claude-cli',
-    'codex',
-    'copilot',
-    'grok',
-  ]);
-  expect(await providers.subscriptionOptions({})).toHaveLength(4);
+  expect((await runtimes.list({})).map((r) => r.kind)).toEqual(AGENT_CLI_KINDS);
+  expect(await providers.subscriptionOptions({})).toHaveLength(AGENT_CLI_KINDS.length);
   await refusal(runtimes.detect({ kind: 'codex', hostId: 'hst_' + unknown }), 'host.offline');
   expect((await runtimes.detect({ kind: 'codex' })).value).toMatchObject([
     { kind: 'codex', installed: false, supported: false },
@@ -132,7 +128,7 @@ async function noVendor({ providers, runtimes }: KodaClient) {
   await refusal(runtimes.probe(credential), 'provider.not_found');
   await refusal(runtimes.signIn(credential), 'provider.not_found');
   await refusal(runtimes.capabilities(credential), 'provider.not_found');
-  await refusal(runtimes.openInstaller({ kind: 'grok' }), 'runtime.no_installer');
+  await refusal(runtimes.openInstaller({ kind: `acp:acp_${unknown}` }), 'runtime.no_installer');
   await refusal(
     runtimes.acknowledgeFullAccess({
       target: { agentId: 'agt_' + unknown },

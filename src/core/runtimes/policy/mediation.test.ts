@@ -233,3 +233,37 @@ it('L05 AC 41: a prompt cannot cross the owner or decision that requested it', a
   expect(await m.prompt(start, turn, request, abort.signal)).toBe(false);
   expect(ask).not.toHaveBeenCalled();
 });
+it('L05 §5.6 R5912: an edit of an ACP agent is judged by every file that it names', async () => {
+  const { m, start, turn, request, abort, decide } = fixture();
+  start.installation = 'kimi';
+  const judge = async (tool: string, input: object) => {
+    const callId = JSON.stringify(input).slice(0, 100);
+    const allowed = await m.permission(
+      start,
+      turn,
+      { ...request, tool, callId, input },
+      abort.signal,
+    );
+    return allowed ? decide.mock.lastCall?.[0].facts : allowed;
+  };
+  const at = (...names: string[]) => names.map((name) => join(start.cwd, name));
+  const write = (...names: string[]) => ({
+    paths: at(...names).map((path) => ({ path, access: 'write' })),
+  });
+  // The names of the real programs: OpenCode and Kimi, Grok Build and Qwen, Vibe, Antigravity.
+  for (const name of ['path', 'file_path', 'filePath', 'Path'])
+    expect(await judge('edit', { rawInput: { [name]: 'a.txt', content: 'x' } })).toMatchObject(
+      write('a.txt'),
+    );
+  const [place] = at('b.txt');
+  expect(await judge('edit', { locations: [{ path: place }] })).toMatchObject(write('b.txt'));
+  // What the agent shows and what its tool gets can differ. Both are judged.
+  expect(
+    await judge('edit', { locations: [{ path: place }], rawInput: { path: 'c.txt' } }),
+  ).toMatchObject(write('c.txt', 'b.txt'));
+  expect(await judge('edit', { rawInput: { content: 'x' } })).toBe(false);
+  expect(await judge('execute', { rawInput: { CommandLine: 'ls' } })).toMatchObject({
+    shell: { line: 'ls' },
+  });
+  expect(await judge('execute', { rawInput: { note: 'no command' } })).toBe(false);
+});

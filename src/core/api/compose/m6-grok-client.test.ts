@@ -24,7 +24,7 @@ it.skipIf(process.platform === 'win32')(
       join(app.home, 'grok'),
       [
         '#!/bin/sh',
-        'if [ "$#" = 1 ] && [ "$1" = version ]; then echo "Grok 1.2.3"; exit 0; fi',
+        'if [ "$#" = 1 ] && [ "$1" = --version ]; then echo "grok 1.2.3 (6601fc1d2a9d)"; exit 0; fi',
         'if [ "$#" = 2 ] && [ "$1" = agent ] && [ "$2" = stdio ]; then exec ' + command + '; fi',
         'exit 2',
         '',
