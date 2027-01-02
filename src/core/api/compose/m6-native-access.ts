@@ -11,17 +11,20 @@ import { gitBranch } from './m6-native-access-git';
 import type { Kernel } from './types';
 
 const files = new Map([
-  ['dropbox', 'read_file'],
-  ['google-drive', 'read_file'],
-  ['microsoft', 'read_file'],
-  ['gmail', 'read_message'],
+  ['dropbox', ['read_file']],
+  ['google-drive', ['read_file']],
+  ['microsoft', ['read_file', 'read_message']],
+  ['gmail', ['read_message']],
 ]);
+
+/** Only these tools may write a file of the service into the workspace. */
+export const deliversFiles = (id: string, tool: string) => files.get(id)?.includes(tool) ?? false;
 
 export function buildNativeAccess(k: Kernel, d: AccessDeps) {
   const owners = ownership(k);
   return (i: Invocation) => {
     const { integrationId: id, tool } = i;
-    const file = files.get(id) === tool;
+    const file = deliversFiles(id, tool);
     const push = id === 'gitlab' && tool === 'push_branch';
     const form = id === 'vercel' && tool === 'set_env';
     if (!file && !push && !form) return (context: NativeContext) => context;

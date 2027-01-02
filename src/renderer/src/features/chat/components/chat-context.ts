@@ -9,6 +9,7 @@ import type {
   SourceControlState,
   Worktree,
 } from '@/domain';
+import type { ChatReference } from '../lib/references';
 import type { HostLinkInfo } from '../lib/use-host-link';
 
 export interface ChatContextValue {
@@ -22,6 +23,8 @@ export interface ChatContextValue {
   members: Agent[];
   /** The agent the conversation is with (dm/session) or its lead (channel). */
   lead?: Agent;
+  /** What `@` names besides agents: connections, tasks and sources (L19 §5.1.2). */
+  references: ChatReference[];
   agentById: (id: string | undefined) => Agent | undefined;
   commands: SlashCommand[];
   providers: Provider[];

@@ -19,6 +19,7 @@ import {
   siDatadog,
   siHuggingface,
   siAsana,
+  siBlender,
   siTrello,
   siDropbox,
   siConfluence,
@@ -43,6 +44,16 @@ import {
   type SimpleIcon,
 } from 'simple-icons';
 import { fromPath, type LogoArt } from './art/parse';
+import {
+  blenderColor,
+  higgsfield,
+  higgsfieldColor,
+  magnific,
+  magnificColor,
+  vidiq,
+  vidiqColor,
+} from './art/creative';
+import { microsoft, microsoftColor } from './art/microsoft';
 import { excel, onedrive, powerpoint, sharepoint, word } from './art/office';
 import { originals } from './art/originals';
 import { slack, slackColor, slackHex } from './art/slack';
@@ -94,10 +105,15 @@ const monoIntegrationMarks: Partial<Record<IntegrationBrand, BrandMark>> = {
   'google-slides': simple(siGoogleslides),
   whatsapp: simple(siWhatsapp),
   youtube: simple(siYoutube),
+  magnific: logo(magnific, magnificColor),
+  higgsfield: logo(higgsfield, higgsfieldColor),
+  vidiq: logo(vidiq, vidiqColor),
+  blender: logo(fromPath(siBlender.path), blenderColor),
   hubspot: simple(siHubspot),
   zapier: simple(siZapier),
   shopify: simple(siShopify),
   obsidian: simple(siObsidian),
+  microsoft: logo(microsoft, microsoftColor),
   excel: logo(excel.art, undefined, excel.hex),
   word: logo(word.art, undefined, word.hex),
   powerpoint: logo(powerpoint.art, undefined, powerpoint.hex),

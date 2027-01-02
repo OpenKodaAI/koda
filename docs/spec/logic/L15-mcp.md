@@ -830,7 +830,9 @@ simulated peers and sentinel environment values in the fixture tree (R588).
   every DCR registration and in the BYO guides. The flow binds the first free port of the three; if
   none is free and the AS has a `registration_endpoint`, it performs a per-flow DCR with one
   ephemeral-port URI (that registration is used for that flow only and deleted with RFC 7592 when
-  the flow ends); otherwise `mcp.oauth_ports_unavailable`.
+  the flow ends); otherwise `mcp.oauth_ports_unavailable`. A `byo-oauth` method of the catalogue can
+  set `redirectHost: 'localhost'` for a service that refuses the number (Microsoft, L16 §5.1.1). Only
+  the name in the address changes: the listener stays on 127.0.0.1.
 - Client registration, first match wins:
   1. **Pre-registered**: a client id the L16 catalogue ships, used only for the resources the
      catalogue entry binds to that issuer.
@@ -862,7 +864,7 @@ simulated peers and sentinel environment values in the fixture tree (R588).
   `mcp.oauth_issuer_mismatch`). The listener answers with a static page in en/pt-BR from the app
   bundle and no script.
 - Token request: the authorization-code exchange and every refresh request carry the same
-  `resource` as the authorization request (RFC 8707).
+  `resource` as the authorization request (RFC 8707). Graph differs here and in the next point: L16 §5.1.1.
 - Token response checks: `token_type` = Bearer; if the access token is a JWT, its `aud` must contain
   the canonical resource and its `iss` the issuer (`mcp.oauth_audience_mismatch`); opaque tokens are
   accepted as is. Tokens go straight to the vault; only refs are stored.

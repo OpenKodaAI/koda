@@ -1,26 +1,40 @@
-/** What a mention needs from an agent. */
+/** What `@` can name besides an agent (L19 §5.1.2). */
+export type ReferenceKind = 'integration' | 'server' | 'task' | 'knowledge';
+
+/** What a mention needs from an agent, or from another thing that `@` names. */
 export interface MentionTarget {
   id: string;
   name: string;
+  /** Absent for an agent. */
+  reference?: ReferenceKind;
 }
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** `@Name` at the start or after whitespace or an opening bracket, ending at a word boundary. */
-function mentionPattern(targets: MentionTarget[]): RegExp | null {
+/**
+ * `@Name` at the start or after whitespace or an opening bracket, ending at a word boundary. An
+ * agent comes before anything else with `@`, as the Core reads it, and the longest name first.
+ */
+function mentionPattern(targets: readonly MentionTarget[]): RegExp | null {
   if (targets.length === 0) return null;
   const names = [...targets]
-    .sort((a, b) => b.name.length - a.name.length)
+    .sort(
+      (a, b) =>
+        Number(a.reference !== undefined) - Number(b.reference !== undefined) ||
+        b.name.length - a.name.length,
+    )
     .map((target) => escapeRegExp(target.name))
     .join('|');
-  return new RegExp(`(^|[\\s(])@(${names})(?![\\w-])`, 'gi');
+  return new RegExp(`(^|[\\s(])@(${names})(?![\\p{L}\\p{N}_-])`, 'giu');
 }
 
-const byName = <T extends MentionTarget>(targets: T[], name: string): T | undefined =>
-  targets.find((target) => target.name.toLowerCase() === name.toLowerCase());
+function byName<T extends MentionTarget>(targets: readonly T[], name: string): T | undefined {
+  const same = targets.filter((target) => target.name.toLowerCase() === name.toLowerCase());
+  return same.find((target) => target.reference === undefined) ?? same[0];
+}
 
 /** Agents mentioned in a message, in the order they first appear. */
-export function mentionedAgents<T extends MentionTarget>(text: string, targets: T[]): T[] {
+export function mentionedAgents<T extends MentionTarget>(text: string, targets: readonly T[]): T[] {
   const pattern = mentionPattern(targets);
   if (!pattern) return [];
   const found: T[] = [];
@@ -34,11 +48,14 @@ export function mentionedAgents<T extends MentionTarget>(text: string, targets: 
 /** Link target the markdown renderer turns into a mention chip. */
 export const MENTION_HREF = '#mention:';
 
+/** A name can hold characters that are markdown. */
+const plain = (name: string) => name.replace(/[\\[\]*_`~<>|]/g, '\\$&');
+
 /**
  * Turns `@nova` into a markdown link `[@Nova](#mention:nova)` so the renderer can draw a mention,
  * leaving code spans and fenced code untouched.
  */
-export function linkMentions(markdown: string, targets: MentionTarget[]): string {
+export function linkMentions(markdown: string, targets: readonly MentionTarget[]): string {
   const pattern = mentionPattern(targets);
   if (!pattern || !markdown.includes('@')) return markdown;
   // Odd parts are code: fenced blocks or inline spans.
@@ -49,13 +66,13 @@ export function linkMentions(markdown: string, targets: MentionTarget[]): string
         ? part
         : part.replace(pattern, (whole, lead: string, name: string) => {
             const target = byName(targets, name);
-            return target ? `${lead}[@${target.name}](${MENTION_HREF}${target.id})` : whole;
+            return target ? `${lead}[@${plain(target.name)}](${MENTION_HREF}${target.id})` : whole;
           }),
     )
     .join('');
 }
 
-/** The agent id in a mention link, or undefined for any other link. */
+/** The id in a mention link, or undefined for any other link. */
 export function mentionId(href: string | undefined): string | undefined {
   return href?.startsWith(MENTION_HREF) ? href.slice(MENTION_HREF.length) : undefined;
 }
@@ -70,7 +87,7 @@ export interface MentionRange<T extends MentionTarget = MentionTarget> {
 /** Every recognised mention in plain text, in order. */
 export function mentionRanges<T extends MentionTarget>(
   text: string,
-  targets: T[],
+  targets: readonly T[],
 ): MentionRange<T>[] {
   const pattern = mentionPattern(targets);
   if (!pattern || !text.includes('@')) return [];
@@ -90,7 +107,7 @@ export type MentionSegment<T extends MentionTarget = MentionTarget> =
 
 export function splitMentions<T extends MentionTarget>(
   text: string,
-  targets: T[],
+  targets: readonly T[],
 ): MentionSegment<T>[] {
   const segments: MentionSegment<T>[] = [];
   let at = 0;
@@ -115,7 +132,7 @@ export function deleteMention(
   text: string,
   caret: number,
   key: 'Backspace' | 'Delete',
-  targets: MentionTarget[],
+  targets: readonly MentionTarget[],
 ): { text: string; caret: number } | null {
   const range = mentionRanges(text, targets).find((r) =>
     key === 'Backspace' ? r.end === caret : r.start === caret,
@@ -125,7 +142,7 @@ export function deleteMention(
 }
 
 /** Rewrites recognised mentions with the agent's own casing (`@nova` → `@Nova`); same length. */
-export function canonicalMentions(text: string, targets: MentionTarget[]): string {
+export function canonicalMentions(text: string, targets: readonly MentionTarget[]): string {
   let out = text;
   for (const range of mentionRanges(text, targets)) {
     out = out.slice(0, range.start + 1) + range.target.name + out.slice(range.end);
@@ -152,7 +169,7 @@ const mentionAround = (ranges: MentionRange[], position: number) =>
 export function snapSelection(
   text: string,
   selection: TextSelection,
-  targets: MentionTarget[],
+  targets: readonly MentionTarget[],
 ): TextSelection {
   const ranges = mentionRanges(text, targets);
   const { start, end } = selection;
@@ -178,7 +195,7 @@ export function arrowOverMention(
   selection: TextSelection,
   key: 'ArrowLeft' | 'ArrowRight',
   extend: boolean,
-  targets: MentionTarget[],
+  targets: readonly MentionTarget[],
 ): TextSelection | null {
   const collapsed = selection.start === selection.end;
   // Without Shift a selection just collapses to one of its edges, which are never inside one.
@@ -207,11 +224,11 @@ export function insertAroundMentions(
   text: string,
   selection: TextSelection,
   inserted: string,
-  targets: MentionTarget[],
+  targets: readonly MentionTarget[],
 ): { text: string; caret: number } | null {
   const { start, end } = snapSelection(text, selection, targets);
   const ranges = mentionRanges(text, targets);
-  const lead = ranges.some((r) => r.end === start) && /^[\w-]/.test(inserted) ? ' ' : '';
+  const lead = ranges.some((r) => r.end === start) && /^[\p{L}\p{N}_-]/u.test(inserted) ? ' ' : '';
   const trail =
     inserted !== '' && ranges.some((r) => r.start === end) && !/[\s(]$/.test(inserted) ? ' ' : '';
   if (!lead && !trail && start === selection.start && end === selection.end) return null;

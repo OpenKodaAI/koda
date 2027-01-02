@@ -360,6 +360,8 @@ function requestIds(blocks: LegacyMessage['blocks'], slug: string): MessageBlock
       return { ...block, id: fixtureId('dec', `${slug}:${block.id}`) } as MessageBlockEntity;
     if (block.type === 'form')
       return { ...block, id: fixtureId('frm', `${slug}:${block.id}`) } as MessageBlockEntity;
+    if (block.type === 'service' && block.accountId)
+      return { ...block, accountId: fixtureId('acc', block.accountId) } as MessageBlockEntity;
     if (block.type === 'worker') {
       const { conversationId, ...card } = block;
       const chat = conversationId && fixtureId('cnv', conversationId);

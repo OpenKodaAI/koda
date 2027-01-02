@@ -4,7 +4,7 @@ import { KodaError } from '../../kernel';
 import { readZipBytes, type Blobs } from '../../storage';
 import {
   visibleToolImages,
-  PICTURE_TOOLS,
+  pictureTool,
   FILE_BYTES,
   MODEL_IMAGE_BYTES,
   OFFICE_ARCHIVE_LIMITS,
@@ -126,7 +126,7 @@ export async function bindImage(
         check(ctx.signal);
         const valid = tx.conn
           .prepare(
-            `select 1 from tool_calls where step_id=? and session_id=? and run_id=? and agent_id=? and tool_name in ${PICTURE_TOOLS} and status='running'`,
+            `select 1 from tool_calls where step_id=? and session_id=? and run_id=? and agent_id=? and ${pictureTool('tool_name')} and status='running'`,
           )
           .get(ctx.stepId, ctx.sessionId, ctx.runId, ctx.agentId);
         if (!valid) throw new KodaError('blob.forbidden');

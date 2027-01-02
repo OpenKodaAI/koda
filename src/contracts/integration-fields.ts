@@ -1,10 +1,55 @@
+import type { MessageRef } from './errors';
 import { KODA_CIMD_URL } from './oauth';
 import type { IntegrationAuthMethod, IntegrationCatalogue } from './integration-catalogue';
+import { credentialShape, moreWork, setupSteps } from './integration-setup';
 
-function field(name: string, secret = true) {
+export interface ConnectField {
+  name: string;
+  secret: boolean;
+  required: boolean;
+  label: MessageRef;
+  shape?: string;
+}
+function field(name: string, secret = true): ConnectField {
   return { name, secret, required: true, label: { key: 'integrations.field', params: { name } } };
 }
-export function integrationFields(id: string, auth: IntegrationAuthMethod) {
+export function integrationFields(id: string, auth: IntegrationAuthMethod): ConnectField[] {
+  return fieldsOf(id, auth).map((entry) => {
+    const shape = credentialShape(id, auth.type, entry.name);
+    return shape ? { ...entry, shape } : entry;
+  });
+}
+
+/**
+ * The fields that Koda can take from what the person copies (L16 §5.1.1). One Secure Form holds all
+ * the secrets of a method and is answered once, so a method with two of them is filled in by hand.
+ */
+export function copiedFields(id: string, auth: IntegrationAuthMethod): ConnectField[] {
+  const fields = integrationFields(id, auth);
+  return fields.filter((entry) => entry.secret).length > 1
+    ? []
+    : fields.filter((entry) => entry.shape);
+}
+
+/** What the dialog shows of a method beside its fields. */
+export function setupOf(id: string, auth: IntegrationAuthMethod) {
+  const steps = setupSteps(id, auth);
+  return {
+    ...(moreWork(id, auth.type) ? { last: true as const } : {}),
+    ...(steps
+      ? {
+          setup: steps.map(({ text, page, copy }) => ({
+            text: { key: 'integrations.setup.' + text },
+            ...(page ? { page } : {}),
+            ...(copy ? { copy: [...copy] } : {}),
+          })),
+        }
+      : {}),
+    ...(steps && copiedFields(id, auth).length ? { takesCopied: true as const } : {}),
+  };
+}
+
+function fieldsOf(id: string, auth: IntegrationAuthMethod): ConnectField[] {
   switch (auth.type) {
     case 'client-credentials':
       return [
@@ -66,6 +111,7 @@ export function connectionChoices(catalogue: IntegrationCatalogue) {
     auth: auth.map((method) => ({
       type: method.type,
       fields: integrationFields(id, method),
+      ...setupOf(id, method),
       guideUrl: method.guideUrl,
       ...('manifest' in method && method.manifest ? { manifest: method.manifest } : {}),
       ...('scopes' in method && method.scopes ? { scopes: [...method.scopes] } : {}),

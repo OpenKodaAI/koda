@@ -16,6 +16,10 @@ export async function accountCases({ client: { integrations: api, agents } }: Co
     ['token'],
     ['token', 'applicationKey'],
   ]);
+  // Neither the mock nor a headless Core has a desktop, so nothing is taken (L16 §5.1.1).
+  const copied = { id, method: 'token' } as const;
+  expect((await api.takeCopied({ ...copied, begin: true })).value).toEqual({ found: null });
+  expect((await api.takeCopied(copied)).value).toEqual({ found: null });
   expect((await api.listActivity({ integrationId: id })).items).toEqual([]);
   const refused = await api.startConnect({
     id,
@@ -81,6 +85,10 @@ export async function accountCases({ client: { integrations: api, agents } }: Co
   await refusal(
     api.confirmHostGrantRevoked({ grantId: 'ihg_' + suffix }),
     'integrations.host_grant_not_found',
+  );
+  await refusal(
+    api.act({ messageId: 'msg_' + suffix, block: 0, ref: '1', action: 'reply', text: 'Hi' }),
+    'message.not_found',
   );
   await refusal(api.checkAccount(account), 'integrations.account_not_found');
   await refusal(api.disconnectAccount(account), 'integrations.account_not_found');

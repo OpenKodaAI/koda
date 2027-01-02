@@ -1,11 +1,13 @@
 import type { DiffFile, Message, MessageBlock } from '@/domain';
 import { richShowcaseMessages } from './chat-showcase-rich';
+import { serviceShowcaseMessages } from './chat-showcase-services';
 import { ago } from './time';
 
 /**
  * The `dm-rune` conversation: Maya and Rune ship the pricing page (acme-web #412).
  * It exercises every `MessageBlock` type at least once — the chat blocks gallery renders it too.
- * The data and link blocks live in `chat-showcase-rich.ts`.
+ * The data and link blocks live in `chat-showcase-rich.ts`, the cards of services in
+ * `chat-showcase-services.ts`.
  */
 
 const conversationId = 'dm-rune';
@@ -769,6 +771,7 @@ export const showcaseMessages: Message[] = [
     ],
   },
   ...richShowcaseMessages,
+  ...serviceShowcaseMessages,
   {
     id: 'rune-m11',
     conversationId,

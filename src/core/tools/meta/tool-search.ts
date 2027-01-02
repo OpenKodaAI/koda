@@ -60,14 +60,15 @@ const Input = z
   .strict();
 
 type LoadDeps = Omit<ToolSearchDeps, 'clock'>;
-function publish(deps: LoadDeps, ctx: ToolCtx, names: string[]) {
+type Loader = Pick<ToolCtx, 'sessionId' | 'runId' | 'agentId' | 'clock'> & { stepId?: string };
+function publish(deps: LoadDeps, ctx: Loader, names: string[]) {
   if (!names.length) return;
   deps.db.write((tx) => {
     loadTools(tx, ctx.sessionId, names, ctx.clock.now());
     deps.log.append(tx, {
       sessionId: ctx.sessionId,
       runId: ctx.runId,
-      stepId: ctx.stepId,
+      stepId: ctx.stepId ?? null,
       type: 'tools.loaded',
       payload: { runId: ctx.runId, names },
     });
@@ -90,6 +91,33 @@ export function loadToolNames(deps: LoadDeps, ctx: ToolCtx, requested: readonly 
     ctx,
     names.slice(0, MAX_LOADED_DEFERRED).map((tool) => tool.name),
   );
+}
+
+/** So many of them for one connection, so that naming it does not push out what the session uses. */
+const LOADED_BY_NAME = 24;
+
+/**
+ * Loads the tools of integrations and MCP servers that the person named with `@` (L19 §5.1.2), and
+ * says which ones the agent has of each. It gives the agent nothing that it could not search for.
+ */
+export function loadConnections(
+  deps: LoadDeps,
+  ctx: Omit<Loader, 'stepId'>,
+  origins: readonly string[],
+): ReadonlyMap<string, readonly string[]> {
+  const found = new Map<string, string[]>();
+  const wanted = new Set(origins);
+  const load: string[] = [];
+  for (const tool of deps.registry.discover(availability(deps.db, ctx))) {
+    const { originRef, name } = tool;
+    if (!tool.enabled || tool.origin === 'native' || !originRef || !wanted.has(originRef)) continue;
+    const names = found.get(originRef) ?? [];
+    found.set(originRef, names);
+    names.push(name);
+    if (tool.deferred && names.length <= LOADED_BY_NAME) load.push(name);
+  }
+  publish(deps, ctx, load.slice(0, MAX_LOADED_DEFERRED));
+  return found;
 }
 
 const MAX_INDEX_BYTES = 8 * 1024 * 1024;

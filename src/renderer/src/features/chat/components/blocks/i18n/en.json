@@ -266,6 +266,306 @@
     "showMore_other": "Show {{count}} more",
     "showLess": "Show fewer"
   },
+  "service": {
+    "outcome": {
+      "found": "Found {{items}}",
+      "created": "Created {{items}}",
+      "changed": "Changed {{items}}",
+      "sent": "Sent {{items}}",
+      "deleted": "Deleted {{items}}"
+    },
+    "items": {
+      "message_one": "{{count}} message",
+      "message_other": "{{count}} messages",
+      "event_one": "{{count}} event",
+      "event_other": "{{count}} events",
+      "file_one": "{{count}} file",
+      "file_other": "{{count}} files",
+      "issue_one": "{{count}} item",
+      "issue_other": "{{count}} items",
+      "page_one": "{{count}} page",
+      "page_other": "{{count}} pages",
+      "design_one": "{{count}} design",
+      "design_other": "{{count}} designs",
+      "deployment_one": "{{count}} item",
+      "deployment_other": "{{count}} items",
+      "alert_one": "{{count}} alert",
+      "alert_other": "{{count}} alerts",
+      "payment_one": "{{count}} item",
+      "payment_other": "{{count}} items",
+      "contact_one": "{{count}} contact",
+      "contact_other": "{{count}} contacts",
+      "product_one": "{{count}} product",
+      "product_other": "{{count}} products",
+      "video_one": "{{count}} video",
+      "video_other": "{{count}} videos",
+      "media_one": "{{count}} creation",
+      "media_other": "{{count}} creations",
+      "rows_one": "{{count}} row",
+      "rows_other": "{{count}} rows",
+      "resource_one": "{{count}} item",
+      "resource_other": "{{count}} items",
+      "mixed_one": "{{count}} item",
+      "mixed_other": "{{count}} items"
+    },
+    "atService_one": "{{count}} more in {{service}}",
+    "atService_other": "{{count}} more in {{service}}",
+    "open": "Open",
+    "openIn": "Open in {{service}}",
+    "join": "Join",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "more": "Actions for {{title}}",
+    "allText": "Show all",
+    "lessText": "Show less",
+    "to": "To {{names}}",
+    "unread": "Unread",
+    "allDay": "All day",
+    "folder": "Folder",
+    "due": "Due {{day}}",
+    "making": "Creating",
+    "attachments_one": "{{count}} attachment",
+    "attachments_other": "{{count}} attachments",
+    "morePeople_one": "+{{count}}",
+    "morePeople_other": "+{{count}}",
+    "events_one": "{{number}} event",
+    "events_other": "{{number}} events",
+    "users_one": "{{number}} user",
+    "users_other": "{{number}} users",
+    "views_one": "{{number}} view",
+    "views_other": "{{number}} views",
+    "likes_one": "{{number}} like",
+    "likes_other": "{{number}} likes",
+    "units_one": "{{count}} unit",
+    "units_other": "{{count}} units",
+    "stock_one": "{{count}} in stock",
+    "stock_other": "{{count}} in stock",
+    "noStock": "Out of stock",
+    "rowsOf_one": "{{shown}} of {{total}} row",
+    "rowsOf_other": "{{shown}} of {{total}} rows",
+    "media": {
+      "image": "Image",
+      "video": "Video",
+      "audio": "Audio",
+      "model": "3D"
+    },
+    "fact": {
+      "branch": "Branch",
+      "commit": "Commit",
+      "duration": "Took",
+      "author": "Started by",
+      "events": "Events",
+      "users": "Users",
+      "lastSeen": "Last seen",
+      "email": "Email",
+      "phone": "Phone",
+      "place": "Where",
+      "owner": "Owner"
+    },
+    "action": {
+      "reply": "Reply",
+      "send": "Send",
+      "archive": "Archive",
+      "comment": "Comment",
+      "note": "Add note",
+      "complete": "Complete",
+      "resolve": "Resolve",
+      "acknowledge": "Acknowledge",
+      "redeploy": "Redeploy",
+      "promote": "Promote",
+      "restart": "Restart",
+      "share": "Share",
+      "accept": "Accept",
+      "decline": "Decline",
+      "cancel": "Cancel it",
+      "delete": "Delete"
+    },
+    "done": {
+      "reply": "You replied",
+      "send": "You sent this",
+      "archive": "You archived this",
+      "comment": "You commented",
+      "note": "You added a note",
+      "complete": "You completed this",
+      "resolve": "You resolved this",
+      "acknowledge": "You acknowledged this",
+      "redeploy": "You redeployed this",
+      "promote": "You promoted this",
+      "restart": "You restarted this",
+      "share": "You shared this",
+      "accept": "You accepted",
+      "decline": "You declined",
+      "cancel": "You cancelled this",
+      "delete": "You deleted this"
+    },
+    "write": {
+      "reply": "Write a reply",
+      "comment": "Write a comment",
+      "note": "Write a note",
+      "send": "Send",
+      "hint": "Goes to {{service}} with your account."
+    },
+    "confirm": {
+      "effect": "This happens in {{service}} with your account right away. You may not be able to undo it.",
+      "send": "Send “{{title}}”?",
+      "redeploy": "Redeploy “{{title}}”?",
+      "promote": "Promote “{{title}}” to production?",
+      "restart": "Restart “{{title}}”?",
+      "decline": "Decline “{{title}}”?",
+      "cancel": "Cancel “{{title}}”?",
+      "delete": "Delete “{{title}}”?"
+    },
+    "ask": {
+      "title": "“{{title}}”",
+      "named": "“{{title}}” ({{ref}})",
+      "message": {
+        "reply": {
+          "label": "Draft a reply",
+          "text": "Reply to {{item}}: "
+        },
+        "sum": {
+          "label": "Summarize",
+          "text": "Summarize {{item}} and tell me what I need to do."
+        }
+      },
+      "event": {
+        "prepare": {
+          "label": "Prepare me for it",
+          "text": "Prepare me for {{item}}."
+        },
+        "move": {
+          "label": "Find another time",
+          "text": "Find another time for {{item}}."
+        }
+      },
+      "file": {
+        "sum": {
+          "label": "Summarize",
+          "text": "Summarize {{item}}."
+        },
+        "ask": {
+          "label": "Ask about it",
+          "text": "About {{item}}: "
+        }
+      },
+      "issue": {
+        "work": {
+          "label": "Work on it",
+          "text": "Work on {{item}}."
+        },
+        "split": {
+          "label": "Split into steps",
+          "text": "Split {{item}} into small steps."
+        }
+      },
+      "page": {
+        "sum": {
+          "label": "Summarize",
+          "text": "Summarize {{item}}."
+        },
+        "update": {
+          "label": "Update it",
+          "text": "Update {{item}} with this: "
+        }
+      },
+      "design": {
+        "build": {
+          "label": "Turn into code",
+          "text": "Build {{item}} in code."
+        },
+        "review": {
+          "label": "Review it",
+          "text": "Review {{item}} and say what to improve."
+        }
+      },
+      "deployment": {
+        "investigate": {
+          "label": "Investigate",
+          "text": "Investigate {{item}} and tell me what happened."
+        },
+        "changes": {
+          "label": "See what changed",
+          "text": "Tell me what changed in {{item}}."
+        }
+      },
+      "alert": {
+        "investigate": {
+          "label": "Investigate",
+          "text": "Investigate {{item}} and find the cause."
+        },
+        "fix": {
+          "label": "Fix it",
+          "text": "Fix the cause of {{item}}."
+        }
+      },
+      "payment": {
+        "remind": {
+          "label": "Write a reminder",
+          "text": "Write a friendly reminder about {{item}}."
+        },
+        "explain": {
+          "label": "Explain",
+          "text": "Explain {{item}}."
+        }
+      },
+      "contact": {
+        "write": {
+          "label": "Write a message",
+          "text": "Write a message to {{item}} about: "
+        },
+        "history": {
+          "label": "Sum up the history",
+          "text": "Sum up our history with {{item}}."
+        }
+      },
+      "product": {
+        "describe": {
+          "label": "Improve the description",
+          "text": "Improve the description of {{item}}."
+        },
+        "ask": {
+          "label": "Ask about it",
+          "text": "About {{item}}: "
+        }
+      },
+      "video": {
+        "ideas": {
+          "label": "Get ideas from it",
+          "text": "Give me ideas for videos based on {{item}}."
+        },
+        "sum": {
+          "label": "Summarize",
+          "text": "Summarize {{item}}."
+        }
+      },
+      "media": {
+        "vary": {
+          "label": "Make a variation",
+          "text": "Make a variation of {{item}}: "
+        },
+        "ask": {
+          "label": "Ask about it",
+          "text": "About {{item}}: "
+        }
+      },
+      "rows": {
+        "chart": {
+          "label": "Make a chart",
+          "text": "Make a chart of {{item}}."
+        },
+        "explain": {
+          "label": "Explain",
+          "text": "Explain what {{item}} shows."
+        }
+      },
+      "resource": {
+        "ask": {
+          "label": "Ask about it",
+          "text": "About {{item}}: "
+        }
+      }
+    }
+  },
   "stats": {
     "up": "Up",
     "down": "Down",

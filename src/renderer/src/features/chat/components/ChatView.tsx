@@ -12,6 +12,7 @@ import { coreEntityId, ON_THIS_COMPUTER, toSlashCommandView, useQuery } from '@/
 import { agentHref } from '../lib/agent-links';
 import { linkMentions, mentionId } from '../lib/mentions';
 import { useHostLink, type HostLinkInfo } from '../lib/use-host-link';
+import { useReferences } from '../lib/use-references';
 import { MentionsContext, type MentionsValue } from './blocks';
 import { useChatStore } from '../store/chat-store';
 import { ChatContext, type ChatContextValue } from './chat-context';
@@ -62,6 +63,7 @@ export function ChatView({
   );
   const link: Partial<HostLinkInfo> = useHostLink(conversation) ?? {};
   const { hostId, name: hostName, phase, error: hostError, killSwitchOn } = link;
+  const references = useReferences(conversation.leadAgentId ?? conversation.agentIds[0]);
   const value = useMemo<ChatContextValue>(() => {
     const byId = new Map(agents.map((agent) => [agent.id, agent]));
     const memberIds = [...new Set([...conversation.agentIds, ...joined])];
@@ -83,6 +85,7 @@ export function ChatView({
           }
         : {}),
       agents,
+      references,
       members,
       lead: byId.get(conversation.leadAgentId ?? conversation.agentIds[0] ?? ''),
       agentById: (id) => (id ? byId.get(id) : undefined),
@@ -98,6 +101,7 @@ export function ChatView({
   }, [
     conversation,
     agents,
+    references,
     commands,
     providers,
     repos,
@@ -112,16 +116,16 @@ export function ChatView({
     killSwitchOn,
   ]);
 
-  const mentions = useMemo<MentionsValue>(
-    () => ({
-      link: (markdown) => linkMentions(markdown, agents),
+  const mentions = useMemo<MentionsValue>(() => {
+    const targets = [...agents, ...references];
+    return {
+      link: (markdown) => linkMentions(markdown, targets),
       render: (href, children) => {
         const id = mentionId(href);
-        return id ? <Mention agentId={id}>{children}</Mention> : null;
+        return id ? <Mention id={id}>{children}</Mention> : null;
       },
-    }),
-    [agents],
-  );
+    };
+  }, [agents, references]);
 
   const empty = useChatStore((state) => {
     const chat = state.chats[conversation.id];

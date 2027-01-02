@@ -121,6 +121,8 @@ export function createAssembler(
       now: deps.clock.now(),
       recall: resource.recall,
       snippets: resource.snippets,
+      ...(resource.references ? { references: resource.references } : {}),
+      ...(resource.done ? { done: resource.done } : {}),
       timeZone: deps.timeZone(),
       machineZone: deps.clock.zone(),
       messages: deps.messages,

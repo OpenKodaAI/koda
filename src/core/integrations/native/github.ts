@@ -3,10 +3,21 @@ import * as z from 'zod';
 import { identifier, label, identity, parse } from './identity';
 import { github } from './forge';
 import { operation, slug, positive, message, content, path, created } from './operation';
+import { extra, page, words } from './validation';
 const repo = { owner: slug, repo: slug };
 const issue = { ...repo, issue_number: positive };
 const pull = { ...repo, pull_number: positive };
-const item = z.object({ number: positive, title: z.string().max(1024), state: label });
+const login = extra(z.object({ login: label }));
+const item = z.object({
+  number: positive,
+  title: z.string().max(1024),
+  state: label,
+  html_url: extra(page),
+  user: login,
+  assignees: extra(z.array(z.object({ login: label }))),
+  labels: extra(z.array(z.object({ name: label }))),
+  updated_at: extra(label),
+});
 const pullId = (data: z.infer<typeof item>) => String(data.number);
 const repository = '/repos/{owner}/{repo}';
 const pulls = repository + '/pulls';
@@ -20,7 +31,17 @@ function route(method: string, url: string) {
 export const githubTools = {
   list_repositories: operation(
     z.strictObject({}),
-    z.array(z.object({ id: identifier, full_name: label, private: z.boolean() })),
+    z.array(
+      z.object({
+        id: identifier,
+        full_name: label,
+        private: z.boolean(),
+        description: extra(words),
+        html_url: extra(page),
+        stargazers_count: extra(z.int()),
+        updated_at: extra(label),
+      }),
+    ),
     route('GET', '/user/repos'),
   ),
   list_pull_requests: operation(z.strictObject(repo), z.array(item), route('GET', pulls)),
@@ -43,7 +64,11 @@ export const githubTools = {
   ),
   list_workflows: operation(
     z.strictObject(repo),
-    z.object({ workflows: z.array(z.object({ id: identifier, name: label, state: label })) }),
+    z.object({
+      workflows: z.array(
+        z.object({ id: identifier, name: label, state: label, html_url: extra(page) }),
+      ),
+    }),
     route('GET', repository + '/actions/workflows'),
   ),
   create_pull_request: operation(

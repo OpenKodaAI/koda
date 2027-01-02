@@ -10,6 +10,7 @@ import {
   type Discovery,
   type Metadata,
 } from './discovery';
+import { indicator, isGraph, permissions } from './microsoft';
 
 const token = z
   .string()
@@ -60,7 +61,7 @@ export function authorizationUrl(
     redirect_uri: input.redirect,
     state: input.state,
     response_type: 'code',
-    resource: d.resource,
+    ...indicator(d.resource),
     code_challenge_method: 'S256',
     code_challenge: createHash('sha256').update(input.verifier).digest('base64url'),
   };
@@ -105,6 +106,8 @@ export async function readTokens(
   issuer: string,
 ): Promise<Tokens> {
   const data = await parseResponse(response, tokens);
+  if (isGraph(resource))
+    return data.scope === undefined ? data : { ...data, scope: permissions(data.scope) };
   const parts = data.access_token.split('.');
   if (parts.length === 3) {
     const mismatch = new KodaError('mcp.oauth_audience_mismatch');

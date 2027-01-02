@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import { label } from './identity';
+import { extra, page, words } from './validation';
 import { operation, slug } from './operation';
 import { post } from './request';
 const base = '/calendar/v3/';
@@ -16,6 +17,16 @@ const event = z.object({
   updated: label.optional(),
   start: z.object({ dateTime: label.optional(), date: label.optional() }).optional(),
   end: z.object({ dateTime: label.optional(), date: label.optional() }).optional(),
+  description: extra(words),
+  location: extra(words),
+  htmlLink: extra(page),
+  hangoutLink: extra(page),
+  organizer: extra(z.object({ email: extra(label), displayName: extra(label) })),
+  attendees: extra(
+    z.array(
+      z.object({ email: extra(label), displayName: extra(label), responseStatus: extra(label) }),
+    ),
+  ),
 });
 const inputs = {
   calendar,

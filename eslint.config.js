@@ -362,6 +362,7 @@ const CONTRACT_VALUE_IMPORTS = [
   'remote-meta',
   'release-meta',
   'host-meta',
+  'service-cards',
   'errors',
   'topics',
   'version',

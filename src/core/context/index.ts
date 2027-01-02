@@ -19,7 +19,7 @@ export {
 export { createCompactions } from './compaction/service';
 export type { CompactionDeps } from './compaction/deps';
 export type * from './ports';
-export { buildPreamble } from './assembly/turn-context';
+export { buildPreamble, spokenFor } from './assembly/turn-context';
 export { runtimeRoot, catchUp, type RuntimeMessage } from './compaction/runtime';
 export type { ContextResources } from './assembly/resources';
 export type { TokenAccountingModule } from './tokens/accounting';

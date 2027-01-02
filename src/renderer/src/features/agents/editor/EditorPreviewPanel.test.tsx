@@ -35,7 +35,6 @@ const view = (contextUsage: number | null): AgentView =>
     rev: 1,
     state: 'active',
     fallbackModelId: null,
-    temperature: null,
     maxOutputTokens: null,
     autoCompact: true,
     usageKnown: false,

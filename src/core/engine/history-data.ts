@@ -68,6 +68,17 @@ function staticBlock(b: MessageBlockEntity, ids: Set<string>): MessageBlockEntit
         checkImage(link.favicon, ids);
       }
       return b;
+    case 'service': {
+      // The account is not here, so nothing can be done to an item.
+      const { accountId: _, ...card } = b;
+      return {
+        ...card,
+        items: b.items.map(({ actions: _actions, data: _data, ...item }) => {
+          checkImage(item.image, ids);
+          return item;
+        }),
+      };
+    }
     case 'work':
       return stillWork(b);
     case 'decision':

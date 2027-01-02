@@ -18,7 +18,7 @@ it('L16 AC 1 validates every UI entry, evidence, guides and all listed delivery 
     .split('];')[0]!;
   const ids = [...mock.matchAll(/^ {4}id: '([^']+)'/gm)].map((m) => m[1]).sort();
   expect(ids).toHaveLength(39);
-  ids.push('microsoft');
+  ids.push('microsoft', 'magnific', 'higgsfield', 'vidiq', 'blender');
   ids.sort();
   expect(
     integrationViews(catalogue, new Map())
@@ -31,7 +31,7 @@ it('L16 AC 1 validates every UI entry, evidence, guides and all listed delivery 
       row.name,
     );
     if (row.kind === 'link') continue;
-    expect(readFileSync('docs/research/' + row.evidence, 'utf8')).toContain('2026-12-16');
+    expect(readFileSync('docs/research/' + row.evidence, 'utf8')).toMatch(/2026-12-16|2027-01-02/);
     const methods = await catalogue.methods(row.id, fresh, local);
     expect(methods.map((m) => ConnectMethodSchema.parse(m).type)).toEqual(
       row.auth.map((m) => m.type),
@@ -51,6 +51,19 @@ it('L16 AC 1 rejects reordered credentials, missing evidence and weakened native
     .find((e) => e.id === 'shopify')!
     .native!.tools.find((t) => t.name === 'refund')!.classes = [];
   expect(() => createIntegrationCatalogue({ source: unsafe })).toThrow();
+});
+it('L16 AC 1 asks Microsoft only for the permissions of the scopes that are on', () => {
+  const row = createIntegrationCatalogue().get('microsoft');
+  for (const method of row.auth) {
+    expect('scopes' in method && method.scopes).toEqual(['User.Read', 'offline_access']);
+    expect('extraParams' in method && method.extraParams).toEqual({ prompt: 'select_account' });
+  }
+  // The service never lists `offline_access` as granted, so a scope that requires it stays closed.
+  const required = row.scopes.flatMap((scope) => scope.oauthScopes ?? []);
+  expect(required).not.toContain('offline_access');
+  const on = row.scopes.filter((scope) => scope.defaultEnabled);
+  expect(on.map(({ id }) => id)).toEqual(['read', 'sites.read', 'mail.read', 'calendar.read']);
+  expect(on.every(({ access }) => access === 'read')).toBe(true);
 });
 it('L16 AC 1 keeps token and BYO alternatives without public registrations and probes CLI only for local callers', async () => {
   let requests = 0;

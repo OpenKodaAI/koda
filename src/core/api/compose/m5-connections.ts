@@ -43,6 +43,8 @@ import { buildMcpPlatform } from './m5-platform';
 import { replyFacts } from './m5-reply';
 import { toolScope } from './m5-scope';
 import { searchPeers } from './m5-search-peers';
+import { serviceActions } from './m5-service-actions';
+import { serviceCardBuilder } from './m5-service-cards';
 import { accountServers } from './m5-servers';
 import { createMcpSignIn, type McpSignInDeps } from './m5-sign-in';
 import { bridgeToolAccess } from './m7-bridge-tools';
@@ -208,6 +210,8 @@ export function buildConnections(
     postgres,
     signing,
     cliToken: cli.cliToken,
+    clipboard: async (shape) =>
+      (await k.ports.hostBridge?.call('os.clipboardMatch', { shape }))?.text ?? null,
     blobs: storage.blobs,
     media: { fetchImage: (...a) => active.get().runner.media.fetchImage(...a) },
     mcp: accountServers({ catalogue, policy, launcher: servers, tools: client }),
@@ -238,7 +242,23 @@ export function buildConnections(
     borrowed: borrowedGrant(k.db, policy),
     reply: replyFacts.bind(null, k),
   };
+  const actions = serviceActions(k, {
+    m3,
+    definitions,
+    policy,
+    accounts: manager,
+    native,
+    tools: client,
+    writer: () => active.get().engineRuns.writer,
+  });
   const { dynamic, dispatch } = dynamicTools({
+    shown: serviceCardBuilder(k, {
+      blobs: storage.blobs,
+      media: content.resources.media,
+      guarded: () => active.get().runner.guarded,
+      redact: (value) => secrets.redactor.redactValue(value),
+      runnable: actions.runnable,
+    }),
     access: buildNativeAccess(k, { m3, storage, secrets, active: active.get, git }),
     bridges: bridgeToolAccess(k, { m3, content, secrets }),
     m3,
@@ -254,7 +274,7 @@ export function buildConnections(
   });
   const connectedSearch = searchPeers(m3, definitions, dispatch);
   const mcp: McpService = { ...servers, ...auth, ...client.service };
-  const integrations: IntegrationsService = { ...manager, ...policy, ...hosts };
+  const integrations: IntegrationsService = { ...manager, ...policy, ...hosts, act: actions.act };
   let bridge: ReturnType<typeof createM5Bridge> | undefined;
   let off: (() => void) | undefined;
   function bind(bound: Bound) {
@@ -318,6 +338,7 @@ export function buildConnections(
     dynamic,
     connectedSearch,
     /** What a run takes to a host, and what a host makes of it (L24b §5.20). */
+    catalogue,
     carried: { definitions, catalogue, inventory, lending: hosts.lending, launcher: servers },
     removeAgentServers: servers.removeAgentServers,
     frames,

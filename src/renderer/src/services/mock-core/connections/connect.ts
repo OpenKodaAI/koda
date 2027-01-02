@@ -172,6 +172,11 @@ function advance(
   else complete(ctx, row, original?.name ?? view.name, original?.handle ?? '@fixture');
 }
 export const connectHandlers = {
+  // The preview has no desktop, so nobody hands over what the person copied.
+  'integrations.takeCopied': ({ id }, ctx) => {
+    ctx.state.connections.entry(id);
+    return result({ found: null }, ctx.kernel.head);
+  },
   'integrations.startConnect': (input, ctx) => {
     const { id, method, mode } = input;
     const prepared = begin(ctx, input);

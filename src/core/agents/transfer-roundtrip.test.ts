@@ -254,7 +254,6 @@ it('L10 AC 20: exports portable agent data and imports identity, brain, instruct
     'role',
     'description',
     'mascot',
-    'temperature',
     'effort',
     'modelId',
     'maxOutputTokens',

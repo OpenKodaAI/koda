@@ -22,6 +22,7 @@ import type { M3Area } from './m3';
 import { definitionSource } from './m5-definitions';
 import type { DefinitionDeps } from './m5-operations';
 import type { BridgeToolAccess } from './m7-bridge-tools';
+import type { serviceCardBuilder } from './m5-service-cards';
 import type { VendorCalls, VendorToolCall } from './m7-vendor-writes';
 
 export interface DispatchDeps {
@@ -40,6 +41,8 @@ export interface DispatchDeps {
   definitions: DefinitionDeps;
   /** What a run makes at a vendor starts none of the automations that made it (L18 §5.12). */
   vendorCalls: VendorCalls;
+  /** What the person sees of an answer: pictures and the card of its service (L08 §9.4). */
+  shown: ReturnType<typeof serviceCardBuilder>;
 }
 
 function changed(): never {
@@ -153,7 +156,7 @@ export function dynamicTools(d: DispatchDeps) {
           ({ vendorItemId }) => vendorItemId ?? null,
         );
       });
-      return { value: result.data };
+      return { op, args, value: result.data };
     }
 
     let blocks: MessageBlockEntity[] | undefined;
@@ -194,6 +197,8 @@ export function dynamicTools(d: DispatchDeps) {
           )
         : await send();
     return {
+      op,
+      args,
       value: search ? result.structuredContent : (result.structuredContent ?? result.content),
       isError: result.isError === true,
       blocks,
@@ -250,10 +255,24 @@ export function dynamicTools(d: DispatchDeps) {
     },
     async execute(def, target, call, signal) {
       const result = await dispatch(def, target, call, signal);
+      // The frame of an app shows its own answer.
+      const plain = result.isError === true || call.app !== undefined;
+      const { value, card } = plain
+        ? { value: result.value, card: undefined }
+        : await d.shown({
+            call,
+            signal,
+            accountId: target.accountId,
+            integrationId: result.op.integrationId,
+            tool: result.op.raw,
+            args: result.args,
+            value: result.value,
+          });
+      const blocks = [...(result.blocks ?? []), ...(card ? [card] : [])];
       return {
-        text: delivered(result.value),
+        text: delivered(value),
         ...(result.isError ? { isError: true } : {}),
-        ...(result.blocks ? { blocks: result.blocks } : {}),
+        ...(blocks.length ? { blocks } : {}),
       };
     },
   };

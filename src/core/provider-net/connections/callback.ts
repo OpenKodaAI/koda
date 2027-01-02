@@ -10,6 +10,7 @@ export async function bindOAuthCallback(
   port: number,
   state: string,
   signal: AbortSignal,
+  host: '127.0.0.1' | 'localhost' = '127.0.0.1',
 ): Promise<OAuthCallback | null> {
   let finish: (result: URLSearchParams | null) => void = () => {};
   const callback = new Promise<URLSearchParams | null>((resolve) => {
@@ -64,18 +65,18 @@ export async function bindOAuthCallback(
   });
   const address = server.address();
   if (!ready || typeof address !== 'object' || !address) return null;
-  uri = 'http://127.0.0.1:' + address.port + '/oauth/callback';
+  uri = 'http://' + host + ':' + address.port + '/oauth/callback';
   signal.addEventListener('abort', close, { once: true });
   if (signal.aborted) close();
   return { uri, ephemeral: port === 0, callback, close };
 }
 
-export const listenOAuth: OAuthListener = async ({ state, signal, ephemeral }) => {
+export const listenOAuth: OAuthListener = async ({ state, signal, ephemeral, host }) => {
   const ports = KODA_OAUTH_REDIRECTS.map((uri) => Number(new URL(uri).port));
   if (ephemeral) ports.push(0);
   for (const port of ports) {
     signal.throwIfAborted();
-    const listener = await bindOAuthCallback(port, state, signal);
+    const listener = await bindOAuthCallback(port, state, signal, host);
     if (listener) return listener;
   }
   throw new KodaError('mcp.oauth_ports_unavailable');

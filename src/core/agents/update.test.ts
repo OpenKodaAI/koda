@@ -100,7 +100,6 @@ describe('agents.update (L10 §3.2)', () => {
         rev: 1,
         patch: {
           name: 'Runa',
-          temperature: 0.4,
           maxOutputTokens: 4_000,
           autoCompact: 'off',
           fallbackModelId: 'model-b',
@@ -112,7 +111,6 @@ describe('agents.update (L10 §3.2)', () => {
     );
     expect(value).toMatchObject({
       name: 'Runa',
-      temperature: 0.4,
       maxOutputTokens: 4_000,
       autoCompact: 'off',
       fallbackModelId: 'model-b',

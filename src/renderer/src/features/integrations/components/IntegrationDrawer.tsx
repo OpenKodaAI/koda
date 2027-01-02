@@ -147,7 +147,7 @@ function IntegrationSections({
     <>
       <HostGrants id={integration.id} owed={owed} />
       {integration.accounts.length === 0 ? (
-        <Button onClick={() => useIntegrations.getState().openConnect(integration.id)}>
+        <Button onClick={() => useIntegrations.getState().signIn(integration.id)}>
           {t('common:actions.connect')}
         </Button>
       ) : (

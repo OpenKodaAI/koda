@@ -1957,7 +1957,7 @@ CLAUDE.md GEMINI.md .cursorrules .cursor/rules/** .claude/** .agents/** .codex/*
    session too. A changed digest no longer matches. `guardrails.clearFileTaint` removes the mark.
    Residual: unmediated CLI and shell writes outside scanned roots are not recorded (§7).
 6. Remote images in blocks are not loaded automatically, even from allow-listed hosts (L03 §5.10,
-   L08 §5.11).
+   L08 §5.11). The picture that a service sends with its own item, from its own host, is (L08 §9.4).
 
 **A tool that reads many files** leaves sensitive ones out (R5705). `search_files` gives no line of a
 file of step 18 unless an active read rule covers it at that moment, on this computer and on a host,

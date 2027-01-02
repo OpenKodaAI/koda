@@ -42,6 +42,7 @@ const L03_SENSITIVE = [
   'mcp.appAvailable',
   'mcp.appToolCall',
   'mcp.authFlow',
+  'integrations.takeCopied',
   'integrations.startConnect',
   'integrations.setApiCredential',
   'integrations.setAllowOnHosts',

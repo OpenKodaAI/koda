@@ -9,7 +9,7 @@ const cases: [string, string, object, object, string, string][] = [
     'gmail',
     'search_threads',
     { q: 'new', pageToken: 'page' },
-    { threads: [{ id: 't' }], nextPageToken: 'next' },
+    { threads: [], nextPageToken: 'next' },
     'GET',
     '/gmail/v1/users/me/threads?q=new&pageToken=page',
   ],
@@ -68,7 +68,7 @@ const cases: [string, string, object, object, string, string][] = [
     { id: 'v' },
     { items: [video] },
     'GET',
-    '/youtube/v3/videos?part=snippet&id=v',
+    '/youtube/v3/videos?part=snippet,contentDetails,statistics&id=v',
   ],
   [
     'youtube',
@@ -76,7 +76,7 @@ const cases: [string, string, object, object, string, string][] = [
     { id: 'c' },
     { items: [] },
     'GET',
-    '/youtube/v3/channels?part=snippet&id=c',
+    '/youtube/v3/channels?part=snippet,contentDetails,statistics&id=c',
   ],
   [
     'youtube',
@@ -162,7 +162,6 @@ const cases: [string, string, object, object, string, string][] = [
     'POST',
     '/2/files/search_v2',
   ],
-  ['microsoft', 'search', { query: 'file' }, { value: [] }, 'POST', '/v1.0/search/query'],
   [
     'microsoft',
     'upload',

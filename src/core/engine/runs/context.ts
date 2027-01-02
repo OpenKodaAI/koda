@@ -132,6 +132,7 @@ export interface EngineCtx extends Omit<EngineRunsDeps, 'channels'> {
   git?: RunGitSessions;
   cli?: CliEngine;
   appendIn: BlockEffects['appendIn'];
+  updateIn: BlockEffects['updateIn'];
   /** Says in the last answer of a run why it failed, and ends the answer (L06 §5.11). */
   answerFailed(tx: WriteTx, run: RunRow, error: RunError): void;
   /** The rows of the steps of a run in its reply (L08 §9.1). */
@@ -191,7 +192,15 @@ export function createEngineCtx(
   { channels, ...deps }: EngineRunsDeps,
   parts: Pick<
     EngineCtx,
-    'hub' | 'log' | 'driver' | 'poke' | 'appendIn' | 'answerFailed' | 'work' | 'channels'
+    | 'hub'
+    | 'log'
+    | 'driver'
+    | 'poke'
+    | 'appendIn'
+    | 'updateIn'
+    | 'answerFailed'
+    | 'work'
+    | 'channels'
   >,
 ): EngineCtx {
   return {

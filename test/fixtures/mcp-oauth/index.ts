@@ -21,6 +21,8 @@ export async function reply(url: URL, params: Record<string, string> = {}) {
     ...params,
   }).toString();
   if (params.error) redirect.searchParams.delete('code');
+  // Most services name no issuer in their answer.
+  if (params.iss === '') redirect.searchParams.delete('iss');
   const response = await fetch(redirect);
   await response.text();
   return response.status;

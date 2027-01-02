@@ -12,6 +12,11 @@ export interface BlockContext {
   retry?: () => Promise<boolean>;
   /** What frees the context of a conversation that is too long for its model (L07 §6). */
   freeContext?: ReactNode;
+  /**
+   * Puts words in the composer, where the person reads, changes and sends them. Absent in a
+   * conversation that is only read: then the card of a service has nothing but links.
+   */
+  compose?: (text: string) => void;
   /** Present in a conversation: decisions and forms answer through the Core. */
   answers?: BlockAnswers;
 }

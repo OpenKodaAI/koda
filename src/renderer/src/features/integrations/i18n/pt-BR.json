@@ -5,8 +5,6 @@
     "webhooks": "Nova automação",
     "method": "Método de conexão",
     "guide": "Abrir guia de configuração",
-    "manifest": "Copiar manifesto do Slack",
-    "copy": "Copiar código",
     "open": "Abrir {{host}}",
     "expires": "Expira em",
     "region": "Região",
@@ -62,7 +60,8 @@
       "authorize-token": "Autorizar token",
       "client-credentials": "Credenciais de cliente"
     },
-    "accountAttention": "{{account}} precisa de atenção"
+    "accountAttention": "{{account}} precisa de atenção",
+    "copyAndOpen": "Copiar código e abrir {{host}}"
   },
   "credentials": {
     "shop": "Subdomínio da loja",
@@ -182,7 +181,8 @@
       "add": "Adicionar conta do {{name}}",
       "reconnect": "Reconectar {{name}}"
     },
-    "accountAddedTitle": "Conta do {{name}} adicionada"
+    "accountAddedTitle": "Conta do {{name}} adicionada",
+    "otherWay": "Conectar de outro jeito"
   },
   "mcp": {
     "viewLog": "Ver log",
@@ -544,6 +544,51 @@
         "drive_file": {
           "label": "Criar arquivos",
           "description": "Salvar relatórios e exportações no Drive."
+        }
+      }
+    },
+    "microsoft": {
+      "description": "E-mail e calendário do Outlook, conversas do Teams, arquivos do OneDrive e sites do SharePoint",
+      "scopes": {
+        "read": {
+          "label": "Ler arquivos",
+          "description": "Buscar e ler os arquivos do OneDrive e do SharePoint que você pode abrir."
+        },
+        "sites_read": {
+          "label": "Listar sites do SharePoint",
+          "description": "As bibliotecas de documentos dos sites que você pode abrir."
+        },
+        "write": {
+          "label": "Alterar arquivos",
+          "description": "Enviar, compartilhar e excluir arquivos em seu nome."
+        },
+        "mail_read": {
+          "label": "Ler e-mails",
+          "description": "Mensagens, anexos e pastas da sua caixa do Outlook."
+        },
+        "mail_write": {
+          "label": "Rascunhar e organizar e-mails",
+          "description": "Criar rascunhos e arquivar ou mover mensagens."
+        },
+        "mail_send": {
+          "label": "Enviar e-mails",
+          "description": "Enviar rascunhos e respostas em seu nome."
+        },
+        "calendar_read": {
+          "label": "Ler calendário",
+          "description": "Eventos, convidados e links de reunião do seu calendário do Outlook."
+        },
+        "calendar_write": {
+          "label": "Alterar calendário",
+          "description": "Criar e alterar eventos e responder a convites. Os convidados recebem um e-mail."
+        },
+        "teams_read": {
+          "label": "Ler conversas do Teams",
+          "description": "Suas conversas no Teams. Exige uma conta corporativa ou de estudante."
+        },
+        "teams_send": {
+          "label": "Enviar mensagens no Teams",
+          "description": "Escrever nas suas conversas do Teams em seu nome. Exige uma conta corporativa ou de estudante."
         }
       }
     },
@@ -924,6 +969,90 @@
         }
       }
     },
+    "magnific": {
+      "description": "Imagens, vídeos, sons e 3D feitos com IA",
+      "scopes": {
+        "read": {
+          "label": "Ver suas criações",
+          "description": "Sua biblioteca, pastas, modelos, banco de imagens e o custo de cada geração."
+        },
+        "generate": {
+          "label": "Gerar e ampliar",
+          "description": "Cada chamada usa créditos do seu plano da Magnific."
+        },
+        "organize": {
+          "label": "Organizar criações",
+          "description": "Importar imagens, separar em pastas e comentar."
+        },
+        "share": {
+          "label": "Compartilhar e excluir",
+          "description": "Dar acesso a um projeto ou Space e mover pastas para a lixeira."
+        }
+      }
+    },
+    "higgsfield": {
+      "description": "Vídeos, imagens e sons feitos com IA",
+      "scopes": {
+        "read": {
+          "label": "Ver gerações",
+          "description": "Seu saldo, modelos, personagens e o andamento de cada geração."
+        },
+        "generate": {
+          "label": "Gerar e editar mídia",
+          "description": "Cada chamada usa créditos do seu plano da Higgsfield."
+        },
+        "upload": {
+          "label": "Importar mídia",
+          "description": "Carregar uma imagem ou um vídeo de um endereço na sua conta da Higgsfield."
+        }
+      }
+    },
+    "vidiq": {
+      "description": "Pesquisa de YouTube, títulos e miniaturas",
+      "scopes": {
+        "read": {
+          "label": "Pesquisar vídeos e canais",
+          "description": "Palavras-chave, vídeos fora da curva, canais, transcrições e comentários. Algumas buscas usam créditos do vidIQ."
+        },
+        "analytics": {
+          "label": "Ler suas estatísticas",
+          "description": "Números privados dos canais que você conectou ao vidIQ."
+        },
+        "generate": {
+          "label": "Gerar ideias e miniaturas",
+          "description": "Títulos, miniaturas, capítulos e respostas. Usam créditos do vidIQ."
+        },
+        "channel": {
+          "label": "Alterar seu canal",
+          "description": "Mudar o título, a descrição e a miniatura dos seus vídeos."
+        },
+        "publish": {
+          "label": "Publicar posts",
+          "description": "Preparar posts para as suas redes sociais e publicar."
+        }
+      }
+    },
+    "blender": {
+      "description": "A cena que está aberta no Blender",
+      "scopes": {
+        "read": {
+          "label": "Ver a cena",
+          "description": "Objetos, materiais e imagens da janela 3D e das renderizações."
+        },
+        "assets": {
+          "label": "Importar recursos",
+          "description": "Colocar na cena modelos, materiais e luzes de bibliotecas gratuitas."
+        },
+        "script": {
+          "label": "Alterar a cena com scripts",
+          "description": "Os agentes escrevem Python que roda dentro do Blender."
+        },
+        "generate": {
+          "label": "Gerar e renderizar online",
+          "description": "Cria modelos, imagens e vídeos com serviços online. Pode custar dinheiro."
+        }
+      }
+    },
     "zapier": {
       "description": "Zaps e milhares de outros apps",
       "scopes": {
@@ -1093,5 +1222,49 @@
     "changes": "Aceitar descrições de ferramentas alteradas",
     "changesHint": "O Koda pergunta mesmo assim quando uma ferramenta alterada pode fazer mais do que antes.",
     "originsHint": "O que as páginas que este servidor mostra em um chat podem acessar."
+  },
+  "setup": {
+    "title": "Configure a integração",
+    "takes": "Copie lá e volte para cá. O Koda pega da área de transferência e conecta sozinho.",
+    "taken": "{{field}}: copiado",
+    "change": "Trocar",
+    "copy": "Copiar {{value}}",
+    "ownServer": "Uso um servidor próprio",
+    "token": "Crie um token nessa página e copie.",
+    "githubToken": "O formulário já vem preenchido. Escolha os repositórios que o Koda pode usar, crie o token e copie.",
+    "gitlabToken": "O formulário já vem preenchido. Crie o token e copie.",
+    "discordApp": "Crie um aplicativo nessa página. O nome dele é o nome do seu bot.",
+    "discordToken": "Clique em “Reset Token”, copie o token e ligue “Message Content Intent” na mesma página.",
+    "telegramToken": "Envie a mensagem ao BotFather, escolha um nome para o bot e copie o token que ele responder.",
+    "linearToken": "Em “Personal API keys”, crie uma chave e copie.",
+    "sentryToken": "Crie um token com leitura da organização, dos projetos e dos eventos, e copie.",
+    "stripeToken": "Crie uma chave restrita só com os acessos que você quer dar, e copie.",
+    "huggingFaceToken": "O formulário já vem preenchido. Crie o token e copie.",
+    "airtableToken": "Crie um token, escolha os escopos e as bases, e copie.",
+    "bitbucketToken": "Clique em “Create API token with scopes”, escolha Bitbucket e copie o token. Depois digite aqui o e-mail da sua conta Atlassian.",
+    "pagerdutyToken": "Abra o seu perfil e vá em User Settings > API Access. Crie um token de usuário e copie.",
+    "slackToken": "O app do Koda já vem preenchido. Crie, clique em “Install to Workspace” e, em “OAuth & Permissions”, copie o token que começa com xoxp-.",
+    "slackApp": "O app do Koda já vem preenchido. Crie e, em “Basic Information”, copie o client ID e o client secret.",
+    "googleApp": "Entre com a conta que você quer conectar e siga a página. Ela cria o app e mostra um client ID e um client secret. Copie os dois. O Google mostra o secret uma única vez.",
+    "youtubeApi": "Ative a YouTube Data API no seu projeto.",
+    "youtubeKey": "Clique em “Criar credenciais”, escolha “Chave de API” e copie.",
+    "microsoftApp": "Dê ao app o nome Koda e permita contas de qualquer organização e contas pessoais. Em redirect URI, escolha “Public client/native” e cole este endereço. Registre e copie o “Application (client) ID”.",
+    "dropboxApp": "Crie um app com acesso por escopos (“Scoped access”).",
+    "dropboxRedirects": "Nas configurações do app, adicione estes três endereços como redirect URIs.",
+    "dropboxScopes": "Em “Permissions”, ative estes itens e clique em “Submit”. Depois copie a app key em “Settings”: ela é o ID do cliente.",
+    "zoomApp": "Escolha “Server-to-Server OAuth”, adicione os escopos de usuários, reuniões e gravações na nuvem, e ative o app. Depois copie o account ID, o client ID e o client secret.",
+    "zoomOauth": "Crie um app em que os usuários entram com a conta deles e permita estes endereços de redirecionamento.",
+    "zoomScopes": "Adicione estes escopos. Depois copie o client ID.",
+    "asanaApp": "Crie um app do tipo “MCP app” e adicione estes endereços como redirect URLs. Depois copie o client ID e o client secret.",
+    "hubspotApp": "Clique em “Create MCP connector” e adicione estes endereços como redirect URLs. Depois copie o client ID e o client secret.",
+    "trelloKey": "Crie um app nessa página, abra “API key” e cole a chave aqui.",
+    "trelloToken": "Permita que o Koda leia os seus quadros e cole o token que o Trello mostrar.",
+    "shopifyApp": "Crie um app, instale na sua loja e copie o client ID e o client secret das configurações dele.",
+    "whatsappApp": "Crie um app e adicione o WhatsApp a ele.",
+    "whatsappIds": "Abra o app. O ID do número de telefone fica em WhatsApp > API Setup, e o app secret em App settings > Basic.",
+    "whatsappToken": "Crie um usuário do sistema com acesso ao app e gere um token que não expira.",
+    "zapierUrl": "Adicione um servidor MCP, escolha “Other” como cliente e copie a URL com o token.",
+    "blenderAddon": "Coloque o complemento no Blender: rode isto em um terminal. Ele precisa do uv, e esta página mostra como instalar.",
+    "blenderEnable": "No Blender, abra Editar > Preferências > Complementos e ative “MCP for Blender”. Deixe o Blender aberto enquanto conecta."
   }
 }

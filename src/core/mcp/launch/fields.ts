@@ -236,5 +236,5 @@ export function privateValues(
     for (const h of c.headers)
       headers.set(h.name, d.secrets.resolve(required(h.ref), { targetOrigin }));
   }
-  return { args, env, url, headers };
+  return { args, env, settings: {}, url, headers };
 }

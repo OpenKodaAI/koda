@@ -4,6 +4,7 @@ import { defaultRoutes, startFakeProviderServer } from '../../../../test/fake-pr
 import { desktopFixture } from './m4-fixture';
 import { expect, it, vi } from 'vitest';
 import { makeCanary } from '../../../../test/canaries';
+import { deliversFiles } from './m6-native-access';
 import { accessFixture, file } from './m6-native-access-fixture';
 
 const desktop = desktopFixture(() => startFakeProviderServer([...defaultRoutes]));
@@ -27,6 +28,14 @@ it('L16 AC 27: binds inert bytes to the authorized running call and charges that
     status: 'done',
   });
   expect(storage.accounting.summary(agent.id).usedBytes).toBeGreaterThanOrEqual(11);
+});
+
+it('L16 AC 27: only the tools that read a file or a message bring files', () => {
+  expect(deliversFiles('microsoft', 'read_file')).toBe(true);
+  expect(deliversFiles('microsoft', 'read_message')).toBe(true);
+  expect(deliversFiles('gmail', 'read_message')).toBe(true);
+  expect(deliversFiles('microsoft', 'search_messages')).toBe(false);
+  expect(deliversFiles('dropbox', 'read_message')).toBe(false);
 });
 
 it.each(['name', 'value', 'ref', 'cancel'] as const)(

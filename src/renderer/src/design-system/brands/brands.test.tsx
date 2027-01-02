@@ -3,6 +3,7 @@ import * as icons from 'simple-icons';
 import { BrandIcon, ModelIcon, ProviderIcon, brandColor, brandLabel, modelFamily } from '.';
 import { bitbucket, copilot, github, gitlab, hex } from './art/shell';
 import { fromPath } from './art/parse';
+import catalogue from '../../../../../resources/catalogue/integrations.json';
 
 describe('modelFamily', () => {
   it.each([
@@ -69,6 +70,23 @@ describe('icons', () => {
     expect(mono.getAttribute('fill')).toBe('currentColor');
     expect(mono.querySelectorAll('path')).toHaveLength(1);
   });
+  it('draws the symbol of Microsoft in its four colours', () => {
+    const { getByRole, rerender } = render(<BrandIcon brand="microsoft" />);
+    const fills = [...getByRole('img', { name: 'Microsoft' }).querySelectorAll('path')].map(
+      (square) => square.getAttribute('fill'),
+    );
+    expect(fills).toEqual(['#F25022', '#7FBA00', '#00A4EF', '#FFB900']);
+    rerender(<BrandIcon brand="microsoft" color={false} />);
+    expect(getByRole('img', { name: 'Microsoft' }).getAttribute('fill')).toBe('currentColor');
+  });
+  it.each(catalogue.entries.map(({ id, brand }) => [id, brand]))(
+    'has the logo of every service that the catalogue lists: %s',
+    (_, brand) => {
+      const { container } = render(<BrandIcon brand={brand} />);
+      expect(container.querySelector('svg')).not.toBeNull();
+      expect(container.querySelector('text')).toBeNull();
+    },
+  );
   it('keeps ids of two instances of the same logo apart', () => {
     const { container } = render(
       <>

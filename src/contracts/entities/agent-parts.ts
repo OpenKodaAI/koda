@@ -30,7 +30,6 @@ export const AGENT_LIMITS = {
   taskLimit: { min: 1, max: 8 },
   maxSteps: { min: 5, max: 500 },
   maxRunMinutes: { min: 1, max: 240 },
-  temperature: { min: 0, max: 2 },
   maxOutputTokensMin: 256,
   /** 100 MiB – 1 TiB (L02 §5.12); null = unlimited. */
   storageLimitBytes: { min: 104_857_600, max: 1_099_511_627_776 },

@@ -2,6 +2,17 @@ import type { NativeDeps } from './ports';
 import { denied, invalid } from './auth';
 import { read, fileLimit } from './request';
 
+const signed = (url: URL) =>
+  url.pathname.endsWith('/_layouts/15/download.aspx') && url.searchParams.has('tempauth');
+/** A file of SharePoint, or of the OneDrive that a company gives: it stays at its own address. */
+const ofCompany = (url: URL, web: URL) =>
+  web.origin === url.origin && /^[a-z0-9-]+\.sharepoint\.com$/.test(url.host) && signed(url);
+/** A file of a personal OneDrive has its page at one address and its bytes at another. */
+const ofPerson = (url: URL, web: URL) =>
+  ['onedrive.live.com', '1drv.ms'].includes(web.host) &&
+  (/^[a-z0-9-]+\.files\.1drv\.com$/.test(url.host) ||
+    (url.host === 'my.microsoftpersonalcontent.com' && signed(url)));
+
 export async function download(
   deps: NativeDeps,
   signal: AbortSignal,
@@ -14,14 +25,7 @@ export async function download(
     return denied();
   if (id === 'microsoft') {
     const web = webUrl && URL.parse(webUrl);
-    if (
-      !web ||
-      web.origin !== url.origin ||
-      !/^[a-z0-9-]+\.sharepoint\.com$/.test(url.host) ||
-      !url.pathname.endsWith('/_layouts/15/download.aspx') ||
-      !url.searchParams.has('tempauth')
-    )
-      return denied();
+    if (!web || !(ofCompany(url, web) || ofPerson(url, web))) return denied();
   } else if (
     id !== 'zoom' ||
     !/^(?:[a-z0-9-]+\.)?zoom\.us$/.test(url.host) ||

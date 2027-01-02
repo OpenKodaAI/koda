@@ -134,7 +134,6 @@ function columnsOf(patch: AgentPatch): AgentColumns {
   if (patch.fallbackModelId !== undefined) c.fallback_model_id = patch.fallbackModelId;
   if (patch.fallbackAllowCrossing !== undefined)
     c.fallback_allow_crossing = bit(patch.fallbackAllowCrossing);
-  if (patch.temperature !== undefined) c.temperature = patch.temperature;
   if (patch.maxOutputTokens !== undefined) c.max_output_tokens = patch.maxOutputTokens;
   if (patch.autoCompact !== undefined) c.compact_policy = patch.autoCompact;
   if (patch.memoryEnabled !== undefined) c.memory_enabled = bit(patch.memoryEnabled);

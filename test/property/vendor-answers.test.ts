@@ -292,8 +292,10 @@ it('connectors: every tool answers any reply of its vendor with a result or a co
         return replies.length === 0 ? Promise.race([work, Promise.resolve(null)]) : work;
       });
       if (one.requests.length > 0) reached.add(id);
-      // The connector gives this code to every error that it did not expect.
-      if ('code' in answer) expect(answer.code).not.toBe('net.unreachable');
+      // The connector gives this code to every error that it did not expect. A request after the last
+      // reply gets a failure of the vendor, which has the same code.
+      if ('code' in answer && one.requests.length <= replies.length)
+        expect(answer.code).not.toBe('net.unreachable');
     }),
     3_000,
   );

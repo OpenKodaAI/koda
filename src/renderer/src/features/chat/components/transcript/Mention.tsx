@@ -6,22 +6,27 @@ import { useChat } from '../chat-context';
 import { ChatMention } from '../mention/ChatMention';
 
 export interface MentionProps {
-  agentId: string;
-  /** Fallback text (`@Name`) when the agent is unknown. */
+  /** The id of an agent or of a `ChatReference`. */
+  id: string;
+  /** Fallback text (`@Name`) when nothing has the id any more. */
   children: ReactNode;
 }
 
-/** `@Nova` in a message: the agent's tiny mascot and name, opening its chat or page. */
-export function Mention({ agentId, children }: MentionProps) {
+/** `@Nova` or `@Gmail` in a message: its mascot or logo and its name, opening its chat or page. */
+export function Mention({ id, children }: MentionProps) {
   const { t } = useTranslation('chat');
-  const { agentById, agentHref } = useChat();
-  const agent = agentById(agentId);
-  if (!agent) return <span className="text-info">{children}</span>;
-  const href = agentHref(agentId);
-  if (!href) return <ChatMention agent={agent} />;
-  const label = t(href.startsWith('/chat/') ? 'agent.openChat' : 'agent.openPage', {
-    name: agent.name,
-  });
+  const { agentById, agentHref, references } = useChat();
+  const reference = references.find((one) => one.id === id);
+  const target = reference ?? agentById(id);
+  if (!target) return <span className="text-info">{children}</span>;
+  const href = reference ? reference.href : agentHref(id);
+  if (!href) return <ChatMention target={target} />;
+  const label = reference
+    ? t(`mention.${reference.reference}`, {
+        name: reference.label ?? reference.name,
+        title: reference.detail,
+      })
+    : t(href.startsWith('/chat/') ? 'agent.openChat' : 'agent.openPage', { name: target.name });
   return (
     <Tooltip content={label}>
       <Link
@@ -29,7 +34,7 @@ export function Mention({ agentId, children }: MentionProps) {
         aria-label={label}
         className="rounded-xs underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-line-strong focus-visible:outline-none"
       >
-        <ChatMention agent={agent} />
+        <ChatMention target={target} />
       </Link>
     </Tooltip>
   );

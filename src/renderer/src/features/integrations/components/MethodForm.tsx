@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useConnection, useQuery } from '@/services/data/hooks';
 import type {
@@ -8,20 +7,26 @@ import type {
   ConnectMethod,
 } from '@/services/integrations';
 import { KODA_TARGET } from '@/services/target';
-import { Button, ComingSoon, Skeleton } from '@/design-system/primitives';
+import { ComingSoon, Skeleton } from '@/design-system/primitives';
 import { supported } from '../lib/connection';
-import { initialPostgres, postgresOptions, type PostgresDraft } from '../lib/postgres';
-import { GithubNotice } from './GithubNotice';
-import { ConnectionFields } from './ConnectionFields';
-import { ConnectScopesStep } from './ConnectScopesStep';
-import { MethodOption } from './MethodOption';
-import { PostgresFields } from './PostgresFields';
+import { closedReason, type MethodChoice } from '../lib/methods';
+import type { PostgresDraft } from '../lib/postgres';
+import type { SecretFormId } from '@/services/secure-form';
+import { ConnectionForm } from './ConnectionForm';
 
-interface Props {
+/** What goes with the fields: the database, or the secret that the Core took by itself. */
+export interface StartExtras {
+  database?: PostgresDraft;
+  secretFormId?: SecretFormId;
+}
+export interface MethodFormProps {
   integration: CatalogueItem;
   mode: ConnectMode;
-  start: (method: ConnectMethod, form: HTMLFormElement, database?: PostgresDraft) => void;
+  start: (method: ConnectMethod, form: HTMLFormElement, extras?: StartExtras) => void;
+  fail: (error: unknown) => void;
   pending: boolean;
+  /** The person pressed the app itself: a sign-in that asks for nothing begins at once. */
+  direct: boolean;
 }
 type Capabilities = ReadonlySet<string> | null;
 
@@ -58,7 +63,7 @@ function canStart(integration: CatalogueItem, capabilities: Capabilities) {
   );
 }
 
-export function MethodForm(props: Props) {
+export function MethodForm(props: MethodFormProps) {
   const { integration, mode } = props;
   const { t } = useTranslation('integrations');
   const { state, capabilities } = useConnection();
@@ -78,7 +83,7 @@ export function MethodForm(props: Props) {
   return <MethodList {...props} target={target} capabilities={capabilities} />;
 }
 
-interface TargetProps extends Props {
+interface TargetProps extends MethodFormProps {
   target?: AccountView;
 }
 
@@ -91,101 +96,17 @@ function MethodList({ capabilities, ...props }: TargetProps & { capabilities: Ca
   if (status === 'loading') return <Skeleton lines={3} />;
   if (status !== 'ready' || !data?.length)
     return <ComingSoon errorKey={error?.code} onRetry={refetch} />;
-  const methods = data.map((option) => ({
+  const methods: MethodChoice[] = data.map((option) => ({
     option,
     enabled: available(option, integration.id, target, capabilities),
   }));
   // A changed catalogue can bind the same radio index to a different set of credentials.
-  return <ConnectionForm {...props} methods={methods} key={JSON.stringify(methods)} />;
-}
-
-interface FormProps extends TargetProps {
-  methods: { option: ConnectMethod; enabled: boolean }[];
-}
-
-function ConnectionForm({ integration, mode, start, pending, methods, target }: FormProps) {
-  const { t } = useTranslation('integrations');
-  const [choice, setChoice] = useState<number>();
-  const [draft, setDraft] = useState(() =>
-    integration.id === 'postgres' ? initialPostgres(target?.postgres?.timeoutSeconds) : undefined,
-  );
-  const { selection, method } = selectedMethod(methods, target, choice);
-  const single = methods.length === 1 && method && !method.reason;
-  const ready = method && !pending && (!draft || postgresOptions(draft));
-  function clearConsent() {
-    if (draft?.confirmed) setDraft({ ...draft, confirmed: false });
-  }
   return (
-    <form
-      className="flex flex-col gap-6"
-      autoComplete="off"
-      onInput={(e) => {
-        if (e.target instanceof HTMLInputElement && e.target.type === 'password') clearConsent();
-      }}
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!method || !ready) return;
-        start(method, e.currentTarget, draft);
-        clearConsent();
-      }}
-    >
-      {integration.verification === 'failed' ? (
-        <p role="alert" className="text-sm text-warning">
-          {t('core.failed')}
-        </p>
-      ) : null}
-      {integration.id === 'github' ? <GithubNotice /> : null}
-      <ConnectScopesStep integration={integration} account={target} />
-      <fieldset className="flex min-w-0 flex-col gap-2" disabled={pending}>
-        {/* One way in that works needs no choice. */}
-        <legend className={single ? 'sr-only' : 'mb-2 text-sm text-fg-muted'}>
-          {t('core.method')}
-        </legend>
-        {single
-          ? null
-          : methods.map(({ option, enabled }, index) => (
-              <MethodOption
-                key={index}
-                option={option}
-                index={index}
-                enabled={enabled}
-                checked={method === option}
-                onSelect={() => {
-                  setChoice(index);
-                  clearConsent();
-                }}
-              />
-            ))}
-        {method ? (
-          <ConnectionFields
-            key={selection}
-            integration={integration}
-            method={method}
-            previous={target}
-          />
-        ) : null}
-        {method && draft ? <PostgresFields draft={draft} onChange={setDraft} /> : null}
-      </fieldset>
-      <Button type="submit" variant="primary" size="lg" loading={pending} disabled={!ready}>
-        {mode.kind === 'reconnect'
-          ? t('attention.reconnect')
-          : t('connect.continueWith', { name: integration.name })}
-      </Button>
-    </form>
+    <ConnectionForm
+      {...props}
+      methods={methods}
+      closed={closedReason(methods, target)}
+      key={JSON.stringify(methods)}
+    />
   );
-}
-
-function selectedMethod(methods: FormProps['methods'], target?: AccountView, choice?: number) {
-  const selection = choice ?? defaultMethod(methods, target);
-  const selected = methods[selection];
-  return { selection, method: selected?.enabled ? selected.option : undefined };
-}
-
-function defaultMethod(methods: FormProps['methods'], target?: AccountView) {
-  const previous = methods.findIndex(
-    ({ option, enabled }) => enabled && option.type === target?.method,
-  );
-  if (previous >= 0) return previous;
-  const preferred = methods.findIndex(({ option, enabled }) => enabled && option.preferred);
-  return preferred >= 0 ? preferred : methods.findIndex(({ enabled }) => enabled);
 }

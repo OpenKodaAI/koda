@@ -19,7 +19,6 @@ const SCALARS = [
   'effort',
   'fallbackModelId',
   'fallbackAllowCrossing',
-  'temperature',
   'maxOutputTokens',
   'autoCompact',
   'memoryEnabled',

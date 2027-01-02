@@ -3,13 +3,20 @@ import type { Message, MessageBlock, MessageBlockType } from '@/domain';
 // chat block renderers while the chat page (owned by features/chat) composes them.
 // eslint-disable-next-line no-restricted-imports -- gallery preview of feature internals
 import { BlockRenderer, DecisionBlock, FormBlock } from '@/features/chat/components/blocks';
-import { ComingSoon, Skeleton } from '@/design-system/primitives';
+import { ComingSoon, Skeleton, toast } from '@/design-system/primitives';
 import { coreEntityId, toMessageView, usePagedQuery, type Id } from '@/services';
 import { translateMessage } from '@/shared/i18n/translate-message';
 import { Specimen } from '../components/Specimen';
 import type { GallerySection } from '../section';
+import { serviceCards } from './service-cards';
 
 const context = { conversationId: 'dm-rune', agentId: 'rune' };
+/** These cards are in no message: an action answers as for one that is gone, and words show here. */
+const serviceContext = {
+  ...context,
+  messageId: 'msg_01JM0CK0000000000000000009',
+  compose: (text: string) => void toast({ title: text }),
+};
 
 // Keyed by type so a new block type fails the typecheck until it is listed here.
 const typeIndex = {
@@ -35,6 +42,7 @@ const typeIndex = {
   artifact: true,
   agents: true,
   channel: true,
+  service: true,
   sources: true,
   memory: true,
   error: true,
@@ -140,6 +148,27 @@ function ChatBlocks() {
         <div className="mx-auto flex w-full max-w-190 flex-col gap-3" data-block="computer">
           {computers.map((block, index) => (
             <BlockRenderer key={index} block={block} context={context} />
+          ))}
+        </div>
+      </Specimen>
+      <Specimen
+        title="Cards of services"
+        description="One drawing for every kind of thing, with its service and what can be done."
+        column
+      >
+        <div className="mx-auto flex w-full max-w-190 flex-col gap-8" data-block="services">
+          {serviceCards.map(({ title, blocks }) => (
+            <div key={title} className="flex flex-col gap-3">
+              <p className="text-2xs font-medium text-fg-muted">{title}</p>
+              {blocks.map((block) => (
+                <BlockRenderer
+                  key={block.toolCallId}
+                  block={block}
+                  context={serviceContext}
+                  index={0}
+                />
+              ))}
+            </div>
           ))}
         </div>
       </Specimen>

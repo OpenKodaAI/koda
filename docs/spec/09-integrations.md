@@ -21,7 +21,8 @@ server".
 - Loading uses `MascotLoader`.
 
 Sample catalog: GitHub, GitLab, Linear, Jira, Slack, Discord, Gmail, Google Calendar, Google Drive,
-Notion, Figma, Sentry, Vercel, Postgres, Stripe, Telegram, Webhooks.
+Microsoft, Notion, Figma, Sentry, Vercel, Postgres, Stripe, Telegram, Webhooks, Magnific, Higgsfield,
+vidIQ, Blender.
 
 ## Accounts
 
@@ -55,7 +56,13 @@ working. Sample data: GitHub 2 accounts, Slack 2, Gmail 3 (default one expired),
 
 Modes: new, add account, reconnect account.
 
-1. What Koda will be able to do (scope list) + "Continue with GitHub" (OAuth) or API key field.
+0. Pressing an app whose sign-in asks for nothing opens the page of the service at once and starts at
+   step 2, where "Connect another way" leads to step 1.
+1. What Koda will be able to do (scope list), the ways that work with the easiest one selected, and what
+   that one needs: short steps, each with a button that opens the right page of the service, filled in
+   where the service allows it, and the addresses that the page asks for, ready to copy. Koda picks up
+   the token that was copied there when the person comes back, and connects by itself. A pasted token
+   connects too. "Continue with GitHub" is there for everything else.
 2. Connecting state (logo, Koda mascot link animation, "Waiting for GitHub…", Cancel).
 3. Success: the new account's handle, "Choose which agents can use it" quick picker, Done.
 

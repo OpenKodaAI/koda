@@ -7,12 +7,12 @@ import { useIntegrationViews, type CatalogueItem } from '@/services/integrations
 import { runCommand, useDataLayer } from '@/services/data/hooks';
 import { translateMessage } from '@/shared/i18n/translate-message';
 import { useIntegrations } from '../store';
-import type { PostgresDraft } from '../lib/postgres';
 import { openConnection } from '../lib/connection';
 import { receiveFlow, terminal, type FlowEvent } from '../lib/flow';
 import { refreshIntegrations, setMembers } from '../lib/commands';
 import { ConnectionProgress } from './ConnectionProgress';
-import { MethodForm } from './MethodForm';
+import { ConnectingStep } from './ConnectingStep';
+import { MethodForm, type StartExtras } from './MethodForm';
 import { ConnectSuccessStep } from './ConnectSuccessStep';
 
 function failureText(id: string, message: MessageRef) {
@@ -28,7 +28,7 @@ function cancel(flowId: string) {
 }
 
 export function ConnectDialog() {
-  const { connectId, connectMode, openConnect, hostFlowId } = useIntegrations();
+  const { connectId, connectMode, openConnect, hostFlowId, direct } = useIntegrations();
   const integration = useIntegrationViews().data?.find((item) => item.id === connectId);
   if (!integration) return null;
   return (
@@ -37,6 +37,7 @@ export function ConnectDialog() {
       integration={integration}
       mode={connectMode}
       hostFlowId={hostFlowId}
+      direct={direct}
       close={() => openConnect(null)}
     />
   );
@@ -46,6 +47,7 @@ interface Props {
   integration: CatalogueItem;
   mode: ConnectMode;
   hostFlowId?: string;
+  direct: boolean;
   close: () => void;
 }
 function completion(
@@ -64,13 +66,16 @@ function completion(
   return { done, account, waiting };
 }
 
-function ConnectionDialog({ integration, mode, hostFlowId, close }: Props) {
+function ConnectionDialog({ integration, mode, hostFlowId, direct, close }: Props) {
   const { t } = useTranslation('integrations');
   const layer = useDataLayer();
   const active = useRef<AbortController | undefined>(undefined);
   const live = useRef<string | undefined>(hostFlowId);
   const [refreshing, setRefreshing] = useState(false);
   const [pending, setPending] = useState(false);
+  /** `open`: the press still has to begin the sign-in. `used`: it did, and the form was not seen. */
+  const [press, setPress] = useState<'open' | 'used' | 'done'>(direct ? 'open' : 'done');
+  const begun = useRef(false);
   const [flowId, setFlowId] = useState<string | undefined>(hostFlowId);
   const [event, setEvent] = useState<FlowEvent>();
   const [failure, setFailure] = useState<string>();
@@ -107,6 +112,7 @@ function ConnectionDialog({ integration, mode, hostFlowId, close }: Props) {
           return;
         }
         if (next.state === 'interrupted') cancel(flowId);
+        setPress('done');
         setFailure(
           next.state === 'failed'
             ? failureText(integration.id, next.error.message)
@@ -116,13 +122,18 @@ function ConnectionDialog({ integration, mode, hostFlowId, close }: Props) {
       }),
     );
   }, [flowId, layer, t, refetch, integration.id]);
-  const start = async (method: ConnectMethod, form: HTMLFormElement, database?: PostgresDraft) => {
+  const fail = (error: unknown) =>
+    setFailure(failureText(integration.id, toKodaError(error).messageRef));
+  const start = async (method: ConnectMethod, form: HTMLFormElement, extras?: StartExtras) => {
+    if (begun.current) return;
+    begun.current = true;
+    setPress((now) => (now === 'open' ? 'used' : 'done'));
     setPending(true);
     setFailure(undefined);
     setEvent(undefined);
     try {
       const signal = active.current?.signal;
-      const result = await openConnection(integration.id, mode, method, form, signal, database);
+      const result = await openConnection(integration.id, mode, method, form, signal, extras);
       if (signal?.aborted) {
         cancel(result.flowId);
         return;
@@ -130,10 +141,20 @@ function ConnectionDialog({ integration, mode, hostFlowId, close }: Props) {
       live.current = result.flowId;
       setFlowId(result.flowId);
     } catch (caught) {
-      setFailure(failureText(integration.id, toKodaError(caught).messageRef));
+      fail(caught);
+      setPress('done');
     } finally {
+      begun.current = false;
       setPending(false);
     }
+  };
+  /** Ends a sign-in that began by itself, and shows what else there is. */
+  const otherWay = () => {
+    if (flowId) cancel(flowId);
+    live.current = undefined;
+    setFlowId(undefined);
+    setEvent(undefined);
+    setPress('done');
   };
   const { done, account, waiting } = completion(event, integration, query, refreshing);
   const finish = async () => {
@@ -164,9 +185,16 @@ function ConnectionDialog({ integration, mode, hostFlowId, close }: Props) {
             {t('common:actions.done')}
           </Button>
         ) : flowId ? (
-          <Button variant="ghost" onClick={close}>
-            {t('common:actions.cancel')}
-          </Button>
+          <>
+            {press === 'used' ? (
+              <Button variant="ghost" className="mr-auto" onClick={otherWay}>
+                {t('connect.otherWay')}
+              </Button>
+            ) : null}
+            <Button variant="ghost" onClick={close}>
+              {t('common:actions.cancel')}
+            </Button>
+          </>
         ) : undefined
       }
     >
@@ -193,7 +221,19 @@ function ConnectionDialog({ integration, mode, hostFlowId, close }: Props) {
       ) : flowId ? (
         <ConnectionProgress flowId={flowId} event={event} brand={integration.brand} name={name} />
       ) : hostFlowId ? null : (
-        <MethodForm integration={integration} mode={mode} start={start} pending={pending} />
+        <>
+          {press === 'used' ? <ConnectingStep name={name} brand={integration.brand} /> : null}
+          <div className={press === 'used' ? 'hidden' : undefined}>
+            <MethodForm
+              integration={integration}
+              mode={mode}
+              start={start}
+              fail={fail}
+              pending={pending}
+              direct={press === 'open'}
+            />
+          </div>
+        </>
       )}
     </Dialog>
   );

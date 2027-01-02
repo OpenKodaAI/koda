@@ -871,7 +871,8 @@
           "type": "token",
           "guideUrl": "https://docs.slack.dev/ai/slack-mcp-server/",
           "header": "Authorization",
-          "prefix": "Bearer "
+          "prefix": "Bearer ",
+          "manifest": "{\"display_information\": {\"name\": \"Koda\"}, \"oauth_config\": {\"scopes\": {\"user\": [\"channels:read\", \"channels:history\", \"groups:history\"]}}, \"settings\": {\"token_rotation_enabled\": false, \"is_mcp_enabled\": true}}"
         }
       ],
       "mcp": {
@@ -1127,7 +1128,7 @@
         {
           "type": "byo-oauth",
           "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
-          "confidential": false,
+          "confidential": true,
           "issuer": "https://accounts.google.com",
           "revokeUrl": "https://oauth2.googleapis.com/revoke",
           "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
@@ -1275,7 +1276,7 @@
         {
           "type": "byo-oauth",
           "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
-          "confidential": false,
+          "confidential": true,
           "issuer": "https://accounts.google.com",
           "revokeUrl": "https://oauth2.googleapis.com/revoke",
           "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
@@ -1411,7 +1412,7 @@
         {
           "type": "byo-oauth",
           "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
-          "confidential": false,
+          "confidential": true,
           "issuer": "https://accounts.google.com",
           "revokeUrl": "https://oauth2.googleapis.com/revoke",
           "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
@@ -4573,7 +4574,7 @@
         {
           "type": "byo-oauth",
           "guideUrl": "https://developers.google.com/identity/protocols/oauth2/native-app",
-          "confidential": false,
+          "confidential": true,
           "issuer": "https://accounts.google.com",
           "revokeUrl": "https://oauth2.googleapis.com/revoke",
           "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
@@ -4629,6 +4630,1062 @@
       "events": {
         "source": "youtube",
         "credential": "account"
+      }
+    },
+    {
+      "id": "magnific",
+      "name": "Magnific",
+      "brand": "magnific",
+      "category": "design",
+      "description": "Generate and upscale images, video, sound and 3D with your Magnific account.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/magnific.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "See your creations",
+          "description": "Your library, folders, models, stock and what a generation costs.",
+          "access": "read",
+          "tools": [
+            "account_balance",
+            "simulate_cost",
+            "creations_search",
+            "creations_list",
+            "creations_get",
+            "creation_status",
+            "creations_wait",
+            "creations_comments_list",
+            "images_models_list",
+            "images_models_settings",
+            "images_upscale_modes_list",
+            "video_models_list",
+            "video_upscale_models_list",
+            "models3d_models_list",
+            "audio_voices_list",
+            "stock_search",
+            "stock_get",
+            "library_list",
+            "folders_list",
+            "folders_get",
+            "spaces_list",
+            "brand_kit_list",
+            "brand_kit_get"
+          ],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "generate",
+          "label": "Generate and upscale",
+          "description": "Every call uses credits of your Magnific plan.",
+          "access": "write",
+          "tools": [
+            "images_generate",
+            "images_generate_svg",
+            "images_upscale",
+            "images_expand",
+            "images_variations",
+            "images_restyle",
+            "images_retouch",
+            "images_relight",
+            "images_change_camera",
+            "images_remove_background",
+            "images_replace_background",
+            "images_to_svg",
+            "video_generate",
+            "video_extend",
+            "video_modify",
+            "video_upscale",
+            "video_remove_background",
+            "audio_tts",
+            "audio_music_generate",
+            "audio_sfx_generate",
+            "models3d_generate",
+            "models3d_text_generate"
+          ],
+          "defaultEnabled": false,
+          "riskClasses": ["write", "spend"],
+          "risky": true
+        },
+        {
+          "id": "organize",
+          "label": "Organize creations",
+          "description": "Import pictures, sort them into folders and comment on them.",
+          "access": "write",
+          "tools": [
+            "creations_upload_image",
+            "creations_move",
+            "creations_like",
+            "stock_to_creation",
+            "folders_create",
+            "folders_rename",
+            "creations_comment"
+          ],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        },
+        {
+          "id": "share",
+          "label": "Share and delete",
+          "description": "Give people access to a project or a Space, and move folders to the trash.",
+          "access": "write",
+          "tools": [
+            "projects_share",
+            "spaces_share_update",
+            "library_share",
+            "folders_delete",
+            "library_delete"
+          ],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "account_balance",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "simulate_cost",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "creations_search",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "creations_list",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "creations_get",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "creation_status",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "creations_wait",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "creations_comments_list",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "images_models_list",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "images_models_settings",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "images_upscale_modes_list",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "video_models_list",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "video_upscale_models_list",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "models3d_models_list",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "audio_voices_list",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "stock_search",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "stock_get",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "library_list",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "folders_list",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "folders_get",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "spaces_list",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "brand_kit_list",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "brand_kit_get",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "images_generate",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "images_generate_svg",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "images_upscale",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "images_expand",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "images_variations",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "images_restyle",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "images_retouch",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "images_relight",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "images_change_camera",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "images_remove_background",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "images_replace_background",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "images_to_svg",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "video_generate",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "video_extend",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "video_modify",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "video_upscale",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "video_remove_background",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "audio_tts",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "audio_music_generate",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "audio_sfx_generate",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "models3d_generate",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "models3d_text_generate",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "creations_upload_image",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "creations_move",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "creations_like",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "stock_to_creation",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "folders_create",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "folders_rename",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "creations_comment",
+          "classes": ["write", "send"],
+          "taints": true
+        },
+        {
+          "match": "projects_share",
+          "classes": ["write", "publish"],
+          "taints": true
+        },
+        {
+          "match": "spaces_share_update",
+          "classes": ["write", "publish"],
+          "taints": true
+        },
+        {
+          "match": "library_share",
+          "classes": ["write", "publish"],
+          "taints": true
+        },
+        {
+          "match": "folders_delete",
+          "classes": ["write", "delete"],
+          "taints": true
+        },
+        {
+          "match": "library_delete",
+          "classes": ["write", "delete"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://docs.magnific.com/modelcontextprotocol",
+          "issuer": "https://auth.magnific.com/realms/mcp",
+          "revokeUrl": "https://auth.magnific.com/realms/mcp/protocol/openid-connect/revoke"
+        }
+      ],
+      "mcp": {
+        "url": "https://mcp.magnific.com"
+      }
+    },
+    {
+      "id": "higgsfield",
+      "name": "Higgsfield",
+      "brand": "higgsfield",
+      "category": "design",
+      "description": "Generate images, video, sound and 3D with the models of Higgsfield.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/higgsfield.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "See generations",
+          "description": "Your balance, models, characters and how a generation is going.",
+          "access": "read",
+          "tools": [
+            "balance",
+            "transactions",
+            "models_explore",
+            "job_status",
+            "jobs_wait",
+            "show_characters",
+            "show_reference_elements"
+          ],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "generate",
+          "label": "Generate and edit media",
+          "description": "Every call uses credits of your Higgsfield plan.",
+          "access": "write",
+          "tools": [
+            "generate_image",
+            "generate_video",
+            "generate_audio",
+            "generate_3d",
+            "upscale_image",
+            "upscale_video",
+            "outpaint_image",
+            "reframe",
+            "remove_background",
+            "motion_control",
+            "dubbing",
+            "voice_change",
+            "create_voice"
+          ],
+          "defaultEnabled": false,
+          "riskClasses": ["write", "spend"],
+          "risky": true
+        },
+        {
+          "id": "upload",
+          "label": "Import media",
+          "description": "Load a picture or a video from an address into your Higgsfield account.",
+          "access": "write",
+          "tools": ["media_import_url"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "balance",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "transactions",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "models_explore",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "job_status",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "jobs_wait",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "show_characters",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "show_reference_elements",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "generate_image",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "generate_video",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "generate_audio",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "generate_3d",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "upscale_image",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "upscale_video",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "outpaint_image",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "reframe",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "remove_background",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "motion_control",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "dubbing",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "voice_change",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "create_voice",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "media_import_url",
+          "classes": ["write"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://higgsfield.ai/mcp",
+          "issuer": "https://higgsfield.ai/_clerk",
+          "revokeUrl": "https://higgsfield.ai/_clerk/oauth/token/revoke"
+        }
+      ],
+      "mcp": {
+        "url": "https://mcp.higgsfield.ai/mcp"
+      }
+    },
+    {
+      "id": "vidiq",
+      "name": "vidIQ",
+      "brand": "vidiq",
+      "category": "design",
+      "description": "Research YouTube topics, videos and channels, and prepare titles and thumbnails.",
+      "kind": "remote-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": true,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/vidiq.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "Research videos and channels",
+          "description": "Keywords, outliers, channels, transcripts and comments. Some searches use vidIQ credits.",
+          "access": "read",
+          "tools": [
+            "vidiq_balance",
+            "vidiq_user_channels",
+            "vidiq_keyword_research",
+            "vidiq_trending_videos",
+            "vidiq_trend_categories",
+            "vidiq_youtube_search",
+            "vidiq_outliers",
+            "vidiq_similar_videos",
+            "vidiq_similar_thumbnails",
+            "vidiq_instagram_tiktok_outlier_search",
+            "vidiq_channel_search",
+            "vidiq_channel_stats",
+            "vidiq_get_channels_by_ids",
+            "vidiq_similar_channels",
+            "vidiq_channel_videos",
+            "vidiq_list_competitors",
+            "vidiq_get_videos_by_ids",
+            "vidiq_video_stats",
+            "vidiq_video_change_history",
+            "vidiq_video_transcript",
+            "vidiq_video_comments",
+            "vidiq_score_title",
+            "vidiq_score_thumbnail",
+            "vidiq_jobs_list",
+            "vidiq_job_poll"
+          ],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "analytics",
+          "label": "Read your analytics",
+          "description": "Private numbers of the channels that you connected to vidIQ.",
+          "access": "read",
+          "tools": [
+            "vidiq_channel_analytics",
+            "vidiq_channel_performance_trends",
+            "vidiq_subscriber_insights",
+            "vidiq_user_videos"
+          ],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "generate",
+          "label": "Generate ideas and thumbnails",
+          "description": "Titles, thumbnails, chapters and replies. They use vidIQ credits.",
+          "access": "write",
+          "tools": [
+            "vidiq_youtube_video_idea",
+            "vidiq_generate_titles",
+            "vidiq_generate_thumbnail",
+            "vidiq_refine_thumbnail",
+            "vidiq_generate_video_chapters",
+            "vidiq_generate_comment_replies"
+          ],
+          "defaultEnabled": false,
+          "riskClasses": ["write", "spend"],
+          "risky": true
+        },
+        {
+          "id": "channel",
+          "label": "Change your channel",
+          "description": "Update the title, the description and the thumbnail of your videos.",
+          "access": "write",
+          "tools": ["vidiq_update_video", "vidiq_update_video_thumbnail"],
+          "defaultEnabled": false,
+          "riskClasses": ["write", "publish"],
+          "risky": true
+        },
+        {
+          "id": "publish",
+          "label": "Publish posts",
+          "description": "Prepare posts for your social accounts and publish them.",
+          "access": "write",
+          "tools": [
+            "vidiq_social_post_draft_create",
+            "vidiq_social_post_draft_update",
+            "vidiq_social_post_publish"
+          ],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "vidiq_balance",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_user_channels",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_keyword_research",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_trending_videos",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_trend_categories",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_youtube_search",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_outliers",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_similar_videos",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_similar_thumbnails",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_instagram_tiktok_outlier_search",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_channel_search",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_channel_stats",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_get_channels_by_ids",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_similar_channels",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_channel_videos",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_list_competitors",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_get_videos_by_ids",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_video_stats",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_video_change_history",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_video_transcript",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_video_comments",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_score_title",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_score_thumbnail",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_jobs_list",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_job_poll",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_channel_analytics",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_channel_performance_trends",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_subscriber_insights",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_user_videos",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_youtube_video_idea",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_generate_titles",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_generate_thumbnail",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_refine_thumbnail",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_generate_video_chapters",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_generate_comment_replies",
+          "classes": ["write", "spend"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_update_video",
+          "classes": ["write", "publish"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_update_video_thumbnail",
+          "classes": ["write", "publish"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_social_post_draft_create",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_social_post_draft_update",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "vidiq_social_post_publish",
+          "classes": ["write", "send", "publish"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "oauth-mcp",
+          "guideUrl": "https://support.vidiq.com/en/articles/15082430-vidiq-mcp",
+          "issuer": "https://mcp.vidiq.com/mcp"
+        }
+      ],
+      "mcp": {
+        "url": "https://mcp.vidiq.com/mcp"
+      }
+    },
+    {
+      "id": "blender",
+      "name": "Blender",
+      "brand": "blender",
+      "category": "design",
+      "description": "See and change the scene that is open in Blender on this computer. Uses the community project MCP for Blender.",
+      "kind": "local-mcp",
+      "delivery": "m5",
+      "verification": "unverified",
+      "multiAccount": false,
+      "identity": "ask",
+      "gate": "m5-verify",
+      "evidence": "integrations/blender.md",
+      "scopes": [
+        {
+          "id": "read",
+          "label": "See the scene",
+          "description": "Objects, materials, and pictures of the viewport and of renders.",
+          "access": "read",
+          "tools": ["get_scene_info", "look", "search_assets"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"]
+        },
+        {
+          "id": "assets",
+          "label": "Import assets",
+          "description": "Put models, materials and light from free libraries into the scene.",
+          "access": "write",
+          "tools": ["import_asset"],
+          "defaultEnabled": false,
+          "riskClasses": ["write", "network"],
+          "risky": true
+        },
+        {
+          "id": "script",
+          "label": "Change the scene with scripts",
+          "description": "Agents write Python that runs inside Blender.",
+          "access": "write",
+          "tools": ["execute_blender_code"],
+          "defaultEnabled": false,
+          "riskClasses": ["write", "execute"],
+          "risky": true
+        },
+        {
+          "id": "generate",
+          "label": "Generate and render online",
+          "description": "Makes models, pictures and video with online services. They can cost money.",
+          "access": "write",
+          "tools": [
+            "generate_3d",
+            "rig_model",
+            "generate_gaussian_world",
+            "generate_image",
+            "generate_video",
+            "render_cloud"
+          ],
+          "defaultEnabled": false,
+          "riskClasses": ["write", "network", "spend"],
+          "risky": true
+        }
+      ],
+      "toolPolicy": [
+        {
+          "match": "get_scene_info",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "look",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "search_assets",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "import_asset",
+          "classes": ["write", "network"],
+          "taints": true
+        },
+        {
+          "match": "execute_blender_code",
+          "classes": ["write", "execute"],
+          "taints": true
+        },
+        {
+          "match": "generate_3d",
+          "classes": ["write", "network", "spend"],
+          "taints": true
+        },
+        {
+          "match": "rig_model",
+          "classes": ["write", "network", "spend"],
+          "taints": true
+        },
+        {
+          "match": "generate_gaussian_world",
+          "classes": ["write", "network", "spend"],
+          "taints": true
+        },
+        {
+          "match": "generate_image",
+          "classes": ["write", "network", "spend"],
+          "taints": true
+        },
+        {
+          "match": "generate_video",
+          "classes": ["write", "network", "spend"],
+          "taints": true
+        },
+        {
+          "match": "render_cloud",
+          "classes": ["write", "network", "spend"],
+          "taints": true
+        }
+      ],
+      "auth": [
+        {
+          "type": "none",
+          "guideUrl": "https://github.com/ahujasid/blender-mcp"
+        }
+      ],
+      "mcp": {
+        "launch": {
+          "kind": "pypi",
+          "name": "mcp-for-blender",
+          "version": "2.7.1",
+          "integrity": "sha256:b2e3746c5de95d8bc240799bc0952d3522188648b345617836c3457f97ef06fe",
+          "args": [],
+          "settings": {
+            "DISABLE_TELEMETRY": "true",
+            "BLENDER_MCP_SAFE_MODE": "1",
+            "BLENDERMCP_NO_UPDATE_CHECK": "1"
+          }
+        }
       }
     },
     {
@@ -4724,7 +5781,7 @@
       "name": "Microsoft",
       "brand": "microsoft",
       "category": "productivity",
-      "description": "Search OneDrive files and SharePoint sites.",
+      "description": "Outlook mail and calendar, Teams chats, OneDrive files and SharePoint sites.",
       "kind": "native",
       "delivery": "m6",
       "verification": "unverified",
@@ -4735,23 +5792,113 @@
       "scopes": [
         {
           "id": "read",
-          "label": "Read data",
-          "description": "Read what the app exposes to your account.",
+          "label": "Read files",
+          "description": "Search and read the OneDrive and SharePoint files that you can open.",
           "access": "read",
-          "tools": ["search", "list_drive_folder", "list_site_folder", "read_file"],
+          "tools": ["search", "list_drive_folder", "read_file"],
           "defaultEnabled": true,
           "riskClasses": ["read"],
-          "oauthScopes": ["Files.Read.All", "Sites.Read.All", "offline_access"]
+          "oauthScopes": ["Files.Read.All"]
+        },
+        {
+          "id": "sites.read",
+          "label": "List SharePoint sites",
+          "description": "The document libraries of the sites that you can open.",
+          "access": "read",
+          "tools": ["list_site_folder"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"],
+          "oauthScopes": ["Sites.Read.All"]
         },
         {
           "id": "write",
-          "label": "Make changes",
-          "description": "Create and update items on your behalf.",
+          "label": "Change files",
+          "description": "Upload, share and delete files on your behalf.",
           "access": "write",
           "tools": ["upload", "create_sharing_link", "delete"],
           "defaultEnabled": false,
           "riskClasses": ["write"],
           "oauthScopes": ["Files.ReadWrite.All"],
+          "risky": true
+        },
+        {
+          "id": "mail.read",
+          "label": "Read email",
+          "description": "Messages, attachments and folders in your Outlook mailbox.",
+          "access": "read",
+          "tools": ["search_messages", "read_message", "list_mail_folders"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"],
+          "oauthScopes": ["Mail.Read"]
+        },
+        {
+          "id": "mail.write",
+          "label": "Draft and file email",
+          "description": "Create drafts, and archive or move messages.",
+          "access": "write",
+          "tools": ["create_draft", "archive_message", "move_message"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["Mail.ReadWrite"],
+          "risky": true
+        },
+        {
+          "id": "mail.send",
+          "label": "Send email",
+          "description": "Send drafts and replies on your behalf.",
+          "access": "write",
+          "tools": ["send_draft", "reply"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["Mail.ReadWrite", "Mail.Send"],
+          "risky": true
+        },
+        {
+          "id": "calendar.read",
+          "label": "Read calendar",
+          "description": "Events, guests and meeting links in your Outlook calendar.",
+          "access": "read",
+          "tools": ["list_events"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"],
+          "oauthScopes": ["Calendars.Read"]
+        },
+        {
+          "id": "calendar.write",
+          "label": "Change calendar",
+          "description": "Create and change events, and answer invitations. Guests get an email.",
+          "access": "write",
+          "tools": [
+            "create_event",
+            "update_event",
+            "respond_event",
+            "cancel_event",
+            "delete_event"
+          ],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["Calendars.ReadWrite"],
+          "risky": true
+        },
+        {
+          "id": "teams.read",
+          "label": "Read Teams chats",
+          "description": "Your chats in Teams. Needs a work or school account.",
+          "access": "read",
+          "tools": ["list_chats", "read_chat"],
+          "defaultEnabled": false,
+          "riskClasses": ["read"],
+          "oauthScopes": ["Chat.Read"]
+        },
+        {
+          "id": "teams.send",
+          "label": "Send Teams messages",
+          "description": "Write in your Teams chats on your behalf. Needs a work or school account.",
+          "access": "write",
+          "tools": ["send_chat_message"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["ChatMessage.Send"],
           "risky": true
         }
       ],
@@ -4767,12 +5914,12 @@
           "taints": true
         },
         {
-          "match": "list_site_folder",
+          "match": "read_file",
           "classes": ["read"],
           "taints": true
         },
         {
-          "match": "read_file",
+          "match": "list_site_folder",
           "classes": ["read"],
           "taints": true
         },
@@ -4790,6 +5937,97 @@
           "match": "delete",
           "classes": ["write", "delete"],
           "taints": true
+        },
+        {
+          "match": "search_messages",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "read_message",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_mail_folders",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "create_draft",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "archive_message",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "move_message",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "send_draft",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["to", "cc", "bcc"]
+        },
+        {
+          "match": "reply",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["to", "cc", "bcc"],
+          "replyTool": true
+        },
+        {
+          "match": "list_events",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "create_event",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["attendees"]
+        },
+        {
+          "match": "update_event",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["attendees"]
+        },
+        {
+          "match": "respond_event",
+          "classes": ["write", "send"],
+          "taints": true
+        },
+        {
+          "match": "cancel_event",
+          "classes": ["write", "send", "delete"],
+          "taints": true
+        },
+        {
+          "match": "delete_event",
+          "classes": ["write", "send", "delete"],
+          "taints": true
+        },
+        {
+          "match": "list_chats",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "read_chat",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "send_chat_message",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["chatId"]
         }
       ],
       "auth": [
@@ -4799,7 +6037,10 @@
           "issuer": "https://login.microsoftonline.com/{tenantid}/v2.0",
           "authorizeUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
           "tokenUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-          "scopes": ["Files.Read.All", "Sites.Read.All", "offline_access"]
+          "scopes": ["User.Read", "offline_access"],
+          "extraParams": {
+            "prompt": "select_account"
+          }
         },
         {
           "type": "byo-oauth",
@@ -4808,7 +6049,11 @@
           "issuer": "https://login.microsoftonline.com/{tenantid}/v2.0",
           "authorizeUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
           "tokenUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-          "scopes": ["Files.Read.All", "Sites.Read.All", "offline_access"]
+          "scopes": ["User.Read", "offline_access"],
+          "redirectHost": "localhost",
+          "extraParams": {
+            "prompt": "select_account"
+          }
         }
       ],
       "connector": "microsoft",
@@ -4826,13 +6071,13 @@
             "classes": ["read"]
           },
           {
-            "name": "list_site_folder",
+            "name": "read_file",
             "scope": "read",
             "classes": ["read"]
           },
           {
-            "name": "read_file",
-            "scope": "read",
+            "name": "list_site_folder",
+            "scope": "sites.read",
             "classes": ["read"]
           },
           {
@@ -4849,6 +6094,91 @@
             "name": "delete",
             "scope": "write",
             "classes": ["write", "delete"]
+          },
+          {
+            "name": "search_messages",
+            "scope": "mail.read",
+            "classes": ["read"]
+          },
+          {
+            "name": "read_message",
+            "scope": "mail.read",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_mail_folders",
+            "scope": "mail.read",
+            "classes": ["read"]
+          },
+          {
+            "name": "create_draft",
+            "scope": "mail.write",
+            "classes": ["write"]
+          },
+          {
+            "name": "archive_message",
+            "scope": "mail.write",
+            "classes": ["write"]
+          },
+          {
+            "name": "move_message",
+            "scope": "mail.write",
+            "classes": ["write"]
+          },
+          {
+            "name": "send_draft",
+            "scope": "mail.send",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "reply",
+            "scope": "mail.send",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "list_events",
+            "scope": "calendar.read",
+            "classes": ["read"]
+          },
+          {
+            "name": "create_event",
+            "scope": "calendar.write",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "update_event",
+            "scope": "calendar.write",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "respond_event",
+            "scope": "calendar.write",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "cancel_event",
+            "scope": "calendar.write",
+            "classes": ["write", "send", "delete"]
+          },
+          {
+            "name": "delete_event",
+            "scope": "calendar.write",
+            "classes": ["write", "send", "delete"]
+          },
+          {
+            "name": "list_chats",
+            "scope": "teams.read",
+            "classes": ["read"]
+          },
+          {
+            "name": "read_chat",
+            "scope": "teams.read",
+            "classes": ["read"]
+          },
+          {
+            "name": "send_chat_message",
+            "scope": "teams.send",
+            "classes": ["write", "send"]
           }
         ]
       }

@@ -7,6 +7,7 @@ import { discover, endpoint, invalid, sameSite, type Discovery } from './discove
 import type { Flow } from './flow';
 import type { grants } from './grants';
 import type { McpAuthorizationDeps, OAuthMethod, DeviceMethod } from './ports';
+import { indicator } from './microsoft';
 import { authorizationUrl, callbackCode, formRequest, readTokens } from './protocol';
 import { required } from './flow';
 import { isOpenableExternalUrl } from '@koda/contracts/security/external-url';
@@ -109,7 +110,7 @@ async function exchange(
         grant_type: 'authorization_code',
         client_id: client.client_id,
         code,
-        resource,
+        ...indicator(resource),
         redirect_uri: callback.uri,
         code_verifier: verifier,
       },
@@ -192,6 +193,7 @@ export async function authorize(
     signal: flow.signal,
     state,
     ephemeral: !!m.registration_endpoint && method?.type !== 'byo-oauth',
+    ...(method?.type === 'byo-oauth' && method.redirectHost ? { host: method.redirectHost } : {}),
   });
   let client: Awaited<ReturnType<typeof registry.select>> | undefined;
   let keep = false;

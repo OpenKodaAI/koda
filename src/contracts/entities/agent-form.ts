@@ -195,11 +195,6 @@ export const AgentPatchSchema = z
     effort: ReasoningEffortSchema,
     fallbackModelId: ModelRef.nullable(),
     fallbackAllowCrossing: z.boolean(),
-    temperature: z
-      .number()
-      .min(AGENT_LIMITS.temperature.min)
-      .max(AGENT_LIMITS.temperature.max)
-      .nullable(),
     /** Upper bound is the model's maximum (L04), checked by the Core. */
     maxOutputTokens: z
       .number()

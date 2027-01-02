@@ -27,7 +27,7 @@ export interface AccountsSectionProps {
 /** Every signed-in account with its actions, and "Add account". */
 export function AccountsSection({ integration, agents, highlightedId }: AccountsSectionProps) {
   const { t } = useTranslation('integrations');
-  const openConnect = useIntegrations((state) => state.openConnect);
+  const signIn = useIntegrations((state) => state.signIn);
 
   const [agentsFor, setAgentsFor] = useState<IntegrationAccount | null>(null);
   const [removing, setRemoving] = useState<IntegrationAccount | null>(null);
@@ -60,7 +60,7 @@ export function AccountsSection({ integration, agents, highlightedId }: Accounts
               agents={agents}
               highlighted={account.id === highlightedId}
               onReconnect={() =>
-                openConnect(integration.id, { kind: 'reconnect', accountId: account.id })
+                signIn(integration.id, { kind: 'reconnect', accountId: account.id })
               }
               onSetDefault={async () => {
                 if (
@@ -87,7 +87,7 @@ export function AccountsSection({ integration, agents, highlightedId }: Accounts
           variant="ghost"
           icon={<Plus strokeWidth={1.75} />}
           className="self-start"
-          onClick={() => openConnect(integration.id, { kind: 'add' })}
+          onClick={() => signIn(integration.id, { kind: 'add' })}
         >
           {t('accounts.add')}
         </Button>

@@ -42,7 +42,7 @@ function archived(conn: Conn, agentId: string) {
   const row = conn
     .prepare(
       `select a.name,a.role,a.description,a.mascot_seed,a.mascot_shape,a.mascot_hue,a.mascot_accessory,
-    a.model_id,a.fallback_model_id,a.effort,a.temperature,a.max_output_tokens,a.compact_policy,
+    a.model_id,a.fallback_model_id,a.effort,a.max_output_tokens,a.compact_policy,
     a.memory_enabled,a.knowledge_auto_inject,a.fallback_allow_crossing,a.external_memory,a.external_knowledge,
     a.perm_mode,a.perm_send,a.perm_spend,a.perm_delete,a.perm_publish,a.perm_audience,a.browser_profile,
     a.task_limit,a.max_steps_per_run,a.max_run_minutes,v.text instructions
@@ -60,7 +60,6 @@ function archived(conn: Conn, agentId: string) {
     modelId: row.model_id,
     effort: row.effort,
     fallbackModelId: row.fallback_model_id,
-    temperature: row.temperature,
     maxOutputTokens: row.max_output_tokens,
     autoCompact: row.compact_policy,
     memoryEnabled: row.memory_enabled === 1,
@@ -142,7 +141,6 @@ function definition(agent: ReturnType<typeof archived> | (Agent & { librarySkill
     modelId,
     effort,
     fallbackModelId,
-    temperature,
     maxOutputTokens,
     autoCompact,
     memoryEnabled,
@@ -168,7 +166,6 @@ function definition(agent: ReturnType<typeof archived> | (Agent & { librarySkill
       modelId,
       effort,
       fallbackModelId,
-      temperature,
       maxOutputTokens,
       autoCompact,
       memoryEnabled,
