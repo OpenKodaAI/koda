@@ -20,9 +20,15 @@ it('ends a program that said enough, and that is no limit', async () => {
 
 it('gives a program only what it was asked to', async () => {
   const source = { PATH: process.env['PATH'], HOME: '/home/x', SECRET: 'x' };
+  // macOS adds one name to each program, and Windows those that a program cannot start without.
   const names = `process.stdout.write(Object.keys(process.env).sort().join())`;
+  const added =
+    /^(__CF_USER_TEXT_ENCODING|HOMEDRIVE|HOMEPATH|LOGONSERVER|SYSTEM(DRIVE|ROOT)|TEMP|USER(DOMAIN|NAME|PROFILE)|WINDIR)$/;
   const said = async (more?: ProbeEnvironment) =>
-    (await createProbeRunner(source, more).run(process.execPath, ['-e', names], 5_000)).stdout;
+    (await createProbeRunner(source, more).run(process.execPath, ['-e', names], 5_000)).stdout
+      .split(',')
+      .filter((name) => !added.test(name))
+      .join();
   expect(await said()).toBe('LC_ALL,PATH');
   expect(await said({ keep: ['HOME', 'NOT_THERE'], set: { TERM: 'dumb' } })).toBe(
     'HOME,LC_ALL,PATH,TERM',

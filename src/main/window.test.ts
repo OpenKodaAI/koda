@@ -100,7 +100,8 @@ describe('L03 §5.8: main-window navigation', () => {
     expect(desktop?.sandbox).toBe(true);
     expect(desktop?.navigateOnDragDrop).toBe(false);
     // What the page is told of the window is not a permission.
-    expect({ ...startup, preload: desktop?.preload, additionalArguments: [] }).toEqual(desktop);
+    const { preload, additionalArguments } = desktop ?? {};
+    expect({ ...startup, preload, additionalArguments }).toEqual(desktop);
     expect(startup?.preload).toBeUndefined();
     expect(
       contents.setWindowOpenHandler.mock.lastCall?.[0]({ url: 'https://blocked.frames.test/' }),
@@ -113,8 +114,8 @@ describe('L03 §5.8: main-window navigation', () => {
     const { FRAME, frameOptions } = await import('./window-frame');
     createMainWindow(undefined);
     const main = created.at(-1);
-    expect(main).toMatchObject({ show: false, ...frameOptions(), webPreferences: {} });
-    expect(main?.webPreferences?.additionalArguments).toEqual([]);
+    // The material, and with it what the page is told, is that of the system this runs on.
+    expect(main).toMatchObject({ show: false, ...frameOptions() });
     const ui = supervisorUi(mainStrings('en'), {
       restart: vi.fn(),
       retry: vi.fn(),

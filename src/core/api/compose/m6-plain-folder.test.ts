@@ -80,7 +80,8 @@ it('L06 §5.13: what the file tools change in a folder without Git can be undone
   const [first] = await app.calls();
   const said = JSON.stringify(first);
   expect(said).toContain('Write in short sentences.');
-  expect(said).toContain(root);
+  // Once as the text of the prompt, once as JSON around it.
+  expect(said).toContain(JSON.stringify(root).slice(1, -1));
   expect(said).not.toMatch(/branch: ?HEAD/i);
 
   // What its file tools changed can be undone, as in a conversation without a project.
@@ -247,12 +248,14 @@ it('L20 AC 47: a folder in a repository, and one with repositories in it, are fo
 });
 
 it('L20 AC 47, L03 §5.13: nobody makes a project of the home folder or of the inside of a repository', async () => {
-  const app = await desktop();
+  // The Core of a test is one of Linux unless it is told otherwise, and each system has its own folders.
+  const app = await desktop(undefined, process.platform);
+  const system = process.platform === 'win32' ? 'C:\\Windows' : '/etc';
   const { code } = app.client;
   const add = async (path: string) =>
     code.addProject({ path: await app.grant(await realpath(path), 'directory') });
   const { root } = await checkoutFixture(app.home, 'sha1');
-  for (const path of [app.home, join(root, '.git'), join(root, '.git', 'hooks'), '/', '/etc'])
+  for (const path of [app.home, join(root, '.git'), join(root, '.git', 'hooks'), '/', system])
     await expect(add(path), path).rejects.toMatchObject({ code: 'folder.forbidden' });
   expect((await code.listRepos({})).items).toEqual([]);
 });

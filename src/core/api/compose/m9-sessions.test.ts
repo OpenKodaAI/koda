@@ -301,7 +301,9 @@ describe('what the screen showed', () => {
     );
     expect(await send()).toMatchObject({ decision: 'ask' });
     expect((await send()).reasons).toContain('tainted_sensitive');
-    // Full access and a person there: the words of the menu hold for a send too (L09 R5841).
+    // Full access and a person there: the words of the menu hold for a send too (L09 R5841). On a
+    // computer without a sandbox for the Core of a test the person accepted that first (L09 §5.10).
+    await t.client.guardrails.setAllowUnsandboxed({ value: true, acknowledge: true });
     const conversationId = t.core.db.conn
       .prepare('SELECT conversation_id FROM runs WHERE id = ?')
       .pluck()
