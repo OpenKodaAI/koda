@@ -21,7 +21,8 @@ server".
 - Loading uses `MascotLoader`.
 
 Sample catalog: GitHub, GitLab, Linear, Jira, Slack, Discord, Gmail, Google Calendar, Google Drive,
-Notion, Figma, Sentry, Vercel, Postgres, Stripe, Telegram, Webhooks.
+Microsoft, Notion, Figma, Sentry, Vercel, Postgres, Stripe, Telegram, Webhooks, Magnific, Higgsfield,
+vidIQ, Blender.
 
 ## Accounts
 

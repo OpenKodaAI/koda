@@ -148,6 +148,15 @@ const steps: Readonly<Partial<Record<Method, readonly SetupStep[]>>> = {
     { text: 'whatsappIds', page: 'https://developers.facebook.com/apps' },
     { text: 'whatsappToken', page: 'https://business.facebook.com/settings/system-users' },
   ],
+  // A program of the community: the add-on and the server of the catalogue are of one version.
+  'blender:none': [
+    {
+      text: 'blenderAddon',
+      copy: ['uvx mcp-for-blender@2.7.1 install-addon'],
+      page: 'https://docs.astral.sh/uv/getting-started/installation/',
+    },
+    { text: 'blenderEnable' },
+  ],
   'zapier:secret-url': [{ text: 'zapierUrl', page: 'https://mcp.zapier.com/' }],
   'microsoft:byo-oauth': [
     {

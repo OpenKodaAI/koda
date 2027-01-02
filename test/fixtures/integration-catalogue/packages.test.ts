@@ -25,6 +25,7 @@ it('L16 AC 14: every package of the catalogue has an exact version and a hash', 
   expect(packagesOf(bundled).map(({ kind, name }) => `${kind} ${name}`)).toEqual([
     'npm mongodb-mcp-server',
     'pypi redis-mcp-server',
+    'pypi mcp-for-blender',
   ]);
   const open = { entries: [{ mcp: { launch: { ...npm, integrity: undefined } } }] };
   expect(() => packagesOf(open)).toThrow(/integrity/);

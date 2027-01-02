@@ -134,6 +134,8 @@ const mcp = z.strictObject({
         integrity: label,
         args: list,
         envKey: secretField.optional(),
+        /** Switches of the program. They are public and the same for everyone: never a credential. */
+        settings: z.record(secretField, label).optional(),
       }),
     ])
     .optional(),

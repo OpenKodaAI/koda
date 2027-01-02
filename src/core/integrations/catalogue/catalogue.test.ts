@@ -18,7 +18,7 @@ it('L16 AC 1 validates every UI entry, evidence, guides and all listed delivery 
     .split('];')[0]!;
   const ids = [...mock.matchAll(/^ {4}id: '([^']+)'/gm)].map((m) => m[1]).sort();
   expect(ids).toHaveLength(39);
-  ids.push('microsoft');
+  ids.push('microsoft', 'magnific', 'higgsfield', 'vidiq', 'blender');
   ids.sort();
   expect(
     integrationViews(catalogue, new Map())
@@ -31,7 +31,7 @@ it('L16 AC 1 validates every UI entry, evidence, guides and all listed delivery 
       row.name,
     );
     if (row.kind === 'link') continue;
-    expect(readFileSync('docs/research/' + row.evidence, 'utf8')).toContain('2026-12-16');
+    expect(readFileSync('docs/research/' + row.evidence, 'utf8')).toMatch(/2026-12-16|2027-01-02/);
     const methods = await catalogue.methods(row.id, fresh, local);
     expect(methods.map((m) => ConnectMethodSchema.parse(m).type)).toEqual(
       row.auth.map((m) => m.type),

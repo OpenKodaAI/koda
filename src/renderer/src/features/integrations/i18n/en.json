@@ -969,6 +969,90 @@
         }
       }
     },
+    "magnific": {
+      "description": "Images, video, sound and 3D made with AI",
+      "scopes": {
+        "read": {
+          "label": "See your creations",
+          "description": "Your library, folders, models, stock and what a generation costs."
+        },
+        "generate": {
+          "label": "Generate and upscale",
+          "description": "Every call uses credits of your Magnific plan."
+        },
+        "organize": {
+          "label": "Organize creations",
+          "description": "Import pictures, sort them into folders and comment on them."
+        },
+        "share": {
+          "label": "Share and delete",
+          "description": "Give people access to a project or a Space, and move folders to the trash."
+        }
+      }
+    },
+    "higgsfield": {
+      "description": "Video, images and sound made with AI",
+      "scopes": {
+        "read": {
+          "label": "See generations",
+          "description": "Your balance, models, characters and how a generation is going."
+        },
+        "generate": {
+          "label": "Generate and edit media",
+          "description": "Every call uses credits of your Higgsfield plan."
+        },
+        "upload": {
+          "label": "Import media",
+          "description": "Load a picture or a video from an address into your Higgsfield account."
+        }
+      }
+    },
+    "vidiq": {
+      "description": "YouTube research, titles and thumbnails",
+      "scopes": {
+        "read": {
+          "label": "Research videos and channels",
+          "description": "Keywords, outliers, channels, transcripts and comments. Some searches use vidIQ credits."
+        },
+        "analytics": {
+          "label": "Read your analytics",
+          "description": "Private numbers of the channels that you connected to vidIQ."
+        },
+        "generate": {
+          "label": "Generate ideas and thumbnails",
+          "description": "Titles, thumbnails, chapters and replies. They use vidIQ credits."
+        },
+        "channel": {
+          "label": "Change your channel",
+          "description": "Update the title, the description and the thumbnail of your videos."
+        },
+        "publish": {
+          "label": "Publish posts",
+          "description": "Prepare posts for your social accounts and publish them."
+        }
+      }
+    },
+    "blender": {
+      "description": "The scene that is open in Blender",
+      "scopes": {
+        "read": {
+          "label": "See the scene",
+          "description": "Objects, materials, and pictures of the viewport and of renders."
+        },
+        "assets": {
+          "label": "Import assets",
+          "description": "Put models, materials and light from free libraries into the scene."
+        },
+        "script": {
+          "label": "Change the scene with scripts",
+          "description": "Agents write Python that runs inside Blender."
+        },
+        "generate": {
+          "label": "Generate and render online",
+          "description": "Makes models, pictures and video with online services. They can cost money."
+        }
+      }
+    },
     "zapier": {
       "description": "Zaps and thousands of other apps",
       "scopes": {
@@ -1179,6 +1263,8 @@
     "whatsappApp": "Create an app and add WhatsApp to it.",
     "whatsappIds": "Open the app. The phone number ID is under WhatsApp > API Setup, and the app secret under App settings > Basic.",
     "whatsappToken": "Create a system user with access to the app, and generate a token that does not expire.",
-    "zapierUrl": "Add an MCP server, choose “Other” as the client, and copy its URL with the token."
+    "zapierUrl": "Add an MCP server, choose “Other” as the client, and copy its URL with the token.",
+    "blenderAddon": "Put the add-on into Blender: run this in a terminal. It needs uv, and this page shows how to install it.",
+    "blenderEnable": "In Blender, open Edit > Preferences > Add-ons and turn on “MCP for Blender”. Keep Blender open while you connect."
   }
 }

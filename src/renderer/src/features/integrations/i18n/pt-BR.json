@@ -969,6 +969,90 @@
         }
       }
     },
+    "magnific": {
+      "description": "Imagens, vídeos, sons e 3D feitos com IA",
+      "scopes": {
+        "read": {
+          "label": "Ver suas criações",
+          "description": "Sua biblioteca, pastas, modelos, banco de imagens e o custo de cada geração."
+        },
+        "generate": {
+          "label": "Gerar e ampliar",
+          "description": "Cada chamada usa créditos do seu plano da Magnific."
+        },
+        "organize": {
+          "label": "Organizar criações",
+          "description": "Importar imagens, separar em pastas e comentar."
+        },
+        "share": {
+          "label": "Compartilhar e excluir",
+          "description": "Dar acesso a um projeto ou Space e mover pastas para a lixeira."
+        }
+      }
+    },
+    "higgsfield": {
+      "description": "Vídeos, imagens e sons feitos com IA",
+      "scopes": {
+        "read": {
+          "label": "Ver gerações",
+          "description": "Seu saldo, modelos, personagens e o andamento de cada geração."
+        },
+        "generate": {
+          "label": "Gerar e editar mídia",
+          "description": "Cada chamada usa créditos do seu plano da Higgsfield."
+        },
+        "upload": {
+          "label": "Importar mídia",
+          "description": "Carregar uma imagem ou um vídeo de um endereço na sua conta da Higgsfield."
+        }
+      }
+    },
+    "vidiq": {
+      "description": "Pesquisa de YouTube, títulos e miniaturas",
+      "scopes": {
+        "read": {
+          "label": "Pesquisar vídeos e canais",
+          "description": "Palavras-chave, vídeos fora da curva, canais, transcrições e comentários. Algumas buscas usam créditos do vidIQ."
+        },
+        "analytics": {
+          "label": "Ler suas estatísticas",
+          "description": "Números privados dos canais que você conectou ao vidIQ."
+        },
+        "generate": {
+          "label": "Gerar ideias e miniaturas",
+          "description": "Títulos, miniaturas, capítulos e respostas. Usam créditos do vidIQ."
+        },
+        "channel": {
+          "label": "Alterar seu canal",
+          "description": "Mudar o título, a descrição e a miniatura dos seus vídeos."
+        },
+        "publish": {
+          "label": "Publicar posts",
+          "description": "Preparar posts para as suas redes sociais e publicar."
+        }
+      }
+    },
+    "blender": {
+      "description": "A cena que está aberta no Blender",
+      "scopes": {
+        "read": {
+          "label": "Ver a cena",
+          "description": "Objetos, materiais e imagens da janela 3D e das renderizações."
+        },
+        "assets": {
+          "label": "Importar recursos",
+          "description": "Colocar na cena modelos, materiais e luzes de bibliotecas gratuitas."
+        },
+        "script": {
+          "label": "Alterar a cena com scripts",
+          "description": "Os agentes escrevem Python que roda dentro do Blender."
+        },
+        "generate": {
+          "label": "Gerar e renderizar online",
+          "description": "Cria modelos, imagens e vídeos com serviços online. Pode custar dinheiro."
+        }
+      }
+    },
     "zapier": {
       "description": "Zaps e milhares de outros apps",
       "scopes": {
@@ -1179,6 +1263,8 @@
     "whatsappApp": "Crie um app e adicione o WhatsApp a ele.",
     "whatsappIds": "Abra o app. O ID do número de telefone fica em WhatsApp > API Setup, e o app secret em App settings > Basic.",
     "whatsappToken": "Crie um usuário do sistema com acesso ao app e gere um token que não expira.",
-    "zapierUrl": "Adicione um servidor MCP, escolha “Other” como cliente e copie a URL com o token."
+    "zapierUrl": "Adicione um servidor MCP, escolha “Other” como cliente e copie a URL com o token.",
+    "blenderAddon": "Coloque o complemento no Blender: rode isto em um terminal. Ele precisa do uv, e esta página mostra como instalar.",
+    "blenderEnable": "No Blender, abra Editar > Preferências > Complementos e ative “MCP for Blender”. Deixe o Blender aberto enquanto conecta."
   }
 }

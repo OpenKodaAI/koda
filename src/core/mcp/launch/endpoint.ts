@@ -27,7 +27,9 @@ export function launchPolicy(row: Server): McpServerPolicy {
   };
 }
 type Cleanup = () => void | Promise<void>;
-type Values = ReturnType<typeof privateValues>;
+type Values = Omit<ReturnType<typeof privateValues>, 'settings'> & {
+  settings: Readonly<Record<string, string>>;
+};
 async function http(
   d: Deps,
   row: Server,
@@ -132,7 +134,8 @@ async function local(
   await rm(temp, { recursive: true, force: true });
   await ownDirectory(temp);
   const cwd = c.cwd ?? data;
-  const env = childEnv(d, temp, v.env);
+  const own = { ...v.settings, ...v.env };
+  const env = childEnv(d, temp, own);
   const readRoots = [data, temp];
   let args = v.args;
   let command: string;
@@ -141,7 +144,7 @@ async function local(
     ({ command, args } = await binaryCommand(d, row, l, cwd, args, readRoots));
   } else if (l.kind === 'oci') {
     command = await engine(d);
-    args = containerInvocation(l, Object.keys(v.env), c.sandboxHosts, args, data);
+    args = containerInvocation(l, Object.keys(own), c.sandboxHosts, args, data);
   } else {
     const pkg = await replay(d, row, l, signal, preview);
     installation = pkg;
@@ -169,7 +172,7 @@ async function local(
     args,
     cwd,
     env,
-    mcpEnvKeys: Object.keys(v.env),
+    mcpEnvKeys: Object.keys(own),
     sandboxed: c.sandbox,
     ...sandbox,
   });
@@ -226,7 +229,8 @@ export async function openEndpoint(
     if (row.config.transport === 'http') endpoint = await http(d, row, values, signal);
     else {
       if (row.config.hostId) {
-        const there = await openOnHost(d, row, values, signal, cleanup, preview);
+        const env = { ...values.settings, ...values.env };
+        const there = await openOnHost(d, row, { ...values, env }, signal, cleanup, preview);
         ({ child, firstStart } = there);
         gone = there.lost;
       } else ({ child, firstStart } = await local(d, row, values, controller, cleanup, preview));

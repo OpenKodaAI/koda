@@ -44,7 +44,7 @@ export async function boundValues(d: Deps, row: Server, id: string, signal: Abor
   if (!d.accountBinding) throw new KodaError('mcp.not_running');
   const binding = await d.accountBinding(id, signal);
   await assertCurrent(d, row, binding);
-  const { env, headers, secretUrl } = binding;
+  const { env, settings = {}, headers, secretUrl } = binding;
   let url = row.config.url;
   if (secretUrl) {
     if (!url || endpointUrl(url).origin !== endpointUrl(secretUrl).origin) invalid();
@@ -55,5 +55,5 @@ export async function boundValues(d: Deps, row: Server, id: string, signal: Abor
   headers.forEach((v) => exact.push(v));
   if (secretUrl) exact.push(secretUrl);
   d.redactor.prime('child:' + row.id, exact);
-  return { args, env, url, headers: new Headers(headers) };
+  return { args, env, settings, url, headers: new Headers(headers) };
 }

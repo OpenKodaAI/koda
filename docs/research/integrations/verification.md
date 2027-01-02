@@ -8,8 +8,10 @@ not attest the client location, account region or a self-hosted deployment.
 
 ## Catalogue
 
-The [catalogue](../../../resources/catalogue/integrations.json) has 40 cards,
-39 dated account records and one Webhooks destination. The [snapshot](discovery.json)
+The [catalogue](../../../resources/catalogue/integrations.json) has 44 cards,
+43 dated account records and one Webhooks destination. Four of them were added and reviewed on
+2027-01-02: [Magnific](magnific.md), [Higgsfield](higgsfield.md), [vidIQ](vidiq.md) and
+[Blender](blender.md). What follows is about the other 40. The [snapshot](discovery.json)
 contains 92 unauthenticated HTTPS GET responses across vendors, guides and packages.
 80 returned 200, five returned 404, three returned 401 and one each returned
 301, 307, 400 and 405. Redirects were not followed. The

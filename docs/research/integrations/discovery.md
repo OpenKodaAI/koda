@@ -14,6 +14,10 @@ The data includes package metadata and documentation probes. A successful GET
 of a guide does not establish a working connector. A failed GET of a path does
 not rule out another path, method or registration.
 
+On 2027-01-02 seven results were added for Magnific, Higgsfield, vidIQ and the package of Blender, all with
+status 200. They went through the same projection, with an ordinary HTTPS client. The counts above are
+those of the first day.
+
 ## Six required paths
 
 | Entry        | Observed                                                                                                                                                                                                                                                 | Limit                                                                                                                                                                                                         |
