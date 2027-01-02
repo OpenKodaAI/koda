@@ -251,7 +251,12 @@ export const AudioBlockSchema = z.object({
   src: BlobUrlSchema.optional(),
 });
 
-export const MessageBlockSchema = z.discriminatedUnion('type', [
+/**
+ * The blocks that an agent may put into a message itself, such as with `channel_result`. The card of
+ * a service is not one of them: its buttons act on an account of the person, so only the Core makes
+ * it, from what the service said (L08 §9.4).
+ */
+export const AgentBlockSchema = z.discriminatedUnion('type', [
   z.strictObject({
     type: z.literal('mcp-app'),
     serverId: idSchema('mcp'),
@@ -363,8 +368,6 @@ export const MessageBlockSchema = z.discriminatedUnion('type', [
   z.object({ type: t('ci'), repoId: Id, pipelineId: Id }),
   z.object({ type: t('issue'), repoId: Id, number: Count }),
   z.object({ type: t('artifact'), artifactId: Id, agentId: Id }),
-  /** What a tool of an integration found or did (L08 §9.4). */
-  ServiceBlockSchema,
   z.object({
     type: t('sources'),
     sources: z
@@ -442,6 +445,12 @@ export const MessageBlockSchema = z.discriminatedUnion('type', [
     endReason: z.enum(COMPUTER_END_REASONS).optional(),
     lastFrame: BlobIdSchema.optional(),
   }),
+]);
+
+export const MessageBlockSchema = z.discriminatedUnion('type', [
+  ...AgentBlockSchema.options,
+  /** What a tool of an integration found or did (L08 §9.4). */
+  ServiceBlockSchema,
 ]);
 
 export const MESSAGE_BLOCK_TYPES = MessageBlockSchema.options.map((o) => o.shape.type.value);

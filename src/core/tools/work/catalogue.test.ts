@@ -19,6 +19,16 @@ const task = { task_id: ids.task };
 const newAgent = { name: 'Lia', role: 'Writer', instructions: 'You write short launch texts.' };
 
 describe('the task, routine, channel and delegation tools (L08 §5.10)', () => {
+  it('L08 AC 49: an agent cannot write the card of a service, with buttons that act on an account', () => {
+    const item = { kind: 'file', ref: 'f1', title: 'Plan', actions: ['share'] };
+    const card = {
+      ...{ type: 'service', integrationId: 'google-drive', accountId: 'acc_1', toolCallId: 'c' },
+      ...{ outcome: 'found', items: [item] },
+    };
+    const text = { type: 'text', markdown: 'Done.' };
+    expect(accepts('channel_result', { markdown: 'Done.', blocks: [text] })).toBe(true);
+    expect(accepts('channel_result', { markdown: 'Done.', blocks: [text, card] })).toBe(false);
+  });
   it('declares 20 with their classes', () => {
     const ofClass = (cls: string) =>
       WORK_TOOL_NAMES.filter(

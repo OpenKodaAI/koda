@@ -2,7 +2,7 @@ import * as z from 'zod';
 import { AGENT_LIMITS, AgentIdSchema } from '@koda/contracts/entities/agent-parts';
 import { ConversationIdSchema } from '@koda/contracts/entities/conversation';
 import { RoutineIdSchema } from '@koda/contracts/entities/automation-runs';
-import { MessageBlockSchema } from '@koda/contracts/entities/message-blocks';
+import { AgentBlockSchema } from '@koda/contracts/entities/message-blocks';
 import { ModelIdSchema } from '@koda/contracts/entities/model';
 import {
   SubtaskIdSchema,
@@ -116,7 +116,7 @@ export const workToolInputs = {
   channel_reply: z.strictObject({ markdown: Markdown }),
   channel_result: z.strictObject({
     markdown: Markdown,
-    blocks: z.array(MessageBlockSchema).max(WORK_TOOL_LIMITS.resultBlocksMax).optional(),
+    blocks: z.array(AgentBlockSchema).max(WORK_TOOL_LIMITS.resultBlocksMax).optional(),
   }),
   channel_cancel: z.strictObject({
     workerId: WorkerIdSchema,

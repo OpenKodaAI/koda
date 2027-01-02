@@ -1682,7 +1682,7 @@ running and without the picture (R4838). The context of a model never reads a `w
 
 A finished call of an integration puts a `service` block into the answer: what the service found or
 did, with its logo, its pictures and its links. The Core makes it from the result of the call, never
-from words of the model, so a card cannot say what the service did not.
+from words of the model, so a card cannot say what the service did not. No tool takes it as input.
 
 - **Which calls.** The tables of `core/integrations/cards/services` say for each tool what kind of
   item it gives (`SERVICE_ITEM_KINDS`) and where its facts are. A tool that is not in them, an answer
@@ -1898,6 +1898,7 @@ classes = '["read"]'` on `gmail__send` still decides with `send` (declared class
     that were there, an item without an id stays apart, and a full card counts the rest.
 48. A picture inside the answer of an MCP server reaches the model as an image and the person on the
     card, and its data is not in the text.
+49. A tool whose input has blocks, such as `channel_result`, refuses the card of a service.
 
 ## 11. Open contract additions
 
