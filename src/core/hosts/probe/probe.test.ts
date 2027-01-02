@@ -224,23 +224,28 @@ describe.skipIf(process.platform === 'win32')('a system that no bundle is built 
     ['FreeBSD', 'amd64', { node: FITS, script: 'exit 0' }, { node: true, script: true }],
     ['Linux', 'armv7l', { node: 'echo v22.1.0; exit 1', script: 'exit 0' }, { script: true }],
     ['OpenBSD', 'riscv64', { node: 'exec sleep 300' }, {}],
-  ])('L24b §5.29: says what the bundle for %s on %s needs of it', async (os, arch, own, needs) => {
-    const at = await programs({
-      ...{ uname: `case $1 in -m) echo ${arch} ;; *) echo ${os} ;; esac` },
-      ...own,
-    });
-    // Only the folder of the test and what the script itself needs, so `script` can be missing.
-    const tools =
-      'cat cut date df env getent grep head id kill mktemp pkill printenv rm sed sh sleep tail tr who';
-    await linkTools(at.bin, tools.split(' '));
-    await writeFile(join(at.home, '.profile'), `PATH="${at.bin}"\n`);
-    const { link } = await open({ home: at.home, env: { ...at.env, PATH: at.bin } });
-    expect(await probeHost(link, realClock)).toMatchObject({
-      ...{ platform: 'posix', os, arch },
-      portable: { node: false, script: false, ...needs },
-      sandbox: { mechanism: null, relay: false },
-    });
-  });
+  ])(
+    'L24b §5.29: says what the bundle for %s on %s needs of it',
+    async (os, arch, own, needs) => {
+      const at = await programs({
+        ...{ uname: `case $1 in -m) echo ${arch} ;; *) echo ${os} ;; esac` },
+        ...own,
+      });
+      // Only the folder of the test and what the script itself needs, so `script` can be missing.
+      const tools =
+        'cat cut date df env getent grep head id kill mktemp pkill printenv rm sed sh sleep tail tr who';
+      await linkTools(at.bin, tools.split(' '));
+      await writeFile(join(at.home, '.profile'), `PATH="${at.bin}"\n`);
+      const { link } = await open({ home: at.home, env: { ...at.env, PATH: at.bin } });
+      expect(await probeHost(link, realClock)).toMatchObject({
+        ...{ platform: 'posix', os, arch },
+        portable: { node: false, script: false, ...needs },
+        sandbox: { mechanism: null, relay: false },
+      });
+      // A `node` that never answers gets ten seconds.
+    },
+    60_000,
+  );
 });
 
 it.runIf(hasPowerShell)(
