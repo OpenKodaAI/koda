@@ -1,4 +1,5 @@
 import type { KnowledgeItem as KnowledgeRecord } from '../entities/knowledge';
+import type { EffortLevel } from '../entities/common';
 import type { ID, ISODate } from './common';
 
 /** Visual + behavioural state of an agent's mascot. */
@@ -58,7 +59,7 @@ export interface MascotSpec {
 }
 
 /** L04 §5.6 canonical ladder, ascending (`EffortLevel` in the entities). */
-export type ReasoningEffort = 'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max';
+export type ReasoningEffort = EffortLevel;
 export type PermissionMode = 'ask' | 'auto-edit' | 'full-access' | 'plan';
 
 export interface MemoryEntry {
