@@ -77,6 +77,16 @@ disk paths and terminal contents out of shared evidence.
   for slow status reads. For B24 record both payload counts, parser calls and
   p99 event loop delay. For B25 check the three oversized exclusions and verify
   that the real index, HEAD and unrelated files stay unchanged.
+- **M12 effort.** With a signed-in Claude Code, update an installation that was connected before and
+  start it. Without touching the connection, the composer must show the effort slider for a Claude
+  model, and an agent must keep the level that was saved. Send one message at `low` and one at `max`
+  and compare the thinking. Time the sign-in test: the list of models must not add more than a few
+  seconds. With a signed-in Codex, check that GPT-6.2 Sol ends at Ultra and that its `max` still has
+  the drawing of the maker. Send a task with parts at Ultra in the mode "Ask first": helpers start,
+  each of their commands asks in Koda, and the turn ends with their use on the ledger. Connect an
+  Anthropic API key and compare the levels with the table in
+  [L04 §5.6](../spec/logic/L04-providers-models.md#56-effort-levels-and-the-ui). No call may fail
+  with a message about effort or thinking.
 - **M25.** In an authorized test repository, compare a pull's head and base with
   the revision shown by the provider. Change the revision before submitting an
   inline review and check that the stale operation stops. Refresh, select a

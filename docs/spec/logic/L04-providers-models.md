@@ -609,7 +609,7 @@ Apply user overrides by catalogue key even when the first sync occurs after the
 override. Context limits and the model profile must agree on both transports (R381).
 
 For connection C (on connect, on "Refresh models", on catalogue refresh, every 24 h for connected
-connections):
+connections, and once at the first start after an update that reads more from a list, R5868):
 
 1. List models from C's source (§5.1). Timeout 15 s, max 2,000 models (OpenRouter is the largest).
    The 15 s covers the whole listing: Ollama's per-model `/api/show` calls run at most 4 at a time
