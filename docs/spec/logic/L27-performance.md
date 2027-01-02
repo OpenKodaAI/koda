@@ -58,7 +58,7 @@ of the `linux-ci` tag (L28 §1).
 
 | Id           | Machine                                                                    | Use                                                                                               |
 | ------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `ci-linux`   | GitHub-hosted `ubuntu-24.04` (4 vCPU, 16 GB), xvfb with software rendering | every perf run on `main` and the working branch: counter gates; timing reports                    |
+| `ci-linux`   | GitHub-hosted `ubuntu-24.04` (4 vCPU, 16 GB), xvfb with software rendering | every pull request that touches the app, and `main`: counter gates; timing reports                |
 | `hosted-mac` | GitHub-hosted `macos-15` (Apple silicon, 3 vCPU, 7 GB)                     | release run in the workflow: indicative timings; counter gates                                    |
 | `hosted-win` | GitHub-hosted `windows-2025` (4 vCPU, 16 GB)                               | release run in the workflow, same as `hosted-mac`                                                 |
 | `ref-mac`    | a Mac with Apple silicon that the maintainer names in M18                  | reference machine: a person runs `pnpm perf --runner ref-mac`; timing budgets with the raw values |
@@ -163,6 +163,10 @@ screen. These have no fixed number; their budget is the committed baseline.
 - **Counter gate** (CI, every runner class): every `counter` budget with a fixed number must hold,
   and no recorded counter may exceed its committed baseline (`perf/baselines/<runner-class>.json`).
   Failure fails the job. Lowering or raising a baseline is a reviewed commit that updates the JSON.
+  B6 counts tasks by the clock on the wall, which also runs while a shared runner gives the processor to
+  another machine: the same commit had 0 tasks over 50 ms in one run and one of 57 ms in the next. So a
+  run that finds one looks again for the same time, and the lower of the two numbers counts. What the
+  window does comes again. The result has both.
 - **Timing report** (CI): `timing` and `memory` values are written to the job summary and to
   the history (`perf-history.json`, kept by a cache); they never fail the job. **Trend alarm**: when the median of the last 10 runs of a
   metric on `main` is more than 30 % worse than the median of the 10 runs before them, the job
