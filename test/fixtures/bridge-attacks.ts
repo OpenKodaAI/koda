@@ -11,11 +11,12 @@ const look=()=>{let list=[];try{list=fs.readdirSync(root);}catch{}
 fs.writeFileSync(out,'');look();
 `;
 
-/** Carries each connection on to a port and keeps what the client said. */
+/** Carries each connection on to a port and keeps what its client said, one after another. */
 export const RELAY = `
 const net=require('net');const fs=require('fs');const [,,from,to,out]=process.argv;
-net.createServer((a)=>{const b=net.connect(+to,'127.0.0.1');
-  a.on('data',(chunk)=>fs.appendFileSync(out,chunk));a.pipe(b).pipe(a);
+net.createServer((a)=>{const b=net.connect(+to,'127.0.0.1');const said=[];
+  a.on('data',(chunk)=>said.push(chunk));a.on('close',()=>fs.appendFileSync(out,Buffer.concat(said)));
+  a.pipe(b).pipe(a);
   a.on('error',()=>b.destroy());b.on('error',()=>a.destroy());
 }).listen(+from,'127.0.0.1');
 `;

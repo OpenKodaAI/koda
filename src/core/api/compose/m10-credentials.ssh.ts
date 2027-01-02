@@ -146,11 +146,12 @@ describe.runIf(hasHostBundle)('credentials on a real host', { timeout: 180_000 }
         form: tableForm(providerId, { modelId, name: 'There', permissions }),
       })
     ).value;
-    /** In a conversation of its own: after the answer of a server, the next call asks a person. */
-    const send = async (words: string) => {
+    /** In a conversation of its own, in the mode of the agent or in this one. */
+    const send = async (words: string, permissionMode?: 'auto-edit') => {
       const { value: talk } = await client.conversations.create({
         ...{ kind: 'session', title: 'There', agentIds: [agent.id], hostId: id },
       });
+      if (permissionMode) await client.conversations.update({ id: talk.id, permissionMode });
       const before = worked;
       const how = { uploadIds: [], delivery: 'queue' as const };
       const sent = await client.sessions.send({ conversationId: talk.id, text: words, ...how });
@@ -299,7 +300,14 @@ describe.runIf(hasHostBundle)('credentials on a real host', { timeout: 180_000 }
 
     const next = held(uses(h.tool));
     replies.push(uses(h.tool), next.reply, { hang: true });
-    const second = await h.send('Again');
+    // Each call asks, so that the run has a state to tell after the cut. Full access would ask for
+    // none of them (L09 R5841).
+    const second = await h.send('Again', 'auto-edit');
+    const waiting = async () =>
+      (await h.t.client.approvals.list({ state: 'pending' })).items.map(({ id }) => id);
+    await h.until(waiting).toHaveLength(1);
+    const [approvalId] = await waiting();
+    await h.t.client.approvals.answer({ approvalId: approvalId!, answer: 'allow-once' });
     await h.until(second.asked).toBe(2);
     expect(await h.servers()).toHaveLength(1);
     const foreign = first.runId;
