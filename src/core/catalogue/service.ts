@@ -1,7 +1,6 @@
 import type { Clock, DomainBus, IdGenerator, Logger } from '../kernel';
 import type { ChangeFeed, Db, EventStore, KernelMeta } from '../db';
 import { bootCatalogue } from './boot';
-import { createEffort } from './effort';
 import { createCatalogueApi, type CatalogueApi } from './facade';
 import { createUserOverrides } from './overrides';
 import { parsePlans, type BundledPlan } from './plans';
@@ -19,6 +18,7 @@ import { createCatalogueReader, type CatalogueState } from './reader';
 import { createRefresher, type RefreshOutcome } from './refresh';
 import { createRefreshScheduler } from './scheduler';
 import { createSnapshotStore } from './snapshot-store';
+import { createEffort } from './stated';
 import { CATALOGUE_JOB, createCatalogueJob } from './sync-job';
 
 /**

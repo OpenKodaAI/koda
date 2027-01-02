@@ -1,28 +1,18 @@
 import type { CopilotClient as CopilotClientType } from '@microsoft/copilot-sdk';
 import * as z from 'zod';
-import { EFFORT_LEVELS, EffortLevelSchema } from '@koda/contracts/entities/common';
 import type { ExternalKind } from '../ports';
 import { acpSelects } from '../acp-options';
 import { KodaError } from '../../kernel';
+import { claudeModels } from './claude-models';
+import { model, slug } from './runtime-model';
 import type { Command, ProbeResult, RuntimeModel } from './ports';
 import type { ProbeProcesses } from './process';
 
-const slug = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:+/-]{0,199}$/);
 const identity = z
   .string()
   .regex(/^[\w@.+-]{1,128}$/)
   .nullish();
 const signedOut = { signedIn: false, models: 0, listing: [] };
-function model(name: string, levels: unknown[] = [], preferred?: unknown): RuntimeModel {
-  const efforts = EFFORT_LEVELS.filter((level) => levels.includes(level));
-  const value = EffortLevelSchema.safeParse(preferred);
-  return {
-    slug: slug.parse(name),
-    efforts,
-    defaultEffort:
-      value.success && efforts.includes(value.data) ? value.data : (efforts[0] ?? null),
-  };
-}
 function ok(listing: RuntimeModel[], account?: string | null, plan?: string | null): ProbeResult {
   return {
     signedIn: true,
@@ -203,11 +193,7 @@ export async function probe(
           })
           .parse(JSON.parse(result.stdout));
         if (!status.loggedIn || status.authMethod === 'api_key') return signedOut;
-        return ok(
-          ['opus', 'sonnet', 'haiku'].map((m) => model(m)),
-          status.email,
-          status.subscriptionType,
-        );
+        return ok(await claudeModels(p, cmd), status.email, status.subscriptionType);
       }
       case 'copilot':
         return await copilot(p, cmd);

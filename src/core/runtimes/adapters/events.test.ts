@@ -93,6 +93,11 @@ describe('L05 AC 1, 2 — vendor signals', () => {
         ],
       }),
     ).toEqual([{ slug: 'x', efforts: ['low', 'high'], defaultEffort: 'low' }]);
+    const offered = ['max', 'ultra', 'persistent'].map((reasoningEffort) => ({ reasoningEffort }));
+    const entry = { model: 'y', supportedReasoningEfforts: offered };
+    expect(codexModels({ data: [{ ...entry, defaultReasoningEffort: 'persistent' }] })).toEqual([
+      { slug: 'y', efforts: ['max', 'ultra'], defaultEffort: null },
+    ]);
   });
   it('L05 AC 15 — separates model costs, sequences and cumulative thread counts', () => {
     expect(

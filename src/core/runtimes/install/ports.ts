@@ -31,7 +31,9 @@ export interface InstallFacts {
 }
 export interface RuntimeModel {
   slug: string;
-  efforts: EffortLevel[];
+  /** The levels that the program states for the model; `null` = it does not say (L04 §5.6). */
+  efforts: EffortLevel[] | null;
+  /** `null` = no level to choose, or the program does not say. */
   defaultEffort: EffortLevel | null;
 }
 export interface ProbeResult extends RuntimeProbe {

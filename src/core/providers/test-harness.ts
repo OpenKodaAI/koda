@@ -5,6 +5,7 @@ import { createEventStore, type ChangeFeed, type Db, type JsonValue } from '../d
 import { KodaError, createDomainBus, type Clock, type IdGenerator, type Logger } from '../kernel';
 import { createProviders, type Providers } from './create-providers';
 import { modelRefsOverDb } from '../agents';
+import { statedEffort } from '../catalogue';
 import { checkBaseUrl } from '../provider-net';
 import type {
   CatalogueLookup,
@@ -201,6 +202,7 @@ export function fakeCatalogue(entries: Record<string, ModelProfile> = {}) {
       const profile = entries[`${provider}/${slug}`];
       return profile ? { catalogueKey: `${provider}/${slug}`, profile, source: 'catalogue' } : null;
     },
+    stated: statedEffort,
     onRefreshed(fn) {
       refreshed.add(fn);
       return () => refreshed.delete(fn);

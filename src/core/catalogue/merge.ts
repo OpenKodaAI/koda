@@ -9,7 +9,7 @@ import {
 import type { ModelProfilePatch } from '@koda/contracts/rpc/providers';
 import type { ProviderBrand } from '@koda/contracts/entities/provider';
 import { resolveEffort } from './effort';
-import { completeEffortMap, familyOf } from './families';
+import { completeEffortMap, familyFor } from './families';
 import type { CatalogueEntry } from './map-entry';
 import { applyPatch } from './overrides';
 import type { ListingFacts, ProfileSources, ReportedProfile } from './ports';
@@ -125,7 +125,7 @@ export function mergeProfile(layers: MergeLayers): MergeOutcome {
   const efforts = [...(draft.efforts ?? [])];
   const maxOutput = draft.maxOutput ?? 4_096;
   const { effortMap, unmapped } = completeEffortMap(
-    familyOf(layers.brand),
+    familyFor(layers.brand, draft.runtime ?? 'native'),
     efforts,
     draft.effortMap ?? {},
     maxOutput,

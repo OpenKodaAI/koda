@@ -6,9 +6,10 @@ import {
   type CatalogueFetch,
   type CatalogueModule,
   type ModelDirectory,
+  type ReportedProfile,
 } from '../../catalogue';
 import type { ProviderNet } from '../../provider-net';
-import type { Providers } from '../../providers';
+import type { ModelInfo, Providers } from '../../providers';
 import type { SettingsService } from '../../settings';
 import type { Late } from './late';
 import type { Kernel } from './types';
@@ -29,6 +30,18 @@ export function catalogueFetchOf(net: Late<Pick<ProviderNet, 'fetchCatalogue'>>)
   };
 }
 
+/**
+ * What the program of a subscription reported, which wins over the catalogue's own fields (L04
+ * §5.3 layer 4). The row keeps it, since the program is not asked again between two syncs. Without
+ * it a model that the vendor's API has too would show the levels of that API.
+ */
+function reportedOf(model: ModelInfo): ReportedProfile | undefined {
+  // A model that the catalogue does not know is read as stored (`rowProfile`).
+  if (model.profileSource !== 'runtime' || model.catalogueKey === null) return undefined;
+  const { runtime, efforts, defaultEffort, effortMap, webSearch } = model.profile;
+  return { source: 'runtime', fields: { runtime, efforts, defaultEffort, effortMap, webSearch } };
+}
+
 /** Catalogue's read port onto the providers directory (the seeded brand rows, `models` rows). */
 export function modelDirectoryOf(providers: Late<Pick<Providers, 'directory'>>): ModelDirectory {
   return {
@@ -44,6 +57,7 @@ export function modelDirectoryOf(providers: Late<Pick<Providers, 'directory'>>):
       const model = directory.model(modelId);
       const connection = model && directory.connection(model.connectionId);
       if (!model || !connection || !isId('prv', connection.id)) return undefined;
+      const reported = reportedOf(model);
       return {
         id: model.id,
         connectionId: connection.id,
@@ -53,6 +67,7 @@ export function modelDirectoryOf(providers: Late<Pick<Providers, 'directory'>>):
         profile: model.profile,
         profileSource: model.profileSource,
         local: connection.defaultCredentialKind === 'local',
+        ...(reported ? { reported } : {}),
       };
     },
     hasCatalogueKey(catalogueKey) {

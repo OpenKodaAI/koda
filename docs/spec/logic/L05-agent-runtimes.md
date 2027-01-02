@@ -784,9 +784,16 @@ credentials):
   [exec form](https://code.claude.com/docs/en/hooks#exec-form-and-shell-form) introduced in
   [2.1.139](https://code.claude.com/docs/en/changelog#2-1-139), available at the tested
   registry pin. No shell interprets paths. A failed hook blocks the tool (R3254).
-- Models: catalogue Anthropic models plus CLI aliases (`opus`, `sonnet`, `haiku`) from the overrides
-  file; confirmed by `system/init.model`. Effort: if `--effort` is detected, the profile's levels
-  map to it 1:1 (`cli` native effort); otherwise `efforts = []` for the session.
+- Models and efforts: the probe of a signed-in login starts `claude -p --input-format stream-json
+--output-format stream-json --verbose --safe-mode --strict-mcp-config --tools ""
+--no-session-persistence` and sends one control request, `initialize`. The answer lists `models[]`
+  with `value`, `supportsEffort` and `supportedEffortLevels`; `default` is another name for one of
+  them and is left out. No message is sent, so nothing is inferred or billed, and `--safe-mode`
+  keeps the hooks and plugins of the user out of it. These become the runtime profile
+  (`profile_source = runtime`). A version that does not answer, or answers in another way, keeps its
+  login: its models are then `opus`, `sonnet` and `haiku`, with the levels of the rule for Claude in
+  L04 §5.6 (R5860). The model is confirmed by `system/init.model`. If `--effort` is detected, the
+  level goes there by name (`cli` native effort); otherwise nothing is passed.
 - Steering: a steer is written as a new user message on stdin (`steer = 'native'` if the CLI
   accepts input mid-turn per detected features, else `'queue'`). A CLI that has closed its stdin
   is stopped, and the turn ends with `runtime.process_exited` (L08 §5.7, R4048).
@@ -809,7 +816,11 @@ credentials):
   prompt, so every later request still reaches `Guardrails.decide` and a tighter mode, a deleted
   rule, a taint ask or a first-use ask applies to it (core6#7).
 - Models and efforts: `model/list` → `supportedReasoningEfforts`, `defaultReasoningEffort` become
-  the runtime profile (`profile_source = runtime`).
+  the runtime profile (`profile_source = runtime`). `ultra` is one of them and goes to `turn/start`
+  as `effort` like any other. Codex also lists `persistent` for one model, a way of working that goes
+  on for hours without a message. It is no amount of thought and is not offered
+  ([ADR 0210](../../adr/0210-ultra-is-a-level.md)). A level that Koda does not know is left out and
+  the model stays (R5863).
 - Usage: `thread/tokenUsage/updated` (per-turn last and total; the adapter forwards the per-turn
   values with `reportKind = 'per-turn'`, or the totals with `reportKind = 'cumulative'` and
   `threadRef` = the codex thread id when no per-turn values are present, L21 §5.2); windows from rate-limit notifications (L04 §5.11). MCP: only the `koda`
@@ -1780,7 +1791,10 @@ adapters are tested against recorded fixtures and fake binaries. §10.1 is the m
 13. With a runtime flag off, its credentials cannot start sessions (`runtime.disclosure_required`
     or flag error); with `blocked: true` in `runtimes.json` the flag turns off and an inbox item is
     created.
-14. Codex `model/list` fixture produces profiles whose `efforts` equal `supportedReasoningEfforts`.
+14. Codex `model/list` fixture produces profiles whose `efforts` equal `supportedReasoningEfforts`,
+    with `ultra` and without `persistent`. The `initialize` answer of Claude Code produces profiles
+    with the levels it states per model; a version that does not answer keeps the three known names
+    with a level control. An existing connection gains new levels at its next sync.
 15. Claude `result` fixture with `modelUsage` for two models produces two `usage.reported` events
     with `source = subscription`, the runtime cost, `reportKind = 'per-turn'` and `reportSeq` 0 and 1.
 16. A CLI process killed externally moves the handle to `exited`; the next `send` resumes with the

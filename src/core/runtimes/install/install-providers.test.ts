@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { join } from 'node:path';
 import { writeFileSync, existsSync, realpathSync } from 'node:fs';
+import { statedEffort } from '../../catalogue';
 import { createProviders } from '../../providers';
 import { modelRefsOverDb } from '../../agents';
 import { migratedTestDb } from '../../db/testing';
@@ -100,7 +101,7 @@ it.skipIf(process.platform === 'win32')(
         keyOrigin: network,
         checkBaseUrl: network,
       },
-      catalogue: { lookup: () => null, onRefreshed: () => vi.fn() },
+      catalogue: { lookup: () => null, stated: statedEffort, onRefreshed: () => vi.fn() },
       prices: { current: () => null },
       settings: { testTimeoutSeconds: () => 20 },
       defaults: {
