@@ -1282,6 +1282,7 @@
       "agents": "Settings: Agents",
       "remote": "Settings: Remote access",
       "hosts": "Settings: Hosts",
+      "voice": "Settings: Voice",
       "permissions": "Settings: System permissions",
       "computer": "Settings: Computer use"
     },
