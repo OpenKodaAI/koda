@@ -1122,7 +1122,7 @@
     "microsoftApp": "Name the app Koda and allow accounts of any organization and personal accounts. As redirect URI choose “Public client/native” and paste this address. Register it and copy the “Application (client) ID”.",
     "dropboxApp": "Create an app with scoped access.",
     "dropboxRedirects": "In the app's settings, add these three addresses as redirect URIs.",
-    "dropboxScopes": "Under “Permissions”, turn these on and press “Submit”. Then copy the app key from “Settings”.",
+    "dropboxScopes": "Under “Permissions”, turn these on and press “Submit”. Then copy the app key from “Settings”: it is the client ID.",
     "zoomApp": "Choose “Server-to-Server OAuth”, add the scopes for users, meetings and cloud recordings, and activate the app. Then copy the account ID, the client ID and the client secret.",
     "zoomOauth": "Create an app that users sign in to, and allow these redirect addresses.",
     "zoomScopes": "Add these scopes. Then copy the client ID.",
