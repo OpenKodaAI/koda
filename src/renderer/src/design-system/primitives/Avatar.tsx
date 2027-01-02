@@ -33,9 +33,10 @@ export function Avatar({ name, src, size = 'md', hue, className, style, ...props
 
   return (
     <span
-      role="img"
-      aria-label={name}
-      title={name}
+      // Nobody has a name while the profile loads, and a picture without one says nothing.
+      {...(name.trim()
+        ? { role: 'img', 'aria-label': name, title: name }
+        : { 'aria-hidden': true })}
       className={cn(
         'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold select-none',
         hue === undefined
