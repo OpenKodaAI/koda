@@ -11,6 +11,11 @@ export function isLocalBrand(brand: ProviderBrand): boolean {
   return BRANDS[brand].credentialKinds[0] === 'local';
 }
 
+/** Whether a key connects this provider. Some are reached only through the program of their plan. */
+export function takesKey(brand: ProviderBrand): boolean {
+  return BRANDS[brand].credentialKinds.includes('api-key');
+}
+
 /** Hand-added endpoints (OpenAI-compatible or a local server) carry the `custom` brand. */
 export function isCustom(provider: { brand: ProviderBrand }): boolean {
   return provider.brand === 'custom';

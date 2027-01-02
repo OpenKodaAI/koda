@@ -19,7 +19,7 @@
   },
   "connect": {
     "title": "Conecte um modelo",
-    "description": "Cole uma chave. O Koda sabe de quem é.",
+    "description": "Use uma assinatura que você tem ou cole uma chave.",
     "keyLabel": "Chave de API da {{name}}",
     "keyHint": "Fica no chaveiro do sistema",
     "keyPlaceholder": "Cole sua chave da {{name}}",
@@ -48,6 +48,7 @@
     "address": "Endereço do servidor",
     "server": "Servidor de modelos",
     "whose": "De quem é esta chave?",
+    "vendors": "Provedores",
     "getKey": "Obter uma chave da {{name}}"
   },
   "vault": {

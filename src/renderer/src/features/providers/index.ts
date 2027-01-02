@@ -4,6 +4,7 @@ export { useUsageLabel } from './lib/use-usage-label';
 export { resolveModelEffort, useModelEfforts } from './lib/effort';
 export { useKeyInput } from './lib/key-input';
 export { readPasted, type PastedSecret } from './lib/key-owner';
+export { takesKey } from './lib/catalog';
 export { KEY_PAGES } from './lib/key-pages';
 export {
   connectAddress,
@@ -15,7 +16,11 @@ export {
 export { useLocalServers, useLook } from './lib/use-local-servers';
 export { HostCliNote } from './runtimes/HostCliNote';
 export { RuntimeList } from './runtimes/RuntimeList';
-export { useComputerAccounts, type ComputerAccount } from './runtimes/use-computer-accounts';
+export {
+  useAccountDetail,
+  useComputerAccounts,
+  type ComputerAccount,
+} from './runtimes/use-computer-accounts';
 export { usePermissionGate } from './runtimes/use-permission-gate';
 export {
   useRuntimePolicy,

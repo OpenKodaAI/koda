@@ -11,7 +11,9 @@ interface RuntimeToolsProps {
   away: boolean;
   onChanged: () => void;
   onTerminal?: (id: string) => void;
-  onOpen: (dialog: 'trust' | 'add' | 'revoke') => void;
+  onOpen: (dialog: 'disclose' | 'trust' | 'add' | 'revoke') => void;
+  /** Whether it can be turned on here: outside Labs there is no switch. */
+  offered: boolean;
   /** Whether full access can be revoked here. */
   revocable: boolean;
 }
@@ -23,6 +25,7 @@ export function RuntimeTools({
   onChanged,
   onTerminal,
   onOpen,
+  offered,
   revocable,
 }: RuntimeToolsProps) {
   const { t } = useTranslation('providers');
@@ -62,6 +65,11 @@ export function RuntimeTools({
           onClick={() => void openInstaller()}
         >
           {t('runtime.install')}
+        </Button>
+      )}
+      {offered && (
+        <Button size="sm" variant="primary" disabled={pending} onClick={() => onOpen('disclose')}>
+          {t('runtime.turnOn')}
         </Button>
       )}
       {usable(entry) && (

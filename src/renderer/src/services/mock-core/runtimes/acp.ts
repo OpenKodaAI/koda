@@ -8,7 +8,7 @@ import { hashOf } from '../connections/config';
 import { LIMITS, limitReached } from '../providers-ops';
 import { emptyConnection } from '../providers-seed';
 import type { Handlers } from '../code/shared';
-import { googlePeer } from './state';
+import { builtins, googlePeer } from './state';
 
 async function add(input: InputOf<'runtimes.addAcpAgent'>, ctx: MockContext) {
   const { providers, runtimes } = ctx.state;
@@ -45,7 +45,7 @@ async function add(input: InputOf<'runtimes.addAcpAgent'>, ctx: MockContext) {
     pairs.some((f) => f.fieldNames.length !== 1 || f.secretFields.length !== 1)
   )
     fail('secure_form.not_found');
-  if (runtimes.agents.size >= 496) limitReached('connections');
+  if (runtimes.agents.size >= 500 - builtins.length) limitReached('connections');
   const connection = input.connectionId
     ? providers.connection(input.connectionId)
     : emptyConnection('acp', ctx.kernel.newId('prv'));

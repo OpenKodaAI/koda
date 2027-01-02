@@ -15,6 +15,8 @@ const GEMINI_3: ReasoningEffort[] = ['low', 'high'];
 const XAI: ReasoningEffort[] = ['low', 'high'];
 const DEEPSEEK: ReasoningEffort[] = ['none', 'high'];
 const MISTRAL: ReasoningEffort[] = ['low', 'medium', 'high'];
+const KIMI: ReasoningEffort[] = ['low', 'high', 'max'];
+const MINIMAX: ReasoningEffort[] = ['low', 'medium', 'high', 'xhigh', 'max'];
 
 /** Effort levels of the reasoning models in this fixture; others have no control (`[]`). */
 const efforts: Record<string, ReasoningEffort[]> = {
@@ -27,6 +29,10 @@ const efforts: Record<string, ReasoningEffort[]> = {
   'deepseek/deepseek-v4': DEEPSEEK,
   'mistral-large-3': MISTRAL,
   'deepseek-v4': DEEPSEEK,
+  'k3.1-pro': KIMI,
+  'k3.2-flash': KIMI,
+  'MiniMax-M4': MINIMAX,
+  'MiniMax-M3.1-Flash': MINIMAX,
 };
 
 const descriptions: Record<string, string> = {
@@ -48,6 +54,10 @@ const descriptions: Record<string, string> = {
   'codestral-3': 'Mistral model tuned for code completion and edits.',
   'deepseek-v4': 'DeepSeek reasoning model, very low price per token.',
   'deepseek-v4-chat': 'DeepSeek chat model for everyday tasks.',
+  'k3.1-pro': 'Kimi flagship for long coding sessions with a 1M context.',
+  'k3.2-flash': 'Fast Kimi model for quick edits and small tasks.',
+  'MiniMax-M4': 'MiniMax flagship for coding agents with a 1M context.',
+  'MiniMax-M3.1-Flash': 'Fast MiniMax model for everyday coding.',
 };
 
 const m = (
@@ -326,6 +336,73 @@ const seeds: ProviderSeed[] = [
         0.3,
         0.9,
         ['code', 'fast'],
+        false,
+      ),
+    ],
+  },
+  {
+    id: 'kimi',
+    brand: 'kimi',
+    name: 'Kimi',
+    description: 'Kimi models for long coding sessions, with the Kimi Code plan.',
+    status: 'disconnected',
+    auth: 'api-key',
+    usage: [],
+    models: [
+      // The plan is paid by the month, so its models have no price of their own (R5915).
+      m(
+        'kimi',
+        'k3.1-pro',
+        'Kimi K3.1 Pro',
+        'flagship',
+        1_048_576,
+        null,
+        null,
+        ['vision', 'tools', 'reasoning', 'code'],
+        false,
+      ),
+      m(
+        'kimi',
+        'k3.2-flash',
+        'Kimi K3.2 Flash',
+        'fast',
+        1_048_576,
+        null,
+        null,
+        ['vision', 'tools', 'reasoning', 'fast'],
+        false,
+      ),
+    ],
+  },
+  {
+    id: 'minimax',
+    brand: 'minimax',
+    name: 'MiniMax',
+    description: 'MiniMax models for coding, with the plan of MiniMax.',
+    status: 'disconnected',
+    auth: 'api-key',
+    usage: [],
+    models: [
+      m(
+        'minimax',
+        'MiniMax-M4',
+        'MiniMax-M4',
+        'flagship',
+        1_000_000,
+        null,
+        null,
+        ['vision', 'tools', 'reasoning', 'code'],
+        false,
+      ),
+      m(
+        'minimax',
+        'MiniMax-M3.1-Flash',
+        'MiniMax-M3.1-Flash',
+        'fast',
+        1_000_000,
+        null,
+        null,
+        ['vision', 'tools', 'reasoning', 'fast'],
         false,
       ),
     ],

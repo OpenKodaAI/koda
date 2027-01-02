@@ -1,25 +1,49 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ProviderBrand } from '@/domain';
-import { readQuery, runCommand, useDataLayer, useQuery } from '@/services';
-import { active, detected, family, localTarget, type Installation } from './installations';
+import { agentCli, isAgentCli, readQuery, runCommand, useDataLayer, useQuery } from '@/services';
+import {
+  active,
+  detected,
+  family,
+  localTarget,
+  signedIn,
+  type Installation,
+} from './installations';
 import { RuntimeDisclosure } from './RuntimeDisclosure';
 import { RuntimeTerminal } from './terminal';
 import { useRuntimeAction } from './use-runtime-action';
 
-/** The programs whose plan can work for Koda, the best first. */
-const ACCOUNTS = [
-  { family: 'claude-cli', brand: 'anthropic' },
-  { family: 'codex', brand: 'openai' },
-  { family: 'copilot', brand: 'copilot' },
-  { family: 'grok', brand: 'xai' },
-] as const satisfies readonly { family: string; brand: ProviderBrand }[];
+/**
+ * What this computer has of a program: a login that works, the program, one that is too old for
+ * Koda, or nothing.
+ */
+export type AccountState = 'signed-in' | 'found' | 'outdated' | 'missing';
 
-/** A vendor's program found on this computer, whose own account can do the work. */
+/** A vendor's program, whose own account can do the work (L26 §5.9, ADR 0215). */
 export interface ComputerAccount {
   kind: Installation['kind'];
   brand: ProviderBrand;
   name: string;
+  state: AccountState;
+  version: string | null;
+  /** The login that works, by the name that the person or Koda gave it. */
+  login?: string;
+}
+
+function stateOf(entry: Installation): AccountState {
+  if (!entry.installed) return 'missing';
+  if (!detected(entry)) return 'outdated';
+  return signedIn(entry).length > 0 ? 'signed-in' : 'found';
+}
+
+/** What is here, in words: "Installed · signed in as Work", or what is left to do. */
+export function useAccountDetail() {
+  const { t } = useTranslation('providers');
+  return ({ state, version, login }: ComputerAccount) =>
+    [t(`subscription.state.${state}`, { login }), state === 'signed-in' ? null : version]
+      .filter(Boolean)
+      .join(' · ');
 }
 
 interface Connected {
@@ -40,16 +64,18 @@ async function loginOf(entry: Installation): Promise<Installation['credentials']
 }
 
 /**
- * The accounts that this computer already has, and one call that puts one to work (L26 §5.9): the
- * notice of ADR 0003 first, then the login of the program itself, its sign-in only when it has
- * none, and the probe of L05 before it becomes the account of its provider.
+ * The programs that can lend Koda the plan of their vendor, and one call that puts one to work
+ * (L26 §5.9): its installer when it is not here or too old, the notice of ADR 0003, then the login
+ * of the program itself, its sign-in only when it has none, and the probe of L05 before it becomes
+ * the account of its provider.
  */
 export function useComputerAccounts(onConnected: (account: Connected) => void): {
+  /** Every program of the table, the most used first. Empty away from the computer. */
   accounts: ComputerAccount[];
   use: (kind: Installation['kind']) => void;
   pending: Installation['kind'] | null;
   issue: string | undefined;
-  /** The notice and the sign-in, to render next to the list. */
+  /** The notice, the installer and the sign-in, to render next to the list. */
   dialogs: ReactNode;
 } {
   const { t } = useTranslation('providers');
@@ -58,13 +84,11 @@ export function useComputerAccounts(onConnected: (account: Connected) => void): 
   const { pending, failure, run } = useRuntimeAction();
   const [current, setCurrent] = useState<Installation>();
   const [asking, setAsking] = useState(false);
-  const [terminal, setTerminal] = useState<string>();
+  const [absent, setAbsent] = useState<string>();
+  const [terminal, setTerminal] = useState<{ id: string; installer: boolean }>();
   const nameOf = (entry: Installation) => t(`runtime.name.${family(entry.kind)}`);
-  const rows: Installation[] = local ? (data ?? []) : [];
-  const found = ACCOUNTS.flatMap(({ family: kind, brand }) =>
-    rows
-      .filter((row) => row.hostId === localTarget && family(row.kind) === kind && detected(row))
-      .map((entry) => ({ entry, brand })),
+  const entries: Installation[] = (local ? (data ?? []) : []).filter(
+    (row) => row.hostId === localTarget && isAgentCli(row.kind),
   );
 
   const connect = (entry: Installation, signIn: boolean) =>
@@ -87,23 +111,53 @@ export function useComputerAccounts(onConnected: (account: Connected) => void): 
       },
       (result) => {
         void refetch();
-        setTerminal(result.terminal);
-        const brand = found.find((item) => item.entry.kind === entry.kind)?.brand;
-        if (result.models !== undefined && brand) onConnected({ brand, models: result.models });
+        setTerminal(result.terminal ? { id: result.terminal, installer: false } : undefined);
+        if (result.models !== undefined)
+          onConnected({ brand: agentCli(entry.kind).brand, models: result.models });
+      },
+    );
+  const install = ({ kind }: Installation) =>
+    run(
+      () => runCommand('runtimes.openInstaller', { kind }),
+      ({ terminalId }) => setTerminal({ id: terminalId, installer: true }),
+    );
+  const start = (entry: Installation) => {
+    setAbsent(undefined);
+    setCurrent(entry);
+    if (!detected(entry)) void install(entry);
+    else if (active(entry)) void connect(entry, true);
+    else setAsking(true);
+  };
+  /** The installer closed: go on with the program when it is there now. */
+  const installed = (entry: Installation) =>
+    run(
+      async () => (await runCommand('runtimes.detect', { kind: entry.kind }))[0],
+      (now) => {
+        void refetch();
+        // The action that is ending holds the lock, so the next one starts after it.
+        if (now && detected(now)) queueMicrotask(() => start(now));
+        else setAbsent(t('subscription.notFound', { name: nameOf(entry) }));
       },
     );
 
   return {
-    accounts: found.map(({ entry, brand }) => ({ kind: entry.kind, brand, name: nameOf(entry) })),
+    accounts: entries.map((entry) => {
+      const [login] = signedIn(entry);
+      return {
+        kind: entry.kind,
+        brand: agentCli(entry.kind).brand,
+        name: nameOf(entry),
+        state: stateOf(entry),
+        version: entry.version,
+        ...(login ? { login: login.label } : {}),
+      };
+    }),
     use: (kind) => {
-      const entry = found.find((item) => item.entry.kind === kind)?.entry;
-      if (!entry || pending) return;
-      setCurrent(entry);
-      if (active(entry)) void connect(entry, true);
-      else setAsking(true);
+      const entry = entries.find((item) => item.kind === kind);
+      if (entry && !pending) start(entry);
     },
     pending: pending ? (current?.kind ?? null) : null,
-    issue: failure,
+    issue: failure ?? absent,
     dialogs: current ? (
       <>
         {asking ? (
@@ -116,10 +170,11 @@ export function useComputerAccounts(onConnected: (account: Connected) => void): 
         ) : null}
         {terminal && RuntimeTerminal ? (
           <RuntimeTerminal
-            terminalId={terminal}
+            key={terminal.id}
+            terminalId={terminal.id}
             onClose={() => {
               setTerminal(undefined);
-              void connect(current, false);
+              void (terminal.installer ? installed(current) : connect(current, false));
             }}
           />
         ) : null}

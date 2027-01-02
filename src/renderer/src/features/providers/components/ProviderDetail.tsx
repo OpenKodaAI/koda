@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { Provider } from '@/domain';
 import { Fold, PageBody } from '@/design-system/primitives';
+import { agentCliOf, useDataLayer } from '@/services';
 import { cliOnly } from './SubscriptionAccount';
 import { ConcurrencyFields } from './ConcurrencyFields';
 import { BaseUrlField, ConnectionSection } from './ConnectionSection';
@@ -17,6 +18,7 @@ export interface ProviderDetailProps {
 /** One provider: connection, usage limits and its models, with a designed state per status. */
 export function ProviderDetail({ provider }: ProviderDetailProps) {
   const { t } = useTranslation('providers');
+  const here = useDataLayer().target !== 'pwa';
   // The address of a vendor is known, so few people change it; the one of a server is the connection.
   const knownAddress = provider.auth === 'api-key' && provider.brand !== 'custom';
 
@@ -26,10 +28,12 @@ export function ProviderDetail({ provider }: ProviderDetailProps) {
   const awaitingTest = provider.credentials.some(
     (credential) => credential.isDefault && credential.status === 'untested',
   );
+  // A program that only its computer can start has no explainer on the phone.
+  const explained = !cliOnly(provider) || (agentCliOf(provider.brand) && here);
   if (
     provider.status === 'disconnected' &&
     !awaitingTest &&
-    !cliOnly(provider) &&
+    explained &&
     !provider.credentials.some((c) => c.kind === 'cli')
   ) {
     return (

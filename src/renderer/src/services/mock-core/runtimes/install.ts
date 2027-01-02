@@ -1,28 +1,22 @@
 import { isId } from '@koda/contracts/ids';
 import type { InstallKind, RuntimeFlag } from '@koda/contracts/entities/runtime-access';
+import { AGENT_CLIS, agentCli, isAgentCli } from '@koda/contracts/providers/brands';
 import type { MockContext } from '../handlers/types';
 import { fail, result } from '../kernel';
 import type { Handlers } from '../code/shared';
-import {
-  withRuntimeDetails,
-  entry,
-  builtins,
-  family,
-  HERE,
-  reached,
-  registry,
-  runtime,
-} from './state';
+import { withRuntimeDetails, entry, builtins, HERE, program, reached } from './state';
 
 function detect(ctx: MockContext, kind: InstallKind, name?: string) {
   const state = ctx.state.runtimes;
   const agent = state.custom(kind);
   if (agent && !agent.trusted) fail('runtime.blocked_by_policy');
-  const { binary, version } = registry[family(kind)];
+  const { binary, version } = program(kind);
   if (name) {
     const expected = agent?.command.split('/').at(-1) ?? binary;
     if (!expected || name.replace(/\.exe$/i, '') !== expected) fail('runtime.not_executable');
+    state.present.add(kind);
   }
+  if (isAgentCli(kind) && !state.present.has(kind)) return;
   state.detected.set(kind, { version, supported: true });
   ctx.kernel.change('providers', null, 'invalidate');
 }
@@ -32,9 +26,8 @@ function chosen(ctx: MockContext, target: RuntimeFlag, enabled: boolean) {
   return (
     state
       .kinds()
-      .find(
-        (kind) => family(kind) === 'acp' && (!enabled || state.detected.get(kind)?.supported),
-      ) ?? fail('runtime.not_installed')
+      .find((kind) => !isAgentCli(kind) && (!enabled || state.detected.get(kind)?.supported)) ??
+    fail('runtime.not_installed')
   );
 }
 export const installHandlers = {
@@ -66,7 +59,8 @@ export const installHandlers = {
   'runtimes.setFlag': (input, ctx) => {
     const state = ctx.state.runtimes;
     const kind = chosen(ctx, input.kind, input.enabled);
-    const { flag, disclosureVersion } = registry[family(kind)];
+    const { flag } = agentCli(kind);
+    const { disclosureVersion } = program(kind);
     if (input.enabled && input.disclosureVersion !== disclosureVersion)
       fail('runtime.disclosure_required');
     if (input.enabled && !state.detected.get(kind)?.supported) fail('runtime.version_unsupported');
@@ -84,8 +78,8 @@ export const installHandlers = {
         kind,
       );
       return {
-        brand: registry[kind].brand,
-        runtime: runtime(kind),
+        brand: AGENT_CLIS[kind].brand,
+        runtime: AGENT_CLIS[kind].runtime,
         installed,
         supported,
         flagEnabled,

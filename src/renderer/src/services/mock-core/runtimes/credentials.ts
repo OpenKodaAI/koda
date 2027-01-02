@@ -1,4 +1,5 @@
 import type { InstallKind } from '@koda/contracts/entities/runtime-access';
+import { agentCli, agentCliOf } from '@koda/contracts/providers/brands';
 import type { InputOf } from '../../procedures';
 import type { MockContext } from '../handlers/types';
 import { fail, result } from '../kernel';
@@ -6,17 +7,7 @@ import { LIMITS, limitReached, afterTest } from '../providers-ops';
 import { emptyConnection } from '../providers-seed';
 import type { MockConnection, MockCredential } from '../providers-state';
 import type { Handlers } from '../code/shared';
-import {
-  ensure,
-  entry,
-  family,
-  HERE,
-  reached,
-  registry,
-  runtime,
-  googlePeer,
-  forBrand,
-} from './state';
+import { ensure, entry, HERE, program, reached, googlePeer } from './state';
 
 export function login(ctx: MockContext, id: string) {
   const credential = ctx.state.providers.credential(id);
@@ -26,7 +17,7 @@ export function login(ctx: MockContext, id: string) {
 }
 function connectionFor(ctx: MockContext, kind: InstallKind, id?: string) {
   const { providers } = ctx.state;
-  const { brand } = registry[family(kind)];
+  const { brand } = agentCli(kind);
   const existing = id
     ? providers.connection(id)
     : providers.connections.find((p) => p.brand === brand && !p.removable);
@@ -40,7 +31,7 @@ function connectionFor(ctx: MockContext, kind: InstallKind, id?: string) {
   return row;
 }
 export function providerRuntime(ctx: MockContext, connection: MockConnection): InstallKind {
-  const builtin = forBrand(connection.brand);
+  const builtin = agentCliOf(connection.brand);
   if (builtin) return builtin;
   if (connection.brand === 'acp') {
     const matches = [...ctx.state.runtimes.agents.values()].filter(
@@ -106,7 +97,8 @@ export function observe(ctx: MockContext, id: string) {
     ? providers.modelsOf(credential.connectionId).filter((m) => m.available)
     : [];
   const selected = providers.connection(credential.connectionId).defaultCredentialId;
-  if (selected === id) for (const m of models) m.profile = { ...m.profile, runtime: runtime(kind) };
+  if (selected === id)
+    for (const m of models) m.profile = { ...m.profile, runtime: agentCli(kind).runtime };
   const plan = credential.plan?.name;
   return result(
     { signedIn, models: models.length, ...(signedIn && plan ? { plan } : {}) },
@@ -134,7 +126,7 @@ export const credentialHandlers = {
   'runtimes.addLogin': (i, ctx) => addLogin(ctx, i),
   'runtimes.signIn': ({ credentialId }, ctx) => {
     const { kind, credential, hostId } = login(ctx, credentialId);
-    const title = registry[family(kind)].binary ?? fail('runtime.blocked_by_policy');
+    const title = program(kind).binary ?? fail('runtime.blocked_by_policy');
     return terminal(ctx, { title, hostId }, '', () => {
       const current = login(ctx, credentialId);
       if (current.credential !== credential) fail('provider.not_found');
@@ -145,13 +137,11 @@ export const credentialHandlers = {
   },
   'runtimes.openInstaller': ({ hostId, kind }, ctx) => {
     const computer = reached(ctx, hostId);
-    const { installer, binary } = registry[family(kind)];
+    const { installer, binary, version } = program(kind);
     if (!installer || !binary) fail('runtime.no_installer');
     return terminal(ctx, { title: binary, hostId: computer }, installer, () => {
-      ctx.state.runtimes.on(computer).set(kind, {
-        version: registry[family(kind)].version,
-        supported: true,
-      });
+      if (computer === HERE) ctx.state.runtimes.present.add(kind);
+      ctx.state.runtimes.on(computer).set(kind, { version, supported: true });
       ctx.kernel.change('providers', null, 'invalidate');
     });
   },

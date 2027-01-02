@@ -49,7 +49,8 @@ export function ConnectStep({ state, dispatch, vault, onNext }: ConnectStepProps
       </StepFrame>
     );
 
-  const best = sources.find((source) => source.state !== 'connected');
+  const ready = sources.filter((source) => !source.install);
+  const best = ready.find((source) => source.state !== 'connected');
   // A key in the field is the person's own choice, and its arrow is the button.
   const typing = state.keyFilled;
   const offer = connected || typing ? undefined : best;
@@ -59,7 +60,7 @@ export function ConnectStep({ state, dispatch, vault, onNext }: ConnectStepProps
       title={
         connected
           ? t('connect.ready')
-          : sources.length > 1
+          : ready.length > 1
             ? t('connect.foundMany')
             : best
               ? t('connect.found', { name: best.name })
@@ -90,6 +91,7 @@ export function ConnectStep({ state, dispatch, vault, onNext }: ConnectStepProps
                   name={source.name}
                   detail={source.detail}
                   state={source.state}
+                  action={source.install}
                   onUse={source.use}
                 />
               ))}

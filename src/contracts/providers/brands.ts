@@ -5,6 +5,16 @@
  * checked against the live APIs before M2 closes (L28 §1, `docs/testing/verify-log.md`).
  */
 
+/** The vendors' programs, from the same Zod-free entry point as the brands that they belong to. */
+export {
+  AGENT_CLI_KINDS,
+  AGENT_CLIS,
+  agentCli,
+  agentCliOf,
+  isAgentCli,
+  type AgentCliKind,
+} from './agent-clis';
+
 /** Every `ProviderBrand` of the desktop build (L04 §9.1 item 1). The test brand `fake` is not here. */
 export const PROVIDER_BRANDS = [
   'anthropic',

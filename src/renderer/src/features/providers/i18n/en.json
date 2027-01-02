@@ -94,6 +94,26 @@
     "whereKey": "Where do I find my key?",
     "youGet": "Models you'll get"
   },
+  "subscription": {
+    "title": "Use your subscription",
+    "orKey": "Or use an API key",
+    "state": {
+      "signed-in": "Signed in · {{login}}",
+      "found": "Installed",
+      "outdated": "Needs an update",
+      "missing": "Not on this computer yet"
+    },
+    "action": {
+      "signed-in": "Continue",
+      "found": "Continue",
+      "outdated": "Update",
+      "missing": "Install and sign in"
+    },
+    "hint": "Koda starts {{name}}, and you sign in there. Your password never reaches Koda.",
+    "installHint": "A terminal opens with the install command of the vendor. Press Enter to run it, then close the terminal to sign in.",
+    "notFound": "Koda did not find {{name}}. Finish the installation, then try again.",
+    "another": "Your agent is not here? Koda also works with any program that speaks the Agent Client Protocol (ACP)."
+  },
   "local": {
     "detected_one": "Detected {{count}} model",
     "detected_other": "Detected {{count}} models",
@@ -260,7 +280,12 @@
     "openrouter": "One key for hundreds of models from many providers.",
     "ollama": "Run open models locally. Nothing leaves your machine.",
     "mistral": "European models with strong multilingual and code output.",
-    "deepseek": "Reasoning models at a very low price per token."
+    "deepseek": "Reasoning models at a very low price per token.",
+    "copilot": "Many models with the GitHub Copilot plan that you already have.",
+    "kimi": "Kimi models for long coding sessions, with the Kimi Code plan.",
+    "minimax": "MiniMax models for coding, with the plan of MiniMax.",
+    "qwen": "Qwen models through Qwen Code and the account you set up there.",
+    "opencode": "The models that you connected in OpenCode, through its own sign-in."
   },
   "price_unknown": "Price unknown",
   "no_reasoning_control": "No reasoning control",
@@ -284,17 +309,30 @@
       "claude-cli": "Claude Code",
       "codex": "ChatGPT (Codex)",
       "grok": "Grok Build",
+      "opencode": "OpenCode",
+      "minimax": "MiniMax Code",
+      "qwen": "Qwen Code",
+      "kimi": "Kimi Code",
+      "vibe": "Mistral Vibe",
+      "antigravity": "Antigravity",
       "copilot": "GitHub Copilot",
       "acp": "ACP agents",
       "native": "Koda"
     },
     "enable": "Enable {{name}}?",
+    "turnOn": "Turn on",
     "terms": "Koda starts your installed {{name}} CLI. You sign in yourself. Koda never reads the CLI’s credentials. Usage counts against your plan under the provider’s terms.",
     "risks": {
       "claude-cli": "Shell commands can reach files and network destinations outside Koda’s rules. Some versions cannot ask Koda for approval.",
       "codex": "The CLI can read files beyond the allowed folders. Some modes run commands without asking Koda for approval.",
       "copilot": "Shell commands can bypass folder, command and network restrictions. The CLI may run without a sandbox.",
       "grok": "Grok can use its own tools and servers without requesting approval. Koda cannot enforce file or network limits on those calls.",
+      "opencode": "Koda tells OpenCode to ask before every action. Its own plugins and servers can still act without asking.",
+      "minimax": "MiniMax Code changes files in the project folder without asking, so Koda offers no mode that asks for each change. It asks before it runs commands. What you allowed in its own settings stays allowed.",
+      "qwen": "Qwen Code asks before it runs commands or changes files. It reads files without asking. What you allowed in its own settings stays allowed.",
+      "kimi": "Kimi Code asks before it runs commands, and sends its file changes through Koda. It reads files without asking. What you allowed in its own settings stays allowed.",
+      "vibe": "Mistral Vibe asks before it runs commands or changes files. It reads files without asking. What you allowed in its own settings stays allowed.",
+      "antigravity": "Antigravity asks before it runs commands or changes files, except in the temporary folder of your system. It reads files without asking. What you allowed in its own settings stays allowed.",
       "acp": "ACP agents can run tools or load servers without notifying Koda. Folder, approval, network and budget limits may not apply. This switch applies to all trusted ACP agents."
     },
     "limits": "The CLI can act before Koda detects excess usage, stops a loop or interrupts a command. Its own output may include private data. On another host it uses the login from that host.",
@@ -349,11 +387,15 @@
     "revokeHint": "This revokes all approvals for this runtime on {{target}}. Current runs may be interrupted. Grok and other ACP agents share this permission.",
     "local": "this computer",
     "addAcp": "Add ACP agent",
+    "known": "Fill in for",
     "acpHint": "Keep secrets out of the command and arguments. Use the protected fields below. Google agents require GEMINI_API_KEY and a separate login.",
     "agentName": "Name",
     "command": "Executable",
+    "commandHint": "The name of the program, or its full path.",
     "args": "Arguments, one per line",
+    "argsHint": "What makes it speak ACP, as its documentation says.",
     "registryId": "Registry ID",
+    "registryHint": "Its name in the public ACP registry. Only a note for you.",
     "env": "Environment variable names",
     "envHint": "Separate names with commas. Enter each value in its own protected field.",
     "invalidEnv": "Choose up to 64 unique variable names using letters, digits and underscores.",

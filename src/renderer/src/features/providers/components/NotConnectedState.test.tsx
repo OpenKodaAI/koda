@@ -55,7 +55,9 @@ describe('NotConnectedState (L04 §5.2, L30 §5.9 row 18)', () => {
     const rows = (await readQuery('providers.list', {})).map(toProviderView);
     const takesKey = rows.map(({ brand }) => brand).filter((brand) => brand !== 'custom');
     expect(Object.keys(KEY_PAGES).sort()).toEqual(
-      takesKey.filter((brand) => !['ollama', 'copilot', 'acp'].includes(brand)).sort(),
+      takesKey
+        .filter((brand) => !['ollama', 'copilot', 'qwen', 'opencode', 'acp'].includes(brand))
+        .sort(),
     );
   });
 

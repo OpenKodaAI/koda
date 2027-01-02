@@ -16,6 +16,8 @@ export const hex = {
   gemini: '#8E75B2',
   meta: '#0467DF',
   qwen: '#6950EF',
+  kimi: '#000000',
+  minimax: '#E73562',
 };
 
 interface PathLogo {

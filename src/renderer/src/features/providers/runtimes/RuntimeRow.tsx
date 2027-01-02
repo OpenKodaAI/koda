@@ -72,6 +72,7 @@ export function RuntimeRow({
         name={name}
         labs={labs}
         showFlag={flag}
+        hint={!labs && !enabled && !local}
         disabled={!local || pending}
         onChange={setFlag}
       >
@@ -83,6 +84,7 @@ export function RuntimeRow({
             onChanged={onChanged}
             onTerminal={onTerminal}
             onOpen={setDialog}
+            offered={!labs && !enabled && !away && detected(entry) && !host.hostId}
             revocable={flag || (enabled && !!host.hostId)}
           />
         )}

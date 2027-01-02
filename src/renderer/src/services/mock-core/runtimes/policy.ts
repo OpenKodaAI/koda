@@ -7,15 +7,17 @@ import type {
 import type { FullAccessRow } from '@koda/contracts/entities/runtime-access';
 import type { PermissionMode } from '@koda/contracts/entities/common';
 import type { Conversation } from '@koda/contracts/entities/conversation';
+import { agentCli } from '@koda/contracts/providers/brands';
 import type { MockState } from '../state';
 import type { MockCredential } from '../providers-state';
 import type { MockContext } from '../handlers/types';
 import { selectedCredential } from '../simulator/credential-holds';
 import { fail, result } from '../kernel';
 import { ok, type Handlers } from '../code/shared';
-import { family, HERE, reached, registry, runtime, supportsCompact } from './state';
+import { HERE, program, reached, supportsCompact } from './state';
 import { login } from './credentials';
 
+const MODES = ['ask', 'auto-edit', 'plan', 'full-access'] as const;
 const rank = { M: 0, O: 0, A: 1, N: 2 };
 const own = new Set(['approval', 'cli_sandbox', 'egress', 'taint', 'mcp']);
 const external = new Set(['approval', 'scope', 'denylist']);
@@ -23,7 +25,7 @@ const after = new Set([...external, 'egress', 'taint']);
 const passive = new Set(['redaction', 'loops', 'kill', 'budgets']);
 type Login = NonNullable<MockCredential['login']>;
 function levels(identity: Login, mode: PermissionMode): EnforcementRow[] {
-  const rt = runtime(identity.kind);
+  const rt = agentCli(identity.kind).runtime;
   const codex = rt === 'codex',
     acp = rt === 'acp';
   const approval = acp ? 'N' : !codex || mode === 'ask' ? 'M' : mode === 'plan' ? 'O' : 'N';
@@ -64,7 +66,8 @@ function access(state: MockState, identity: Login) {
   const wanted = unenforced.map(({ guardrail: key, level: letter }) => ({ key, letter }));
   const accepted =
     state.vault.state === 'unlocked'
-      ? (state.runtimes.coverage.get(grantKey(identity.hostId, runtime(identity.kind))) ?? [])
+      ? (state.runtimes.coverage.get(grantKey(identity.hostId, agentCli(identity.kind).runtime)) ??
+        [])
       : [];
   const uncovered = wanted.filter((r) => !acceptedBy(r, accepted));
   return { ackVersion: 1, ackRequired: !!uncovered.length, uncovered, unenforced };
@@ -116,7 +119,7 @@ export function enforcement(ctx: MockContext, target: Target): EnforcementView |
   const { agent, credential, mode } = resolve(ctx, target);
   const identity = credential?.login;
   if (!identity) return;
-  const rt = runtime(identity.kind);
+  const rt = agentCli(identity.kind).runtime;
   const unenforced = levels(identity, 'ask').filter(
     (row) => external.has(row.guardrail) && rank[row.level] > 0,
   );
@@ -140,7 +143,7 @@ export function dispatch(
   const credential = selected(state, id, conversation, conversation.hostId);
   const identity = credential?.login;
   if (!identity) return { runtime: 'native', permissionMode: mode, notEnforced: [] };
-  const flag = registry[family(identity.kind)].flag;
+  const { flag } = agentCli(identity.kind);
   if (!state.runtimes.accepted.has(flag) || state.setting(flag) !== true)
     fail('runtime.disclosure_required');
   if (credential.status === 'signed-out') fail('provider.cli_signed_out');
@@ -149,7 +152,7 @@ export function dispatch(
     mode === 'full-access' && (caps.ackRequired || tainted) ? 'auto-edit' : mode;
   const notEnforced =
     permissionMode === 'full-access' ? caps.unenforced.map((row) => row.guardrail) : [];
-  return { runtime: runtime(identity.kind), permissionMode, notEnforced };
+  return { runtime: agentCli(identity.kind).runtime, permissionMode, notEnforced };
 }
 /** Koda can be asked from there: over the link, or by the Koda of the host (L05 §5.14.2). */
 function answers({ state }: MockContext, hostId: string = HERE) {
@@ -168,7 +171,8 @@ export const policyHandlers = {
         : (resolve(ctx, i).credential?.id ?? fail('provider.not_found'));
     const { credential, ...identity } = login(ctx, id);
     const { kind } = identity;
-    const rt = runtime(kind);
+    const rt = agentCli(kind).runtime;
+    const { oneShot, modes } = program(kind);
     const { ackRequired, unenforced } = access(ctx.state, identity);
     const models =
       credential.status === 'ok'
@@ -182,12 +186,12 @@ export const policyHandlers = {
       steer: rt === 'codex' ? 'native' : 'queue',
       compact: supportsCompact(rt),
       resume: rt !== 'acp',
-      oneShot: registry[family(kind)].oneShot,
+      oneShot,
       models,
       permissionModes:
         rt === 'claude-cli' && !answers(ctx, identity.hostId)
           ? ['plan', 'full-access']
-          : ['ask', 'auto-edit', 'plan', 'full-access'],
+          : MODES.filter((mode) => !modes || modes.includes(mode)),
       fullAccess: { ackRequired, unenforced },
     };
   },
