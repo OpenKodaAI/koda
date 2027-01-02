@@ -57,8 +57,8 @@ export function createNeedsYouQueries(db: Db): NeedsYouFacade {
     'select count(*) as count, min(pending_since) as oldest from needs_you',
   );
   const waiting = db.conn.prepare<[], { itemId: string; since: number }>(
-    `select inbox_item_id as itemId, pending_since as since from needs_you
-     where inbox_item_id is not null order by pending_since, key`,
+    `select inbox_item_id as itemId, min(pending_since) as since from needs_you
+     where inbox_item_id is not null group by inbox_item_id order by since, itemId`,
   );
   return {
     waiting: () => waiting.all(),

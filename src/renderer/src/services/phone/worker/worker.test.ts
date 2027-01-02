@@ -4,7 +4,13 @@ import { createShellCache } from './shell-cache';
 
 const words = {
   pwa: { needs_you: 'Koda needs you' },
-  inbox: { asks: '{{agent}} asks', long: '{{agent}} asks: {{title}}', of: '{{a}} of {{b}}' },
+  inbox: {
+    asks: '{{agent}} asks',
+    long: '{{agent}} asks: {{title}}',
+    run: '{{agent}} wants to run {{title}}',
+    run_any: '{{agent}} wants to run a command',
+    of: '{{a}} of {{b}}',
+  },
 };
 
 it('L24 §5.10: a notification has the key and the agent, and never more than the push had', () => {
@@ -14,6 +20,10 @@ it('L24 §5.10: a notification has the key and the agent, and never more than th
     tag: 'inb_1',
     href: '/chat/1',
   });
+  // A request says what kind of thing is asked, and never which (L25 §5.2.2).
+  expect(noticeOf({ ...push, titleKey: 'inbox.run' }, words).title).toBe(
+    'Rune wants to run a command',
+  );
   for (const odd of [
     undefined,
     'x',

@@ -80,7 +80,7 @@ describe('what an item says about its decision (L25 §5.2.1, §9)', () => {
     expect(inbox.latest(1)[0]).toEqual(all()[0]);
   });
 
-  it('offers the options of the approval until it is settled without an answer', () => {
+  it('offers the options of the approval until it is settled, and then leaves', () => {
     const approval: ReturnType<ApprovalLookup> = {
       state: 'pending',
       options: ['continue', 'stop'],
@@ -92,11 +92,8 @@ describe('what an item says about its decision (L25 §5.2.1, §9)', () => {
     expect(decision()).toBeUndefined();
     approval.state = 'answered';
     t.db.write((tx) => inbox.resolve({ approvalId: APPROVAL }, 'stop', tx));
-    expect(decision()).toEqual({
-      approvalId: APPROVAL,
-      options: ['continue', 'stop'],
-      resolvedOptionId: 'stop',
-    });
+    // An answered request leaves the inbox (§4.1); the chat and the audit keep the answer.
+    expect(all()).toEqual([]);
   });
 
   it('has none for an approval that cannot be read, and the list still comes', () => {

@@ -68,6 +68,16 @@ export function fakeSources(): FakeSources {
       [...approvals.values()].filter((a) => pending(a) && a.blocking && a.runId === runId),
     pendingStandalone: () =>
       [...approvals.values()].filter((a) => pending(a) && (!a.blocking || a.runId === null)),
+    pendingAsks: ({ id, conversationId, agentId }) =>
+      [...approvals.values()].filter(
+        (a) =>
+          pending(a) &&
+          (a.id === id ||
+            (conversationId !== null &&
+              a.conversationId === conversationId &&
+              a.agentId === agentId)),
+      ),
+    openAsks: () => [...approvals.values()].filter(pending),
     candidateRuns: () =>
       [...runs.values()].filter(
         (r) =>

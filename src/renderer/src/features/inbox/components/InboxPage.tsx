@@ -19,7 +19,8 @@ import { RightPanelContent, useLayout, usePageTab } from '@/shared/layout';
 import { useElementWidth } from '../hooks/use-element-width';
 import { useInbox } from '../hooks/use-inbox';
 import { useInboxKeys } from '../hooks/use-inbox-keys';
-import { answer, markAllRead, setRead, snooze, unsnooze } from '../lib/commands';
+import { useSelectedEntry } from '../hooks/use-selected-entry';
+import { answer, clearEarlier, markAllRead, setRead, snooze, unsnooze } from '../lib/commands';
 import { FILTERS, canMarkAllRead, stepSelection, type InboxEntry } from '../lib/inbox-view';
 import { useInboxStore } from '../store';
 import { CaughtUp } from './CaughtUp';
@@ -58,8 +59,7 @@ export function InboxPage() {
 
   const loaded = list.status === 'ready' || rows.length > 0;
   const caughtUp = loaded && rows.length === 0 && !list.hasMore;
-  const selected =
-    rows.find((item) => item.id === store.selectedId) ?? (wide ? rows[0] : undefined);
+  const selected = useSelectedEntry(rows, store.selectedId) ?? (wide ? rows[0] : undefined);
 
   const open = (item: InboxEntry) => {
     if (!item.read && !item.waiting) void setRead(item.id, true);
@@ -167,6 +167,7 @@ export function InboxPage() {
                 onToggleRead={toggleRead}
                 onSnooze={(item) => void snoozeItem(item)}
                 onOpen={open}
+                onClear={() => void clearEarlier()}
               />
             </div>
             {wide && selected ? (

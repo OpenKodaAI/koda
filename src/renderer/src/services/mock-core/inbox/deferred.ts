@@ -65,13 +65,14 @@ function titleOf(ctx: MockContext, call: MockDeferred): InboxItem['title'] {
 }
 
 export function deferredRows(ctx: MockContext): InboxRow[] {
-  return ctx.state.inbox.deferred.map((call): InboxRow => {
-    const { hostId, callId, conversationId, settled } = call;
+  const waits = ctx.state.inbox.deferred.filter(({ settled }) => !settled);
+  return waits.map((call): InboxRow => {
+    const { hostId, callId, conversationId } = call;
     const waiting = isWorker(call)
       ? [ACTION.runNow, ACTION.discard]
       : [ACTION.apply, ACTION.discard, ACTION.open];
     return {
-      ...(settled ? {} : { key: `home:${callId}` }),
+      key: `home:${callId}`,
       item: {
         id: itemId(call),
         kind: 'decision',
@@ -82,10 +83,10 @@ export function deferredRows(ctx: MockContext): InboxRow[] {
         href: `/chat/${conversationId}`,
         count: 1,
         at: call.at,
-        read: settled === true,
+        read: false,
         agentId: call.agentId,
-        ...(settled ? {} : { deferred: { hostId, callId } }),
-        actions: settled ? [ACTION.open] : waiting,
+        deferred: { hostId, callId },
+        actions: waiting,
       },
     };
   });

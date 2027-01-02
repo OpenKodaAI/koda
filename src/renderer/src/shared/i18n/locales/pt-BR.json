@@ -433,28 +433,48 @@
   },
   "inbox": {
     "decision": {
-      "tool": "{{agent}} pede para usar uma ferramenta: {{title}}",
-      "fill": "{{agent}} pede para preencher um login salvo: {{title}}",
-      "screen": "{{agent}} pede para assumir o controle da tela",
+      "run": "{{agent}} quer executar {{title}}",
+      "run_any": "{{agent}} quer executar um comando",
+      "change": "{{agent}} quer alterar {{title}}",
+      "change_any": "{{agent}} quer alterar arquivos",
+      "delete": "{{agent}} quer excluir {{title}}",
+      "delete_any": "{{agent}} quer excluir arquivos",
+      "read": "{{agent}} quer ler {{title}}",
+      "read_any": "{{agent}} quer ler arquivos",
+      "open": "{{agent}} quer abrir {{title}}",
+      "open_any": "{{agent}} quer usar a web",
+      "send": "{{agent}} quer enviar uma mensagem para {{title}}",
+      "send_any": "{{agent}} quer enviar uma mensagem",
+      "tool": "{{agent}} quer usar {{title}}",
+      "tool_any": "{{agent}} quer usar uma ferramenta",
+      "fill": "{{agent}} quer preencher um login salvo em {{title}}",
+      "fill_any": "{{agent}} quer preencher um login salvo",
+      "screen": "{{agent}} quer assumir o controle da tela",
       "agents": "{{agent}} quer adicionar agentes ao seu time",
       "channel": "{{agent}} quer criar um canal",
       "invite": "{{agent}} quer adicionar agentes a um canal",
       "instructions": {
-        "write": "{{agent}} pede para mudar as próprias instruções: {{title}}"
+        "write": "{{agent}} quer mudar o arquivo de instruções {{title}}",
+        "write_any": "{{agent}} quer mudar as próprias instruções"
       },
-      "egress": "{{agent}} pede acesso à rede: {{title}}",
-      "limit": "{{agent}} atingiu um limite: {{title}}",
-      "budget": "{{agent}} atingiu um orçamento: {{title}}",
+      "egress": "{{agent}} quer se conectar a {{title}}",
+      "egress_any": "{{agent}} quer usar a rede",
+      "limit": "{{agent}} atingiu um limite e pede para continuar",
+      "budget": "{{agent}} atingiu um orçamento e pede para continuar",
       "memory": {
-        "write": "{{agent}} pede para salvar uma memória: {{title}}",
-        "delete": "{{agent}} pede para excluir uma memória: {{title}}"
+        "write": "{{agent}} quer salvar uma memória",
+        "delete": "{{agent}} quer excluir uma memória"
       },
       "skill": {
-        "write": "{{agent}} pede para mudar uma habilidade: {{title}}"
+        "write": "{{agent}} quer mudar a habilidade {{title}}",
+        "write_any": "{{agent}} quer mudar uma habilidade"
       },
-      "remote_call": "Um dispositivo pede para agir por você: {{title}}",
-      "outcome_unknown": "{{agent}} precisa que você confira o que aconteceu: {{title}}"
+      "remote_call": "Um dispositivo pede para agir por você",
+      "outcome_unknown": "{{agent}} precisa que você confira o que aconteceu",
+      "many": "{{agent}} tem {{count}} pedidos para você",
+      "many_any": "{{agent}} precisa da sua resposta"
     },
+    "decision_in": "Em {{place}}",
     "approval_expired": "O pedido de {{agent}} expirou antes de alguém responder",
     "computer_permission": "O Koda não consegue usar a tela: este computador ainda não permitiu",
     "form": "{{agent}} está esperando a sua resposta",
@@ -542,7 +562,8 @@
     "storage_integrity": "O Koda encontrou um problema no banco de dados. Restaure um backup para corrigir.",
     "backup_failed": "O Koda não conseguiu fazer o backup diário",
     "import_report": "Itens que a importação desligou para você conferir: {{count}}",
-    "integrity_failed": "Dados que protegem você foram alterados fora do Koda, e o Koda voltou ao valor seguro",
+    "integrity_failed": "Configurações de segurança foram alteradas fora do Koda",
+    "integrity_review": "O Koda voltou aos valores seguros. Confira o que mudou e confirme.",
     "worktree_setup_failed": "O script de preparo de uma worktree de {{repo}} falhou",
     "worktree_cleanup": "O Koda vai remover uma worktree sem uso de {{repo}}",
     "review_requested": "Pediram sua revisão no pull request #{{number}}",
@@ -727,6 +748,7 @@
       "tool": "Ferramenta",
       "target": "Alvo",
       "command": "Comando",
+      "folder": "Pasta",
       "url": "Endereço",
       "host": "Host",
       "nonAtomicHead": "Se a branch mudar, o Bitbucket pode mesclar um commit mais recente.",

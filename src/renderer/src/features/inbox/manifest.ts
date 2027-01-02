@@ -1,8 +1,8 @@
-import { CheckCheck, Inbox } from 'lucide-react';
+import { CheckCheck, Inbox, ListX } from 'lucide-react';
 import type { FeatureManifest } from '@/shared/feature';
 import en from './i18n/en.json';
 import { routes } from './routes';
-import { markAllRead } from './lib/commands';
+import { clearEarlier, markAllRead } from './lib/commands';
 import { useInboxStore } from './store';
 
 export const inboxFeature: FeatureManifest = {
@@ -23,10 +23,21 @@ export const inboxFeature: FeatureManifest = {
       titleKey: 'commands.markAllRead',
       group: 'actions',
       icon: CheckCheck,
-      keywords: ['inbox', 'clear', 'read'],
+      keywords: ['inbox', 'read'],
       run: () => {
         useInboxStore.getState().setFilter('all');
         void markAllRead();
+      },
+    },
+    {
+      id: 'inbox.clear',
+      titleKey: 'commands.clear',
+      group: 'actions',
+      icon: ListX,
+      keywords: ['inbox', 'clean', 'remove'],
+      run: () => {
+        useInboxStore.getState().setFilter('all');
+        void clearEarlier();
       },
     },
   ],

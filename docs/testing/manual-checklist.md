@@ -82,6 +82,19 @@ and documentation. Nobody signed in to a vendor for it. For each row, on macOS a
 
 Write down the vendor, the platform, the step and the code when one fails.
 
+## The inbox
+
+These steps extend M6 on a data folder with real use (ADR 0213).
+
+- **M6, after the update.** Open the inbox on a computer that had answered requests under "Earlier".
+  None is left. A request that still waits says what the agent wants, with its folder.
+- **M6, a request.** Let an agent of each signed-in CLI ask for a command, a file change and a tool of an
+  MCP server while Koda is in the background. The notification, the tray, the inbox and the phone say the
+  same, and none shows a name such as `commandExecution`. Answer on the phone: the row, the notification
+  and the number on the icon go.
+- **M6, on screen.** Keep the conversation open in the focused window while the agent asks: no row and no
+  notification. Switch to another application: the row is there.
+
 ## Code, terminals and installed CLIs
 
 Use the release build and disposable projects. Record the commit, OS, Git

@@ -27,6 +27,10 @@ export async function markAllRead(): Promise<void> {
     useInboxStore.getState().setShowRead(false);
 }
 
+/** Takes the read items of the filter out of the inbox (L25 §3.2). */
+export const clearEarlier = () =>
+  settle(runCommand('inbox.clear', { filter: useInboxStore.getState().filter }));
+
 /** 9:00 of the next day in the zone of the person. */
 export function tomorrowMorning(now: Date = new Date(), dates = currentDates()): string {
   const today = Date.parse(dates.dayKey(now) ?? '');
@@ -53,7 +57,7 @@ export function answer(item: InboxEntry, optionId: DecisionOption, clickAt?: num
   if (!decision || decision.resolvedOptionId || !decision.options.includes(optionId)) return;
   const { approvalId } = decision;
   if (answerEntry(approvalId)) return;
-  // The answered item moves down among the read ones; the preview stays on it.
+  // The answered item leaves the list; the preview stays on it.
   useInboxStore.getState().select(item.id);
   holdAnswer(
     approvalId,

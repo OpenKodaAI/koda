@@ -33,7 +33,7 @@ export interface InboxWriter {
   add(item: NewInboxItem, tx?: WriteTx): { id: string; coalesced: boolean };
 }
 
-/** Which unread items a resolution closes (L25 §4.1). */
+/** Which items a resolution closes (L25 §4.1). */
 export type InboxMatch =
   | { approvalId: string }
   | { reconnectHref: string }
@@ -50,10 +50,17 @@ export type InboxMatch =
 
 /** The write port that closes items when the thing they ask about is gone (L25 §4.1). */
 export interface InboxResolver {
+  /**
+   * Writes the open item of `coalesceKey` again when there is less to say than before, without
+   * news of it. Undefined when no item is open.
+   */
+  restate(item: NewInboxItem & { coalesceKey: string }, tx: WriteTx): string | undefined;
+  /** The `coalesce_key` of every open item that starts with `prefix`. */
+  openKeys(prefix: string, tx: WriteTx): string[];
   /** True when an item with this key was made at or after `since`, read or not. */
   seen(coalesceKey: string, since: number, tx: WriteTx): boolean;
   /**
-   * Marks the matching unread items (snoozed too) read in `tx`; a `decision` gets
+   * Takes the matching items (read and snoozed too) out of the inbox in `tx`; a `decision` gets
    * `resolved_option_id = resolution` (the answer, `expired`, `closed`). Returns the ids closed.
    */
   resolve(match: InboxMatch, resolution: string, tx: WriteTx): string[];
@@ -84,6 +91,8 @@ export interface InboxNotices {
   added(item: NoticeItem, tx: WriteTx): boolean;
   /** After the commit: these items changed. */
   changed(ids: readonly string[]): void;
+  /** A focused window shows this route now. */
+  visible(href: string): boolean;
 }
 
 /** What the notifications need from the inbox. */
@@ -93,6 +102,8 @@ export interface NoticeSource {
   /** Unread items that came up after `since`, oldest first. */
   unreadSince(since: number): NoticeItem[];
   markRead(ids: readonly string[], read: boolean): unknown;
+  /** A window shows something else, or got or lost the focus (L25 §5.10). */
+  looked(): void;
 }
 
 export type InboxListInput = z.output<typeof InboxListInputSchema>;
@@ -104,10 +115,12 @@ export interface InboxService extends InboxWriter, InboxResolver, NoticeSource {
     input: InboxListInput,
     viewer?: Principal,
   ): { items: InboxItem[]; nextCursor: string | null };
-  counts(): InboxCounts;
+  counts(viewer?: Principal): InboxCounts;
   latest(count: number | undefined, viewer?: Principal): InboxItem[];
   markRead(ids: readonly string[], read: boolean): CommandResult<{ ok: true }>;
   markAllRead(filter: InboxFilter): CommandResult<{ ok: true }>;
+  /** Takes the read items of a filter out of the inbox. */
+  clear(filter: InboxFilter): CommandResult<{ ok: true }>;
   snooze(id: string, until: string | undefined): CommandResult<{ until: string }>;
   unsnooze(id: string): CommandResult<{ ok: true }>;
   /**

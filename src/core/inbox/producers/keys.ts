@@ -6,11 +6,15 @@ export function isStandalone(approval: ApprovalSnapshot): boolean {
   return !approval.blocking || approval.runId === null;
 }
 
-/** The `needs_you.key` an approval's decision item carries (L25 §2.2, §5.13). */
-/** The title of a question for the person (§5.2). */
-export const decisionKey = ({ about, kind }: Pick<ApprovalSnapshot, 'about' | 'kind'>): string =>
-  `inbox.decision.${about ?? kind}`;
+/** The `coalesce_key` of the requests of one agent in one conversation (L25 §5.5). */
+export const askKey = ({
+  id,
+  conversationId,
+  agentId,
+}: Pick<ApprovalSnapshot, 'id' | 'conversationId' | 'agentId'>): string =>
+  conversationId === null ? `ask:${id}` : `ask:${conversationId}:${agentId ?? ''}`;
 
+/** The `needs_you.key` an approval's decision item carries (L25 §2.2, §5.13). */
 export function approvalKey(approval: ApprovalSnapshot): string {
   return isStandalone(approval) ? `apr:${approval.id}` : `run:${approval.runId}`;
 }

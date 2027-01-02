@@ -21,14 +21,14 @@ test('L27 B20: a warm phone paints its shell within 1 s and the inbox with live 
     };
     new MutationObserver(() => {
       seen('shell', () => document.querySelector('header button'));
-      seen('inbox', () => document.querySelector('main')?.textContent?.includes('write_file'));
+      seen('inbox', () => document.querySelector('main')?.textContent?.includes('note.md'));
     }).observe(document, { childList: true, subtree: true, characterData: true });
   });
   await page.reload();
   await expect(
     page
       .getByRole('main')
-      .getByText(/write_file/)
+      .getByText(/note\.md/)
       .first(),
   ).toBeVisible();
   const { shell, inbox, workers } = await page.evaluate(() => ({

@@ -238,6 +238,7 @@ export const PROCEDURES: RuntimeTable = {
   'inbox.latest': { ...q, topics: fixed('inbox') },
   'inbox.markRead': { ...c, entity: byId('inbox') },
   'inbox.markAllRead': { ...c, entity: one('inbox', '+all') },
+  'inbox.clear': { ...c, entity: one('inbox', '+all') },
   'inbox.snooze': { ...c, entity: byId('inbox') },
   'inbox.unsnooze': { ...c, entity: byId('inbox') },
   'storage.stats': q,

@@ -111,8 +111,8 @@ describe('the status bar on status.watch (L22 §3.2, §9)', () => {
     await advance(6_000);
     const needs = await screen.findByRole('button', { name: /need you/ });
     fireEvent.click(needs);
-    // The Core's row for the approval (titled with the tool, as the Core does), next to the fixture tasks the web build still holds.
-    expect(await screen.findByText(/asks to use a tool: write_file/)).toBeInTheDocument();
+    // The Core's row for the approval, in words (L25 §5.2.2), next to the demo's own.
+    expect(await screen.findByText(/wants to change notes\.md/)).toBeInTheDocument();
   });
 
   it('engages the kill switch from the bar, then releases it after a confirmation that lists the paused runs', async () => {

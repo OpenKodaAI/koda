@@ -211,7 +211,7 @@ describe('approvals (L25 §5.2, §5.13)', () => {
     expect(changed.at(-1)).toBe(1);
   });
 
-  it('L25 AC 7: approval.resolved marks the item read with the answer and removes the row', () => {
+  it('L25 AC 7: approval.resolved settles the item with the answer and removes the row', () => {
     run({ status: 'waiting_approval' });
     approval();
     record('approval.requested', {
@@ -276,8 +276,7 @@ describe('approvals (L25 §5.2, §5.13)', () => {
       title: { key: 'inbox.approval_expired', params: { agent: 'Ada' } },
       read: false,
     });
-    const decision = items().find((item) => item.kind === 'decision');
-    expect(decision?.read).toBe(true);
+    expect(items().filter((item) => item.kind === 'decision')).toEqual([]);
     expect(itemRow(failed?.id ?? '')).toMatchObject({ approval_id: APR, run_id: RUN });
     expect(rows()).toMatchObject([
       { key: `run:${RUN}`, reason: 'expired', inboxItemId: failed?.id },
@@ -329,7 +328,8 @@ describe('runs (L25 §5.2, §5.13)', () => {
       inbox.snooze(item.id, undefined);
     }
     expect(ny.count().count).toBe(2);
-    expect(inbox.counts().needsYou).toBe(2);
+    // The tab counts what it lists (§5.7), and an item that was put off is not listed.
+    expect(inbox.counts().needsYou).toBe(0);
   });
 
   it.each([
@@ -355,7 +355,7 @@ describe('runs (L25 §5.2, §5.13)', () => {
     run({ status: 'queued' });
     emitRun('run.queued');
     expect(rows()).toEqual([]);
-    expect(items('failed', true)[0]?.read).toBe(true);
+    expect(items('failed', true)).toEqual([]);
   });
 
   it('L25 AC 37: usage-limit with a known hold_until creates neither', () => {
@@ -365,21 +365,21 @@ describe('runs (L25 §5.2, §5.13)', () => {
     expect(rows()).toEqual([]);
   });
 
-  it('L25 AC 20: a form item becomes read when the run resumes, or ends', () => {
+  it('L25 AC 20: a form item leaves when the run resumes, or ends', () => {
     run({ status: 'waiting_input' });
     emitRun('run.waiting', { wait: 'input', waitSeq: 1 });
     expect(items()[0]).toMatchObject({ title: { key: 'inbox.form' }, read: false });
     expect(rows()).toMatchObject([{ reason: 'input' }]);
     run({ status: 'running' });
     emitRun('run.resumed', { wait: 'input', waitSeq: 1 });
-    expect(items()[0]?.read).toBe(true);
+    expect(items()).toEqual([]);
     expect(rows()).toEqual([]);
     run({ status: 'waiting_input' });
     emitRun('run.waiting', { wait: 'input', waitSeq: 2 });
     expect(items().filter((item) => !item.read)).toHaveLength(1);
     run({ status: 'cancelled' });
     emitRun('run.cancelled');
-    expect(items().every((item) => item.read)).toBe(true);
+    expect(items()).toEqual([]);
     expect(rows()).toEqual([]);
   });
 
@@ -394,7 +394,7 @@ describe('runs (L25 §5.2, §5.13)', () => {
     run({ status: 'queued' });
     emitRun('run.queued');
     expect(rows()).toEqual([]);
-    expect(items('failed')[0]?.read).toBe(true);
+    expect(items('failed')).toEqual([]);
   });
 
   it('a run with an unknown step and no approval is an unknown row', () => {
@@ -569,8 +569,12 @@ describe('rebuild from the cursor (L25 §2.4, §6)', () => {
         approvalId: before[i]?.approvalId,
       });
     }
-    // The inbox items did not repeat: the inbox consumer kept its own cursor.
-    expect(items()).toHaveLength(3);
+    // The inbox items did not repeat, and both requests of the agent are one of them (§5.5).
+    expect(items()).toHaveLength(2);
+    expect(items().find((item) => item.kind === 'decision')).toMatchObject({
+      count: 2,
+      title: { key: 'inbox.decision.many', params: { agent: 'Ada', count: 2 } },
+    });
   });
 
   it('catches up from its cursors at start: events written while stopped produce items', () => {

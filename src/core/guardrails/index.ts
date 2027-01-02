@@ -28,6 +28,7 @@ export { countEntries } from './paths/count';
 export { isGuardedName, isSensitiveFile, SENSITIVE_NAMES } from './paths/patterns';
 export type { ScopeRoots } from './paths/scope';
 export { parseCommandLine } from './argv/parse';
+export { peeled } from './argv/peel';
 export type { CommandLine, ShellTarget } from './argv/types';
 export { EGRESS_HOSTS_COVERED, GUARDRAIL_RULES_COVERED } from './rules/covered';
 export {

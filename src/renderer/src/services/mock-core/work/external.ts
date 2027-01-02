@@ -160,7 +160,6 @@ export const externalHandlers: WorkHandlers = {
       fail('tasks.push_not_found');
     // The demo tracker takes a value the moment it is sent.
     settle(row, chosen);
-    if (heldPushes(row).length === 0) ctx.state.inbox.settle(row, held);
     ctx.kernel.change('inbox', null);
     const change = action === 'push' && edited ? fieldChange(work, edited.field, edited.value) : {};
     followChange(ctx, row, applyChange(work, row, { ...change, touched: true }));

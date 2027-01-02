@@ -267,6 +267,7 @@ const M1_TABLES: Record<string, readonly string[]> = {
   '20270102000100_integration_method_order': [],
   '20270102000200_engine_chat_modes': ['chat_mode_grants'],
   '20270102000300_code_plain_folders': [],
+  '20270102000500_inbox_settled': [],
   '20270102000800_model_defaults_ultra': [],
   '20270102000900_providers_resync': [],
   // `runtime_installs` is built again here.
@@ -306,7 +307,7 @@ describe('M1 schema', () => {
   it('registers the migrations through M10 and applies them in id order', () => {
     const ids = MIGRATIONS.map((m) => m.id).sort();
     expect(ids).toEqual(Object.keys(M1_TABLES).sort());
-    expect(ids).toHaveLength(93);
+    expect(ids).toHaveLength(94);
     expect(SCHEMA_HEAD).toBe('20270102010000_runtimes_vendor_clis');
     expect(t.db.conn.prepare('select id from schema_migrations order by id').pluck().all()).toEqual(
       ids,
@@ -378,6 +379,7 @@ describe('M1 schema', () => {
       'inbox_items_kind_read_at',
       'inbox_items_needs_you_key',
       'inbox_items_read_at_at',
+      'inbox_items_settled_at',
     ]);
   });
 

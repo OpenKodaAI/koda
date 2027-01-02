@@ -87,6 +87,7 @@ import { remoteLifetime } from './20270101000100_remote_lifetime';
 import { integrationMethodOrder } from './20270102000100_integration_method_order';
 import { engineChatModes } from './20270102000200_engine_chat_modes';
 import { codePlainFolders } from './20270102000300_code_plain_folders';
+import { inboxSettled } from './20270102000500_inbox_settled';
 import { modelDefaultsUltra } from './20270102000800_model_defaults_ultra';
 import { providersResync } from './20270102000900_providers_resync';
 import { runtimesVendorClis } from './20270102010000_runtimes_vendor_clis';
@@ -187,6 +188,7 @@ export const MIGRATIONS: readonly Migration[] = [
   integrationMethodOrder,
   engineChatModes,
   codePlainFolders,
+  inboxSettled,
   modelDefaultsUltra,
   providersResync,
   runtimesVendorClis,

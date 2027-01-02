@@ -1,6 +1,5 @@
 import type { InboxFilter, InboxItem } from '@koda/contracts/entities/inbox';
 import { INBOX_LATEST_DEFAULT, INBOX_LATEST_MAX } from '../inbox/limits';
-import { needsYou } from '../inbox/needs-you';
 import { inboxRows, isPending, type InboxRow } from '../inbox/rows';
 import { fail, optionalKey, result, str } from '../kernel';
 import { paginate } from './lists';
@@ -80,11 +79,21 @@ function counts(ctx: MockContext) {
   const of = (filter: InboxFilter) => unread.filter((row) => matches(row, filter)).length;
   return {
     all: unread.length,
-    needsYou: needsYou(ctx).length + unread.filter((row) => row.item.kind === 'review').length,
+    needsYou: of('needs-you'),
     mentions: of('mentions'),
     finished: of('finished'),
     failed: of('failed'),
   };
+}
+
+/** Takes the read items of the filter out of the inbox, unless one still waits (L25 §3.2). */
+function clear(input: Record<string, unknown>, ctx: MockContext) {
+  const read = inboxRows(ctx).filter(
+    (row) => awake(row) && row.item.read && row.key === undefined && matches(row, filterOf(input)),
+  );
+  for (const { item } of read) ctx.state.inbox.cleared.add(item.id);
+  const seq = read.length > 0 ? ctx.kernel.change('inbox', null) : ctx.kernel.head;
+  return result({ ok: true }, seq);
 }
 
 const once =
@@ -135,6 +144,7 @@ export const inboxHandlers: MockHandlers = {
       true,
     ),
   ),
+  'inbox.clear': once('inbox.clear', clear),
   'inbox.snooze': once('inbox.snooze', snooze),
   'inbox.unsnooze': once('inbox.unsnooze', (input, ctx) => {
     const { id } = known(ctx, str(input, 'id')).item;

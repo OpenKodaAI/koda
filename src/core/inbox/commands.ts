@@ -3,7 +3,8 @@ import type { InboxFilter } from '@koda/contracts/entities/inbox';
 import { KodaError, toIso } from '../kernel';
 import type { CommandResult } from '../db';
 import type { InboxContext } from './context';
-import { AWAKE, NOT_PENDING_DECISION, filterSql } from './rows';
+import { PENDING } from './resolve';
+import { AWAKE, LIVE, NOT_PENDING_DECISION, filterSql } from './rows';
 
 /** Inbox commands (L25 §3.2, §4.1, §5.5). Each commits one change-feed row set on topic `inbox`. */
 
@@ -30,7 +31,7 @@ export function markRead(
       ? `update inbox_items set read_at = @now
          where id = @id and read_at is null and ${NOT_PENDING_DECISION}`
       : `update inbox_items set read_at = null
-         where id = @id and read_at is not null and ${NO_UNREAD_TWIN}`;
+         where id = @id and read_at is not null and ${LIVE} and ${NO_UNREAD_TWIN}`;
     const stmt = tx.conn.prepare(sql);
     return [...new Set(ids)].filter((id) => stmt.run({ now, id }).changes > 0);
   }, ok);
@@ -44,6 +45,27 @@ export function markAllRead(ctx: InboxContext, filter: InboxFilter): CommandResu
         .prepare(
           `update inbox_items set read_at = @now
            where read_at is null and ${AWAKE} and ${filterSql(filter, ctx.projection())} and ${NOT_PENDING_DECISION}
+           returning id`,
+        )
+        .pluck()
+        .all({ now }) as string[],
+    ok,
+  );
+}
+
+/**
+ * `inbox.clear` (L25 §3.2): the read items of the filter leave the inbox. One that is read while its
+ * subject still waits for the person stays, because nothing else would say where that is.
+ */
+export function clearRead(ctx: InboxContext, filter: InboxFilter): CommandResult<{ ok: true }> {
+  const now = ctx.clock.now();
+  return ctx.mutate(
+    (tx) =>
+      tx.conn
+        .prepare(
+          `update inbox_items set settled_at = @now
+           where read_at is not null and ${AWAKE} and ${filterSql(filter, ctx.projection())}
+             and not ${PENDING}
            returning id`,
         )
         .pluck()
@@ -82,7 +104,9 @@ export function snooze(
         .get(id) as number | null | undefined;
       if (typeof expiry === 'number') at = Math.min(at, expiry);
       const changes = tx.conn
-        .prepare('update inbox_items set snoozed_until = ?, read_at = null where id = ?')
+        .prepare(
+          `update inbox_items set snoozed_until = ?, read_at = null where id = ? and ${LIVE}`,
+        )
         .run(at, id).changes;
       if (changes === 0) throw new KodaError('rpc.not_found', { detail: 'inbox item' });
       return [id];
@@ -101,8 +125,9 @@ export function snooze(
 export function unsnooze(ctx: InboxContext, id: string): CommandResult<{ ok: true }> {
   const now = ctx.clock.now();
   const result = ctx.mutate((tx) => {
-    const row = tx.conn.prepare('select snoozed_until from inbox_items where id = ?').get(id) as
-      { snoozed_until: number | null } | undefined;
+    const row = tx.conn
+      .prepare(`select snoozed_until from inbox_items where id = ? and ${LIVE}`)
+      .get(id) as { snoozed_until: number | null } | undefined;
     if (!row) throw new KodaError('rpc.not_found', { detail: 'inbox item' });
     if (row.snoozed_until === null || row.snoozed_until <= now) return [];
     tx.conn

@@ -79,14 +79,18 @@ const LAST_ANSWER = `exists (
         and later.status <> 'superseded'))`;
 
 export const INBOX_COLUMNS = `id, kind, variant, title_key, title_params, body_key, body_params,
-  body_text, detail, agent_id, coalesce_key, href, source, count, at, read_at, snoozed_until, message_id,
+  body_text, detail, agent_id, coalesce_key, href, source, count, at, read_at, snoozed_until,
+  settled_at, message_id,
   run_id, approval_id, task_id, resolved_option_id,
   (select reason from needs_you n where n.key = inbox_items.needs_you_key) as reason,
   case when variant = 'run-failed' then ${LAST_ANSWER} else 0 end as last_answer,
   (select runtime from runs where runs.id = inbox_items.run_id) as runtime`;
 
-/** Visible in lists and counts: not snoozed now (a woken item keeps its past `snoozed_until`). */
-export const AWAKE = '(snoozed_until is null or snoozed_until <= @now)';
+/** What it is about is not over (L25 §4.1). A settled item is in no list and no count. */
+export const LIVE = 'settled_at is null';
+
+/** Visible in lists and counts: live, and not snoozed now (a woken item keeps its past time). */
+export const AWAKE = `(${LIVE} and (snoozed_until is null or snoozed_until <= @now))`;
 
 /**
  * A `decision` still waiting on the user cannot be marked read (L25 §4.1). The needs-you projection

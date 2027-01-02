@@ -14,7 +14,7 @@ import {
 import { createEventCursors, type Db } from '../../db';
 import { workFactsOf } from './m7-inbox-facts';
 import { mentionFacts } from './m11-mentions';
-import { startSubject } from './m9-session-runs';
+import { askedOf, type AskedRow } from './approval-words';
 import type { Kernel } from './types';
 
 /**
@@ -48,18 +48,14 @@ interface RunRow {
   error_params: string | null;
 }
 
-interface ApprovalRow {
+interface ApprovalRow extends AskedRow {
   id: string;
-  kind: string;
   state: ApprovalSnapshot['state'];
   run_id: string | null;
   agent_id: string | null;
   conversation_id: string | null;
   message_id: string | null;
-  tool_name: string | null;
-  target: string | null;
   blocking: number;
-  subject_ref: string | null;
   requested_at: number;
   expires_at: number | null;
 }
@@ -73,7 +69,7 @@ const RUN_SELECT = `select id, agent_id, conversation_id, status, resume_to, hol
 
 const APPROVAL_SELECT = `select a.id, a.kind, a.state, a.run_id, a.agent_id,
   coalesce(a.conversation_id, r.conversation_id) as conversation_id, a.message_id, a.tool_name,
-  a.target, a.blocking, a.subject_ref, a.requested_at, a.expires_at
+  a.target, a.blocking, a.subject_ref, a.classes, a.details, a.requested_at, a.expires_at
   from approvals a left join runs r on r.id = a.run_id`;
 
 /** The texts of the kinds of a take-over (L23 §5.8). No other key gets into a title. */
@@ -114,21 +110,6 @@ function runOf(row: RunRow): RunSnapshot {
   };
 }
 
-const TEAM_ABOUT = {
-  agent_create: 'agents',
-  channel_create: 'channel',
-  channel_invite: 'invite',
-} as const;
-
-/** The name of these tools says nothing to a person: the site does, or what it is about. */
-function aboutOf(row: ApprovalRow): Pick<ApprovalSnapshot, 'about' | 'title'> {
-  if (row.tool_name === 'browser_fill_secret' && row.target)
-    return { about: 'fill', title: row.target };
-  const starts = row.tool_name === 'computer' && row.subject_ref?.startsWith(startSubject(''));
-  const about = starts ? 'screen' : TEAM_ABOUT[row.tool_name as keyof typeof TEAM_ABOUT];
-  return { ...(about ? { about } : {}), title: row.tool_name ?? row.target ?? '' };
-}
-
 function approvalOf(row: ApprovalRow): ApprovalSnapshot {
   return {
     id: row.id,
@@ -138,7 +119,7 @@ function approvalOf(row: ApprovalRow): ApprovalSnapshot {
     agentId: row.agent_id,
     conversationId: row.conversation_id,
     messageId: row.message_id,
-    ...aboutOf(row),
+    ...askedOf(row),
     blocking: row.blocking === 1,
     requestedAt: row.requested_at,
     expiresAt: row.expires_at,
@@ -154,6 +135,17 @@ export function inboxSourcesOf(db: Db, more: InboxPorts = {}): InboxSources {
   );
   const standalone = db.conn.prepare(
     `${APPROVAL_SELECT} where a.state = 'pending' and (a.blocking = 0 or a.run_id is null)
+     order by a.requested_at, a.id`,
+  );
+  const PLACE = 'coalesce(a.conversation_id, r.conversation_id)';
+  const sameAsks = db.conn.prepare(
+    `${APPROVAL_SELECT} where a.state = 'pending'
+       and (a.id = @id or (${PLACE} = @conversationId and a.agent_id is @agentId))
+     order by a.requested_at, a.id`,
+  );
+  const openAsks = db.conn.prepare(
+    `${APPROVAL_SELECT} where a.state = 'pending' and (a.blocking = 0 or a.run_id is null
+       or r.status not in ('completed', 'failed', 'cancelled'))
      order by a.requested_at, a.id`,
   );
   const candidates = db.conn.prepare(
@@ -185,6 +177,9 @@ export function inboxSourcesOf(db: Db, more: InboxPorts = {}): InboxSources {
     },
     pendingBlocking: (runId) => (blocking.all(runId) as ApprovalRow[]).map(approvalOf),
     pendingStandalone: () => (standalone.all() as ApprovalRow[]).map(approvalOf),
+    pendingAsks: ({ id, conversationId, agentId }) =>
+      (sameAsks.all({ id, conversationId, agentId }) as ApprovalRow[]).map(approvalOf),
+    openAsks: () => (openAsks.all() as ApprovalRow[]).map(approvalOf),
     candidateRuns: () => (candidates.all() as RunRow[]).map(runOf),
     agentName: (id) => agent.get(id) as string | undefined,
     mentions: mentionFacts(db),

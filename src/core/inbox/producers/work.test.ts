@@ -161,8 +161,7 @@ describe('held pushes', () => {
     expect(rows()).toHaveLength(1);
     settle(3, 'pushed');
     expect(rows()).toEqual([]);
-    expect(unread()).toEqual([]);
-    expect(actionsOf(items()[0])).toEqual(['open']);
+    expect(items()).toEqual([]);
   });
 
   it('L25 AC 33: a held push that turns into a conflict clears the row and the item', () => {
@@ -170,7 +169,7 @@ describe('held pushes', () => {
     expect(rows()).toHaveLength(1);
     settle(1, 'replaced');
     expect(rows()).toEqual([]);
-    expect(items()).toMatchObject([{ read: true, variant: 'task-push' }]);
+    expect(items()).toEqual([]);
     expect(t.db.conn.prepare('select resolved_option_id from inbox_items').pluck().get()).toBe(
       'closed',
     );
@@ -295,7 +294,7 @@ describe('tasks', () => {
 });
 
 describe('what closes an item', () => {
-  it('L25 AC 34: confirming or rejecting a pending rule reads its item', () => {
+  it('L25 AC 34: confirming or rejecting a pending rule settles its item', () => {
     const rule = { ruleId: RULE, agentId: AGENT, effect: 'allow', source: 'approval' };
     for (const event of ['rule.updated', 'rule.deleted']) {
       sources.rules.set(RULE, AGENT);
@@ -308,10 +307,10 @@ describe('what closes an item', () => {
       record(event, rule);
       expect(unread()).toEqual([]);
     }
-    expect(items()).toHaveLength(2);
+    expect(items()).toEqual([]);
   });
 
-  it('L25 AC 34: resuming an interrupted run reads its item', () => {
+  it('L25 AC 34: resuming an interrupted run settles its item', () => {
     run(RUN, { status: 'interrupted' });
     record('run.interrupted', {
       runId: RUN,
@@ -323,7 +322,7 @@ describe('what closes an item', () => {
     expect(actionsOf(items()[0])).toEqual(['resume', 'stop']);
     run(RUN, { status: 'running' });
     record('run.started', { runId: RUN, sessionId: nid('ses', 1), trigger: 'user' });
-    expect(items()).toMatchObject([{ variant: 'interrupted', read: true }]);
+    expect(items()).toEqual([]);
     expect(rows()).toEqual([]);
   });
 });

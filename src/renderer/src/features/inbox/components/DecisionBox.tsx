@@ -49,7 +49,8 @@ export function DecisionBox({ item }: DecisionBoxProps) {
     option === 'always-allow' && hostId
       ? t('decision.option.always-allow-host', { host: hostName(hostId) })
       : t(`decision.option.${option}`);
-  const chosen = entry?.value.optionId ?? resolvedOptionId;
+  // The item leaves the inbox with the answer, so the request says what was chosen elsewhere.
+  const chosen = entry?.value.optionId ?? resolvedOptionId ?? approval.data?.answer;
   if (chosen)
     return (
       <DecisionAnswered
@@ -57,6 +58,13 @@ export function DecisionBox({ item }: DecisionBoxProps) {
         label={label(chosen)}
         onUndo={entry?.phase === 'held' ? () => undoHeldAnswer(approvalId) : undefined}
       />
+    );
+
+  if (approval.data && approval.data.state !== 'pending')
+    return (
+      <p role="status" className="rounded-lg bg-surface px-4 py-3 text-sm text-fg-secondary">
+        {t('decision.over')}
+      </p>
     );
 
   const card = approval.data ? toApprovalCard(approval.data, translateMessage) : undefined;
