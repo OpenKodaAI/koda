@@ -62,6 +62,7 @@ function fixture(t: MigratedTestDb) {
   };
   return {
     d,
+    all,
     chat,
     vector,
     audio,
@@ -88,6 +89,20 @@ it('distinguishes the default key type from local and absent connections', ({ on
   expect(h.usesVault('missing')).toBe(false);
 });
 
+it('L14 §5.5: takes a model that its vendor ends soon only when there is no other', ({
+  onTestFinished,
+}) => {
+  const t = migratedTestDb();
+  onTestFinished(() => t.close());
+  const h = fixture(t);
+  h.chat.enabled = false;
+  const next = model({ id: PRV + ':next', slug: 'next', profile: { ...h.audio.profile } });
+  h.audio.profile = { ...h.audio.profile, deprecated: true };
+  expect(h.voice.paths(agentId).transcription).toBe(h.audio.id);
+  h.all.push(next);
+  expect(h.voice.paths(agentId).transcription).toBe(next.id);
+  expect(h.voice.transcribers()).toEqual([h.audio.id, next.id]);
+});
 it('L14 AC 8: keeps the verified destination across a route change and a budget hold', async ({
   onTestFinished,
 }) => {

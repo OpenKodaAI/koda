@@ -245,6 +245,8 @@ them; the Koda overrides file (§2.4) is where verified values for `nativeCompac
 `contextEditing`, `nativeToolSearch`, `tokenCountEndpoint`, `webSearch` and the computer-use fields
 are maintained. A model whose `kind` is not `chat` never appears in `ModelSelect`; L11/L13 list
 `embedding` models and L14 lists `transcription`/`speech` models through `providers.models({ kind })`.
+Such a model has no switch on any screen, so it reads as `enabled` while its connection lists it: L11 and
+L14 ask for it in their own place, with the consent and the estimate that are theirs (R5939).
 There is no separate `nativeComputerTool` flag (L08 §11): `computerUse` plus `computerUseTool` carry
 it.
 
@@ -617,7 +619,8 @@ connections, and once at the first start after an update that reads more from a 
    Background syncs (catalogue refresh, every 24 h) run per connection, so one slow server holds
    back no other.
 2. For each listed slug, find the catalogue entry by `catalogue_provider/slug`, then by known alias
-   (overrides file). Found → `profile_source = catalogue`; not found → `inferred` profile: text in
+   (overrides file). An entry of the overrides file that states its `kind` counts as one too, for the
+   models that models.dev lacks (OpenAI's `gpt-transcribe`, R5939). Found → `profile_source = catalogue`; not found → `inferred` profile: text in
    and out, `tools = true` only if the listing says so, `contextWindow` and `maxOutput` from the
    listing or 8,192 and 4,096, the levels of §5.6 that the listing states, price unknown. Anthropic's
    list states the limits and the levels of every model (`max_input_tokens`, `max_tokens`,

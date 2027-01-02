@@ -53,6 +53,33 @@
     "mistral/codestral-2508": {
       "code": true
     },
+    "openai/gpt-transcribe": {
+      "name": "GPT Transcribe",
+      "kind": "transcription",
+      "input": ["audio"],
+      "output": ["text"]
+    },
+    "openai/gpt-4o-transcribe": {
+      "name": "GPT-4o Transcribe",
+      "kind": "transcription",
+      "input": ["audio"],
+      "output": ["text"],
+      "deprecated": true
+    },
+    "openai/gpt-4o-mini-transcribe": {
+      "name": "GPT-4o mini Transcribe",
+      "kind": "transcription",
+      "input": ["audio"],
+      "output": ["text"],
+      "deprecated": true
+    },
+    "openai/whisper-1": {
+      "name": "Whisper",
+      "kind": "transcription",
+      "input": ["audio"],
+      "output": ["text"],
+      "deprecated": true
+    },
     "openai/text-embedding-3-small": {
       "embedding": {
         "dimensions": 1536,

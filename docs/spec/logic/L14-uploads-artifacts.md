@@ -497,8 +497,8 @@ Blob reads recheck the live owner after RPC scope checks. An agent can use only 
 scope, including its conversations and applicable skills. A deleted conversation confers no read.
 
 Prefer the active agent's connected native chat model when it accepts audio input. Otherwise
-select the first connected, enabled and available specialist with an installed adapter in
-directory order. Apply the same filters to speech. Recheck selection at dispatch, including
+select the first connected and available specialist with an installed adapter in directory order,
+and one that its vendor ends soon only when there is no other. A specialist has no switch (L04 §2.6). Apply the same filters to speech. Recheck selection at dispatch, including
 the kill switch and applicable period budgets, and cancel in-flight calls on engagement.
 The simulator uses the active agent's model for both dictation and knowledge intake,
 including files claimed during agent creation. Synthetic specialist profiles stand in
@@ -508,7 +508,7 @@ Audio input alone cannot enable speech (R501).
 - **Dictation** (composer mic): available when `voice.capabilities.dictation` is true, i.e. the
   speech model of this computer is there (§5.5.1), or a
   connected provider offers a transcription model (L04 profile kind `transcription`; with the
-  catalogue of 2 January 2027 only Mistral's Voxtral, R5937) or the active agent's model accepts
+  catalogue of 2 January 2027 Mistral's Voxtral and OpenAI's `gpt-transcribe`, R5937, R5939) or the active agent's model accepts
   audio input (then a one-shot transcription call is made to that model). The Core identifies
   audio-only WebM by its track types after checking the EBML header. The renderer records with
   `MediaRecorder` (Opus/WebM, mono), shows the recording bar, uploads on stop, and

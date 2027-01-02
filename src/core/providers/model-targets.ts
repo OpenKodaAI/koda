@@ -5,7 +5,7 @@ import type { ProvidersContext } from './context';
 import type { CredentialSelection } from './ports';
 import { connectionOf, credentialOf, sourceOf } from './net-adapter';
 import { targetOf } from './sync';
-import { profileOf } from './views';
+import { isOn, profileOf } from './views';
 
 /**
  * provider-net's `ModelTargets` (M2 breakdown §3 D, one-shot gateway): a model id resolved to its
@@ -20,7 +20,7 @@ export function createModelTargets(
     target(modelId, credentialId): ModelTarget {
       const row = ctx.store.model(modelId);
       if (!row) throw new KodaError('provider.model_not_found');
-      if (row.enabled !== 1 || row.available !== 1) throw new KodaError('model.unavailable');
+      if (!isOn(row) || row.available !== 1) throw new KodaError('model.unavailable');
       const conn = requireConnection(ctx, row.connection_id);
       if (conn.enabled !== 1) throw new KodaError('model.unavailable');
       const base = targetOf(ctx, conn);

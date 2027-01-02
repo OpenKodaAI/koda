@@ -71,6 +71,23 @@ const rows = (connectionId: string) =>
   }[];
 
 describe('model sync (L04 §5.4)', () => {
+  it('L04 §5.4: a model that hears, speaks or embeds is on without a switch, a chat model is not', async () => {
+    const kinds = ['transcription', 'speech', 'embedding'] as const;
+    for (const kind of kinds) catalogue.entries[`openai/${kind}`] = { ...known(kind), kind };
+    const id = await connected([...kinds, 'gpt-unknown']);
+    for (const kind of kinds)
+      expect(f().models({ kind, enabledOnly: true }, LOCAL)).toMatchObject([
+        { id: `${id}:${kind}`, kind, enabled: true },
+      ]);
+    expect(f().models({ kind: 'chat' }, LOCAL)).toMatchObject([
+      { slug: 'gpt-unknown', enabled: false },
+    ]);
+    for (const slug of [...kinds, 'gpt-unknown'])
+      expect(h.providers.directory.model(`${id}:${slug}`)?.enabled).toBe(slug !== 'gpt-unknown');
+    expect(h.providers.targets.target(`${id}:transcription`)).toMatchObject({ slug: kinds[0] });
+    expect(() => h.providers.targets.target(`${id}:gpt-unknown`)).toThrow('model.unavailable');
+  });
+
   it('L04 AC 4: 3 known and 1 unknown slug give 3 catalogue and 1 inferred profile; a repeat changes nothing', async () => {
     const synced: unknown[] = [];
     h.bus.on('provider.models_synced', (e) => synced.push(e));

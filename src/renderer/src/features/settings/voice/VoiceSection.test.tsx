@@ -44,7 +44,7 @@ describe('L14 §5.5: dictation in the settings', () => {
     await show();
     const way = await row('dictationWith');
     expect(way.getByText(/^Nothing yet, so the microphone/)).toBeInTheDocument();
-    expect(way.getByText(/These have one: Mistral\./)).toBeInTheDocument();
+    expect(way.getByText(/These have one: Mistral, OpenAI\./)).toBeInTheDocument();
     expect(way.getByRole('link', { name: 'Connect a provider' })).toHaveAttribute(
       'href',
       '/providers',

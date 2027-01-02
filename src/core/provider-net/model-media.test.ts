@@ -11,8 +11,10 @@ afterEach(async () => {
   await server.close();
 });
 
-function fixture(kind: ModelTarget['profile']['kind']) {
-  const slug = kind === 'transcription' ? 'whisper-1' : 'fake-' + kind;
+function fixture(
+  kind: ModelTarget['profile']['kind'],
+  slug = kind === 'transcription' ? 'whisper-1' : 'fake-' + kind,
+) {
   const conn = connection('openai');
   const modelId = conn.id + ':' + slug;
   const target: ModelTarget = {
@@ -92,6 +94,16 @@ it('L04 §5.10: keeps interrupted media usage unknown only after a possible char
   expect(server.requests).toHaveLength(3);
   expect(recorded.map((row) => row.usage)).toEqual([null, {}, null, {}]);
   expect([reset, rejected, malformed, refused]).toEqual([true, false, true, false]);
+});
+
+it('L14 §5.5: sends the language to gpt-transcribe in the list that it takes', async () => {
+  const { modelId, media } = fixture('transcription', 'gpt-transcribe');
+  server.script('POST', '/v1/audio/transcriptions', { status: 200, json: { text: 'ola' } });
+  const audio = new Uint8Array(1);
+  await media.transcribe({ modelId, audio, mime: 'audio/webm', language: 'pt-BR' });
+  const body = server.requests[0]?.body;
+  expect(body).toMatch(/name="languages\[\]"\r\n\r\npt\r\n/);
+  expect(body).not.toMatch(/name="language"/);
 });
 
 it('L14 AC 8: transcribes only audio bytes over the metered multipart transport', async () => {

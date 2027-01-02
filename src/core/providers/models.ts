@@ -5,7 +5,7 @@ import type { CommandResult } from '../db';
 import { KodaError } from '../kernel';
 import { providersChange, type ProvidersContext } from './context';
 import { statusOf } from './status';
-import { modelView, profileOf } from './views';
+import { isOn, modelView, profileOf } from './views';
 
 /** `providers.models` and `providers.setModelEnabled` (L04 §3, §2.3). */
 
@@ -30,9 +30,7 @@ export function listModels(ctx: ProvidersContext, input: ModelsInput): ModelView
   );
   return rows
     .filter((r) => profileOf(r).kind === input.kind)
-    .filter(
-      (r) => !input.enabledOnly || (r.enabled === 1 && enabledConnections.has(r.connection_id)),
-    )
+    .filter((r) => !input.enabledOnly || (isOn(r) && enabledConnections.has(r.connection_id)))
     .map((r) => modelView(ctx, r));
 }
 

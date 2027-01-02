@@ -37,6 +37,13 @@ export function profileOf(row: ModelRow): ModelProfile {
   return parsed.success ? parsed.data : inferredProfile({ slug: row.slug });
 }
 
+/**
+ * The switch of a model is for the pickers, and they list chat models. A model that hears, speaks or
+ * embeds has a switch on no screen, so it is on while its connection lists it. What uses such a model
+ * asks for it in its own place (L04 §5.4, R5939).
+ */
+export const isOn = (row: ModelRow) => row.enabled === 1 || profileOf(row).kind !== 'chat';
+
 type Capability = (typeof MODEL_CAPABILITIES)[number];
 
 export function modelView(ctx: ProvidersContext, row: ModelRow): ModelView {
@@ -62,7 +69,7 @@ export function modelView(ctx: ProvidersContext, row: ModelRow): ModelView {
     inputPricePerMTok: price(rule?.rule.base.input),
     outputPricePerMTok: price(rule?.rule.base.output),
     capabilities: caps,
-    enabled: row.enabled === 1,
+    enabled: isOn(row),
     tier: profile.tier,
     ...(profile.description ? { description: profile.description } : {}),
     efforts: profile.efforts,
