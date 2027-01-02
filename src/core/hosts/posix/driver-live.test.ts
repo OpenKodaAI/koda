@@ -156,11 +156,11 @@ onPosix('a login that prints', () => {
 
 onPosix('a terminal of a system without `/proc`', () => {
   /** A program that ignores every request, under its supervisor and in a terminal of its own. */
-  async function deaf(name: string, first = '') {
+  async function deaf(name: string, first = '', change = (script: string) => script) {
     const [stamp, identity] = [join(t.host.home, name), join(t.host.home, `${name}.pid`)];
     writeFileSync(stamp, '');
     // As on macOS, which only knows by its terminal what belongs together.
-    const supervisor = TERMINAL_SUPERVISOR.replaceAll('/proc/', '/none/');
+    const supervisor = change(TERMINAL_SUPERVISOR.replaceAll('/proc/', '/none/'));
     const program = `trap '' HUP TERM INT; echo $$; ${first} while :; do sleep 1; done`;
     const terminal = spawnPty(
       '/bin/sh',
@@ -183,6 +183,18 @@ onPosix('a terminal of a system without `/proc`', () => {
     terminal.kill('SIGKILL');
     rmSync(stamp);
     // It is asked for two seconds before it is ended, and each look at the table costs macOS more.
+    await expect.poll(() => gone(pid), { timeout: 45_000, interval: 200 }).toBe(true);
+  }, 90_000);
+
+  it('R5243: ends it also when the terminal goes before its watchdog knows who it is itself', async () => {
+    await host();
+    const asks = `sh -c 'echo "$PPID"'`;
+    expect(TERMINAL_SUPERVISOR).toContain(asks);
+    const { stamp, terminal, pid } = await deaf('stamp', '', (script) =>
+      script.replace(asks, `sh -c 'sleep 1; echo "$PPID"'`),
+    );
+    terminal.kill('SIGKILL');
+    rmSync(stamp);
     await expect.poll(() => gone(pid), { timeout: 45_000, interval: 200 }).toBe(true);
   }, 90_000);
 

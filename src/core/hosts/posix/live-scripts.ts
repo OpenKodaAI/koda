@@ -114,8 +114,9 @@ finish() {
 }
 (
   trap ':' HUP INT QUIT TERM TSTP
-  # Without \`exec\` the shell of macOS puts one more between, and this one would end itself.
-  k_me=$(exec sh -c 'echo "$PPID"')
+  # Without \`exec\` the shell of macOS puts one more between, and this one would end itself. So it
+  # would without an answer: the terminal can go right now, and its hangup must not stop the question.
+  k_me=$(trap '' HUP INT QUIT TERM TSTP; exec sh -c 'echo "$PPID"')
   touch -r "$k_stamp" "$k_stamp.seen"
   k_silent=0
   while :; do

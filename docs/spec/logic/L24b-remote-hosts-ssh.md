@@ -1373,7 +1373,9 @@ them does otherwise. `dd` of Ubuntu 26.04 cuts its output at its end, so it gets
 (R5241). The shell of macOS (bash 3.2) breaks when the channel its script comes from is copied with
 `<&0`, so it is put aside with `>&0` (R5242), and its `ps -t` names nobody once a terminal is gone, so
 the watchdog of a terminal remembers the groups in it (R5243). The system gives the name of a terminal that is
-gone to the next one, so what `ps` says about a name counts only while the shell that asks is on that terminal. `chmod` of macOS takes a `--` after the
+gone to the next one, so what `ps` says about a name counts only while the shell that asks is on that terminal.
+The watchdog also asks who it is itself with the hangup ignored: a terminal that goes during that
+question would leave it without an answer, and it would end itself before the programs. `chmod` of macOS takes a `--` after the
 mode for a file (R5247). `sha256sum` marks a name with a line break only in the version of GNU, so the
 list of changed files (L09 §5.15) writes such names itself (R5246).
 
