@@ -75,6 +75,9 @@ export const IMPORT_RULES = {
   'tools.trashRetentionDays': 'keep',
   'memory.consolidation': 'keep',
   'memory.embeddingDownloadAccepted': 'reset',
+  // It can name a provider, and sends recordings there.
+  'voice.dictationWith': 'reset',
+  'voice.dictationLanguage': 'keep',
   'automations.maxRunsPerHour': 'keep',
   'automations.autoPauseAfter': 'keep',
   'automations.webhookBaseUrl': 'reset',

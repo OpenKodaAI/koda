@@ -58,6 +58,8 @@ export function buildPermissions(
       k.feed.append(tx, [
         { topic: 'app', entityId: null, op: 'invalidate' },
         { topic: 'computer', entityId: null, op: 'invalidate' },
+        // The page of the voice shows the microphone too (L14 §5.5.2).
+        { topic: 'voice', entityId: null, op: 'invalidate' },
       ]),
     );
   }

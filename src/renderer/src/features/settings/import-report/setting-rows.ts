@@ -17,6 +17,7 @@ export const SETTING_ROWS: Readonly<Record<string, string>> = {
   'runtimes.acpGeneric': 'agentClis',
   'labs.mcpApps': 'mcpApps',
   'memory.embeddingDownloadAccepted': 'localSearch',
+  'voice.dictationWith': 'dictationWith',
   'automations.webhookBaseUrl': 'webhookBaseUrl',
   'automations.webhookPort': 'webhookPort',
   'automations.relayWebhooks': 'relayWebhooks',

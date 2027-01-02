@@ -1492,7 +1492,7 @@ Measure wall time to first reply and process CPU separately.
 | Copy link                    | `koda://chat/<cnv>?message=<msg>` (§5.18).                                                                                                                              |
 | Export (`/export`)           | Markdown of the current branch; the dialog warns that transcripts can contain pasted secrets (L03).                                                                     |
 | Bring in (`@` outside agent) | `member.joined` + `agent-joined` notice before the run; routing L19.                                                                                                    |
-| Read aloud                   | message `⋯` action on agent messages; calls L14's `voice.speak`, shown only when a `speech` model is available; nothing is stored in the log.                           |
+| Read aloud                   | message `⋯` action: L14's `voice.speak` adds an `audio` block; without a `speech` model a voice of the system reads, and the log keeps nothing.                         |
 
 Until L25 indexes `message` documents, a case-insensitive scan of the text blocks serves
 `messages.search` with the same order and paging.

@@ -202,6 +202,53 @@
     "changed": "O provedor ou a indexação mudou. Confira os ajustes atuais antes de tentar novamente.",
     "rejected": "Essa alteração falhou. Confira as configurações e tente novamente."
   },
+  "voice": {
+    "about": "Aperte o microfone de uma mensagem e fale. As palavras entram na mensagem, e você envia.",
+    "auto": "Automático",
+    "autoHint": "Este computador quando o modelo está aqui, senão um provedor conectado",
+    "local": "Este computador",
+    "localHint": "Grátis, e as gravações nunca saem dele",
+    "gone": "Um modelo que não está mais conectado",
+    "now": "Em uso agora: {{way}}",
+    "nothing": "Nada ainda, então o microfone não consegue escrever o que você diz",
+    "noProvider": "Nenhum provedor conectado tem um modelo de voz. Quem tem: {{brands}}.",
+    "connect": "Conectar um provedor",
+    "notSaved": "Não foi salvo. Tente de novo.",
+    "model": "{{name}}, {{size}}, de {{host}}. Suas gravações nunca saem deste computador.",
+    "modelUnsupported": "O modelo não roda em um Mac com processador Intel.",
+    "modelReady": "Pronto",
+    "modelDownload": "Baixar ({{size}})",
+    "removeTitle": "Remover o modelo de voz?",
+    "removeText": "Libera {{size}}. Para ditar neste computador de novo, você baixa o modelo outra vez.",
+    "languageAuto": "Automático",
+    "microphone": {
+      "granted": "Permitido",
+      "not-determined": "O sistema pergunta quando você ditar pela primeira vez.",
+      "ask": "Perguntar agora",
+      "denied": {
+        "mac": "Não permitido. Ative o Koda em Privacidade e Segurança, Microfone, e abra o Koda de novo.",
+        "win": "Não permitido. Ative o acesso ao microfone para apps de desktop.",
+        "linux": "Não permitido pelo sistema."
+      },
+      "restricted": "Sua organização não permite o microfone neste computador.",
+      "unknown": "O Koda não consegue ler isso do sistema. Teste o ditado abaixo para descobrir.",
+      "unsupported": "Este sistema não pergunta. Teste o ditado abaixo para descobrir.",
+      "browser": "O navegador pergunta quando você ditar pela primeira vez.",
+      "open": {
+        "mac": "Abrir Ajustes do Sistema",
+        "win": "Abrir configurações do Windows"
+      },
+      "failed": "Não deu certo. Tente de novo."
+    },
+    "tryHint": "Aperte o microfone e diga alguma coisa",
+    "readBySystem": "{{voice}}, uma voz deste sistema. Ela lê neste aparelho.",
+    "readByNothing": "Nada ainda",
+    "readBetter": "Para uma voz mais natural, conecte um provedor que tenha uma: {{brands}}.",
+    "readMissing": "Este sistema não tem uma voz que funcione sem internet. Provedores com vozes: {{brands}}.",
+    "sample": "É assim que o Koda lê suas mensagens em voz alta.",
+    "playSample": "Ouvir",
+    "stopSample": "Parar"
+  },
   "legacy": {
     "apply": "Aplicar",
     "applyKey": "Aplicar {{label}}",
@@ -242,6 +289,7 @@
     "notifications": "Notificações",
     "shortcuts": "Atalhos",
     "providers": "Provedores",
+    "voice": "Voz",
     "integrations": "Integrações",
     "git": "Git",
     "privacy": "Privacidade e dados",
@@ -312,6 +360,8 @@
     "securityLog": "Registro de segurança",
     "trustedFolders": "Pastas confiáveis",
     "providerNetwork": "Chamadas aos provedores",
+    "dictation": "Ditado",
+    "readAloud": "Leitura em voz alta",
     "hostTimes": "Limites de tempo dos hosts",
     "browserLimits": "Limites do navegador",
     "screenLimits": "Limites neste computador",
@@ -464,6 +514,30 @@
     },
     "providersList": {
       "label": "Provedores conectados"
+    },
+    "dictationWith": {
+      "label": "Transformar fala em texto com",
+      "description": "O que escuta quando você aperta o microfone de uma mensagem. Gravações que você anexa vão para um provedor."
+    },
+    "speechModel": {
+      "label": "Modelo de voz deste computador",
+      "description": "Entende fala neste computador, sem conta e sem internet."
+    },
+    "dictationLanguage": {
+      "label": "Idioma que você fala",
+      "description": "O automático descobre o idioma de cada gravação. Escolha um quando ele errar frases curtas."
+    },
+    "microphone": {
+      "label": "Microfone",
+      "description": "Se o sistema deixa o Koda usar o microfone."
+    },
+    "tryDictation": {
+      "label": "Testar o ditado",
+      "description": "Fale e veja o que o Koda entendeu. Nada é enviado a um agente."
+    },
+    "readAloudWith": {
+      "label": "Ler mensagens em voz alta com",
+      "description": "A voz de “Ler em voz alta” no menu de uma mensagem."
     },
     "mcpApps": {
       "label": "Apps MCP (Labs)",

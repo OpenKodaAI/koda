@@ -19,6 +19,7 @@ export type SettingsSectionId =
   | 'remote'
   | 'hosts'
   | 'git'
+  | 'voice'
   | 'labs'
   | 'privacy'
   | 'about';
@@ -35,7 +36,7 @@ export const settingsPages = [
   { id: 'agents', sections: ['agents', 'memory', 'automations'] },
   { id: 'safety', sections: ['safety'] },
   { id: 'computer', sections: ['permissions', 'computer'] },
-  { id: 'providers', sections: ['providers', 'labs'] },
+  { id: 'providers', sections: ['providers', 'voice', 'labs'] },
   { id: 'integrations', sections: ['integrations', 'git', 'tasks'] },
   { id: 'devices', sections: ['hosts', 'remote'] },
   { id: 'privacy', sections: ['privacy'] },
@@ -133,6 +134,14 @@ export const settingsIndex: SettingEntry[] = [
     'testTimeoutSeconds',
     'catalogueRefreshHours',
   ]),
+  ...rows('voice', 'dictation', [
+    'dictationWith',
+    'speechModel',
+    'dictationLanguage',
+    'microphone',
+    'tryDictation',
+  ]),
+  ...rows('voice', 'readAloud', ['readAloudWith']),
   ...rows('integrations', 'integrations', ['integrationsList', 'mcpApps']),
   ...rows('integrations', 'mcpRuntimes', ['mcpRuntimes']),
   ...rows('agents', 'runs', ['workspaceLead', 'everyoneListens', 'globalLimit', 'autoResume']),

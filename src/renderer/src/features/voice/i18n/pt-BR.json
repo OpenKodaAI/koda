@@ -1,0 +1,59 @@
+{
+  "button": {
+    "dictate": "Ditar",
+    "stop": "Parar ditado",
+    "unsupported": "Ditado indisponível neste dispositivo",
+    "downloading": "Ditar: o modelo de voz está em {{percent}}"
+  },
+  "bar": {
+    "recording": "Gravando",
+    "discard": "Descartar gravação"
+  },
+  "status": {
+    "request": "Aguardando o microfone…",
+    "transcribe": "Escrevendo o que você disse…",
+    "retry": "Tentar transcrever de novo",
+    "failed": "Não foi possível transcrever a gravação.",
+    "tooLong": "A gravação excede 25 MB. Tente uma gravação mais curta.",
+    "nothing": "O Koda não ouviu palavras. Tente de novo mais perto do microfone.",
+    "silent": "A gravação não tem som. Confira se o microfone certo está escolhido e se não está mudo.",
+    "none": "Nenhum microfone encontrado. Conecte um e tente de novo.",
+    "busy": "O microfone não abriu. Outro app pode estar usando: feche lá e tente de novo.",
+    "managed": "Sua organização não permite o microfone neste computador.",
+    "unknown": "Não foi possível gravar. Tente de novo.",
+    "refused": {
+      "mac": "O macOS não deixa o Koda usar o microfone. Ative o Koda em Privacidade e Segurança, Microfone, e abra o Koda de novo.",
+      "win": "O Windows não deixa apps de desktop usarem o microfone. Ative a permissão e tente de novo.",
+      "linux": "O sistema não deixa o Koda usar o microfone.",
+      "browser": "Este navegador não deixa o Koda usar o microfone. Permita para este site e tente de novo."
+    }
+  },
+  "openSettings": {
+    "mac": "Abrir Ajustes do Sistema",
+    "win": "Abrir configurações do Windows"
+  },
+  "setup": {
+    "title": "Fale em vez de digitar",
+    "intro": "O Koda precisa de um modelo que transforme fala em texto. Neste computador é grátis, não pede conta, e suas gravações nunca saem dele.",
+    "source": "Baixado uma vez, de {{host}}.",
+    "useComputer": "Usar neste computador ({{size}})",
+    "useProvider": "Usar um provedor",
+    "downloading": "A gravação começa assim que ele chegar. Você pode fechar isto e continuar.",
+    "ready": "O ditado está pronto.",
+    "start": "Começar a ditar",
+    "unsupported": "O modelo de voz não roda em um Mac com processador Intel. Conecte um provedor que tenha um.",
+    "atComputer": "O ditado ainda não foi configurado. No seu computador, abra Configurações, Provedores, Voz.",
+    "providerAtComputer": "O ditado precisa de um provedor com um modelo de voz. Conecte um no seu computador.",
+    "unknown": "Não foi possível ler como o ditado está configurado."
+  },
+  "model": {
+    "download": "Download do modelo de voz",
+    "progress": "{{received}} de {{total}}",
+    "commandFailed": "Não deu certo. Tente de novo.",
+    "problem": {
+      "network": "O download foi interrompido. O que já chegou fica guardado, e o Koda tenta de novo sozinho.",
+      "damaged": "Um arquivo chegou com defeito e foi apagado. Tente de novo.",
+      "no-space": "O disco está cheio. Libere espaço e tente de novo."
+    }
+  }
+}

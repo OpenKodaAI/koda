@@ -321,7 +321,8 @@ turn. Only a scripted model turn records model usage.
   bytes. Message ownership lasts until conversation deletion. Spoken output and transcripts
   require a selected simulated route and a corresponding local sample. Missing routes yield
   the typed, disabled state. Dictation measures canonical PCM WAV bytes from the file header.
-  Compressed audio requires the Core media worker. No audio is sent to a provider.
+  Compressed audio requires the Core media worker. No audio is sent to a provider. The speech model of
+  the computer downloads in steps and nothing is fetched, and the microphone is `unsupported`.
 - **Artifacts.** Scanning reads only the virtual agent output tree. Versions own their
   blobs. Renames and restores check current file identity and refuse conflicting writes.
   Opening or revealing validates a virtual file. Frame references are inert in a browser.

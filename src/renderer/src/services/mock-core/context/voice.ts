@@ -1,10 +1,12 @@
 import { MAX_AUDIO_BYTES, MAX_AUDIO_MS } from '@koda/contracts/lib/attachment-input';
 import type { MessageEntity } from '@koda/contracts/entities/message';
 import type { UploadRef } from '@koda/contracts/entities/uploads';
+import type { DictationRoute, VoiceSetup } from '@koda/contracts/entities/voice';
 import { sha256 } from '../../binary';
 import { fail, result } from '../kernel';
 import type { MockModel } from '../providers-state';
 import type { MockState } from '../state';
+import { MockSpeech } from './speech';
 import type { ContextHandlers } from './types';
 import type { MockContext } from '../handlers/types';
 
@@ -14,6 +16,7 @@ type Spoken = { bytes: Uint8Array; durationMs: number; waveform: number[] };
 export class MockVoice {
   readonly transcripts = new Map<string, string>();
   readonly readings = new Map<string, Spoken>();
+  readonly speech = new MockSpeech();
 }
 
 function ready(state: MockState, model: MockModel) {
@@ -43,17 +46,49 @@ export function transcriptionRoute(state: MockState, agentId?: string) {
   return route(state, 'transcription');
 }
 
+const providerOf = (model: MockModel) => ({
+  providerId: model.connectionId,
+  model: model.profile.slug,
+});
+const transcribers = (state: MockState) =>
+  state.providers.models.filter((m) => m.profile.kind === 'transcription' && ready(state, m));
+
+/** The way of the microphone, as the Core chooses it (L14 §5.5.1). */
+function dictation(state: MockState, agentId?: string): DictationRoute | undefined {
+  const choice = state.setting('voice.dictationWith');
+  const local = state.voice.speech.state === 'ready' ? ({ kind: 'local' } as const) : undefined;
+  if (choice === 'local') return local;
+  const model =
+    choice === 'auto'
+      ? !local && transcriptionRoute(state, agentId)
+      : transcribers(state).find((m) => m.id === choice);
+  return model ? { kind: 'provider', ...providerOf(model) } : local;
+}
+
+function setup(state: MockState): VoiceSetup {
+  return {
+    with: state.setting('voice.dictationWith') as VoiceSetup['with'],
+    language: state.setting('voice.dictationLanguage') as VoiceSetup['language'],
+    route: dictation(state) ?? null,
+    models: transcribers(state).map((m) => m.id),
+    local: state.voice.speech.view(),
+    speech: route(state, 'speech')?.id ?? null,
+  };
+}
+
 function capabilities(state: MockState, agentId?: string) {
   const model = transcriptionRoute(state, agentId),
     speech = !!route(state, 'speech');
+  const way = dictation(state, agentId);
   const needs: ('speech-model' | 'transcription-model')[] = [];
-  if (!model) needs.push('transcription-model');
+  if (!way) needs.push('transcription-model');
   if (!speech) needs.push('speech-model');
   return {
-    dictation: !!model,
+    dictation: !!way,
     speech,
+    ...(way ? { route: way } : {}),
     ...(needs.length ? { needs } : {}),
-    ...(model ? { via: { providerId: model.connectionId, model: model.profile.slug } } : {}),
+    ...(model ? { via: providerOf(model) } : {}),
   };
 }
 function transcribe(state: MockState, uploadId: string, agentId?: string) {
@@ -61,7 +96,7 @@ function transcribe(state: MockState, uploadId: string, agentId?: string) {
   if (!file.mime.startsWith('audio/') || !file.durationMs) fail('voice.unavailable');
   if (file.durationMs > MAX_AUDIO_MS || file.sizeBytes > MAX_AUDIO_BYTES) fail('voice.too_long');
   const text = state.voice.transcripts.get(file.blobId);
-  if (!text || !capabilities(state, agentId).dictation) fail('voice.unavailable');
+  if (text === undefined || !capabilities(state, agentId).dictation) fail('voice.unavailable');
   state.files.cancel(uploadId);
   return result({ text, durationMs: file.durationMs }, state.kernel.head);
 }
@@ -150,6 +185,7 @@ export function sendBody(
   return { blocks, extra };
 }
 export const voiceHandlers = {
+  'voice.setup': (_, { state }) => setup(state),
   'voice.capabilities': ({ agentId }, { state }) => capabilities(state, agentId),
   'voice.transcribe': ({ upload, agentId }, { state }) =>
     transcribe(state, upload.uploadId, agentId),

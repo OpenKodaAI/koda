@@ -1,8 +1,16 @@
 import { Upload } from 'lucide-react';
-import { useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type DragEvent,
+  type KeyboardEvent,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { Presence } from '@/design-system/motion';
 import { fieldBox, Textarea, toast } from '@/design-system/primitives';
+import { DictationStatus, RecordingBar, stopReading, useDictation } from '@/features/voice';
 import { useNarrowWindow } from '@/shared/hooks/use-window-width';
 import { cn } from '@/shared/lib/cn';
 import { platform } from '@/shared/lib/platform';
@@ -18,14 +26,12 @@ import {
   type Delivery,
 } from '../model';
 import { useChat } from '../chat-context';
-import { useChatUploads } from './use-chat-uploads';
+import { useChatUploads, useVoiceCapabilities } from './use-chat-uploads';
 import { ComposerAttachments } from './ComposerAttachments';
 import { ComposerMenu } from './ComposerMenu';
 import { ComposerToolbar } from './ComposerToolbar';
 import { McpDraft } from './McpDraft';
 import { MentionMirror } from './MentionMirror';
-import { useDictation } from './use-dictation';
-import { DictationStatus, RecordingBar } from './RecordingBar';
 import { ReplyingTo } from './ReplyingTo';
 import { useAtomicMentions } from './use-atomic-mentions';
 import { useChatCommands } from './use-chat-commands';
@@ -71,7 +77,9 @@ export function Composer({ onFocusPending }: ComposerProps) {
     const next = current ? current + ' ' + text : text;
     setText(next, next.length);
     requestAnimationFrame(() => input.current?.focus());
-  });
+  }, useVoiceCapabilities().agentId);
+  // A voice that reads a message of this conversation ends with it.
+  useEffect(() => stopReading, [id]);
   const canSend =
     !voice.busy &&
     !commands.pending &&

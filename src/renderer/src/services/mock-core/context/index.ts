@@ -9,6 +9,7 @@ import { knowledgeHandlers } from './knowledge';
 import { skillHandlers } from './skills';
 import { skillImportHandlers } from './skill-import';
 import { contextUsageHandlers } from './usage';
+import { speechHandlers } from './speech';
 import { voiceHandlers } from './voice';
 import { artifactHandlers } from './artifacts';
 import { agentTransferHandlers } from './agent-transfer';
@@ -23,6 +24,7 @@ const handlers = {
   ...skillImportHandlers,
   ...contextUsageHandlers,
   ...voiceHandlers,
+  ...speechHandlers,
   ...artifactHandlers,
   ...agentTransferHandlers,
   ...uploadHandlers,

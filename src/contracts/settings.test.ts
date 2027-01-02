@@ -137,6 +137,7 @@ describe('settings registry (L26 §5.1)', () => {
       'catalogue.networkRefresh',
       'runs.autoResume',
       'memory.embeddingDownloadAccepted',
+      'voice.dictationWith',
       'usage.retentionDays',
       'mcp.runtime.preferManaged',
       'automations.relayWebhooks',

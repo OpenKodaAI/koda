@@ -122,7 +122,7 @@ describe('L26 §5.14: the permissions of this computer', () => {
   it('tests a new grant, and tells every window', async () => {
     const t = service();
     expect(t.hostMessage({ type: 'os.permissionsChanged' })).toBe(true);
-    await expect.poll(() => t.topics).toEqual(['app', 'computer']);
+    await expect.poll(() => t.topics).toEqual(['app', 'computer', 'voice']);
     expect(t.tests).toEqual([true]);
     expect(t.hostMessage({ type: 'computer.displaysChanged' })).toBe(false);
   });

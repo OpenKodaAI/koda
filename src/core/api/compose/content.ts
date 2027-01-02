@@ -35,6 +35,7 @@ import type { Late } from './late';
 import type { M3Area } from './m3';
 import type { mediaPolicy } from './media-policy';
 import type { Kernel } from './types';
+import { buildVoice } from './voice';
 
 interface Deps {
   mcpApp?: ReturnType<typeof contentVisibility>['mcpApp'];
@@ -50,6 +51,7 @@ interface Deps {
   m3: M3Area;
   models: ReturnType<typeof mediaPolicy>;
   runs: Late<EngineRuns>;
+  guarded: Parameters<typeof buildVoice>[1]['guarded'];
 }
 
 function artifactAgents(
@@ -149,10 +151,12 @@ export function buildContent(k: Kernel, deps: Deps) {
   if (deps.arrive) visibility.arrive = deps.arrive;
   const untrusted = (text: string, source: string) =>
     wrapUntrusted(text, { id: randomBytes(8).toString('hex'), source, origin: null });
+  const voice = buildVoice(k, { dataDir, guarded: deps.guarded });
   const uploads = createUploads({
     ...resources,
     visibility,
     provider: models.voice,
+    dictation: voice.dictation,
     truncate: truncateToTokens,
     untrusted,
     ...audioWriter(() => runs.get().writer),
@@ -224,6 +228,7 @@ export function buildContent(k: Kernel, deps: Deps) {
     return (closing ??= Promise.allSettled([
       artifacts.stop().then(() => watching),
       uploads.close(),
+      voice.speech.close(),
     ]).then((results) => {
       if (results.some((result) => result.status === 'rejected'))
         logger.warn('content worker shutdown failed', {});
@@ -250,6 +255,7 @@ export function buildContent(k: Kernel, deps: Deps) {
     untrusted,
     async recover() {
       await uploads.recover();
+      await voice.speech.start({ resume: !k.config.safeMode });
       if (k.config.safeMode) return;
       offUnlock = secrets.vault.onUnlocked(resumeWatches);
       await secrets.rowMac.unlockLoad();

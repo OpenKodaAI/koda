@@ -25,6 +25,8 @@ export default defineConfig(({ command, mode }) => ({
           // The Core, forked by main as a utilityProcess (L01 §9) and run headless by Node.
           core: resolve(import.meta.dirname, 'src/core/host/electron-entry.ts'),
           'embedder-worker': resolve(import.meta.dirname, 'src/core/memory/embedder-worker.ts'),
+          // The speech model of this computer (L14 §5.5.1).
+          'speech-worker': resolve(import.meta.dirname, 'src/core/speech/worker.ts'),
           'storage-recount': resolve(import.meta.dirname, 'src/core/storage/storage-recount.ts'),
           'upload-worker': resolve(import.meta.dirname, 'src/core/uploads/worker.ts'),
           'upload-reconcile': resolve(import.meta.dirname, 'src/core/uploads/reconcile-worker.ts'),

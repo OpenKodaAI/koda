@@ -399,6 +399,33 @@ credential source by label. Retain only sanitized evidence.
   OS file grants, display protocol registration, image loading and cancellation
   across restart separately from injected chooser results.
 
+## Microphone and dictation
+
+Record these for macOS on Apple silicon, macOS on Intel, Windows 11 and Linux. The rules are in L14
+§5.5.1 and §5.5.2.
+
+- On a Mac where Koda never asked (`tccutil reset Microphone dev.koda.app`), open System Settings,
+  Privacy & Security, Microphone: Koda is not in the list. Press the microphone of a message. macOS
+  asks with the sentence of Koda, and the recording starts after "Allow" in the same press. Koda is in
+  the list now.
+- Reset again and refuse. Koda says that macOS does not let it, and "Open System Settings" opens the
+  page of the microphone. Turn Koda on there. macOS offers to quit Koda; after that, dictation works.
+- Update an unsigned build and dictate. macOS may ask again, because its signature changed. Record
+  what it did, and that no recording was silent without a word about it.
+- On Windows, turn off "Let desktop apps access your microphone" and dictate. The sentence names
+  Windows and its button opens that page. Turn it on and dictate without a restart.
+- Dictate without a microphone, with one that is muted in hardware, and while a call in another app
+  holds it. Each has its own sentence.
+- Download the speech model over a home connection. Cut the network in the middle: the window says so,
+  and the download goes on from there after the network is back. Quit Koda in the middle and start it
+  again: it goes on. Remove the model in Settings, Providers, Voice and see the space come back.
+- Dictate one Portuguese and one English sentence with the network off. Record the seconds and the
+  processor. Leave Koda for six minutes and check that its memory went down.
+- On a Mac with an Intel processor, the window offers only a provider.
+- From a paired iPhone and an Android phone, dictate with the model of the computer.
+- With no speech model connected, "Read aloud" uses a voice of the system on macOS and Windows. On
+  Linux without `speech-dispatcher`, the entry leads to the settings.
+
 ## Evidence per release
 
 Record one row per item, version and platform. For M16 record separate results for discovery,

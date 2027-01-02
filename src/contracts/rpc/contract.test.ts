@@ -100,7 +100,7 @@ describe('contract', () => {
       skills: 19,
       artifacts: 14,
       frames: 1,
-      voice: 3,
+      voice: 8,
       blobs: 2,
       uploads: 5,
       context: 5,
@@ -129,11 +129,11 @@ describe('contract', () => {
       updates: 7,
       diagnostics: 3,
     });
-    expect(paths).toHaveLength(645);
+    expect(paths).toHaveLength(650);
     // The three test hooks are not in the production contract.
-    expect(paths.filter((path) => !path.startsWith('test.'))).toHaveLength(642);
+    expect(paths.filter((path) => !path.startsWith('test.'))).toHaveLength(647);
     expect(Object.values(all).filter((entry) => entry.since === '0.9')).toHaveLength(12);
-    expect(Object.values(all).filter((entry) => entry.since === '0.12')).toHaveLength(18);
+    expect(Object.values(all).filter((entry) => entry.since === '0.12')).toHaveLength(23);
     expect(Object.values(all).filter((entry) => entry.since === '0.11')).toHaveLength(54);
     expect(Object.values(all).filter((entry) => entry.since === '0.10')).toHaveLength(17);
     expect(Object.values(all).filter((entry) => entry.since === '0.8')).toHaveLength(95);

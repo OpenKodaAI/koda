@@ -7,6 +7,7 @@ import { hostsFeature } from '@/features/hosts';
 import { providersFeature } from '@/features/providers';
 import { remoteFeature } from '@/features/remote';
 import { updatesFeature } from '@/features/updates';
+import { voiceFeature } from '@/features/voice';
 import { DataLayerProvider } from '@/services';
 import { setDataLayerForTests } from '@/services/data/runtime';
 import { createHarness, type Harness, type HarnessOptions } from '@/services/data/test-harness';
@@ -37,6 +38,7 @@ export async function setupSection(options: HarnessOptions = {}, locale: 'en' | 
       providers: allWords(providersFeature),
       remote: allWords(remoteFeature),
       updates: allWords(updatesFeature),
+      voice: allWords(voiceFeature),
     },
     locale,
   );

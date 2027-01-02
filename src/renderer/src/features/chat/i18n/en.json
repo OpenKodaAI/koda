@@ -170,10 +170,6 @@
     "runningOn": "Running on",
     "effort": "Effort",
     "context": "{{percent}} of context used · {{used}} of {{total}} tokens",
-    "voice": "Dictate",
-    "stopRecording": "Stop dictation",
-    "recording": "Recording",
-    "cancelRecording": "Discard recording",
     "queue": "Queue message",
     "queued": "Queued",
     "queuedMore_one": "{{count}} more in the queue",
@@ -460,15 +456,8 @@
   },
   "dictation": {
     "read": "Read aloud",
-    "connectSpeech": "Connect a model that can read aloud",
-    "connect": "Connect a model that can transcribe speech",
-    "unsupported": "Dictation is unavailable on this device",
-    "request": "Waiting for microphone access…",
-    "transcribe": "Transcribing recording…",
-    "retry": "Retry transcription",
-    "microphone": "Could not record audio. Check microphone access.",
-    "tooLong": "Recording exceeds 25 MB. Try a shorter recording.",
-    "failed": "Could not transcribe the recording."
+    "stop": "Stop reading",
+    "connectSpeech": "Set up reading aloud"
   },
   "channel": {
     "description": "Several agents in one room, with a lead who hands out the requests.",
