@@ -71,7 +71,9 @@
       "title": "Crie seu app em {{name}}",
       "intro": "O Koda ainda não tem um app próprio em {{name}}, então você entra por um que você mesmo cria. Isso é feito só uma vez.",
       "optional": "Você entra por um app que você mesmo cria em {{name}}. Isso é feito só uma vez."
-    }
+    },
+    "githubAhead": "Se você desconectar depois, retire o acesso no GitHub também. O Koda não pode fazer isso por você.",
+    "baseUrlHint": "Só para um servidor próprio do {{name}}. Caso contrário, deixe em branco."
   },
   "credentials": {
     "shop": "Subdomínio da loja",

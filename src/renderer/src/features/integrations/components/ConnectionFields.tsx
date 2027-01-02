@@ -4,6 +4,7 @@ import { translateMessage } from '@/shared/i18n/translate-message';
 import type { AccountView, ConnectMethod, CatalogueItem } from '@/services/integrations';
 import { httpsLink } from '../lib/connection';
 import { AppSetup } from './AppSetup';
+import { GithubNotice } from './GithubNotice';
 
 interface Props {
   method: ConnectMethod;
@@ -94,7 +95,7 @@ function Region({ integration, method, previous }: Props) {
 
 function needsCustomSite(id: string, method: ConnectMethod) {
   return (
-    ['github', 'gitlab', 'datadog'].includes(id) &&
+    ['github', 'gitlab'].includes(id) &&
     method.type !== 'cli' &&
     !method.fields?.some((field) => field.name === 'baseUrl')
   );
@@ -110,18 +111,19 @@ export function ConnectionFields({ method, integration, previous, optional = fal
   return (
     <div className="flex flex-col gap-4 pt-2 empty:hidden">
       {method.detected ? <p>{method.detected}</p> : null}
-      {steps ? <AppSetup name={integration.name} method={method} optional={optional} /> : null}
+      {steps ? <AppSetup integration={integration} method={method} optional={optional} /> : null}
       {fields
         .filter((field) => !(field.name === 'region' && integration.regions?.length))
         .map((field) => (
           <CredentialField key={field.name} field={field} id={integration.id} previous={previous} />
         ))}
       {needsCustomSite(integration.id, method) ? (
-        <Field label={t('core.baseUrl')}>
+        <Field label={t('core.baseUrl')} hint={t('core.baseUrlHint', { name: integration.name })}>
           <Input name="baseUrl" type="url" defaultValue={previous?.site} />
         </Field>
       ) : null}
       <Region integration={integration} method={method} previous={previous} />
+      {integration.id === 'github' && method.type === 'device' ? <GithubNotice ahead /> : null}
       {inBrowser.has(method.type) ? (
         <p className="text-sm text-fg-muted">{t('core.nextBrowser')}</p>
       ) : null}

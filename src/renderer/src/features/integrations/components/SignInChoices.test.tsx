@@ -65,6 +65,7 @@ it('L16 AC 42: Google asks for the secret that its desktop app gets, and Slack f
   const user = userEvent.setup();
   const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
   await open('gmail');
+  expect(screen.getByText(/Koda has no app of its own at Google yet/)).toBeVisible();
   expect(screen.getByLabelText('Client secret')).toHaveAttribute('type', 'password');
   useIntegrations.getState().openConnect('slack');
   await user.click(await screen.findByRole('button', { name: 'Copy the manifest' }));
@@ -126,4 +127,19 @@ it('L16 AC 27: a browser sign-in offers only the sites with a server of the vend
     'EU',
     'AU',
   ]);
+});
+
+it('L16 §5.2: GitHub says before the code flow, and only there, who takes the access back', async () => {
+  const user = userEvent.setup();
+  await open('github');
+  expect(screen.queryByText(/take the access back on GitHub/)).toBeNull();
+  await user.click(screen.getByRole('radio', { name: 'Browser sign-in with a code' }));
+  expect(screen.getByText(/take the access back on GitHub/)).toBeVisible();
+  expect(screen.getByText(/Only for a GitHub server of your own/)).toBeVisible();
+});
+
+it('L16 §5.2: Datadog offers its sites and no address of a server, which the Core would refuse', async () => {
+  await open('datadog');
+  expect(screen.getByRole('combobox', { name: 'Region' })).toBeVisible();
+  expect(screen.queryByLabelText('Server or site URL')).toBeNull();
 });

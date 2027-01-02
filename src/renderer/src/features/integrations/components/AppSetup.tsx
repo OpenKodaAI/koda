@@ -1,12 +1,20 @@
 import { Copy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button, IconButton, Link, toast } from '@/design-system/primitives';
-import type { ConnectMethod } from '@/services/integrations';
+import type { CatalogueItem, ConnectMethod } from '@/services/integrations';
 import { translateMessage } from '@/shared/i18n/translate-message';
 import { httpsLink } from '../lib/connection';
 
+/** One console of Google serves these four entries. */
+const atGoogle: ReadonlySet<string> = new Set([
+  'gmail',
+  'google-calendar',
+  'google-drive',
+  'youtube',
+]);
+
 interface Props {
-  name: string;
+  integration: CatalogueItem;
   method: ConnectMethod;
   /** A browser sign-in that needs no app of one's own is open too. */
   optional: boolean;
@@ -26,8 +34,9 @@ function useCopy() {
 }
 
 /** The way to an app of one's own at the vendor, with every value that its console asks for. */
-export function AppSetup({ name, method, optional }: Props) {
+export function AppSetup({ integration, method, optional }: Props) {
   const { t } = useTranslation('integrations');
+  const name = atGoogle.has(integration.id) ? 'Google' : integration.name;
   const title = t('core.own.title', { name });
   return (
     <section className="flex flex-col gap-3 text-sm">

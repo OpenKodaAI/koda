@@ -11,7 +11,6 @@ import { KODA_TARGET } from '@/services/target';
 import { Button, ComingSoon, Skeleton } from '@/design-system/primitives';
 import { supported } from '../lib/connection';
 import { initialPostgres, postgresOptions, type PostgresDraft } from '../lib/postgres';
-import { GithubNotice } from './GithubNotice';
 import { ClosedMethods } from './ClosedMethods';
 import { ConnectionFields } from './ConnectionFields';
 import { ConnectScopesStep } from './ConnectScopesStep';
@@ -136,7 +135,6 @@ function ConnectionForm({ integration, mode, start, pending, methods, target }: 
           {t('core.failed')}
         </p>
       ) : null}
-      {integration.id === 'github' ? <GithubNotice /> : null}
       <ConnectScopesStep integration={integration} account={target} />
       <fieldset className="flex min-w-0 flex-col gap-2" disabled={pending}>
         {/* One way in that works needs no choice. */}

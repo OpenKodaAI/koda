@@ -71,7 +71,9 @@
       "title": "Create your app at {{name}}",
       "intro": "Koda has no app of its own at {{name}} yet, so you sign in through one that you create. You do this only once.",
       "optional": "You sign in through an app that you create at {{name}}. You do this only once."
-    }
+    },
+    "githubAhead": "If you disconnect later, take the access back on GitHub too. Koda cannot do that for you.",
+    "baseUrlHint": "Only for a {{name}} server of your own. Leave it empty otherwise."
   },
   "credentials": {
     "shop": "Store subdomain",
