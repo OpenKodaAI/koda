@@ -30,8 +30,9 @@ const PAGES: Readonly<Partial<Record<string, string>>> = {
 };
 
 /**
- * Chromium does not ask macOS by itself in an Electron app: without `askForMediaAccess` a recording
- * starts, holds only silence, and Koda never comes into the list of the system (L14 §5.5).
+ * Electron refuses a recording after macOS said no, but asks nothing while nobody answered: the
+ * recording starts, and holds silence until then (`web_contents_permission_helper.cc`, L14 §5.5).
+ * So main asks before the page opens the microphone.
  */
 export function createMicrophone(system: MicrophoneSystem): MicrophoneAccess {
   const page = PAGES[system.platform];
