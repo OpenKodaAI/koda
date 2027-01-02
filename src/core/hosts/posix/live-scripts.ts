@@ -72,12 +72,19 @@ ${NAP}${STARTED}
 k_terminal=$(tty) || exit 125
 ( umask 077; printf '%s %s\\n' "$$" "$(started "$$")" > "$k_identity" ) || exit 125
 session() { awk '{ p = $1; sub(/^.*[)] /, ""); if (all || $4 == sid) print (all ? $4 : p) }' "$@" 2> /dev/null; }
+# Its processes, or their groups. A terminal that is gone leaves its name to the next one, and then
+# who asks is not on it.
+k_me=$$
+there() {
+  ps -t "\${k_terminal#/dev/}" -o pid=,pgid= 2> /dev/null |
+    awk -v "me=$k_me" -v "f=$1" '$1 == me { here = 1 } !($f in seen) { seen[$f]; list = list " " $f } END { if (here) print list }'
+}
 k_sid=
 [ ! -r "/proc/$$/stat" ] || k_sid=$(session all=1 "/proc/$$/stat")
 members() {
   if [ -n "$k_sid" ]; then cat /proc/[0-9]*/stat 2> /dev/null | session "sid=$k_sid"
   else
-    k_now=$(ps -t "\${k_terminal#/dev/}" -o pid= 2> /dev/null)
+    k_now=$(there 1)
     if [ -n "$k_now" ]; then echo "$k_now"
     else ps -A -o pid=,pgid= | awk -v "list=$k_groups" 'BEGIN { n = split(list, a); while (n) in_list[a[n--]] } $2 in in_list { print $1 }'; fi
   fi
@@ -85,8 +92,8 @@ members() {
 k_groups=$(ps -o pgid= -p "$$" 2> /dev/null)
 remember() {
   [ -z "$k_sid" ] || return 0
-  k_now=$(ps -t "\${k_terminal#/dev/}" -o pgid= 2> /dev/null | sort -u)
-  [ -z "$k_now" ] || k_groups=$(echo $k_now)
+  k_now=$(there 2)
+  [ -z "$k_now" ] || k_groups=$k_now
 }
 # Everything of this session but this shell, the login that started it, and $2.
 all() {

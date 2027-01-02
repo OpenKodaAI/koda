@@ -155,28 +155,47 @@ onPosix('a login that prints', () => {
 });
 
 onPosix('a terminal of a system without `/proc`', () => {
-  it('R5243: ends a program that ignores every request, also when its terminal is gone', async () => {
-    await host();
-    const [stamp, identity] = [join(t.host.home, 'stamp'), join(t.host.home, 'identity')];
+  /** A program that ignores every request, under its supervisor and in a terminal of its own. */
+  async function deaf(name: string, first = '') {
+    const [stamp, identity] = [join(t.host.home, name), join(t.host.home, `${name}.pid`)];
     writeFileSync(stamp, '');
     // As on macOS, which only knows by its terminal what belongs together.
     const supervisor = TERMINAL_SUPERVISOR.replaceAll('/proc/', '/none/');
-    const deaf = "trap '' HUP TERM INT; echo $$; while :; do sleep 1; done";
+    const program = `trap '' HUP TERM INT; echo $$; ${first} while :; do sleep 1; done`;
     const terminal = spawnPty(
       '/bin/sh',
-      ['-c', supervisor, 'koda', stamp, identity, '/bin/sh', '-c', deaf],
+      ['-c', supervisor, 'koda', stamp, identity, '/bin/sh', '-c', program],
       { cwd: t.host.home, env: { PATH: '/usr/bin:/bin' } },
     );
     onTestFinished(() => terminal.kill('SIGKILL'));
     let out = '';
     terminal.onData((text) => (out += text));
-    await expect.poll(() => out).toMatch(/^\d+\r\n/);
+    await expect.poll(() => out, { timeout: 10_000 }).toMatch(/^\d+\r\n/);
     const pid = Number.parseInt(out);
     onTestFinished(() => void (gone(pid) || process.kill(pid, 'SIGKILL')));
+    return { stamp, terminal, pid };
+  }
+
+  it('R5243: ends a program that ignores every request, also when its terminal is gone', async () => {
+    await host();
+    const { stamp, terminal, pid } = await deaf('stamp');
     // The connection ends, and with it the login that had the terminal.
     terminal.kill('SIGKILL');
     rmSync(stamp);
     // It is asked for two seconds before it is ended, and each look at the table costs macOS more.
     await expect.poll(() => gone(pid), { timeout: 45_000, interval: 200 }).toBe(true);
+  }, 90_000);
+
+  it('R5243: leaves the terminal alone that got the name of one that is gone', async () => {
+    await host();
+    // It lets go of its terminal, so that the name is free once its login is over.
+    const first = await deaf('first', 'exec < /dev/null > /dev/null 2>&1;');
+    const over = new Promise((resolve) => void first.terminal.onExit(resolve));
+    first.terminal.kill('SIGKILL');
+    rmSync(first.stamp);
+    await over;
+    const second = await deaf('second');
+    await expect.poll(() => gone(first.pid), { timeout: 45_000, interval: 200 }).toBe(true);
+    expect(gone(second.pid)).toBe(false);
   }, 90_000);
 });
