@@ -4,6 +4,7 @@ import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { ModelProfileSchema } from '@koda/contracts/entities/model';
 import { PriceRuleSchema } from '@koda/contracts/entities/price';
+import { BRANDS } from '@koda/contracts/providers/brands';
 import { isKodaError } from '../kernel';
 import { brandOfProvider } from './map-entry';
 import { mergeProfile } from './merge';
@@ -40,6 +41,17 @@ describe('the committed catalogue snapshot', () => {
     expect(koda?.models['anthropic/claude-sonnet-4-6']?.webSearch).toBeUndefined();
     for (const e of parsed.entries.values()) {
       if (e.provider !== 'anthropic') expect(e.price?.toolFees?.['web_search']).toBeUndefined();
+    }
+  });
+  it('L04 §5.3 R5915: a model of a paid plan has its facts, and no price instead of "free"', () => {
+    for (const brand of ['kimi', 'minimax'] as const) {
+      const provider = BRANDS[brand].catalogueProvider;
+      const models = [...parsed.entries.values()].filter((entry) => entry.provider === provider);
+      expect(models.length).toBeGreaterThan(0);
+      for (const { fields, price } of models) {
+        expect(fields.contextWindow).toBeGreaterThan(100_000);
+        expect(price).toBeNull();
+      }
     }
   });
   it('parses with the Core schema and stays within the size budget', () => {

@@ -118,7 +118,12 @@ export function fieldsOf(provider: string, model: ModelsDevModel): Partial<Model
 
 // The direct API charges USD 10 per 1,000 server searches, separately from token rates (L21 §5.3).
 const SEARCH_MICRO = 10_000;
+/** Addresses of a paid plan. The catalogue lists 0 there, which is no price: the plan costs money. */
+const PLAN_PROVIDERS = new Set(
+  (['kimi', 'minimax'] as const).map((brand) => BRANDS[brand].catalogueProvider),
+);
 function cataloguePrice(provider: string, model: ModelsDevModel) {
+  if (PLAN_PROVIDERS.has(provider)) return null;
   const rule = priceOf(model.cost);
   if (!rule || provider !== 'anthropic' || !model.tool_call) return rule;
   return { ...rule, toolFees: { web_search: { perCallMicro: SEARCH_MICRO } } };

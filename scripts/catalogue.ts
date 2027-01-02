@@ -19,7 +19,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import type * as ModelsDev from '../src/core/catalogue/models-dev.ts';
-import { BRANDS, CATALOGUE_URL, PROVIDER_BRANDS } from '../src/contracts/providers/brands.ts';
+import type * as Brands from '../src/contracts/providers/brands.ts';
 
 type ModelsDevModule = typeof ModelsDev;
 
@@ -49,6 +49,10 @@ registerHooks({
     return nextResolve(specifier, context);
   },
 });
+
+// After the hook: the brand table imports another file of the contracts.
+const { BRANDS, CATALOGUE_URL, PROVIDER_BRANDS } =
+  (await import('../src/contracts/providers/brands.ts')) as typeof Brands;
 
 const ROOT = resolve(import.meta.dirname, '..');
 const OUT = resolve(ROOT, 'resources/catalogue.json.gz');
