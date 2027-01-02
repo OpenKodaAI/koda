@@ -1,122 +1,115 @@
-import * as z from 'zod';
+import { KodaError, type Logger } from '../kernel';
 import type { ProbeRunner } from '../processes';
-import { KodaError } from '../kernel';
-import type { TailnetFront } from './ports';
+import type { TailnetFront, TailnetMemory } from './ports';
+import { createTailscaleCli, problem } from './tailscale-cli';
+import {
+  TailnetRecordSchema,
+  hostOf,
+  isPublic,
+  nameIn,
+  originOf,
+  portFor,
+  proxyAt,
+  targetOf,
+  type TailnetRecord,
+} from './tailscale-places';
 
-/** The name of this computer in the tailnet, over the user's own Tailscale (L24 §5.1). */
-
-const TIMEOUT_MS = 10_000;
-const MAX_BYTES = 4 * 1024 * 1024;
-const HTTPS = '443';
-/** Where the installers put the program when it is not on the path. */
-const PLACES: Partial<Record<NodeJS.Platform, readonly string[]>> = {
-  darwin: ['/Applications/Tailscale.app/Contents/MacOS/Tailscale'],
-  win32: ['C:\\Program Files\\Tailscale\\tailscale.exe'],
-};
-
-export type TailscaleProblem =
-  | 'missing'
-  | 'signed_out'
-  | 'https_disabled'
-  /** Something else of the user has the address already. */
-  | 'in_use'
-  /** Funnel would make the address public. */
-  | 'funnel'
-  | 'failed';
-const problem = (reason: TailscaleProblem) =>
-  new KodaError('remote.tailscale_unavailable', { params: { reason } });
-
-const Status = z.object({
-  BackendState: z.string(),
-  Self: z.object({ DNSName: z.string().max(260) }).nullish(),
-  CertDomains: z.array(z.string()).nullish(),
-});
-const Serve = z.object({
-  Web: z
-    .record(
-      z.string(),
-      z.object({ Handlers: z.record(z.string(), z.object({ Proxy: z.string().optional() })) }),
-    )
-    .nullish(),
-  TCP: z.record(z.string(), z.object({ HTTPS: z.boolean().optional() })).nullish(),
-  AllowFunnel: z.record(z.string(), z.boolean()).nullish(),
-});
-const NAME = /^(?:[a-z0-9-]{1,63}\.)+ts\.net$/;
+/** The name of this computer in the tailnet, over the user's own Tailscale (L24 §5.1, ADR 0214). */
 
 export function createTailnet(deps: {
   runner: ProbeRunner;
   platform: NodeJS.Platform;
+  memory: TailnetMemory;
+  logger: Pick<Logger, 'warn'>;
 }): TailnetFront {
-  /** What this process added. It is the only thing that it removes. */
-  let added: { host: string; target: string } | undefined;
+  const { memory, logger } = deps;
+  const cli = createTailscaleCli(deps);
+  /** What this process added. Another process can have added what `memory` names. */
+  let added: { name: string; host: string; target: string; program: string } | undefined;
+  /** The page that turns the certificates on, for the name that it is for. */
+  let page: { name: string; url: string } | undefined;
 
-  async function run(args: readonly string[]): Promise<string> {
-    for (const command of ['tailscale', ...(PLACES[deps.platform] ?? [])]) {
-      const { exitCode, stdout, notFound } = await deps.runner.run(
-        command,
-        args,
-        TIMEOUT_MS,
-        MAX_BYTES,
-      );
-      if (notFound) continue;
-      if (exitCode !== 0) throw problem('failed');
-      return stdout;
+  function last(): TailnetRecord | undefined {
+    const found = TailnetRecordSchema.safeParse(memory.read());
+    return found.success ? found.data : undefined;
+  }
+  const withoutCertificates = (name: string | undefined) =>
+    problem('https_disabled', page && page.name === name ? { url: page.url } : {});
+
+  /** Maps the address and looks whether it is there: the program also ends well when it did nothing. */
+  async function map(program: string, name: string, target: string): Promise<number> {
+    const record = last();
+    const port = portFor(await cli.served(program), { name, target, record });
+    if (typeof port === 'string') throw problem(port);
+    // Before it is made, so that a Core that ends here knows it at its next start.
+    memory.write({ name, port, target });
+    const url = await cli.serve(program, port, target);
+    if (url !== undefined) {
+      page = { name, url };
+      throw withoutCertificates(name);
     }
-    throw problem('missing');
-  }
-  async function read<T>(schema: z.ZodType<T>, args: readonly string[]): Promise<T> {
-    const text = await run(args);
-    try {
-      return schema.parse(JSON.parse(text.trim() === '' ? '{}' : text));
-    } catch {
-      throw problem('failed');
-    }
-  }
-  async function nameOf(): Promise<string> {
-    const status = await read(Status, ['status', '--json']);
-    if (status.BackendState !== 'Running') throw problem('signed_out');
-    const name = status.Self?.DNSName.replace(/\.$/, '').toLowerCase() ?? '';
-    if (!NAME.test(name) || !status.CertDomains?.includes(name)) throw problem('https_disabled');
-    return name;
-  }
-  async function served(host: string) {
-    const { Web, TCP, AllowFunnel } = await read(Serve, ['serve', 'status', '--json']);
-    const handlers = Web?.[host]?.Handlers;
-    const port = TCP?.[HTTPS];
-    return {
-      taken: port !== undefined && port.HTTPS !== true,
-      root: handlers?.['/'],
-      funnel: AllowFunnel?.[host] === true,
-    };
+    const now = await cli.served(program);
+    const host = hostOf(name, port);
+    if (proxyAt(now, host) !== target) throw problem('failed');
+    if (isPublic(now, host)) throw problem('funnel');
+    return port;
   }
 
   return {
-    async up(port) {
-      const name = await nameOf();
-      const host = `${name}:${HTTPS}`;
-      const target = `http://127.0.0.1:${port.toString()}`;
-      const { taken, root, funnel } = await served(host);
-      if (funnel) throw problem('funnel');
-      // The same mapping can be there from a Core that ended without a goodbye.
-      if (taken || (root && root.Proxy !== target)) throw problem('in_use');
-      added = { host, target };
-      await run(['serve', '--bg', `--https=${HTTPS}`, '--set-path=/', target]);
-      return `https://${name}`;
+    async up(at) {
+      const { program, status } = await cli.status();
+      const { name, why } = nameIn(status);
+      if (name === undefined) throw problem(why);
+      const target = targetOf(at);
+      if (why !== undefined) {
+        // Only the program can say which page it is. The person may have used it by now.
+        await map(program, name, target).catch(() => undefined);
+        const again = nameIn((await cli.status()).status);
+        if (again.why !== undefined) throw withoutCertificates(name);
+      }
+      const port = await map(program, name, target);
+      added = { name, host: hostOf(name, port), target, program };
+      // The first visit would wait for it, up to a minute, on the phone and without a word.
+      void cli.certificate(program, name).then(
+        (made) => made || logger.warn('remote.tailscale_no_certificate'),
+        () => undefined,
+      );
+      return originOf(name, port);
+    },
+    async obstacle() {
+      try {
+        const { name, why } = nameIn((await cli.status()).status);
+        if (why === undefined) return undefined;
+        return why === 'https_disabled' ? withoutCertificates(name) : problem(why);
+      } catch (error) {
+        if (error instanceof KodaError) return error;
+        throw error;
+      }
     },
     async check() {
-      if (!added) return;
+      if (!added) return true;
+      const { name, host, target, program } = added;
       // Whoever turned it on cannot be asked, and a Tailscale that does not answer lets nobody in.
-      const now = await served(added.host).catch(() => undefined);
-      if (now?.funnel) throw problem('funnel');
+      const now = await cli.served(program).catch(() => undefined);
+      if (!now) return true;
+      if (isPublic(now, host)) throw problem('funnel');
+      if (proxyAt(now, host) !== target) return false;
+      // Another account or another name of this computer has another address.
+      const found = await cli.status().catch(() => undefined);
+      const named = found && nameIn(found.status).name;
+      return named === undefined || named === name;
     },
     async down() {
-      const mine = added;
+      const record = last();
+      const program = added?.program;
       added = undefined;
-      if (!mine) return;
-      const { root } = await served(mine.host);
+      if (!record || record.target === null) return;
+      const using = program ?? (await cli.status()).program;
+      const now = await cli.served(using);
       // The user can have put something else there since.
-      if (root?.Proxy !== mine.target) return;
-      await run(['serve', `--https=${HTTPS}`, '--set-path=/', 'off']);
+      if (proxyAt(now, hostOf(record.name, record.port)) === record.target)
+        await cli.unserve(using, record.port);
+      memory.write({ ...record, target: null });
     },
   };
 }

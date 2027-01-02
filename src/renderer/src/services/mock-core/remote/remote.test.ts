@@ -78,6 +78,22 @@ it('stays off when the port is taken, and keeps the way that works when a new on
   });
 });
 
+it('stays on and waits when something is missing in Tailscale', async () => {
+  const t = open();
+  await t.configure({ reach: 'tailscale', port: 8_082 });
+  await t.enable();
+  expect(await t.client.remote.status({})).toMatchObject({
+    enabled: true,
+    state: 'error',
+    urls: [],
+    error: { key: 'remote.tailscale_unavailable', params: { reason: 'https_disabled' } },
+  });
+  await t.configure({ port: 7_319 });
+  const status = await t.client.remote.status({});
+  expect(status).toMatchObject({ state: 'listening' });
+  expect(status.error).toBeUndefined();
+});
+
 it('names its room as soon as a relay is set, before it is on', async () => {
   const t = open();
   await t.configure({ reach: 'relay', relayUrl: 'https://relay.example.com' });

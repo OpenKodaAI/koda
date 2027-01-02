@@ -941,7 +941,6 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
   const remote = buildRemote(k, {
     secrets,
     settings,
-    processes: m3.procs.processes,
     buildId: identity.buildId,
     participants: [],
     calls: callApprovals(k, m3.safety.approvals, m3.safety.limits),

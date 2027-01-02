@@ -7,6 +7,7 @@ import type {
   RelayLinkState,
   RemoteReach,
   RemoteServerState,
+  RemoteStatus,
 } from '@koda/contracts/views/remote';
 import { fail, fixtureId } from '../kernel';
 import type { MockState } from '../state';
@@ -61,6 +62,8 @@ export class MockRemote {
   server: RemoteServerState = 'off';
   relay: RelayLinkState = 'off';
   origin: string | null = null;
+  /** What the person has to do in Tailscale, while the switch stays on (L24 §5.1). */
+  error: RemoteStatus['error'];
   readonly devices = new Map<string, MockDevice>();
   readonly pairings = new Map<string, MockPairing>();
   private readonly listeners = new Set<() => void>();

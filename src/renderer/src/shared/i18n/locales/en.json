@@ -918,6 +918,23 @@
         "uinput_missing": "This system has no /dev/uinput. Load the uinput module of the kernel first.",
         "uinput_no_access": "Your account has no access to /dev/uinput. Settings → General shows the rule that gives it."
       }
+    },
+    "remote": {
+      "tailscale_unavailable": {
+        "missing": "Tailscale is not installed on this computer. Install it and sign in.",
+        "not_running": "Tailscale is installed, but it is not running. Open Tailscale.",
+        "stopped": "Tailscale is turned off. Open it and connect.",
+        "starting": "Tailscale is starting.",
+        "signed_out": "Nobody is signed in to Tailscale on this computer. Open it and sign in.",
+        "needs_approval": "Your Tailscale network has to approve this computer first. An admin of the network can do it.",
+        "outdated": "This version of Tailscale is too old. Update it.",
+        "https_disabled": "Your Tailscale network has no HTTPS certificates yet. Turn them on in Tailscale.",
+        "in_use": "Tailscale already shares something else on every port that Koda can use. Stop one of them.",
+        "funnel": "Tailscale Funnel opens this address to the whole internet, so Koda closed it. Turn Funnel off, then try again.",
+        "not_allowed": "Your user account may not change Tailscale on this computer. Use an administrator account.",
+        "no_answer": "Tailscale does not answer. Quit it and open it again.",
+        "failed": "Tailscale did not set up the address. Quit Tailscale and open it again, or update it."
+      }
     }
   },
   "computer": {

@@ -13,6 +13,7 @@ import { useSettingsStore } from '../lib/settings-store';
 import { useSettingValues } from '../lib/use-setting-values';
 import { ReachFields } from '../remote/ReachFields';
 import { ReachRow } from '../remote/ReachRow';
+import { TailscaleStep } from '../remote/TailscaleStep';
 import { useRemote } from '../remote/use-remote';
 import { WebhookAddress } from './WebhookAddress';
 
@@ -66,6 +67,7 @@ function WayIn({ status, remote }: { status: RemoteStatus; remote: ReturnType<ty
         below={
           <div className="flex flex-col gap-1.5">
             <RemoteState status={status} />
+            <TailscaleStep status={status} />
             {status.state === 'error' ? (
               <Button
                 size="sm"

@@ -107,15 +107,21 @@ export interface ProbeResult {
   stderr: string;
   /** The binary could not be started at all (`ENOENT`, `EACCES`). */
   notFound: boolean;
+  /** It did not end by itself in its time. */
+  timedOut?: boolean;
 }
 
 export interface ProbeRunner {
-  /** An answer longer than `maxBytes` (default 64 KiB) counts as a failure. */
+  /**
+   * An answer longer than `maxBytes` (default 64 KiB) counts as a failure. `enough`: what was said so
+   * far is the answer, and a command that goes on waiting is ended.
+   */
   run(
     command: string,
     args: readonly string[],
     timeoutMs: number,
     maxBytes?: number,
+    enough?: (stdout: string) => boolean,
   ): Promise<ProbeResult>;
 }
 

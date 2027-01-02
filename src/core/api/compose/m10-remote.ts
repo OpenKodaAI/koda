@@ -6,11 +6,9 @@ import { SETTINGS_REGISTRY } from '@koda/contracts/settings';
 import { CONTRACT_VERSION } from '@koda/contracts/version';
 import type { KillSwitchService } from '../../guardrails';
 import type { HostRoom } from '../../host-side/room';
-import type { ProcessesModule } from '../../processes';
 import {
   SETTING_KEYS,
   createRemote,
-  createTailnet,
   remoteApi,
   type CallApprovals,
   type RoomBridge,
@@ -30,6 +28,7 @@ import { createWsServer } from '../ws';
 import { late } from './late';
 import { buildRelay } from './m10-relay';
 import { readShell, shellFolder } from './m10-shell';
+import { buildTailnet } from './m10-tailnet';
 import type { Kernel } from './types';
 
 /** Remote access (L24) over the rest of the Core: its keys, its settings and the API behind it. */
@@ -93,7 +92,6 @@ export function buildRemote(
   deps: {
     secrets: Secrets;
     settings: SettingsService;
-    processes: Pick<ProcessesModule, 'probe'>;
     buildId: string;
     participants: readonly DeviceParticipant[];
     /** On a host: its own room, and no other place (L24b §5.18.1). */
@@ -124,10 +122,7 @@ export function buildRemote(
     hostname,
     // The files of the phone's app come with its build (L30 §5.12).
     shell: readShell(shellFolder(k.ports.resourcesDir)),
-    tailnet: createTailnet({
-      runner: deps.processes.probe,
-      platform: k.ports.runtime.platform as NodeJS.Platform,
-    }),
+    tailnet: buildTailnet(k),
     rpc: { attach: (socket, client) => api.get().attach(socket, client) },
     hello: { coreBuildId: deps.buildId, contractVersion: CONTRACT_VERSION },
     participants: deps.participants,

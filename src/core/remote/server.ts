@@ -8,6 +8,7 @@ import { openFront, type Front, type FrontDeps } from './front';
 import { coreKeys } from './keys';
 import type { RelayState } from './ports';
 import { serverStep, type ServerEvent } from './states';
+import { createTailscaleWait } from './tailscale-wait';
 
 /** The one server of remote access and its states (L24 §4.1). One change runs at a time. */
 
@@ -23,6 +24,8 @@ export interface ServerDeps extends EventPublisher, Omit<FrontDeps, 'relayChange
   stopPairing(): void;
   /** Once a day while the server listens. */
   daily(): void;
+  /** It listens now, perhaps long after somebody asked for it. */
+  opened(): void;
   changed(): void;
 }
 
@@ -35,6 +38,7 @@ export function createServer(deps: ServerDeps) {
   let relay: RelayState | undefined;
   let error: KodaError | undefined;
   let cancelDaily: CancelTimer | undefined;
+  const wait = createTailscaleWait(clock);
   let queue: Promise<unknown> = Promise.resolve();
   /** The database is closed or will be at once. Nothing is written or opened any more. */
   let dead = false;
@@ -51,6 +55,7 @@ export function createServer(deps: ServerDeps) {
     state = next;
     error = next === 'error' ? why : undefined;
     deps.changed();
+    if (next === 'listening') deps.opened();
     return true;
   }
   function tell(reach: RemoteReach, stopped?: StopReason): void {
@@ -79,7 +84,7 @@ export function createServer(deps: ServerDeps) {
     if (state !== 'listening' || !front) return;
     const { certificate } = front;
     try {
-      await front.renew();
+      if (!(await front.renew())) return await reopen();
       deps.changed();
     } catch (problem) {
       const why = asKodaError(problem);
@@ -88,7 +93,33 @@ export function createServer(deps: ServerDeps) {
       if (certificate && clock.now() + DAY_MS < certificate.expiresAt) return;
       await close('error');
       step(certificate ? 'cert_expired' : 'failed', why);
+      lookLater(why);
     }
+  }
+  /** The state changes only with the answer: a look every few seconds must not blink in Settings. */
+  function lookLater(why: KodaError): void {
+    wait.after(why, () =>
+      inBackground(deps.logger, 'the look at Tailscale', () =>
+        run(async () => {
+          if (dead || state !== 'error' || config?.reach !== 'tailscale') return;
+          const now = await deps.tailnet?.obstacle();
+          if (!now) return reopen();
+          if (JSON.stringify(now.messageRef) !== JSON.stringify(error?.messageRef)) {
+            error = now;
+            deps.changed();
+          }
+          lookLater(now);
+        }),
+      ),
+    );
+  }
+  async function reopen(): Promise<void> {
+    if (!config) return;
+    const again = config;
+    await close('rebind');
+    step('network');
+    // The state says why not.
+    await open(again, true).catch(() => undefined);
   }
   async function close(reason: StopReason): Promise<void> {
     cancelDaily?.();
@@ -132,6 +163,7 @@ export function createServer(deps: ServerDeps) {
     } catch (problem) {
       const failure = asKodaError(problem);
       step('failed', failure);
+      if (!dead) lookLater(failure);
       throw failure;
     }
     if (dead) {
@@ -150,6 +182,7 @@ export function createServer(deps: ServerDeps) {
      */
     start: (next: ReachConfig, { patient = false } = {}) =>
       run(async () => {
+        wait.fresh();
         const moves = state === 'listening';
         if (front) {
           deps.stopPairing();
@@ -160,6 +193,7 @@ export function createServer(deps: ServerDeps) {
       }),
     stop: (reason: 'disabled' | 'shutdown') =>
       run(async () => {
+        wait.stop();
         if (state === 'off') return;
         step('disable');
         await close(reason);
@@ -178,13 +212,13 @@ export function createServer(deps: ServerDeps) {
         if (current?.reach === 'tailscale' && state === 'listening') return look();
         if (!current || (state === 'listening' && current.reach !== 'lan')) return;
         if (state !== 'listening' && state !== 'error') return;
-        await close('rebind');
-        step('network');
-        await open(current, true);
+        wait.fresh();
+        await reopen();
       }).catch(() => undefined),
     /** For a Core that closes without a drain: the sockets end, and nothing is written. */
     abandon(): void {
       dead = true;
+      wait.stop();
       cancelDaily?.();
       cancelDaily = undefined;
       const old = front;

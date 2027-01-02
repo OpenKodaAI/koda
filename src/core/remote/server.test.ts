@@ -631,7 +631,8 @@ describe('the server', () => {
           calls.push(`up ${at.toString()}`);
           return Promise.resolve('https://desk.tail1234.ts.net');
         },
-        check: () => Promise.resolve(),
+        obstacle: () => Promise.resolve(undefined),
+        check: () => Promise.resolve(true),
         down: () => {
           calls.push('down');
           return Promise.resolve();
@@ -658,10 +659,11 @@ describe('the server', () => {
       values: { reach: 'tailscale' },
       tailnet: {
         up: () => Promise.resolve('https://desk.tail1234.ts.net'),
+        obstacle: () => Promise.resolve(undefined),
         check: () =>
           funnel
             ? Promise.reject(new KodaError('remote.tailscale_unavailable', why))
-            : Promise.resolve(),
+            : Promise.resolve(true),
         down: () => Promise.resolve(),
       },
     });
