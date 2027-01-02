@@ -1,25 +1,26 @@
 import * as z from 'zod';
-import { fileResult, deliver } from './files';
 import type { ConnectorFile, Listing } from '../../knowledge';
 import { denied } from './auth';
-import { parse } from './identity';
-import { operation } from './operation';
+import { instant, link as page, root } from './graph-shape';
+import { extra, parse } from './validation';
 import { bound, incomplete, pages } from './pages';
-import { post, type Client, CursorReset } from './request';
+import { type Client, CursorReset } from './request';
 import type { Selection } from './snapshot';
 
-const root = '/v1.0';
-const id = z.string().regex(/^[a-zA-Z0-9_!~-]{1,512}$/);
-const site = z
+export const graphId = z.string().regex(/^[a-zA-Z0-9_!~-]{1,512}$/);
+export const graphSite = z
   .string()
   .regex(/^[a-zA-Z0-9_,.-]{1,512}$/)
   .refine((v) => v !== '.' && v !== '..');
-const name = z.string().min(1).max(512);
-const drive = z.object({ id, name });
-const item = drive.extend({
+export const graphName = z.string().min(1).max(512);
+const id = graphId;
+const drive = z.object({ id, name: graphName, webUrl: page });
+export const driveItem = drive.extend({
   folder: z.object({}).optional(),
   file: z.object({ mimeType: z.string().min(1).max(256) }).optional(),
   parentReference: z.object({ driveId: id.optional() }).optional(),
+  size: extra(z.int().nonnegative()),
+  lastModifiedDateTime: instant,
 });
 const reference = z.tuple([z.enum(['drive', 'folder', 'file']), id, id]);
 const link = z.string().min(1).max(8192).optional();
@@ -66,31 +67,36 @@ async function listing<T>(c: Client, base: string, schema: z.ZodType<T>, start?:
     };
   });
 }
-function path(drive: string, item: string) {
+export function itemPath(drive: string, item: string) {
   return root + '/drives/' + drive + (item === 'root' ? '/root' : '/items/' + item);
 }
-function project(drive: string, data: z.infer<typeof item>) {
+export function project(drive: string, data: z.infer<typeof driveItem>) {
   if (data.parentReference?.driveId && data.parentReference.driveId !== drive) return denied();
   if (!!data.folder === !!data.file) return incomplete();
   const kind = data.folder ? ('folder' as const) : ('file' as const);
   return { kind, name: data.name, externalId: kind + ':' + drive + ':' + data.id };
 }
-async function children(c: Client, drive: string, folder: string) {
-  return (await listing(c, path(drive, folder) + '/children', item)).items;
+export async function children(c: Client, drive: string, folder: string) {
+  return (await listing(c, itemPath(drive, folder) + '/children', driveItem)).items;
 }
-async function siteDrives(c: Client, raw: string): Promise<Listing> {
-  const { items } = await listing(c, root + '/sites/' + parse(site, raw) + '/drives', drive);
-  return items.map((d) => ({ externalId: 'drive:' + d.id + ':root', name: d.name, kind: 'drive' }));
+/** The document libraries of a SharePoint site. */
+export async function siteDrives(c: Client, raw: string) {
+  const { items } = await listing(c, root + '/sites/' + parse(graphSite, raw) + '/drives', drive);
+  return items.map((d) => ({
+    ...d,
+    externalId: 'drive:' + d.id + ':root',
+    kind: 'drive' as const,
+  }));
 }
 async function folderEntries(c: Client, drive: string, folder: string) {
   return (await children(c, drive, folder)).map((d) => project(drive, d));
 }
-export async function browse(c: Client, parent?: string, sharepoint = false) {
+export async function browse(c: Client, parent?: string, sharepoint = false): Promise<Listing> {
   if (sharepoint && !parent) {
     const result = await listing(
       c,
       root + '/sites?search=*',
-      z.object({ id: site, displayName: name }),
+      z.object({ id: graphSite, displayName: graphName }),
     );
     return result.items.map((d) => ({
       externalId: d.id,
@@ -98,7 +104,12 @@ export async function browse(c: Client, parent?: string, sharepoint = false) {
       name: d.displayName,
     }));
   }
-  if (sharepoint && parent && !parent.includes(':')) return siteDrives(c, parent);
+  if (sharepoint && parent && !parent.includes(':'))
+    return (await siteDrives(c, parent)).map(({ externalId, name, kind }) => ({
+      externalId,
+      name,
+      kind,
+    }));
   if (parent) {
     const ref = decode(parent);
     if (ref.kind === 'file') return incomplete();
@@ -107,92 +118,10 @@ export async function browse(c: Client, parent?: string, sharepoint = false) {
   const me = parse(z.object({ id }), (await c.json(root + '/me/drive')).data);
   return folderEntries(c, me.id, 'root');
 }
-const output = z.array(
-  z.object({ externalId: z.string(), name, kind: z.enum(['folder', 'file', 'drive']) }),
-);
-const ref = { drive: id, item: id };
-const hit = z.object({
-  resource: z.object({ id, name, parentReference: z.object({ driveId: id }) }),
-});
-export const graphTools = {
-  search: operation(
-    z.strictObject({ query: name, from: z.int().nonnegative().default(0) }),
-    z.object({
-      value: z.array(
-        z.object({
-          hitsContainers: z.array(
-            z.object({ hits: z.array(hit).optional(), moreResultsAvailable: z.boolean() }),
-          ),
-        }),
-      ),
-    }),
-    async (c, a) =>
-      (
-        await c.json(
-          root + '/search/query',
-          post({
-            requests: [
-              {
-                entityTypes: ['driveItem'],
-                query: { queryString: a.query },
-                from: a.from,
-                size: 50,
-              },
-            ],
-          }),
-        )
-      ).data,
-  ),
-  read_file: operation(z.strictObject(ref), fileResult, async (c, a) => {
-    const file = await fetchItem(c, a.drive, a.item);
-    return deliver(c, file.bytes, file.name, file.mime);
-  }),
-  upload: operation(
-    z.strictObject({
-      drive: id,
-      folder: id,
-      name: name.refine((n) => !/[\\/:?#]/.test(n) && n !== '.' && n !== '..'),
-      text: z.string().max(100000),
-    }),
-    z.object({ id, name }),
-    async (c, a) =>
-      (
-        await c.json(path(a.drive, a.folder) + ':/' + encodeURIComponent(a.name) + ':/content', {
-          method: 'PUT',
-          body: a.text,
-          headers: { 'Content-Type': 'text/plain' },
-        })
-      ).data,
-    (d) => d.id,
-  ),
-  create_sharing_link: operation(
-    z.strictObject(ref),
-    z.object({ id, link: z.object({ webUrl: z.url({ protocol: /^https$/ }) }) }),
-    async (c, a) =>
-      (
-        await c.json(
-          path(a.drive, a.item) + '/createLink',
-          post({ type: 'view', scope: 'organization' }),
-        )
-      ).data,
-  ),
-  delete: operation(
-    z.strictObject(ref),
-    z.strictObject({}),
-    async (c, a) => (await c.json(path(a.drive, a.item), { method: 'DELETE' })).data,
-  ),
-
-  list_drive_folder: operation(
-    z.strictObject({ drive: id, folder: id.default('root') }),
-    output,
-    (c, a) => folderEntries(c, a.drive, a.folder),
-  ),
-  list_site_folder: operation(z.strictObject({ site }), output, (c, a) => siteDrives(c, a.site)),
-};
 async function enumerate(c: Client, selection: Selection) {
   const files = new Map<string, ConnectorFile>();
   const pending = new Set(selection.map((s) => s.externalId));
-  function add(drive: string, data: z.infer<typeof item>) {
+  function add(drive: string, data: z.infer<typeof driveItem>) {
     const { externalId, name } = project(drive, data);
     if (data.file) files.set(externalId, { externalId, name, mime: data.file.mimeType });
     else pending.add(externalId);
@@ -201,7 +130,7 @@ async function enumerate(c: Client, selection: Selection) {
   for (const raw of pending) {
     const ref = decode(raw);
     if (ref.kind === 'file') {
-      const data = parse(item, (await c.json(path(ref.drive, ref.item))).data);
+      const data = parse(driveItem, (await c.json(itemPath(ref.drive, ref.item))).data);
       if (data.id !== ref.item || !data.file) return incomplete();
       add(ref.drive, data);
     } else for (const data of await children(c, ref.drive, ref.item)) add(ref.drive, data);
@@ -209,7 +138,7 @@ async function enumerate(c: Client, selection: Selection) {
   return [...files.values()];
 }
 async function delta(c: Client, drive: string, token?: string) {
-  const base = path(drive, 'root') + '/delta';
+  const base = itemPath(drive, 'root') + '/delta';
   const changes = z.object({ id, deleted: z.object({}).optional() });
   try {
     return await listing(c, base, changes, token);
@@ -236,13 +165,13 @@ export async function readFile(c: Client, raw: string) {
   return { bytes };
 }
 
-async function fetchItem(c: Client, drive: string, key: string) {
+export async function fetchItem(c: Client, drive: string, key: string) {
   const data = parse(
-    item.extend({
+    driveItem.extend({
       webUrl: z.url({ protocol: /^https$/ }),
       '@microsoft.graph.downloadUrl': z.url({ protocol: /^https$/ }),
     }),
-    (await c.json(path(drive, key))).data,
+    (await c.json(itemPath(drive, key))).data,
   );
   if (data.id !== key || !data.file || data.parentReference?.driveId !== drive) return denied();
   return {

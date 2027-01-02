@@ -52,6 +52,19 @@ it('L16 AC 1 rejects reordered credentials, missing evidence and weakened native
     .native!.tools.find((t) => t.name === 'refund')!.classes = [];
   expect(() => createIntegrationCatalogue({ source: unsafe })).toThrow();
 });
+it('L16 AC 1 asks Microsoft only for the permissions of the scopes that are on', () => {
+  const row = createIntegrationCatalogue().get('microsoft');
+  for (const method of row.auth) {
+    expect('scopes' in method && method.scopes).toEqual(['User.Read', 'offline_access']);
+    expect('extraParams' in method && method.extraParams).toEqual({ prompt: 'select_account' });
+  }
+  // The service never lists `offline_access` as granted, so a scope that requires it stays closed.
+  const required = row.scopes.flatMap((scope) => scope.oauthScopes ?? []);
+  expect(required).not.toContain('offline_access');
+  const on = row.scopes.filter((scope) => scope.defaultEnabled);
+  expect(on.map(({ id }) => id)).toEqual(['read', 'sites.read', 'mail.read', 'calendar.read']);
+  expect(on.every(({ access }) => access === 'read')).toBe(true);
+});
 it('L16 AC 1 keeps token and BYO alternatives without public registrations and probes CLI only for local callers', async () => {
   let requests = 0;
   const c = createIntegrationCatalogue({

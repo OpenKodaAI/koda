@@ -864,7 +864,7 @@ simulated peers and sentinel environment values in the fixture tree (R588).
   `mcp.oauth_issuer_mismatch`). The listener answers with a static page in en/pt-BR from the app
   bundle and no script.
 - Token request: the authorization-code exchange and every refresh request carry the same
-  `resource` as the authorization request (RFC 8707).
+  `resource` as the authorization request (RFC 8707). Graph differs here and in the next point: L16 §5.1.1.
 - Token response checks: `token_type` = Bearer; if the access token is a JWT, its `aud` must contain
   the canonical resource and its `iss` the issuer (`mcp.oauth_audience_mismatch`); opaque tokens are
   accepted as is. Tokens go straight to the vault; only refs are stored.

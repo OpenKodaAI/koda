@@ -4725,7 +4725,7 @@
       "name": "Microsoft",
       "brand": "microsoft",
       "category": "productivity",
-      "description": "Search OneDrive files and SharePoint sites.",
+      "description": "Outlook mail and calendar, Teams chats, OneDrive files and SharePoint sites.",
       "kind": "native",
       "delivery": "m6",
       "verification": "unverified",
@@ -4736,23 +4736,113 @@
       "scopes": [
         {
           "id": "read",
-          "label": "Read data",
-          "description": "Read what the app exposes to your account.",
+          "label": "Read files",
+          "description": "Search and read the OneDrive and SharePoint files that you can open.",
           "access": "read",
-          "tools": ["search", "list_drive_folder", "list_site_folder", "read_file"],
+          "tools": ["search", "list_drive_folder", "read_file"],
           "defaultEnabled": true,
           "riskClasses": ["read"],
-          "oauthScopes": ["Files.Read.All", "Sites.Read.All", "offline_access"]
+          "oauthScopes": ["Files.Read.All"]
+        },
+        {
+          "id": "sites.read",
+          "label": "List SharePoint sites",
+          "description": "The document libraries of the sites that you can open.",
+          "access": "read",
+          "tools": ["list_site_folder"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"],
+          "oauthScopes": ["Sites.Read.All"]
         },
         {
           "id": "write",
-          "label": "Make changes",
-          "description": "Create and update items on your behalf.",
+          "label": "Change files",
+          "description": "Upload, share and delete files on your behalf.",
           "access": "write",
           "tools": ["upload", "create_sharing_link", "delete"],
           "defaultEnabled": false,
           "riskClasses": ["write"],
           "oauthScopes": ["Files.ReadWrite.All"],
+          "risky": true
+        },
+        {
+          "id": "mail.read",
+          "label": "Read email",
+          "description": "Messages, attachments and folders in your Outlook mailbox.",
+          "access": "read",
+          "tools": ["search_messages", "read_message", "list_mail_folders"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"],
+          "oauthScopes": ["Mail.Read"]
+        },
+        {
+          "id": "mail.write",
+          "label": "Draft and file email",
+          "description": "Create drafts, and archive or move messages.",
+          "access": "write",
+          "tools": ["create_draft", "archive_message", "move_message"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["Mail.ReadWrite"],
+          "risky": true
+        },
+        {
+          "id": "mail.send",
+          "label": "Send email",
+          "description": "Send drafts and replies on your behalf.",
+          "access": "write",
+          "tools": ["send_draft", "reply"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["Mail.ReadWrite", "Mail.Send"],
+          "risky": true
+        },
+        {
+          "id": "calendar.read",
+          "label": "Read calendar",
+          "description": "Events, guests and meeting links in your Outlook calendar.",
+          "access": "read",
+          "tools": ["list_events"],
+          "defaultEnabled": true,
+          "riskClasses": ["read"],
+          "oauthScopes": ["Calendars.Read"]
+        },
+        {
+          "id": "calendar.write",
+          "label": "Change calendar",
+          "description": "Create and change events, and answer invitations. Guests get an email.",
+          "access": "write",
+          "tools": [
+            "create_event",
+            "update_event",
+            "respond_event",
+            "cancel_event",
+            "delete_event"
+          ],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["Calendars.ReadWrite"],
+          "risky": true
+        },
+        {
+          "id": "teams.read",
+          "label": "Read Teams chats",
+          "description": "Your chats in Teams. Needs a work or school account.",
+          "access": "read",
+          "tools": ["list_chats", "read_chat"],
+          "defaultEnabled": false,
+          "riskClasses": ["read"],
+          "oauthScopes": ["Chat.Read"]
+        },
+        {
+          "id": "teams.send",
+          "label": "Send Teams messages",
+          "description": "Write in your Teams chats on your behalf. Needs a work or school account.",
+          "access": "write",
+          "tools": ["send_chat_message"],
+          "defaultEnabled": false,
+          "riskClasses": ["write"],
+          "oauthScopes": ["ChatMessage.Send"],
           "risky": true
         }
       ],
@@ -4768,12 +4858,12 @@
           "taints": true
         },
         {
-          "match": "list_site_folder",
+          "match": "read_file",
           "classes": ["read"],
           "taints": true
         },
         {
-          "match": "read_file",
+          "match": "list_site_folder",
           "classes": ["read"],
           "taints": true
         },
@@ -4791,6 +4881,97 @@
           "match": "delete",
           "classes": ["write", "delete"],
           "taints": true
+        },
+        {
+          "match": "search_messages",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "read_message",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "list_mail_folders",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "create_draft",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "archive_message",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "move_message",
+          "classes": ["write"],
+          "taints": true
+        },
+        {
+          "match": "send_draft",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["to", "cc", "bcc"]
+        },
+        {
+          "match": "reply",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["to", "cc", "bcc"],
+          "replyTool": true
+        },
+        {
+          "match": "list_events",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "create_event",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["attendees"]
+        },
+        {
+          "match": "update_event",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["attendees"]
+        },
+        {
+          "match": "respond_event",
+          "classes": ["write", "send"],
+          "taints": true
+        },
+        {
+          "match": "cancel_event",
+          "classes": ["write", "send", "delete"],
+          "taints": true
+        },
+        {
+          "match": "delete_event",
+          "classes": ["write", "send", "delete"],
+          "taints": true
+        },
+        {
+          "match": "list_chats",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "read_chat",
+          "classes": ["read"],
+          "taints": true
+        },
+        {
+          "match": "send_chat_message",
+          "classes": ["write", "send"],
+          "taints": true,
+          "recipientArgs": ["chatId"]
         }
       ],
       "auth": [
@@ -4800,7 +4981,10 @@
           "issuer": "https://login.microsoftonline.com/{tenantid}/v2.0",
           "authorizeUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
           "tokenUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-          "scopes": ["Files.Read.All", "Sites.Read.All", "offline_access"]
+          "scopes": ["User.Read", "offline_access"],
+          "extraParams": {
+            "prompt": "select_account"
+          }
         },
         {
           "type": "byo-oauth",
@@ -4809,8 +4993,11 @@
           "issuer": "https://login.microsoftonline.com/{tenantid}/v2.0",
           "authorizeUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
           "tokenUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-          "scopes": ["Files.Read.All", "Sites.Read.All", "offline_access"],
-          "redirectHost": "localhost"
+          "scopes": ["User.Read", "offline_access"],
+          "redirectHost": "localhost",
+          "extraParams": {
+            "prompt": "select_account"
+          }
         }
       ],
       "connector": "microsoft",
@@ -4828,13 +5015,13 @@
             "classes": ["read"]
           },
           {
-            "name": "list_site_folder",
+            "name": "read_file",
             "scope": "read",
             "classes": ["read"]
           },
           {
-            "name": "read_file",
-            "scope": "read",
+            "name": "list_site_folder",
+            "scope": "sites.read",
             "classes": ["read"]
           },
           {
@@ -4851,6 +5038,91 @@
             "name": "delete",
             "scope": "write",
             "classes": ["write", "delete"]
+          },
+          {
+            "name": "search_messages",
+            "scope": "mail.read",
+            "classes": ["read"]
+          },
+          {
+            "name": "read_message",
+            "scope": "mail.read",
+            "classes": ["read"]
+          },
+          {
+            "name": "list_mail_folders",
+            "scope": "mail.read",
+            "classes": ["read"]
+          },
+          {
+            "name": "create_draft",
+            "scope": "mail.write",
+            "classes": ["write"]
+          },
+          {
+            "name": "archive_message",
+            "scope": "mail.write",
+            "classes": ["write"]
+          },
+          {
+            "name": "move_message",
+            "scope": "mail.write",
+            "classes": ["write"]
+          },
+          {
+            "name": "send_draft",
+            "scope": "mail.send",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "reply",
+            "scope": "mail.send",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "list_events",
+            "scope": "calendar.read",
+            "classes": ["read"]
+          },
+          {
+            "name": "create_event",
+            "scope": "calendar.write",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "update_event",
+            "scope": "calendar.write",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "respond_event",
+            "scope": "calendar.write",
+            "classes": ["write", "send"]
+          },
+          {
+            "name": "cancel_event",
+            "scope": "calendar.write",
+            "classes": ["write", "send", "delete"]
+          },
+          {
+            "name": "delete_event",
+            "scope": "calendar.write",
+            "classes": ["write", "send", "delete"]
+          },
+          {
+            "name": "list_chats",
+            "scope": "teams.read",
+            "classes": ["read"]
+          },
+          {
+            "name": "read_chat",
+            "scope": "teams.read",
+            "classes": ["read"]
+          },
+          {
+            "name": "send_chat_message",
+            "scope": "teams.send",
+            "classes": ["write", "send"]
           }
         ]
       }

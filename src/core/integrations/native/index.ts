@@ -1,5 +1,8 @@
 import { shopifyTools } from './shopify';
-import { graphTools } from './graph';
+import { graphCalendarTools } from './graph-calendar';
+import { graphFileTools } from './graph-files';
+import { graphMailTools } from './graph-mail';
+import { graphTeamsTools } from './graph-teams';
 import { calendarTools } from './calendar';
 import { youtubeTools } from './youtube';
 import { gmailTools } from './gmail';
@@ -37,7 +40,10 @@ function implementationsFor(deps: NativeDeps) {
     ['whatsapp', whatsappTools],
     ['gmail', gmailTools],
     ['zoom', zoomTools],
-    ['microsoft', graphTools],
+    [
+      'microsoft',
+      { ...graphFileTools, ...graphMailTools, ...graphCalendarTools, ...graphTeamsTools },
+    ],
     ['github', githubTools],
     [
       'gitlab',

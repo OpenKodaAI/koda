@@ -547,6 +547,51 @@
         }
       }
     },
+    "microsoft": {
+      "description": "Outlook mail and calendar, Teams chats, OneDrive files and SharePoint sites",
+      "scopes": {
+        "read": {
+          "label": "Read files",
+          "description": "Search and read the OneDrive and SharePoint files that you can open."
+        },
+        "sites_read": {
+          "label": "List SharePoint sites",
+          "description": "The document libraries of the sites that you can open."
+        },
+        "write": {
+          "label": "Change files",
+          "description": "Upload, share and delete files on your behalf."
+        },
+        "mail_read": {
+          "label": "Read email",
+          "description": "Messages, attachments and folders in your Outlook mailbox."
+        },
+        "mail_write": {
+          "label": "Draft and file email",
+          "description": "Create drafts, and archive or move messages."
+        },
+        "mail_send": {
+          "label": "Send email",
+          "description": "Send drafts and replies on your behalf."
+        },
+        "calendar_read": {
+          "label": "Read calendar",
+          "description": "Events, guests and meeting links in your Outlook calendar."
+        },
+        "calendar_write": {
+          "label": "Change calendar",
+          "description": "Create and change events, and answer invitations. Guests get an email."
+        },
+        "teams_read": {
+          "label": "Read Teams chats",
+          "description": "Your chats in Teams. Needs a work or school account."
+        },
+        "teams_send": {
+          "label": "Send Teams messages",
+          "description": "Write in your Teams chats on your behalf. Needs a work or school account."
+        }
+      }
+    },
     "notion": {
       "description": "Pages, specs and wikis",
       "scopes": {

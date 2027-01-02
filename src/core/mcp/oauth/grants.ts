@@ -5,6 +5,7 @@ import type { WipeOutcome } from '../../storage';
 import { grantRequests } from './grant-requests';
 import { required } from './flow';
 import { custody, match, type Binding } from './custody';
+import { indicator } from './microsoft';
 import { readTokens } from './protocol';
 import type { McpAuthorizationDeps } from './ports';
 import type { Client, clients } from './clients';
@@ -56,7 +57,7 @@ export function grants(deps: McpAuthorizationDeps, registry: ReturnType<typeof c
       const response = await request(
         b,
         b.token,
-        { grant_type: 'refresh_token', resource: b.resource, refresh_token },
+        { grant_type: 'refresh_token', ...indicator(b.resource), refresh_token },
         stopping.signal,
       );
       const tokens = await readTokens(response, b.resource, b.issuer);

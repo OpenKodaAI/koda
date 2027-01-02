@@ -547,6 +547,51 @@
         }
       }
     },
+    "microsoft": {
+      "description": "E-mail e calendário do Outlook, conversas do Teams, arquivos do OneDrive e sites do SharePoint",
+      "scopes": {
+        "read": {
+          "label": "Ler arquivos",
+          "description": "Buscar e ler os arquivos do OneDrive e do SharePoint que você pode abrir."
+        },
+        "sites_read": {
+          "label": "Listar sites do SharePoint",
+          "description": "As bibliotecas de documentos dos sites que você pode abrir."
+        },
+        "write": {
+          "label": "Alterar arquivos",
+          "description": "Enviar, compartilhar e excluir arquivos em seu nome."
+        },
+        "mail_read": {
+          "label": "Ler e-mails",
+          "description": "Mensagens, anexos e pastas da sua caixa do Outlook."
+        },
+        "mail_write": {
+          "label": "Rascunhar e organizar e-mails",
+          "description": "Criar rascunhos e arquivar ou mover mensagens."
+        },
+        "mail_send": {
+          "label": "Enviar e-mails",
+          "description": "Enviar rascunhos e respostas em seu nome."
+        },
+        "calendar_read": {
+          "label": "Ler calendário",
+          "description": "Eventos, convidados e links de reunião do seu calendário do Outlook."
+        },
+        "calendar_write": {
+          "label": "Alterar calendário",
+          "description": "Criar e alterar eventos e responder a convites. Os convidados recebem um e-mail."
+        },
+        "teams_read": {
+          "label": "Ler conversas do Teams",
+          "description": "Suas conversas no Teams. Exige uma conta corporativa ou de estudante."
+        },
+        "teams_send": {
+          "label": "Enviar mensagens no Teams",
+          "description": "Escrever nas suas conversas do Teams em seu nome. Exige uma conta corporativa ou de estudante."
+        }
+      }
+    },
     "notion": {
       "description": "Páginas, specs e wikis",
       "scopes": {
