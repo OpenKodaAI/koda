@@ -104,10 +104,13 @@ macOS keeps a permission for an app at its place. `bundle.ts` reads the path of 
   right edge of the screen with Koda. A person who moves it by its card keeps it there until the next
   step. A full-screen Koda stays as it is; System Settings opens on another desktop and the guide is
   there too.
-- The bounds come from `koda-guide`, an addon with four functions (`helpers/guide`): the bounds of the
-  windows of System Settings, whether the screen is allowed to this process, and the two calls that
-  put Koda in the list of apps that asked. None needs a permission, and it reads no title and no
-  picture. Without the addon the guide stands at the edge and the person says "Done".
+- The bounds come from `koda-guide`, an addon with two functions (`helpers/guide`): where the window of
+  System Settings is, and whether macOS lets this process see the screen. Neither needs a permission or
+  asks for one, and it reads no title and no picture. Without the addon the guide stands at the edge and
+  the person says "Done".
+- Koda comes under "Recently Requested" through Electron, not through the addon: with
+  `systemPreferences.isTrustedAccessibilityClient(true)` for Accessibility, and with a picture of one pixel
+  for the screen, which nobody gets. That happens only in the scene "add".
 - **Hardening** as for the indicator of L23 §5.7: a sandboxed page with its own preload, no Node and no
   navigation. It has a session of its own in memory that reaches only the files of the UI, and every
   permission is refused. It has no port to the Core. It sends one word of a fixed list (`drag`,
