@@ -874,6 +874,9 @@ cancel pending work on shutdown and resume overdue work on unlock.
   identity is `ask`) at most every 6 h while idle and on any 401/403.
 - `gh`/`glab` accounts read the token on each client creation without caching it (R890); a non-zero
   exit marks the account `expired` with `cli_logged_out`.
+  Both are looked for on the search path of the app and then, on macOS and Linux, in
+  `/opt/homebrew/bin` and `/usr/local/bin`: an app that starts from the Dock has neither on its path
+  (R5839).
 - GitHub `X-GitHub-SSO: required` → `error` + `sso_required`, with a reviewed static sign-in
   action. Never display the header URL (R896). A successful automatic identity probe cannot disprove a repository-specific denial. A later successful `checkAccount` clears the state (R2192).
 - A run that calls a tool through an account that is `expired` (needs a sign-in) enters

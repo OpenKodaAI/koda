@@ -7,12 +7,8 @@ import { buildForgeCli, createForgeCli } from './m5-cli';
 function fixture() {
   const t = launchTestDb();
   const spawn = vi.spyOn(t.mcpSpawner, 'spawn');
-  const cli = createForgeCli(t, t.mcpSpawner, {
-    PATH: t.home,
-    HOME: t.home,
-    GH_TOKEN: 'fixture',
-    NODE_OPTIONS: 'unsafe',
-  });
+  const source = { PATH: t.home, HOME: t.home, GH_TOKEN: 'fixture', NODE_OPTIONS: 'unsafe' };
+  const cli = createForgeCli(t, t.mcpSpawner, source, []);
   onTestFinished(async () => {
     await cli.close();
     t.close();
@@ -78,6 +74,18 @@ it.skipIf(process.platform === 'win32')(
     const rows = f.db.conn.prepare('select * from processes').all();
     expect(rows).toHaveLength(3);
     expect(f.db.conn.serialize().includes(Buffer.from('second-fixture'))).toBe(false);
+  },
+);
+
+it.skipIf(process.platform === 'win32')(
+  'L16 AC 11: finds a CLI where its installer writes it, without the search path of a shell',
+  async () => {
+    const f = fixture();
+    await f.install('echo found-fixture');
+    const source = { PATH: join(f.home, 'absent'), HOME: f.home };
+    const dock = createForgeCli(f, f.mcpSpawner, source, [f.home]);
+    onTestFinished(() => dock.close());
+    expect(await dock.cliToken('gh', 'github.com')).toBe('found-fixture');
   },
 );
 
