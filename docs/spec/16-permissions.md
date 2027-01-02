@@ -53,17 +53,17 @@ there are several steps (dots, and "Step 1 of 2" for a screen reader), the masco
 be allowed, the reason in one sentence, what to do in one sentence with the name of the page as macOS
 writes it, the hint, and the buttons.
 
-| Scene   | What it shows                                                                                                              | Buttons                                                |
-| ------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| drag    | the icon of Koda, which can be dragged, and an arrow to the settings. A picture of the drag repeats                        | Show in Finder · Open System Settings · Skip · Not now |
-| add     | from macOS 27.3 on: press + under the list and choose Koda. The icon can be dropped on the window that + opens             | the same                                               |
-| switch  | the name of Koda beside a switch that goes on                                                                              | Open System Settings · Skip · Not now                  |
-| stale   | as drag or add, with the sentence that an older Koda has to leave the list first                                           | the same and Done                                      |
-| given   | the mascot is glad for 1.6 s. Then the next permission that is missing, or the end                                         |                                                        |
-| restart | the screen counts only after a restart. Chats and tasks stay                                                               | Restart Koda · Later                                   |
-| move    | Koda runs from its disk image, or macOS runs a hidden copy. A permission would be lost, so Koda goes to Applications first | Move to Applications · Not now                         |
+| Scene   | What it shows                                                                                                              | Buttons                                                 |
+| ------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| drag    | the icon of Koda, which can be dragged, and an arrow to the settings. A picture of the drag repeats                        | Show in Finder · Open System Settings · Skip or Not now |
+| add     | from macOS 27.3 on: press + under the list and choose Koda. The icon can be dropped on the window that + opens             | the same                                                |
+| switch  | the name of Koda beside a switch that goes on                                                                              | Open System Settings · Skip or Not now                  |
+| stale   | as drag or add, with the sentence that an older Koda has to leave the list first                                           | the same and Done                                       |
+| given   | the mascot is glad for 1.6 s. Then the next permission that is missing, or the end                                         |                                                         |
+| restart | the screen counts only after a restart. Chats and tasks stay                                                               | Restart Koda · Later                                    |
+| move    | Koda runs from its disk image, or macOS runs a hidden copy. A permission would be lost, so Koda goes to Applications first | Move to Applications · Not now                          |
 
-"Skip" is there only with a next step. "Done" is there where nobody can look whether it worked
+A cross closes the guide in every scene. "Skip" goes to the next step, and at the last one there is "Not now" in its place. "Done" is there where nobody can look whether it worked
 (notifications, local network, a stale grant). Then nothing is celebrated.
 
 - **A sequence.** The control of this computer needs Accessibility and Screen Recording. Whichever
