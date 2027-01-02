@@ -139,6 +139,20 @@ These steps extend M13, M14, M15, M23 and M24. The spikes on [ssh2](../research/
 [OpenSSH client](../research/spikes/openssh-client.md), [Windows hosts](../research/spikes/windows-host.md)
 and [hosts in a container](../research/spikes/container-host.md) say what the hosted jobs already show.
 
+- **M13, Tailscale on a Mac.** Do this with the Tailscale of the App Store and with the one of the
+  website, without its command line tool. Start Koda from the Dock and choose Tailscale. The address
+  appears, and no window of Tailscale opens or complains.
+- **M13, Tailscale, HTTPS.** In a tailnet without HTTPS, Settings names it and its button opens the page
+  of Tailscale. Turn HTTPS on there and do not touch Koda: the address comes within ten seconds. The
+  first visit of the phone does not fail while the certificate is made. Note how long it took.
+- **M13, Tailscale, what is missing.** With Koda open, quit Tailscale, turn it off, and sign out. Turn
+  remote access on in each state. Each has its own sentence, and Koda goes on by itself afterwards. Start
+  the computer with both set to open at login: remote access is on without a press.
+- **M13, Tailscale, a port.** Run `tailscale serve --bg 3000`, then turn remote access on. The address
+  has port 8443, the page at 443 still works, and the QR code carries the port. The phone pairs,
+  installs the app, connects over cellular data and gets a push there.
+- **M13, Tailscale, a crash.** End Koda with Force Quit, start it, change its port in Settings.
+  `tailscale serve status` shows one mapping of Koda. Turn remote access off: it shows none.
 - **M13, phone.** Install the PWA on iOS and on Android, close it and open it again without a network.
   It shows its last state and says that the desktop is away. Receive a push while it is closed, on
   iOS with the installed app. Turn the biometric check on, lock the phone and open the app.
