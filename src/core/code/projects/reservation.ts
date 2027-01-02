@@ -3,7 +3,7 @@ import { KodaError } from '../../kernel';
 import type { Catalog, Repo } from './catalog';
 import type { ProjectService } from '../ports';
 import type { ProjectsDeps } from './ports';
-import { limits } from './registry';
+import { limits } from './reconcile';
 import type { base } from './start';
 
 export function reserveCheckout(

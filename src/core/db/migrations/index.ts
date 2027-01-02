@@ -84,6 +84,7 @@ import { installsOnHosts } from './20261231000600_installs_on_hosts';
 import { owedRewinds } from './20261231000700_owed_rewinds';
 import { seenSwitches } from './20261231000800_seen_switches';
 import { remoteLifetime } from './20270101000100_remote_lifetime';
+import { codePlainFolders } from './20270102000100_code_plain_folders';
 import { streamingMessages } from './20270101000000_engine_streaming_messages';
 import type { Migration } from './types';
 
@@ -178,6 +179,7 @@ export const MIGRATIONS: readonly Migration[] = [
   seenSwitches,
   streamingMessages,
   remoteLifetime,
+  codePlainFolders,
 ];
 
 /** The newest migration id: the `schema.head` of a database this binary has migrated. */

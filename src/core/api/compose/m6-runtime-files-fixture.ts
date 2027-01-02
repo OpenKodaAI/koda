@@ -136,7 +136,7 @@ export async function fileDesktop(start: Parameters<typeof desktopFixture>[0]) {
         'update worktrees set path=? where id=? returning repo_id repoId',
       )
       .get(root, worktreeId)!;
-    checkout = { root, mainRoot, worktreeId, repoId, hostId: null, format: 'sha256' };
+    checkout = { root, mainRoot, worktreeId, repoId, git: true, hostId: null, format: 'sha256' };
     return checkout;
   }
   return {

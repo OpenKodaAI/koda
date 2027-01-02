@@ -126,7 +126,7 @@ type Methods =
   | 'stashPop';
 export function panel(d: ProjectsDeps, c: Catalog, watch: Monitor): Pick<ProjectService, Methods> {
   function write<T>(id: string, task: (w: WorkingCopy) => Promise<T>) {
-    return c.writers.run(id, () => c.index.run(id, () => task(c.resolve(id))));
+    return c.writers.run(id, () => c.index.run(id, () => task(c.checkout(id))));
   }
   function mutate(
     id: string,
@@ -145,12 +145,12 @@ export function panel(d: ProjectsDeps, c: Catalog, watch: Monitor): Pick<Project
       return (await watch.refresh(worktreeId, signal)).value;
     },
     log({ worktreeId, limit = 50, cursor }, { signal }) {
-      return history(d, c.resolve(worktreeId), signal, limit, cursor);
+      return history(d, c.checkout(worktreeId), signal, limit, cursor);
     },
     fetch({ repoId }, { signal = new AbortController().signal }) {
       return c.projects.run(repoId, async () => ({
         value: { ok: true as const },
-        changeSeq: await fetchRemote(d, c, c.primary(repoId), signal),
+        changeSeq: await fetchRemote(d, c, c.mainCheckout(repoId), signal),
       }));
     },
     stage({ worktreeId, paths: files }, caller) {

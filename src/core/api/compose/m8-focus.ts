@@ -10,6 +10,7 @@ interface WorktreeRow {
   repo_id: string;
   branch: string;
   forge: string;
+  git: number;
 }
 
 /** The branch and the checks of the worktree on screen (L22 §5.2), from L20's rows. */
@@ -22,7 +23,7 @@ export function createFocusedCode(
 ): FocusedCode {
   const { heads } = deps.projects;
   const row = k.db.conn.prepare<[string], WorktreeRow>(
-    `select w.repo_id, w.branch, r.forge from worktrees w join repos r on r.id = w.repo_id
+    `select w.repo_id, w.branch, r.forge, r.git from worktrees w join repos r on r.id = w.repo_id
       where w.id = ?`,
   );
   const conversation = k.db.conn
@@ -41,7 +42,8 @@ export function createFocusedCode(
     },
     worktree(id) {
       const found = row.get(id);
-      if (!found) return null;
+      // The status bar names a branch, and a folder without Git has none.
+      if (!found?.git) return null;
       const head = heads.head(id);
       // No branch is checked out: the commit names the place.
       const branch = found.branch === 'HEAD' && head ? head.slice(0, SHORT_SHA) : found.branch;

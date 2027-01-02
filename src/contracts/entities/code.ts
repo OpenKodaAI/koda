@@ -95,6 +95,16 @@ export const RepoSchema = z.strictObject({
   reviewerAgentId: AgentIdSchema.optional(),
   ciAgentId: AgentIdSchema.optional(),
   trust: z.enum(['trusted', 'untrusted']),
+  /** False for a folder without a Git repository. Its branches and its object format mean nothing. */
+  git: z.boolean().optional(),
+});
+/** What is around a project without Git, and whether Koda offers to start a repository in it. */
+export const PlainFolderSchema = z.strictObject({
+  /** The name of the repository that the folder is part of. */
+  inside: CodeLabelSchema.optional(),
+  /** The names of the repositories directly in it. */
+  contains: z.array(CodeLabelSchema).max(20),
+  canStartGit: z.boolean(),
 });
 export const ForgeStatusSchema = z.strictObject({
   account: z.strictObject({ id: AccountIdSchema, handle: CodeLabelSchema.optional() }).optional(),
@@ -126,6 +136,8 @@ export const TrustPreviewSchema = z.strictObject({
 export const RepoDetailsSchema = RepoSchema.extend({
   forgeStatus: ForgeStatusSchema,
   preview: TrustPreviewSchema.optional(),
+  /** Only when `git` is false. */
+  folder: PlainFolderSchema.optional(),
 });
 export const NoteScopeSchema = z.union([
   idSchema('wtr'),
@@ -210,6 +222,7 @@ export type WorktreeView = z.infer<typeof WorktreeSchema>;
 export type GitProfileView = z.infer<typeof GitProfileSchema>;
 export type DiffNoteView = z.infer<typeof DiffNoteSchema>;
 export type RepoDetails = z.infer<typeof RepoDetailsSchema>;
+export type PlainFolder = z.infer<typeof PlainFolderSchema>;
 export type TrustPreview = z.infer<typeof TrustPreviewSchema>;
 export type SourceControlView = z.infer<typeof SourceControlStateSchema>;
 export type ForgeStatus = z.infer<typeof ForgeStatusSchema>;

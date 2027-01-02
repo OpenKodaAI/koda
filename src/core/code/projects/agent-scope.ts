@@ -63,6 +63,7 @@ export function selection(d: ProjectsDeps, c: Catalog, owner: GitToolOwner) {
   if (t.state !== 'ready' || r.host_id !== entry.host)
     throw new KodaError('code.worktree_not_found');
   if (!c.trusted(r)) throw new KodaError('code.untrusted');
+  if (!r.git) throw new KodaError('git.not_a_repository');
   return { t, r, name: entry.name };
 }
 function operands(d: ProjectsDeps, root: string, action: GitToolAction) {

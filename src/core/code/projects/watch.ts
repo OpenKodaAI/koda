@@ -38,6 +38,8 @@ export function monitor(
   stop: AbortSignal,
   /** Who hears of a new head. One set for all computers. */
   listeners = new Set<() => void>(),
+  /** Whether the folder still is what it was (ADR 0212). */
+  look: (repoId: string) => Promise<unknown> = async () => undefined,
 ) {
   const watches = new Map<string, Watch>();
   const lock = exclusive();
@@ -119,7 +121,9 @@ export function monitor(
   }
   function refresh(id: string, signal = stop, notify = false) {
     return lock.run(id, async () => {
-      const w = c.resolve(id);
+      // On a host the folder is asked by who opens the project and by each run.
+      if (d.hostId === undefined) await look(c.tree(id).repo_id);
+      const w = c.checkout(id);
       const existing = watches.get(id);
       const replace =
         !existing || existing.dirty || (!existing.polling && existing.handle?.mode === 'polling');
@@ -156,14 +160,17 @@ export function monitor(
       return { value: state, changeSeq: d.feed.head() };
     });
   }
-  /** Keeps the head current while a window shows it. Returns the way to stop. */
-  function hold(id: string) {
-    held.set(id, (held.get(id) ?? 0) + 1);
+  function begin(id: string) {
     const task = refresh(id)
       // A worktree that is gone, or not trusted yet, has no head to follow.
       .catch(() => undefined)
       .finally(() => running.delete(task));
     running.add(task);
+  }
+  /** Keeps the head current while a window shows it. Returns the way to stop. */
+  function hold(id: string) {
+    held.set(id, (held.get(id) ?? 0) + 1);
+    begin(id);
     let released = false;
     return () => {
       if (released) return;
@@ -177,6 +184,12 @@ export function monitor(
     refresh,
     forget,
     hold,
+    /** The folder got a repository, or lost it. */
+    renewed(id: string) {
+      forget(id);
+      for (const listener of listeners) listener();
+      if (held.has(id) && !stop.aborted) begin(id);
+    },
     /** The commit that the last look found. Undefined: nobody looks at this worktree. */
     head: (id: string) => watches.get(id)?.head,
     onHeadChanged(listener: () => void) {

@@ -13,6 +13,8 @@ type Owner<T> = (tx: WriteTx) => T;
 type Review = { configHash: string | null; prior: string | undefined };
 
 export interface ProjectTrust {
+  /** A folder that nobody can trust (L03 §5.13). */
+  forbidden(path: string): Promise<boolean>;
   preview(path: string): Promise<Snapshot>;
   current(path: string): string | undefined;
   sign<T>(
@@ -85,6 +87,7 @@ export function createProjectTrust(deps: FolderTrustDeps, folders: FolderMutatio
     return result;
   }
   return {
+    forbidden: folders.forbidden,
     async preview(path) {
       const { configFiles, reviewHash } = await snapshot(path);
       return { configFiles, configHash: reviewHash };

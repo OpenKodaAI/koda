@@ -39,6 +39,7 @@ it('L09 §5.9 / §5.11: run and session roots use the checked worktree and egres
       repoId,
       root: join(t.dir, worktreeId),
       mainRoot: join(t.dir, repoId),
+      git: true,
       hostId: null,
       format: 'sha256' as const,
     };

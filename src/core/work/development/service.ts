@@ -11,10 +11,12 @@ export function developmentServices(deps: DevelopmentDeps): DevelopmentModule['s
 
   function projectFor(taskRepo: string | null, asked: string | undefined) {
     const trusted = deps.projects.trusted();
-    const id = asked ?? taskRepo ?? (trusted.length === 1 ? trusted[0] : undefined);
+    const withGit = trusted.filter((one) => deps.projects.get(one)?.git);
+    const id = asked ?? taskRepo ?? (withGit.length === 1 ? withGit[0] : undefined);
     if (id === undefined) throw new KodaError('tasks.repo_required');
     const project = deps.projects.get(id);
     if (!project) throw new KodaError('code.repo_not_found');
+    if (!project.git) throw new KodaError('git.not_a_repository');
     if (!trusted.includes(id)) throw new KodaError('code.untrusted');
     return project;
   }

@@ -21,7 +21,7 @@ export function creation(
       const { join } = pathsOf(d);
       return c.projects.run(repoId, async () => {
         const r = c.row(repoId),
-          main = c.primary(repoId);
+          main = c.mainCheckout(repoId);
         if (!c.trusted(r)) throw new KodaError('code.untrusted');
         const plan = await base(d, c, main, input, signal);
         const { name, branch, sha, offline } = plan;
@@ -109,7 +109,7 @@ export function creation(
     },
     async runWorktreeScript({ worktreeId, kind }, { signal = new AbortController().signal }) {
       return c.writers.run(worktreeId, async () => {
-        const w = c.resolve(worktreeId);
+        const w = c.checkout(worktreeId);
         d.db.writeDurable(() => {});
         const terminalId = await script(d, c, w, kind, signal, true);
         if (!terminalId) throw new KodaError('code.script_not_approved');
@@ -129,7 +129,7 @@ export async function createBranch(
   start: string,
 ) {
   d.git.validate(branch, 'branch');
-  const main = c.primary(repoId);
+  const main = c.mainCheckout(repoId);
   const sha = await resolveRef(d, main, start);
   const trustedHash = await c.authority(main);
   await commands(d, main.root)(['branch', '--', branch, sha], { trustedHash });

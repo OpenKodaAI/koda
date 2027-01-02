@@ -9,7 +9,7 @@ terminals, ports, sync jobs) and L25 (search).
 
 ## 1. Purpose and scope
 
-Covers projects (trusted git folders), git through the system binary (SHA-1 and SHA-256
+Covers projects (trusted folders, with or without a Git repository), git through the system binary (SHA-1 and SHA-256
 repositories), worktrees, source-control state and diffs, stage/commit/push under a `GitProfile`,
 the GitHub, GitLab and Bitbucket forge connectors (pull requests, reviews, checks, pipelines,
 issues), the
@@ -49,6 +49,7 @@ Pipelines (list and detail), Terminal, Settings → Git (profiles and global git
 | `git_profile_id`                                  | TEXT    | yes  |               | FK `git_profiles.id` ON DELETE SET NULL; null = follow the default                                                                                                                                                                   |
 | `reviewer_agent_id`                               | TEXT    | yes  |               | FK agents ON DELETE SET NULL (§5.11)                                                                                                                                                                                                 |
 | `ci_agent_id`                                     | TEXT    | yes  |               | FK agents ON DELETE SET NULL (§5.11)                                                                                                                                                                                                 |
+| `git`                                             | INTEGER | no   | 1             | 0 for a folder without a Git repository, as the folder said at the last look (§5.3.1). Then `object_format`, `default_branch`, `forge` and the branches of its one worktree hold `sha1`, `HEAD` and `local`, and nobody reads them   |
 | `trust`                                           | TEXT    | no   | `'untrusted'` | `untrusted` \| `trusted`; cached copy of L03 `trusted_folders` (§4.1), never set on its own                                                                                                                                          |
 | `trusted_at`                                      | INTEGER | yes  |               |                                                                                                                                                                                                                                      |
 | `git_review`                                      | TEXT    | yes  |               | Signed JSON pairs of redacted labels and SHA-256 digests from the last local configuration review (R2379)                                                                                                                            |
@@ -224,7 +225,7 @@ and the separately paged detail requests during migration.
 | ---------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------- | ---------------------- |
 | `code.listHosts`       | `{}`                                                                        | `Host[]` (this machine + L24b hosts)                                                      | R                |                        |
 | `code.listRepos`       | `{ cursor?, limit≤100 }`                                                    | page of `Repo` (worktrees embedded, ≤ 50 per repo)                                        | R                |                        |
-| `code.getRepo`         | `{ repoId, preview? }`                                                      | `Repo` + `{ forgeStatus, preview? }`                                                      | R, L for preview |                        |
+| `code.getRepo`         | `{ repoId, preview? }`                                                      | `Repo` + `{ forgeStatus, preview?, folder? }`                                             | R, L for preview |                        |
 | `code.sourceControl`   | `{ worktreeId }`                                                            | `SourceControlState` without `diffs` (§9)                                                 | R                | `git.not_a_repository` |
 | `code.diff`            | `{ worktreeId, path, staged, contextLines? = 3 }`                           | `DiffFile` (+ `binary`, `truncated`)                                                      | R                | `git.path_not_changed` |
 | `code.log`             | `{ worktreeId, cursor?, limit≤100 }`                                        | page of `{ sha, message, author, at }`                                                    | R                |                        |
@@ -247,7 +248,8 @@ and the separately paged detail requests during migration.
 
 | Name                               | Input                                                                                                                                                                             | Output                                                                                                                                                                                              | P                                  | Errors                                                                                                                                                                                                                                             |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `code.addProject`                  | `{ path }` (the grant of a folder that a person chose in a dialog of the desktop), `{ hostId, path }` (a typed path, only on an SSH host, R4856) or `{ hostId?, cloneUrl, into }` | `Repo` (untrusted)                                                                                                                                                                                  | L                                  | `git.not_a_repository`, `git.version_too_old`, `code.path_denied`, `git.clone_failed`, `git.url_refused`                                                                                                                                           |
+| `code.addProject`                  | `{ path }` (the grant of a folder that a person chose in a dialog of the desktop), `{ hostId, path }` (a typed path, only on an SSH host, R4856) or `{ hostId?, cloneUrl, into }` | `Repo` (untrusted)                                                                                                                                                                                  | L                                  | `folder.forbidden`, `git.version_too_old`, `code.path_denied`, `git.clone_failed`, `git.url_refused`                                                                                                                                               |
+| `code.startGit`                    | `{ repoId }` of a project with `git: false`                                                                                                                                       | `Repo`                                                                                                                                                                                              | L                                  | `code.path_denied` when `folder.canStartGit` is false, `git.version_too_old`, `git.command_failed`                                                                                                                                                 |
 | `code.trustProject`                | `{ repoId, reviewHash }`                                                                                                                                                          | `Repo`                                                                                                                                                                                              | L                                  | `vault.locked`, `vault.unavailable` (the trust is a covered write, L03 §5.13–§5.14)                                                                                                                                                                |
 | `code.confirmGitConfig`            | `{ repoId, gitConfigHash }` (re-confirm after `.git/config` or hooks changed)                                                                                                     | `Repo`                                                                                                                                                                                              | L                                  | `code.hash_stale`                                                                                                                                                                                                                                  |
 | `code.removeProject`               | `{ repoId }`                                                                                                                                                                      | `{ ok }` — forgets it; never deletes files                                                                                                                                                          | L                                  | `code.worktrees_active`                                                                                                                                                                                                                            |
@@ -454,6 +456,8 @@ Consumed: `integration.account_removed`, `integration.account_expired`,
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------- |
 | —           | `addProject`                                                                                                                                                                             | `untrusted`                                                                       | local-desktop |
 | `untrusted` | `trustProject` (dialog lists hooks, `.koda/worktree.json` scripts and every repository-local key of L08 §5.12's git program-key list — program keys and transport keys — with its value) | `trusted`; `git_config_hash` recorded                                             | local-desktop |
+| `trusted`   | a folder without Git became a repository that holds only what `git init` writes (§5.3.1)                                                                                                 | `trusted` (hash updated)                                                          | system        |
+| `trusted`   | the `.git` of a repository went away                                                                                                                                                     | `trusted` (the yes was for the folder)                                            | system        |
 | `untrusted` | `trustProject` while the vault is not `unlocked`                                                                                                                                         | `untrusted`; refused `vault.locked` / `vault.unavailable` (L03 §5.14)             | —             |
 | `untrusted` | anything that would run repo code (commit with hooks, setup script, agent session)                                                                                                       | refused `code.untrusted`                                                          | —             |
 | `trusted`   | commit, push, fetch or pull (including the background `git.autoFetch`) finds the repository-local configuration or hooks differ from `git_config_hash`                                   | `trusted`, operation refused `code.git_config_changed`; the dialog shows the diff | system        |
@@ -702,8 +706,8 @@ reviewable from its diff only.
 
 ### 5.3 Projects
 
-- `addProject` accepts a folder (realpath; must not be inside the L09 §5.9 path denylist, `code.path_denied`)
-  or a clone URL (validated per §5.1; `git clone` into `<into>`, default setting `git.projectsFolder`,
+- `addProject` accepts any folder (realpath; must not be inside the L09 §5.9 path denylist, `code.path_denied`),
+  with or without a Git repository (§5.3.1), or a clone URL (validated per §5.1; `git clone` into `<into>`, default setting `git.projectsFolder`,
   L26).
 - Projects (kind `repo`) and pull requests in `forge_objects` (kind `pull`) are indexed by L25's
   `search` consumer, which reads each entity through the `SearchSource.document` port (§3.2, L25
@@ -718,6 +722,41 @@ reviewable from its diff only.
 - `Repo.hostId` = `repos.host_id` or the id of "this machine" (a fixed `hst_local` row, L24b).
 - Existing worktrees made outside Koda (`git worktree list --porcelain`) are imported as rows at
   add and on each open; Koda never removes a worktree it did not list.
+
+#### 5.3.1 A folder without Git (R5880–R5889)
+
+A project is a folder that the person trusts. A Git repository in it is a fact about the folder
+([ADR 0212](../../adr/0212-projects-without-git.md)). `Repo.git` is the only place that says it: `false`
+is sent, and a repository sends nothing. Nobody finds it out from the error of a Git command.
+
+| The folder                                                                | What `addProject` does                                                                    |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| has a `.git` folder that Git reads                                        | a repository, as before, also in the home folder, where its trust is then refused         |
+| has no `.git`                                                             | a project without Git. Koda starts no repository and asks nothing                         |
+| is inside a repository                                                    | a project without Git, of that folder alone. `folder.inside` names the repository         |
+| contains repositories                                                     | a project without Git. `folder.contains` names up to 20 of them                           |
+| has a `.git` that Koda does not work with (a submodule's file)            | a project without Git                                                                     |
+| without `.git`: is the home folder or above it, a root or a system folder | `folder.forbidden`, as for the trust of a folder (L03 §5.13): nobody could trust it later |
+| without `.git`: is in a `.git`, or holds or is in the data of Koda        | `folder.forbidden`                                                                        |
+
+- It has one primary worktree, so files, search, terminals, sessions, instructions, tasks, channels
+  and trust work as in a repository, also on a host.
+- Every query or command that asks Git or a forge answers `git.not_a_repository` before it starts a
+  process. The screens do not ask: they look at `Repo.git`.
+- **Trust.** The review says that agents will read and change the files and follow the
+  instructions in the folder, and what Koda cannot undo here (L06 §5.13). `git_config_hash` records that
+  there was no repository. `.koda/worktree.json` and `.worktreeinclude` are for worktrees, so nothing of them
+  is read or run.
+- **Becoming a repository.** `code.listRepos` and `code.getRepo` look at the folder, and while the page
+  of the project is used the Core watches it for a `.git`. The project keeps its id, its
+  conversations and its trust if the repository holds only what `git init` writes: `core.*` and
+  `extensions.*` keys that run nothing, and `.sample` hooks. With anything else the next use is refused
+  with `code.git_config_changed` until the person confirms.
+- **Losing its `.git`** makes it a folder again. Linked worktrees become `missing`, and the forge job ends.
+  A folder that cannot be read now (a disk or a host that is away) changes nothing.
+- `code.startGit` runs `git init` with no template. It is offered only for a folder that is not inside
+  a repository and contains none, because there it would hide files from another repository.
+  Nothing is added or committed.
 
 ### 5.4 Worktrees
 
@@ -1632,6 +1671,8 @@ process row. Do not poll an idle workspace (R2485–2486).
   cannot add hosts to this set (L09 §5.11, R2364).
 - At most one run with write-capable tools runs per worktree at a time; others queue with the hold
   reason `worktree-busy`. Read-only runs (review, explain) do not wait.
+  A project without Git is every file below its folder. So it shares one writer with each project
+  that is inside its folder or around it on the same host (R5885, ADR 0212).
   Count the writer independently of model slots, including earlier moves in
   one scheduling transaction. A request for approval releases no write
   authority to another session. A plan run claims no writer (R2354).
@@ -1769,6 +1810,7 @@ it does not ask for a new confirmation. Any other value is inside (R4056).
 | Failure                                                       | User sees                                                                                                                                                                | Retry                               |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- |
 | git missing or < 2.39                                         | "Install git 2.39 or newer" on add                                                                                                                                       | after install                       |
+| A procedure that needs Git, in a project without a repository | "This folder has no Git repository." The screens say it once and do not ask                                                                                              | after `git init`                    |
 | Untrusted repo action                                         | trust dialog                                                                                                                                                             | after trusting                      |
 | Fetch fails at worktree creation (offline or sign-in refused) | worktree created from the local ref, warning toast                                                                                                                       | next fetch                          |
 | Push rejected (non-fast-forward)                              | `git.rejected_non_fast_forward` with "Pull and retry" guidance; no automatic force. The panel offers "Replace the remote branch", never for the default branch (R5638)   | user                                |
@@ -1937,6 +1979,11 @@ A failed refresh of a project, checkout, pull request, issue, pipeline or list l
 data and every open form in place, with the reason and Retry above it. Block a write that
 depends on the failed read: merge, commit-panel actions, issue assignment and project trust.
 `code.repo_not_found` still replaces the screen (R4090, L30 §5.6).
+
+A project without Git (`git: false`) has two tabs, Folder and Terminal, and its name without an owner.
+Every other address of it shows the Folder page, which says in one sentence why there are no changes,
+names the repository around it or in it, starts a chat there, and offers `code.startGit` once, as a
+quiet button (R5886).
 
 ### 9.2 Local review and checkout recovery
 
@@ -2267,6 +2314,15 @@ Criteria not verifiable on Linux CI are marked so.
 45. The credential helper compares `host:port`: a fake forge account on `git.example:8443` gets no
     token for a request to `git.example` (443) and vice versa. `code.updatePull { state: 'closed' }`
     closes the PR on the fake forge and emits `pr.closed`. `linux-ci`
+46. A folder without Git is added, trusted and worked in: files, a terminal and a session work, and each
+    procedure that needs Git answers `git.not_a_repository`. After `git init` in that folder the same
+    project id is a repository with its trust and its conversations; without `.git` it is a folder
+    again. A hook or a remote in the new repository asks for a review. `linux-ci`
+47. The home folder, a system folder and a path in a `.git` are refused with `folder.forbidden`. A folder
+    inside a repository, or with repositories in it, is added and names them, and `code.startGit`
+    refuses it. `linux-ci`
+48. Two sessions that write in the same folder without Git, or in a folder and a project inside it, do
+    not run at the same time. `linux-ci`
 
 ## 11. Open contract additions
 

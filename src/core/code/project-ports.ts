@@ -18,6 +18,8 @@ export interface WorkingCopy {
   worktreeId: string;
   root: string;
   mainRoot: string;
+  /** False in a project that is a folder without a repository (ADR 0212). No Git runs there. */
+  git: boolean;
   format: ObjectFormat;
   hostId: string | null;
 }

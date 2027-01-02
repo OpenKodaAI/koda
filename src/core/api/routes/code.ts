@@ -28,6 +28,7 @@ export function codeRoutes(os: Implementer, service?: Partial<CodeService>) {
     ),
     forgeStatus: p.forgeStatus.handler(call('code.forgeStatus', service?.forgeStatus)),
     addProject: p.addProject.handler(call('code.addProject', service?.addProject)),
+    startGit: p.startGit.handler(call('code.startGit', service?.startGit)),
     trustProject: p.trustProject.handler(call('code.trustProject', service?.trustProject)),
     confirmGitConfig: p.confirmGitConfig.handler(
       call('code.confirmGitConfig', service?.confirmGitConfig),

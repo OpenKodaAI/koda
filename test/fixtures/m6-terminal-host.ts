@@ -34,7 +34,10 @@ export function hostFixture<T extends Parameters<typeof paired>[0]>(
   const repoId = String(
     t.db.conn.prepare('select repo_id from worktrees where id=?').pluck().get(worktreeId),
   );
-  const tree: WorkingCopy = { hostId, repoId, worktreeId, root, mainRoot: root, format: 'sha256' };
+  const tree: WorkingCopy = {
+    ...{ hostId, repoId, worktreeId, root, mainRoot: root },
+    ...{ git: true, format: 'sha256' },
+  };
   let link = new AbortController();
   let tmux = capability === true;
   let recover: ((id: string) => Promise<void>) | undefined;

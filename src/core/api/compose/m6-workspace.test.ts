@@ -35,6 +35,7 @@ function setup(linked = false) {
   const target: WorkingCopy = {
     root,
     mainRoot,
+    git: true,
     format: 'sha256',
     repoId,
     worktreeId,

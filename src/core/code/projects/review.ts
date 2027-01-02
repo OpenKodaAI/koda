@@ -5,6 +5,7 @@ import { publishEvent } from '../../db';
 import type { ProjectService } from '../ports';
 import type { ProjectsDeps } from './ports';
 import { grant, type Catalog, type Repo } from './catalog';
+import { plainReview } from './plain';
 import { comparison } from './observations';
 import { contained, hash } from './shared';
 const entries = z.array(
@@ -47,9 +48,10 @@ async function reviewed(
 ) {
   const w = c.primary(r.id);
   const { configHash, configFiles } = folder ?? (await d.trust.preview(r.path));
-  const info = await d.git.inspect(w.root, signal);
-  const scripts = await configuration(d, r.path);
-  const include = await textFile(d, r.path, '.worktreeinclude');
+  const info = w.git ? await d.git.inspect(w.root, signal) : await plainReview(d, w.root);
+  // Without Git there are no worktrees, and these files are only for them.
+  const scripts = w.git ? await configuration(d, r.path) : config.parse({});
+  const include = w.git ? await textFile(d, r.path, '.worktreeinclude') : '';
   const stat = await d.workspace.lstat(r.path);
   const reviewHash = hash([
     r.id,
@@ -109,6 +111,7 @@ export function approvals(
     return c.projects.run(input.repoId, async () => {
       const r = c.row(input.repoId);
       if (!input.reviewHash && !c.trusted(r)) throw new KodaError('code.untrusted');
+      if (!input.reviewHash && !r.git) throw new KodaError('git.not_a_repository');
       const prior = d.trust.current(r.path);
       c.primary(r.id);
       const folder = await d.trust.preview(r.path);

@@ -50,7 +50,7 @@ export function forgeSource(d: ProjectsDeps, c: Catalog) {
     return { run, trustedHash: gitConfigHash, r: current };
   }
   async function pushed(worktreeId: string, signal: AbortSignal) {
-    const w = c.resolve(worktreeId);
+    const w = c.checkout(worktreeId);
     const { r, run, trustedHash } = await reviewed(w, signal);
     const branch = await branchOf({ d, run });
     if (branch === 'HEAD') throw new KodaError('git.not_pushed');
@@ -77,7 +77,7 @@ export function forgeSource(d: ProjectsDeps, c: Catalog) {
   return {
     resolve,
     async verify(id: string, signal: AbortSignal) {
-      await reviewed(c.primary(id), signal);
+      await reviewed(c.mainCheckout(id), signal);
     },
     pushed,
   };

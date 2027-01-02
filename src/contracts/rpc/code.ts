@@ -115,6 +115,8 @@ export const codeContract = {
       ]),
     )
     .output(repo),
+  /** `git init` in a project without Git, and nothing else. */
+  startGit: oc.input(commandInput({ repoId })).output(repo),
   trustProject: oc.input(commandInput({ repoId, reviewHash: Sha256Schema })).output(repo),
   confirmGitConfig: oc.input(commandInput({ repoId, gitConfigHash: Sha256Schema })).output(repo),
   removeProject: oc.input(commandInput({ repoId })).output(OkResultSchema),

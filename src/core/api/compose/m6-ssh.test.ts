@@ -122,6 +122,7 @@ it.runIf(enabled)(
       worktreeId,
       root: cwd,
       mainRoot: cwd,
+      git: true,
       format: 'sha256',
       hostId,
     };

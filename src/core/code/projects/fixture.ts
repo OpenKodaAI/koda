@@ -113,6 +113,7 @@ export async function fixture(
     },
     grants: { redeem: () => ({ kind: 'directory', path: root }) },
     trust: {
+      forbidden: async (path) => path === t.dir || t.dir.startsWith(path + '/'),
       preview: async () => ({ configFiles: ['AGENTS.md'], configHash: null }),
       current: (path) => grants.get(path),
       async sign(path, digest, _p, write, review) {
@@ -157,6 +158,7 @@ export async function fixture(
     root,
     format,
     mainRoot: root,
+    git: true,
     repoId: t.ids.next('rep'),
     worktreeId: t.ids.next('wtr'),
     hostId: null,
