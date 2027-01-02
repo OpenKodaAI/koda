@@ -129,7 +129,7 @@ describe('contract', () => {
       updates: 7,
       diagnostics: 3,
     });
-    expect(paths).toHaveLength(643);
+    expect(paths).toHaveLength(645);
     // The three test hooks are not in the production contract.
     expect(paths.filter((path) => !path.startsWith('test.'))).toHaveLength(642);
     expect(Object.values(all).filter((entry) => entry.since === '0.9')).toHaveLength(12);
