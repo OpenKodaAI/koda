@@ -1,5 +1,11 @@
 import { interruptedCalls, approvalPreamble } from '../prompts/interrupted';
-import { buildPreamble, catchUp, type ContextRun, type RuntimeMessage } from '../../context';
+import {
+  buildPreamble,
+  catchUp,
+  spokenFor,
+  type ContextRun,
+  type RuntimeMessage,
+} from '../../context';
 import { KodaError } from '../../kernel';
 import { saved } from './state';
 import { triggerSession } from '../sessions/trigger';
@@ -185,6 +191,15 @@ export async function prompt(host: CliHost, run: ContextRun, signal: AbortSignal
     host.deps.approvals.retryApprovalId?.(runId),
     wrap,
   );
+  const references = messageId
+    ? context.resources?.references?.(run, context.messages.text(messageId) ?? '')
+    : null;
+  const done = context.resources?.done?.(run);
+  const meant = spokenFor({
+    envelope: context.envelope,
+    ...(references ? { references } : {}),
+    ...(done ? { done } : {}),
+  });
   const message = [
     ...interruptedCalls(host.ctx, run, wrap),
     approval.notice,
@@ -192,6 +207,7 @@ export async function prompt(host: CliHost, run: ContextRun, signal: AbortSignal
     ...tail,
     group ? wrap('group', group) : null,
     payload ? wrap('trigger', payload) : null,
+    ...meant.map(clean),
     remembered
       ? 'Koda has already saved the requested memory. Confirm that it was saved.'
       : chat?.text,

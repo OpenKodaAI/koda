@@ -17,6 +17,40 @@ const agents = [
   { id: 'novak', name: 'Novak' },
 ];
 
+describe('mentions of other things (L19 §5.1.2)', () => {
+  const things = [
+    { id: 'integration:google-calendar', name: 'Google Calendar', reference: 'integration' },
+    { id: 'integration:google-drive', name: 'Google Drive', reference: 'integration' },
+    { id: 'server:mcp_1', name: 'Nova Poshta', reference: 'server' },
+    { id: 'server:mcp_2', name: 'plano [v2]', reference: 'server' },
+    { id: 'server:mcp_3', name: 'Ação', reference: 'server' },
+    { id: 'task:tsk_1', name: 'KODA-1', reference: 'task' },
+    { id: 'task:tsk_12', name: 'KODA-12', reference: 'task' },
+  ] as const;
+  const all = [...things, ...agents];
+  const found = (text: string) => mentionRanges(text, all).map(({ target }) => target.id);
+
+  it('finds the whole name, also with spaces, accents and numbers', () => {
+    expect(found('veja @google calendar e @koda-12, depois @ação.')).toEqual([
+      'integration:google-calendar',
+      'task:tsk_12',
+      'server:mcp_3',
+    ]);
+    expect(found('@Açãozinha @KODA-123')).toEqual([]);
+  });
+
+  it('takes an agent before anything else, as the Core does', () => {
+    expect(found('@Nova Poshta')).toEqual(['nova']);
+  });
+
+  it('links a name that holds markdown', () => {
+    expect(linkMentions('abra @plano [v2].', all)).toBe(
+      'abra [@plano \\[v2\\]](#mention:server:mcp_2).',
+    );
+    expect(mentionId('#mention:server:mcp_2')).toBe('server:mcp_2');
+  });
+});
+
 describe('mentions', () => {
   it('finds mentioned agents once, in order, ignoring case', () => {
     const found = mentionedAgents('@rune can you ask @NOVA? cc @rune', agents);

@@ -1,5 +1,12 @@
 import { Upload } from 'lucide-react';
-import { useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } from 'react';
+import {
+  useMemo,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type DragEvent,
+  type KeyboardEvent,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { Presence } from '@/design-system/motion';
 import { Textarea, toast } from '@/design-system/primitives';
@@ -41,7 +48,8 @@ export interface ComposerProps {
 /** The message box: text, attachments, @ and / menus, voice, model and send. */
 export function Composer({ onFocusPending }: ComposerProps) {
   const { t } = useTranslation('chat');
-  const { conversation, lead, agents, members } = useChat();
+  const { conversation, lead, agents, members, references } = useChat();
+  const named = useMemo(() => [...agents, ...references], [agents, references]);
   const id = conversation.id;
   const draft = useChatStore((state) => state.chats[id]?.draft ?? '');
   const busy = useChatStore((state) => state.chats[id]?.busy ?? false);
@@ -64,7 +72,7 @@ export function Composer({ onFocusPending }: ComposerProps) {
     setCaret(nextCaret);
     requestAnimationFrame(() => input.current?.setSelectionRange(nextCaret, nextCaret));
   };
-  const mentions = useAtomicMentions(input, draft, agents, setText);
+  const mentions = useAtomicMentions(input, draft, named, setText);
   const voice = useDictation((text) => {
     const current = store().chats[id]?.draft;
     if (current === undefined) return;
@@ -77,7 +85,7 @@ export function Composer({ onFocusPending }: ComposerProps) {
     !commands.pending &&
     uploads.ready &&
     (draft.trim() !== '' || (uploads.rows.length > 0 && !commands.plan));
-  const segments = splitMentions(draft, agents);
+  const segments = splitMentions(draft, named);
   const hasMentions = segments.some((segment) => segment.kind === 'mention');
 
   /** Enter queues behind a running reply; ⌘↵ steers it (L06 §5.3 rule 3). */
@@ -217,7 +225,7 @@ export function Composer({ onFocusPending }: ComposerProps) {
               aria-activedescendant={menu.open ? `${menuId}-${menu.activeIndex}` : undefined}
               aria-autocomplete="list"
               onChange={(event) => {
-                store().setDraft(id, canonicalMentions(event.target.value, agents));
+                store().setDraft(id, canonicalMentions(event.target.value, named));
                 setCaret(event.target.selectionStart);
               }}
               onSelect={(event) => {
@@ -228,7 +236,7 @@ export function Composer({ onFocusPending }: ComposerProps) {
               onKeyDown={onKeyDown}
               onPaste={onPaste}
               className={cn(
-                'relative rounded-none border-0 bg-transparent p-0 text-base shadow-none hover:border-0 focus-visible:border-0 focus-visible:ring-0',
+                'relative rounded-none border-0 bg-transparent p-0 text-base shadow-none hover:border-0 hover:bg-transparent focus-visible:border-0 focus-visible:ring-0',
                 hasMentions && 'text-transparent caret-fg',
               )}
             />

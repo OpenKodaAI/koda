@@ -13,6 +13,7 @@ import type { Db } from '../db';
 import { buildCode } from './compose/m6-code';
 import { buildRuntimes } from './compose/m6-runtimes';
 import { buildConnections } from './compose/m5-connections';
+import { chatReferences } from './compose/m5-references';
 import { buildAutomations } from './compose/m7-automations';
 import { bridgeServices, buildBridges } from './compose/m7-bridges';
 import { buildEvents, buildEventSources, eventServices } from './compose/m7-events';
@@ -752,7 +753,10 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
     roleCalls: () => cliLate.get().roles,
     connectedSearch: connections.connectedSearch,
     content,
-    libraries: libraries.resources,
+    libraries: {
+      ...libraries.resources,
+      ...chatReferences(k, { catalogue: connections.catalogue, tools: m3.tools }),
+    },
     ...(hostRead ? { reads: hostRead.resources } : {}),
     secrets,
     storage,

@@ -64,6 +64,13 @@ text-fg-muted`: role · time), **body** (`text-base`). One accent per row; no bo
   the `@` and the name is coloured without changing weight, so caret, selection and wrapping stay
   put; Backspace right after (Delete right before) removes the whole mention; screen readers read
   the plain text.
+- **Other things that `@` names** (L19 §5.1.2): an integration with the logo and the name of the
+  service, an MCP server with the logo of MCP, a task by its key (`KODA-12`, its title in the
+  tooltip) and a source of the agent's knowledge. They look and behave as a mention of an agent,
+  everywhere the chat draws one, and open their page. An agent comes before anything else that has
+  the same name, as the Core reads it. The name of an integration is drawn with its logo also while
+  nobody connected it (`lib/references.ts`). A source is written by its identifier, because its
+  title is not the person's (R385): the composer shows the identifier, a sent message the title.
 - **A message to a channel** that names nobody is read by every member, and those whose role it
   concerns answer one after another (L19 §5.1.1, ADR 0205). While they read, a line with their
   avatars says "The team is reading…". Under the answer being written stands who comes after it,
@@ -221,7 +228,11 @@ A `rounded-2xl bg-surface border` box, min 2 rows (1 on a phone), grows to 10. E
   composer unmounts unsent; sent ones belong to their message.
 - **`@` menu**: rows are `AgentAvatar sm`, name and the translated role. Agents in the conversation
   first (in channels `@everyone` before them; in a dm the agent you talk to is left out), then
-  "Bring into this chat" with every other agent; in sessions, files after. Typing filters, ↑↓ move,
+  "Bring into this chat" with every other agent. Then come the connected integrations (logo, name,
+  and the connected accounts, or "Nova has no access yet"), the MCP servers that are on, the tasks
+  that changed last and the indexed sources of the agent; in sessions, files after. Each group shows
+  4 rows, and 8 once something is typed. A name can hold spaces (`@Google Calendar`), and accents
+  need not be typed. Typing filters, ↑↓ move,
   Enter or Tab choose, Esc dismisses, click chooses. Mentioning an agent from outside the
   conversation brings it in: a quiet system line "Nova was brought into this chat" follows your
   message, it joins the members and it answers. **`/` menu**: commands (`/plan`, `/clear`,
@@ -298,7 +309,7 @@ System messages may carry `notice: { kind: 'agent-joined', agentId }`, rendered 
 @juno); `dm-nova` has an inbox screenshot and a docx. Pure helpers: `lib/attachments.ts`
 (`splitAttachments`, `imageGrid`, `filesToAttachments`, `revokeAttachmentUrls`, `pastedFiles`),
 `lib/mentions.ts` (`mentionedAgents`, `linkMentions`, `mentionRanges`, `splitMentions`,
-`deleteMention`, `canonicalMentions`), `lib/agent-links.ts` (`agentHref`).
+`deleteMention`, `canonicalMentions`), `lib/references.ts` (`chatReferences`), `lib/agent-links.ts` (`agentHref`).
 
 ## Empty conversation
 

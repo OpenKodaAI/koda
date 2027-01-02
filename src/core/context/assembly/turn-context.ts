@@ -38,11 +38,30 @@ export interface TurnInput {
   now: number;
   recall?: string;
   snippets?: string;
+  /** What the message names with `@`, and what the person did on the cards since the last run. */
+  references?: string;
+  done?: string;
   timeZone: string;
   /** The machine's zone (`Clock.zone()`), for the `auto` setting. */
   machineZone?: string;
   messages: MessagesRead;
   envelope: Envelope;
+}
+
+/** What the person means and did besides the words of the message; the same for a CLI runtime. */
+export function spokenFor(
+  input: Pick<TurnInput, 'references' | 'done' | 'envelope'>,
+): readonly string[] {
+  return [
+    ...(input.references ? ['Named with @ in the message:\n' + input.references] : []),
+    // The titles of the items come from the services.
+    ...(input.done
+      ? [
+          'Since your last answer the person did this from the cards in the chat:\n' +
+            input.envelope.wrap('service-cards', input.done),
+        ]
+      : []),
+  ];
 }
 
 /** Section 13 text: one delimited block appended to the run's triggering user message. */
@@ -53,6 +72,7 @@ export function buildTurnContext(input: TurnInput): string {
   ];
   if (input.recall) lines.push('Recalled memory:\n' + input.recall);
   if (input.snippets) lines.push('Knowledge:\n' + input.snippets);
+  lines.push(...spokenFor(input));
   const replyTo = run.inputMessageId === null ? null : messages.replyToOf(run.inputMessageId);
   if (replyTo !== null) {
     const quoted = messages.text(replyTo);

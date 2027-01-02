@@ -127,7 +127,12 @@
       "export": "Export the transcript as Markdown",
       "help": "Show what this agent can do"
     },
-    "bringIn": "Bring into this chat"
+    "bringIn": "Bring into this chat",
+    "integration": "Integrations",
+    "server": "MCP servers",
+    "task": "Tasks",
+    "knowledge": "Knowledge",
+    "noAccess": "{{name}} has no access yet"
   },
   "mcpDraft": {
     "title": "From MCP",
@@ -510,5 +515,11 @@
     "connect": "Connect",
     "continue": "Continue",
     "needed": "{{host}} is not connected"
+  },
+  "mention": {
+    "integration": "Open {{name}} in Integrations",
+    "server": "Open the MCP server {{name}}",
+    "task": "Open {{name}}: {{title}}",
+    "knowledge": "Open {{name}} in the knowledge of the agent"
   }
 }

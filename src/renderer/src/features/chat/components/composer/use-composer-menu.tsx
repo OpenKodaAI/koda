@@ -2,9 +2,17 @@ import { AtSign, FileCode2, Slash, Users } from 'lucide-react';
 import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AgentAvatar } from '@/design-system/mascots';
-import { applyEntry, detectTrigger, filterEntries, type ComposerTrigger } from '../model';
+import {
+  applyEntry,
+  detectTrigger,
+  filterEntries,
+  groupEntries,
+  type ComposerTrigger,
+  type ReferenceKind,
+} from '../model';
 import { commandIcon } from '../../lib/command-icons';
 import { useChat } from '../chat-context';
+import { ReferenceIcon } from '../mention/ReferenceIcon';
 import { roleLabel } from '@/shared/lib/role-label';
 
 export interface ComposerMenuEntry {
@@ -18,12 +26,15 @@ export interface ComposerMenuEntry {
 }
 
 const iconClass = 'size-4 text-fg-muted';
+/** Of each group, before a letter is typed and after it. */
+const FIRST_MENTIONS = 4;
 const MAX_MENTIONS = 8;
+const KINDS: readonly ReferenceKind[] = ['integration', 'server', 'task', 'knowledge'];
 
 /** Builds and drives the @ mention and / command menus for the composer text. */
 export function useComposerMenu(text: string, caret: number) {
   const { t } = useTranslation('chat');
-  const { conversation, members, agents, commands, files } = useChat();
+  const { conversation, lead, members, agents, references, commands, files } = useChat();
   const [dismissed, setDismissed] = useState<string | null>(null);
   const [active, setActive] = useState({ key: '', index: 0 });
 
@@ -78,6 +89,23 @@ export function useComposerMenu(text: string, caret: number) {
         group: member ? t('menu.agents') : t('menu.bringIn'),
       });
     }
+    for (const kind of KINDS) {
+      for (const one of references) {
+        if (one.reference !== kind || !one.offered) continue;
+        const detail =
+          one.blocked && lead ? t('menu.noAccess', { name: lead.name }) : (one.detail ?? '');
+        entries.push({
+          ...{ id: one.id, value: one.name, label: one.label ?? one.name, description: detail },
+          keywords: one.label ?? one.detail ?? '',
+          icon: (
+            <span className="text-fg-muted">
+              <ReferenceIcon reference={one} size={16} />
+            </span>
+          ),
+          group: t(`menu.${kind}`),
+        });
+      }
+    }
     for (const path of files) {
       entries.push({
         id: `file-${path}`,
@@ -90,12 +118,14 @@ export function useComposerMenu(text: string, caret: number) {
     }
     return entries;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- rebuild only when the trigger kind changes
-  }, [trigger?.kind, commands, members, agents, files, conversation.kind, t]);
+  }, [trigger?.kind, commands, members, agents, references, files, conversation.kind, lead, t]);
 
   const entries = useMemo(() => {
     if (!trigger) return [];
     const matched = filterEntries(all, trigger.query);
-    return trigger.kind === 'mention' ? matched.slice(0, MAX_MENTIONS) : matched;
+    return trigger.kind === 'mention'
+      ? groupEntries(matched, trigger.query ? MAX_MENTIONS : FIRST_MENTIONS)
+      : matched;
   }, [all, trigger]);
   const index =
     active.key === `${triggerKey}:${trigger?.query}`

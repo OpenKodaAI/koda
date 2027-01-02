@@ -61,6 +61,7 @@ const providers: Provider[] = [
 const context: ChatContextValue = {
   conversation,
   agents: [],
+  references: [],
   members: [],
   agentById: () => undefined,
   commands: [],

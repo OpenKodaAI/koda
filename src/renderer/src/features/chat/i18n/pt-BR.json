@@ -127,7 +127,12 @@
       "export": "Exportar a conversa em Markdown",
       "help": "Mostrar o que este agente sabe fazer"
     },
-    "bringIn": "Trazer para esta conversa"
+    "bringIn": "Trazer para esta conversa",
+    "integration": "Integrações",
+    "server": "Servidores MCP",
+    "task": "Tarefas",
+    "knowledge": "Conhecimento",
+    "noAccess": "{{name}} ainda não tem acesso"
   },
   "mcpDraft": {
     "title": "Do MCP",
@@ -510,5 +515,11 @@
     "connect": "Conectar",
     "continue": "Continuar",
     "needed": "{{host}} não está conectado"
+  },
+  "mention": {
+    "integration": "Abrir {{name}} em Integrações",
+    "server": "Abrir o servidor MCP {{name}}",
+    "task": "Abrir {{name}}: {{title}}",
+    "knowledge": "Abrir {{name}} no conhecimento do agente"
   }
 }
