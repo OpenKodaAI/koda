@@ -18,9 +18,9 @@ describe('draft store', () => {
   it('tracks changed fields and the sections they belong to', () => {
     const store = createDraftStore(nova);
     store.getState().set('name', 'Nova 2');
-    store.getState().set('temperature', 0.2);
+    store.getState().set('maxOutputTokens', 8_000);
     expect(isDirty(store.getState())).toBe(true);
-    expect(changedKeys(store.getState()).sort()).toEqual(['name', 'temperature']);
+    expect(changedKeys(store.getState()).sort()).toEqual(['maxOutputTokens', 'name']);
     expect([...dirtySections(store.getState())].sort()).toEqual(['identity', 'model']);
   });
 
@@ -68,9 +68,8 @@ describe('draft store, immediate changes and the Core', () => {
     expect(changedKeys(state)).toEqual(['name']);
   });
 
-  it('fills the sliders for values the agent leaves to the provider and model', () => {
-    const store = createDraftStore({ ...nova, temperature: null, maxOutputTokens: null });
-    expect(store.getState().draft.temperature).toBe(0.7);
+  it('shows the usual output limit for an agent that leaves it to the model', () => {
+    const store = createDraftStore({ ...nova, maxOutputTokens: null });
     expect(store.getState().draft.maxOutputTokens).toBe(16_000);
     expect(isDirty(store.getState())).toBe(false);
   });

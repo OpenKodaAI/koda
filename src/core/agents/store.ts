@@ -19,7 +19,6 @@ export interface AgentRow {
   fallback_model_id: string | null;
   fallback_allow_crossing: number;
   credential_id: string | null;
-  temperature: number | null;
   max_output_tokens: number | null;
   compact_policy: string;
   instructions_version: number;
@@ -67,7 +66,6 @@ export type AgentInsert = Omit<
   | 'rev'
   | 'fallback_model_id'
   | 'credential_id'
-  | 'temperature'
   | 'max_output_tokens'
   | 'compact_policy'
   | 'memory_enabled'
@@ -96,7 +94,6 @@ const INSERT_COLUMNS = [
   'fallback_model_id',
   'fallback_allow_crossing',
   'credential_id',
-  'temperature',
   'max_output_tokens',
   'compact_policy',
   'memory_enabled',
@@ -128,7 +125,6 @@ const INSERT_COLUMNS = [
 const DEFAULTS: Partial<AgentRow> = {
   fallback_model_id: null,
   credential_id: null,
-  temperature: null,
   max_output_tokens: null,
   compact_policy: 'auto',
   memory_enabled: 1,

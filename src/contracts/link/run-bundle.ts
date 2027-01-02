@@ -237,7 +237,6 @@ const shared = {
     locale: LocaleSchema,
     timeZone: Text(64),
     userName: Text(200),
-    temperature: z.number().min(0).max(2).optional(),
     maxOutputTokens: z.int().min(256).optional(),
     compactPolicy: z.enum(['auto', 'off']),
     runtime: z.union([z.literal('native'), CliRuntimeSchema]),

@@ -27,7 +27,7 @@ describe('saving an agent (L30 §5.9 rows 4, 7)', () => {
   it('sends only the changed keys with the rev the edit started from', async () => {
     const store = createDraftStore(nova);
     store.getState().set('role', 'Lead writer');
-    store.getState().set('temperature', 0.2);
+    store.getState().set('maxOutputTokens', 8_000);
     const saved = await saveAgentEdit(
       store.getState().draft,
       changedKeys(store.getState()),
@@ -37,7 +37,7 @@ describe('saving an agent (L30 §5.9 rows 4, 7)', () => {
       expect.objectContaining({
         id: nova.coreId,
         rev: nova.rev,
-        patch: { role: 'Lead writer', temperature: 0.2 },
+        patch: { role: 'Lead writer', maxOutputTokens: 8_000 },
       }),
     ]);
     expect(saved?.rev).toBe(nova.rev + 1);

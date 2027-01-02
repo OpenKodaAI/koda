@@ -2,8 +2,6 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { AgentView } from '@/services';
 import { sectionFields, type EditorSection } from '../lib/sections';
 
-/** Shown for a temperature the agent leaves to the provider (`null`, L10 §2). */
-export const DEFAULT_TEMPERATURE = 0.7;
 /** Shown for an output limit the agent leaves to the model (`null`). */
 export const DEFAULT_MAX_OUTPUT_TOKENS = 16_000;
 
@@ -12,14 +10,12 @@ export const DEFAULT_MAX_OUTPUT_TOKENS = 16_000;
  * filled in. A default the user does not touch is never sent (only changed keys are saved).
  */
 export interface AgentDraft extends AgentView {
-  temperature: number;
   maxOutputTokens: number;
 }
 
 export function toDraft(agent: AgentView): AgentDraft {
   return {
     ...agent,
-    temperature: agent.temperature ?? DEFAULT_TEMPERATURE,
     maxOutputTokens: agent.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
   };
 }
@@ -96,7 +92,6 @@ const modelExtras: (keyof AgentDraft)[] = [
   'credentialId',
   'fallbackAllowCrossing',
   'fallbackModelId',
-  'temperature',
   'maxOutputTokens',
   'autoCompact',
 ];

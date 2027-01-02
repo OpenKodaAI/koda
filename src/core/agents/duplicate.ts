@@ -93,7 +93,6 @@ export async function duplicate(
           fallback_model_id: source.fallback_model_id,
           fallback_allow_crossing: source.fallback_allow_crossing,
           credential_id: source.credential_id,
-          temperature: source.temperature,
           max_output_tokens: source.max_output_tokens,
           compact_policy: source.compact_policy,
           memory_enabled: source.memory_enabled,

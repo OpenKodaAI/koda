@@ -56,7 +56,6 @@ export function newAgent(id: Agent['id'], at: string, overrides: Partial<Agent> 
     effort: 'medium',
     fallbackModelId: null,
     fallbackAllowCrossing: false,
-    temperature: null,
     maxOutputTokens: null,
     autoCompact: 'auto',
     memoryEnabled: true,
