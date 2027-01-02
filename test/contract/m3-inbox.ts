@@ -23,7 +23,9 @@ export async function checkApprovalSnooze(client: KodaClient, approval: Approval
   const count = await client.needsYou.count({});
   const before = await client.inbox.counts({});
   expect(count.count).toBeGreaterThan(0);
-  expect(before.needsYou).toBe(count.count);
+  // The tab counts the unread rows that it lists (L25 §5.7).
+  const listed = await client.inbox.list({ filter: 'needs-you', showRead: false, limit: 100 });
+  expect(before.needsYou).toBe(listed.items.length);
   const until = new Date(Date.parse(approval.requestedAt) + INBOX_SNOOZE.maxMs).toISOString();
   const snoozed = await client.inbox.snooze({ id, until });
   expect(snoozed.value.until).toBe(approval.expiresAt);
@@ -31,7 +33,7 @@ export async function checkApprovalSnooze(client: KodaClient, approval: Approval
   expect(await client.needsYou.count({})).toEqual(count);
   expect(await client.inbox.counts({})).toMatchObject({
     all: before.all - 1,
-    needsYou: before.needsYou,
+    needsYou: before.needsYou - 1,
   });
   expect((await client.inbox.unsnooze({ id })).value.ok).toBe(true);
   expect(await item()).toMatchObject({ id, read: false });

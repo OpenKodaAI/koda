@@ -65,7 +65,7 @@ describe('the mock Core projects needs-you rows like the real Core', () => {
     },
   );
 
-  it('keys a blocking approval by its run, titles it with the tool name, links to the message', async () => {
+  it('keys a blocking approval by its run, says in words what it asks, links to the message', async () => {
     const { mock, client, core } = await boot();
     await ask(mock, client, 'dm-sage');
     const approval = (await client.approvals.list({ state: 'pending' })).items[0];
@@ -77,9 +77,10 @@ describe('the mock Core projects needs-you rows like the real Core', () => {
     expect(row.key).toBe(
       approvalKey({ id: approval.id, blocking: approval.blocking, runId: approval.runId } as never),
     );
+    // Never the name of the tool (L25 §5.2.2).
     expect(row.title).toMatchObject({
-      key: `inbox.decision.${approval.kind}`,
-      params: { title: approval.toolName ?? approval.target ?? '' },
+      key: 'inbox.decision.change',
+      params: { title: approval.target },
     });
     expect(row.href).toBe(chatHref(approval.conversationId, approval.messageId));
     expect(row.href).toContain('?message=');

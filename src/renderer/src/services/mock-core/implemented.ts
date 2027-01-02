@@ -197,6 +197,7 @@ export const MOCK_IMPLEMENTED = {
   'status.setVisibility': '0.4',
   'needsYou.list': '0.4',
   'needsYou.count': '0.4',
+  'inbox.clear': '0.12',
   'inbox.latest': '0.2',
   'inbox.counts': '0.2',
   'inbox.list': '0.2',

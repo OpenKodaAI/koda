@@ -47,6 +47,13 @@ function open(params = '', path = '/inbox') {
   );
   return harness;
 }
+const ask = (harness: Harness, conversation: string) =>
+  harness.client.sessions.send({
+    conversationId: fixtureId('cnv', conversation),
+    text: 'fixture:writeNeedsApproval',
+    uploadIds: [],
+    delivery: 'queue',
+  });
 const preview = () => within(screen.getByRole('article'));
 const pick = async (name: RegExp) =>
   fireEvent.click(await screen.findByRole('button', { name }, slow));
@@ -62,8 +69,40 @@ describe('InboxPage on the Core (L25 §9)', () => {
     expect(harness.callsTo('approvals.answer').map((call) => call.input)).toEqual([
       expect.objectContaining({ approvalId: fixtureId('apr', 'in-4'), answer: 'deny' }),
     ]);
+    // It leaves the list, and the preview stays on it: nothing else comes under the pointer.
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /Ship the pricing page/ })).toBeNull(),
+    );
     expect(await preview().findByRole('status')).toHaveTextContent('You chose Deny');
     expect(preview().queryByRole('button', { name: 'Undo' })).toBeNull();
+    expect(preview().queryByRole('button', { name: /Allow once/ })).toBeNull();
+  });
+
+  it('L25 §5.5: several requests of one agent in one conversation are one row that opens it', async () => {
+    const harness = open();
+    await ask(harness, 'dm-nova');
+    await pick(/Nova has 2 requests for you/);
+    expect(screen.queryByRole('button', { name: /wants to change/ })).toBeNull();
+    expect(preview().getByText('Ship the pricing page on Friday at 9:00?')).toBeVisible();
+    expect(preview().queryByRole('button', { name: /Allow once/ })).toBeNull();
+    expect(preview().getByRole('button', { name: 'Open conversation' })).toBeEnabled();
+    // Answered where it was asked, the other one is left, with its buttons.
+    const { approvals } = harness.client;
+    await approvals.answer({ approvalId: fixtureId('apr', 'in-4'), answer: 'deny' });
+    await pick(/Nova wants to change notes\.md/);
+    expect(await preview().findByRole('button', { name: /Allow once/ })).toBeEnabled();
+  }, 30_000);
+
+  it('L25 §3.2: Clear takes what is under Earlier out of the inbox', async () => {
+    const harness = open();
+    const unread = (await harness.client.inbox.counts({})).all;
+    fireEvent.click(await screen.findByRole('button', { name: 'Clear earlier items' }, slow));
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Earlier' })).toBeNull());
+    expect(harness.callsTo('inbox.clear').map(({ input }) => input)).toEqual([
+      expect.objectContaining({ filter: 'all' }),
+    ]);
+    expect((await harness.client.inbox.counts({})).all).toBe(unread);
+    expect(screen.getByRole('button', { name: /Ship the pricing page/ })).toBeVisible();
   });
 
   it('L25 AC 34: Send all sends the held changes of a task and settles its item', async () => {
@@ -121,13 +160,6 @@ describe('InboxPage on the Core (L25 §9)', () => {
 });
 
 describe('the toast of a new item (L25 §5.10)', () => {
-  const ask = (harness: Harness) =>
-    harness.client.sessions.send({
-      conversationId: fixtureId('cnv', 'dm-nova'),
-      text: 'fixture:writeNeedsApproval',
-      uploadIds: [],
-      delivery: 'queue',
-    });
   const titles = () => useToasts.getState().toasts.map((item) => item.title);
 
   it('announces what arrives while the window is in use, and nothing that was there', async () => {
@@ -136,8 +168,9 @@ describe('the toast of a new item (L25 §5.10)', () => {
     await waitFor(() => expect(harness.callsTo('inbox.latest').length).toBeGreaterThan(0));
     await harness.client.settings.all({});
     expect(titles()).toEqual([]);
-    await ask(harness);
+    await ask(harness, 'dm-sage');
     await waitFor(() => expect(titles()).toHaveLength(1), { timeout: 10_000 });
-    expect(titles()[0]).toMatch(/asks to use a tool/);
+    // It joined the one that waits there already (L25 §5.5).
+    expect(titles()[0]).toBe('Sage has 2 requests for you');
   }, 60_000);
 });

@@ -12,11 +12,16 @@ import { SafetySection } from './SafetySection';
 type Setup = Parameters<typeof setupSection>[0];
 type Harness = Awaited<ReturnType<typeof setupSection>>;
 
-async function open(options: Setup = {}, prepare?: (h: Harness) => void, locale?: 'pt-BR') {
+async function open(
+  options: Setup = {},
+  prepare?: (h: Harness) => void,
+  locale?: 'pt-BR',
+  at = '/settings/safety',
+) {
   const h = await setupSection(options, locale);
   prepare?.(h);
   h.show(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[at]}>
       <TooltipProvider>
         <SafetySection />
       </TooltipProvider>
@@ -336,6 +341,15 @@ describe('Settings → Permissions & safety: limits, sandbox and the rest', () =
       { reviewed: true },
       { confirmAnchor: true },
     ]);
+  });
+
+  it('L25 §5.2: the inbox item about a change opens at the review', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
+    await open({}, undefined, undefined, '/settings/safety?show=integrity');
+    const text = await screen.findByText('Nothing changed outside Koda.');
+    await waitFor(() => expect(scroll).toHaveBeenCalled());
+    expect(scroll.mock.contexts[0]).toContainElement(text);
+    scroll.mockRestore();
   });
 
   it('L09 §5.16: stops all agents, and releases only after asking', async () => {

@@ -19,7 +19,7 @@ test.describe('inbox on the Core', () => {
     await preview(page).getByRole('button', { name: 'Undo' }).click();
     await page.keyboard.press('2');
     await expect(preview(page).getByRole('status')).toContainText('You chose Deny');
-    // The answer goes out when the window closes, and the item joins the read ones.
+    // The answer goes out when the window closes, and the request leaves the inbox.
     await expect(preview(page).getByRole('button', { name: 'Undo' })).toHaveCount(0, {
       timeout: 10_000,
     });
@@ -69,6 +69,14 @@ test.describe('inbox on the Core', () => {
     await expect(page.locator('[data-inbox-row]').first()).toBeVisible();
     await page.getByRole('tab', { name: /^All/ }).click();
     await page.getByRole('button', { name: 'Mark all as read' }).click();
+    await expect(row(page, /Ship the pricing page/)).toBeVisible();
+  });
+
+  test('L25 §3.2: Clear takes the earlier entries away, and nothing else', async ({ page }) => {
+    await open(page);
+    await expect(page.getByRole('heading', { name: 'Earlier' })).toBeVisible();
+    await page.getByRole('button', { name: 'Clear earlier items' }).click();
+    await expect(page.getByRole('heading', { name: 'Earlier' })).toHaveCount(0);
     await expect(row(page, /Ship the pricing page/)).toBeVisible();
   });
 });

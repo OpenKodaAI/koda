@@ -2,6 +2,10 @@
   "title": "Caixa de entrada",
   "filtersLabel": "Filtrar caixa de entrada",
   "markAllRead": "Marcar tudo como lido",
+  "clear": {
+    "action": "Limpar",
+    "label": "Limpar itens anteriores"
+  },
   "system": "Koda",
   "filters": {
     "all": "Tudo",
@@ -51,6 +55,7 @@
     "expires": "Expira em",
     "noSandbox": "Executa sem sandbox",
     "elsewhere": "Este dispositivo não pode responder a este pedido. Responda no Koda do seu computador.",
+    "over": "Este pedido já terminou.",
     "option": {
       "allow-once": "Permitir uma vez",
       "allow-session": "Permitir nesta sessão",
@@ -81,7 +86,8 @@
   },
   "commands": {
     "goTo": "Ir para a caixa de entrada",
-    "markAllRead": "Marcar tudo da caixa de entrada como lido"
+    "markAllRead": "Marcar tudo da caixa de entrada como lido",
+    "clear": "Limpar itens anteriores da caixa de entrada"
   },
   "loading": "Organizando sua caixa de entrada…",
   "times_one": "Aconteceu {{count}} vez",

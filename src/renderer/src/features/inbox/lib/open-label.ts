@@ -1,5 +1,6 @@
 const LABELS: [RegExp, string][] = [
   [/^\/agents\/[^/?#]+\?dialog=audience$/, 'review'],
+  [/^\/settings\/safety\?show=integrity$/, 'review'],
   [/^\/agents\/skills(\?|$)/, 'skill'],
   [/^\/agents\//, 'agent'],
   [/^\/chat\//, 'conversation'],
