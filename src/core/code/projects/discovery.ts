@@ -158,7 +158,10 @@ export const alone = (path: string): Awaited<ReturnType<typeof listed>> => [
 ];
 /** What the folder of a project says about Git now. */
 export async function facts(d: ProjectsDeps, root: string, signal?: AbortSignal) {
-  if ((await gitIn(d, root)) !== 'repository') {
+  const found = await gitIn(d, root);
+  // Git follows such a `.git` to another place, which the review of this folder would not show.
+  if (found === 'other') throw new KodaError('git.not_a_repository');
+  if (found !== 'repository') {
     const trees = alone(root);
     return { git: 0, info: undefined, format: 'sha1', base: NO_BRANCH, trees } as const;
   }

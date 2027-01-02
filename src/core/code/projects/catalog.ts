@@ -159,10 +159,12 @@ export function catalog(
   async function reviewed(w: WorkingCopy, signal = new AbortController().signal) {
     const r = row(w.repoId);
     if (!trusted(r) || !r.git_config_hash) throw new KodaError('code.untrusted');
-    const current = w.git ? await d.git.inspect(w.root, signal) : await plainReview(d, w.root);
+    const current = w.git
+      ? await d.git.inspect(w.root, signal)
+      : await plainReview(d, w.root, 'code.git_config_changed');
     const fresh = row(r.id);
     if (!trusted(fresh) || grant(fresh) !== grant(r)) throw new KodaError('code.untrusted');
-    // A folder brings nothing that Git runs, so a person has nothing to read again.
+    // A folder without a `.git` brings nothing that Git runs, so there is nothing to read again.
     if (w.git && current.gitConfigHash !== r.git_config_hash && !nothingToReview(r, current))
       throw new KodaError('code.git_config_changed');
     return current;

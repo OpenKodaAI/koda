@@ -597,6 +597,7 @@
     "startChat": "Start a chat here",
     "chooseAgent": "Agent",
     "review": "Agents will read and change the files in this folder. They will follow the instructions in it, such as AGENTS.md.",
-    "undo": "This folder has no Git repository. Koda can undo what its own file tools change. It cannot undo what a command or an agent CLI such as Claude Code changes."
+    "undo": "This folder has no Git repository of its own. Koda can undo what its own file tools change. It cannot undo what a command or an agent CLI such as Claude Code changes.",
+    "insideReview": "It is part of the Git repository {{name}}. Git commands that agents run here follow the settings and hooks of that repository, which are not shown here. Add {{name}} as a project to review them."
   }
 }

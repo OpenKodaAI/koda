@@ -597,6 +597,7 @@
     "startChat": "Iniciar um chat aqui",
     "chooseAgent": "Agente",
     "review": "Os agentes vão ler e mudar os arquivos desta pasta. Eles vão seguir as instruções que estão nela, como o AGENTS.md.",
-    "undo": "Esta pasta não tem um repositório Git. O Koda consegue desfazer o que as ferramentas de arquivo dele mudam. Ele não consegue desfazer o que um comando ou uma CLI de agente, como o Claude Code, muda."
+    "undo": "Esta pasta não tem um repositório Git próprio. O Koda consegue desfazer o que as ferramentas de arquivo dele mudam. Ele não consegue desfazer o que um comando ou uma CLI de agente, como o Claude Code, muda.",
+    "insideReview": "Ela faz parte do repositório Git {{name}}. Os comandos Git que os agentes executam aqui seguem as configurações e os hooks desse repositório, que não aparecem aqui. Adicione {{name}} como projeto para revisá-los."
   }
 }

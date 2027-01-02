@@ -47,6 +47,7 @@ export function ProjectReview({ repo, preview, refresh, disabled }: ReviewProps)
       <code className="break-all">{preview.realpath}</code>
       <p className="text-fg-muted">{t(git ? 'review.warning' : 'folder.review')}</p>
       {!git && <p>{t('folder.undo')}</p>}
+      {repo.folder?.inside && <p>{t('folder.insideReview', { name: repo.folder.inside })}</p>}
       {trusted &&
         git &&
         (changed ? (

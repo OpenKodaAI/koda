@@ -126,3 +126,30 @@ it('a linked worktree of a project that is here opens that project', async () =>
   deps.grants.redeem = () => ({ kind: 'directory', path: linked });
   expect((await api.addProject({ path: 'a'.repeat(22) }, caller)).value.id).toBe(main.id);
 });
+
+it('a `.git` that leads somewhere else is no folder without Git', async () => {
+  const { t, p, api, add, root } = await setup();
+  const elsewhere = join(t.dir, 'elsewhere');
+  await mkdir(elsewhere);
+  const link = () => writeFile(join(root, '.git'), `gitdir: ${elsewhere}\n`);
+  await link();
+  // Git follows it, with settings that run programs, and the review would say that there is none.
+  await expect(add()).rejects.toMatchObject({ code: 'git.not_a_repository' });
+  expect((await api.listRepos({}, caller)).items).toEqual([]);
+
+  // The same when it comes later: nobody trusts it unseen, and a trust from before does not cover it.
+  await rm(join(root, '.git'));
+  const { id: repoId } = await add();
+  const review = () => api.getRepo({ repoId, preview: true }, caller);
+  await link();
+  await expect(review()).rejects.toMatchObject({ code: 'git.not_a_repository' });
+  await rm(join(root, '.git'));
+  const { preview } = await review();
+  await api.trustProject({ repoId, reviewHash: preview?.reviewHash ?? '' }, caller);
+  const { worktreeId } = p.access.primary(repoId);
+  expect((await p.access.authorizeSession(worktreeId, signal())).git).toBe(false);
+  await link();
+  await expect(p.access.authorizeSession(worktreeId, signal())).rejects.toMatchObject({
+    code: 'code.git_config_changed',
+  });
+});

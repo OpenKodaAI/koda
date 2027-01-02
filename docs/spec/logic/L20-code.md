@@ -729,15 +729,15 @@ A project is a folder that the person trusts. A Git repository in it is a fact a
 ([ADR 0212](../../adr/0212-projects-without-git.md)). `Repo.git` is the only place that says it: `false`
 is sent, and a repository sends nothing. Nobody finds it out from the error of a Git command.
 
-| The folder                                                                | What `addProject` does                                                                    |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| has a `.git` folder that Git reads                                        | a repository, as before, also in the home folder, where its trust is then refused         |
-| has no `.git`                                                             | a project without Git. Koda starts no repository and asks nothing                         |
-| is inside a repository                                                    | a project without Git, of that folder alone. `folder.inside` names the repository         |
-| contains repositories                                                     | a project without Git. `folder.contains` names up to 20 of them                           |
-| has a `.git` that Koda does not work with (a submodule's file)            | a project without Git                                                                     |
-| without `.git`: is the home folder or above it, a root or a system folder | `folder.forbidden`, as for the trust of a folder (L03 §5.13): nobody could trust it later |
-| without `.git`: is in a `.git`, or holds or is in the data of Koda        | `folder.forbidden`                                                                        |
+| The folder                                                                | What `addProject` does                                                                                 |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| has a `.git` folder that Git reads                                        | a repository, as before, also in the home folder, where its trust is then refused                      |
+| has no `.git`                                                             | a project without Git. Koda starts no repository and asks nothing                                      |
+| is inside a repository                                                    | a project without Git, of that folder alone. `folder.inside` names the repository                      |
+| contains repositories                                                     | a project without Git. `folder.contains` names up to 20 of them                                        |
+| has a `.git` that Koda does not work with (a submodule's file, a link)    | `git.not_a_repository`, as before. Git follows it to settings and hooks that the review would not show |
+| without `.git`: is the home folder or above it, a root or a system folder | `folder.forbidden`, as for the trust of a folder (L03 §5.13): nobody could trust it later              |
+| without `.git`: is in a `.git`, or holds or is in the data of Koda        | `folder.forbidden`                                                                                     |
 
 - It has one primary worktree, so files, search, terminals, sessions, instructions, tasks, channels
   and trust work as in a repository, also on a host.
@@ -745,7 +745,10 @@ is sent, and a repository sends nothing. Nobody finds it out from the error of a
   process. The screens do not ask: they look at `Repo.git`.
 - **Trust.** The review says that agents will read and change the files and follow the
   instructions in the folder, and what Koda cannot undo here (L06 §5.13). `git_config_hash` records that
-  there was no repository. `.koda/worktree.json` and `.worktreeinclude` are for worktrees, so nothing of them
+  there was no repository. Each review and each session looks again: with a `.git` that is no repository for
+  Koda, the review ends with `git.not_a_repository` and the session with `code.git_config_changed`. In a folder that
+  is inside a repository, Git commands of an agent follow that repository's settings and hooks. The review
+  names the repository and says that it does not show them. `.koda/worktree.json` and `.worktreeinclude` are for worktrees, so nothing of them
   is read or run.
 - **Becoming a repository.** `code.listRepos` and `code.getRepo` look at the folder, and while the page
   of the project is used the Core watches it for a `.git`. The project keeps its id, its
@@ -1810,7 +1813,7 @@ it does not ask for a new confirmation. Any other value is inside (R4056).
 | Failure                                                       | User sees                                                                                                                                                                | Retry                               |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- |
 | git missing or < 2.39                                         | "Install git 2.39 or newer" on add                                                                                                                                       | after install                       |
-| A procedure that needs Git, in a project without a repository | "This folder has no Git repository." The screens say it once and do not ask                                                                                              | after `git init`                    |
+| A procedure that needs Git, in a project without a repository | "This folder has no Git repository that Koda can use." The screens say it once and do not ask                                                                            | after `git init`                    |
 | Untrusted repo action                                         | trust dialog                                                                                                                                                             | after trusting                      |
 | Fetch fails at worktree creation (offline or sign-in refused) | worktree created from the local ref, warning toast                                                                                                                       | next fetch                          |
 | Push rejected (non-fast-forward)                              | `git.rejected_non_fast_forward` with "Pull and retry" guidance; no automatic force. The panel offers "Replace the remote branch", never for the default branch (R5638)   | user                                |

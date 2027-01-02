@@ -21,7 +21,12 @@ tasks and channels refer to those ids, so all of them work, and the id outlives 
 
 **Any folder but the forbidden ones.** What L03 §5.13 never trusts is refused at once, because nothing
 could work there. A folder in a repository or around some is added as it is. Koda does not
-move up to the repository: the person chose this folder, and trust must not grow beyond it.
+move up to the repository: the person chose this folder, and trust must not grow beyond it. The review
+says that Git commands there follow the settings of the repository around it, which it does not show.
+
+**A `.git` that leads elsewhere is refused.** The file of a submodule, or a link, makes Git read settings and
+hooks from another place. Such a folder is neither a repository that Koda can review nor one without
+Git. It is refused when it is added, when it is trusted and when a session starts.
 
 **Git is offered, never forced.** One quiet button runs `git init`. It is absent where a new repository
 would hide files from another one.

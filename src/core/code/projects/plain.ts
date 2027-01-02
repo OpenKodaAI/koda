@@ -29,10 +29,19 @@ export function nothingToReview(r: Repo, { entries, observations }: Review) {
   );
 }
 
-/** The folder is still there, and no link took its place. Nothing of it is for Git. */
-export async function plainReview(d: ProjectsDeps, root: string): Promise<Review> {
+/**
+ * The folder is still there, no link took its place, and nothing in it is for Git. A `.git` that
+ * came meanwhile leads Git to settings and hooks that nobody saw, so the yes of a person is not
+ * for that.
+ */
+export async function plainReview(
+  d: ProjectsDeps,
+  root: string,
+  otherwise: 'git.not_a_repository' | 'code.git_config_changed' = 'git.not_a_repository',
+): Promise<Review> {
   const [real, stat] = await Promise.all([d.workspace.realpath(root), d.workspace.lstat(root)]);
   if (real !== root || stat?.kind !== 'dir') throw new KodaError('code.path_denied');
+  if ((await gitIn(d, root)) !== 'none') throw new KodaError(otherwise);
   return { gitConfigHash: NO_REPOSITORY, entries: [] };
 }
 

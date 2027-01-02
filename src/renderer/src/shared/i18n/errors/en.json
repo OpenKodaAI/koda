@@ -358,7 +358,7 @@
     "index_locked": "Another Git operation holds a lock on this repository. Wait for it to finish. If no Git process is running, delete the index.lock file in the .git folder.",
     "lfs_missing": "Install Git LFS before pushing this branch.",
     "network": "Git could not reach the remote repository.",
-    "not_a_repository": "This folder has no Git repository.",
+    "not_a_repository": "This folder has no Git repository that Koda can use.",
     "not_pushed": "Push this branch before opening a pull request.",
     "nothing_staged": "Stage at least one change before committing.",
     "path_not_changed": "This file has no changes in the selected comparison.",
