@@ -59,12 +59,15 @@ const BEHIND: Rgb[] = [
 describe.each(['dark', 'light'] as const)('R5873: words on the translucent frame (%s)', (theme) => {
   const tint = parseFloat(token(theme, 'frame-tint')) / 100;
   const frame = hex(token(theme, 'bg-frame'));
-  const ground = (behind: Rgb, state?: string) => {
-    const base = over(frame, tint, behind);
-    if (!state) return base;
-    const { color, alpha } = layer(token(theme, state));
-    return over(color, alpha, base);
-  };
+  /** The frame with these layers over it, named as `control control` when two lie on each other. */
+  const ground = (behind: Rgb, states = '') =>
+    (states.match(/\S+/g) ?? []).reduce(
+      (below, state) => {
+        const { color, alpha } = layer(token(theme, state));
+        return over(color, alpha, below);
+      },
+      over(frame, tint, behind),
+    );
   const lowest = (word: string, states: (string | undefined)[]) =>
     Math.min(
       ...BEHIND.flatMap((behind) =>
@@ -86,6 +89,10 @@ describe.each(['dark', 'light'] as const)('R5873: words on the translucent frame
       expect(lowest(`on-frame-${word}`, [undefined, 'bg-hover'])).toBeGreaterThanOrEqual(4.5);
     },
   );
+
+  it('reads the keys in the search field', () => {
+    expect(lowest('on-frame-secondary', ['control control'])).toBeGreaterThanOrEqual(4.5);
+  });
 
   it('sees the marks in --on-frame-faint', () => {
     expect(lowest('on-frame-faint', [undefined, 'bg-hover'])).toBeGreaterThanOrEqual(3);

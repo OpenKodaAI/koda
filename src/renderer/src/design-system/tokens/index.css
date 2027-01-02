@@ -560,6 +560,8 @@
     --danger: var(--on-frame-danger);
     --info: var(--on-frame-info);
     --ai: var(--on-frame-ai);
+    /* The letters of a person have a colour of their own, so they keep a ground that does not change. */
+    --avatar-ground: var(--bg-frame);
   }
 }
 

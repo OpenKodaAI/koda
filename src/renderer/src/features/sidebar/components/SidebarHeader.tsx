@@ -22,7 +22,8 @@ export function SidebarHeader() {
         >
           <Search strokeWidth={1.75} className="size-3.5 shrink-0" />
           <span className="min-w-0 flex-1 truncate text-left">{t('search')}</span>
-          <Kbd keys={['mod', 'K']} className="shrink-0" />
+          {/* A key on a field on the frame: two fills under the letter. */}
+          <Kbd keys={['mod', 'K']} className="shrink-0 text-fg-secondary" />
         </button>
         <AddMenu />
       </div>

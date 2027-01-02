@@ -71,7 +71,8 @@ transparency or more contrast or turns "Translucent frame" off, it is the solid 
 - `<html data-frame="translucent|solid">` says which. The variant `translucent:` is for the rare style
   that needs to know, and is never true where the frame is solid.
 - Put `on-frame` on what lies straight on the frame: the bar, the sidebar, the strip. Inside it `fg-secondary`, `fg-muted`, `fg-faint` and the words in state colours are a
-  little stronger while the frame is translucent, so that they pass AA over every desktop.
+  little stronger while the frame is translucent, so that they pass AA over every desktop. An `Avatar`
+  has the solid frame as its ground there, because its letters have a colour of their own.
 - The page, the side panel, the first use, menus and dialogs stay opaque and need nothing.
 
 Per-agent and categorical colors are **hues**, not tokens: build them with
