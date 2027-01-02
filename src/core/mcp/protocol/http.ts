@@ -1,3 +1,4 @@
+import * as z from 'zod';
 import type { FetchLike } from '@modelcontextprotocol/client';
 import { isOpenableExternalUrl } from '@koda/contracts/security/external-url';
 import { KodaError, isKodaError } from '../../kernel';
@@ -11,6 +12,7 @@ export interface HttpAuthority {
   checkChallenge(target: McpAuthTarget, sent: Headers, status: 401 | 403): boolean;
   stepUp(target: McpAuthTarget): void;
 }
+const probe = z.object({ method: z.literal('server/discover') });
 type Endpoint = Extract<McpEndpoint, { transport: 'http' }>;
 
 export function asEndpoint(value: string) {
@@ -61,6 +63,15 @@ function challenge(response: Response) {
 }
 function discard(response: Response) {
   void response.body?.cancel().catch(() => undefined);
+}
+/**
+ * The question of the newest protocol version comes first, and an older server may answer it with
+ * any status: 404, 405 or a crash. That says nothing about the server, so the SDK gets the one
+ * answer that makes it go on with `initialize`, whose status then counts.
+ */
+function unasked(body: unknown, status: number) {
+  if (typeof body !== 'string' || !([404, 405].includes(status) || status >= 500)) return false;
+  return probe.safeParse(JSON.parse(body)).success;
 }
 function validate(
   deps: HttpAuthority,
@@ -141,6 +152,10 @@ export function boundFetch(
       if (signal?.aborted) {
         discard(response);
         throw new KodaError('rpc.cancelled');
+      }
+      if (unasked(init.body, response.status)) {
+        discard(response);
+        return new Response(null, { status: 400 });
       }
       return validate(
         deps,

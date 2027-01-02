@@ -141,7 +141,7 @@ describe('the M7 events (L17 §3.5, L18 §2.6, L19 §3.4)', () => {
 describe('the M7 errors (L17 §3, L18 §3, L19 §3)', () => {
   it('adds 76 codes and repeats none', () => {
     expect(Object.keys(M7_ERROR_CATALOGUE)).toHaveLength(76);
-    expect(Object.keys(ERROR_CATALOGUE)).toHaveLength(622);
+    expect(Object.keys(ERROR_CATALOGUE)).toHaveLength(627);
   });
 
   it('calls only a limit that passes with time retryable', () => {

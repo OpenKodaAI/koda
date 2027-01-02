@@ -96,6 +96,8 @@ export interface IntegrationAccountDeps extends EventPublisher {
       signal: AbortSignal,
     ): Promise<IntegrationIdentity | void>;
     stop(accountId: string): Promise<void>;
+    /** Whether the server of the account was seen and stored. Without this, it always was. */
+    ready?(accountId: string): boolean;
   };
   owedHostGrants?(): readonly (IntegrationHostGrant & {
     accountLabel: string;

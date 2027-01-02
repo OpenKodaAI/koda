@@ -2,7 +2,7 @@ import * as z from 'zod';
 import { createHash } from 'node:crypto';
 import { label, parse } from './validation';
 import type { Client } from './request';
-import { ownChannel } from './youtube';
+import { findChannel } from './youtube';
 import { shopIdentity } from './shopify';
 import { unavailable } from './auth';
 
@@ -32,14 +32,16 @@ export async function signIn(c: Client) {
       };
     }
     case 'youtube': {
+      const unnamed = { externalId: c.accountId, name: 'YouTube', handle: c.accountId };
       if (c.key) {
         parse(
           z.object({ items: z.array(z.object({ id: label })).min(1) }),
           (await c.json('/youtube/v3/i18nLanguages?part=snippet')).data,
         );
-        return { externalId: c.accountId, name: 'YouTube', handle: c.accountId, scopes: ['read'] };
+        return { ...unnamed, scopes: ['read'] };
       }
-      const channel = await ownChannel(c);
+      const channel = await findChannel(c);
+      if (!channel) return unnamed;
       return { externalId: channel.id, name: channel.snippet.title, handle: channel.id };
     }
     case 'zoom': {
@@ -56,10 +58,11 @@ export async function signIn(c: Client) {
         return { externalId: id, name: 'Zoom', handle: id, scopes };
       }
       const user = parse(
-        z.object({ id: label, display_name: label, email: label.optional() }),
+        z.object({ id: label, display_name: z.string().nullish(), email: label.optional() }),
         (await c.json('/v2/users/me')).data,
       );
-      return { externalId: user.id, name: user.display_name, handle: user.email ?? user.id };
+      const handle = user.email ?? user.id;
+      return { externalId: user.id, name: user.display_name?.trim() || handle, handle };
     }
     default:
       return unavailable();

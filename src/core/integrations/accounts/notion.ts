@@ -1,6 +1,5 @@
 import * as z from 'zod';
 import type { ConnectionTransport } from '../../provider-net';
-import { KodaError } from '../../kernel';
 import { read } from '../native/request';
 import { invalid } from '../native/auth';
 
@@ -16,9 +15,10 @@ const page = z.object({ object: z.literal('page'), id });
 const results = z.object({ object: z.literal('list'), results: z.array(page).max(1) });
 const limit = 2 * 1024 * 1024;
 
+/** Nothing when the answer does not name a workspace: then nobody knows whose account this is. */
 export function notionIdentity(value: unknown) {
   const parsed = self.safeParse(value);
-  if (!parsed.success) throw new KodaError('integrations.account_mismatch');
+  if (!parsed.success) return;
   const { workspace, user } = parsed.data;
   return {
     externalId: workspace.id,

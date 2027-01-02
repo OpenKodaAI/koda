@@ -1,4 +1,4 @@
-import { isAbsolute } from 'node:path';
+import { delimiter, isAbsolute } from 'node:path';
 import * as z from 'zod';
 import type { ConnectMode } from '@koda/contracts/entities/integrations';
 import type { ConnectionCaller } from '@koda/contracts/rpc/connection-service';
@@ -13,6 +13,11 @@ type Binary = 'gh' | 'glab';
 type Context = Pick<Kernel, 'clock' | 'db'>;
 const LIMIT = 16 * 1024;
 const TIMEOUT_MS = 5000;
+/**
+ * An app that macOS starts from the Dock has the search path of the system alone. Homebrew and the
+ * installers of both tools write here, and L05 §5.3 looks for the agent CLIs here too.
+ */
+const PLACES = process.platform === 'win32' ? [] : ['/opt/homebrew/bin', '/usr/local/bin'];
 const credential = z
   .string()
   .max(LIMIT)
@@ -81,17 +86,23 @@ async function capture(clock: Clock, child: SpawnedProcess, signal: AbortSignal)
   }
 }
 
-export function createForgeCli(k: Context, spawner: ProcessSpawner, source: NodeJS.ProcessEnv) {
+export function createForgeCli(
+  k: Context,
+  spawner: ProcessSpawner,
+  source: NodeJS.ProcessEnv,
+  places: readonly string[] = PLACES,
+) {
   const closing = new AbortController();
   const pending = new Set<Promise<string>>();
   const env = inheritedEnvironment({ source, platform: process.platform });
+  const path = [env.PATH ?? '', ...places].join(delimiter);
   async function run(binary: Binary, host: string, signal: AbortSignal) {
     check(binary, host);
     try {
       signal.throwIfAborted();
       const cwd = env.HOME ?? env.USERPROFILE;
       if (!cwd || !isAbsolute(cwd)) expired();
-      const command = await resolveLaunchExecutable(binary, env.PATH ?? '');
+      const command = await resolveLaunchExecutable(binary, path);
       if (!command || /\.(bat|cmd)$/i.test(command)) expired();
       signal.throwIfAborted();
       const args =

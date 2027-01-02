@@ -55,6 +55,26 @@ successful method. A dynamic registration cannot certify a project metadata clie
 Run the public check again on the release candidate. Record any drift, the reviewed
 method indexes and the selected release catalogue separately from scheduled job history.
 
+### Browser sign-in of the integrations
+
+The [table of 2 January 2027](../research/integrations/browser-sign-in.md) comes from public metadata
+and documentation. Nobody signed in to a vendor for it. For each row, on macOS and on Windows:
+
+- Connect an account. Approve in the browser, then click beside the dialog of Koda. The dialog stays,
+  and the account becomes connected. Ask an agent for one read.
+- Leave Koda open for longer than the life of the token, or wake the computer without a network. The
+  account is still connected, and the next read works.
+- Refuse in the browser. The dialog says that access was not allowed.
+- Gmail, Calendar, Drive and YouTube: switch one API off in the Google project. The account is there
+  with a warning that names the cause, and "Check connection" connects it when the API is on.
+- Microsoft: a work account and a personal one. An agent can read mail after the sign-in, and still
+  after an hour.
+- Datadog: a site outside US1. Supabase: the registration with a secret. Slack and HubSpot: an app of
+  your own, with its secret.
+- GitHub CLI on macOS: start Koda from the Dock with `gh` from Homebrew. The dialog offers it.
+
+Write down the vendor, the platform, the step and the code when one fails.
+
 ## Code, terminals and installed CLIs
 
 Use the release build and disposable projects. Record the commit, OS, Git

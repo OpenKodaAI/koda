@@ -8,6 +8,8 @@ import { endpoint, resourceMatches, type Discovery } from './discovery';
 import { slackApi, slackUserToken } from './slack';
 import { required, sameOwner } from './flow';
 import type { Client } from './clients';
+import { clientAuth } from './client-secret';
+import { grantedScope } from './granted';
 import type { Tokens } from './protocol';
 import type { McpAuthorizationDeps, AdoptedGrant } from './ports';
 
@@ -21,6 +23,8 @@ const binding = z.strictObject({
   clientId: z.string(),
   secret: SecretRefSchema.nullable(),
   resource: z.string(),
+  /** What `resource` is called in a request. A grant from before R5831 sends its address. */
+  indicator: z.string().nullish(),
   privateUrl: z.string().nullable(),
   issuer: z.string(),
   token: z.string(),
@@ -149,7 +153,7 @@ export function custody(deps: McpAuthorizationDeps) {
         id,
         access,
         refresh,
-        scope: tokens.scope ?? input.scope,
+        scope: grantedScope(tokens, input.scope),
         expiresAt: tokens.expires_in ? clock.now() + 1000 * tokens.expires_in : null,
       });
     } catch (error) {
@@ -166,21 +170,20 @@ export function custody(deps: McpAuthorizationDeps) {
     integration: string | null,
   ) {
     const m = d.metadata;
-    const methods = m.token_endpoint_auth_methods_supported;
     return stage(
       {
         owner,
         integration,
         client: c.id,
         clientId: c.client_id,
-        secret: c.client_secret_ref,
+        ...clientAuth(c, m),
         issuer: m.issuer,
         token: m.token_endpoint,
         revoke: m.revocation_endpoint ?? null,
         resource: d.resource,
+        indicator: d.indicator ?? null,
         privateUrl: d.privateUrl ?? null,
         scope: d.scope,
-        post: !!methods?.includes('client_secret_post') && !methods.includes('client_secret_basic'),
         policy: { ...policy, allowedOrigins: [...policy.allowedOrigins] },
       },
       tokens,

@@ -14,9 +14,12 @@ import type { McpServerPolicy, McpDialer, McpPeer } from '../ports';
 import { supervisedPipe } from './stdio';
 import { asEndpoint, boundFetch, type HttpAuthority } from './http';
 
-const supported = new Set(['2026-07-28', '2025-11-25', '2025-06-18']);
+// 2025-03-26 is the first version with Streamable HTTP, and many vendors still answer with it.
+const supported = new Set(['2026-07-28', '2025-11-25', '2025-06-18', '2025-03-26']);
 const FIRST_START_MS = 60_000;
 const DISCOVERY_MS = 3_000;
+/** Over HTTP a probe without an answer ends the connection, so a server that wakes up gets longer. */
+const HTTP_DISCOVERY_MS = 15_000;
 export interface DialerDeps extends HttpAuthority {
   version: string;
   clock: Clock;
@@ -55,7 +58,10 @@ function clientFor(deps: DialerDeps, policy: McpServerPolicy, stdio: boolean) {
         elicitation: { form: {}, url: {} },
         ...(stdio ? { roots: { listChanged: true } } : {}),
       },
-      versionNegotiation: { mode: 'auto', probe: { timeoutMs: DISCOVERY_MS } },
+      versionNegotiation: {
+        mode: 'auto',
+        probe: { timeoutMs: stdio ? DISCOVERY_MS : HTTP_DISCOVERY_MS },
+      },
       logger: {},
     },
   );

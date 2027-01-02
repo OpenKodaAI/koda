@@ -2,13 +2,16 @@ import { AsyncIteratorClass } from '@orpc/contract';
 import type { ConnectionCaller } from '@koda/contracts/rpc/connection-service';
 import type { IntegrationConnectEvent as Event } from '@koda/contracts/entities/connection-flows';
 import { STREAM_LIMITS } from '@koda/contracts/rpc/common';
-import { KodaError, Waker, isKodaError, toIso, type Clock } from '../../kernel';
+import { KodaError, Waker, toIso, type Clock } from '../../kernel';
+import { carried } from '../../mcp';
 import type { IntegrationIdentity } from '../ports';
 import type { IntegrationAccountDeps } from './ports';
 import type { KodaInputs } from '@koda/contracts/rpc';
 
 export type Start = KodaInputs['integrations']['startConnect'];
 const lifetime = 600000;
+/** For the steps after the sign-in. The grant waits ten minutes for its account, so this is less. */
+const afterGrant = 540000;
 export const invalid = () => new KodaError('rpc.invalid_input');
 export const unavailable = () => new KodaError('integrations.method_unavailable');
 export const limit = () => new KodaError('integrations.limit_reached');
@@ -22,14 +25,18 @@ export class Connection {
   private readonly listeners = new Set<Waker<'changed'>>();
   private readonly controller = new AbortController();
   readonly signal = this.controller.signal;
-  private readonly timer: () => void;
+  private timer: () => void;
+  /** When the person has to have signed in. */
+  readonly endsAt: number;
+  private unnamed?: Pick<IntegrationIdentity, 'name' | 'handle'>;
   private accept?: (value: IntegrationIdentity) => void;
   constructor(
     private readonly clock: Clock,
     readonly caller: ConnectionCaller,
     private readonly ended: () => void,
   ) {
-    this.timer = clock.setTimer(lifetime, () => this.cancel());
+    this.endsAt = clock.now() + lifetime;
+    this.timer = clock.setTimer(lifetime, () => this.lapse());
     const abort = () => this.cancel();
     caller.signal?.addEventListener('abort', abort, { once: true });
     this.signal.addEventListener(
@@ -54,10 +61,19 @@ export class Connection {
   fail(error: unknown) {
     this.emit({
       state: 'failed',
-      error: new KodaError(
-        isKodaError(error) ? error.code : 'integrations.method_unavailable',
-      ).toJSON(),
+      error: carried(error, 'integrations.method_unavailable').toJSON(),
     });
+  }
+  /** The vendor gave access. The time starts again, and a name that nobody types is not missed. */
+  granted({ name, handle }: Pick<IntegrationIdentity, 'name' | 'handle'>) {
+    if (this.signal.aborted) return;
+    this.timer();
+    this.unnamed = { name, handle };
+    this.timer = this.clock.setTimer(afterGrant, () => this.lapse());
+  }
+  private lapse() {
+    if (this.accept && this.unnamed) this.name(this.unnamed.name, this.unnamed.handle);
+    else this.fail(new KodaError('mcp.oauth_timed_out'));
   }
   ask(accountId: string) {
     this.signal.throwIfAborted();

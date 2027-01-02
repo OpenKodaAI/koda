@@ -16,6 +16,7 @@ import type {
 } from './ports';
 export type * from './ports';
 export { slackApi, slackUserToken, revokeSlackUserToken } from './slack';
+export { carried, refused } from './failure';
 
 type Stage = NonNullable<Awaited<ReturnType<typeof authorize>>> & {
   attempt?: McpSignInAttempt | undefined;
@@ -53,7 +54,7 @@ export function createMcpAuthorization(deps: McpAuthorizationDeps): OAuthManager
     } finally {
       cancel();
       deps.db.write((tx) => store.erase(tx, item.grant.id));
-      await registry.release(item.client, item.ephemeral);
+      await registry.release(item.client);
     }
   }
   async function cancel(id: string) {
@@ -204,7 +205,7 @@ export function createMcpAuthorization(deps: McpAuthorizationDeps): OAuthManager
         return commit(tx, adopted);
       });
       pending.delete(id);
-      await registry.release(stage.client, stage.ephemeral);
+      await registry.release(stage.client);
       if (current && current.client_id !== stage.client.id)
         await registry.cleanup(current.client_id, new AbortController().signal);
       return result;

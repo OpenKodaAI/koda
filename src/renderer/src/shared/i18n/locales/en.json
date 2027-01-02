@@ -841,6 +841,7 @@
   "integrations": {
     "revoke_manually": "Revoke or rotate the credential in the provider’s settings.",
     "account_exists": "This account was already connected. Its authorization has been updated.",
+    "connected_unchecked": "Access was given, but Koda could not check the account yet. Use “Check connection” in the account’s menu.",
     "unverified_notice": "This connection method has not been verified. Check the provider’s instructions before continuing.",
     "postgres_tls_risk": "This setting can expose database credentials and queries. Use it only on a trusted network.",
     "host_token_risk": "The host may receive a copy of this credential. A compromised host could keep using it until you rotate or revoke it. Koda can’t revoke a GitHub OAuth App token. Revoke it in GitHub settings.",
@@ -917,6 +918,45 @@
       "unsupported": {
         "uinput_missing": "This system has no /dev/uinput. Load the uinput module of the kernel first.",
         "uinput_no_access": "Your account has no access to /dev/uinput. Settings → General shows the rule that gives it."
+      }
+    },
+    "mcp": {
+      "oauth_refused": {
+        "invalid_scope": "The app at the provider may not ask for a permission that Koda needs. Check its permissions and try again.",
+        "unauthorized_client": "The app at the provider does not allow this kind of sign-in. Check its type and settings.",
+        "invalid_client": "The provider did not accept the client ID or the secret. Check both in your app at the provider and try again.",
+        "invalid_redirect_uri": "The return address is not registered. Add the addresses from the guide to your app at the provider and try again.",
+        "consent_required": "An administrator has to allow this app first.",
+        "device_flow_disabled": "The app at the provider does not allow sign-in with a code. Turn on the device flow in its settings.",
+        "server_error": "The provider had a problem during the sign-in. Try again in a moment.",
+        "temporarily_unavailable": "The provider had a problem during the sign-in. Try again in a moment."
+      },
+      "oauth_registration_failed": {
+        "server_error": "The provider had a problem during the sign-in. Try again in a moment.",
+        "temporarily_unavailable": "The provider had a problem during the sign-in. Try again in a moment.",
+        "timeout": "The provider had a problem during the sign-in. Try again in a moment.",
+        "unreachable": "The provider had a problem during the sign-in. Try again in a moment."
+      },
+      "oauth_exchange_failed": {
+        "invalid_client": "The provider did not accept the client ID or the secret. Check both in your app at the provider and try again.",
+        "invalid_grant": "The provider no longer accepted the approval. Start the sign-in again.",
+        "invalid_redirect_uri": "The return address is not registered. Add the addresses from the guide to your app at the provider and try again.",
+        "unauthorized_client": "The app at the provider does not allow this kind of sign-in. Check its type and settings.",
+        "unreadable": "You allowed access, but Koda could not read the provider’s answer. Try again.",
+        "timeout": "You allowed access, but the provider did not answer after that. Try again in a moment.",
+        "unreachable": "You allowed access, but the provider did not answer after that. Try again in a moment.",
+        "server_error": "You allowed access, but the provider did not answer after that. Try again in a moment.",
+        "temporarily_unavailable": "You allowed access, but the provider did not answer after that. Try again in a moment."
+      }
+    },
+    "integrations": {
+      "connected_unchecked": {
+        "scope_missing": "Access was given, but the provider refused the first request. Check that its API is turned on and that every permission was allowed. Then use “Check connection” in the account’s menu.",
+        "timeout": "Access was given, but the provider has not answered yet. Koda tries again by itself.",
+        "unreachable": "Access was given, but the provider has not answered yet. Koda tries again by itself.",
+        "initialize_timeout": "Access was given, but the provider has not answered yet. Koda tries again by itself.",
+        "transport_unsupported": "Access was given, but Koda does not support this version of the provider’s server yet.",
+        "protocol_version_unsupported": "Access was given, but Koda does not support this version of the provider’s server yet."
       }
     },
     "remote": {

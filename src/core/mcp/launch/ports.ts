@@ -36,6 +36,8 @@ export interface LaunchManager extends McpLauncher {
   }>;
   removeAgentServers(agentId: string, actor: Principal): Promise<void>;
   stopAccount(accountId: string): Promise<void>;
+  /** Whether the account has a server: its tools were listed once. */
+  hasAccount(accountId: string): boolean;
   removeAccount(tx: WriteTx, accountId: string): void;
   oauthServer(
     serverId: string,

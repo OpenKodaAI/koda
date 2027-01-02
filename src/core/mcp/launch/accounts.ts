@@ -9,7 +9,7 @@ import { discard } from './installation';
 import { createLogs } from './logs';
 import { accountName, accountDraft } from './binding';
 
-type Manager = Pick<LaunchManager, 'stageAccount' | 'stopAccount' | 'removeAccount'>;
+type Manager = Pick<LaunchManager, 'stageAccount' | 'stopAccount' | 'hasAccount' | 'removeAccount'>;
 export function accountSessions(
   d: Deps,
   stop: (id: string) => Promise<void>,
@@ -110,6 +110,7 @@ export function accountSessions(
         abort.removeEventListener('abort', cancel);
       }
     },
+    hasAccount: (id) => !!find(id),
     async stopAccount(id) {
       const row = find(id);
       if (row) await stop(row.id);

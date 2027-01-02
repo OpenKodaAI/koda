@@ -3,13 +3,16 @@ import { KodaError } from '../../kernel';
 import { channel, type Channel } from './channel';
 import type { OAuthCallback } from '../../provider-net';
 import type { clients, Client } from './clients';
-import { discover, endpoint, invalid, sameSite, type Discovery } from './discovery';
+import { endpoint, invalid, sameIssuer, sameSite, type Discovery } from './discovery';
+import { descriptor, servesMcp } from './endpoints';
+import { clientAuth } from './client-secret';
+import { audience } from './granted';
+import { duringStep } from './failure';
 import type { Flow } from './flow';
 import type { grants } from './grants';
 import type { McpAuthorizationDeps, OAuthMethod, DeviceMethod } from './ports';
 import { authorizationUrl, callbackCode, formRequest, readTokens } from './protocol';
 import { required } from './flow';
-import { isOpenableExternalUrl } from '@koda/contracts/security/external-url';
 
 function matchesServer(entry: NonNullable<McpAuthTarget['entry']>, resource: URL) {
   const urls = [
@@ -27,10 +30,7 @@ export function checkTarget(t: McpAuthTarget, m?: OAuthMethod | DeviceMethod) {
   }
   if (!entry || !m || !entry.auth.some((item) => item === m)) throw invalid();
   const resource = endpoint(t.resource);
-  if (
-    m.type === 'oauth-mcp' ||
-    (m.type === 'byo-oauth' && entry.kind === 'remote-mcp' && !entry.native)
-  ) {
+  if (m.type !== 'device' && servesMcp(entry, m.type)) {
     if (!matchesServer(entry, resource)) throw new KodaError('mcp.oauth_resource_mismatch');
   } else if (
     !entry.native?.apiHosts.includes(resource.host) &&
@@ -38,40 +38,10 @@ export function checkTarget(t: McpAuthTarget, m?: OAuthMethod | DeviceMethod) {
   )
     throw new KodaError('mcp.oauth_resource_mismatch');
 }
-async function descriptor(
-  io: Channel,
-  resource: string,
-  scopes: string[],
-  stepUp: boolean,
-  method?: OAuthMethod,
-) {
-  let d: Discovery;
-  if (method && method.type !== 'oauth-mcp' && method.authorizeUrl && method.tokenUrl) {
-    if (!isOpenableExternalUrl(method.authorizeUrl, 'server')) throw invalid();
-    await io.check(method.authorizeUrl);
-    await io.check(method.tokenUrl);
-    if (method.revokeUrl) await io.check(method.revokeUrl);
-    d = {
-      resource,
-      scope: scopes.join(' '),
-      extra: method.extraParams,
-      metadata: {
-        issuer: method.issuer ?? endpoint(method.authorizeUrl).origin,
-        authorization_endpoint: method.authorizeUrl,
-        token_endpoint: method.tokenUrl,
-        revocation_endpoint: method.revokeUrl,
-      },
-    };
-  } else {
-    d = await discover(io, resource, scopes, method?.issuer, io.privateUrl);
-    if (stepUp)
-      d.scope = [...new Set([...scopes, ...d.scope.split(' ')].filter(Boolean))].join(' ');
-  }
-  return d;
-}
 async function exchange(
   deps: McpAuthorizationDeps,
   flow: Flow,
+  target: McpAuthTarget,
   io: Channel,
   store: ReturnType<typeof grants>['store'],
   d: Discovery,
@@ -80,7 +50,7 @@ async function exchange(
   state: string,
   verifier: string,
 ) {
-  const { metadata: m, resource } = d;
+  const { metadata: m, indicator } = d;
   const url = authorizationUrl(d, {
     clientId: client.client_id,
     state,
@@ -92,32 +62,33 @@ async function exchange(
   const params = await callback.callback;
   if (!params || params.getAll('state').length !== 1 || params.get('state') !== state)
     throw new KodaError('mcp.oauth_state_mismatch');
-  const code = callbackCode(params, m);
+  const code = callbackCode(params, d);
   if (!code) {
     flow.finish({ state: 'denied' });
     return;
   }
   flow.notify({ state: 'exchanging' });
-  const secret = client.client_secret_ref
-    ? store.resolve(client.client_secret_ref, m.token_endpoint)
-    : undefined;
-  const methods = m.token_endpoint_auth_methods_supported;
-  const response = await io.send(
-    formRequest(
-      m.token_endpoint,
-      {
-        grant_type: 'authorization_code',
-        client_id: client.client_id,
-        code,
-        resource,
-        redirect_uri: callback.uri,
-        code_verifier: verifier,
-      },
-      secret,
-      !!methods?.includes('client_secret_post') && !methods.includes('client_secret_basic'),
-    ),
+  const { secret, post } = clientAuth(client, m);
+  const request = formRequest(
+    m.token_endpoint,
+    {
+      grant_type: 'authorization_code',
+      client_id: client.client_id,
+      code,
+      redirect_uri: callback.uri,
+      code_verifier: verifier,
+      ...(indicator ? { resource: indicator } : {}),
+    },
+    secret ? store.resolve(secret, m.token_endpoint) : undefined,
+    post,
   );
-  return readTokens(response, resource, m.issuer);
+  const response = await io.send(request).catch((error: unknown) => {
+    throw duringStep('mcp.oauth_exchange_failed', error);
+  });
+  return readTokens(
+    response,
+    audience({ ...d, issuer: m.issuer, integration: target.entry?.id ?? null }),
+  );
 }
 function requestedScopes(
   store: ReturnType<typeof grants>['store'],
@@ -138,9 +109,11 @@ function requestedScopes(
   ];
   return { scopes, stepUp, issuer: prior?.issuer };
 }
+/** What vendors take in a request and leave out of their answer. It opens no data of the person. */
+const unspoken = ['offline_access', 'openid', 'profile', 'email'];
 function verifyScopes(flow: Flow, scopes: string[], actual: string, issuer: string) {
   if (!flow.attempt) return;
-  const granted = new Set(actual.split(' '));
+  const granted = new Set([...actual.split(' '), ...unspoken]);
   if (scopes.some((scope) => !granted.has(scope))) throw required();
   flow.attempt.check(issuer);
 }
@@ -149,7 +122,7 @@ function selection(target: McpAuthTarget, issuer: string, method?: OAuthMethod) 
     byo: method?.type === 'byo-oauth',
     clientId: method && method.type !== 'byo-oauth' ? method.clientId : undefined,
     catalogue: !!target.entry,
-    bound: method?.type === 'oauth-pkce' || method?.issuer === issuer,
+    bound: method?.type === 'oauth-pkce' || (!!method?.issuer && sameIssuer(method.issuer, issuer)),
   };
 }
 async function confirmIssuer(flow: Flow, target: McpAuthTarget, resource: string, issuer: string) {
@@ -177,10 +150,10 @@ export async function authorize(
   const previous = store.find(target.owner);
   const { attempt } = flow;
   const { scopes, stepUp, issuer } = requestedScopes(store, target, !!previous, attempt, method);
-  const d = await descriptor(io, resource, scopes, stepUp, method);
+  const d = await descriptor(io, resource, scopes, stepUp, target, method);
   const m = d.metadata;
   if (attempt) {
-    if (issuer && issuer !== m.issuer) throw new KodaError('mcp.oauth_issuer_mismatch');
+    if (issuer && !sameIssuer(issuer, m.issuer)) throw new KodaError('mcp.oauth_issuer_mismatch');
     attempt.check(m.issuer);
   }
   await confirmIssuer(flow, target, resource, m.issuer);
@@ -205,10 +178,20 @@ export async function authorize(
       selection(target, m.issuer, method),
     );
     flow.signal.throwIfAborted();
-    const tokens = await exchange(deps, flow, io, store, d, client, callback, state, verifier);
+    const tokens = await exchange(
+      deps,
+      flow,
+      target,
+      io,
+      store,
+      d,
+      client,
+      callback,
+      state,
+      verifier,
+    );
     if (!tokens) return;
     flow.signal.throwIfAborted();
-    verifyScopes(flow, scopes, tokens.scope ?? d.scope, m.issuer);
     const grant = await store.prepare(
       target.owner,
       d,
@@ -219,6 +202,7 @@ export async function authorize(
     );
     try {
       flow.signal.throwIfAborted();
+      verifyScopes(flow, scopes, grant.scope, m.issuer);
       if ('serverId' in target.owner) {
         const { serverId } = target.owner;
         store.publish(grant, previous?.id, (tx) => {
@@ -231,7 +215,7 @@ export async function authorize(
         });
       } else {
         keep = true;
-        return { grant, client, ephemeral: callback.ephemeral };
+        return { grant, client };
       }
     } catch (error) {
       deps.db.write((tx) => store.erase(tx, grant.id));
@@ -241,6 +225,6 @@ export async function authorize(
       await registry.cleanup(previous.client_id, flow.signal);
   } finally {
     callback.close();
-    if (client && !keep) await registry.release(client, callback.ephemeral);
+    if (client && !keep) await registry.release(client);
   }
 }

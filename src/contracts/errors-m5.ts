@@ -38,13 +38,21 @@ export const M5_ERROR_CATALOGUE = {
   'mcp.not_found': { retryable: false },
   'mcp.not_running': { retryable: false },
   'mcp.oauth_audience_mismatch': { retryable: false },
+  /** The person did not allow it in the browser. */
+  'mcp.oauth_denied': { retryable: false },
+  /** Allowed in the browser, and then the vendor gave no token (L15 §5.8). Param `reason`. */
+  'mcp.oauth_exchange_failed': { retryable: false },
   'mcp.oauth_flow_not_found': { retryable: false },
   'mcp.oauth_issuer_mismatch': { retryable: false },
   'mcp.oauth_metadata_invalid': { retryable: false },
   'mcp.oauth_pkce_unsupported': { retryable: false },
   'mcp.oauth_ports_unavailable': { retryable: false },
+  /** The vendor ended the sign-in before giving access. Param `reason`. */
+  'mcp.oauth_refused': { retryable: false },
+  'mcp.oauth_registration_failed': { retryable: false },
   'mcp.oauth_resource_mismatch': { retryable: false },
   'mcp.oauth_state_mismatch': { retryable: false },
+  'mcp.oauth_timed_out': { retryable: false },
   'mcp.protocol_version_unsupported': { retryable: false },
   'mcp.registry_unreachable': { retryable: true },
   'mcp.resource_too_large': { retryable: false },
