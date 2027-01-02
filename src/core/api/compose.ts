@@ -91,6 +91,7 @@ import {
 import { buildIdentity, buildKernel } from './compose/kernel';
 import { buildDiagnostics } from './compose/m11-diagnostics';
 import { buildUpdates } from './compose/m11-updates';
+import { buildPermissions } from './compose/m12-permissions';
 import { buildPerf } from './compose/m11-perf';
 import { buildProviderNet } from './compose/provider-net';
 import { buildProviders } from './compose/providers';
@@ -879,6 +880,7 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
   const pageMemory = buildComputerMemory(k, {
     ...{ redactor, store: secrets.store, vault: ofHost?.vault },
   });
+  const ownScreen = screenHost && watchPermissions(k, screenHost, inboxLate);
   const computer = buildSessions(k, {
     m3,
     engine: engineRuns.runs,
@@ -886,7 +888,7 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
     storage,
     directory: providers.directory,
     browser,
-    desktop: screenHost && watchPermissions(k, screenHost, inboxLate),
+    desktop: ownScreen,
     maskOf: pageMemory.maskOf,
     addressOf: pageMemory.addressOf,
     ...{ there, desks },
@@ -1176,6 +1178,10 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
     activeRuns: () => runActivity().runningRuns,
   });
   const updates = buildUpdates(k, runActivity);
+  const permissions = buildPermissions(k, {
+    desktop: ownScreen,
+    notificationsBlocked: notifications.blocked,
+  });
   const api = buildApi(k, {
     facades: {
       automations:
@@ -1252,6 +1258,7 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
       },
       media: f.media ?? mediaFacade(k, runner.media, redactor),
       release: f.release ?? { ...diagnostics.services, updates: updates.services },
+      permissions: f.permissions ?? permissions.services,
     },
     activity: runActivity,
     settings,
@@ -1340,7 +1347,8 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
       m3.hostMessage(message) ||
       notifications.handle(message) ||
       diagnostics.hostMessage(message) ||
-      updates.hostMessage(message),
+      updates.hostMessage(message) ||
+      permissions.hostMessage(message),
     clientChanged(change, client) {
       content.host.recordClient(change, client);
       if (change === 'disconnected') notifications.release(client.clientId);

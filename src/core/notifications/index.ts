@@ -33,6 +33,8 @@ export interface Notifications {
   service: NonNullable<TeamServices['notifications']>;
   /** Whether a focused window shows this route now (L25 §5.2, `run.completed`). */
   viewing(href: string): boolean;
+  /** The system refused the last one. */
+  blocked(): boolean;
   /** `presence` and `notify.clicked` from main; false for any other message. */
   handle(message: MainToCoreMessage): boolean;
   /** A client disconnected: its windows are gone. */
@@ -87,6 +89,8 @@ export function createNotifications(deps: NotificationsDeps): Notifications {
     if (running) badge.set(deps.settings().badge ? deps.needsYou() : 0);
   }
 
+  const blocked = () => delivery?.blocked() ?? false;
+
   return {
     service: {
       async test({ kind }) {
@@ -99,13 +103,14 @@ export function createNotifications(deps: NotificationsDeps): Notifications {
         });
         return { value: { ok: true }, changeSeq: feed.head() };
       },
-      status: () => ({ blocked: delivery?.blocked() ?? false }),
+      status: () => ({ blocked: blocked() }),
       setPresence({ windowId, focused, visibleRoute, lastInputAt }, caller) {
         presence.report(caller.clientId, { windowId, focused, visibleRoute, lastInputAt });
         return { value: { ok: true }, changeSeq: feed.head() };
       },
     },
     viewing: presence.visible,
+    blocked,
     handle(message) {
       if (message.type === 'presence') {
         const { windowId, focused, visibleRoute, lastInputAt } = message;

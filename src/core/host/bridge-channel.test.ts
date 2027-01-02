@@ -203,6 +203,15 @@ describe('host channel', () => {
     expect(seen).toEqual(['suspended', 'resumed', 'online:false']);
   });
 
+  it('L26 §5.14: a permission of the system that changed reaches the Core', () => {
+    const { core, channel, server } = setup();
+    const heard: string[] = [];
+    const hostMessage: Core['hostMessage'] = ({ type }) => heard.push(type) > 0;
+    channel.ready({ ...core, hostMessage }, server, 1);
+    channel.handle({ type: 'os.permissionsChanged' }, []);
+    expect(heard).toEqual(['os.permissionsChanged']);
+  });
+
   it('prepareShutdown drains, marks a clean stop and exits 0', async () => {
     const { core, channel, server, exits, clock } = setup();
     channel.ready(core, server, 1);

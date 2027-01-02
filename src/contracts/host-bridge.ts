@@ -4,6 +4,7 @@ import {
   COMPUTER_TO_CORE_CALLS,
   COMPUTER_TO_MAIN_CALLS,
 } from './computer-bridge';
+import { PERMISSIONS_MESSAGES, PERMISSIONS_TO_MAIN_CALLS } from './permissions-bridge';
 import { PathGrantSchema } from './schemas/path-grant';
 import { AbsolutePathSchema } from './entities/vault';
 import { READ_BYTES } from './entities/uploads';
@@ -541,6 +542,7 @@ export const CORE_TO_MAIN_CALLS = {
   },
   /** M9 (L23 §5.3, §5.4, §5.7). */
   ...COMPUTER_TO_MAIN_CALLS,
+  ...PERMISSIONS_TO_MAIN_CALLS,
   /** M11 (L29 §3): main owns the updater. An answer can be an error of `update.*`. */
   'update.check': {
     params: z.strictObject({ installAnyway: z.boolean() }),
@@ -657,6 +659,8 @@ const CoreToMainCallSchema = z.discriminatedUnion('method', [
   callSchema('computer.wasInjected', C['computer.wasInjected'].params),
   callSchema('computer.permissions', C['computer.permissions'].params),
   callSchema('computer.requestPermission', C['computer.requestPermission'].params),
+  callSchema('os.permissions.read', C['os.permissions.read'].params),
+  callSchema('os.permissions.request', C['os.permissions.request'].params),
   callSchema('update.check', C['update.check'].params),
   callSchema('update.download', C['update.download'].params),
   callSchema('update.install', C['update.install'].params),
@@ -696,6 +700,8 @@ export const MainToCoreMessageSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('ptyHost.port'), ptyEpoch: z.int().positive() }),
   /** M9 (L23 §5.3, §5.4). */
   ...COMPUTER_MESSAGES,
+  /** L26 §5.14. */
+  ...PERMISSIONS_MESSAGES,
   z.object({
     type: z.literal('prepareShutdown'),
     reason: ShutdownReasonSchema,

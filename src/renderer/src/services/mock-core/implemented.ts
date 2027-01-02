@@ -27,6 +27,8 @@ export const MOCK_IMPLEMENTED = {
   'system.v1.stopRuns': '0.4',
   'system.info': '0.1',
   'system.leaveSafeMode': '0.2',
+  'system.permissions.list': '0.12',
+  'system.permissions.request': '0.12',
   'feed.changes': '0.1',
   'streams.ack': '0.2',
   'streams.cancel': '0.2',

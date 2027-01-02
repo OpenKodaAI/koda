@@ -109,6 +109,8 @@ most 200 tokens. The headless Core returns `core.no_host` (R357).
 | `app.about`                    | query   | `{}` → `{ version, commit, buildDate, channel, signingTrack, updateMode, electron, chromium, node, os, arch, contractVersion, schemaVersion, dataDir, logsDir, crashDir }` (L29 build manifest)                                                                                                                                                                                                                                                                   | remote-allowed (only `version`, `contractVersion` to devices)                                                                                                                                                                                                                                                                              | —                                                                                                                   |
 | `app.storageStats`             | query   | `{}` → `{ dataDir, totalBytes, dbBytes, blobBytes, browserProfilesBytes }` (computed by L02)                                                                                                                                                                                                                                                                                                                                                                      | local-only                                                                                                                                                                                                                                                                                                                                 | —                                                                                                                   |
 | `app.revealPath`               | command | `{ which: 'data' \| 'logs' \| 'crashes' \| 'workspace' \| 'notices' }` → `{ ok }` (main opens the OS file manager, or for `notices` the text itself)                                                                                                                                                                                                                                                                                                              | local-only                                                                                                                                                                                                                                                                                                                                 | —                                                                                                                   |
+| `system.permissions.list`      | query   | `{}` → `{ items: { kind, state }[] }`: what the system of this computer has to allow (§5.14). Local only                                                                                                                                                                                                                                                                                                                                                          |
+| `system.permissions.request`   | command | `{ kind, still? }` → `{ outcome }`: leads the person to one of them (§5.14). Local only                                                                                                                                                                                                                                                                                                                                                                           |
 | `app.chooseFolder`             | command | `{ purpose: 'workspace' \| 'worktrees' \| 'projects' }` (the export destination is not chosen here, §5.6) → `{ path } \| { cancelled: true }` (main shows the OS dialog)                                                                                                                                                                                                                                                                                          | local-only                                                                                                                                                                                                                                                                                                                                 | —                                                                                                                   |
 | `settings.importLegacy`        | command | `{ preferences?: unknown, settings?: unknown }` → `{ applied: { key, value }[], skipped: { key, reason: 'default' \| 'invalid' \| 'review' \| 'unknown' }[], alreadyImported: boolean }` (mapping and rules in L30 §5.10.1; idempotent through `kernel_meta` `settings.legacyImportedAt`)                                                                                                                                                                         | local-only                                                                                                                                                                                                                                                                                                                                 | —                                                                                                                   |
 | `settings.legacyReview`        | query   | `{}` → `{ key, value }[]` the import left as `review` (the one-time card)                                                                                                                                                                                                                                                                                                                                                                                         | local-only                                                                                                                                                                                                                                                                                                                                 | —                                                                                                                   |
@@ -337,7 +339,7 @@ itself) reads and writes the device keys of `local-desktop`.
 ### 5.2 Settings sections (final list)
 
 `profile` (new) · `general` (+ group "Computer use", L23) · `appearance` · `language` ·
-`notifications` · `shortcuts` · `providers` · `integrations` · `agents` (new: runs, channels,
+`notifications` · `shortcuts` · `permissions` (new: what the system allows, §5.14) · `providers` · `integrations` · `agents` (new: runs, channels,
 archived agents) · `tasks` (new: task sources, L17 §9, R4103) · `automations` (new) · `memory` (new:
 "Memory", L11) · `safety` (new: "Permissions & safety", L09) · `git` · `hosts` (new,
 L24b) · `remote` (new, L24) · `labs` (new, L05) · `privacy` (+ group "Backups") · `about`. Settings
@@ -589,20 +591,71 @@ at start-up, except in safe mode (L01 §5.3), where it waits for the next normal
 - New row: "Open logs folder" (`app.revealPath`). The folder of the crash reports and "Export
   diagnostics…" are in Privacy & data (§5.6), next to what they are about.
 
+### 5.14 Permissions of the system
+
+What macOS, Windows or a Wayland desktop has to allow for a feature of Koda, in one place (M12, R5920 to
+R5929). The screens are in [16-permissions.md](../16-permissions.md), the decision in ADR 0216.
+
+**The inventory.** Only what a feature uses today is in `OS_PERMISSIONS`:
+
+| Kind            | The feature                                                      | Asked when                                           |
+| --------------- | ---------------------------------------------------------------- | ---------------------------------------------------- |
+| `microphone`    | dictation (L14 §5.5)                                             | the first press of the microphone                    |
+| `screen`        | the picture of this computer (L23 §5.4)                          | the person presses the button, or a session needs it |
+| `accessibility` | the clicks and keys of this computer (L23 §5.4)                  | as `screen`                                          |
+| `notifications` | the notifications of L25 §5.9                                    | macOS asks with the first one                        |
+| `files`         | projects and folders in Desktop, Documents and Downloads         | macOS asks when Koda first reads one                 |
+| `localNetwork`  | hosts (L24b), phones (L24), local models (L04) and servers (L15) | macOS asks with the first connection                 |
+| `loginItem`     | "Launch at login" (§5.7)                                         | never; macOS can switch it off later                 |
+
+Not in it, because nothing needs it: **Full Disk Access** (Koda reads the folders a person chose),
+**Input Monitoring** (the shortcuts use `globalShortcut`, and the stop path reads no keys), and
+**Automation** (no feature sends Apple events, and the package has neither their usage text nor their
+entitlement, so macOS refuses them to a script of an agent too).
+
+**States.** `granted`, `denied`, `not-determined`, `restricted`, `stale` (the self-test of L23 §5.4 failed),
+`needs-restart` (macOS allows the screen to the next Koda), `unknown` (the system does not tell) and
+`off` (the login item while `launchAtLogin` is off). Main reads them with `os.permissions.read`. The Core
+adds the two that only it knows: `stale`, and `denied` for notifications when the system refused the last
+one (L25, R5664). Where main cannot read a kind, the list does not have it. A headless Core has an empty list.
+
+**A request** (`os.permissions.request`) returns as soon as the person sees something:
+
+1. `needs-restart` restarts Koda (L01 §5.5): `restarting`.
+2. `granted`: nothing happens, `granted`.
+3. The system never asked: main makes it ask, `asked`. For the microphone that is its own question
+   (`os.microphone`), for the folders reading their names, and for the local network a UDP socket that is
+   pointed at a random link-local address of each interface and sends nothing (TN3179). The second
+   request for the local network goes on to 4, because macOS does not say what the person answered.
+4. Else the guide opens beside System Settings: `guided`. Accessibility and the screen come together, the
+   screen last. On Windows `ms-settings:` opens: `opened`.
+5. Nothing to open, or it did not open: `unavailable`.
+
+The Core sends `stale: true` when its self-test failed. Then an older grant counts only after it went
+away once. `still` is "Reduce motion" of Koda (`appearance`), which main cannot read; that of macOS counts
+without it. No request takes a path or an address from the renderer.
+
+**A change.** Main watches only while the guide is open or a question of macOS is. It sends
+`os.permissionsChanged`. The Core runs the self-test and invalidates the topics `app` and `computer`. The
+settings page reads again when its window gets the focus, because macOS tells nobody about a switch that
+the person moves.
+
 ## 6. Failure and recovery
 
-| Failure                                                             | User sees                                                                                                     | Recovery          |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------- |
-| `settings.set` rejected                                             | value rolls back; toast with the message key                                                                  | —                 |
-| Core unavailable at boot                                            | boot-cache theme/locale; settings page shows skeletons                                                        | L01 supervisor    |
-| Login item cannot be set (sandboxed Linux, read-only autostart dir) | row error "Couldn't change the login item"                                                                    | value stays false |
-| Global shortcut taken                                               | row warning                                                                                                   | rebind            |
-| Workspace folder not writable                                       | inline error under the row                                                                                    | —                 |
-| OS keyring unavailable during onboarding                            | passphrase setup card before the key field (§4.1)                                                             | L03               |
-| Onboarding test fails                                               | `invalid` / `error` with Retry                                                                                | —                 |
-| Onboarding interrupted                                              | restarts at step 1 next launch; providers and agents created stay; createTeam idempotency prevents duplicates | —                 |
-| Delete-all step fails (revocation, unreachable host)                | result list after relaunch (§5.6)                                                                             | user acts by hand |
-| `workspace.leadAgentId` points to an archived or deleted agent      | cannot happen: L10 asks for another lead first                                                                | —                 |
+| Failure                                                             | User sees                                                                                                     | Recovery             |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `settings.set` rejected                                             | value rolls back; toast with the message key                                                                  | —                    |
+| Core unavailable at boot                                            | boot-cache theme/locale; settings page shows skeletons                                                        | L01 supervisor       |
+| Login item cannot be set (sandboxed Linux, read-only autostart dir) | row error "Couldn't change the login item"                                                                    | value stays false    |
+| Global shortcut taken                                               | row warning                                                                                                   | rebind               |
+| System Settings does not open (§5.14)                               | the row says so and asks the person to open it                                                                | the button again     |
+| The guide loses its page or its addon (§5.14)                       | it closes, or stands at the edge of the screen and the person says "Done"                                     | the list reads again |
+| Workspace folder not writable                                       | inline error under the row                                                                                    | —                    |
+| OS keyring unavailable during onboarding                            | passphrase setup card before the key field (§4.1)                                                             | L03                  |
+| Onboarding test fails                                               | `invalid` / `error` with Retry                                                                                | —                    |
+| Onboarding interrupted                                              | restarts at step 1 next launch; providers and agents created stay; createTeam idempotency prevents duplicates | —                    |
+| Delete-all step fails (revocation, unreachable host)                | result list after relaunch (§5.6)                                                                             | user acts by hand    |
+| `workspace.leadAgentId` points to an archived or deleted agent      | cannot happen: L10 asks for another lead first                                                                | —                    |
 
 ## 7. Security
 
@@ -757,6 +810,12 @@ View type changes (R18): `User` gains `avatarUrl?`; `Shortcut` gains `context`, 
     returns `settings.invalid_value`; a move interrupted after the first agent leaves that agent on
     the new path and the others on the old one, each with matching L10 rows.
 29. With the fake main reporting the login item absent at boot, `launchAtLogin` reads `false`.
+30. `system.permissions.list` has each kind of §5.14 that main reads, `stale` after a failed self-test and
+    `denied` for notifications after a refusal. Without a main it is empty. From a `device:` principal it
+    returns `rpc.forbidden`.
+31. A request for the microphone that macOS never asked for brings its question and opens no settings; after
+    a refusal the guide opens. A request for the screen without Accessibility has both steps, the screen
+    last. `os.permissionsChanged` runs the self-test and invalidates `app` and `computer`.
 
 ## 11. Open contract additions
 
