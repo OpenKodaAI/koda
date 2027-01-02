@@ -83,9 +83,11 @@ foreach($id in ${psList(ids)}){
 
 export const discardWindowsJobs = (mark: string, run: string, ids: readonly string[]) =>
   `${inRun(mark, run)}${FOLDERS}
+$stays=$false
 foreach($id in ${psList(ids)}){
-  foreach($file in Get-ChildItem -LiteralPath $run -Force -Filter "$id.*"){ try{ Remove-Tree $file.FullName }catch{} }
+  foreach($file in Get-ChildItem -LiteralPath $run -Force -Filter "$id.*"){ try{ Remove-Tree $file.FullName }catch{ $stays=$true } }
 }
+if(-not $stays){ Say 'done' }
 `;
 
 /**

@@ -3009,6 +3009,9 @@ one without `.status` is `lost`. With `windows.detach = 'none'` (WMI, breakaway 
 all refused by host policy) commands still run but are not durable; the host row says "Commands on
 this host stop when the connection drops" with the policy named, and §4.2's `detached` state
 behaves like the streaming mode.
+The script that removes the files of a command says when none is left. Without that word, because it
+ended early or something held a file, Koda asks once more; what still stays goes with the next
+connection.
 
 **Remote-core on Windows.** Bundle `koda-core-<v>-win32-<arch>.zip` (L29 §5.6), unpacked with
 .NET to `~/.koda/core/<v>.tmp-<ulid>\` then renamed. Started with `koda-winsup detach`

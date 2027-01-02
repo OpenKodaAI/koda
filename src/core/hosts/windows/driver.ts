@@ -244,7 +244,10 @@ export async function openWindowsDriver(
       if (list.length === 0) return;
       const ids = IdsSchema.parse(list);
       const use = { timeoutMs: SHORT_MS, class: 'control' } as const;
-      await words((mark) => discardWindowsJobs(mark, run, ids), use);
+      const once = () => words((mark) => discardWindowsJobs(mark, run, ids), use);
+      // A script can end before its work, and something can hold a file for a moment. What still
+      // stays goes with the next connection.
+      if (!(await once()).includes('done')) await once();
     },
     async pipes(id, command, stop) {
       const now = await work();

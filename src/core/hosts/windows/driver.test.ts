@@ -222,7 +222,10 @@ describe.each([
       expect((await text(follow.stdout)).trim()).toBe('begun');
       expect(await follow.ended).toEqual({ code: 0, full: false });
       await again.discard([id(1)]);
-      expect(await again.inspect([id(1)])).toEqual([{ id: id(1), state: 'lost', identity: null }]);
+      const left = await again.inspect([id(1)]);
+      expect(left, host.troubles.join('\n')).toEqual([
+        { id: id(1), state: 'lost', identity: null },
+      ]);
       expect(await again.follow(id(1), { out: 0, err: 0 })).toBeUndefined();
     },
   );

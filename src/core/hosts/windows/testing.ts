@@ -198,6 +198,8 @@ export interface FakeWindows {
   home: string;
   /** What each request ran: the words of the helper, or the script. */
   ran: string[];
+  /** The code and the last words of each request that did not end with 0, in order. */
+  troubles: string[];
   /** The texts that went over the link to a command, in order. */
   host: Awaited<ReturnType<typeof fakeLink>>['host'];
   open(link?: HostLink, more?: Partial<OpenWindowsOptions>): Promise<HostDriver>;
@@ -241,6 +243,7 @@ export async function windowsSystem(
   await writeFile(join(bin, 'taskkill.exe'), TASKKILL);
   for (const name of ['icacls.exe', 'cmd.exe', 'taskkill.exe']) await chmod(join(bin, name), 0o755);
   const ran: string[] = [];
+  const troubles: string[] = [];
 
   const env = {
     PATH: `${bin}:${process.env['PATH'] ?? ''}`,
@@ -321,9 +324,16 @@ export async function windowsSystem(
       if (rest.length) child.stdin.write(rest);
       stream.pipe(child.stdin);
       child.stdout.on('data', (chunk: Buffer) => void stream.write(chunk));
-      child.stderr.on('data', (chunk: Buffer) => request.stderr.write(chunk));
+      let said = '';
+      child.stderr.on('data', (chunk: Buffer) => {
+        said = (said + chunk.toString('utf8')).slice(-2_000);
+        request.stderr.write(chunk);
+      });
       child.on('error', () => request.exit(127));
-      child.on('close', (code) => request.exit(asPowerShellSays(code)));
+      child.on('close', (code) => {
+        if (code !== 0) troubles.push(`${String(code)}: ${said}`);
+        request.exit(asPowerShellSays(code));
+      });
       void request.closed.then(() => child.stdin.end());
     }
     return true;
@@ -331,7 +341,7 @@ export async function windowsSystem(
 
   await writeFile(join(bin, 'powershell.exe'), '#!/bin/sh\nexec pwsh "$@"\n', { mode: 0o755 });
   const close = () => rm(base, { recursive: true, force: true });
-  return { home, env, ran, serve, close };
+  return { home, env, ran, troubles, serve, close };
 }
 
 export async function fakeWindows(
@@ -339,7 +349,7 @@ export async function fakeWindows(
   options: { clock?: Clock; env?: Record<string, string> } = {},
 ): Promise<FakeWindows> {
   const { clock = realClock } = options;
-  const { home, env, ran, serve, close } = await windowsSystem(tier, options.env);
+  const { home, env, ran, troubles, serve, close } = await windowsSystem(tier, options.env);
   const fake = await fakeLink({ platform: 'windows', home, env, handlers: [serve] });
   /** The file transfer of this computer knows no drive. */
   const link: HostLink = {
@@ -369,7 +379,7 @@ export async function fakeWindows(
       { open: [], trashDays: 7, signal: new AbortController().signal, ...more },
     );
   return {
-    ...{ link, home, ran, open, host: fake.host },
+    ...{ link, home, ran, troubles, open, host: fake.host },
     driver: await open(),
     async close() {
       await fake.close();
