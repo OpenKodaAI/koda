@@ -11,16 +11,15 @@ import type { Kernel } from './types';
  * (`file_preimage`, so the blob outlives the write) and the path is recorded with its mode; after
  * each write the content's sha256 is recorded, which a rewind compares to detect a later user
  * edit. Only regular files and absent paths are recorded (a directory or a link is not restorable
- * by the preimage path).
+ * by the preimage path). A run with a checkpoint of Git needs none of it. One in a project without
+ * Git has no such checkpoint, and this is what protects the files there (ADR 0212).
  */
 export function toolCheckpointsOf(
   k: Pick<Kernel, 'db'>,
   deps: { store: EngineRuns['checkpoints']; storage: Pick<Storage, 'blobs'>; workspace: Workspace },
 ): ToolCheckpoints {
-  const checkout = k.db.conn
-    .prepare(
-      'select c.worktree_id from conversations c join runs r on r.conversation_id=c.id where r.id=?',
-    )
+  const held = k.db.conn
+    .prepare("select 1 from checkpoints where run_id = ? and kind = 'git' limit 1")
     .pluck();
   const known = k.db.conn
     .prepare(
@@ -32,7 +31,7 @@ export function toolCheckpointsOf(
   const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
   return {
     async before(runId, path) {
-      if (checkout.get(runId) || recorded(runId, path)) return;
+      if (held.get(runId) || recorded(runId, path)) return;
       const stat = await deps.workspace.lstat(path);
       if (stat && stat.kind !== 'file') return;
       const blobId = stat

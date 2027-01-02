@@ -1,5 +1,6 @@
 import type { RuntimeCapabilities, RuntimeEvent } from '@koda/contracts/entities/runtime';
 import type { InstallKind } from '@koda/contracts/entities/runtime-access';
+import type { PermissionMode } from '@koda/contracts/entities/common';
 import type { Clock } from '../../kernel';
 import type { Workspace } from '../../workspace';
 import type {
@@ -23,7 +24,15 @@ export interface AdapterLaunch {
   sandboxed: boolean;
   oneShot: boolean;
   steer: boolean;
+  /** Whether the CLI says what a turn used. Only one that never does has the cap of §5.9.3. */
+  reportsUsage?: boolean;
   effort: boolean;
+  /** How a session of a known ACP program starts so that it asks before it acts (L05 §5.7). */
+  session?: {
+    modes?: Readonly<{ [mode in PermissionMode]?: string | undefined }> | undefined;
+    options: Readonly<Record<string, string>>;
+    meta?: Readonly<Record<string, boolean>> | undefined;
+  };
   /** Registry and consent revision. Changes require a fresh start. */
   revision: string;
   fullAccessAuthorized: boolean;
@@ -87,6 +96,8 @@ export interface AdapterDeps {
   ): Promise<{ port: number; close(): Promise<void> }>;
   permission: Callback<boolean>;
   clientTool: Callback<unknown>;
+  /** The turn stands still for an answer of the person. Its cap does not run then. */
+  waiting?(turn: ExternalTurn): boolean;
   lifecycle(
     start: ExternalStart,
     event: { type: 'started' | 'exited'; pid: number; externalId: string | null },
@@ -102,6 +113,7 @@ export interface AdapterDeps {
     turn: ExternalTurn,
     callId: string,
     status?: 'ok' | 'error' | 'denied',
+    message?: string,
   ): Promise<void>;
 }
 

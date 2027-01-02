@@ -1,14 +1,14 @@
 import { Buffer } from 'node:buffer';
 import * as z from 'zod';
 import { INBOX_LATEST_DEFAULT, INBOX_LIST_LIMIT_DEFAULT } from '@koda/contracts/rpc/search';
-import type { InboxCounts, InboxItem } from '@koda/contracts/entities/inbox';
+import type { InboxCounts, InboxFilter, InboxItem } from '@koda/contracts/entities/inbox';
 import type { Principal } from '@koda/contracts/principal';
 import { KodaError } from '../kernel';
 import type { Db } from '../db';
 import type { InboxListInput } from './ports';
+import { SHOWN } from './screen';
 import {
   AWAKE,
-  FILTER_KINDS,
   INBOX_COLUMNS,
   URGENCY_SQL,
   filterSql,
@@ -45,18 +45,25 @@ interface SortedRow extends InboxRow {
   k_at: number;
 }
 
+/** What a read of the inbox knows about the moment: the time, and the questions on screen. */
+export interface Moment {
+  now: number;
+  /** `Screen.hidden`. */
+  hidden: string;
+}
+
 export function listItems(
   db: Db,
-  now: number,
+  { now, hidden }: Moment,
   input: InboxListInput,
   lookups: Lookups,
   projection = false,
   viewer?: Principal,
 ): { items: InboxItem[]; nextCursor: string | null } {
   const limit = input.limit ?? INBOX_LIST_LIMIT_DEFAULT;
-  const where = [AWAKE, filterSql(input.filter, projection)];
+  const where = [AWAKE, SHOWN, filterSql(input.filter, projection)];
   if (input.showRead === false) where.push('read_at is null');
-  const bind: Record<string, string | number> = { now, limit: limit + 1 };
+  const bind: Record<string, string | number> = { now, hidden, limit: limit + 1 };
   if (input.cursor) {
     const [read, urgency, at, id] = decodeCursor(input.cursor);
     where.push('(k_read, k_urgency, k_at, id) > (@read, @urgency, @at, @id)');
@@ -80,50 +87,31 @@ export function listItems(
   return { items: page.map((row) => toInboxItem(row, now, lookups, viewer)), nextCursor };
 }
 
-/** Unread, awake items per filter (L25 §5.7; needs-you at M1: see `FILTER_KINDS`). */
-export function countItems(db: Db, now: number, projection = false): InboxCounts {
-  const sum = (kinds: readonly string[]) =>
-    `sum(kind in (${kinds.map((kind) => `'${kind}'`).join(', ')}))`;
-  const row = db.conn
+/** The unread rows that each filter shows (L25 §5.7), so a tab never counts what it does not list. */
+export function countItems(db: Db, { now, hidden }: Moment, projection = false): InboxCounts {
+  const sum = (filter: InboxFilter) => `coalesce(sum(${filterSql(filter, projection)}), 0)`;
+  return db.conn
     .prepare(
-      `select count(*) as total, ${sum(FILTER_KINDS['needs-you'])} as needs_you,
-         ${sum(FILTER_KINDS.mentions)} as mentions, ${sum(FILTER_KINDS.finished)} as finished,
-         ${sum(FILTER_KINDS.failed)} as failed
-       from inbox_items where read_at is null and ${AWAKE}`,
+      `select count(*) as "all", ${sum('needs-you')} as needsYou, ${sum('mentions')} as mentions,
+         ${sum('finished')} as finished, ${sum('failed')} as failed
+       from inbox_items where read_at is null and ${AWAKE} and ${SHOWN}`,
     )
-    .get({ now }) as Record<'total' | 'needs_you' | 'mentions' | 'finished' | 'failed', number>;
-  // L25 §5.7: `needsYou.count` (every projected row, snoozed or not) plus unread `review` items.
-  const needsYou = projection
-    ? (db.conn.prepare('select count(*) from needs_you').pluck().get() as number) +
-      (db.conn
-        .prepare(
-          `select count(*) from inbox_items where kind = 'review' and read_at is null and ${AWAKE}`,
-        )
-        .pluck()
-        .get({ now }) as number)
-    : (row.needs_you ?? 0);
-  return {
-    all: row.total,
-    needsYou,
-    mentions: row.mentions ?? 0,
-    finished: row.finished ?? 0,
-    failed: row.failed ?? 0,
-  };
+    .get({ now, hidden }) as InboxCounts;
 }
 
 /** The newest awake items, read or not (the status bar bell). */
 export function latestItems(
   db: Db,
-  now: number,
+  { now, hidden }: Moment,
   lookups: Lookups,
   count = INBOX_LATEST_DEFAULT,
   viewer?: Principal,
 ): InboxItem[] {
   const rows = db.conn
     .prepare(
-      `select ${INBOX_COLUMNS} from inbox_items where ${AWAKE}
+      `select ${INBOX_COLUMNS} from inbox_items where ${AWAKE} and ${SHOWN}
        order by at desc, id desc limit @count`,
     )
-    .all({ now, count }) as InboxRow[];
+    .all({ now, hidden, count }) as InboxRow[];
   return rows.map((row) => toInboxItem(row, now, lookups, viewer));
 }

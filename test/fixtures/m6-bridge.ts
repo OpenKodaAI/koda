@@ -144,16 +144,16 @@ export async function liveFixture(
     }
   });
   const rt = bridge.get(kind);
-  async function mcpPeer() {
+  async function mcpPeer(name = 'widget', script = 's8-app.mjs', ...args: string[]) {
     const { mcp } = t.client;
     const {
       value: { id, configHash },
     } = await mcp.createServer({
-      name: 'widget',
+      name,
       transport: 'stdio',
       scope: { kind: 'workspace' },
       launch: { kind: 'binary', command: process.execPath },
-      args: [await realpath('test/fixtures/mcp-launch/s8-app.mjs')],
+      args: [await realpath(join('test/fixtures/mcp-launch', script)), ...args],
       cwd: t.home,
     });
     await mcp.consent({ id, configHash });
@@ -174,7 +174,7 @@ export async function liveFixture(
     await t.client.approvals.answer({ approvalId: approval.id, answer });
     return approval;
   }
-  async function answerForm(values: Record<string, string>) {
+  async function answerForm(values: Record<string, string | string[]>) {
     const id = () =>
       t.db
         .prepare("select id from agent_inputs where run_id=? and state='pending'")
@@ -226,6 +226,17 @@ export const call = (name: string, args: object = {}) => ({
   id: 2,
   params: { name, arguments: args },
 });
+/** An action that the person has to allow, with a sandbox or without one. */
+export const hire = (name: string) =>
+  call('agent_create', {
+    agents: [
+      {
+        name,
+        role: 'Writer',
+        instructions: 'You write short launch texts. Ask when the audience is not clear.',
+      },
+    ],
+  });
 
 export function config(out: unknown[]) {
   const msg = out

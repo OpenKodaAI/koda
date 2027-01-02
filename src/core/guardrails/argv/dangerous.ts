@@ -3,9 +3,13 @@ import { deletesOutside } from './deletes';
 import { gitSubcommand } from './git';
 import { hasGitComponent, type PathJudge } from './judge';
 import { parseCommandLine } from './parse';
+import { POSIX_SHELLS } from './names';
+import { opaqueDanger } from './opaque';
 import { mentionsPublish, publishes } from './publish';
 import { releases } from './releases';
 import { SIGNAL_PROGRAMS, signalsEverything } from './signals';
+import { runsItsInput } from './stdin';
+import { winHides, winShellHides } from './win-hidden';
 import {
   expandedCommands,
   type CommandLine,
@@ -58,13 +62,6 @@ const DANGEROUS_NAMES = new Set([
   'publish-script',
   'dotnet',
 ]);
-
-/** POSIX shells whose `-c` string is parsed for step 21 when the line is a lone exact argv. */
-const POSIX_SHELLS = new Set(['sh', 'bash', 'rbash', 'zsh', 'dash', 'ksh', 'mksh', 'ash', 'yash']);
-
-/** Programs that run what is piped into them: shells and script interpreters. */
-const PIPE_RUNNERS =
-  /^(sh|bash|zsh|dash|ksh|mksh|fish|csh|tcsh|ash|busybox|python[0-9.]*|perl[0-9.]*|ruby[0-9.]*|node(js)?|php[0-9.]*|deno|bun|lua[0-9.]*|tclsh|osascript|pwsh|powershell|iex|invoke-expression)$/;
 
 const shortCluster = (text: string, letter: string) =>
   new RegExp(`^-[A-Za-z]*${letter}[A-Za-z]*$`).test(text);
@@ -136,8 +133,7 @@ function commandDangerous(command: SimpleCommand, line: CommandLine, judge: Path
   if (name === 'reg' && args[0]?.text.toLowerCase() === 'delete') return true;
   if (signalsEverything(command)) return true;
   if (name === 'invoke-expression') return true;
-  if (name === 'curl' || name === 'wget') return pipedIntoRunner(command, line);
-  return publishes(command, line.target);
+  return (name === 'curl' || name === 'wget') && pipedIntoRunner(command, line);
 }
 
 /**
@@ -149,10 +145,7 @@ function pipedIntoRunner(command: SimpleCommand, line: CommandLine): boolean {
   if (!top) return false;
   const at = line.commands.indexOf(top);
   return line.commands.some(
-    (c, k) =>
-      k > at &&
-      c.pipeline === top.pipeline &&
-      expandedOf(c).some((inner) => PIPE_RUNNERS.test(inner.base ?? '')),
+    (c, k) => k > at && c.pipeline === top.pipeline && expandedOf(c).some(runsItsInput),
   );
 }
 
@@ -165,6 +158,8 @@ export interface DangerResult {
   dangerous: boolean;
   /** The line publishes a package, releases or deploys (adds class `publish`). */
   publish: boolean;
+  /** It publishes a package, or pushes where nobody can tell: only Full access does not ask. */
+  review: boolean;
 }
 
 /**
@@ -200,41 +195,55 @@ function commandStringOf(line: CommandLine): CommandLine | null {
   return text === undefined ? null : parseCommandLine(text, 'posix');
 }
 
+const patterned = (command: SimpleCommand, line: CommandLine, judge: PathJudge): boolean =>
+  commandDangerous(command, line, judge) ||
+  argumentCommands(command, line.target).some((arg) => commandDangerous(arg, line, judge));
+
+/** An opaque line without an exact argv (§5.7.4, R5842). PowerShell lines are judged by words. */
+function opaqueDangerous(line: CommandLine, judge: PathJudge): boolean {
+  if (line.target === 'win32') return winHides(line, DANGEROUS_NAMES);
+  return opaqueDanger(line, judge, {
+    names: DANGEROUS_NAMES,
+    dangerous: patterned,
+    parse: (text) => parseCommandLine(text, 'posix'),
+    again: (inner, at) => dangerousCommand(inner, at).dangerous,
+  });
+}
+
 export function dangerousCommand(line: CommandLine, judge: PathJudge): DangerResult {
   const commands = expandedCommands(line);
   const released = commands.map((c) => releases(c, line.target, judge));
-  let publish = released.includes('yes') || commands.some((c) => publishes(c, line.target));
-  const inner = commandStringOf(line);
-  if (line.opaque) {
-    publish ||= mentionsPublish(line);
-    // An opaque line counts as matching (adv-m3 round 2 N2, N5, N6): what it runs cannot be
-    // read. A lone exact-argv command (§5.7.1) is judged instead by its parsed `sh -c` string,
-    // its unwrapped inner commands, or else the words of its arguments (`python3 -c '…rm…'`),
-    // so the full-argv rule "Always allow" proposes can still be offered and match.
-    if (!line.exactArgv) return { dangerous: true, publish };
-    if (inner) {
-      const within = dangerousCommand(inner, judge);
-      publish ||= within.publish;
-      if (inner.opaque || within.dangerous) return { dangerous: true, publish };
-    } else {
-      const top = line.commands[0];
-      // `cmd` reads `/cdel` as `/c del` and drops each caret.
-      const said = (text: string) =>
-        top?.base === 'cmd' ? text.replace(/^\/[ck]/i, '').replaceAll('^', '') : text;
-      const argWords = (top?.args ?? []).flatMap((w) => lineWords(said(w.text), line.target));
-      if (top?.inner.length === 0 && argWords.some((w) => DANGEROUS_NAMES.has(w)))
-        return { dangerous: true, publish };
-    }
-  }
+  const packages = commands.some((c) => publishes(c, line.target));
   // A push whose branch cannot be told is shown to the person (R5742).
-  const dangerous =
-    released.includes('unsure') ||
-    commands.some(
-      (c) =>
-        commandDangerous(c, line, judge) ||
-        argumentCommands(c, line.target).some((arg) => commandDangerous(arg, line, judge)),
-    );
-  return { dangerous, publish };
+  const review = packages || released.includes('unsure');
+  const publish = packages || released.includes('yes');
+  const inner = commandStringOf(line);
+  const top = line.commands[0];
+  const hidden = line.target === 'win32' && winShellHides(line, DANGEROUS_NAMES);
+  if (!line.opaque) {
+    const dangerous = hidden || commands.some((c) => patterned(c, line, judge));
+    return { dangerous, publish, review };
+  }
+  const mentioned = mentionsPublish(line);
+  const all = { publish: publish || mentioned, review: review || mentioned };
+  // A rule cannot name what an opaque line runs. Whether it may destroy something is another
+  // question, which its parts answer (R5842).
+  if (!line.exactArgv) return { ...all, dangerous: opaqueDangerous(line, judge) };
+  if (inner) {
+    const within = dangerousCommand(inner, judge);
+    return {
+      dangerous: within.dangerous,
+      publish: all.publish || within.publish,
+      review: all.review || within.review,
+    };
+  }
+  // `cmd` reads `/cdel` as `/c del` and drops each caret.
+  const said = (text: string) =>
+    top?.base === 'cmd' ? text.replace(/^\/[ck]/i, '').replaceAll('^', '') : text;
+  const argWords = (top?.args ?? []).flatMap((w) => lineWords(said(w.text), line.target));
+  const named = top?.inner.length === 0 && argWords.some((w) => DANGEROUS_NAMES.has(w));
+  const matches = commands.some((c) => patterned(c, line, judge));
+  return { ...all, dangerous: hidden || named || matches };
 }
 
 /** Step 17: `git config` setting, adding, replacing or unsetting a key, or `-e`; or `> .git/…`. */

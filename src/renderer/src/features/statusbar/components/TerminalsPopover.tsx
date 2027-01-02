@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { StatusDot } from '@/design-system/primitives';
 import { LOCAL_HOST, useHostName } from '@/features/hosts';
 import { legacyEntityId, useQuery } from '@/services';
-import { useProjects } from '@/services/code';
+import { hasGit, useProjects } from '@/services/code';
 import { ListState } from './ListState';
 import { PopoverSection } from './PopoverSection';
 
@@ -13,7 +13,9 @@ export function TerminalsPopover() {
   const nameOf = useHostName();
   const projects = useProjects().data ?? [];
   const names = new Map(
-    projects.flatMap((repo) => repo.worktrees.map((tree) => [tree.id, tree.name] as const)),
+    projects.flatMap((repo) =>
+      repo.worktrees.map((tree) => [tree.id, hasGit(repo) ? tree.name : repo.name] as const),
+    ),
   );
   const rows = query.data?.filter((row) => row.state === 'running' || row.state === 'reattaching');
 

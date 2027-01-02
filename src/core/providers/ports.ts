@@ -44,6 +44,8 @@ export interface ListedModel {
   name?: string;
   contextWindow?: number;
   maxOutput?: number;
+  /** The effort levels that the listing states; absent = it does not say (L04 §5.4 step 2). */
+  efforts?: ModelProfile['efforts'];
   /** The listing states tool support (L04 §5.4 step 2: `tools = true` only if it says so). */
   tools?: boolean;
   /** Local servers (L04 §5.7): `vision` / `vlm`, `thinking`, `embedding`. */
@@ -135,12 +137,24 @@ export interface CatalogueMatch {
   source: 'catalogue' | 'override';
 }
 
+/** What was stated about the levels of one model; `levels: null` = nothing. */
+export interface StatedLevels {
+  brand: ProviderBrand;
+  runtime: ModelProfile['runtime'];
+  slug: string;
+  levels: ModelProfile['efforts'] | null;
+  preferred?: ModelProfile['defaultEffort'];
+  maxOutput: number;
+}
+
 export interface CatalogueLookup {
   /**
    * The entry for `catalogueProvider/slug` or a known alias; `null` = unknown to the catalogue.
    * `brand` is the connection's (it selects the native effort family, L04 §5.6).
    */
   lookup(catalogueProvider: string, slug: string, brand: ProviderBrand): CatalogueMatch | null;
+  /** The effort fields from the levels that a list or a program stated (L04 §5.4, §5.6). */
+  stated(input: StatedLevels): Pick<ModelProfile, 'efforts' | 'defaultEffort' | 'effortMap'>;
   /** Runs `fn` after each catalogue refresh (L04 §5.4: a refresh resyncs connected connections). */
   onRefreshed(fn: () => void): () => void;
 }
@@ -340,6 +354,9 @@ export interface CliAccess {
 }
 export interface CliListing {
   slug: string;
-  efforts: ModelProfile['efforts'];
+  /** How the program names a model whose slug is not its name. */
+  name?: string;
+  /** `null` = the program does not say; the catalogue or the rule of L04 §5.6 decides. */
+  efforts: ModelProfile['efforts'] | null;
   defaultEffort: ModelProfile['defaultEffort'];
 }

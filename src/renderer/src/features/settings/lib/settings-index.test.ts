@@ -4,6 +4,7 @@ import {
   filterSettings,
   linkedSection,
   normalize,
+  rowsAbsentOn,
   settingsIndex,
   settingsSections,
 } from './settings-index';
@@ -26,7 +27,11 @@ describe('settings index', () => {
         expect(t(`rows.${entry.id}.label`)).not.toBe('');
         expect(t(`groups.${entry.group}`)).not.toBe('');
       }
-      for (const section of settingsSections) expect(t(`sections.${section}`)).not.toBe('');
+      for (const section of settingsSections) {
+        expect(t(`sections.${section}`)).not.toBe('');
+        // Its line in the quick search.
+        expect(t(`commands.section.${section}`)).not.toBe('');
+      }
     }
   });
 });
@@ -75,5 +80,13 @@ describe('linkedSection', () => {
     expect(linkedSection('automations')).toBe('automations');
     expect(linkedSection('general')).toBeUndefined();
     expect(linkedSection('profile')).toBeUndefined();
+  });
+});
+
+describe('rowsAbsentOn', () => {
+  it('R5871: offers the translucent frame only where the system draws one', () => {
+    expect(rowsAbsentOn('desktop', true).has('translucentFrame')).toBe(false);
+    for (const target of ['desktop', 'web', 'pwa'] as const)
+      expect(rowsAbsentOn(target, false).has('translucentFrame')).toBe(true);
   });
 });

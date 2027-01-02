@@ -98,6 +98,7 @@ export interface ExecDeps {
   log: ToolSessionLog;
   redactor: SecretRedactor;
   inFlight?: InFlight;
+  limits?: { waitedMs?(runId: string): number };
 }
 
 function causeOf(reason: unknown): AbortCause {
@@ -124,7 +125,18 @@ export async function executeCall(
     abortedAt = deps.clock.now();
     controller.abort(c);
   };
-  const cancelTimer = deps.clock.setTimer(prepared.timeoutMs, () => abort('timeout'));
+  // A tool can have a question for the person while it runs. That time is not the tool's (R5859).
+  const waited = () => deps.limits?.waitedMs?.(call.runId) ?? 0;
+  const waitedBefore = waited();
+  let cancelTimer = () => {};
+  const limit = (ms: number) => {
+    cancelTimer = deps.clock.setTimer(ms, () => {
+      const worked = deps.clock.now() - started - (waited() - waitedBefore);
+      if (worked < prepared.timeoutMs) limit(prepared.timeoutMs - worked);
+      else abort('timeout');
+    });
+  };
+  limit(prepared.timeoutMs);
   const onParent = () => abort(causeOf(signal.reason));
   if (signal.aborted) onParent();
   else signal.addEventListener('abort', onParent, { once: true });

@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { ComputerGroups } from '../computer/ComputerGroups';
 import type { SettingsSectionId } from '../lib/settings-index';
+import { PermissionsSection } from '../permissions/PermissionsSection';
 import { AboutSection } from '../sections/AboutSection';
 import { AgentsSection } from '../sections/AgentsSection';
 import { AppearanceSection } from '../sections/AppearanceSection';
@@ -19,11 +20,13 @@ import { ProvidersSection } from '../sections/ProvidersSection';
 import { RemoteSection } from '../sections/RemoteSection';
 import { SafetySection } from '../sections/SafetySection';
 import { TaskSourcesGroup } from '../task-sources/TaskSourcesGroup';
+import { VoiceSection } from '../voice/VoiceSection';
 import { ShortcutsSection } from '../sections/ShortcutsSection';
 
 export const sectionViews: Record<SettingsSectionId, ComponentType> = {
   profile: ProfileSection,
   general: GeneralSection,
+  permissions: PermissionsSection,
   computer: ComputerGroups,
   appearance: AppearanceSection,
   language: LanguageSection,
@@ -39,6 +42,7 @@ export const sectionViews: Record<SettingsSectionId, ComponentType> = {
   remote: RemoteSection,
   hosts: HostsSection,
   git: GitSection,
+  voice: VoiceSection,
   labs: LabsSection,
   privacy: PrivacySection,
   about: AboutSection,

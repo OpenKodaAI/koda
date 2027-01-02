@@ -71,6 +71,8 @@ export interface ListedModel {
   name?: string | undefined;
   contextWindow?: number | undefined;
   maxOutput?: number | undefined;
+  /** The effort levels that the listing states (Anthropic `capabilities.effort`). */
+  efforts?: EffortLevel[] | undefined;
   /** The listing states tool support (OpenRouter `supported_parameters`, Ollama `capabilities`). */
   tools?: boolean | undefined;
   vision?: boolean | undefined;

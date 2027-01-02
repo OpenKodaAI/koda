@@ -67,10 +67,9 @@ describe(
   'L11 + L12 live proposals, prompts and non-blocking decisions',
   { timeout: 60_000 },
   () => {
-    it('L11 AC 1: an ordinary untainted memory still requires approval under the agent ask ceiling', async () => {
+    it('L11 AC 1: an ordinary untainted memory still requires approval where the agent asks', async () => {
       const t = await desktop();
       const { agent, conversationId } = await t.chat();
-      await t.client.conversations.update({ id: conversationId, permissionMode: 'auto-edit' });
       await ask(t, conversationId, [turn([call('remember', subject)]), done]);
       const approvals = (await t.client.approvals.list({ state: 'pending' })).items;
       expect(approvals).toMatchObject([

@@ -16,7 +16,7 @@ import type { Kernel } from './types';
 /** Terminals of SSH hosts (L24b §5.7, L20 §5.13). */
 
 const tree = `select t.repo_id as repoId, t.id as worktreeId, t.path as root, r.path as mainRoot,
-    r.host_id as hostId, r.object_format as format
+    r.host_id as hostId, r.object_format as format, r.git
   from worktrees t join repos r on r.id = t.repo_id where r.host_id is not null and t.state = 'ready'`;
 const OPEN = `('starting', 'running', 'lost', 'reattaching')`;
 
@@ -71,17 +71,17 @@ export function hostTerminals(
       }),
   };
 
-  const byId = k.db.conn.prepare<[string], WorkingCopy>(`${tree} and t.id = ?`);
-  const main = k.db.conn.prepare<[string], WorkingCopy>(
-    `${tree} and t.is_primary = 1 and r.id = ?`,
-  );
+  type Row = Omit<WorkingCopy, 'git'> & { git: number };
+  const byId = k.db.conn.prepare<[string], Row>(`${tree} and t.id = ?`);
+  const main = k.db.conn.prepare<[string], Row>(`${tree} and t.is_primary = 1 and r.id = ?`);
+  const copyOf = (row: Row | undefined) => row && { ...row, git: row.git === 1 };
 
   return {
     hosts: terminals,
     /** The checkouts of hosts. Their git waits for a later package of M10 (L20 §5.13). */
     projects: (local: TerminalProjects): TerminalProjects => ({
-      resolve: (id) => byId.get(id) ?? local.resolve(id),
-      primary: (id) => main.get(id) ?? local.primary(id),
+      resolve: (id) => copyOf(byId.get(id)) ?? local.resolve(id),
+      primary: (id) => copyOf(main.get(id)) ?? local.primary(id),
       ...(local.scriptTarget ? { scriptTarget: local.scriptTarget } : {}),
     }),
     workspace: (hostId: string, by: Parameters<TerminalDeps['workspace']>[1]) =>

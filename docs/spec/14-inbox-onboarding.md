@@ -2,14 +2,25 @@
 
 ## Inbox (`/inbox`) — owner `features/inbox`
 
-Everything that happened while you were away, most urgent first.
+What waits for you, what failed and needs a look, who mentioned you, and the results of work you did
+not watch, most urgent first. What you decided is not here: it stays in the chat and in the log of
+decisions (ADR 0213).
 
 - Header: title, unread count, "Mark all as read" (an icon on a phone), filter tabs: **All** · **Needs you** ·
   **Mentions** · **Finished** · **Failed**.
 - Two-pane on wide windows: list (420px) + preview. On narrow, list only.
 - Items, counts, read marks and snoozes are the Core's (L25). The list loads a page at a time.
 - Rows stand under short headings, one per stretch: **Needs you** (unread decisions), **Failed**,
-  **New** and **Earlier** (read). The order is the Core's (L25 §5.4).
+  **New** and **Earlier** (read). The order is the Core's (L25 §5.4). "Earlier" is short: 7 days and at
+  most 50 rows. "Clear" beside its heading takes them all away.
+- A request says what the agent wants to do ("Iris wants to run pnpm test", with the folder under it),
+  never the name of a tool (L25 §5.2.2). Several of one agent in one conversation are one row, "Iris has 3
+  requests for you", which opens the conversation where they are answered.
+- A request leaves the list when it was answered anywhere, when it expired or when its run ended. The
+  preview stays on it until you pick another row, so no other request comes under the pointer.
+- A request whose conversation is in front of you is not listed, and a result is read once you open its
+  conversation (L25 §5.10).
+- The number of a tab is the number of unread rows under it.
 - Row (60px): agent avatar (`md`; a kind glyph when there is no agent), title (medium when unread; two
   lines when there is no body),
   `×N` when the same thing happened more than once, a one-line body led by a small kind glyph
@@ -27,6 +38,8 @@ Everything that happened while you were away, most urgent first.
     option of the approval. The answer
     is held for the undo window (L06 §5.11.1). A device that may not answer sees a sentence instead of
     the buttons.
+  - Something that was changed outside Koda says so and opens the group of the safety settings where it is
+    listed and confirmed. That ends the item.
   - A failure shows the error output; a finished task its summary; a mention the quoted message.
   - The other buttons are the actions of L25 §5.2.1 (Retry, Continue without it, Resume, Stop, Send
     all, Discard all, Open budgets). An action that this version cannot run is left out. "Open …"
@@ -51,8 +64,10 @@ wide button. The button keeps its place from step to step; a quiet way on stands
    button counts them ("Start with 3 teammates"). They come from onboarding's own starter team
    (`services.onboarding.starterTeam()`, `StarterAgent`, copy under `onboarding:team.starters`);
    they are not templates and never appear in the Templates tab.
-2. **Connect a model** — what Koda found on this computer comes first (a signed-in CLI, a local server),
-   and one press uses it. Else one field takes a key or an address. Koda knows whose key it is and tries
+2. **Connect a model** — what Koda found on this computer comes first (the CLI of a vendor, a local server),
+   and one press uses it. Pressing the mark of a vendor puts its program in this list too, with "Install and sign
+   in" when it is not here. Else one field takes a key or an address; it is not there for a vendor that has only
+   its program. Koda knows whose key it is and tries
    it at once; only when several makers use its shape does it ask whose it is. "I'll do this later".
    When the system has no keychain, the passphrase is asked for here, where the key needs it.
 3. **Your team is ready** — the chosen ones stand together, the first in the middle; "Optional" (search

@@ -4,7 +4,13 @@ import type {
   InstallKind,
   RuntimeEntry,
 } from '@koda/contracts/entities/runtime-access';
-import type { ProviderBrand } from '@koda/contracts/entities/provider';
+import {
+  AGENT_CLI_KINDS,
+  agentCli,
+  agentCliOf,
+  isAgentCli,
+} from '@koda/contracts/providers/brands';
+import records from '../../../../../../resources/runtimes.json';
 import type { MockProviders } from '../providers-state';
 import type { MockContext } from '../handlers/types';
 import { fail, fixtureId } from '../kernel';
@@ -12,69 +18,34 @@ import { statusOf } from '../hosts/state';
 
 export const HERE = 'hst_local';
 
-const defaults = { disclosureVersion: 1, oneShot: false } as const;
-export const registry = {
-  'claude-cli': {
-    ...defaults,
-    brand: 'anthropic',
-    flag: 'runtimes.claudeCli',
-    version: '2.1.351',
-    binary: 'claude',
-    installer: 'npm install -g @anthropic-ai/claude-code',
-  },
-  codex: {
-    ...defaults,
-    brand: 'openai',
-    flag: 'runtimes.codex',
-    version: '0.178.0',
-    binary: 'codex',
-    installer: 'npm install -g @openai/codex',
-  },
-  copilot: {
-    ...defaults,
-    brand: 'copilot',
-    flag: 'runtimes.copilot',
-    version: '1.0.128',
-    binary: 'copilot',
-    installer: 'npm install -g @github/copilot',
-  },
-  grok: {
-    ...defaults,
-    brand: 'xai',
-    flag: 'runtimes.grokBuild',
-    version: null,
-    binary: 'grok',
-    installer: null,
-  },
-  acp: {
-    ...defaults,
-    brand: 'acp',
-    flag: 'runtimes.acpGeneric',
-    version: null,
-    binary: null,
-    installer: null,
-  },
-} as const;
-type Family = keyof typeof registry;
-export const builtins = ['claude-cli', 'codex', 'copilot', 'grok'] as const;
-export function family(kind: InstallKind): Family {
-  switch (kind) {
-    case 'codex':
-    case 'copilot':
-    case 'claude-cli':
-    case 'grok':
-      return kind;
-    default:
-      return 'acp';
-  }
+interface Program {
+  disclosureVersion: number;
+  oneShot: boolean;
+  binary: string | null;
+  /** What the demo finds: the newest version that was tested. */
+  version: string | null;
+  installer: string | null;
+  /** The modes of Koda that the program can be held to (L05 §5.7). Undefined when it has no table. */
+  modes: readonly string[] | undefined;
 }
-export function runtime(kind: InstallKind) {
-  const key = family(kind);
-  return key === 'grok' ? 'acp' : key;
+/** The record of a program as the Core reads it (L05 §5.3), so that the demo offers the same. */
+export function program(kind: InstallKind): Program {
+  const entry: (typeof records)[keyof typeof records] = records[isAgentCli(kind) ? kind : 'acp'];
+  const { disclosureVersion, oneShot, binary, maxTestedVersion: version, installCommand } = entry;
+  const session = 'session' in entry ? entry.session : undefined;
+  return {
+    disclosureVersion,
+    oneShot,
+    binary,
+    version,
+    installer: 'darwin' in installCommand ? installCommand.darwin : null,
+    modes: session && 'modes' in session ? Object.keys(session.modes) : undefined,
+  };
 }
-export function forBrand(brand: ProviderBrand) {
-  return builtins.find((k) => registry[k].brand === brand);
-}
+export const builtins = AGENT_CLI_KINDS;
+/** The programs on the computer of the demo. Its installer brings another one. */
+const PRESENT: readonly InstallKind[] = ['claude-cli', 'codex', 'copilot', 'grok'];
+
 /** The computer that a command is about. One that is away answers nothing. */
 export function reached({ state }: Pick<MockContext, 'state'>, hostId: string = HERE) {
   if (hostId === HERE) return HERE;
@@ -92,20 +63,22 @@ export class MockRuntimes {
   readonly agents = new Map<string, AcpAgent>();
   readonly accepted = new Set<string>();
   readonly coverage = new Map<string, FullAccessRow[]>();
+  /** The programs of this computer that a search finds. */
+  readonly present = new Set(PRESENT);
   private readonly computers = new Map<string, Map<InstallKind, Found>>();
   /** What was found on this computer. */
   readonly detected = this.on(HERE);
   constructor(providers: MockProviders, settings: Map<string, unknown>) {
-    const { version } = registry['claude-cli'];
+    const { version } = program('claude-cli');
     this.on(fixtureId('hst', 'mac-mini')).set('claude-cli', { version, supported: true });
     for (const c of providers.credentials) {
       if (c.kind !== 'cli') continue;
-      const kind = forBrand(providers.connection(c.connectionId).brand);
+      const kind = agentCliOf(providers.connection(c.connectionId).brand);
       if (!kind) continue;
       c.login = { kind, isolated: false };
-      const { flag, version } = registry[kind];
+      const { flag } = agentCli(kind);
       this.accepted.add(flag);
-      this.detected.set(kind, { version, supported: true });
+      this.detected.set(kind, { version: program(kind).version, supported: true });
       settings.set(flag, true);
     }
   }
@@ -118,7 +91,7 @@ export class MockRuntimes {
     return [...builtins, ...Array.from(this.agents.values(), (a) => `acp:${a.id}` as const)];
   }
   custom(kind: InstallKind) {
-    if (family(kind) !== 'acp') return;
+    if (isAgentCli(kind)) return;
     return this.agents.get(kind.slice(4)) ?? fail('provider.not_found');
   }
 }
@@ -142,7 +115,7 @@ export function entry(
 ): RuntimeEntry {
   const { runtimes, providers } = ctx.state;
   const detected = runtimes.on(hostId).get(kind);
-  const { flag } = registry[family(kind)];
+  const { flag } = agentCli(kind);
   const disclosureAccepted = runtimes.accepted.has(flag);
   const credentials = providers.credentials
     .filter(({ login }) => login?.kind === kind && (login.hostId ?? HERE) === hostId)
@@ -174,7 +147,7 @@ export function withRuntimeDetails(
   state: MockContext['state'],
   row: RuntimeEntry,
 ): RuntimeObservation {
-  const { disclosureVersion, installer, binary, oneShot } = registry[family(row.kind)];
+  const { disclosureVersion, installer, binary, oneShot } = program(row.kind);
   const here = row.hostId === HERE;
   const acpAgent = here ? state.runtimes.custom(row.kind) : undefined;
   const logins = new Map(

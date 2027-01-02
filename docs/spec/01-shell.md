@@ -19,8 +19,12 @@ what the day costs. Owner: `app/shell`.
 
 ## Layout
 
-- Window background is `frame` with a still light in violet and rose (`ambient`), so the black of the
-  page reads as an object. The sidebar sits directly on the frame. The page and the right panel are
+- Window background is `frame`. On macOS and Windows 11 (22H2 and later) it is translucent: a soft
+  blur of what is behind the window shows through the bar, the sidebar and the strip, under a tint
+  that keeps every word readable. On other systems, in the browser and on a phone it is solid, and
+  also when the system asks for less transparency or more contrast, or "Translucent frame" is off in
+  the appearance settings (ADR 0211). It has no light or colour of its own.
+  The sidebar sits directly on the frame. The page and the right panel are opaque
   `canvas` with `rounded-panel`, with a gap between them that hosts the resize handle.
 - Below 700px the window is a phone: see [On a phone](#on-a-phone).
 - Minimum window 960×600. Below 1240px wide the right panel overlays the page instead of pushing it.

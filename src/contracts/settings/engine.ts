@@ -8,6 +8,7 @@ import {
   HttpsUrlSchema,
   intRange as int,
 } from '../entities/settings';
+import { DictationLanguageSchema, DictationWithSchema } from '../entities/voice';
 import { C_, M_, W, bool, def, flag, limits, lower, v } from './def';
 
 /** L26 §5.1 registry, engine, work and safety keys (spread into `SETTINGS_REGISTRY`). */
@@ -21,6 +22,12 @@ export const ENGINE_SETTINGS = {
   'runtimes.codex': def(W, 'S', bool, v(false), 'L05 §5.10', C_, flag('runtimes.setFlag')),
   'runtimes.copilot': def(W, 'S', bool, v(false), 'L05 §5.10', C_, flag('runtimes.setFlag')),
   'runtimes.grokBuild': def(W, 'S', bool, v(false), 'L05 §5.10', C_, flag('runtimes.setFlag')),
+  'runtimes.antigravity': def(W, 'S', bool, v(false), 'L05 §5.10', C_, flag('runtimes.setFlag')),
+  'runtimes.mistralVibe': def(W, 'S', bool, v(false), 'L05 §5.10', C_, flag('runtimes.setFlag')),
+  'runtimes.kimiCode': def(W, 'S', bool, v(false), 'L05 §5.10', C_, flag('runtimes.setFlag')),
+  'runtimes.qwenCode': def(W, 'S', bool, v(false), 'L05 §5.10', C_, flag('runtimes.setFlag')),
+  'runtimes.minimaxCode': def(W, 'S', bool, v(false), 'L05 §5.10', C_, flag('runtimes.setFlag')),
+  'runtimes.openCode': def(W, 'S', bool, v(false), 'L05 §5.10', C_, flag('runtimes.setFlag')),
   'runtimes.acpGeneric': def(W, 'S', bool, v(false), 'L05 §5.10', C_, flag('runtimes.setFlag')),
   'labs.mcpApps': def(W, 'L', bool, v(false), 'L15 §5.13', ['core', 'renderer']),
   'runtimes.maxProcesses': def(W, 'L', int(1, 32), v(8), 'L05 §5.12', C_),
@@ -33,6 +40,16 @@ export const ENGINE_SETTINGS = {
   'tools.trashRetentionDays': def(W, 'L', int(1, 30), v(7), 'L08 §5.7', C_),
   'memory.consolidation': def(W, 'R', bool, v(true), 'L11', C_),
   'memory.embeddingDownloadAccepted': def(W, 'L', bool, v(false), 'L11', C_),
+  // Where a recording goes is the choice of who sits at the computer.
+  'voice.dictationWith': def(W, 'L', DictationWithSchema, v('auto' as const), 'L14 §5.5', C_),
+  'voice.dictationLanguage': def(
+    W,
+    'R',
+    DictationLanguageSchema,
+    v('auto' as const),
+    'L14 §5.5',
+    C_,
+  ),
   'automations.maxRunsPerHour': def(W, 'R', int(10, 300), v(100), 'L18', C_),
   'automations.autoPauseAfter': def(W, 'R', int(2, 20), v(5), 'L18', C_),
   'automations.webhookBaseUrl': def(W, 'L', HttpsOriginSchema.nullable(), v(null), 'L18 §5.5', C_),

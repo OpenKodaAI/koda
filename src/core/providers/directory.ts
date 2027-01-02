@@ -9,7 +9,7 @@ import type {
 } from './ports';
 import { connectionStatus, deriveCredential, statusOf } from './status';
 import { refOfSecret, type ConnectionRow, type CredentialRow, type ModelRow } from './store';
-import { maxConcurrentRuns, profileOf } from './views';
+import { isOn, maxConcurrentRuns, profileOf } from './views';
 
 /** The offered read ports (L04 §3 "Internal ports"): directory, selection, limits. */
 
@@ -51,7 +51,7 @@ function modelInfo(row: ModelRow): ModelInfo {
     profile: profileOf(row),
     // The column's CHECK holds the enum; an unknown value reads as the weakest source.
     profileSource: ProfileSourceSchema.catch('inferred').parse(row.profile_source),
-    enabled: row.enabled === 1,
+    enabled: isOn(row),
     available: row.available === 1,
     priceRuleId: row.price_rule_id,
   };

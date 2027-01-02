@@ -111,6 +111,56 @@ it('L16 AC 3: duplicate notice comes from the completed stream and never trigger
   expect(screen.queryByDisplayValue('canary')).toBeNull();
 });
 
+async function pressOutside(user: ReturnType<typeof userEvent.setup>) {
+  // Radix listens for a press outside from the next task on.
+  await act(() => new Promise((done) => setTimeout(done, 0)));
+  const scrim = document.querySelector('.bg-scrim');
+  if (!scrim) throw new Error('no scrim');
+  await user.pointer({ keys: '[MouseLeft]', target: scrim });
+}
+it('L16 AC 48: a click beside the dialog does not end a sign-in that waits in the browser', async () => {
+  api.open.mockResolvedValueOnce({ flowId: 'waiting-flow' });
+  const user = userEvent.setup({ pointerEventsCheck: 0 });
+  render(<ConnectDialog />);
+  await user.click(screen.getByRole('button', { name: 'Continue with GitHub' }));
+  await waitFor(() => expect(api.listen).toHaveBeenCalled());
+  await pressOutside(user);
+  expect(useIntegrations.getState().connectId).toBe('github');
+  expect(api.run).not.toHaveBeenCalled();
+  await user.click(screen.getByRole('button', { name: 'Cancel' }));
+  await waitFor(() =>
+    expect(api.run).toHaveBeenCalledWith('integrations.cancelConnect', { flowId: 'waiting-flow' }),
+  );
+});
+it('L16 AC 48: with nothing at work a click beside the dialog closes it', async () => {
+  const user = userEvent.setup({ pointerEventsCheck: 0 });
+  render(<ConnectDialog />);
+  await pressOutside(user);
+  await waitFor(() => expect(useIntegrations.getState().connectId).toBeNull());
+});
+it.each([
+  ['mcp.oauth_denied', undefined, /not allowed in the browser/],
+  ['mcp.oauth_exchange_failed', 'invalid_client', /client ID or the secret/],
+  ['mcp.oauth_exchange_failed', 'something_new', /did not complete it/],
+  ['mcp.oauth_timed_out', undefined, /not finished in time/],
+])('L16 AC 49: %s with reason %s says which step failed', async (code, reason, text) => {
+  api.open.mockResolvedValueOnce({ flowId: 'failing-flow' });
+  const user = userEvent.setup();
+  render(<ConnectDialog />);
+  await user.click(screen.getByRole('button', { name: 'Continue with GitHub' }));
+  await waitFor(() => expect(api.listen).toHaveBeenCalled());
+  const receive = api.listen.mock.calls.at(-1)?.[2] as FrameHandler;
+  const message = { key: code, ...(reason ? { params: { reason } } : {}) };
+  await act(async () => {
+    await receive({
+      type: 'items',
+      items: [{ state: 'failed', error: { code, retryable: false, message } }],
+      cursor: 1,
+    });
+  });
+  expect(screen.getByRole('alert').textContent).toMatch(text);
+});
+
 it('L16 AC 14: a reviewed fallback is selected and the user can still choose another method', async () => {
   api.overrides.mockReturnValue([
     { type: 'device', available: true },
@@ -120,7 +170,7 @@ it('L16 AC 14: a reviewed fallback is selected and the user can still choose ano
   render(<ConnectDialog />);
   const token = screen.getByRole<HTMLInputElement>('radio', { name: 'API token' });
   expect(token.checked).toBe(true);
-  await user.click(screen.getByRole('radio', { name: 'Device code' }));
+  await user.click(screen.getByRole('radio', { name: 'Browser sign-in with a code' }));
   expect(token.checked).toBe(false);
 });
 

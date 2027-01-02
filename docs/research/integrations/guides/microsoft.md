@@ -6,9 +6,17 @@ Register a desktop application in Entra. Choose delegated permissions, mobile an
 
 Review the connection methods in order. `oauth-pkce`, `byo-oauth`.
 
-Register this redirect address as "Public client/native". Microsoft refuses `127.0.0.1` in the form and ignores the port of `localhost`, so one address is enough.
+## Your own app
 
-- `http://localhost/oauth/callback`
+The dialog has a shorter form of these steps, with the page to open and the values to copy.
+
+1. Open Microsoft Entra, go to “App registrations” and select “New registration”. [entra.microsoft.com](https://entra.microsoft.com/)
+2. For the account types, choose “Any Entra ID Tenant + Personal Microsoft accounts”.
+3. For the redirect URI, choose “Public client/native” and enter this address. Microsoft refuses `127.0.0.1` in the form and ignores the port of `localhost`, so one address is enough.
+
+   - `http://localhost/oauth/callback`
+
+4. Register the app and copy the application (client) ID into the field below.
 
 ## Permissions to review
 

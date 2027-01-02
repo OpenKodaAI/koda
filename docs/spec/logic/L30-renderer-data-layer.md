@@ -64,7 +64,7 @@ same entity are ignored (L01 §5.8). Cleared on resync. Global `lastSeq` = large
 
 | Key                                 | Version       | Owner          | Content                                                                                                             | Written                            |
 | ----------------------------------- | ------------- | -------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| `koda.boot`                         | 1             | L26 §2.4       | `{ theme, locale, density, fontSize, reduceMotion, v }`                                                             | when any of those settings changes |
+| `koda.boot`                         | 1             | L26 §2.4       | `{ theme, locale, density, fontSize, reduceMotion, translucentFrame, v }`                                           | when any of those settings changes |
 | `koda.sidebar`                      | 2             | this doc §5.10 | `{ sections: { id, name, kind, collapsed, sort, items }[], expanded, unreadOnly, repoFlags: { pinned, archived } }` | on change, debounced 250 ms        |
 | `koda.layout`                       | 0 (unchanged) | `layout-store` | `{ sidebarCollapsed, sidebarWidth, rightPanelOpen, rightPanelWidth }`                                               | zustand `persist`                  |
 | `koda.search`                       | 0 (unchanged) | `search/store` | `{ recents }` (L25 §5.3)                                                                                            | zustand `persist`                  |
@@ -321,7 +321,8 @@ turn. Only a scripted model turn records model usage.
   bytes. Message ownership lasts until conversation deletion. Spoken output and transcripts
   require a selected simulated route and a corresponding local sample. Missing routes yield
   the typed, disabled state. Dictation measures canonical PCM WAV bytes from the file header.
-  Compressed audio requires the Core media worker. No audio is sent to a provider.
+  Compressed audio requires the Core media worker. No audio is sent to a provider. The speech model of
+  the computer downloads in steps and nothing is fetched, and the microphone is `unsupported`.
 - **Artifacts.** Scanning reads only the virtual agent output tree. Versions own their
   blobs. Renames and restores check current file identity and refuse conflicting writes.
   Opening or revealing validates a virtual file. Frame references are inert in a browser.
@@ -708,9 +709,9 @@ Explanations replay from their operation id without an `after` parameter (R2889)
 ### 5.8 Boot and first paint
 
 1. Before React mounts: read `koda.boot` and apply theme class, `lang`, density, font size and
-   reduced motion (L26 §2.4). Missing key → system defaults. The theme and `lang` are set by
-   `first-paint.js`, a script in the head, because the browser draws an empty page before the app
-   runs (L27 B4).
+   reduced motion (L26 §2.4). Missing key → system defaults. The theme, the frame (`data-frame`) and
+   `lang` are set by `first-paint.js`, a script in the head, because the browser draws an empty page
+   before the app runs (L27 B4). It also tells main the look of the window (ADR 0211).
 2. Create the transport (§5.1) and call `system.boot` (L01 §3.3) — one round trip that returns
    `hello`, `settings`, `onboarding`, `status`, `profile` and the first sidebar pages. Each part is
    written with `seedCache` under its own query key (`settings.all`, `onboarding.status`,

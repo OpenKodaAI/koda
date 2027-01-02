@@ -15,6 +15,14 @@ export function claudeDesktop(server: Parameters<typeof desktopFixture>[0]) {
   }));
 }
 
+/** What Claude Code answers to `initialize`, before any message (L05 §5.6). */
+const levels = ['low', 'medium', 'high', 'xhigh', 'max'];
+const MODELS = [
+  { value: 'opus', supportsEffort: true, supportedEffortLevels: levels },
+  { value: 'sonnet', supportsEffort: true, supportedEffortLevels: levels },
+  { value: 'haiku' },
+];
+
 type Form = ReturnType<typeof tableForm>;
 async function cliConversation(client: Desktop['client'], form: Form) {
   const agentId = (await client.agents.create({ form })).value.id;
@@ -43,6 +51,10 @@ const emit=(frame)=>console.log(JSON.stringify(frame));
 const lines=createInterface({input:process.stdin});
 for await (const line of lines) {
  const msg=JSON.parse(line);
+ if(msg.type==='control_request'&&msg.request.subtype==='initialize'){
+  emit({type:'control_response',response:{subtype:'success',request_id:msg.request_id,response:{models:${JSON.stringify(MODELS)}}}});
+  continue;
+ }
  if(msg.type!=='user')continue;
  const expensive=!existsSync(marker)&&msg.message.content.includes('Spend one run budget');
  appendFileSync(marker,String(process.pid)+'\\n');

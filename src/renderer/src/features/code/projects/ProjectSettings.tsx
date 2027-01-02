@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Button, ConfirmDialog, Dialog, Field, Input } from '@/design-system/primitives';
 import { useCommand, useDataLayer } from '@/services';
-import { projectInput, useProject, type Project, type RepoDetails } from '@/services/code';
+import { hasGit, projectInput, useProject, type Project, type RepoDetails } from '@/services/code';
 import { CodeQueryState } from '../shared/CodeQueryState';
 import { CommandError } from '../shared/CommandError';
 import { AgentChoice } from './AgentChoice';
@@ -43,10 +43,14 @@ export function ProjectSettings({ repoId, onClose, changed }: Props) {
               <p className="text-sm text-fg-muted">{t('projects.desktop')}</p>
             )}
             <ProjectOptions repo={repo} onClose={onClose} local={local} key={repo.remoteName} />
-            <h3 className="text-sm font-semibold">{t('header.worktrees')}</h3>
-            {repo.worktrees.map((tree) => (
-              <WorktreeActions key={tree.id} repo={repo} worktree={tree} onClose={onClose} />
-            ))}
+            {hasGit(repo) && (
+              <>
+                <h3 className="text-sm font-semibold">{t('header.worktrees')}</h3>
+                {repo.worktrees.map((tree) => (
+                  <WorktreeActions key={tree.id} repo={repo} worktree={tree} onClose={onClose} />
+                ))}
+              </>
+            )}
           </>
         )}
       </div>
@@ -78,34 +82,38 @@ function ProjectOptions({
   }
   return (
     <section className="flex flex-col gap-3 pt-4">
-      <AgentChoice
-        label={t('projects.reviewer')}
-        disabled={pending}
-        value={repo.reviewerAgentId}
-        onChange={(reviewerAgentId) => void update.run({ ...input, reviewerAgentId })}
-      />
-      <AgentChoice
-        label={t('projects.ci')}
-        disabled={pending}
-        value={repo.ciAgentId}
-        onChange={(ciAgentId) => void update.run({ ...input, ciAgentId })}
-      />
-      <Field label={t('projects.remote')}>
-        <div className="flex items-center gap-2">
-          <Input
-            value={remote}
+      {hasGit(repo) && (
+        <>
+          <AgentChoice
+            label={t('projects.reviewer')}
             disabled={pending}
-            maxLength={256}
-            onChange={(e) => setRemote(e.target.value)}
+            value={repo.reviewerAgentId}
+            onChange={(reviewerAgentId) => void update.run({ ...input, reviewerAgentId })}
           />
-          <Button
-            disabled={pending || !remote.trim() || remote.trim() === repo.remoteName}
-            onClick={() => void update.run({ ...input, remoteName: remote.trim() })}
-          >
-            {t('common:actions.save')}
-          </Button>
-        </div>
-      </Field>
+          <AgentChoice
+            label={t('projects.ci')}
+            disabled={pending}
+            value={repo.ciAgentId}
+            onChange={(ciAgentId) => void update.run({ ...input, ciAgentId })}
+          />
+          <Field label={t('projects.remote')}>
+            <div className="flex items-center gap-2">
+              <Input
+                value={remote}
+                disabled={pending}
+                maxLength={256}
+                onChange={(e) => setRemote(e.target.value)}
+              />
+              <Button
+                disabled={pending || !remote.trim() || remote.trim() === repo.remoteName}
+                onClick={() => void update.run({ ...input, remoteName: remote.trim() })}
+              >
+                {t('common:actions.save')}
+              </Button>
+            </div>
+          </Field>
+        </>
+      )}
       <CommandError error={update.error ?? remove.error} />
       {local && (
         <Button className="self-start text-danger" variant="ghost" onClick={() => setConfirm(true)}>

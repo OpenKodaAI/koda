@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { join } from 'node:path';
 import { writeFileSync, existsSync, realpathSync } from 'node:fs';
+import { statedEffort } from '../../catalogue';
 import { createProviders } from '../../providers';
 import { modelRefsOverDb } from '../../agents';
 import { migratedTestDb } from '../../db/testing';
@@ -78,7 +79,7 @@ it.skipIf(process.platform === 'win32')(
   },
 );
 it.skipIf(process.platform === 'win32')(
-  'L04 AC 20 L04 AC 25 L05 AC 5 attaches a CLI login through Providers, never through a Google subscription',
+  'L04 AC 20 L04 AC 25 L05 AC 5 attaches a CLI login through Providers, and only where the vendor has a program for it',
   async () => {
     const { t, deps, secrets, installs, peer, detect, flag } = current();
     const network = vi.fn(() => {
@@ -100,7 +101,7 @@ it.skipIf(process.platform === 'win32')(
         keyOrigin: network,
         checkBaseUrl: network,
       },
-      catalogue: { lookup: () => null, onRefreshed: () => vi.fn() },
+      catalogue: { lookup: () => null, stated: statedEffort, onRefreshed: () => vi.fn() },
       prices: { current: () => null },
       settings: { testTimeoutSeconds: () => 20 },
       defaults: {
@@ -123,12 +124,12 @@ it.skipIf(process.platform === 'win32')(
     p.start({ safeMode: false });
     try {
       const provision = p.attachCli(installs.providers);
-      const google = p.directory.connections().find((c) => c.brand === 'google');
+      const ollama = p.directory.connections().find((c) => c.brand === 'ollama');
       const anthropic = p.directory.connections().find((c) => c.brand === 'anthropic');
-      if (!google || !anthropic) throw new Error('missing seed');
+      if (!ollama || !anthropic) throw new Error('missing seed');
       const add = (connectionId: string) =>
         provision.addCredential({ connectionId, kind: 'cli', label: 'work' }, caller);
-      await expect(add(google.id)).rejects.toMatchObject({
+      await expect(add(ollama.id)).rejects.toMatchObject({
         code: 'provider.subscription_unsupported',
       });
       peer();

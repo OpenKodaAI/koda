@@ -3,13 +3,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Menu, MenuItem, MenuLabel, toast } from '@/design-system/primitives';
 import { coreEntityId, type TaskView } from '@/services';
-import { useProjects } from '@/services/code';
+import { hasGit, useProjects } from '@/services/code';
 import { onTask } from '../store/task-commands';
 
 /** Makes the task's branch. The Core names it; a task without a project asks which one first. */
 export function CreateBranch({ task }: { task: TaskView }) {
   const { t } = useTranslation('tasks');
-  const { data: projects = [] } = useProjects();
+  const projects = (useProjects().data ?? []).filter(hasGit);
   const [busy, setBusy] = useState(false);
 
   const create = async (repoId?: string) => {

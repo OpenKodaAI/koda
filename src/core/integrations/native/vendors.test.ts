@@ -28,22 +28,22 @@ const vendorCases = [
   },
 ];
 for (const { id, path, profile, revoke, verb } of vendorCases) {
-  it.each([0, 1])(
+  // The browser sign-in of Trello goes to its MCP server, never to the API.
+  it.each(id === 'trello' ? [1] : [0, 1])(
     'L16 AC 27 and AC 12: ' + id + ' method %i validates identity, refuses redirects and revokes',
     async (methodIndex) => {
       const ctx = {
         ...github,
         integrationId: id,
         methodIndex,
-        fields: id === 'trello' && methodIndex === 1 ? { apiKey: 'fixture-key' } : undefined,
+        fields: id === 'trello' ? { apiKey: 'fixture-key' } : undefined,
       };
       const bundled = createIntegrationCatalogue();
       const catalogue = {
         get(id: string) {
           const row = bundled.get(id);
           const first = row.auth[0];
-          if (first?.type === 'authorize-token' || first?.type === 'oauth-pkce')
-            first.clientId = 'fixture-key';
+          if (first?.type === 'oauth-pkce') first.clientId = 'fixture-key';
           return row;
         },
       };
@@ -76,7 +76,10 @@ for (const { id, path, profile, revoke, verb } of vendorCases) {
   );
 }
 it('L16 AC 27: Trello board names and card creations use separate read/write classes', async () => {
-  const ctx = { ...github, integrationId: 'trello', fields: { apiKey: 'fixture-key' } };
+  const ctx = {
+    ...github,
+    ...{ integrationId: 'trello', methodIndex: 1, fields: { apiKey: 'fixture-key' } },
+  };
   const { native, requests } = fixture([
     Response.json([{ id: 'a', name: 'project', secret: github.token }]),
     Response.json({ id: 'new', name: 'Example', raw: 'drop' }),

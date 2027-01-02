@@ -94,6 +94,26 @@
     "whereKey": "Onde encontro minha chave?",
     "youGet": "Modelos que você vai ter"
   },
+  "subscription": {
+    "title": "Use sua assinatura",
+    "orKey": "Ou use uma chave de API",
+    "state": {
+      "signed-in": "Sessão iniciada · {{login}}",
+      "found": "Instalado",
+      "outdated": "Precisa de atualização",
+      "missing": "Ainda não está neste computador"
+    },
+    "action": {
+      "signed-in": "Continuar",
+      "found": "Continuar",
+      "outdated": "Atualizar",
+      "missing": "Instalar e entrar"
+    },
+    "hint": "O Koda inicia o {{name}}, e você entra por lá. Sua senha nunca chega ao Koda.",
+    "installHint": "Um terminal abre com o comando de instalação do fornecedor. Pressione Enter para executar e depois feche o terminal para entrar.",
+    "notFound": "O Koda não encontrou {{name}}. Conclua a instalação e tente de novo.",
+    "another": "Seu agente não está aqui? O Koda também funciona com qualquer programa que fale o Agent Client Protocol (ACP)."
+  },
   "local": {
     "detected_one": "{{count}} modelo encontrado",
     "detected_other": "{{count}} modelos encontrados",
@@ -260,7 +280,12 @@
     "openrouter": "Uma chave para centenas de modelos de vários provedores.",
     "ollama": "Rode modelos abertos localmente. Nada sai da sua máquina.",
     "mistral": "Modelos europeus fortes em vários idiomas e em código.",
-    "deepseek": "Modelos de raciocínio com preço muito baixo por token."
+    "deepseek": "Modelos de raciocínio com preço muito baixo por token.",
+    "copilot": "Vários modelos com o plano do GitHub Copilot que você já tem.",
+    "kimi": "Modelos Kimi para sessões longas de código, com o plano Kimi Code.",
+    "minimax": "Modelos MiniMax para código, com o plano da MiniMax.",
+    "qwen": "Modelos Qwen pelo Qwen Code e pela conta que você configurou nele.",
+    "opencode": "Os modelos que você conectou no OpenCode, pelo login dele."
   },
   "price_unknown": "Preço desconhecido",
   "no_reasoning_control": "Sem controle de raciocínio",
@@ -284,17 +309,30 @@
       "claude-cli": "Claude Code",
       "codex": "ChatGPT (Codex)",
       "grok": "Grok Build",
+      "opencode": "OpenCode",
+      "minimax": "MiniMax Code",
+      "qwen": "Qwen Code",
+      "kimi": "Kimi Code",
+      "vibe": "Mistral Vibe",
+      "antigravity": "Antigravity",
       "copilot": "GitHub Copilot",
       "acp": "Agentes ACP",
       "native": "Koda"
     },
     "enable": "Ativar {{name}}?",
+    "turnOn": "Ativar",
     "terms": "O Koda inicia a CLI do {{name}} instalada por você. Você faz o login. O Koda nunca lê as credenciais da CLI. O uso consome a cota do seu plano conforme os termos do provedor.",
     "risks": {
       "claude-cli": "Comandos do shell podem acessar arquivos e destinos de rede fora das regras do Koda. Algumas versões não conseguem pedir aprovação ao Koda.",
       "codex": "A CLI pode ler arquivos fora das pastas permitidas. Alguns modos executam comandos sem pedir aprovação ao Koda.",
       "copilot": "Comandos do shell podem ignorar restrições de pasta, comando e rede. A CLI pode ser executada sem isolamento.",
       "grok": "O Grok pode usar ferramentas e servidores próprios sem pedir aprovação. O Koda não consegue aplicar limites de arquivo ou de rede nessas chamadas.",
+      "opencode": "O Koda instrui o OpenCode a perguntar antes de cada ação. Os plugins e servidores dele ainda podem agir sem perguntar.",
+      "minimax": "O MiniMax Code altera arquivos na pasta do projeto sem perguntar, por isso o Koda não oferece um modo que pergunte a cada alteração. Ele pergunta antes de executar comandos. O que você liberou nas configurações dele continua liberado.",
+      "qwen": "O Qwen Code pergunta antes de executar comandos ou alterar arquivos. Ele lê arquivos sem perguntar. O que você liberou nas configurações dele continua liberado.",
+      "kimi": "O Kimi Code pergunta antes de executar comandos e envia as alterações de arquivos pelo Koda. Ele lê arquivos sem perguntar. O que você liberou nas configurações dele continua liberado.",
+      "vibe": "O Mistral Vibe pergunta antes de executar comandos ou alterar arquivos. Ele lê arquivos sem perguntar. O que você liberou nas configurações dele continua liberado.",
+      "antigravity": "O Antigravity pergunta antes de executar comandos ou alterar arquivos, exceto na pasta temporária do sistema. Ele lê arquivos sem perguntar. O que você liberou nas configurações dele continua liberado.",
       "acp": "Agentes ACP podem executar ferramentas ou carregar servidores sem avisar o Koda. Limites de pasta, aprovação, rede e orçamento podem não se aplicar. Esta opção vale para todos os agentes ACP confiáveis."
     },
     "limits": "A CLI pode agir antes que o Koda detecte uso excessivo, interrompa um ciclo ou pare um comando. A saída da CLI pode conter dados privados. Em outro host, ela usa o login desse host.",
@@ -349,11 +387,15 @@
     "revokeHint": "Revoga todas as autorizações deste runtime em {{target}}. Execuções ativas podem ser interrompidas. O Grok e os demais agentes ACP compartilham essa permissão.",
     "local": "este computador",
     "addAcp": "Adicionar agente ACP",
+    "known": "Preencher para",
     "acpHint": "Não inclua segredos no comando nem nos argumentos. Use os campos protegidos abaixo. Agentes do Google exigem GEMINI_API_KEY e login separado.",
     "agentName": "Nome",
     "command": "Executável",
+    "commandHint": "O nome do programa ou o caminho completo.",
     "args": "Argumentos, um por linha",
+    "argsHint": "O que faz o programa falar ACP, conforme a documentação dele.",
     "registryId": "ID do registro",
+    "registryHint": "O nome dele no registro público de ACP. É só uma anotação para você.",
     "env": "Nomes das variáveis de ambiente",
     "envHint": "Separe os nomes por vírgulas. Preencha cada valor em seu próprio campo protegido.",
     "invalidEnv": "Escolha até 64 nomes exclusivos usando letras, dígitos e sublinhados.",
@@ -461,7 +503,7 @@
     "title": "Revisar acesso total",
     "keep": "Manter {{mode}}",
     "use": "Usar acesso total",
-    "limits": "Execuções sem supervisão, iniciadas em outros dispositivos ou com dados não confiáveis continuam no modo de edição automática ou em um modo mais restrito.",
+    "limits": "Execuções sem supervisão, iniciadas em outros dispositivos ou por mensagens de fora continuam no modo de edição automática ou em um modo mais restrito.",
     "legend": "M indica que o Koda verifica antes da ação. O indica que o isolamento da CLI aplica o limite. A indica que o Koda só pode agir depois. N indica que o Koda não pode garantir o limite.",
     "ownConfig": "Seu login do sistema pode substituir algumas configurações da CLI.",
     "guarantee": {

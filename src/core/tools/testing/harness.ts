@@ -26,6 +26,8 @@ export interface HarnessOptions {
   script?: (child: ScriptedChild) => void;
   /** M's sealing of replayable args; absent: kept in memory (no vault). */
   sealer?: ToolArgsSealer;
+  /** How long the run has waited for the person. */
+  waitedMs?: () => number;
 }
 
 export function toolHarness(t: TestDb, options: HarnessOptions = {}) {
@@ -75,6 +77,9 @@ export function toolHarness(t: TestDb, options: HarnessOptions = {}) {
     results,
     redactor,
     sealer: options.sealer,
+    ...(options.waitedMs
+      ? { limits: { beforeToolCall: () => ({ kind: 'ok' }), waitedMs: options.waitedMs } }
+      : {}),
   });
   let n = 0;
   const call = (toolName: string, args: unknown): ToolCallRequest => ({

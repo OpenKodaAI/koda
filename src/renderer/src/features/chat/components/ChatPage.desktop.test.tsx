@@ -99,9 +99,7 @@ describe('the chat on the desktop build (AGENTS.md rule 12)', () => {
   it('L14 §9: attaches through one-shot native grants without reading a renderer path', async () => {
     await open();
     await screen.findByRole('textbox', { name: /Message/ });
-    expect(
-      screen.getByRole('link', { name: 'Connect a model that can transcribe speech' }),
-    ).toBeVisible();
+    expect(screen.queryByRole('link', { name: /speech/ })).toBeNull();
     fireEvent.pointerDown(screen.getByRole('button', { name: 'Add files and more' }), {
       button: 0,
       ctrlKey: false,

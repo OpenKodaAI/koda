@@ -11,6 +11,7 @@ import { useRepo } from '../hooks/use-repo';
 import { CodeFrame } from '../shared/CodeFrame';
 import { ListSkeleton } from '../shared/ListSkeleton';
 import { RepoPanel } from '../shared/RepoPanel';
+import { RepositoryOnly } from '../shared/RepositoryOnly';
 import { cn } from '@/shared/lib/cn';
 import { runHistory } from '../lib/run-history';
 import { RunBars } from '../shared/RunBars';
@@ -20,6 +21,14 @@ import { PIPELINE_COLUMNS } from './columns';
 /** `/code/:repoId/pipelines` — recent CI runs. */
 export function PipelinesPage() {
   const { repoId = '' } = useParams();
+  return (
+    <RepositoryOnly repoId={repoId} tab="pipelines">
+      <Pipelines repoId={repoId} />
+    </RepositoryOnly>
+  );
+}
+
+function Pipelines({ repoId }: { repoId: string }) {
   const { t } = useTranslation('code');
   usePageTab({ title: t('tabs.pipelines'), icon: <CirclePlay strokeWidth={1.75} /> });
   const { repo } = useRepo(repoId);

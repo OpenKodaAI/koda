@@ -56,7 +56,8 @@ it('L16 AC 42: one press is enough only where the dialog would ask for nothing',
   expect(startsAtOnce(item(), option('token', { fields: [field] }))).toBe(false);
   expect(startsAtOnce(item(), option('cli'))).toBe(false);
   expect(startsAtOnce(item({ regions }), option('oauth-mcp'))).toBe(false);
-  expect(startsAtOnce(item({ id: 'intercom', regions }), option('oauth-mcp'))).toBe(true);
+  const one = regions.map((site) => (site.id === 'us' ? site : { ...site, mcp: false as const }));
+  expect(startsAtOnce(item({ regions: one }), option('oauth-mcp'))).toBe(true);
   const eu = { method: 'oauth-mcp', region: 'eu' } as AccountView;
   expect(startsAtOnce(item({ regions }), option('oauth-mcp'), eu)).toBe(true);
 });

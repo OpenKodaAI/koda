@@ -10,7 +10,10 @@ import { buildPlan, isEmptyPlan, type Plan } from './plan';
 import type { PrepareOptions, Protocol } from './protocol';
 import {
   UNCONFIRMED_META_KEY,
+  clearUnconfirmed,
+  markUnconfirmed,
   unconfirmedRows,
+  unconfirmedState,
   writeMeta,
   type Reporter,
   type RowRefs,
@@ -199,6 +202,7 @@ export async function runLoad(deps: LoadDeps): Promise<LoadStatus> {
   const dataEpoch = dataEpochOf(deps.db.conn);
   const verdict = judge(state, read.anchor, dataEpoch, deps.keyFor);
   const { prior, judgement, recovered } = loadContext(deps, state, verdict.status);
+  if (verdict.status === 'verified') confirmLate(deps, state);
   const findings = classify(deps.db.conn, deps.registry, judgement, overlay, deps.keyFor);
   const plan = buildPlan({
     registry: deps.registry,
@@ -240,10 +244,24 @@ export async function runLoad(deps: LoadDeps): Promise<LoadStatus> {
   return verdict.status;
 }
 
+/** The anchor is readable again and names the state that could not be confirmed (R5840). */
+function confirmLate(deps: LoadDeps, state: StateRow): void {
+  const { conn } = deps.db;
+  if (unconfirmedRows(conn) === null || unconfirmedState(conn) !== stateHash(state)) return;
+  deps.db.write((tx) => {
+    clearUnconfirmed(tx.conn, deps.clock.now());
+    deps.publish?.(tx);
+  });
+}
+
 /** "Anchor unreadable": rows by MAC only, the wider rows listed, every mode capped. */
 async function unconfirmed(deps: LoadDeps, state: StateRow): Promise<LoadStatus> {
   // Without the anchor only MACs can be checked (every mode stays capped at `ask`).
   deps.trusted.macOnly();
+  if (unconfirmedRows(deps.db.conn) === null) {
+    // Before any repair below writes an anchor of its own.
+    deps.db.write((tx) => markUnconfirmed(tx.conn, stateHash(state), deps.clock.now()));
+  }
   if (state.mac !== 'unsigned' && stateMacValid(state, deps.keyFor)) {
     const findings = classify(deps.db.conn, deps.registry, { mode: 'mac_only' }, [], deps.keyFor);
     const plan = buildPlan({

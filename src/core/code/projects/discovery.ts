@@ -3,6 +3,7 @@ import * as z from 'zod';
 import type { RepoView } from '@koda/contracts/entities/code';
 import type { ProjectService } from '../ports';
 import { KodaError } from '../../kernel';
+import { gitIn, NO_BRANCH } from './plain';
 import type { ProjectsDeps } from './ports';
 import { commands, pathsOf } from './shared';
 
@@ -102,7 +103,7 @@ export async function clone(
   });
   return target;
 }
-export async function discovery(d: ProjectsDeps, root: string, signal?: AbortSignal) {
+async function discovery(d: ProjectsDeps, root: string, signal?: AbortSignal) {
   const { join, resolve } = pathsOf(d);
   const run = commands(d, root, signal);
   const repo = await run(['rev-parse', '--show-toplevel', '--show-object-format']);
@@ -150,3 +151,38 @@ export async function listed(d: ProjectsDeps, root: string, signal?: AbortSignal
   if (trees[0]?.path !== root) throw new KodaError('git.not_a_repository');
   return trees;
 }
+
+/** A folder without a repository is one place, on no branch. */
+export const alone = (path: string): Awaited<ReturnType<typeof listed>> => [
+  { path, branch: NO_BRANCH, head: undefined },
+];
+/** What the folder of a project says about Git now. */
+export async function facts(d: ProjectsDeps, root: string, signal?: AbortSignal) {
+  const found = await gitIn(d, root);
+  // Git follows such a `.git` to another place, which the review of this folder would not show.
+  if (found === 'other') throw new KodaError('git.not_a_repository');
+  if (found !== 'repository') {
+    const trees = alone(root);
+    return { git: 0, info: undefined, format: 'sha1', base: NO_BRANCH, trees } as const;
+  }
+  const { format, info, base } = await discovery(d, root, signal);
+  const trees = await listed(d, root, signal);
+  return { git: 1, info, format, base: base ?? trees[0]?.branch ?? NO_BRANCH, trees } as const;
+}
+export type Facts = Awaited<ReturnType<typeof facts>>;
+/** The columns that follow the folder. A project without a remote has the name of its folder. */
+export const columns = (
+  d: ProjectsDeps,
+  root: string,
+  { git, info, format, base }: Facts,
+  kept?: { name: string; owner: string },
+) => ({
+  git,
+  format,
+  base,
+  name: info?.name ?? kept?.name ?? pathsOf(d).basename(root),
+  owner: info?.owner ?? kept?.owner ?? 'local',
+  forge: info?.forge ?? 'local',
+  forgeBase: info?.base ?? null,
+  forgeProject: info?.project ?? null,
+});

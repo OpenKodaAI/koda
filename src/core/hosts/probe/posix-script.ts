@@ -8,7 +8,10 @@ import { NODE_FITS } from '../install/portable';
 import { q } from '../install/shell';
 
 export const PROBE_MARK = 'koda-probe';
-export const AGENT_CLIS = ['claude', 'codex', 'copilot', 'gemini', 'grok'] as const;
+export const AGENT_CLIS = [
+  ...['claude', 'codex', 'copilot', 'agy', 'grok', 'vibe-acp', 'kimi', 'qwen', 'mcode', 'opencode'],
+  'gemini',
+] as const;
 export const FORGE_CLIS = ['gh', 'glab'] as const;
 export const TOOLS = ['tmux', 'rg', 'docker', 'inotifywait', 'fswatch'] as const;
 

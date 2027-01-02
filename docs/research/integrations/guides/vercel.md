@@ -1,6 +1,6 @@
 # Vercel setup
 
-Check admission for the project client. For native access, restrict a personal token to the team. Limit event intake to deployment reads. Authorize redeploys and production promotion separately.
+Create an access token that is restricted to the team. The browser sign-in opens once a project client is published or supplied. Limit event intake to deployment reads. Authorize redeploys and production promotion separately.
 
 [Vendor instructions](https://vercel.com/docs/agent-resources/vercel-mcp) · [Evidence and open checks](../vercel.md)
 

@@ -10,6 +10,8 @@ import type { InstallDeps, Machine } from './ports';
 import { isolatedEnv } from './local';
 import { withVariables } from './variables';
 
+const searchPath = ({ env: { PATH: path } }: Machine) => (path ? { path } : {});
+
 export function terminals(
   d: InstallDeps,
   s: Discovery,
@@ -67,6 +69,7 @@ export function terminals(
         const terminal = await d.terminals.spawnForSignIn({
           ...cmd,
           cwd: scratch.dir,
+          ...(host ? {} : searchPath(m)),
           ...target,
         });
         void terminal.exited
@@ -97,7 +100,7 @@ export function terminals(
         env: {},
         cwd,
         prefill,
-        ...(host ? { hostId: host } : {}),
+        ...(host ? { hostId: host } : searchPath(m)),
       });
       void terminal.exited
         .then(async () => {

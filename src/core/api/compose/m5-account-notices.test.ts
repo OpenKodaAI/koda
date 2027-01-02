@@ -204,7 +204,7 @@ it.each(['401', 'refresh'])(
     expect(state()).toBe('connected');
     if (cause === '401') expect(auth.checkChallenge(target, current, 401)).toBe(true);
     else {
-      f.as.data.wrongAudience = true;
+      f.as.data.outages = [{ status: 400, body: { error: 'invalid_grant' } }];
       await expect(auth.refresh(target, current)).rejects.toMatchObject({
         code: 'mcp.auth_required',
       });

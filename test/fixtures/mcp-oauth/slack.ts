@@ -1,36 +1,9 @@
 import { reply } from './index';
 import { vi } from 'vitest';
-import { caller, f } from './harness';
+import { f } from './harness';
 import { fixture, form, run, who } from '../../../src/core/integrations/accounts/fixture';
 const id = 'slack';
 export const access = 'synthetic-user-access';
-
-async function clientForm() {
-  const api = f.deps.secrets.api;
-  const {
-    value: { requestId },
-  } = await api.createForm(
-    {
-      purposeKey: 'integrations.client',
-      target: { kind: 'integration-connect', id },
-      fields: [
-        {
-          name: 'clientSecret',
-          kind: 'secret',
-          required: true,
-          label: 'OAuth',
-          secretKind: 'generic',
-        },
-      ],
-    },
-    caller.principal,
-  );
-  await api.submitForm(
-    { requestId, values: { clientSecret: 'synthetic-confidential' } },
-    caller.principal,
-  );
-  return requestId;
-}
 
 export async function connect(method: 'token' | 'byo-oauth') {
   const { accounts, stage, deps, notify } = fixture();
@@ -49,10 +22,7 @@ export async function connect(method: 'token' | 'byo-oauth') {
     id,
     method,
     mode: { kind: 'new' },
-    input:
-      method === 'token'
-        ? { secretFormId: await form(access, id) }
-        : { clientId: 'test-app', secretFormId: await clientForm() },
+    input: method === 'token' ? { secretFormId: await form(access, id) } : { clientId: 'test-app' },
   });
   if (result?.state === 'failed') throw new Error(result.error.code);
   if (result?.state !== 'completed') throw new Error('missing account');

@@ -3,7 +3,7 @@ import { load, type Account } from './views';
 import { stored } from './credentials';
 import type { AccountLifetime } from './lifetime';
 import { isKodaError } from '../../kernel';
-import { bounded } from './adoption';
+import { bounded } from './identify';
 
 export async function refreshGrant(
   d: Deps,

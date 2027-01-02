@@ -17,6 +17,7 @@ import {
   Combobox,
   DatePicker,
   Field,
+  fieldBox,
   FileDrop,
   IconButton,
   Input,
@@ -29,6 +30,7 @@ import {
   TagInput,
   Textarea,
 } from '@/design-system/primitives';
+import { cn } from '@/shared/lib/cn';
 import { Specimen } from '../components/Specimen';
 import type { GallerySection } from '../section';
 
@@ -189,6 +191,14 @@ function Inputs() {
           <Field label="System prompt">
             <Textarea autoGrow={false} placeholder="Fixed 3 rows, resizable" />
           </Field>
+          <div className={cn('rounded-2xl p-3.5', fieldBox)}>
+            <Textarea
+              variant="plain"
+              minRows={2}
+              aria-label="Message"
+              placeholder="Plain, in a box that is the field"
+            />
+          </div>
         </div>
       </Specimen>
       <Specimen title="Select and Combobox" column>

@@ -13,7 +13,7 @@ import { useEffortLabels, useModelSelectLabels } from '@/shared/models';
 import { Specimen } from '../components/Specimen';
 import type { GallerySection } from '../section';
 
-const levels: ReasoningEffort[] = ['low', 'medium', 'high', 'max'];
+const levels: ReasoningEffort[] = ['low', 'medium', 'high', 'max', 'ultra'];
 
 function EffortModels() {
   const [compact, setCompact] = useState<ReasoningEffort>('medium');
@@ -28,7 +28,7 @@ function EffortModels() {
     <div className="flex flex-col gap-6">
       <Specimen
         title="EffortPill"
-        description="Uppercase; the higher the level, the stronger the pill, without a colour. For summaries (review, previews, headers)."
+        description="Uppercase; the higher the level, the stronger the pill, without a colour. Ultra has its helpers. For summaries (review, previews, headers)."
         column
       >
         {(['sm', 'md'] as const).map((size) => (
@@ -88,6 +88,7 @@ function EffortModels() {
                     labels={modelLabels}
                     triggerAddon={<span className="font-normal">{effortLabels[compact]}</span>}
                     atMaximumEffort={isMaximumEffort(compact, levels)}
+                    atUltraEffort={compact === 'ultra'}
                     footer={
                       <EffortSlider
                         levels={levels}

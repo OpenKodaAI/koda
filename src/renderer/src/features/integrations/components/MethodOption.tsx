@@ -35,9 +35,6 @@ export function MethodOption({ option, index, checked, onSelect }: Props) {
       </span>
       <span>{t(`core.methods.${option.type}`)}</span>
       {fields.includes('applicationKey') ? <span>{t('core.applicationKey')}</span> : null}
-      {option.type === 'authorize-token' && fields.includes('apiKey') ? (
-        <span>{t('core.ownApiKey')}</span>
-      ) : null}
     </label>
   );
 }

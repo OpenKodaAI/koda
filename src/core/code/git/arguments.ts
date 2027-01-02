@@ -45,7 +45,7 @@ export const validate: ProjectGit['validate'] = (value, kind) => {
   if (kind === 'remote' && !/^[\w][\w./-]*$/.test(value)) throw invalid();
 };
 const commands = new Set(
-  'version config remote rev-parse symbolic-ref show-ref for-each-ref worktree branch status diff diff-tree rev-list log show blame stash add restore reset commit ls-files write-tree commit-tree update-ref read-tree ls-tree hash-object merge-base switch cat-file check-ref-format check-ignore check-attr clone push pull fetch ls-remote'.split(
+  'version config remote rev-parse symbolic-ref show-ref for-each-ref worktree branch status diff diff-tree rev-list log show blame stash add restore reset commit ls-files write-tree commit-tree update-ref read-tree ls-tree hash-object merge-base switch cat-file check-ref-format check-ignore check-attr init clone push pull fetch ls-remote'.split(
     ' ',
   ),
 );
@@ -99,6 +99,8 @@ export function checkInvocation(
   if (transport.has(cmd)) return validateTransfer(i);
   if (i.transfer) throw refused();
   if (cmd === 'config' && !/^--get user\.(name|email)$/.test(args.join(' '))) throw invalid();
+  // Nobody's templates: a hook in them would be one that no person read.
+  if (cmd === 'init' && args.join(' ') !== '--quiet --template=') throw invalid();
   if (cmd === 'remote' && args[0] !== 'get-url') throw invalid();
   if (cmd === 'worktree' && !['add', 'remove', 'list', 'prune'].includes(args[0] ?? ''))
     throw invalid();

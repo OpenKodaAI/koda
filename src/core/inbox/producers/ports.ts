@@ -36,6 +36,20 @@ export interface RunSnapshot {
   takeover?: { reasonKey: string; expiresAt: number } | undefined;
 }
 
+/** The words of a request (`inbox.decision.<about>`). */
+export type AskAbout =
+  | 'run'
+  | 'change'
+  | 'delete'
+  | 'read'
+  | 'open'
+  | 'send'
+  | 'fill'
+  | 'screen'
+  | 'agents'
+  | 'channel'
+  | 'invite';
+
 /** The `approvals` facts a producer or the projection reads (L09 §2.1). */
 export interface ApprovalSnapshot {
   id: string;
@@ -45,10 +59,12 @@ export interface ApprovalSnapshot {
   agentId: string | null;
   conversationId: string | null;
   messageId: string | null;
-  /** The tool name or redacted target the card shows (`{{title}}`). */
+  /** What it asks for, in words and redacted (`{{title}}`): never the name of a tool inside Koda. */
   title: string;
-  /** What the question is about when the name of its tool does not say it (L23 §5.5, §5.9). */
-  about?: 'fill' | 'screen' | 'agents' | 'channel' | 'invite';
+  /** What is asked, when the kind does not say it (L25 §5.2.2). */
+  about?: AskAbout;
+  /** The folder it happens in. */
+  place?: string;
   /** The run waits on it (L09 §5.8.1 "Blocks the run"). */
   blocking: boolean;
   requestedAt: number;
@@ -182,6 +198,12 @@ export interface InboxSources extends WorkFacts, NoticeFacts, UpkeepFacts {
   pendingBlocking(runId: string): ApprovalSnapshot[];
   /** Pending approvals that block no run (no run, or L09 §5.8.1 "Blocks the run: no"). */
   pendingStandalone(): ApprovalSnapshot[];
+  /** The pending approvals of the same agent in the same conversation as this one, oldest first. */
+  pendingAsks(
+    approval: Pick<ApprovalSnapshot, 'id' | 'conversationId' | 'agentId'>,
+  ): ApprovalSnapshot[];
+  /** Every pending approval that still has a run or a caller that waits for it, oldest first. */
+  openAsks(): ApprovalSnapshot[];
   /** Runs that may be blocked on the user (rebuild): waiting, held, interrupted or with an unknown step. */
   candidateRuns(): RunSnapshot[];
   agentName(agentId: string): string | undefined;

@@ -15,8 +15,9 @@ export function frameAccess(k: Kernel, deps: M5BridgeDeps, signal: AbortSignal) 
     )
     .pluck();
   const bound = k.db.conn.prepare(`select 1 from runs
-    where id=? and session_id=? and agent_id=? and host_id is null and runtime='native'
-      and status in ('running','completed','waiting_input','paused')`);
+    where id=? and session_id=? and agent_id=? and host_id is null
+      and (status in ('running','completed','waiting_input','paused')
+        or (runtime!='native' and status='waiting_approval'))`);
   const current = k.db.conn.prepare(`select 1 from steps s
     join runs r on r.id=s.run_id and r.session_id=s.session_id
     join messages m on m.id=s.message_id and m.run_id=r.id and m.session_id=s.session_id

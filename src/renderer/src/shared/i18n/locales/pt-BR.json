@@ -150,6 +150,8 @@
     "none": "Nenhum",
     "minimal": "Mínimo",
     "xhigh": "Extra alto",
+    "ultra": "Ultra",
+    "ultra_note": "O Ultra também passa partes do trabalho a ajudantes e gasta mais do seu plano.",
     "adjusted": "Esforço ajustado para {{to}}: {{model}} não oferece {{from}}."
   },
   "model": {
@@ -431,28 +433,48 @@
   },
   "inbox": {
     "decision": {
-      "tool": "{{agent}} pede para usar uma ferramenta: {{title}}",
-      "fill": "{{agent}} pede para preencher um login salvo: {{title}}",
-      "screen": "{{agent}} pede para assumir o controle da tela",
+      "run": "{{agent}} quer executar {{title}}",
+      "run_any": "{{agent}} quer executar um comando",
+      "change": "{{agent}} quer alterar {{title}}",
+      "change_any": "{{agent}} quer alterar arquivos",
+      "delete": "{{agent}} quer excluir {{title}}",
+      "delete_any": "{{agent}} quer excluir arquivos",
+      "read": "{{agent}} quer ler {{title}}",
+      "read_any": "{{agent}} quer ler arquivos",
+      "open": "{{agent}} quer abrir {{title}}",
+      "open_any": "{{agent}} quer usar a web",
+      "send": "{{agent}} quer enviar uma mensagem para {{title}}",
+      "send_any": "{{agent}} quer enviar uma mensagem",
+      "tool": "{{agent}} quer usar {{title}}",
+      "tool_any": "{{agent}} quer usar uma ferramenta",
+      "fill": "{{agent}} quer preencher um login salvo em {{title}}",
+      "fill_any": "{{agent}} quer preencher um login salvo",
+      "screen": "{{agent}} quer assumir o controle da tela",
       "agents": "{{agent}} quer adicionar agentes ao seu time",
       "channel": "{{agent}} quer criar um canal",
       "invite": "{{agent}} quer adicionar agentes a um canal",
       "instructions": {
-        "write": "{{agent}} pede para mudar as próprias instruções: {{title}}"
+        "write": "{{agent}} quer mudar o arquivo de instruções {{title}}",
+        "write_any": "{{agent}} quer mudar as próprias instruções"
       },
-      "egress": "{{agent}} pede acesso à rede: {{title}}",
-      "limit": "{{agent}} atingiu um limite: {{title}}",
-      "budget": "{{agent}} atingiu um orçamento: {{title}}",
+      "egress": "{{agent}} quer se conectar a {{title}}",
+      "egress_any": "{{agent}} quer usar a rede",
+      "limit": "{{agent}} atingiu um limite e pede para continuar",
+      "budget": "{{agent}} atingiu um orçamento e pede para continuar",
       "memory": {
-        "write": "{{agent}} pede para salvar uma memória: {{title}}",
-        "delete": "{{agent}} pede para excluir uma memória: {{title}}"
+        "write": "{{agent}} quer salvar uma memória",
+        "delete": "{{agent}} quer excluir uma memória"
       },
       "skill": {
-        "write": "{{agent}} pede para mudar uma habilidade: {{title}}"
+        "write": "{{agent}} quer mudar a habilidade {{title}}",
+        "write_any": "{{agent}} quer mudar uma habilidade"
       },
-      "remote_call": "Um dispositivo pede para agir por você: {{title}}",
-      "outcome_unknown": "{{agent}} precisa que você confira o que aconteceu: {{title}}"
+      "remote_call": "Um dispositivo pede para agir por você",
+      "outcome_unknown": "{{agent}} precisa que você confira o que aconteceu",
+      "many": "{{agent}} tem {{count}} pedidos para você",
+      "many_any": "{{agent}} precisa da sua resposta"
     },
+    "decision_in": "Em {{place}}",
     "approval_expired": "O pedido de {{agent}} expirou antes de alguém responder",
     "computer_permission": "O Koda não consegue usar a tela: este computador ainda não permitiu",
     "form": "{{agent}} está esperando a sua resposta",
@@ -540,7 +562,8 @@
     "storage_integrity": "O Koda encontrou um problema no banco de dados. Restaure um backup para corrigir.",
     "backup_failed": "O Koda não conseguiu fazer o backup diário",
     "import_report": "Itens que a importação desligou para você conferir: {{count}}",
-    "integrity_failed": "Dados que protegem você foram alterados fora do Koda, e o Koda voltou ao valor seguro",
+    "integrity_failed": "Configurações de segurança foram alteradas fora do Koda",
+    "integrity_review": "O Koda voltou aos valores seguros. Confira o que mudou e confirme.",
     "worktree_setup_failed": "O script de preparo de uma worktree de {{repo}} falhou",
     "worktree_cleanup": "O Koda vai remover uma worktree sem uso de {{repo}}",
     "review_requested": "Pediram sua revisão no pull request #{{number}}",
@@ -725,6 +748,7 @@
       "tool": "Ferramenta",
       "target": "Alvo",
       "command": "Comando",
+      "folder": "Pasta",
       "url": "Endereço",
       "host": "Host",
       "nonAtomicHead": "Se a branch mudar, o Bitbucket pode mesclar um commit mais recente.",
@@ -801,6 +825,10 @@
         "replying": "Respondendo em {{conversation}}",
         "thinking": "Pensando em {{conversation}}"
       }
+    },
+    "integrations": {
+      "registration_missing": "O Koda ainda não tem um app próprio em {{name}}. Use outra forma de conectar.",
+      "cli_missing": "Instale {{tool}} e execute “{{tool}} auth login”. Depois abra esta janela de novo."
     }
   },
   "partial": {
@@ -841,11 +869,11 @@
   "integrations": {
     "revoke_manually": "Revogue ou substitua a credencial nas configurações do provedor.",
     "account_exists": "Esta conta já estava conectada. A autorização foi atualizada.",
-    "unverified_notice": "Este método de conexão ainda não foi verificado. Confira as orientações do provedor antes de continuar.",
+    "connected_unchecked": "O acesso foi permitido, mas o Koda ainda não conseguiu verificar a conta. Use “Verificar conexão” no menu da conta.",
     "postgres_tls_risk": "Esta opção pode expor credenciais e consultas do banco. Use apenas em uma rede confiável.",
     "host_token_risk": "O host pode receber uma cópia desta credencial. Se o host for comprometido, essa cópia poderá ser usada até que você troque ou revogue a credencial. O Koda não pode revogar um token de app OAuth do GitHub. Revogue o token nas configurações do GitHub.",
-    "registration_missing": "Este método de acesso exige o registro de um aplicativo.",
-    "cli_missing": "Instale a ferramenta de linha de comando necessária para usar este método.",
+    "registration_missing": "O Koda ainda não tem um app próprio neste serviço. Use outra forma de conectar.",
+    "cli_missing": "Instale a ferramenta de linha de comando deste serviço e entre na sua conta com ela. Depois abra esta janela de novo.",
     "delivery_pending": "Esta conexão estará disponível em breve.",
     "vendor_auth_changed": "O provedor mudou os requisitos de acesso. Consulte o guia atualizado.",
     "field": "{{name}}",
@@ -917,6 +945,62 @@
       "unsupported": {
         "uinput_missing": "Este sistema não tem /dev/uinput. Carregue antes o módulo uinput do kernel.",
         "uinput_no_access": "Sua conta não tem acesso a /dev/uinput. Configurações → Geral mostra a regra que dá esse acesso."
+      }
+    },
+    "mcp": {
+      "oauth_refused": {
+        "invalid_scope": "O app no provedor não pode pedir uma permissão de que o Koda precisa. Confira as permissões e tente de novo.",
+        "unauthorized_client": "O app no provedor não permite este tipo de acesso. Confira o tipo e as configurações dele.",
+        "invalid_client": "O provedor não aceitou o ID do cliente ou o segredo. Confira os dois no seu app no provedor e tente de novo.",
+        "invalid_redirect_uri": "O endereço de retorno não está registrado. Adicione os endereços do guia ao seu app no provedor e tente de novo.",
+        "consent_required": "Um administrador precisa permitir este app primeiro.",
+        "device_flow_disabled": "O app no provedor não permite entrar com um código. Ative o fluxo de dispositivo nas configurações dele.",
+        "server_error": "O provedor teve um problema durante o acesso. Tente de novo em instantes.",
+        "temporarily_unavailable": "O provedor teve um problema durante o acesso. Tente de novo em instantes."
+      },
+      "oauth_registration_failed": {
+        "server_error": "O provedor teve um problema durante o acesso. Tente de novo em instantes.",
+        "temporarily_unavailable": "O provedor teve um problema durante o acesso. Tente de novo em instantes.",
+        "timeout": "O provedor teve um problema durante o acesso. Tente de novo em instantes.",
+        "unreachable": "O provedor teve um problema durante o acesso. Tente de novo em instantes."
+      },
+      "oauth_exchange_failed": {
+        "invalid_client": "O provedor não aceitou o ID do cliente ou o segredo. Confira os dois no seu app no provedor e tente de novo.",
+        "invalid_grant": "O provedor não aceitou mais a aprovação. Inicie o acesso novamente.",
+        "invalid_redirect_uri": "O endereço de retorno não está registrado. Adicione os endereços do guia ao seu app no provedor e tente de novo.",
+        "unauthorized_client": "O app no provedor não permite este tipo de acesso. Confira o tipo e as configurações dele.",
+        "unreadable": "Você permitiu o acesso, mas o Koda não conseguiu ler a resposta do provedor. Tente de novo.",
+        "timeout": "Você permitiu o acesso, mas o provedor não respondeu depois disso. Tente de novo em instantes.",
+        "unreachable": "Você permitiu o acesso, mas o provedor não respondeu depois disso. Tente de novo em instantes.",
+        "server_error": "Você permitiu o acesso, mas o provedor não respondeu depois disso. Tente de novo em instantes.",
+        "temporarily_unavailable": "Você permitiu o acesso, mas o provedor não respondeu depois disso. Tente de novo em instantes."
+      }
+    },
+    "integrations": {
+      "connected_unchecked": {
+        "scope_missing": "O acesso foi permitido, mas o provedor recusou o primeiro pedido. Confira se a API está ativada e se todas as permissões foram concedidas. Depois use “Verificar conexão” no menu da conta.",
+        "timeout": "O acesso foi permitido, mas o provedor ainda não respondeu. O Koda tenta de novo sozinho.",
+        "unreachable": "O acesso foi permitido, mas o provedor ainda não respondeu. O Koda tenta de novo sozinho.",
+        "initialize_timeout": "O acesso foi permitido, mas o provedor ainda não respondeu. O Koda tenta de novo sozinho.",
+        "transport_unsupported": "O acesso foi permitido, mas o Koda ainda não é compatível com esta versão do servidor do provedor.",
+        "protocol_version_unsupported": "O acesso foi permitido, mas o Koda ainda não é compatível com esta versão do servidor do provedor."
+      }
+    },
+    "remote": {
+      "tailscale_unavailable": {
+        "missing": "O Tailscale não está instalado neste computador. Instale e entre na sua conta.",
+        "not_running": "O Tailscale está instalado, mas não está aberto. Abra o Tailscale.",
+        "stopped": "O Tailscale está desligado. Abra e conecte.",
+        "starting": "O Tailscale está iniciando.",
+        "signed_out": "Ninguém entrou no Tailscale neste computador. Abra e entre na sua conta.",
+        "needs_approval": "Sua rede do Tailscale precisa aprovar este computador primeiro. Um administrador da rede pode fazer isso.",
+        "outdated": "Esta versão do Tailscale é antiga demais. Atualize.",
+        "https_disabled": "Sua rede do Tailscale ainda não tem certificados HTTPS. Ative no Tailscale.",
+        "in_use": "O Tailscale já compartilha outra coisa em todas as portas que o Koda pode usar. Pare uma delas.",
+        "funnel": "O Tailscale Funnel abre este endereço para toda a internet, por isso o Koda o fechou. Desligue o Funnel e tente de novo.",
+        "not_allowed": "Sua conta de usuário não pode alterar o Tailscale neste computador. Use uma conta de administrador.",
+        "no_answer": "O Tailscale não responde. Feche e abra de novo.",
+        "failed": "O Tailscale não configurou o endereço. Feche o Tailscale e abra de novo, ou atualize."
       }
     }
   },

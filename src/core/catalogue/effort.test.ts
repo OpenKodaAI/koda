@@ -72,6 +72,15 @@ describe('resolveEffort (L04 §5.6)', () => {
     expect(resolveEffort('xhigh', ['high', 'max'])).toEqual({ effective: 'high', adjusted: true });
   });
 
+  it('never turns another level into ultra, and ultra becomes the top of any other model', () => {
+    expect(resolveEffort('max', ['low', 'ultra'])).toEqual({ effective: 'low', adjusted: true });
+    expect(resolveEffort('ultra', ['low', 'max'])).toEqual({ effective: 'max', adjusted: true });
+    expect(resolveEffort('ultra', ['max', 'ultra'])).toEqual({
+      effective: 'ultra',
+      adjusted: false,
+    });
+  });
+
   it('keeps a listed level, and rounds none only among levels when none is absent', () => {
     expect(resolveEffort('high', ['low', 'high'])).toEqual({ effective: 'high', adjusted: false });
     expect(resolveEffort('none', ['low', 'high'])).toEqual({ effective: 'low', adjusted: true });
@@ -209,6 +218,9 @@ describe('native effort mapping (L04 §5.6, AC 9 unit half)', () => {
   });
 
   it('drops levels a family cannot express, so every listed level has a mapping', () => {
+    // No vendor API takes `ultra`, also when a list says so.
+    for (const provider of ['openai', 'anthropic', 'openrouter'])
+      expect(profile(provider, model('u', [effort('high', 'ultra')])).efforts).toEqual(['high']);
     // Anthropic's effort parameter has no `minimal`; xAI's has no `max`.
     expect(profile('anthropic', model('c', [effort('minimal', 'low', 'high')])).efforts).toEqual([
       'low',

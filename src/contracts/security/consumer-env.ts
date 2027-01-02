@@ -67,6 +67,8 @@ export const CONSUMER_ENV = {
   'copilot-rpc': ['COPILOT_CONNECTION_TOKEN'],
   /** `XAUTHORITY`: a window of the browser on Linux has to sign in to the X server (R4499). */
   'browser-driver': ['PLAYWRIGHT_BROWSERS_PATH', 'XAUTHORITY'],
+  /** The Mac app is the window and the command line in one. This makes it answer (ADR 0214). */
+  'tailscale-cli': ['TERM', 'TAILSCALE_BE_CLI'],
 } as const satisfies Record<string, readonly string[]>;
 
 /** Never passed, even when a user or server config names them (§5.5). */

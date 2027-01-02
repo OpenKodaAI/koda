@@ -2,11 +2,12 @@ import type { WriteTx } from '../db';
 import type { InboxContext } from './context';
 import type { InboxMatch } from './ports';
 import { hasRow } from './producers/keys';
+import { LIVE } from './rows';
 
 /** Its needs-you row is still there, so the user still has to decide. */
 export const PENDING = 'exists (select 1 from needs_you n where n.key = inbox_items.needs_you_key)';
 
-/** The unread items a match means, and the values its condition reads. */
+/** The items a match means, and the values its condition reads. */
 function conditionOf(match: InboxMatch): [sql: string, values: Record<string, string | null>] {
   if ('approvalId' in match) return ['approval_id = @value', { value: match.approvalId }];
   if ('reconnectHref' in match)
@@ -36,7 +37,10 @@ function conditionOf(match: InboxMatch): [sql: string, values: Record<string, st
   return [`${hasRow('needs_you_key')} and not ${PENDING}`, {}];
 }
 
-/** `InboxResolver.resolve`: reads the unread items out of the inbox when their subject is gone. */
+/**
+ * `InboxResolver.resolve`: takes items out of the inbox when their subject is over, read or not. A
+ * settled item counts as read, so its notification is withdrawn and its `coalesce_key` is free.
+ */
 export function resolveItems(
   ctx: InboxContext,
   match: InboxMatch,
@@ -46,10 +50,10 @@ export function resolveItems(
   const [sql, values] = conditionOf(match);
   const ids = tx.conn
     .prepare(
-      `update inbox_items set read_at = @now,
+      `update inbox_items set settled_at = @now, read_at = coalesce(read_at, @now),
          resolved_option_id = case when kind = 'decision' then coalesce(resolved_option_id, @resolution)
            else resolved_option_id end
-       where read_at is null and ${sql} returning id`,
+       where ${LIVE} and ${sql} returning id`,
     )
     .pluck()
     .all({ now: ctx.clock.now(), resolution, ...values }) as string[];

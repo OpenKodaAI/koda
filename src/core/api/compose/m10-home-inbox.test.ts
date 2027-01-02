@@ -101,11 +101,9 @@ describe.skipIf(process.platform === 'win32')('a change that waits for the perso
     await expect(hosts.resolveDeferred({ ...call, action: 'apply' })).rejects.toMatchObject({
       code: 'host.deferred_not_found',
     });
-    const closed = (await inbox.list({ filter: 'all', showRead: true })).items;
-    for (const id of [first!.id, second!.id])
-      expect(closed.find((item) => item.id === id)).toMatchObject({
-        read: true,
-        actions: [{ id: 'open' }],
-      });
+    // Both are over, so neither is left as news.
+    const left = (await inbox.list({ filter: 'all', showRead: true })).items.map(({ id }) => id);
+    expect(left).not.toContain(first!.id);
+    expect(left).not.toContain(second!.id);
   });
 });

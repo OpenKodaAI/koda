@@ -70,6 +70,19 @@ test.describe('shell', () => {
 });
 
 test.describe('settings', () => {
+  test('another page starts at its top, also after a link into the middle of one', async ({
+    page,
+  }) => {
+    await page.goto('/#/settings/language');
+    const title = (name: string) => main(page).getByRole('heading', { name, level: 2 });
+    await expect(title('General')).not.toBeInViewport();
+    await main(page)
+      .getByRole('navigation', { name: 'Settings' })
+      .getByRole('button', { name: 'This computer' })
+      .click();
+    await expect(title('This computer')).toBeInViewport();
+  });
+
   test('switches theme and language', async ({ page }) => {
     await page.goto('/#/settings/appearance');
     const html = page.locator('html');

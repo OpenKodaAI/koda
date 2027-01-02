@@ -27,6 +27,7 @@ export {
   runRuntimeHelper,
   riskClasses,
   runtimeKindOf,
+  type RuntimeAnswer,
   type RuntimeMediation,
   type BridgeReason,
   type ForwardChannel,

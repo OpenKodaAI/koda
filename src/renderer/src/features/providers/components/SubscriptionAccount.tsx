@@ -3,13 +3,15 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Provider } from '@/domain';
 import { Button, SegmentedControl } from '@/design-system/primitives';
-import { supportsSubscription, useQuery } from '@/services';
+import { agentCliOf, BRANDS, supportsSubscription, useDataLayer, useQuery } from '@/services';
 import { active, matchesProvider } from '../runtimes/installations';
 import { RuntimeList } from '../runtimes/RuntimeList';
+import { SubscriptionOffer } from '../runtimes/SubscriptionOffer';
 import { useProviders } from '../store';
 
-export function cliOnly(provider: Provider) {
-  return provider.brand === 'acp' || provider.brand === 'copilot';
+/** The plan of its own program is the only way to this provider. */
+export function cliOnly({ brand }: Pick<Provider, 'brand'>) {
+  return BRANDS[brand].credentialKinds.every((kind) => kind === 'cli');
 }
 
 /** The tab is local. Only choosing a credential changes how the provider connects. */
@@ -22,6 +24,7 @@ export function AuthMethodControl({ provider }: { provider: Provider }) {
   const { t } = useTranslation('providers');
   const setAuthView = useProviders((state) => state.setAuthView);
   const auth = useAuthView(provider);
+  const here = useDataLayer().target !== 'pwa';
   const offered =
     supportsSubscription(provider.brand) && !cliOnly(provider) && provider.auth !== 'local';
   const entries = useQuery('runtimes.list', {}, { enabled: offered });
@@ -29,7 +32,7 @@ export function AuthMethodControl({ provider }: { provider: Provider }) {
   const enabled =
     provider.auth === 'subscription' ||
     (entries.status === 'ready' &&
-      entries.data?.some((entry) => matchesProvider(entry, provider) && active(entry)));
+      entries.data?.some((entry) => matchesProvider(entry, provider) && (here || active(entry))));
   return (
     <SegmentedControl<Provider['auth']>
       size="sm"
@@ -58,10 +61,16 @@ export function SubscriptionAccount({ provider }: { provider: Provider }) {
   const { t } = useTranslation('providers');
   const [manage, setManage] = useState(false);
   const current = provider.credentials.find((c) => c.kind === 'cli' && c.isDefault);
+  const here = useDataLayer().target !== 'pwa';
   const entries = useQuery('runtimes.list', {});
-  const available =
-    entries.status === 'ready' && entries.data?.some((entry) => matchesProvider(entry, provider));
+  const own =
+    entries.status === 'ready'
+      ? (entries.data ?? []).filter((entry) => matchesProvider(entry, provider))
+      : [];
   const account = current?.status === 'ok';
+  // Until there is an account, one button does all of it. The list is for more accounts.
+  const first =
+    here && agentCliOf(provider.brand) && !own.some((entry) => entry.credentials.length);
   return (
     <>
       {current && (
@@ -80,7 +89,7 @@ export function SubscriptionAccount({ provider }: { provider: Provider }) {
           <Button
             size="sm"
             variant="ghost"
-            disabled={!available}
+            disabled={!own.length}
             aria-expanded={manage}
             onClick={() => setManage(!manage)}
           >
@@ -88,7 +97,11 @@ export function SubscriptionAccount({ provider }: { provider: Provider }) {
           </Button>
         </div>
       )}
-      {manage || !account ? <RuntimeList provider={provider} /> : null}
+      {first && own.length ? (
+        <SubscriptionOffer brand={provider.brand} />
+      ) : manage || !account ? (
+        <RuntimeList provider={provider} />
+      ) : null}
     </>
   );
 }

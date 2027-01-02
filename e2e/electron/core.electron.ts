@@ -70,6 +70,35 @@ test('the renderer reaches the Core, survives a reload and a Core restart', asyn
   await expect(info).toContainText(contract, { timeout: 15_000 });
 });
 
+test('R5872: the system draws the window in the theme of Koda, from the first frame of the page', async () => {
+  const look = () =>
+    app.evaluate(({ nativeTheme, BrowserWindow }) => {
+      const window = BrowserWindow.getAllWindows().find((one) =>
+        one.webContents.getURL().startsWith('app://koda/'),
+      );
+      return [nativeTheme.themeSource, window?.getBackgroundColor().toLowerCase()];
+    });
+  await expect(page).toHaveURL(/#\/welcome/, { timeout: 15_000 });
+  // Linux has no material, and the page knows that from its window.
+  const material = await page.evaluate(() => window.koda?.frameMaterial);
+  if (process.platform === 'linux') expect(material).toBe(false);
+  const root = page.locator('html');
+  await expect(root).toHaveAttribute('data-frame', material ? 'translucent' : 'solid');
+
+  await page.evaluate(() => {
+    window.location.hash = '#/settings/appearance';
+  });
+  await page.getByRole('radio', { name: 'Light' }).click();
+  // Electron gives no alpha: a window with a material is clear, which reads as black.
+  const light = ['light', material ? '#000000' : '#ebebf0'];
+  await expect.poll(look).toEqual(light);
+
+  // As after a start, when the Core has no change to tell.
+  await app.evaluate(({ nativeTheme }) => void (nativeTheme.themeSource = 'system'));
+  await page.reload();
+  await expect.poll(look).toEqual(light);
+});
+
 test('L03 AC 19: the app checks microphone access but denies camera and location', async () => {
   const states = await page.evaluate(async () => {
     const microphone = await navigator.permissions.query({ name: 'microphone' });

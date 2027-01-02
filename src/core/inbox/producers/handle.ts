@@ -16,7 +16,8 @@ import {
 } from './events';
 import { deferredItem } from './deferred';
 import { hostItem } from './hosts';
-import { approvalKey, chatHref, decisionKey } from './keys';
+import { createAsks } from './asks';
+import { chatHref } from './keys';
 import { noticeOf } from './notices';
 import type { InboxConsumerDeps, RunSnapshot } from './ports';
 import { applyPull } from './pulls';
@@ -46,6 +47,7 @@ export function createProducers(deps: Deps) {
   const { sources, inbox } = deps;
 
   const work = createWorkProducers(deps);
+  const asks = createAsks(deps);
 
   const agentOf = (agentId: string | null) => (agentId ? (sources.agentName(agentId) ?? '') : '');
 
@@ -66,7 +68,22 @@ export function createProducers(deps: Deps) {
     };
   }
 
+  /** The request is over, and so is what the inbox still said about it (L25 §4.1). */
+  function endAsk(
+    resolution: string,
+    event: Extract<ConsumedEvent, { name: 'approval.resolved' | 'approval.expired' }>,
+    tx: WriteTx,
+  ) {
+    const { approvalId } = event.payload;
+    const approval = sources.approval(approvalId);
+    if (approval) asks.settled(approval, resolution, event.seq, tx);
+    inbox.resolve({ approvalId }, resolution, tx);
+    return approval;
+  }
+
   return {
+    rebuild: asks.rebuild,
+
     apply(event: ConsumedEvent, tx: WriteTx): void {
       if (among(UPKEEP_EVENTS, event)) return applyUpkeep(deps, event, tx);
       if (among(COMPUTER_EVENTS, event)) return applyComputer(inbox, event, tx);
@@ -88,36 +105,14 @@ export function createProducers(deps: Deps) {
           return connectionFailure(inbox, tx, event);
         case 'approval.requested': {
           const approval = sources.approval(event.payload.approvalId);
-          if (approval?.state !== 'pending') return;
-          inbox.add(
-            {
-              kind: 'decision',
-              titleKey: decisionKey(approval),
-              titleParams: { agent: agentOf(approval.agentId), title: approval.title },
-              href: chatHref(approval.conversationId, approval.messageId),
-              ...(approval.agentId ? { agentId: approval.agentId } : {}),
-              approvalId: approval.id,
-              needsYouKey: approvalKey(approval),
-              eventSeq: event.seq,
-              at: event.at,
-              ...(approval.conversationId ? { conversationId: approval.conversationId } : {}),
-              ...(approval.messageId ? { messageId: approval.messageId } : {}),
-              ...(approval.runId ? { runId: approval.runId } : {}),
-            },
-            tx,
-          );
+          if (approval?.state === 'pending') asks.asked(approval, event.seq, tx);
           return;
         }
         case 'approval.resolved':
-          inbox.resolve(
-            { approvalId: event.payload.approvalId },
-            event.payload.answer ?? event.payload.resolutionReason,
-            tx,
-          );
+          endAsk(event.payload.answer ?? event.payload.resolutionReason, event, tx);
           return;
         case 'approval.expired': {
-          inbox.resolve({ approvalId: event.payload.approvalId }, 'expired', tx);
-          const approval = sources.approval(event.payload.approvalId);
+          const approval = endAsk('expired', event, tx);
           const run = approval?.runId ? sources.run(approval.runId) : undefined;
           // A `failed` item only for the run L09 held on the expiry (§4.1).
           if (run?.status !== 'held' || run.holdReason !== 'approval-expired') return;

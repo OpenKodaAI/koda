@@ -1,7 +1,8 @@
 import type { ConnectionCaller } from '@koda/contracts/rpc/connection-service';
 import type { McpAuthEvent } from '@koda/contracts/entities/connection-flows';
 import { STREAM_LIMITS } from '@koda/contracts/rpc/common';
-import { KodaError, Waker, isKodaError, toIso, type Clock } from '../../kernel';
+import { KodaError, Waker, toIso, type Clock } from '../../kernel';
+import { carried } from './failure';
 import type { McpSignInAttempt } from './ports';
 import type { AuthOwner } from '../ports';
 
@@ -81,7 +82,7 @@ export class Flow {
   fail(error: unknown) {
     this.finish({
       state: 'failed',
-      error: new KodaError(isKodaError(error) ? error.code : 'mcp.oauth_metadata_invalid').toJSON(),
+      error: carried(error, 'mcp.oauth_metadata_invalid').toJSON(),
     });
   }
   wait(event: Extract<McpAuthEvent, { state: 'needs-client' | 'confirming-issuer' }>) {

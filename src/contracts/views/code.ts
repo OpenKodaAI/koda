@@ -40,6 +40,8 @@ export interface Repo {
   reviewerAgentId?: ID;
   ciAgentId?: ID;
   trust?: 'trusted' | 'untrusted';
+  /** False for a folder without a Git repository. */
+  git?: boolean;
 }
 
 /** Where a Git profile's account lives. `local` is an identity with no hosted account. */

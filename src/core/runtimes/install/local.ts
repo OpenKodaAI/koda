@@ -16,6 +16,7 @@ import type { ExternalKind } from '../ports';
 import { probe, quota } from './probe';
 import { ProbeProcesses } from './process';
 import type { Executable, InstallDeps, Machine } from './ports';
+import { HOME_PLACES, UNIX_PLACES, WINDOWS_PLACES } from './places';
 import { npmShim } from './shim';
 
 function inside(root: string, path: string) {
@@ -32,15 +33,17 @@ export function localMachine(d: InstallDeps) {
       ? (env.PATH ?? '').split(delimiter).filter(isAbsolute)
       : [
           ...(env.PATH ?? '').split(delimiter),
-          ...(home
-            ? ['.local/bin', '.claude/local', '.npm-global/bin', '.bun/bin'].map((p) =>
-                join(home, p),
-              )
-            : []),
+          ...(home ? HOME_PLACES.map((place) => join(home, place)) : []),
           ...(d.platform === 'win32'
-            ? [join(env.APPDATA ?? '', 'npm'), join(env.LOCALAPPDATA ?? '', 'Programs')]
-            : ['/opt/homebrew/bin', '/usr/local/bin']),
-        ].filter((p) => isAbsolute(p));
+            ? WINDOWS_PLACES.map(([name, place]) => join(env[name] ?? '', place))
+            : UNIX_PLACES),
+        ].filter(isAbsolute);
+  /**
+   * A program from a package manager starts Node by its name, and starts programs of the person. An
+   * app from the Dock has neither on its search path, so the child gets the one that found it (R5913).
+   */
+  const share = () => (env.PATH = [...new Set(dirs)].join(delimiter));
+  share();
   const fail = () => new KodaError('runtime.not_executable');
   /** `null` when the file is absent. A file that may not run fails. */
   function accept(path: string) {
@@ -128,6 +131,7 @@ export function localMachine(d: InstallDeps) {
           !p.startsWith('\\\\'),
       );
     dirs.unshift(...new Set(candidates));
+    share();
   }
   function privateDir(parts: string[], create: boolean, root = data) {
     let path = root;

@@ -259,8 +259,8 @@ export function createM6Bridge(k: Kernel, d: M6BridgeDeps): M6Bridge {
     },
     permission: (s, t, r, a) => bound(s, t, r.pid).callbacks.permission(s, t, r, a),
     clientTool: (s, t, r, a) => bound(s, t, r.pid).callbacks.clientTool(s, t, r, a),
-    finished: (s, t, id, status) =>
-      bound(s, t).finished(id, status === undefined || status === 'ok'),
+    finished: (s, t, id, status, message) =>
+      bound(s, t).finished(id, status === undefined || status === 'ok', message),
     riskClasses: (kind, name, input, s, t) =>
       s && t
         ? bound(s, t).callbacks.riskClasses(kind, name, input)

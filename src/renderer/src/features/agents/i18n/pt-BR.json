@@ -418,6 +418,9 @@
       },
       "xhigh": {
         "description": "Raciocina longamente e revisa o trabalho duas vezes. Lento e gasta muitos tokens."
+      },
+      "ultra": {
+        "description": "Pensa o máximo que pode e passa partes do trabalho a ajudantes. É o que mais gasta do seu plano."
       }
     },
     "fallback": "Modelo reserva",
@@ -823,7 +826,7 @@
         "description": "Fazer deploy, lançar versões ou tornar coisas públicas."
       }
     },
-    "stillAsks": "Mesmo com permissão, o Koda pergunta na primeira vez e sempre que algo parecer fora do comum.",
+    "stillAsks": "O Koda ainda pergunta antes de um pagamento, de uma mensagem para alguém novo, de excluir muitos arquivos ou de um comando que pode causar danos.",
     "audience": "Quem pode conversar com esse agente",
     "audiences": {
       "only-me": {

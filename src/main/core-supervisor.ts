@@ -19,6 +19,7 @@ import { desktopCoreEnvironment } from './child-env';
 import { LineRing, writeCrashFile } from './crash-file';
 import { realMainClock } from './crash-history';
 import type { DeskHandlers } from './desk-handlers';
+import type { OsPermissions } from './permissions/permissions';
 import { createPowerBlocker } from './power-blocker';
 import type { ReleaseHandlers } from './release-handlers';
 import type { MainStrings } from './strings';
@@ -47,6 +48,7 @@ export interface SupervisorOptions {
   tray?: () => Tray | undefined;
   /** Desktop use (L23). Read at each call: it needs the app to be ready, and this object. */
   computer?: () => Computer | undefined;
+  permissions?: () => OsPermissions | undefined;
   /** The updater and the crash reports (L29). */
   release?: Partial<ReleaseHandlers>;
   /** A Core has a process now. */
@@ -88,6 +90,7 @@ export class CoreSupervisor {
         desk: options.desk,
         tray: options.tray,
         computer: lateComputer(() => options.computer?.()),
+        permissions: options.permissions,
         release: options.release,
         anchorKeychain: options.anchorKeychain,
       }),
@@ -157,7 +160,10 @@ export class CoreSupervisor {
   report(
     message: Extract<
       MainToCoreMessage,
-      { type: 'presence' | 'notify.clicked' | 'update.state' | 'tray.action' }
+      {
+        type:
+          'presence' | 'notify.clicked' | 'update.state' | 'tray.action' | 'os.permissionsChanged';
+      }
     >,
   ): void {
     this.machine.notify(message);

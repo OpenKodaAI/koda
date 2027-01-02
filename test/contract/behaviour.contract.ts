@@ -285,6 +285,14 @@ const SCENARIOS: Record<
       client.runs.retry({ messageId: 'msg_01JM0CK0000000000000000099' }),
     ).rejects.toMatchObject({ code: 'message.not_found' });
   },
+  'runtimes.detect': async (client) => {
+    // A look at one program answers that one alone, and the list keeps what it found.
+    const { value } = await client.runtimes.detect({ kind: 'codex' });
+    expect(value.map(({ kind }) => kind)).toEqual(['codex']);
+    const [{ installed, version } = { installed: null, version: null }] = value;
+    const rows = await client.runtimes.list({});
+    expect(rows.find(({ kind }) => kind === 'codex')).toMatchObject({ installed, version });
+  },
   'vault.setup': async (client) => {
     await expect(
       client.vault.setup({ method: 'passphrase', passphrase: 'too short' }),

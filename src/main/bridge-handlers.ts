@@ -7,6 +7,8 @@ import { NO_COMPUTER, type ComputerHandlers } from './computer/handlers';
 import type { MainClock } from './crash-history';
 import type { DeskHandlers } from './desk-handlers';
 import type { ReleaseHandlers } from './release-handlers';
+import type { MicrophoneAccess } from './microphone';
+import type { OsPermissions } from './permissions/permissions';
 import type { MainStrings } from './strings';
 import type { Tray } from './tray/tray';
 
@@ -43,6 +45,7 @@ export interface HostApi {
   setThemeSource(source: 'system' | 'light' | 'dark'): void;
   environment(): { systemLanguages: string[]; reducedMotion: boolean };
   appMetrics(): BridgeResult<'os.appMetrics'>;
+  microphone: MicrophoneAccess;
 }
 
 type Handlers = {
@@ -67,6 +70,8 @@ export function createBridgeHandlers(deps: {
   tray?: (() => Tray | undefined) | undefined;
   /** Desktop use and the global shortcuts (`computer/`). */
   computer?: ComputerHandlers | undefined;
+  /** Made when the app is ready (`permissions/`). A process without a window has none. */
+  permissions?: (() => OsPermissions | undefined) | undefined;
   /** The updater and the crash reports (L29). */
   release?: Partial<ReleaseHandlers> | undefined;
   /** macOS only, with the `koda-keychain` addon loaded (L03 §5.14). */
@@ -171,6 +176,21 @@ export function createBridgeHandlers(deps: {
     // Without a Keychain the answer is `unsupported`, and the Core keeps the anchor (L03 §5.14).
     ...createVaultAnchorHandlers(deps.anchorKeychain),
     'os.appMetrics': () => Promise.resolve(host.appMetrics()),
+    async 'os.microphone'({ action }) {
+      const { microphone } = host;
+      // On macOS the guide stands beside the page and points at the switch.
+      const guide = deps.permissions?.();
+      const open = () => guide?.microphoneSettings() ?? microphone.openSettings();
+      const openedSettings = action === 'settings' && (await open());
+      const state = action === 'ask' ? await microphone.ask() : microphone.state();
+      return { state, openedSettings };
+    },
+    'os.permissions.read': (params) =>
+      deps.permissions?.()?.handlers['os.permissions.read'](params) ??
+      Promise.resolve({ items: [] }),
+    'os.permissions.request': (params) =>
+      deps.permissions?.()?.handlers['os.permissions.request'](params) ??
+      Promise.resolve({ outcome: 'unavailable' }),
     'tray.setState': (state) =>
       deps.tray?.()?.handlers['tray.setState'](state) ?? notYet('tray.setState'),
     ...(deps.desk ?? NO_DESK),

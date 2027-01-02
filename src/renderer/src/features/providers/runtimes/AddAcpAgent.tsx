@@ -4,6 +4,7 @@ import type { AcpAgent } from './installations';
 import { Button, Dialog, Field, Input, Textarea } from '@/design-system/primitives';
 import { runCommand, submitProviderKey, type InputOf } from '@/services';
 import { AcpReview } from './AcpReview';
+import { KNOWN_AGENTS } from './known-agents';
 import { useRuntimeAction } from './use-runtime-action';
 
 type Definition = InputOf<'runtimes.addAcpAgent'>;
@@ -32,7 +33,12 @@ async function saveAgent(input: Definition, fields: HTMLInputElement[]) {
   }
 }
 
-export function AddAcpAgent({ onChanged }: { onChanged: () => void }) {
+interface AddAcpAgentProps {
+  onChanged: () => void;
+  /** The person trusted it, and Koda has looked for it. */
+  onTrusted?: (agent: AcpAgent) => void;
+}
+export function AddAcpAgent({ onChanged, onTrusted }: AddAcpAgentProps) {
   const { t } = useTranslation('providers');
   const ref = useRef<HTMLFormElement>(null);
   const [open, setOpen] = useState(false);
@@ -116,10 +122,32 @@ export function AddAcpAgent({ onChanged }: { onChanged: () => void }) {
           }}
           className="flex flex-col gap-3"
         >
+          <div
+            role="group"
+            aria-label={t('runtime.known')}
+            className="flex flex-wrap items-center gap-1.5 text-sm text-fg-muted"
+          >
+            <span className="mr-1">{t('runtime.known')}</span>
+            {KNOWN_AGENTS.map((known) => (
+              <Button
+                key={known.name}
+                size="sm"
+                variant="secondary"
+                aria-pressed={command === known.command}
+                onClick={() => {
+                  setName(known.name);
+                  setCommand(known.command);
+                  setArgs(known.args.join('\n'));
+                }}
+              >
+                {known.name}
+              </Button>
+            ))}
+          </div>
           <Field label={t('runtime.agentName')}>
             <Input required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
-          <Field label={t('runtime.command')}>
+          <Field label={t('runtime.command')} hint={t('runtime.commandHint')}>
             <Input
               required
               maxLength={4096}
@@ -128,10 +156,15 @@ export function AddAcpAgent({ onChanged }: { onChanged: () => void }) {
               spellCheck={false}
             />
           </Field>
-          <Field label={t('runtime.args')}>
+          <Field label={t('runtime.args')} hint={t('runtime.argsHint')}>
             <Textarea value={args} onChange={(e) => setArgs(e.target.value)} spellCheck={false} />
           </Field>
-          <Field label={t('runtime.registryId')} optional optionalLabel={t('common:optional')}>
+          <Field
+            label={t('runtime.registryId')}
+            hint={t('runtime.registryHint')}
+            optional
+            optionalLabel={t('common:optional')}
+          >
             <Input
               maxLength={256}
               value={registryId}
@@ -170,7 +203,14 @@ export function AddAcpAgent({ onChanged }: { onChanged: () => void }) {
         </form>
       </Dialog>
       {agent && (
-        <AcpReview agent={agent} onClose={() => setAgent(undefined)} onChanged={onChanged} />
+        <AcpReview
+          agent={agent}
+          onClose={() => setAgent(undefined)}
+          onChanged={() => {
+            onChanged();
+            onTrusted?.(agent);
+          }}
+        />
       )}
     </>
   );

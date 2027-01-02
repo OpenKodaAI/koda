@@ -164,6 +164,7 @@
     "removeAttachment": "Remove {{name}}",
     "dropFiles": "Drop files to attach",
     "permission": "Permissions: {{mode}}",
+    "permissionLowered": "Permissions: {{mode}}, works as {{effective}} now",
     "permissionTitle": "What the agent may do without asking",
     "permissionHint": {
       "ask": "Asks before editing files or running commands",
@@ -171,14 +172,21 @@
       "full-access": "Edits, runs and publishes without asking",
       "plan": "Only reads and proposes a plan"
     },
+    "lowered": {
+      "agent_verified": "Works as {{mode}}: the agent itself has a lower mode.",
+      "runtime": "Works as {{mode}}: this CLI has limits that you have not accepted.",
+      "unsandboxed": "Works as {{mode}}: commands on this computer run without a sandbox.",
+      "review_pending": "Works as {{mode}} until you review what was changed outside Koda.",
+      "anchor_unconfirmed": "Works as {{mode}} until you confirm your permissions.",
+      "vault_locked": "Works as {{mode}} while the vault is locked.",
+      "other": "Works as {{mode}} now."
+    },
+    "useHere": "Use {{mode}} in this chat",
+    "openSettings": "Open Settings",
     "model": "Model",
     "runningOn": "Running on",
     "effort": "Effort",
     "context": "{{percent}} of context used · {{used}} of {{total}} tokens",
-    "voice": "Dictate",
-    "stopRecording": "Stop dictation",
-    "recording": "Recording",
-    "cancelRecording": "Discard recording",
     "queue": "Queue message",
     "queued": "Queued",
     "queuedMore_one": "{{count}} more in the queue",
@@ -303,7 +311,8 @@
     "delete": "Delete conversation",
     "deleteTitle": "Delete {{name}}?",
     "deleteDescription": "It leaves your chats now, and its messages and files are erased after 30 days. This cannot be undone. What the agent remembers stays.",
-    "deleted": "{{name}} deleted"
+    "deleted": "{{name}} deleted",
+    "openFolder": "Open the project"
   },
   "panel": {
     "members": "Members",
@@ -313,7 +322,8 @@
     "changesUnavailable": "Changes are unavailable for this worktree.",
     "truncated": "Only part of the file list is shown.",
     "noChanges": "No uncommitted changes yet.",
-    "vsBase": "vs {{base}}"
+    "vsBase": "vs {{base}}",
+    "noGit": "This folder has no Git repository, so Koda does not list its changes."
   },
   "empty": {
     "title": "Start a conversation with {{name}}",
@@ -465,15 +475,8 @@
   },
   "dictation": {
     "read": "Read aloud",
-    "connectSpeech": "Connect a model that can read aloud",
-    "connect": "Connect a model that can transcribe speech",
-    "unsupported": "Dictation is unavailable on this device",
-    "request": "Waiting for microphone access…",
-    "transcribe": "Transcribing recording…",
-    "retry": "Retry transcription",
-    "microphone": "Could not record audio. Check microphone access.",
-    "tooLong": "Recording exceeds 25 MB. Try a shorter recording.",
-    "failed": "Could not transcribe the recording."
+    "stop": "Stop reading",
+    "connectSpeech": "Set up reading aloud"
   },
   "channel": {
     "description": "Several agents in one room, with a lead who hands out the requests.",

@@ -84,6 +84,18 @@ The live release command compared 39 records and found two differences.
 For the same reason no release candidate was written. The job `integrations` runs the weekly mode and opens
 the issue. It has not run on GitHub yet.
 
+### Public recheck on January 2, 2027
+
+Every address of the [snapshot](discovery.json) was read again, and 17 were added: the servers of Trello,
+Dropbox and Intercom EU and the six Datadog sites outside US1. It has 109 records now, 99 of them with
+status 200. The three records of GitHub stay as they were, because the network where this ran signs
+requests to it. No endpoint, issuer or PKCE method changed at the known addresses. The v1 addresses of
+Atlassian answer again, and Koda stays on v2.
+
+The [sign-in review](sign-in-review.md) has the result for each of the 40 entries. The report now accepts
+an issuer that registers a client with a secret, as Supabase and Hugging Face do, and no longer offers the
+browser of Vercel and PagerDuty as the verified way while Koda has no published client.
+
 ## Knowledge reads
 
 The documented pairs are [Notion](notion.md) `notion-search` and `notion-fetch`,

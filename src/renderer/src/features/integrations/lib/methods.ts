@@ -41,10 +41,9 @@ export function closedReason(methods: readonly MethodChoice[], target?: AccountV
   return (!option.available && option.reason) || { key: 'integrations.core.unavailableMethod' };
 }
 
-/** Intercom serves its MCP sign-in in the US only. */
-export function regionsFor(integration: CatalogueItem, method: ConnectMethod) {
-  const usOnly = integration.id === 'intercom' && method.type === 'oauth-mcp';
-  return integration.regions?.filter(({ id }) => !usOnly || id === 'us') ?? [];
+/** The sites that a way in reaches. A service can run its MCP server in some of them only. */
+export function regionsFor({ regions }: CatalogueItem, method: ConnectMethod) {
+  return regions?.filter(({ mcp }) => method.type !== 'oauth-mcp' || mcp !== false) ?? [];
 }
 
 /**

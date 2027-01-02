@@ -13,3 +13,10 @@ The [MCP guide](https://developers.intercom.com/docs/guides/mcp) describes US wo
 **Published example, 2026-12-29.** The reference shows a signature without its key. Intercom has no vector and polls (R4111). See the [M7 check](verification.md#event-signatures-and-bridges-2026-12-29).
 
 **Unverified.** No authenticated session or webhook delivery was used. The configured API version, regional access, MCP OAuth reuse, retention, rate limits, vendor signature vector and simultaneous subscriptions require confirmation.
+
+## Sign-in review, 2027-01-02
+
+**Regions.** The European server is at `https://mcp.eu.intercom.com/mcp` with an issuer of its own, and it
+registers public clients. Australia has none. An own OAuth app is no way for a desktop app, because Intercom
+[takes only `https:` redirects](https://developers.intercom.com/docs/build-an-integration/learn-more/authentication/setting-up-oauth).
+The access token works in every region.

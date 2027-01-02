@@ -1,7 +1,11 @@
 import type { MessageRef } from './errors';
 import { KODA_CIMD_URL } from './oauth';
-import type { IntegrationAuthMethod, IntegrationCatalogue } from './integration-catalogue';
-import { credentialShape, moreWork, setupSteps } from './integration-setup';
+import type {
+  IntegrationAuthMethod,
+  IntegrationCatalogue,
+  IntegrationEntry,
+} from './integration-catalogue';
+import { credentialShape, moreWork, setupSteps, type SetupEntry } from './integration-setup';
 
 export interface ConnectField {
   name: string;
@@ -32,8 +36,9 @@ export function copiedFields(id: string, auth: IntegrationAuthMethod): ConnectFi
 }
 
 /** What the dialog shows of a method beside its fields. */
-export function setupOf(id: string, auth: IntegrationAuthMethod) {
-  const steps = setupSteps(id, auth);
+export function setupOf(row: SetupEntry, auth: IntegrationAuthMethod) {
+  const { id } = row;
+  const steps = setupSteps(row, auth);
   return {
     ...(moreWork(id, auth.type) ? { last: true as const } : {}),
     ...(steps
@@ -87,7 +92,7 @@ export function missingClient(id: string, auth: IntegrationAuthMethod) {
   if ('clientId' in auth && auth.clientId) return false;
   switch (auth.type) {
     case 'oauth-mcp':
-      return id === 'supabase' || (id === 'pagerduty' && !KODA_CIMD_URL);
+      return auth.registration === 'cimd' && !KODA_CIMD_URL;
     case 'device':
       return id !== 'github' && id !== 'gitlab';
     case 'oauth-pkce':
@@ -99,23 +104,36 @@ export function missingClient(id: string, auth: IntegrationAuthMethod) {
   }
 }
 
+/** The sites of an entry. One without an MCP server of the vendor says so. */
+export function regionChoices(row: Pick<IntegrationEntry, 'regions' | 'mcp'>) {
+  return row.regions?.map(({ id, label, mcpUrl }) => ({
+    id,
+    label,
+    ...(row.mcp && !mcpUrl ? { mcp: false as const } : {}),
+  }));
+}
+
 /** Only the site choices and public method metadata needed by the web demo cross this boundary. */
 export function connectionChoices(catalogue: IntegrationCatalogue) {
-  return catalogue.entries.map(({ id, kind, regions, multiAccount, delivery, native, auth }) => ({
-    id,
-    kind,
-    multiAccount,
-    delivery,
-    native: !!native,
-    regions: regions?.map(({ id, label, apiBase, mcpUrl }) => ({ id, label, apiBase, mcpUrl })),
-    auth: auth.map((method) => ({
-      type: method.type,
-      fields: integrationFields(id, method),
-      ...setupOf(id, method),
-      guideUrl: method.guideUrl,
-      ...('manifest' in method && method.manifest ? { manifest: method.manifest } : {}),
-      ...('scopes' in method && method.scopes ? { scopes: [...method.scopes] } : {}),
-      missingClient: missingClient(id, method),
-    })),
-  }));
+  return catalogue.entries.map((row) => {
+    const { id, kind, regions, multiAccount, delivery, native, auth } = row;
+    return {
+      id,
+      kind,
+      multiAccount,
+      delivery,
+      native: !!native,
+      regions: regions?.map(({ id, label, apiBase, mcpUrl }) => ({ id, label, apiBase, mcpUrl })),
+      sites: regionChoices(row),
+      auth: auth.map((method) => ({
+        type: method.type,
+        fields: integrationFields(id, method),
+        ...setupOf(row, method),
+        guideUrl: method.guideUrl,
+        ...('manifest' in method && method.manifest ? { manifest: method.manifest } : {}),
+        ...('scopes' in method && method.scopes ? { scopes: [...method.scopes] } : {}),
+        missingClient: missingClient(id, method),
+      })),
+    };
+  });
 }

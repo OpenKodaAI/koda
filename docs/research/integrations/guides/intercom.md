@@ -1,16 +1,10 @@
 # Intercom setup
 
-Check the workspace region first. Use MCP in the US. Use a regional REST application or access token in EU and AU. Keep conversation reads separate from replies and app webhooks.
+Check the workspace region first. Sign in through the browser in the US and the EU. Use an access token in AU. Keep conversation reads separate from replies and app webhooks.
 
 [Vendor instructions](https://developers.intercom.com/docs/guides/mcp) · [Evidence and open checks](../intercom.md)
 
-Review the connection methods in order. `oauth-mcp`, `byo-oauth`, `token` (Authorization).
-
-Register the supported loopback callbacks exactly. Confirm vendor support before entering credentials.
-
-- `http://127.0.0.1:47613/oauth/callback`
-- `http://127.0.0.1:47614/oauth/callback`
-- `http://127.0.0.1:47615/oauth/callback`
+Review the connection methods in order. `oauth-mcp`, `token` (Authorization).
 
 ## Permissions to review
 

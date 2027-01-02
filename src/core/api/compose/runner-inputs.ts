@@ -27,6 +27,12 @@ const FROM = {
 function inputLifecycle(k: InputKernel, deps: InputDeps, table: 'agent_inputs' | 'secure_forms') {
   const runOf = k.db.conn.prepare(`select run_id from ${table} where id = ?`).pluck();
   const status = k.db.conn.prepare('select status from runs where id = ?').pluck();
+  // The turn of a CLI can wait for an approval and for an answer at once (L06 §4.1 row 9).
+  const both = k.db.conn
+    .prepare(
+      "select 1 from runs where id = ? and runtime != 'native' and status = 'waiting_approval'",
+    )
+    .pluck();
   return {
     requested(tx: WriteTx, runId: string) {
       deps.runs.get().transitions.apply(runId, 'input_requested', 'system', {}, tx);
@@ -38,7 +44,7 @@ function inputLifecycle(k: InputKernel, deps: InputDeps, table: 'agent_inputs' |
       if (!runId) return;
       k.db.write((tx) => deps.blocks.get().close(tx, runId));
       const now = status.get(runId) as string | undefined;
-      if (event && now && FROM[event].has(now)) {
+      if (event && now && (FROM[event].has(now) || both.get(runId) === 1)) {
         try {
           deps.runs.get().transitions.apply(runId, event, 'system');
         } catch (error) {

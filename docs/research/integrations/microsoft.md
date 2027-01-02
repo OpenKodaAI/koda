@@ -135,3 +135,6 @@ which asks not to alter them.
 **Not verified.** No sign-in was made, with a work, school or personal account. Open: the refusal of
 `resource` in practice, the form of `scope` in a real answer, the download host of a personal OneDrive,
 and whether a tenant lets its people consent.
+
+**Redirects.** Entra ignores the port of `http://localhost` and compares the path
+([rules](https://learn.microsoft.com/en-us/entra/identity-platform/reply-url)). One address is enough.

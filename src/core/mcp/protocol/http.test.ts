@@ -34,7 +34,57 @@ function fixture(oauth = false) {
   });
   return { send, refresh, headers, stepUp, fetcher, checkChallenge };
 }
+/** A server from before the version question, which it answers with `status`. */
+function olderServer(status: number, protocolVersion: string) {
+  const asked: string[] = [];
+  const { send: _, fetcher: __, ...authority } = fixture();
+  const send = async (request: Request) => {
+    if (request.method !== 'POST') return new Response(null, { status: 405 });
+    const message = (await request.json()) as { id?: number; method: string };
+    asked.push(message.method);
+    if (message.method === 'server/discover')
+      return new Response('<html>not here</html>', { status });
+    if (message.method !== 'initialize') return new Response(null, { status: 202 });
+    const result = {
+      protocolVersion,
+      capabilities: { tools: {} },
+      serverInfo: { name: 'older', version: '1' },
+    };
+    return Response.json({ jsonrpc: '2.0', id: message.id, result });
+  };
+  const dialer = createMcpDialer({
+    ...authority,
+    version: 'test',
+    clock: realClock,
+    transport: { send },
+  });
+  const connect = () =>
+    dialer.connect(
+      policy,
+      { transport: 'http', url, headers: new Headers(), oauth: false },
+      new AbortController().signal,
+    );
+  return { connect, asked };
+}
 describe('MCP physical requests', () => {
+  it.each([400, 404, 405, 500, 501])(
+    'L15 AC 47: a server that answers the version question with %i is asked the older way',
+    async (status) => {
+      const { connect, asked } = olderServer(status, '2025-06-18');
+      const peer = await connect();
+      expect(peer.protocolVersion).toBe('2025-06-18');
+      expect(asked.slice(0, 2)).toEqual(['server/discover', 'initialize']);
+      await peer.close();
+    },
+  );
+  it('L15 AC 47: speaks every version of Streamable HTTP, and none before it', async () => {
+    const peer = await olderServer(404, '2025-03-26').connect();
+    expect(peer.protocolVersion).toBe('2025-03-26');
+    await peer.close();
+    await expect(olderServer(404, '2024-11-05').connect()).rejects.toMatchObject({
+      code: 'mcp.protocol_version_unsupported',
+    });
+  });
   it('retains only local network codes when negotiation fails', async () => {
     const { send, refresh, headers, stepUp, checkChallenge } = fixture();
     const dialer = createMcpDialer({

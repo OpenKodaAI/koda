@@ -6,6 +6,14 @@ Check your gh session for the selected host. Otherwise supply a public OAuth App
 
 Review the connection methods in order. `cli`, `device`, `token` (Authorization).
 
+## Your own app
+
+The dialog has a shorter form of these steps, with the page to open and the values to copy.
+
+1. Open the form for a new OAuth app on GitHub. Koda does not use the homepage and callback addresses, so any address works. [github.com](https://github.com/settings/applications/new)
+2. Select “Enable Device Flow” and register the app.
+3. Copy the client ID into the field below.
+
 ## Permissions to review
 
 - Read repositories (read). `list_repositories`, `list_pull_requests`, `list_issues`, `get_diff`, `get_file`, `list_workflows`

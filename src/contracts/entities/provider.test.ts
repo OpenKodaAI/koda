@@ -7,6 +7,7 @@ import {
   SEEDED_BRANDS,
   supportsSubscription,
 } from '../providers/brands';
+import { AGENT_CLI_KINDS, agentCli } from '../providers/agent-clis';
 import type * as views from '../views/platform';
 import { ModelDefaultsSchema, ModelProfileSchema, type ModelDefaults } from './model';
 import { PRICE_MAX_MICRO_PER_MTOK, PriceRuleSchema } from './price';
@@ -75,7 +76,7 @@ describe('provider brands (L04 §5.1, §9.1 item 1)', () => {
   it('has a table row per brand; subscriptions only where L04 §5.1 lists them', () => {
     expect(Object.keys(BRANDS).sort()).toEqual([...PROVIDER_BRANDS].sort());
     expect(PROVIDER_BRANDS.filter(supportsSubscription).sort()).toEqual(
-      ['anthropic', 'copilot', 'openai', 'xai'].sort(),
+      AGENT_CLI_KINDS.map((kind) => agentCli(kind).brand).sort(),
     );
     expect(SEEDED_BRANDS).not.toContain('custom');
     expect(SEEDED_BRANDS).not.toContain('acp');

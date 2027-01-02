@@ -103,8 +103,21 @@ export function transferFixture(bridge: archives.StorageBridge) {
     provider: {
       paths: unexpected,
       isReachable: unexpected,
+      transcribers: unexpected,
       transcribe: unexpected,
       speak: unexpected,
+    },
+    dictation: {
+      speech: {
+        status: unexpected,
+        ready: unexpected,
+        transcribe: unexpected,
+        download: unexpected,
+        remove: unexpected,
+      },
+      choice: unexpected,
+      language: unexpected,
+      microphone: unexpected,
     },
     truncate: unexpected,
     appendTranscript: unexpected,

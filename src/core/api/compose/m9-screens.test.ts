@@ -192,7 +192,7 @@ describe('a page that waits for the person (L23 §5.8, L25 §5.2, §5.13)', () =
     await t.drive(t.client.computer.takeover.done({ computerSessionId: session.id }));
     expect(await t.drive(over)).toBe('done');
     expect(await list()).toEqual([]);
-    expect(await inbox()).toMatchObject([{ read: true }]);
+    expect(await inbox()).toEqual([]);
     const [card] = await cards(t, actor.conversationId);
     expect(card).toMatchObject({ state: 'active' });
     expect(card).not.toHaveProperty('takeover');
@@ -204,19 +204,9 @@ describe('a page that waits for the person (L23 §5.8, L25 §5.2, §5.13)', () =
     t.clock.advance(at - t.clock.now() + 1);
     expect(await t.drive(over)).toBe('ended');
     expect(await list()).toMatchObject([{ reason: 'expired', expiresAt: null }]);
-    const items = await inbox();
-    expect(items).toHaveLength(2);
-    expect(items).toMatchObject(
-      expect.arrayContaining([
-        expect.objectContaining({ kind: 'decision', read: true }),
-        expect.objectContaining({
-          kind: 'failed',
-          read: false,
-          count: 1,
-          title: expect.objectContaining({ key: 'inbox.approval_expired' }) as object,
-        }),
-      ]) as never,
-    );
+    expect(await inbox()).toMatchObject([
+      { kind: 'failed', read: false, count: 1, title: { key: 'inbox.approval_expired' } },
+    ]);
   });
 
   it('L25 §5.13: a stop takes the question away', async () => {
@@ -224,7 +214,7 @@ describe('a page that waits for the person (L23 §5.8, L25 §5.2, §5.13)', () =
     await t.drive(t.client.computer.stop({ computerSessionId: session.id }));
     expect(await t.drive(over)).toBe('ended');
     expect(await list()).toEqual([]);
-    expect(await inbox()).toMatchObject([{ kind: 'decision', read: true }]);
+    expect(await inbox()).toEqual([]);
   });
 
   it('L25 §5.13: a form of the same run keeps its own words', async () => {
@@ -272,7 +262,7 @@ describe('a missing permission in the inbox (L25 §5.2)', () => {
     expect(await item(t)).toMatchObject([{ read: false }]);
     t.desk.facts.permissions = { screen: 'granted', accessibility: 'granted' };
     await t.client.computer.status({});
-    expect(await item(t)).toMatchObject([{ read: true }]);
+    expect(await item(t)).toEqual([]);
   });
 
   it('L25 §5.2: a stale permission ends only with a test that passed', async () => {
@@ -291,7 +281,7 @@ describe('a missing permission in the inbox (L25 §5.2)', () => {
     const runId = await agent.run([use({ action: 'screenshot' })], 'again');
     await answer(t, 'deny');
     await ended(t, runId);
-    expect(await item(t)).toMatchObject([{ read: true }]);
+    expect(await item(t)).toEqual([]);
   });
 
   it('L23 AC 25: the card tests the permissions and opens the settings of the system', async () => {

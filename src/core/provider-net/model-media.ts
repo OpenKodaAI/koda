@@ -132,7 +132,10 @@ export function createModelMedia(deps: OneShotDeps, transport: TransportDeps): M
           ...(language
             ? {
                 providerOptions: {
-                  openai: { language },
+                  // `gpt-transcribe` takes a list, and refuses the field of the models before it.
+                  openai: target.slug.startsWith('gpt-transcribe')
+                    ? { languages: [language] }
+                    : { language },
                   mistral: { language },
                   google: { language },
                 },

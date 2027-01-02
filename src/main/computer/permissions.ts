@@ -9,13 +9,10 @@ export interface PermissionSystem {
   /** `getMediaAccessStatus('screen')`. */
   screen(): string;
   accessibility(): boolean;
-  /** The question of the system. It asks once for each version of an app. */
-  askScreen(): Promise<unknown>;
-  askAccessibility(): void;
-  openSettings(url: string): Promise<void>;
+  /** The guide beside the settings of macOS (`../permissions`). */
+  request(kind: Kind): Promise<BridgeResult<'computer.requestPermission'>>;
 }
 
-const PANE = 'x-apple.systempreferences:com.apple.preference.security?Privacy_';
 const FLAGS = new Set<string>(['granted', 'denied', 'not-determined', 'restricted']);
 
 /** Only macOS has these two permissions (L23 §5.4). */
@@ -34,21 +31,7 @@ export function createPermissions(system: PermissionSystem) {
 
   return {
     read,
-    async request(kind: Kind): Promise<BridgeResult<'computer.requestPermission'>> {
-      if (!mac) return { openedSettings: false, relaunchRequired: false };
-      try {
-        if (kind === 'screen') await system.askScreen();
-        else system.askAccessibility();
-      } catch {
-        // The settings open anyway.
-      }
-      const pane = kind === 'screen' ? 'ScreenCapture' : 'Accessibility';
-      const openedSettings = await system.openSettings(PANE + pane).then(
-        () => true,
-        () => false,
-      );
-      // macOS lets a running app see the screen only after its next start.
-      return { openedSettings, relaunchRequired: kind === 'screen' };
-    },
+    request: async (kind: Kind): Promise<BridgeResult<'computer.requestPermission'>> =>
+      mac ? system.request(kind) : { openedSettings: false, relaunchRequired: false },
   };
 }

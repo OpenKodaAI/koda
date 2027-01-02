@@ -109,7 +109,7 @@ async function prepared(): Promise<Record<string, () => Promise<unknown>>> {
     'guardrails.setBudget': () =>
       client.guardrails.setBudget({ scope: 'run', limitMicroUsd: 5_000_000 }),
     'runs.retry': () => client.runs.retry({ runId }),
-    'secrets.createForm': openForm,
+    'runtimes.detect': () => client.runtimes.detect({ kind: 'codex' }),
   };
 }
 

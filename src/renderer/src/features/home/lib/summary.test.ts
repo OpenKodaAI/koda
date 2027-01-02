@@ -115,6 +115,10 @@ describe('git', () => {
     expect(currentWorktree(repos, 'gone')?.worktree.id).toBe('main');
     expect(currentWorktree(repos)?.repo.id).toBe('web');
     expect(currentWorktree([], 'main')).toBeUndefined();
+    // A folder without Git is on no branch (R5886).
+    const plain = repos.map((repo) => (repo.id === 'web' ? { ...repo, git: false } : repo));
+    expect(currentWorktree(plain)?.repo.id).not.toBe('web');
+    expect(currentWorktree([{ ...repos[0]!, git: false }])).toBeUndefined();
   });
 
   it('adds up uncommitted changes', () => {

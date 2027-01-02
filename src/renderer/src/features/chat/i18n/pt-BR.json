@@ -164,6 +164,7 @@
     "removeAttachment": "Remover {{name}}",
     "dropFiles": "Solte os arquivos para anexar",
     "permission": "Permissões: {{mode}}",
+    "permissionLowered": "Permissões: {{mode}}, agora funciona como {{effective}}",
     "permissionTitle": "O que o agente pode fazer sem perguntar",
     "permissionHint": {
       "ask": "Pergunta antes de editar arquivos ou rodar comandos",
@@ -171,14 +172,21 @@
       "full-access": "Edita, executa e publica sem perguntar",
       "plan": "Só lê e propõe um plano"
     },
+    "lowered": {
+      "agent_verified": "Funciona como {{mode}}: o próprio agente tem um modo mais restrito.",
+      "runtime": "Funciona como {{mode}}: esta CLI tem limites que você não aceitou.",
+      "unsandboxed": "Funciona como {{mode}}: os comandos neste computador rodam sem sandbox.",
+      "review_pending": "Funciona como {{mode}} até você revisar o que mudou fora do Koda.",
+      "anchor_unconfirmed": "Funciona como {{mode}} até você confirmar suas permissões.",
+      "vault_locked": "Funciona como {{mode}} enquanto o cofre estiver bloqueado.",
+      "other": "Funciona como {{mode}} agora."
+    },
+    "useHere": "Usar {{mode}} nesta conversa",
+    "openSettings": "Abrir as configurações",
     "model": "Modelo",
     "runningOn": "Rodando em",
     "effort": "Esforço",
     "context": "{{percent}} do contexto em uso · {{used}} de {{total}} tokens",
-    "voice": "Ditar",
-    "stopRecording": "Parar ditado",
-    "recording": "Gravando",
-    "cancelRecording": "Descartar gravação",
     "queue": "Colocar na fila",
     "queued": "Na fila",
     "queuedMore_one": "Mais {{count}} na fila",
@@ -303,7 +311,8 @@
     "delete": "Excluir conversa",
     "deleteTitle": "Excluir {{name}}?",
     "deleteDescription": "Ela sai das suas conversas agora, e as mensagens e os arquivos são apagados após 30 dias. Não é possível desfazer. O que o agente lembra continua.",
-    "deleted": "{{name}} excluída"
+    "deleted": "{{name}} excluída",
+    "openFolder": "Abrir o projeto"
   },
   "panel": {
     "members": "Membros",
@@ -313,7 +322,8 @@
     "changesUnavailable": "As alterações desta worktree estão indisponíveis.",
     "truncated": "A lista de arquivos está incompleta.",
     "noChanges": "Nenhuma alteração pendente ainda.",
-    "vsBase": "em relação a {{base}}"
+    "vsBase": "em relação a {{base}}",
+    "noGit": "Esta pasta não tem um repositório Git, então o Koda não lista as alterações."
   },
   "empty": {
     "title": "Comece uma conversa com {{name}}",
@@ -465,15 +475,8 @@
   },
   "dictation": {
     "read": "Ler em voz alta",
-    "connectSpeech": "Conectar um modelo para leitura em voz alta",
-    "connect": "Conectar um modelo para transcrição de voz",
-    "unsupported": "Ditado indisponível neste dispositivo",
-    "request": "Aguardando acesso ao microfone…",
-    "transcribe": "Transcrevendo a gravação…",
-    "retry": "Tentar transcrever de novo",
-    "microphone": "Não foi possível gravar o áudio. Confira o acesso ao microfone.",
-    "tooLong": "A gravação excede 25 MB. Tente uma gravação mais curta.",
-    "failed": "Não foi possível transcrever a gravação."
+    "stop": "Parar leitura",
+    "connectSpeech": "Configurar leitura em voz alta"
   },
   "channel": {
     "description": "Vários agentes em uma sala, com um líder que distribui os pedidos.",

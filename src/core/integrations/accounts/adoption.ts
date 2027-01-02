@@ -1,57 +1,55 @@
-import { probeIdentity, reserveTransport } from './postgres';
-import { publicAvatar, cacheAvatar } from './avatar';
+import { reserveTransport } from './postgres';
+import { cacheAvatar } from './avatar';
 import { recordExpiry } from './expiry';
 import type { AccountLifetime } from './lifetime';
-import { isMcp } from './destination';
 import { AccountIdSchema } from '@koda/contracts/entities/integrations';
-import * as z from 'zod';
+import type * as z from 'zod';
 import { McpToolViewSchema } from '@koda/contracts/entities/mcp';
 import type { WriteTx } from '../../db';
 import { publishEvent } from '../../db';
-import { KodaError, type Clock } from '../../kernel';
+import { KodaError } from '../../kernel';
 import type { IntegrationAccountDeps as Deps, Preview } from './ports';
+import { identify, unverified, type Identity } from './identify';
 import { load } from './views';
 import { type Connection, limit, type Start, unavailable } from './flow';
 import { authorize, authorizationTarget } from './oauth';
 import { activity } from './activity';
 import { prepare, claim, primaryRef, type Draft } from './credentials';
 
-const identitySchema = z.object({
-  externalId: z.string().min(1).max(2048),
-  name: z.string().min(1).max(256),
-  handle: z.string().max(512),
-  avatarUrl: z.string().max(8192).optional(),
-  expiresAt: z.int().nonnegative().optional(),
-  roleCanWrite: z.boolean().nullable().optional(),
-  scopes: z.array(z.string().max(512)).optional(),
-});
-type Identity = z.infer<typeof identitySchema>;
+function full(d: Deps, { id, multiAccount }: Draft['entry']) {
+  const size = Number(
+    d.db.conn
+      .prepare('SELECT count(*) FROM integration_accounts WHERE integration_id=?')
+      .pluck()
+      .get(id),
+  );
+  return size >= (multiAccount ? 10 : 1);
+}
+/** Another account of the same person at the same vendor. */
+export function twin(d: Deps, integrationId: string, externalId: string, base: string | null) {
+  return d.db.conn
+    .prepare(
+      'SELECT id FROM integration_accounts WHERE integration_id=? AND external_id=? AND base_url IS ?',
+    )
+    .pluck()
+    .get(integrationId, externalId, base);
+}
 function choose(d: Deps, draft: Draft, identity: Identity) {
   const { mode, entry, target } = draft;
   if (mode.kind === 'reconnect') {
     const row = load(d.db, mode.accountId, entry.id);
+    const first = unverified(row) && !twin(d, entry.id, identity.externalId, target.base);
     if (
-      row.external_id !== identity.externalId ||
+      (row.external_id !== identity.externalId && !first) ||
       row.base_url !== target.base ||
       row.region !== (draft.ctx.region ?? null)
     )
       throw new KodaError('integrations.account_mismatch');
     return row.id;
   }
-  const duplicate = d.db.conn
-    .prepare(
-      'SELECT id FROM integration_accounts WHERE integration_id=? AND external_id=? AND base_url IS ?',
-    )
-    .pluck()
-    .get(entry.id, identity.externalId, target.base);
+  const duplicate = twin(d, entry.id, identity.externalId, target.base);
   if (duplicate) return AccountIdSchema.parse(duplicate);
-  const size = Number(
-    d.db.conn
-      .prepare('SELECT count(*) FROM integration_accounts WHERE integration_id=?')
-      .pluck()
-      .get(entry.id),
-  );
-  if (size >= (entry.multiAccount ? 10 : 1)) throw limit();
+  if (full(d, entry)) throw limit();
   return AccountIdSchema.parse(draft.ctx.accountId);
 }
 function persist(
@@ -74,7 +72,7 @@ function persist(
     .prepare(
       `INSERT INTO integration_accounts(id,integration_id,external_id,name,handle,base_url,auth_method,secret_ref,granted_scopes,region,is_default,connected_at,checked_at)
  VALUES(?,?,?,?,?,?,?,?,?,?,NOT EXISTS(SELECT 1 FROM integration_accounts WHERE integration_id=?),?,?)
- ON CONFLICT(id) DO UPDATE SET name=excluded.name,handle=excluded.handle,auth_method=excluded.auth_method,
+ ON CONFLICT(id) DO UPDATE SET external_id=excluded.external_id,name=excluded.name,handle=excluded.handle,auth_method=excluded.auth_method,
  secret_ref=excluded.secret_ref,granted_scopes=excluded.granted_scopes,status='connected',status_reason=NULL,expires_at=NULL,checked_at=excluded.checked_at`,
     )
     .run(
@@ -109,28 +107,6 @@ function persist(
   );
   activity(d).system(tx, link, 'connected', 'success');
 }
-export async function bounded<T>(
-  clock: Clock,
-  signal: AbortSignal,
-  ms: number,
-  fn: (child: AbortSignal) => Promise<T>,
-) {
-  signal.throwIfAborted();
-  const ctl = new AbortController();
-  const child = AbortSignal.any([signal, ctl.signal]);
-  const cancel = clock.setTimer(ms, () => ctl.abort());
-  let abort = () => {};
-  const timeout = new Promise<never>((_, reject) => {
-    abort = () => reject(new KodaError('net.timeout'));
-    child.addEventListener('abort', abort, { once: true });
-  });
-  try {
-    return await Promise.race([fn(child), timeout]);
-  } finally {
-    cancel();
-    child.removeEventListener('abort', abort);
-  }
-}
 async function oauth(d: Deps, draft: Draft, flow: Connection) {
   const { method, ctx, input } = draft;
 
@@ -145,49 +121,36 @@ async function oauth(d: Deps, draft: Draft, flow: Connection) {
     return result.flowId;
   }
 }
-async function probe(
-  d: Deps,
-  draft: Draft,
-  flow: Connection,
-  remember: (preview: Preview) => void,
-) {
-  flow.emit({ state: 'probing-identity' });
-  const { ctx, entry, method } = draft;
-  const identity = await bounded(d.clock, flow.signal, 15000, async (signal) => {
-    if (!isMcp(entry, method)) return probeIdentity(d, { ...ctx, signal });
-    const stage = await d.mcp.stage({ ...ctx, signal }, draft.target.resource, {
-      ...flow.caller,
-      signal,
-    });
-    if (signal.aborted) {
-      await stage.close();
-      throw unavailable();
-    }
-    remember(stage);
-    return stage.identity;
-  });
-  if (identity)
-    return identitySchema.parse({
-      ...identity,
-      avatarUrl: publicAvatar(entry.id, identity.avatarUrl),
-    });
-  if (entry.identity !== 'ask') throw unavailable();
-  const named = await flow.ask(ctx.accountId);
-  return identitySchema.parse({
-    ...named,
-    externalId: entry.multiAccount ? ctx.accountId : 'local',
-  });
+/** The access is kept, and nothing uses it before a check has seen the account. */
+function uncheck(tx: WriteTx, accountId: string) {
+  tx.conn
+    .prepare(
+      "UPDATE integration_accounts SET status='error',status_reason='unreachable' WHERE id=?",
+    )
+    .run(accountId);
+}
+function noticeOf(problem: string | undefined, duplicate: boolean) {
+  if (problem)
+    return {
+      key: 'integrations.connected_unchecked',
+      params: { reason: problem.slice(problem.indexOf('.') + 1) },
+    };
+  return duplicate ? { key: 'integrations.account_exists' } : undefined;
 }
 export async function connect(d: Deps, start: Start, flow: Connection, lifetime: AccountLifetime) {
   const draft = await prepare(d, start, flow);
+  // An account without an identity of its own is always one more. Say so before the browser opens.
+  const { entry, mode } = draft;
+  if (mode.kind !== 'reconnect' && entry.identity === 'ask' && entry.multiAccount && full(d, entry))
+    throw limit();
   const flowId = await oauth(d, draft, flow);
   let preview: Preview | undefined;
   const caller = { ...flow.caller, signal: undefined };
   let committed = false;
   try {
-    const identity = await probe(d, draft, flow, (stage) => {
-      preview = stage;
-    });
+    const found = await identify(d, draft, flow, !!flowId);
+    preview = found.preview;
+    const { identity, problem } = found;
     const accountId = choose(d, draft, identity);
     const transport = await reserveTransport(d, draft, accountId, identity.roleCanWrite);
     const review = (value: unknown) => {
@@ -202,6 +165,7 @@ export async function connect(d: Deps, start: Start, flow: Connection, lifetime:
       flow.signal.throwIfAborted();
       if (lifetime.blocked(accountId)) throw unavailable();
       persist(d, tx, draft, identity, accountId, !!flowId);
+      if (problem) uncheck(tx, accountId);
       transport?.(tx);
       const final = preview?.commit(tx, accountId);
       if (final) tools = review(final);
@@ -210,17 +174,17 @@ export async function connect(d: Deps, start: Start, flow: Connection, lifetime:
         flow.emit({
           state: 'completed',
           accountId,
-          notice: duplicate ? { key: 'integrations.account_exists' } : undefined,
+          notice: noticeOf(problem, duplicate),
           tools: preview ? tools : undefined,
         });
         lifetime.invalidate(accountId);
         const adopted = load(d.db, accountId);
-        if (adopted.grant_id) lifetime.markValidated(accountId, adopted.grant_id);
+        if (adopted.grant_id && !problem) lifetime.markValidated(accountId, adopted.grant_id);
       });
     };
     if (flowId) await d.auth.adopt(flowId, accountId, caller, commit);
     else d.db.write(commit);
-    await d.reindex?.(draft.entry.id);
+    await d.reindex?.(entry.id);
     if (identity.avatarUrl)
       await cacheAvatar(d, accountId, identity.avatarUrl, lifetime.signal(accountId)).catch(
         () => undefined,

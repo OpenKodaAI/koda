@@ -18,6 +18,8 @@ type Tree = Record<string, unknown>;
 /** The files under `at` hand their keys to `by`, which gives `params` with each of them. */
 const FRAMES: { at: string; by: string; params: string[] }[] = [
   ...['handle', 'work'].map((name) => frame(`inbox/producers/${name}.ts`, ['agent'])),
+  // `askWords` takes the `_any` text when there is no title, and only several requests have a count.
+  frame('inbox/producers/asks.ts', ['agent', 'title', 'count']),
   frame('inbox/producers/hosts.ts', ['host', 'automation', 'model']),
   frame('inbox/producers/pulls.ts', ['number']),
   frame('inbox/producers/upkeep.ts', ['agent', 'repo']),
@@ -207,7 +209,7 @@ describe('the parameters of the message keys of the Core', () => {
   it('a screen gives the name of a tool to its label, and translates no activity of a step', () => {
     const renderer = join(ROOT, 'src/renderer/src');
     expect(readFileSync(join(renderer, 'services/views/tools.ts'), 'utf8')).toContain(
-      'translate({ key: row.labelKey, params: { tool: row.label } })',
+      'translate({ key: row.labelKey, params: { tool: toolTitle(row.label) } })',
     );
     const screens = sources(renderer).filter(
       (path) => !path.includes('mock-core') && /activityKey/.test(readFileSync(path, 'utf8')),

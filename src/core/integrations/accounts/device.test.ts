@@ -1,6 +1,7 @@
 import { it, expect, vi } from 'vitest';
 import { f, caller } from '../../../../test/fixtures/mcp-oauth/harness';
 import { fixture, readFlow, run, add } from './fixture';
+import { KodaError } from '../../kernel';
 import { createIntegrationCatalogue } from '../catalogue';
 import source from '../../../../resources/catalogue/integrations.json';
 function setup(uri: string) {
@@ -239,4 +240,77 @@ it('L16 AC 10 and L16 AC 37: an overdue rotation precedes overdue idle work and 
   f.t.clock.advance(1);
   await vi.waitFor(() => expect(refresh).toHaveBeenCalledOnce());
   await accounts.close();
+});
+
+function polled(...answers: (Response | KodaError)[]) {
+  const all = setup('https://github.com/login/device');
+  all.send.mockReset();
+  const opening = {
+    user_code: 'ABCD',
+    device_code: 'fixture-only',
+    verification_uri: 'https://github.com/login/device',
+    verification_uri_complete: null,
+    expires_in: '900',
+    interval: null,
+  };
+  all.send.mockResolvedValueOnce(Response.json(opening));
+  for (const answer of answers)
+    if (answer instanceof KodaError) all.send.mockRejectedValueOnce(answer);
+    else all.send.mockResolvedValueOnce(answer);
+  async function start() {
+    const { value } = await all.accounts.startConnect(input, caller);
+    const waiting = await readFlow(all.accounts, value.flowId, 'awaiting-user');
+    async function step(ms: number) {
+      f.t.clock.advance(ms);
+      await new Promise((done) => setImmediate(done));
+    }
+    return { ...value, waiting, step };
+  }
+  return { ...all, start };
+}
+const token = { access_token: 'fixture-device', token_type: 'bearer', scope: 'repo,read:org' };
+it('L16 AC 53: a network that fails while the person approves the code ends nothing', async () => {
+  const { accounts, start, send } = polled(
+    new KodaError('net.timeout'),
+    new Response('<html>', { status: 502 }),
+    Response.json(token),
+  );
+  const { flowId, step, waiting } = await start();
+  // The code lives fifteen minutes and the flow ten. The person sees the ten.
+  const expiresAt = waiting?.state === 'awaiting-user' ? waiting.deviceCode?.expiresAt : undefined;
+  expect(Date.parse(expiresAt ?? '')).toBe(f.t.clock.now() + 600_000);
+  await step(5000);
+  await step(10_000);
+  await step(15_000);
+  const done = await readFlow(accounts, flowId);
+  expect(done).toMatchObject({ state: 'completed' });
+  expect(send).toHaveBeenCalledTimes(4);
+  expect(f.t.db.conn.prepare('SELECT scope FROM mcp_oauth_grants').pluck().get()).toBe(
+    'repo read:org',
+  );
+});
+it.each([
+  ['access_denied', 'mcp.oauth_denied', undefined],
+  ['expired_token', 'mcp.oauth_timed_out', undefined],
+  ['incorrect_client_credentials', 'mcp.oauth_exchange_failed', 'invalid_client'],
+])('L16 AC 53: %s at the token endpoint reads as %s', async (error, code, reason) => {
+  const { accounts, start } = polled(Response.json({ error }));
+  const { flowId, step } = await start();
+  await step(5000);
+  const failed = await readFlow(accounts, flowId);
+  expect(failed).toMatchObject({ state: 'failed', error: { code } });
+  if (failed?.state !== 'failed') return;
+  expect(failed.error.message.params?.reason).toBe(reason);
+});
+it('L16 AC 53: an app without the device flow says so', async () => {
+  const { accounts, send } = setup('https://github.com/login/device');
+  send.mockReset();
+  send.mockResolvedValueOnce(Response.json({ error: 'device_flow_disabled' }, { status: 400 }));
+  expect(await run(accounts, input)).toMatchObject({
+    state: 'failed',
+    error: {
+      code: 'mcp.oauth_refused',
+      message: { params: { reason: 'device_flow_disabled' } },
+    },
+  });
 });

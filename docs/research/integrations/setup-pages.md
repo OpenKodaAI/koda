@@ -46,8 +46,16 @@ or the service's own code use it. "Inferred" means neither.
 - **Datadog:** the address depends on the site of the account.
 - **Intercom token:** the terms do not let an app ask a person for their access token. The field stays for
   people who have one. An own OAuth app needs a redirect over HTTPS, so Koda cannot receive it.
-- **Bitbucket app:** the address has the name of the workspace in it, and an app has one redirect address.
-- **Device sign-in with an own app at GitHub and GitLab:** the addresses of the forms were not confirmed.
+
+## Without an address of their own
+
+- **Bitbucket app and PagerDuty app:** the form is inside the workspace or the account, so the step says
+  where to go and opens nothing. Bitbucket takes one redirect address, and Koda gives its first.
+- **Device sign-in with an own app at GitHub and GitLab:** the forms are `github.com/settings/applications/new`
+  and `gitlab.com/-/user_settings/applications`. Both addresses were seen, not documented. The redirect
+  address of the form is not used, so any address works. Each needs one switch: "Enable Device Flow" at
+  GitHub, and "Confidential" off at GitLab. The requirements are those of the
+  [sign-in review](sign-in-review.md).
 
 ## Shapes
 

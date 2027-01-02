@@ -14,6 +14,7 @@ import { MoreRows, CodeQueryState } from '../shared/CodeQueryState';
 import { CodeFrame } from '../shared/CodeFrame';
 import { ListSkeleton } from '../shared/ListSkeleton';
 import { RepoPanel } from '../shared/RepoPanel';
+import { RepositoryOnly } from '../shared/RepositoryOnly';
 import { IssueDrawer } from './IssueDrawer';
 import { IssueRow } from './IssueRow';
 
@@ -22,6 +23,14 @@ type Filter = Issue['state'];
 /** `/code/:repoId/issues` — issues from GitHub, GitLab, Linear and Jira; `?issue=n` opens one. */
 export function IssuesPage() {
   const { repoId = '' } = useParams();
+  return (
+    <RepositoryOnly repoId={repoId} tab="issues">
+      <Issues repoId={repoId} />
+    </RepositoryOnly>
+  );
+}
+
+function Issues({ repoId }: { repoId: string }) {
   const { t } = useTranslation('code');
   usePageTab({ title: t('tabs.issues'), icon: <CircleDot strokeWidth={1.75} /> });
   const { repo } = useRepo(repoId);

@@ -206,18 +206,26 @@ echo looked
     });
     await t.client.guardrails.setAllowUnsandboxed({ hostId: id, value: true, acknowledge: true });
     await t.load([shell('echo one'), shell('echo two'), done]);
-    const { runId } = await send(await session(), 'Say both');
-    await expect
-      .poll(() => {
+    const conversation = await session();
+    // Full access would ask for neither of them (L09 R5841).
+    await t.client.conversations.update({ id: conversation, permissionMode: 'auto-edit' });
+    const { runId } = await send(conversation, 'Say both');
+    const answers = async (reason: string, answer: 'allow-once' | 'deny') => {
+      const asked = "select id, reason_codes, details from approvals where state = 'pending'";
+      const card = () => {
         t.clock.advance(0);
-        return t.db.prepare('select reason_codes, details from approvals').get();
-      }, POLL)
-      .toMatchObject({
-        reason_codes: '["tainted_sensitive"]',
+        return t.db.prepare(asked).get();
+      };
+      await expect.poll(card, POLL).toMatchObject({
+        reason_codes: JSON.stringify([reason]),
         details: expect.stringContaining('approval.flag.noSandbox') as string,
       });
-    const { items } = await t.client.approvals.list({});
-    await t.client.approvals.answer({ approvalId: items[0]?.id ?? '', answer: 'deny' });
+      const { items } = await t.client.approvals.list({ state: 'pending' });
+      await t.client.approvals.answer({ approvalId: items[0]?.id ?? '', answer });
+    };
+    await answers('mode_auto-edit', 'allow-once');
+    // What a command without a sandbox says is not to be trusted.
+    await answers('tainted_sensitive', 'deny');
     await t.waitForRun(runId);
   });
 });

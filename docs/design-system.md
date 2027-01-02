@@ -36,7 +36,7 @@ design system.
 
 | Utility suffix                                  | Role                                                                     |
 | ----------------------------------------------- | ------------------------------------------------------------------------ |
-| `frame`                                         | window around the page; `ambient` puts a still violet light on it        |
+| `frame`                                         | window around the page, without decoration; see [the frame](#the-frame)  |
 | `canvas`                                        | page background                                                          |
 | `control` / `-hover` / `-press`                 | what can be pressed or typed in, and a thing on the page                 |
 | `thumb`                                         | the chosen part of a segmented control or of the navigation              |
@@ -61,6 +61,19 @@ every token colour keeps 4.5:1 on the row and on the changed-word highlight stac
 replaced with its darker `#4b535d` (Shiki `colorReplacements`).
 
 `fg-faint` is for chevrons, line numbers and disabled text only — in a filled field it does not pass AA.
+
+### The frame
+
+On macOS and on Windows 11 from 22H2 the system draws a soft blur of what is behind the window, and
+the frame lets it through (ADR 0211). Everywhere else, and for a person who asks the system for less
+transparency or more contrast or turns "Translucent frame" off, it is the solid `frame`.
+
+- `<html data-frame="translucent|solid">` says which. The variant `translucent:` is for the rare style
+  that needs to know, and is never true where the frame is solid.
+- Put `on-frame` on what lies straight on the frame: the bar, the sidebar, the strip. Inside it `fg-secondary`, `fg-muted`, `fg-faint` and the words in state colours are a
+  little stronger while the frame is translucent, so that they pass AA over every desktop. An `Avatar`
+  has the solid frame as its ground there, because its letters have a colour of their own.
+- The page, the side panel, the first use, menus and dialogs stay opaque and need nothing.
 
 Per-agent and categorical colors are **hues**, not tokens: build them with
 `oklch(L C <hue>)` via helpers in `design-system/mascots/color.ts` and `tokens/index.ts`
@@ -111,7 +124,9 @@ than 44 px, and the variants `touch:` and `phone:` only for what no token covers
 there; hide the words around it with `touch:hidden` too.
 
 All of them are capsules. A text field is a line on the page that lights up from the left with the
-keyboard; search is a filled capsule; a `Textarea` is a filled box.
+keyboard; search is a filled capsule; a `Textarea` is a filled box. Where the box around the text is
+the field (the composer of a chat, a comment, the instructions of an automation), the `Textarea` is
+`plain` and the box has `fieldBox`: one box answers the pointer and the keyboard, never two (R5870).
 
 - Fields: label above in `text-xs text-fg-muted`, 6px to the control, hint or error
   6px below in `text-xs`. Placeholders are always `text-fg-muted`.
@@ -165,14 +180,14 @@ translated strings for `label`, `closeLabel`, `clearLabel`, `removeLabel`…
 **Inputs** — controlled with `value` + `onValueChange` unless noted.
 
 - `Input` — native input props plus `size` (`sm | md | lg`; `lg` is for the one question of a page), `variant` (`line` default, `pill` for search and toolbars), `leading`, `trailing`, `invalid`, `containerClassName`. Give it a label (`Field`) or `aria-label`. Number fields are `type="number"` with the unit in `trailing`. `controlFrame` / `controlSize` give the same metrics to custom fields.
-- `Textarea` (`autoGrow` default **on**, `minRows` 3, `maxRows` 12, `invalid`), `SearchInput` (`value`, `onValueChange`, `clearLabel`, `kbd`; Esc clears).
+- `Textarea` (`variant` `filled | plain`, `autoGrow` default **on**, `minRows` 3, `maxRows` 12, `invalid`), `SearchInput` (`value`, `onValueChange`, `clearLabel`, `kbd`; Esc clears).
 - `Select` and `Combobox` — `options: { value, label, description?, icon?, triggerIcon?, disabled? }[]`, `placeholder`, `size`, `invalid`, `variant` (`fill` default; `plain` is the value and its chevrons without a fill, for the right end of a `ControlRow`); Combobox adds `searchPlaceholder`, `emptyText`. Option icons sit centred against the label and description. `triggerIcon` is what the closed control shows instead of `icon` when the list's visual would not fit the control height (agent pickers: `md` avatar in the list, `sm` in the trigger).
 - `Checkbox` and `Switch` — Radix props (`checked`, `onCheckedChange`) plus `label`, `description` (Checkbox) / `size` `sm | md` (Switch). On and checked are the neutral accent, off is the grey `track`.
 - `RadioGroup` (`options`, `variant` `default | card`, `orientation`), `SegmentedControl` (`options` — each may be `disabled` with a `disabledHint` such as "Coming soon", shown as a tooltip and read with the option —, `size` `sm | md | lg`, `fullWidth`), `Slider` (`min`, `max`, `step`, `marks`, `getValueText`, `onValueCommit`).
-- `EffortSlider` (`value: ReasoningEffort`, `onValueChange`, `levels` of the model, `model?: { slug, provider }` for the drawing, `labels: Record<ReasoningEffort, string>`, `aria-label`, `disabled`) — the one reasoning-effort control, adapted from Nocthly (R5785). A rounded plate with the name of the level, and under it a thin line with a dot per level and a round knob, in the colours of the theme, that slides and snaps with a spring. The whole of it is the slider: drag or click anywhere, arrows, Page Up/Down, Home/End; `role="slider"`, value spoken from `labels`. Levels are always those of the model; none or unknown renders nothing. At the last level of the model the plate becomes a coloured band with a drawing on the right (`EffortDrawing`), and below it there is none. Never use `Slider` or a `SegmentedControl` for effort.
-- `EffortDrawing` (`model`, `look` `band | chip`; in `design-system/effort`) — the drawing of the last level, one per line of models: a mosaic with a face in the colour of each Claude line; ripple, rays, hills and moon in dots for GPT; Gemini by its name (Carbon lattice, Neon tubes, Helium bubbles, Hydrogen orbit, Flash streaks, Flash-Lite sparks, otherwise aurora); ripple for any other maker. Drawn frame by frame on a canvas with the formulas of the original, 30 times a second (16 in the chip), only while it is on screen and the window is visible; one still picture with reduced motion. Its colours are its own and not tokens, the one exception to neutral first. `/_ds?s=effort` shows all of them.
-- `EffortPill` (`effort`, `label`, `size` `sm | md`) — the effort shown in summaries (reviews, previews, headers, next to a model name): uppercase, wide tracking, stronger per level without a colour (quiet → medium → high on `selected` → max on the accent). Not for a model without levels. AA in both themes.
-- `ModelSelect` (`providers`, `value: string | null`, `onValueChange`, `labels: { placeholder, search, empty, context(tokens), price(input, output), tier, offline? }`, `inherit?: { label, description? }`, `variant` `field | ghost | plain`, `size`, `side`, `align`, `footer?`, `triggerAddon?`, `runtimeInTrigger?` (`false` says what runs the model in the list only), `id`, `aria-label`, `disabled`, `contentClassName`) — the only way to pick a model. Popover + search; one group per provider with its logo; each option shows model icon, name, tier, context window and price, with the check on the right. Only connected providers and enabled models are offered; the current model stays listed (with "offline" next to its provider) if it is not. `inherit` adds a first option whose value is `null` ("Agent's model"). `field` matches `Select`; `ghost` is the compact toolbar button (the chat composer passes an `EffortSlider` as `footer` and the name of the level as `triggerAddon`). `atMaximumEffort` puts the drawing of the model behind the trigger, smaller and slower. Never render a plain list of model names.
+- `EffortSlider` (`value: ReasoningEffort`, `onValueChange`, `levels` of the model, `model?: { slug, provider }` for the drawing, `labels: Record<ReasoningEffort, string>`, `notes?` for a line under the slider on what a level does besides thinking, `aria-label`, `disabled`) — the one reasoning-effort control, adapted from Nocthly (R5785). A rounded plate with the name of the level, and under it a thin line with a dot per level and a round knob, in the colours of the theme, that slides and snaps with a spring. The whole of it is the slider: drag or click anywhere, arrows, Page Up/Down, Home/End; `role="slider"`, value spoken from `labels`. Levels are always those of the model; none or unknown renders nothing. At the last level of the model the plate becomes a coloured band with a drawing on the right (`EffortDrawing`), and below it there is none. `max` keeps that band when `ultra` is above it, and `ultra` has a drawing of its own (R5866). Never use `Slider` or a `SegmentedControl` for effort.
+- `EffortDrawing` (`model`, `look` `band | chip`, `isUltra?`; in `design-system/effort`) — the drawing of the last level, one per line of models: a mosaic with a face in the colour of each Claude line; ripple, rays, hills and moon in dots for GPT; Gemini by its name (Carbon lattice, Neon tubes, Helium bubbles, Hydrogen orbit, Flash streaks, Flash-Lite sparks, otherwise aurora); ripple for any other maker. `ultra` is drawn by Koda in the same style and in the colours of the model: one light sends parcels to smaller ones, which light up, work and send them back. Drawn frame by frame on a canvas with the formulas of the original, 30 times a second (16 in the chip), only while it is on screen and the window is visible; one still picture with reduced motion. Its colours are its own and not tokens, the one exception to neutral first. `/_ds?s=effort` shows all of them.
+- `EffortPill` (`effort`, `label`, `size` `sm | md`) — the effort shown in summaries (reviews, previews, headers, next to a model name): uppercase, wide tracking, stronger per level without a colour (quiet → medium → high on `selected` → max on the accent → ultra on the accent with three dots, a light and its helpers). Not for a model without levels. AA in both themes.
+- `ModelSelect` (`providers`, `value: string | null`, `onValueChange`, `labels: { placeholder, search, empty, context(tokens), price(input, output), tier, offline? }`, `inherit?: { label, description? }`, `variant` `field | ghost | plain`, `size`, `side`, `align`, `footer?`, `triggerAddon?`, `runtimeInTrigger?` (`false` says what runs the model in the list only), `id`, `aria-label`, `disabled`, `contentClassName`) — the only way to pick a model. Popover + search; one group per provider with its logo; each option shows model icon, name, tier, context window and price, with the check on the right. Only connected providers and enabled models are offered; the current model stays listed (with "offline" next to its provider) if it is not. `inherit` adds a first option whose value is `null` ("Agent's model"). `field` matches `Select`; `ghost` is the compact toolbar button (the chat composer passes an `EffortSlider` as `footer` and the name of the level as `triggerAddon`). `atMaximumEffort` puts the drawing of the model behind the trigger, smaller and slower; with `atUltraEffort` it is the one of `ultra`. Never render a plain list of model names.
 - `Field` — `label`, `hint`, `error`, `optional` + `optionalLabel`, `htmlFor`; wraps one control and wires ids (`useField` inside custom controls).
 - `DatePicker` (`value: 'YYYY-MM-DD'`, `onValueChange`, `placeholder`, `labels`, `clearable`, `locale`) — a field with its own month calendar; value, month and weekdays follow the app language. Use it instead of `<input type="date">`, which follows the operating system. Arrow keys move between days. For a time of day, use a `Select` of formatted times for the same reason.
 - `ControlRow` (`title`, `icon`, `description`, `info`, `control`) — a word on the left and its control on the right, straight on the page: the row of settings, agents and dialogs. `description` is what the reader must see; `info` is background behind a mark that shows when the row is under the pointer or has the keyboard.
@@ -429,7 +444,7 @@ for "is replying" rows).
 
 - AI provider and model logos: [`@lobehub/icons-static-svg`](https://github.com/lobehub/lobe-icons) (MIT). Each SVG is imported on its own with `?raw`, so only the ~20 used files are bundled. The React package `@lobehub/icons` is not used: it peers on `@lobehub/ui` (antd).
 - Integration logos and brand colours: [`simple-icons`](https://simpleicons.org) (CC0). Named imports (`siGithub`) tree-shake to the icons used.
-- Never draw or approximate a logo. A brand in neither package gets a `Monogram` until a permissively licensed source ships it.
+- Never draw or approximate a logo. A brand in neither package gets a `Monogram` until a permissively licensed source ships it. Which vendors have a program of their own: `src/contracts/providers/agent-clis.ts`.
 - All product names, logos and brands are property of their respective owners. They are used only to identify the services Koda connects to and do not imply endorsement. Follow each vendor's brand guidelines: no recolouring beyond mono/official colours, no distortion, no logo as decoration.
 
 ## Density rules

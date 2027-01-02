@@ -73,7 +73,8 @@ it('L15 AC 7 and L15 AC 8: full loopback authorization uses first port and an ep
     const temporary = new URL(f.browser.mock.calls[1]?.[0] ?? '');
     expect(f.as.data.redirects).toEqual([temporary.searchParams.get('redirect_uri')]);
     expect(KODA_OAUTH_REDIRECTS).not.toContain(f.as.data.redirects[0]);
-    expect(f.as.data.deletes).toBe(2);
+    // The registration of the first grant goes. The temporary one stays with its own grant (§5.8).
+    expect(f.as.data.deletes).toBe(1);
   } finally {
     ctl.abort();
   }
@@ -96,4 +97,29 @@ it('L15 AC 7: catalogue-bound CIMD completes PKCE on the first registered callba
   expect(f.as.data.resources).toEqual([target.resource]);
   expect(f.as.data.registers).toBe(0);
   await f.auth.discard(flowId, caller);
+});
+
+it('L15 AC 7: a vendor that takes no address gets the name, and only that name is answered', async () => {
+  const ctl = new AbortController();
+  try {
+    const named = await listenOAuth({
+      state: 'test-state',
+      ephemeral: false,
+      host: 'localhost',
+      signal: ctl.signal,
+    });
+    const port = new URL(named.uri).port;
+    expect(named.uri).toBe('http://localhost:' + port + '/oauth/callback');
+    const byAddress = await fetch(
+      'http://127.0.0.1:' + port + '/oauth/callback?state=test-state&code=wrong',
+    );
+    expect(byAddress.status).toBe(400);
+    await byAddress.text();
+    const valid = await fetch(named.uri + '?state=test-state&code=sample');
+    expect(valid.status).toBe(200);
+    await valid.text();
+    expect((await named.callback)?.get('code')).toBe('sample');
+  } finally {
+    ctl.abort();
+  }
 });

@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { useReducedMotion } from '@/shared/preferences';
 import { drawBand, drawChip } from './draw';
-import { effortEffect, type EffortModel } from './effect';
+import { effortEffect, ultraEffect, type EffortModel } from './effect';
 import { css } from './ink';
 import { play } from './play';
 
@@ -26,6 +26,8 @@ export interface EffortDrawingProps {
   model?: EffortModel | undefined;
   /** `band` for the slider, `chip` behind the name of the model. */
   look: keyof typeof looks;
+  /** The level above `max`: helpers at work, in the colours of the model. */
+  isUltra?: boolean | undefined;
   className?: string;
 }
 
@@ -33,12 +35,15 @@ export interface EffortDrawingProps {
  * What moves at the last level of a model. It fills its parent, runs only while it is in sight and
  * stands still with reduced motion.
  */
-export function EffortDrawing({ model, look, className }: EffortDrawingProps) {
+export function EffortDrawing({ model, look, isUltra = false, className }: EffortDrawingProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
   const slug = model?.slug ?? '';
   const provider = model?.provider;
-  const effect = useMemo(() => effortEffect({ slug, provider }), [slug, provider]);
+  const effect = useMemo(() => {
+    const own = effortEffect({ slug, provider });
+    return isUltra ? ultraEffect(own) : own;
+  }, [slug, provider, isUltra]);
 
   useEffect(() => {
     if (!canvas.current) return;

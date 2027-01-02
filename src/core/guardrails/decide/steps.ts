@@ -7,6 +7,7 @@ import { proposeRule } from '../rules/propose';
 import { analyse, sandboxApplies, type Analysis } from './analyse';
 import { baseOutcome } from './base-table';
 import { matchingAllowRule, matchingAskRule, readRuleFor } from './rule-match';
+import { SENSITIVE, fullAccess, has, isAction, ruledCommand, sensitiveClass } from './traits';
 import type { CallFacts, Evaluation, PolicyContext } from './types';
 
 /**
@@ -15,7 +16,6 @@ import type { CallFacts, Evaluation, PolicyContext } from './types';
  * (25), first use (26) and the base table (27). Synchronous and allocation-light (§8).
  */
 
-const SENSITIVE = new Set<ToolClass>(['execute', 'send', 'spend', 'delete', 'publish', 'computer']);
 const FLAGGED = ['send', 'spend', 'delete', 'publish'] as const;
 const FIRST_USE = ['send', 'delete', 'publish', 'computer'] as const;
 /** Step 20 threshold: more than 50 entries. */
@@ -25,16 +25,8 @@ const OFFERED: ReadonlySet<ReasonCode> = new Set(['sensitive_file', 'new_recipie
 
 /** The only reason that a grant for a site answers, for an address that the session has not seen. */
 const NEW_ADDRESS: ReasonCode = 'tainted_new_url';
-/** An action of a page or a screen. No rule and no first use of the tool decides it (L23 §5.5). */
-const isAction = (call: CallFacts, classes: readonly ToolClass[]) =>
-  call.computer !== undefined && classes.includes('computer');
-
-const has = (classes: readonly ToolClass[], cls: ToolClass) => classes.includes(cls);
 const outsideReadNetwork = (classes: readonly ToolClass[]) =>
   classes.some((c) => c !== 'read' && c !== 'network');
-const sensitiveClass = (classes: readonly ToolClass[]) =>
-  classes.some((c) => SENSITIVE.has(c)) || (has(classes, 'write') && has(classes, 'network'));
-
 /** Sensitive read targets no active read `path` rule covers (step 18). */
 const uncoveredSensitive = (a: Analysis, ctx: PolicyContext): string[] =>
   a.sensitiveReads.filter((path) => !readRuleFor(path, ctx));
@@ -108,7 +100,8 @@ function askSteps(
 ): { reasons: ReasonCode[]; ruleId: string | null } {
   const reasons: ReasonCode[] = [];
   const classes = a.classes;
-  const tainted = ctx.taint === 'tainted';
+  const free = fullAccess(call, ctx);
+  const tainted = ctx.taint === 'tainted' && !free;
   const askRule = matchingAskRule(call, a, ctx);
   if (askRule) reasons.push('rule_ask'); // 11
   const replyException = marked && call.replyInPlace && ctx.grant?.replyInPlace === true;
@@ -121,7 +114,8 @@ function askSteps(
   if (isAction(call, classes))
     for (const cls of FLAGGED)
       if (has(classes, cls) && !ctx.flags[cls]) reasons.push(`flag_${cls}`);
-  if (tainted && !marked && sensitiveClass(classes)) {
+  const ruled = () => ruledCommand(a) && matchingAllowRule(call, a, ctx) !== null;
+  if (tainted && !marked && sensitiveClass(classes) && !ruled()) {
     const onlyComputer =
       classes.filter((c) => SENSITIVE.has(c)).every((c) => c === 'computer') &&
       !(has(classes, 'write') && has(classes, 'network'));
@@ -142,7 +136,9 @@ function askSteps(
     (call.deleteCount ?? 0) > BULK ||
     a.recursiveTargets.some((p) => ctx.countEntries(p, BULK + 1) > BULK);
   if (bulk) reasons.push('bulk_delete'); // 20
-  if (a.dangerous) reasons.push('dangerous_command'); // 21
+  // A push that may reach a branch the agent must not touch is shown, whatever the mode.
+  if (a.dangerous || (a.publishReview && !(free && ctx.flags.publish)))
+    reasons.push('dangerous_command'); // 21
   if (ctx.unattended && !marked && sensitiveClass(classes)) {
     const opaque = a.line?.opaque === true;
     // §5.10: on a target without an active sandbox an `applies_unattended` rule applies only
@@ -208,9 +204,11 @@ export function evaluate(
   const sessionOffered =
     call.computer?.grantOffered === true && !call.computer.askAlways && !ctx.unattended;
   if (reasons.length > 0) {
-    const offered = reasons.every((r) => OFFERED.has(r))
-      ? offer(call, a, ctx, reasons, options.agentId, options.dynamicClasses)
-      : { alwaysOffered: false, proposedRule: null };
+    const afterTaint = ruledCommand(a) && reasons.every((r) => r === 'tainted_sensitive');
+    const offered =
+      afterTaint || reasons.every((r) => OFFERED.has(r))
+        ? offer(call, a, ctx, reasons, options.agentId, options.dynamicClasses)
+        : { alwaysOffered: false, proposedRule: null };
     return result('ask', reasons, a, {
       ruleId,
       ...offered,
@@ -227,7 +225,8 @@ export function evaluate(
   if (marked) return result('allow', ['preauthorised_send'], a); // 10a → 27
   const allowRule = matchingAllowRule(call, a, ctx);
   if (allowRule) return result('allow', ['rule_allow'], a, { ruleId: allowRule.id }); // 25
-  if (a.line?.opaque) {
+  const free = fullAccess(call, ctx);
+  if (a.line?.opaque && !free) {
     const reasons: ReasonCode[] = [`mode_${ctx.mode}`];
     return result(
       'ask',
@@ -236,7 +235,10 @@ export function evaluate(
       offer(call, a, ctx, reasons, options.agentId, options.dynamicClasses),
     );
   }
-  if (FIRST_USE.some((cls) => has(a.classes, cls) && !ctx.firstUseRecorded(call.toolName, cls))) {
+  const first = FIRST_USE.some(
+    (cls) => has(a.classes, cls) && !ctx.firstUseRecorded(call.toolName, cls),
+  );
+  if (first && !free) {
     return result(
       'ask',
       ['first_use'],

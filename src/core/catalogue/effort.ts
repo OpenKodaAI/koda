@@ -6,7 +6,7 @@ import {
   type NativeEffort,
 } from '@koda/contracts/entities/model';
 import type { JsonValue } from '../db';
-import type { Effort, NativeEffortCall, ProviderOptions } from './ports';
+import type { NativeEffortCall, ProviderOptions } from './ports';
 
 /**
  * Effort levels (L04 §5.6): the rounding rule and the native `providerOptions` of one level. The
@@ -18,8 +18,8 @@ const rank = (level: EffortLevel) => EFFORT_LEVELS.indexOf(level);
 
 /**
  * `resolveEffort(saved, efforts)` (L04 §5.6): `[]` → null; a listed level → itself; else the level
- * with the smallest ladder distance, ties to the lower one, and never `none` for a non-`none`
- * value while another level exists.
+ * with the smallest ladder distance, ties to the lower one. While another level exists, a value
+ * never becomes `none` or `ultra`: the first turns thinking off, the second starts helpers.
  */
 export function resolveEffort(
   saved: EffortLevel,
@@ -27,10 +27,8 @@ export function resolveEffort(
 ): { effective: EffortLevel | null; adjusted: boolean } {
   if (efforts.length === 0) return { effective: null, adjusted: false };
   if (efforts.includes(saved)) return { effective: saved, adjusted: false };
-  const candidates =
-    saved !== 'none' && efforts.some((level) => level !== 'none')
-      ? efforts.filter((level) => level !== 'none')
-      : efforts;
+  const usual = efforts.filter((level) => level !== 'none' && level !== 'ultra');
+  const candidates = saved !== 'none' && usual.length > 0 ? usual : efforts;
   let best: EffortLevel | undefined;
   for (const level of candidates) {
     if (best === undefined) {
@@ -108,8 +106,4 @@ export function nativeEffort(profile: ModelProfile, level: EffortLevel): NativeE
   if (!native) return { effective, adjusted, providerOptions: {} };
   if (native.kind === 'cli') return { effective, adjusted, providerOptions: {}, cli: native.value };
   return { effective, adjusted, providerOptions: providerOptionsOf(native) };
-}
-
-export function createEffort(): Effort {
-  return { resolve: resolveEffort, native: nativeEffort };
 }

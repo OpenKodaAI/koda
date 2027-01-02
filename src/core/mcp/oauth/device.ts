@@ -24,7 +24,7 @@ export async function device(
   const policy = { kind: 'mcp-oauth' as const, allowedOrigins: [] };
   for (const url of [method.tokenUrl, method.revokeUrl])
     if (url) await deps.net.checkOAuth(url, policy, flow.signal);
-  const tokens = await readTokens(response, resource, issuer);
+  const tokens = await readTokens(response);
   flow.signal.throwIfAborted();
   const client = registry.preRegistered(issuer, method.clientId);
   try {
@@ -39,7 +39,7 @@ export async function device(
       scope: (target.scopes ?? method.scopes ?? []).join(' '),
     };
     const grant = await store.prepare(target.owner, d, client, policy, tokens, target.entry.id);
-    return { client, grant, ephemeral: false };
+    return { client, grant };
   } catch {
     await registry.release(client);
     throw new KodaError('mcp.auth_required');

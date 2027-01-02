@@ -66,6 +66,7 @@ export const codeMeta = {
   'code.listGitProfiles': { ...query, topics: () => ['git-profiles', 'repos', 'integrations'] },
   'code.forgeStatus': repo,
   'code.addProject': { ...local, sensitive: true, timeoutMs: 1810000, heavy: true },
+  'code.startGit': { ...local, since: '0.12' },
   'code.trustProject': local,
   'code.confirmGitConfig': local,
   'code.removeProject': local,

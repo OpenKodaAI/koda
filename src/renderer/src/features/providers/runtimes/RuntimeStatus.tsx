@@ -16,6 +16,8 @@ interface RuntimeStatusProps {
   name: string;
   labs: boolean;
   showFlag: boolean;
+  /** Say where it is turned on: the phone cannot do it here. */
+  hint: boolean;
   disabled: boolean;
   onChange: (enabled: boolean) => void;
   /** The buttons of the row, before its switch. */
@@ -27,6 +29,7 @@ export function RuntimeStatus({
   name,
   labs,
   showFlag,
+  hint,
   disabled,
   onChange,
   children,
@@ -69,7 +72,7 @@ export function RuntimeStatus({
       {labs && enabled && entry.oneShot === false && (
         <p className="pl-8 text-xs text-fg-muted">{t('runtime.degraded', { name })}</p>
       )}
-      {!labs && !enabled && <p className="pl-8 text-xs text-fg-muted">{t('runtime.labs')}</p>}
+      {hint && <p className="pl-8 text-xs text-fg-muted">{t('runtime.labs')}</p>}
     </>
   );
 }

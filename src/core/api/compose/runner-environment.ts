@@ -30,7 +30,13 @@ export function runEnvironment(
     hosts?: () => Pick<HostRunsService, 'about' | 'instructionsOf'>;
   },
 ): EnvironmentRead {
-  const branchOf = k.db.conn.prepare('select branch from worktrees where id = ?').pluck();
+  // A folder without Git is on no branch, and nothing tells the model of one.
+  const branchOf = k.db.conn
+    .prepare(
+      `select w.branch from worktrees w join repos r on r.id = w.repo_id
+        where w.id = ? and r.git = 1`,
+    )
+    .pluck();
   const nameOf = (id: string) => (branchOf.get(id) as string | null | undefined) ?? null;
   const { os, hostAlias } = deps.machine;
   /** The numbers of an old context are still read after its checkout went. No step starts there. */

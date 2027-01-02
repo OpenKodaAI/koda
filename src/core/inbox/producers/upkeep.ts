@@ -9,6 +9,8 @@ type Sources = InboxConsumerDeps['sources'];
 
 const DAY = 86_400_000;
 const PRIVACY = '/settings/privacy';
+/** One review covers everything that Koda put back, so there is one item (L25 §5.2). */
+export const INTEGRITY_KEY = 'integrity';
 
 /** An item about an agent, unless that agent is gone. */
 function ofAgent(
@@ -116,8 +118,9 @@ function itemOf(sources: Sources, event: UpkeepEvent): Item | undefined {
       return {
         kind: 'failed',
         titleKey: 'inbox.integrity_failed',
-        coalesceKey: `integrity:${event.payload.table}`,
-        href: '/settings/safety',
+        bodyKey: 'inbox.integrity_review',
+        coalesceKey: INTEGRITY_KEY,
+        href: '/settings/safety?show=integrity',
       };
     case 'worktree.setup_failed':
       return ofRepo(sources, event.payload.repoId, {

@@ -58,7 +58,7 @@
     "write_failed": "Não foi possível salvar a exportação. Verifique a pasta de destino."
   },
   "folder": {
-    "forbidden": "O Koda não tem permissão para usar esta pasta.",
+    "forbidden": "O Koda não trabalha na pasta pessoal inteira, em pastas do sistema, nas pastas internas do Git nem nos próprios dados. Escolha outra pasta.",
     "untrusted": "Confie nesta pasta primeiro."
   },
   "fs": {
@@ -358,7 +358,7 @@
     "index_locked": "Outra operação do Git bloqueou este repositório. Aguarde a conclusão. Se nenhum processo do Git estiver em execução, exclua o arquivo index.lock na pasta .git.",
     "lfs_missing": "Instale o Git LFS antes de enviar esta branch.",
     "network": "O Git não conseguiu acessar o repositório remoto.",
-    "not_a_repository": "Escolha um repositório Git.",
+    "not_a_repository": "Esta pasta não tem um repositório Git que o Koda possa usar.",
     "not_pushed": "Envie esta branch antes de abrir uma pull request.",
     "nothing_staged": "Prepare pelo menos uma alteração antes de fazer o commit.",
     "path_not_changed": "Este arquivo não tem alterações na comparação selecionada.",
@@ -515,13 +515,18 @@
     "not_found": "Servidor MCP não encontrado.",
     "not_running": "Inicie o servidor e tente de novo.",
     "oauth_audience_mismatch": "A autorização se destina a outro serviço.",
+    "oauth_denied": "O acesso não foi permitido no navegador. Tente de novo para permitir.",
+    "oauth_exchange_failed": "Você permitiu o acesso, mas o provedor não o concluiu. Tente de novo.",
     "oauth_flow_not_found": "Esta tentativa de acesso não está mais disponível.",
     "oauth_issuer_mismatch": "O servidor de autorização mudou. Inicie o acesso novamente.",
-    "oauth_metadata_invalid": "Não foi possível verificar os dados de autorização.",
+    "oauth_metadata_invalid": "O Koda não conseguiu ler os dados de acesso deste provedor. Tente mais tarde.",
     "oauth_pkce_unsupported": "Este serviço não oferece a proteção necessária para entrar.",
     "oauth_ports_unavailable": "Libere uma das portas locais 47613, 47614 ou 47615 e tente de novo.",
+    "oauth_refused": "O provedor encerrou o acesso antes de liberar a conta. Tente de novo.",
+    "oauth_registration_failed": "O provedor não aceitou o Koda como app. Tente mais tarde ou conecte de outra forma.",
     "oauth_resource_mismatch": "O recurso solicitado não corresponde ao servidor.",
     "oauth_state_mismatch": "A resposta não corresponde a esta tentativa de acesso.",
+    "oauth_timed_out": "O acesso não foi concluído a tempo. Tente de novo.",
     "protocol_version_unsupported": "O servidor MCP usa uma versão incompatível do protocolo.",
     "registry_unreachable": "O catálogo MCP está indisponível.",
     "resource_too_large": "O recurso solicitado excede o limite de tamanho.",
@@ -583,6 +588,8 @@
     "sign_in_port_busy": "A porta de login está em uso. Libere a porta para concluir o login.",
     "start_timeout": "A ferramenta de linha de comando demorou para iniciar.",
     "system_login_exists": "Este computador já tem um login do sistema para este ambiente de execução.",
+    "tool_cut": "O agente terminou antes desta ferramenta.",
+    "tool_failed": "A ferramenta informou um erro.",
     "version_unsupported": "Atualize a ferramenta de linha de comando para uma versão compatível."
   },
   "terminal": {
@@ -704,7 +711,7 @@
     "rate_limited": "Tentativas demais. Aguarde um momento.",
     "relay_unreachable": "O relay não respondeu. Confira o endereço.",
     "room_not_allowed": "O relay não aceita este computador. Adicione a sala dele à lista do relay.",
-    "tailscale_unavailable": "O Tailscale não está em execução neste computador.",
+    "tailscale_unavailable": "O Tailscale ainda não funciona neste computador.",
     "tls_required": "Esta forma de acesso exige um endereço criptografado.",
     "verification_failed": "O dispositivo não confirmou que é você. Tente novamente.",
     "verification_required": "Desbloqueie o Koda neste dispositivo para continuar.",

@@ -2,8 +2,20 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import type { SecretRef } from '@koda/contracts/entities/vault';
 import type { WriteTx } from '../../db';
 import { KodaError } from '../../kernel';
-import { invalid } from './discovery';
+import { invalid, type Metadata } from './discovery';
+import type { Client } from './clients';
 import type { McpAuthorizationDeps } from './ports';
+import { secretInBody } from './protocol';
+
+/** The secret that a client shows at the token endpoint, and where. A public client has none. */
+export function clientAuth(client: Client, metadata: Metadata) {
+  return (
+    client.issued ?? {
+      secret: client.client_secret_ref,
+      post: secretInBody(metadata.token_endpoint_auth_methods_supported),
+    }
+  );
+}
 
 export function clientSecrets({ db, secrets, ids }: McpAuthorizationDeps) {
   const { store } = secrets;

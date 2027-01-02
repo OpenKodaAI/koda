@@ -2,6 +2,7 @@ import type { PermissionMode } from '@koda/contracts/entities/common';
 import type { Id } from '@koda/contracts/ids';
 import type { Principal } from '@koda/contracts/principal';
 import { KodaError } from '../../kernel';
+import { chosenMode } from '../conversations/chosen-mode';
 import type { WriteTx } from '../../db';
 import type { EngineCtx } from '../runs/context';
 import type { RunAgent } from '../runs/ports';
@@ -85,7 +86,6 @@ interface ConversationModel {
   model_id: string | null;
   provider_connection_id: string | null;
   effort: string | null;
-  permission_mode: string | null;
   external_thread_key: string | null;
 }
 
@@ -107,12 +107,9 @@ function commandFor(ctx: EngineCtx, tx: WriteTx, input: EnqueueInput) {
   };
 }
 
-function runMode(
-  plan: boolean,
-  input: EnqueueInput,
-  conv: ConversationModel | undefined,
-): PermissionMode {
-  const stored = (conv?.permission_mode ?? input.agent.permissionMode) as PermissionMode;
+function runMode(tx: WriteTx, plan: boolean, input: EnqueueInput): PermissionMode {
+  const stored =
+    chosenMode(tx.conn, input.conversationId, input.agent.id)?.mode ?? input.agent.permissionMode;
   const { instructionSource, modeCap, principal } = input.provenance;
   if (instructionSource === 'external') return stored === 'plan' ? 'plan' : 'ask';
   if (plan) return 'plan';
@@ -123,7 +120,7 @@ function runMode(
 function runSelection(ctx: EngineCtx, tx: WriteTx, input: EnqueueInput) {
   const conv = tx.conn
     .prepare(
-      'select model_id, provider_connection_id, effort, permission_mode,external_thread_key from conversations where id = ?',
+      'select model_id, provider_connection_id, effort,external_thread_key from conversations where id = ?',
     )
     .get(input.conversationId) as ConversationModel | undefined;
   // The first delivery of a thread creates its conversation, so there is no row to compare yet.
@@ -139,7 +136,7 @@ function runSelection(ctx: EngineCtx, tx: WriteTx, input: EnqueueInput) {
   const command = input.delivery
     ? { plan: false, requiresSkill: false, payload: {} }
     : commandFor(ctx, tx, input);
-  const mode = runMode(command.plan, input, conv);
+  const mode = runMode(tx, command.plan, input);
   return { conv, modelId, connectionId, command, mode };
 }
 

@@ -7,6 +7,7 @@ import {
   CORE_PORT_REQUEST_CHANNEL,
   QUIT_REQUEST_CHANNEL,
   GRANT_DROPPED_FILES_CHANNEL,
+  WINDOW_LOOK_CHANNEL,
 } from '@koda/contracts/desktop-ipc';
 import { AnswerBarrier } from './answer-flush';
 import { createBackground, type Background } from './background';
@@ -40,11 +41,13 @@ import { mainStrings, type MainStrings } from './strings';
 import { exposeTestRpc } from './test-rpc';
 import { refuseBare, startedBare } from './no-sandbox';
 import { createOnlineWatch } from './online-watch';
+import { createDesktopPermissions, type OsPermissions } from './permissions';
 import { traySurface } from './tray/electron';
 import { createTray, type Tray } from './tray/tray';
 import { desktopUpdates } from './updates/desktop';
 import { repositoryPage } from './updates/names';
 import { createMainWindow, navigateChat } from './window';
+import { applyLook } from './window-frame';
 import { recoverWindow } from './window-recovery';
 
 const devServerUrl = app.isPackaged ? undefined : process.env['ELECTRON_RENDERER_URL'];
@@ -130,7 +133,19 @@ if (bare) {
       app.quit();
     },
     leaving: () => void (quitting = true),
+    startAgain() {
+      quitting = true;
+      try {
+        // It starts the app at its new place by itself.
+        if (moving && app.moveToApplicationsFolder()) return;
+      } catch {
+        log('Koda could not be moved to the Applications folder');
+      }
+      app.relaunch();
+    },
   });
+  /** To the Applications folder, where macOS keeps a permission (`docs/spec/16-permissions.md` §4). */
+  let moving = false;
 
   // L25 §5.9–§5.12 and L18 §5.4: what the Core shows, counts and schedules on this computer.
   const desk = createDesk({
@@ -152,19 +167,22 @@ if (bare) {
 
   let tray: Tray | undefined;
   let computer: Computer | undefined;
+  let permissions: OsPermissions | undefined;
   /** The windows of the app. The sign and the panel of computer use keep nothing open. */
   const appWindows = () => BrowserWindow.getAllWindows().filter((window) => !isSurface(window));
 
+  const host = electronHost();
   const supervisor: CoreSupervisor = new CoreSupervisor({
     dataDir,
     appVersion: app.getVersion(),
     ...(buildId && BUILD_ID.test(buildId) ? { buildId } : {}),
-    host: electronHost(),
+    host,
     strings: live,
     desk: desk.handlers,
     anchorKeychain: ownKeychain(),
     tray: () => tray,
     computer: () => computer,
+    permissions: () => permissions,
     release: { 'crash.uploadStatus': reports.status, ...updates.handlers },
     onCore: reports.coreStarted,
     onSystem(client, gone) {
@@ -218,13 +236,24 @@ if (bare) {
     }
   }
 
+  /** The same question as at a quit, then the same end, and Koda starts again. */
+  async function startAgain(move: boolean): Promise<void> {
+    const ask = () => Promise.resolve(true);
+    const decision = await requestQuitDecision('quit', process.platform, supervisor, ask);
+    if (decision.kind === 'ask' && (await askQuit(live)) !== 'stop') return;
+    moving = move;
+    await drainAndQuit('restart', 15_000);
+  }
+
   const origin = devServerUrl ? new URL(devServerUrl).origin : APP_ORIGIN;
   function trusted(event: Electron.IpcMainEvent) {
     const { sender, senderFrame } = event;
+    const window = sender.isDestroyed() ? null : BrowserWindow.fromWebContents(sender);
     return (
-      !sender.isDestroyed() &&
+      !!window &&
+      // The guide for the permissions has the same origin, and it never gets a port.
+      !isSurface(window) &&
       senderFrame === sender.mainFrame &&
-      !!BrowserWindow.fromWebContents(sender) &&
       senderFrame.url.startsWith(origin + '/')
     );
   }
@@ -236,6 +265,10 @@ if (bare) {
     void handleDrop(event, paths, client, (params) =>
       supervisor.callCore('paths.grant', params, MAIN_TO_CORE_CALLS['paths.grant'].timeoutMs),
     ).catch(() => {});
+  });
+  ipcMain.on(WINDOW_LOOK_CHANNEL, (event, look: unknown) => {
+    const window = trusted(event) ? BrowserWindow.fromWebContents(event.sender) : null;
+    if (window) applyLook(window, look);
   });
   // Only one of our windows may ask; the request goes through the same gate as Cmd+Q.
   ipcMain.on(QUIT_REQUEST_CHANNEL, (event) => {
@@ -264,11 +297,24 @@ if (bare) {
       ),
     );
     if (!__KODA_TEST_HOOKS__) registerChatProtocol();
+    permissions = createDesktopPermissions({
+      strings: live,
+      microphone: host.microphone,
+      rendererDir: join(import.meta.dirname, '../renderer'),
+      devServerUrl,
+      changed: () => supervisor.report({ type: 'os.permissionsChanged' }),
+      focusKoda: startDesktop.show,
+      restart: (move) => void startAgain(move),
+      log,
+    });
     computer = createDesktopComputer({
       strings: live,
       toCore: (message, port) => supervisor.computer(message, port),
       tellCore: (by, limitMs) => supervisor.callCore('computer.stopped', { by }, limitMs),
       requestPort: (contents) => supervisor.requestPort(contents),
+      requestPermission: (kind) =>
+        permissions?.requestForComputer(kind) ??
+        Promise.resolve({ openedSettings: false, relaunchRequired: false }),
       log,
     });
     tray = createTray({

@@ -238,17 +238,25 @@ A `rounded-2xl bg-surface border` box, min 2 rows (1 on a phone), grows to 10. E
   message, it joins the members and it answers. **`/` menu**: commands (`/plan`, `/clear`,
   `/compact`, `/fork`, `/review`, `/remember`…). Both are filterable lists above the composer.
 - **Bottom row, left**: `+`, permission mode menu (Ask first · Auto-edit · Full access · Plan only;
-  the default shows only its icon, other modes show their name, full access is amber).
+  the default shows only its icon, other modes show their name, full access is amber). A chat in which
+  nobody chose a mode shows the one of its agent. When something lowers the mode, the button has a
+  warning sign in place of the arrow, and the menu begins with one line that says which mode holds now
+  and why, and with the way to change that: "Use Full access in this chat" when the agent itself has a
+  lower mode, "Open Settings" when it is the sandbox, a change outside Koda or the vault, and "Review
+  full access" when a CLI has limits that nobody accepted (R5846).
 - **Bottom row, right**: model picker — the shared `ModelSelect` (ghost, opens upward): the trigger
   shows the `ModelIcon`, the whole model name and the level of effort (what runs the model is in the list, not on the button), and at the last level of the model its drawing goes on
   behind them, also while the picker is closed (R5785); the popover has
   search, models grouped by provider (logo heading; each row: icon, name, tier, context window,
   price, check on the current one) and, under the list, the `EffortSlider` with the levels
-  of the chosen model, or "No reasoning control" for one without. Context control (ring + "58%" button with a hover state; tooltip "58% of
+  of the chosen model, or "No reasoning control" for one without. `ultra`, which Codex has above `max`,
+  has its own drawing and a line that helpers work too and use more of the plan (R5866). Context control (ring + "58%" button with a hover state; tooltip "58% of
   context used · 580K of 1M tokens — click for details"; click opens the full breakdown, see
-  below; a dashed ring when nobody reports the share), voice button (without a model that can
-  transcribe, a link to where one is connected; else click →
-  recording state with live waveform and timer, click again to stop), Send (primary circular
+  below; a dashed ring when nobody reports the share), voice button (click →
+  recording state with live waveform and timer, click again to stop; without a way to transcribe
+  the click opens a small window at the button, with "Use on this computer" and the size of the
+  download as the main action, "Use a provider" and the progress, and the recording starts when the
+  model arrived, L14 §5.5), Send (primary circular
   button; becomes **Stop** square while the agent is working).
 - Enter sends, Shift+Enter newline (or per the `sendWith` preference). While the agent works,
   Enter queues the message: the next queued message shows as one line over the composer with

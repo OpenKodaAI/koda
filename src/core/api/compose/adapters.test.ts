@@ -109,6 +109,7 @@ describe('compose adapters between M2 modules', () => {
         },
         onRefreshed: () => () => {},
       },
+      effort: { stated: () => ({ efforts: [], defaultEffort: null, effortMap: {} }) },
     });
     expect(lookup.lookup('openai', 'm', 'custom')).toEqual({
       catalogueKey: 'openai/m',

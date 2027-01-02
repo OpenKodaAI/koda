@@ -33,14 +33,15 @@ export function Avatar({ name, src, size = 'md', hue, className, style, ...props
 
   return (
     <span
-      role="img"
-      aria-label={name}
-      title={name}
+      // Nobody has a name while the profile loads, and a picture without one says nothing.
+      {...(name.trim()
+        ? { role: 'img', 'aria-label': name, title: name }
+        : { 'aria-hidden': true })}
       className={cn(
         'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold select-none',
         hue === undefined
           ? 'bg-active text-fg-secondary ring-1 ring-inset ring-line'
-          : 'bg-[oklch(0.62_0.12_var(--avatar-hue)/0.22)] text-[oklch(0.8_0.11_var(--avatar-hue))] light:bg-[oklch(0.7_0.12_var(--avatar-hue)/0.2)] light:text-[oklch(0.45_0.13_var(--avatar-hue))]',
+          : 'bg-[color-mix(in_srgb,oklch(0.62_0.12_var(--avatar-hue))_22%,var(--avatar-ground,transparent))] text-[oklch(0.8_0.11_var(--avatar-hue))] light:bg-[color-mix(in_srgb,oklch(0.7_0.12_var(--avatar-hue))_20%,var(--avatar-ground,transparent))] light:text-[oklch(0.45_0.13_var(--avatar-hue))]',
         sizes[size],
         className,
       )}

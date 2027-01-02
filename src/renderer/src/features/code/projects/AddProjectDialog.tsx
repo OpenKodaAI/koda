@@ -95,6 +95,7 @@ export function AddProjectDialog({ onClose }: { onClose: () => void }) {
             setFolder('');
           }}
         />
+        {!clone && <p className="text-sm text-fg-muted">{t('projects.any')}</p>}
         {clone && (
           <Field label={t('projects.url')} hint={t('projects.noCredentials')}>
             <Input

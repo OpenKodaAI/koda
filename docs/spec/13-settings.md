@@ -11,23 +11,24 @@ list and its own name in the bar. The app of the phone leaves out what only the 
 (`rowsAbsentOn`): Shortcuts, the start with the system, the key that sends, the question before
 closing, the workspace folder and the review of earlier settings.
 
-| Page              | Sections, one under another |
-| ----------------- | --------------------------- |
-| **General**       | Profile, General, Language  |
-| **Appearance**    | Appearance                  |
-| **Notifications** | Notifications               |
-| **Shortcuts**     | Shortcuts                   |
-| **Agents**        | Agents, Memory, Automations |
-| **Safety**        | Permissions & safety        |
-| **Computer use**  | Computer use                |
-| **Providers**     | Providers, Labs             |
-| **Integrations**  | Integrations, Git, Tasks    |
-| **Devices**       | Hosts, Remote access        |
-| **Privacy**       | Privacy & data              |
-| **About**         | About                       |
+| Page              | Sections, one under another      |
+| ----------------- | -------------------------------- |
+| **General**       | Profile, General, Language       |
+| **Appearance**    | Appearance                       |
+| **Notifications** | Notifications                    |
+| **Shortcuts**     | Shortcuts                        |
+| **Agents**        | Agents, Memory, Automations      |
+| **Safety**        | Permissions & safety             |
+| **This computer** | System permissions, Computer use |
+| **Providers**     | Providers, Voice, Labs           |
+| **Integrations**  | Integrations, Git, Tasks         |
+| **Devices**       | Hosts, Remote access             |
+| **Privacy**       | Privacy & data                   |
+| **About**         | About                            |
 
 `/settings/:section` takes the name of a section: it opens the page that has it and scrolls to it, so a
-link stays right when a section moves (`lib/settings-index.ts`).
+link stays right when a section moves (`lib/settings-index.ts`). Another page starts at its
+top.
 
 A section is a list of **setting rows** on the page, without boxes and without lines: label on the left,
 control on the right, min height 44px. A description is in
@@ -42,12 +43,13 @@ them. Numbers have − and + and take the arrow keys (R5775).
 | **Profile**              | Photo · Display name · Email. A field saves when it is left or on Enter; Escape puts back what is stored.                                                                                                                                                                                                                                                                                                                                            |
 | **General**              | Launch at login (switch) · Keep the computer awake (switch, on) · Default landing page (select) · Send messages with (Enter / mod+Enter) · Confirm before closing with running agents · Default permission mode · Workspace folder (path + Change) · Restore defaults (page header).                                                                                                                                                                 |
 | **Computer use**         | See below.                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| **Appearance**           | Theme (three preview cards: Dark, Light, System — live) · Agent activity (Compact / Normal / Verbose, 04-chat "Work rows"; also in the `⋯` menu of a conversation) · Density (Comfortable / Compact) · Interface font size (slider 12–15) · Chat width (Narrow / Comfortable / Wide) · Animate agents (switch) · Reduce motion (switch) · Usage shown as (used / remaining) · Status bar detail (compact / detailed) with a mini live preview.       |
+| **Appearance**           | Theme (three live cards) · Translucent frame (ADR 0211) · Agent activity (Compact / Normal / Verbose, 04-chat "Work rows"; also in the `⋯` menu of a conversation) · Density (Comfortable / Compact) · Interface font size (slider 12–15) · Chat width (Narrow / Comfortable / Wide) · Animate agents (switch) · Reduce motion (switch) · Usage shown as (used / remaining) · Status bar detail (compact / detailed) with a mini live preview.       |
 | **Language & region**    | Language (English / Português (Brasil) — applies immediately) · Date format · Time format (12h / 24h) · Timezone.                                                                                                                                                                                                                                                                                                                                    |
 | **Notifications**        | Needs you · Agent finished · Agent failed · Mentions, each with its icon · Sounds · Do not disturb, with its hours on a line of the day · Badge the app icon · Paired devices. One menu "Preview" in the title asks the Core for a real test notification of the kind that is picked (R5812); the window shows none of its own.                                                                                                                      |
 | **Automations**          | Limits of runs · Wake this computer to run schedules, with its OS note · Address that the internet can reach and local port · Webhooks through the relay, with its risk (works while remote access goes over a relay; Slack and WhatsApp need a tunnel) · Webhooks at other services with state, details and Remove. Address, port, relay and wake change only on the computer that runs Koda.                                                       |
 | **Shortcuts**            | Search field; grouped list (General, Navigation, Chat, Code) of action → `Kbd` keys, click to rebind (recording state: "Press keys…"), conflict warning, Reset all.                                                                                                                                                                                                                                                                                  |
 | **Providers**            | The logos of the connected providers; each opens that provider. A provider with an error has a line of its own; one that was never connected is not listed. "Manage" opens the Models page (R5811) · Retries, limit of a connection test, how often the model list is refreshed.                                                                                                                                                                     |
+| **Voice**                | Dictation: turn speech into text with (Automatic, This computer, a connected model), the way used now · Speech model of this computer: size, host, progress, cancel, remove · Language you speak · Microphone: what the system says, "Ask now" before it was asked, its page after a no · Try dictation · Read messages aloud with a model or a voice of the system (L14 §5.5). The microphone of the chat leads here.                               |
 | **Labs**                 | The CLIs of agents, each with its logo, state, logins, menu and switch · Add an ACP agent · Limits of the processes.                                                                                                                                                                                                                                                                                                                                 |
 | **Integrations**         | The logos of the connected integrations; one that needs attention has a line of its own. "Manage" opens Integrations (R5811) · MCP Apps, with its risk · Programs for MCP servers: Node.js and uv with version and place, and which copy is preferred. The account of a Git profile is in Git.                                                                                                                                                       |
 | **Remote access**        | Allow remote access, with what works now (addresses, relay, error) · Way in (this computer only, Tailscale, tunnel, local network, relay) with the fields and the risk of that way · Port · Keep this computer awake · Device lifetime · Devices with their rights, last visit and menu · Pair a device. See below.                                                                                                                                  |
@@ -69,6 +71,9 @@ Theme, language, density, reduce motion and mascot animation are wired to `usePr
 - A way in that needs an address asks for it first and is saved together with it: the Core refuses
   the one without the other. The command for a relay carries the room of this computer. A tunnel and
   a relay say who can read what.
+- Under the switch, a problem with Tailscale is one sentence with the next step, and a button when a page
+  of Tailscale solves it: get it, approve this computer, turn on HTTPS. The switch stays on, and the
+  section says that Koda looks again by itself. The state follows without a press (L24 §5.1.1, R5904).
 - **Pair a device** shows a QR code, its text and the time that is left. When a device takes the
   code, the dialog shows six digits to compare, what the device may do and for how long. Read is
   always on, chat is on at first, everything else is off. Closing the dialog ends the code.
@@ -145,23 +150,34 @@ profile says projects will have none. After removing, a toast offers Undo; "Make
 agent commits, draft pull requests. The former global "Commit author" and "Sign commits" rows are
 gone; they live in profiles.
 
+## System permissions
+
+Every permission of macOS or Windows that a feature of Koda needs, in one place: what it is for, its
+state and one button. On macOS the button leads to the question of the system or to the guide beside
+System Settings. See [16-permissions.md](./16-permissions.md).
+
 ## Computer use
 
-A section of its own (L23 §9). A paired device sees them and changes nothing.
+A section of its own (L23 §9), on the page "This computer" under the system permissions. A paired device sees them and changes nothing.
 
 - **Browser** — whether agents may use one, which one, and whether it is there. A download shows its
   progress and, when it failed, why. Then the hidden window, the times, and how long Koda keeps the
   pictures of actions.
-- **This computer** — off at start, with the badge Experimental. Each permission of the system has
-  its state (Allowed, Not working, Not allowed, Not asked yet, Blocked, Not needed) and, where the
-  person can change it, "Open system settings" and "Check again". On a Wayland desktop without a
-  portal a switch for the virtual mouse and keyboard comes with its udev rule and "Copy rule". The
-  system asks before it is stored.
+- **Control of this computer** — off at start, with the badge Experimental. On a Wayland desktop
+  without a portal a switch for the virtual mouse and keyboard comes with its udev rule and "Copy
+  rule". The system asks before it is stored.
 - **Browser profiles** — each with its browser, its size and its last use. An unknown size says so.
   Rename and Delete are for named ones, "Clear data" is for all, and both delete steps ask. While a
   session has a profile open the row says which agent, and it cannot be cleared or deleted.
 - **Saved sign-ins** — each with its sites and its last use, and never a value. "Allow on hosts" is
   off at start, its risk is beside it, and the system asks before it is stored (L23 §5.11).
+
+## General
+
+- **Default permission mode** — what it means stands under it. It is the mode of agents that are made
+  from now on. When other agents have another mode, a line says how many, and "Use it for them too"
+  gives it to them after one question. A mode that somebody chose in a chat stays (R5847). A paired
+  device sees neither the line nor the button.
 
 ## Permissions & safety
 

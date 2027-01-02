@@ -58,7 +58,7 @@
     "write_failed": "Could not save the export. Check the destination folder."
   },
   "folder": {
-    "forbidden": "Koda is not allowed to use this folder.",
+    "forbidden": "Koda does not work in the whole home folder, in system folders, in Git’s own folders or in its own data. Choose another folder.",
     "untrusted": "Trust this folder first."
   },
   "fs": {
@@ -358,7 +358,7 @@
     "index_locked": "Another Git operation holds a lock on this repository. Wait for it to finish. If no Git process is running, delete the index.lock file in the .git folder.",
     "lfs_missing": "Install Git LFS before pushing this branch.",
     "network": "Git could not reach the remote repository.",
-    "not_a_repository": "Choose a Git repository.",
+    "not_a_repository": "This folder has no Git repository that Koda can use.",
     "not_pushed": "Push this branch before opening a pull request.",
     "nothing_staged": "Stage at least one change before committing.",
     "path_not_changed": "This file has no changes in the selected comparison.",
@@ -515,13 +515,18 @@
     "not_found": "This MCP server was not found.",
     "not_running": "Start the server and try again.",
     "oauth_audience_mismatch": "The authorization is for a different service.",
+    "oauth_denied": "Access was not allowed in the browser. Try again to allow it.",
+    "oauth_exchange_failed": "You allowed access, but the provider did not complete it. Try again.",
     "oauth_flow_not_found": "This sign-in attempt is no longer available.",
     "oauth_issuer_mismatch": "The authorization server changed. Start sign-in again.",
-    "oauth_metadata_invalid": "The authorization details could not be verified.",
+    "oauth_metadata_invalid": "Koda could not read the sign-in details of this provider. Try again later.",
     "oauth_pkce_unsupported": "This service does not support the required sign-in protection.",
     "oauth_ports_unavailable": "Free one of the local ports 47613, 47614 or 47615 and try again.",
+    "oauth_refused": "The provider ended the sign-in before it gave access. Try again.",
+    "oauth_registration_failed": "The provider did not accept Koda as an app. Try again later, or connect in another way.",
     "oauth_resource_mismatch": "The requested resource does not match the server.",
     "oauth_state_mismatch": "The sign-in response did not match this attempt.",
+    "oauth_timed_out": "The sign-in was not finished in time. Try again.",
     "protocol_version_unsupported": "The MCP server uses an unsupported protocol version.",
     "registry_unreachable": "The MCP registry is unavailable.",
     "resource_too_large": "The requested resource exceeds the size limit.",
@@ -583,6 +588,8 @@
     "sign_in_port_busy": "The sign-in port is in use. Free it to finish signing in.",
     "start_timeout": "The command-line tool took too long to start.",
     "system_login_exists": "This computer already has a system login for that runtime.",
+    "tool_cut": "The agent finished before this tool did.",
+    "tool_failed": "The tool reported an error.",
     "version_unsupported": "Update the command-line tool to a supported version."
   },
   "terminal": {
@@ -704,7 +711,7 @@
     "rate_limited": "Too many attempts. Wait a moment.",
     "relay_unreachable": "The relay did not answer. Check its address.",
     "room_not_allowed": "The relay does not accept this computer. Add its room to the list of the relay.",
-    "tailscale_unavailable": "Tailscale is not running on this computer.",
+    "tailscale_unavailable": "Tailscale does not work on this computer yet.",
     "tls_required": "This way of access needs an encrypted address.",
     "verification_failed": "The device could not confirm that it is you. Try again.",
     "verification_required": "Unlock Koda on this device to continue.",

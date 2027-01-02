@@ -160,7 +160,6 @@ export const externalHandlers: WorkHandlers = {
       fail('tasks.push_not_found');
     // The demo tracker takes a value the moment it is sent.
     settle(row, chosen);
-    if (heldPushes(row).length === 0) ctx.state.inbox.settle(row, held);
     ctx.kernel.change('inbox', null);
     const change = action === 'push' && edited ? fieldChange(work, edited.field, edited.value) : {};
     followChange(ctx, row, applyChange(work, row, { ...change, touched: true }));
@@ -181,6 +180,7 @@ export const externalHandlers: WorkHandlers = {
     const row = work.row(id);
     const repo = project(ctx, row, repoId);
     if (repo.trust !== 'trusted') fail('code.untrusted');
+    if (repo.git === false) fail('git.not_a_repository');
     const agent = ctx.state.agents.find((item) => item.id === row.task.assigneeAgentId);
     const branch = branchName(row, (agent && slug(agent.name)) || 'koda');
     if (row.task.development?.branch?.name === branch) fail('git.command_failed');

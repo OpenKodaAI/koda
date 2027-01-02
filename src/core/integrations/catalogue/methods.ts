@@ -4,6 +4,7 @@ import type {
 } from '@koda/contracts/integration-catalogue';
 import type { ConnectMode, ConnectMethod } from '@koda/contracts/entities/integrations';
 import type { ConnectionCaller } from '@koda/contracts/rpc/connection-service';
+import type { MessageRef } from '@koda/contracts/errors';
 import { integrationFields, missingClient, setupOf } from '@koda/contracts/integration-fields';
 import type { IntegrationCatalogueDeps } from './ports';
 
@@ -18,12 +19,13 @@ async function unavailable(
   deps: IntegrationCatalogueDeps,
   mode: ConnectMode,
   caller: ConnectionCaller,
-) {
+): Promise<MessageRef | undefined> {
   if (!deps.ready?.has(row.id) && pathDelivery(row, auth) > (deps.delivery ?? 'm5'))
-    return 'integrations.delivery_pending';
-  if (mode.kind === 'add' && !row.multiAccount) return 'integrations.method_unavailable';
+    return { key: 'integrations.delivery_pending' };
+  if (mode.kind === 'add' && !row.multiAccount) return { key: 'integrations.method_unavailable' };
   if (auth.type === 'cli') return cliReason(auth.binary, deps, mode, caller);
-  if (missingClient(row.id, auth)) return 'integrations.registration_missing';
+  if (missingClient(row.id, auth))
+    return { key: 'integrations.registration_missing', params: { name: row.name } };
   return;
 }
 
@@ -40,7 +42,7 @@ async function cliReason(
       /* Failed login probes must leave the PAT path available. */
     }
   }
-  return 'integrations.cli_missing';
+  return { key: 'integrations.cli_missing', params: { tool: binary } };
 }
 
 export function methodsFor(
@@ -57,12 +59,10 @@ export function methodsFor(
         available: !reason,
         guideUrl: auth.guideUrl,
         fields: integrationFields(row.id, auth),
-        ...setupOf(row.id, auth),
+        ...setupOf(row, auth),
       };
-      if (reason) method.reason = { key: reason };
+      if (reason) method.reason = reason;
       else if (row.verifiedMethod === index) method.preferred = true;
-      else if (row.verifiedMethod !== undefined || row.verification !== 'verified')
-        method.reason = { key: 'integrations.unverified_notice' };
       if ('manifest' in auth && auth.manifest) method.manifest = auth.manifest;
       if ('scopes' in auth && auth.scopes) method.scopes = [...auth.scopes];
       return method;

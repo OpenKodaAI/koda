@@ -19,7 +19,7 @@
   },
   "connect": {
     "title": "Connect a model",
-    "description": "Paste a key. Koda knows whose it is.",
+    "description": "Use a subscription you have, or paste a key.",
     "keyLabel": "{{name}} API key",
     "keyHint": "Kept in your system keychain",
     "keyPlaceholder": "Paste your {{name}} key",
@@ -48,6 +48,7 @@
     "address": "Server address",
     "server": "Model server",
     "whose": "Whose key is it?",
+    "vendors": "Providers",
     "getKey": "Get a key from {{name}}"
   },
   "vault": {

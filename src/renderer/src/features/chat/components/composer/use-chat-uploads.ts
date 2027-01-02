@@ -38,7 +38,7 @@ export function useChatUploads() {
   );
   const { data: voice } = useVoiceCapabilities();
   const via = voice?.via;
-  const destination = via && voice.dictation ? via.providerId + ':' + via.model : undefined;
+  const destination = via ? via.providerId + ':' + via.model : undefined;
   const provider = via && providers.find((p) => coreEntityId('prv', p.id) === via.providerId)?.name;
   const [selected, setSelected] = useState<string[]>([]);
   // Consent applies to this recording, this chat model and this exact destination.

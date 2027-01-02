@@ -1,20 +1,25 @@
 import type { ProviderBrand } from '@/domain';
-import type { TestOutcome } from '@/features/providers';
+import { takesKey, type TestOutcome } from '@/features/providers';
 
 /** Who starts, what they think with, and off they go (L26 §5.9). */
 export const STEPS = ['team', 'connect', 'ready'] as const;
 export type StepId = (typeof STEPS)[number];
 export const LAST_STEP = STEPS.length - 1;
 
-/** Whose key the field takes, in the order of their marks. */
-export const KEY_BRANDS = [
+/** Who the team can think with, in the order of their marks: by a plan, a key or both. */
+export const VENDORS = [
   'anthropic',
   'openai',
+  'copilot',
   'google',
   'xai',
-  'openrouter',
   'mistral',
+  'kimi',
+  'qwen',
+  'minimax',
   'deepseek',
+  'openrouter',
+  'opencode',
 ] as const satisfies readonly ProviderBrand[];
 
 /** A brand, or an address that the person typed. */
@@ -74,9 +79,8 @@ export const initialOnboarding: OnboardingState = {
 /** Whether the field can be tried: a key with an owner, or an address. */
 export function canTest(state: OnboardingState): boolean {
   if (!state.provider || state.keyStatus === 'testing' || state.keyStatus === 'ok') return false;
-  if (state.provider === 'ollama' || state.provider === 'copilot') return false;
   if (state.provider === 'other') return state.baseUrl !== '';
-  return state.keyFilled;
+  return takesKey(state.provider) && state.keyFilled;
 }
 
 const clampStep = (step: number) => Math.min(LAST_STEP, Math.max(0, step));

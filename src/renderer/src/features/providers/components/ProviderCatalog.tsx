@@ -2,8 +2,11 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Reveal } from '@/design-system/motion';
 import { PageBody } from '@/design-system/primitives';
+import { useDataLayer } from '@/services';
 import { useProviderList } from '../lib/data';
 import { useLocalServers } from '../lib/use-local-servers';
+import { AddAcpAgent } from '../runtimes/AddAcpAgent';
+import { useProviders } from '../store';
 import { AvailableProvider } from './AvailableProvider';
 import { FoundHere } from './FoundHere';
 import { ProviderRow } from './ProviderRow';
@@ -13,6 +16,8 @@ import { QuickConnect } from './QuickConnect';
 export function ProviderCatalog() {
   const { t } = useTranslation('providers');
   const providers = useProviderList();
+  const here = useDataLayer().target !== 'pwa';
+  const select = useProviders((state) => state.select);
   const active = providers.filter((provider) => provider.status !== 'disconnected');
   const { servers } = useLocalServers();
   // One that was found here has its own line, which needs one press.
@@ -47,6 +52,17 @@ export function ProviderCatalog() {
                 </li>
               ))}
             </ul>
+          ) : null}
+          {here ? (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <p className="min-w-0 flex-1 basis-56 text-sm text-fg-muted">
+                {t('subscription.another')}
+              </p>
+              <AddAcpAgent
+                onChanged={() => undefined}
+                onTrusted={({ connectionId }) => select(connectionId)}
+              />
+            </div>
           ) : null}
         </div>
       </Group>

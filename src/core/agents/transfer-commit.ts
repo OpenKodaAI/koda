@@ -5,6 +5,7 @@ import { AgentNameSchema } from '@koda/contracts/entities/agent';
 import type { WriteTx } from '../db';
 import type { StagedHistory } from '../engine';
 import { KodaError, slice } from '../kernel';
+import { signNewAgents } from './covered';
 import { assertRoomForAgents, ensureOutputDir, otherAgentDirs, requireAgent } from './context';
 import { agentsRoot, pickOutputDir } from './folders';
 import { defaultPermissions, insertAgent } from './insert';
@@ -186,10 +187,9 @@ async function commitOne(t: TransferContext, reviews: Reviews, input: Commit, cl
       t.accounting.assertImportQuota(result.id);
       reviews.finish(tx, s, result.id);
       ctx.routines?.adopt(tx);
-      const value = agentOf(requireAgent(ctx, result.id), ctx.views);
       // Each descriptor closes before the next conversation can be replayed.
       if (s.histories) s.tree.recheck(s.checks);
-      return { ...result, value };
+      return result;
     });
   let result;
   try {
@@ -206,6 +206,8 @@ async function commitOne(t: TransferContext, reviews: Reviews, input: Commit, cl
     if (s.histories) await verify(s, reviews, true);
     throw error;
   }
+  await signNewAgents(ctx, [result.id]);
   ensureOutputDir(ctx, ctx.covered?.storage(result.id).outputDir ?? result.outputDir, result.id);
-  return { value: result.value, changeSeq: ctx.feed.head() };
+  const value = agentOf(requireAgent(ctx, result.id), ctx.views);
+  return { value, changeSeq: ctx.feed.head() };
 }

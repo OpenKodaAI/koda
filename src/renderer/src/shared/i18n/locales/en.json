@@ -150,6 +150,8 @@
     "none": "None",
     "minimal": "Minimal",
     "xhigh": "Extra high",
+    "ultra": "Ultra",
+    "ultra_note": "Ultra also hands parts of the work to helpers, and uses more of your plan.",
     "adjusted": "Effort set to {{to}}: {{model}} doesn't offer {{from}}."
   },
   "model": {
@@ -431,28 +433,48 @@
   },
   "inbox": {
     "decision": {
-      "tool": "{{agent}} asks to use a tool: {{title}}",
-      "fill": "{{agent}} asks to fill in a saved sign-in: {{title}}",
-      "screen": "{{agent}} asks to take control of the screen",
+      "run": "{{agent}} wants to run {{title}}",
+      "run_any": "{{agent}} wants to run a command",
+      "change": "{{agent}} wants to change {{title}}",
+      "change_any": "{{agent}} wants to change files",
+      "delete": "{{agent}} wants to delete {{title}}",
+      "delete_any": "{{agent}} wants to delete files",
+      "read": "{{agent}} wants to read {{title}}",
+      "read_any": "{{agent}} wants to read files",
+      "open": "{{agent}} wants to open {{title}}",
+      "open_any": "{{agent}} wants to use the web",
+      "send": "{{agent}} wants to send a message to {{title}}",
+      "send_any": "{{agent}} wants to send a message",
+      "tool": "{{agent}} wants to use {{title}}",
+      "tool_any": "{{agent}} wants to use a tool",
+      "fill": "{{agent}} wants to fill in a saved sign-in on {{title}}",
+      "fill_any": "{{agent}} wants to fill in a saved sign-in",
+      "screen": "{{agent}} wants to take control of the screen",
       "agents": "{{agent}} wants to add agents to your team",
       "channel": "{{agent}} wants to create a channel",
       "invite": "{{agent}} wants to add agents to a channel",
       "instructions": {
-        "write": "{{agent}} asks to change its instructions: {{title}}"
+        "write": "{{agent}} wants to change the instruction file {{title}}",
+        "write_any": "{{agent}} wants to change its instructions"
       },
-      "egress": "{{agent}} asks for network access: {{title}}",
-      "limit": "{{agent}} reached a limit: {{title}}",
-      "budget": "{{agent}} reached a budget: {{title}}",
+      "egress": "{{agent}} wants to connect to {{title}}",
+      "egress_any": "{{agent}} wants to use the network",
+      "limit": "{{agent}} reached a limit and asks to go on",
+      "budget": "{{agent}} reached a budget and asks to go on",
       "memory": {
-        "write": "{{agent}} asks to save a memory: {{title}}",
-        "delete": "{{agent}} asks to delete a memory: {{title}}"
+        "write": "{{agent}} wants to save a memory",
+        "delete": "{{agent}} wants to delete a memory"
       },
       "skill": {
-        "write": "{{agent}} asks to change a skill: {{title}}"
+        "write": "{{agent}} wants to change the skill {{title}}",
+        "write_any": "{{agent}} wants to change a skill"
       },
-      "remote_call": "A device asks to act for you: {{title}}",
-      "outcome_unknown": "{{agent}} needs you to check what happened: {{title}}"
+      "remote_call": "A device asks to act for you",
+      "outcome_unknown": "{{agent}} needs you to check what happened",
+      "many": "{{agent}} has {{count}} requests for you",
+      "many_any": "{{agent}} needs your answer"
     },
+    "decision_in": "In {{place}}",
     "approval_expired": "{{agent}}'s request expired before anyone answered",
     "computer_permission": "Koda cannot use the screen: this computer has not allowed it",
     "form": "{{agent}} is waiting for your answer",
@@ -540,7 +562,8 @@
     "storage_integrity": "Koda found a problem in its database. Restore a backup to fix it.",
     "backup_failed": "Koda could not make its daily backup",
     "import_report": "Items that the import turned off for you to check: {{count}}",
-    "integrity_failed": "Data that protects you was changed outside Koda, and Koda set it to the safe value",
+    "integrity_failed": "Safety settings were changed outside Koda",
+    "integrity_review": "Koda set them back to the safe values. Check what changed and confirm it.",
     "worktree_setup_failed": "The setup script of a worktree of {{repo}} failed",
     "worktree_cleanup": "Koda will remove an unused worktree of {{repo}}",
     "review_requested": "Your review is requested on pull request #{{number}}",
@@ -725,6 +748,7 @@
       "tool": "Tool",
       "target": "Target",
       "command": "Command",
+      "folder": "Folder",
       "url": "Address",
       "host": "Host",
       "nonAtomicHead": "Bitbucket may merge a newer commit if the branch changes.",
@@ -801,6 +825,10 @@
         "replying": "Replying in {{conversation}}",
         "thinking": "Thinking in {{conversation}}"
       }
+    },
+    "integrations": {
+      "registration_missing": "Koda has no app of its own at {{name}} yet. Use another way to connect.",
+      "cli_missing": "Install {{tool}} and run “{{tool}} auth login”. Then open this window again."
     }
   },
   "partial": {
@@ -841,11 +869,11 @@
   "integrations": {
     "revoke_manually": "Revoke or rotate the credential in the provider’s settings.",
     "account_exists": "This account was already connected. Its authorization has been updated.",
-    "unverified_notice": "This connection method has not been verified. Check the provider’s instructions before continuing.",
+    "connected_unchecked": "Access was given, but Koda could not check the account yet. Use “Check connection” in the account’s menu.",
     "postgres_tls_risk": "This setting can expose database credentials and queries. Use it only on a trusted network.",
     "host_token_risk": "The host may receive a copy of this credential. A compromised host could keep using it until you rotate or revoke it. Koda can’t revoke a GitHub OAuth App token. Revoke it in GitHub settings.",
-    "registration_missing": "This sign-in method needs an app registration.",
-    "cli_missing": "Install the required command-line tool to use this method.",
+    "registration_missing": "Koda has no app of its own at this service yet. Use another way to connect.",
+    "cli_missing": "Install the command-line tool of this service and sign in with it. Then open this window again.",
     "delivery_pending": "This connection is coming soon.",
     "vendor_auth_changed": "The provider has changed its sign-in requirements. Check the updated guide.",
     "field": "{{name}}",
@@ -917,6 +945,62 @@
       "unsupported": {
         "uinput_missing": "This system has no /dev/uinput. Load the uinput module of the kernel first.",
         "uinput_no_access": "Your account has no access to /dev/uinput. Settings → General shows the rule that gives it."
+      }
+    },
+    "mcp": {
+      "oauth_refused": {
+        "invalid_scope": "The app at the provider may not ask for a permission that Koda needs. Check its permissions and try again.",
+        "unauthorized_client": "The app at the provider does not allow this kind of sign-in. Check its type and settings.",
+        "invalid_client": "The provider did not accept the client ID or the secret. Check both in your app at the provider and try again.",
+        "invalid_redirect_uri": "The return address is not registered. Add the addresses from the guide to your app at the provider and try again.",
+        "consent_required": "An administrator has to allow this app first.",
+        "device_flow_disabled": "The app at the provider does not allow sign-in with a code. Turn on the device flow in its settings.",
+        "server_error": "The provider had a problem during the sign-in. Try again in a moment.",
+        "temporarily_unavailable": "The provider had a problem during the sign-in. Try again in a moment."
+      },
+      "oauth_registration_failed": {
+        "server_error": "The provider had a problem during the sign-in. Try again in a moment.",
+        "temporarily_unavailable": "The provider had a problem during the sign-in. Try again in a moment.",
+        "timeout": "The provider had a problem during the sign-in. Try again in a moment.",
+        "unreachable": "The provider had a problem during the sign-in. Try again in a moment."
+      },
+      "oauth_exchange_failed": {
+        "invalid_client": "The provider did not accept the client ID or the secret. Check both in your app at the provider and try again.",
+        "invalid_grant": "The provider no longer accepted the approval. Start the sign-in again.",
+        "invalid_redirect_uri": "The return address is not registered. Add the addresses from the guide to your app at the provider and try again.",
+        "unauthorized_client": "The app at the provider does not allow this kind of sign-in. Check its type and settings.",
+        "unreadable": "You allowed access, but Koda could not read the provider’s answer. Try again.",
+        "timeout": "You allowed access, but the provider did not answer after that. Try again in a moment.",
+        "unreachable": "You allowed access, but the provider did not answer after that. Try again in a moment.",
+        "server_error": "You allowed access, but the provider did not answer after that. Try again in a moment.",
+        "temporarily_unavailable": "You allowed access, but the provider did not answer after that. Try again in a moment."
+      }
+    },
+    "integrations": {
+      "connected_unchecked": {
+        "scope_missing": "Access was given, but the provider refused the first request. Check that its API is turned on and that every permission was allowed. Then use “Check connection” in the account’s menu.",
+        "timeout": "Access was given, but the provider has not answered yet. Koda tries again by itself.",
+        "unreachable": "Access was given, but the provider has not answered yet. Koda tries again by itself.",
+        "initialize_timeout": "Access was given, but the provider has not answered yet. Koda tries again by itself.",
+        "transport_unsupported": "Access was given, but Koda does not support this version of the provider’s server yet.",
+        "protocol_version_unsupported": "Access was given, but Koda does not support this version of the provider’s server yet."
+      }
+    },
+    "remote": {
+      "tailscale_unavailable": {
+        "missing": "Tailscale is not installed on this computer. Install it and sign in.",
+        "not_running": "Tailscale is installed, but it is not running. Open Tailscale.",
+        "stopped": "Tailscale is turned off. Open it and connect.",
+        "starting": "Tailscale is starting.",
+        "signed_out": "Nobody is signed in to Tailscale on this computer. Open it and sign in.",
+        "needs_approval": "Your Tailscale network has to approve this computer first. An admin of the network can do it.",
+        "outdated": "This version of Tailscale is too old. Update it.",
+        "https_disabled": "Your Tailscale network has no HTTPS certificates yet. Turn them on in Tailscale.",
+        "in_use": "Tailscale already shares something else on every port that Koda can use. Stop one of them.",
+        "funnel": "Tailscale Funnel opens this address to the whole internet, so Koda closed it. Turn Funnel off, then try again.",
+        "not_allowed": "Your user account may not change Tailscale on this computer. Use an administrator account.",
+        "no_answer": "Tailscale does not answer. Quit it and open it again.",
+        "failed": "Tailscale did not set up the address. Quit Tailscale and open it again, or update it."
       }
     }
   },

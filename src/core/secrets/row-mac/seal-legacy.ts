@@ -15,7 +15,8 @@ import { stateHash } from './state';
  * transaction. The first unlock then signs the rows as the reset case (no cap, no report).
  *
  * On macOS (bridge anchor) a Keychain item that already exists for this instance means the
- * marker was removed by someone else: nothing is sealed and the load reports a full failure.
+ * marker was removed by someone else: nothing is sealed and the load reports a full failure. The
+ * one that this step wrote itself, with its marker and the same state, is no such item (R5840).
  */
 export async function sealOnce(deps: {
   db: Db;
@@ -33,13 +34,18 @@ export async function sealOnce(deps: {
   const store = await deps.anchor();
   if (store.kind === 'bridge') {
     const read = await store.read();
-    if (read.status === 'ok') {
+    const hash = stateHash(sealedState(db.conn, deps.registry));
+    // A start that ended between the two writes of this very step goes on with the second one.
+    const begun =
+      read.status === 'ok' && read.anchor.reset === dataEpoch && read.anchor.stateHash === hash;
+    if (read.status === 'ok' && !begun) {
       deps.logger.warn('seal marker missing while an anchor exists: not sealed');
       return false;
     }
-    const hash = stateHash(sealedState(db.conn, deps.registry));
-    deps.faults.hit('seal.beforeAnchor');
-    await store.writeAsync({ v: 1, epoch: 0, stateHash: hash, reset: dataEpoch });
+    if (!begun) {
+      deps.faults.hit('seal.beforeAnchor');
+      await store.writeAsync({ v: 1, epoch: 0, stateHash: hash, reset: dataEpoch });
+    }
   }
   db.write((tx) => {
     if (store.kind === 'meta') deps.faults.hit('seal.beforeAnchor');

@@ -218,6 +218,21 @@ export const GuardrailsStateSchema = z.object({
   }),
 });
 
+/** What can lower the mode that somebody chose (L09 §5.1). */
+export const ModeCapSchema = z.enum([
+  'unattended',
+  'device',
+  'external',
+  'delegation',
+  'origin',
+  'agent_verified',
+  'runtime',
+  'unsandboxed',
+  'review_pending',
+  'anchor_unconfirmed',
+  'vault_locked',
+]);
+
 /** `guardrails.enforcement` (L09 §3.1, L05 §5.9, §5.15). */
 export const EnforcementViewSchema = z.object({
   agentId: idSchema('agt'),
@@ -235,6 +250,14 @@ export const EnforcementViewSchema = z.object({
     ackRequired: z.boolean(),
     unenforced: z.array(EnforcementRowSchema).max(13),
   }),
+  /** With a session: the mode of its chat, the one that its next run has, and what lowered it. */
+  mode: z
+    .object({
+      chosen: PermissionModeSchema,
+      effective: PermissionModeSchema,
+      caps: z.array(ModeCapSchema).max(11),
+    })
+    .optional(),
 });
 
 /** `guardrails.explain` (dry run of `decide`; L09 §3.1). */
@@ -267,6 +290,7 @@ export const DecisionAuditRowSchema = z.object({
 
 export type EffectiveMode = z.infer<typeof EffectiveModeSchema>;
 export type TaintState = z.infer<typeof TaintStateSchema>;
+export type ModeCap = z.infer<typeof ModeCapSchema>;
 export type ReasonCode = z.infer<typeof ReasonCodeSchema>;
 export type RuleMatcher = z.infer<typeof RuleMatcherSchema>;
 export type GuardrailRule = z.infer<typeof GuardrailRuleSchema>;

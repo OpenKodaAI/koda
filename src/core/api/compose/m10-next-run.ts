@@ -18,7 +18,7 @@ export function nextRunRow({ conn }: Pick<Db, 'conn'>, agentColumns: string) {
        iif(t.payload_is_request = 1, 'external', 'owner') as instruction_source,
        null as run_mode, t.origin_mode_cap as mode_cap,
        iif(t.origin_mode_cap is null, null, 'origin') as mode_cap_from, null as runtime,
-       null as host_id, null as automation_id, null as instruction, null as conversation_mode,
+       null as host_id, null as automation_id, null as instruction,
        null as worktree_id, ${agentColumns}
        from automations t, agents a where t.id = @automationId and a.id = @agentId`,
   );

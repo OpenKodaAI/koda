@@ -1,11 +1,15 @@
 import type { CreateSessionOptions, ResumeSessionOptions } from '@microsoft/copilot-sdk';
 import * as z from 'zod';
 import { KodaError } from '../../kernel';
-import { helper } from './config';
+import { helper, PATIENCE_SECONDS } from './config';
 import { decode, signedOut } from './events';
 import { lines } from './lines';
 import type { Channel, Protocol } from './protocol';
+import { callIdOf } from './tool-view';
 import { record } from './usage';
+
+/** What the model reads. "No user is available" was not true, and it told the person so. */
+const REFUSED = 'The person, or a rule they set in Koda, said no.';
 
 async function endpoint(c: Channel) {
   const output = lines(c.proc.output);
@@ -38,7 +42,11 @@ function settings(c: Channel, idle: () => void): CreateSessionOptions & ResumeSe
       ? { inference: { reasoningEffort: s.model.effort } }
       : {}),
     systemMessage: { mode: 'append', content: s.instructions },
-    mcp: { servers: bridge ? { koda: { ...bridge, type: 'stdio', tools: ['*'] } } : {} },
+    mcp: {
+      servers: bridge
+        ? { koda: { ...bridge, type: 'stdio', tools: ['*'], timeout: PATIENCE_SECONDS * 1000 } }
+        : {},
+    },
     ...(c.oneShot ? { tools: { availableTools: [] } } : {}),
     interaction: {
       async onUserInputRequest(request, invocation) {
@@ -54,10 +62,10 @@ function settings(c: Channel, idle: () => void): CreateSessionOptions & ResumeSe
       async onRequest(request, invocation) {
         const raw = record.parse(request);
         const name = z.string().parse(raw.kind);
-        const id = z.string().parse(raw.toolCallId ?? invocation.requestId ?? c.deps.uuid());
+        const id = callIdOf(raw.toolCallId ?? invocation.requestId ?? c.deps.uuid());
         if (!c.oneShot && invocation.sessionId === c.id && (await c.permit(id, name, request)))
           return { kind: 'approve-once' };
-        return { kind: 'user-not-available' };
+        return { kind: 'reject', feedback: REFUSED };
       },
     },
     events: {
@@ -72,8 +80,10 @@ function settings(c: Channel, idle: () => void): CreateSessionOptions & ResumeSe
           ) {
             c.emit(signedOut());
             c.complete('error');
-          } else if (event.type === 'session.error') c.fail();
-          else if (event.type === 'assistant.usage') c.report(event.data);
+          } else if (event.type === 'session.error') {
+            // The error of a helper is its own. The agent that started it goes on.
+            if (!event.agentId) c.fail();
+          } else if (event.type === 'assistant.usage') c.report(event.data);
           else for (const e of decode('copilot', event)) c.emit(e);
         } catch {
           c.fail();

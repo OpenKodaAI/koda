@@ -8,6 +8,7 @@ describe('readPasted', () => {
     ['sk-proj-abcdefgh', 'openai'],
     ['AIzaSyabcdefgh', 'google'],
     ['xai-abcdefgh', 'xai'],
+    ['sk-cp-abcdefgh', 'minimax'],
   ])('knows whose key %s is', (text, brand) => {
     expect(readPasted(text)).toEqual({ kind: 'key', text, brand });
   });

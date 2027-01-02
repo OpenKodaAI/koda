@@ -2,7 +2,7 @@ import { KodaError } from '../kernel';
 import type { WriteTx } from '../db';
 import type { InboxContext } from './context';
 import { NewInboxItemSchema, type NewInboxItem } from './item-input';
-import { AWAKE } from './rows';
+import { AWAKE, LIVE } from './rows';
 
 /** The producers' write (`InboxWriter.add`), with coalescing (L25 §5.5). */
 
@@ -30,17 +30,23 @@ const CONTENT = [
   'at',
 ] as const;
 
-const INSERT = `insert into inbox_items (id, coalesce_key, created_at, ${CONTENT.join(', ')})
-  values (@id, @coalesce_key, @created_at, ${CONTENT.map((column) => `@${column}`).join(', ')})`;
+const INSERT = `insert into inbox_items (id, coalesce_key, count, created_at, ${CONTENT.join(', ')})
+  values (@id, @coalesce_key, coalesce(@count, 1), @created_at,
+    ${CONTENT.map((column) => `@${column}`).join(', ')})`;
 
-const JOIN = `update inbox_items set count = count + 1,
+const JOIN = `update inbox_items set count = coalesce(@count, count + 1),
   ${CONTENT.map((column) => `${column} = @${column}`).join(', ')} where id = @id`;
+
+/** The read items of a subject that has news: the new item says what there is to say (L25 §5.5). */
+const OLDER = `update inbox_items set settled_at = @now
+  where coalesce_key = @key and read_at is not null and settled_at is null`;
 
 function contentOf(
   item: NewInboxItem,
   at: number,
-): Record<(typeof CONTENT)[number], string | number | null> {
+): Record<(typeof CONTENT)[number] | 'count', string | number | null> {
   return {
+    count: item.count ?? null,
     kind: item.kind,
     variant: item.variant ?? null,
     title_key: item.titleKey,
@@ -85,16 +91,20 @@ function twinOf(tx: WriteTx, item: NewInboxItem, now: number): string | undefine
     string | undefined;
 }
 
+function parse(input: NewInboxItem): NewInboxItem {
+  const parsed = NewInboxItemSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new KodaError('core.internal', { detail: 'invalid inbox item' });
+  }
+  return parsed.data;
+}
+
 export function addItem(
   ctx: InboxContext,
   input: NewInboxItem,
   tx: WriteTx | undefined,
 ): { id: string; coalesced: boolean } {
-  const parsed = NewInboxItemSchema.safeParse(input);
-  if (!parsed.success) {
-    throw new KodaError('core.internal', { detail: 'invalid inbox item' });
-  }
-  const item = parsed.data;
+  const item = parse(input);
   const now = ctx.clock.now();
   const content = contentOf(item, item.at ?? now);
   return ctx.inTx(tx, (inner) => {
@@ -106,6 +116,7 @@ export function addItem(
       return { id: twin, coalesced: true };
     }
     const id = ctx.ids.next('inb');
+    if (item.coalesceKey) inner.conn.prepare(OLDER).run({ now, key: item.coalesceKey });
     inner.conn
       .prepare(INSERT)
       .run({ ...content, id, coalesce_key: item.coalesceKey ?? null, created_at: now });
@@ -114,4 +125,34 @@ export function addItem(
     inner.afterCommit(() => ctx.bus.emit('inbox.item_created', { itemId: id, kind: item.kind }));
     return { id, coalesced: false };
   });
+}
+
+/** What a restated item takes over. Its time stays: nothing new happened. */
+const RESTATED = CONTENT.filter((column) => column !== 'at' && column !== 'event_seq');
+const RESTATE = `update inbox_items set count = coalesce(@count, count),
+  ${RESTATED.map((column) => `${column} = @${column}`).join(', ')}
+  where id = @id and not (count is coalesce(@count, count)
+    and ${RESTATED.map((column) => `${column} is @${column}`).join(' and ')})`;
+
+/**
+ * Writes the open item of a subject again, when there is less to say than before: it is no news, so
+ * nothing is announced (L25 §5.5). Undefined: no item is open.
+ */
+export function restateItem(
+  ctx: InboxContext,
+  input: NewInboxItem & { coalesceKey: string },
+  tx: WriteTx,
+): string | undefined {
+  const item = parse(input);
+  const id = tx.conn
+    .prepare(
+      `select id from inbox_items where coalesce_key = ? and read_at is null and ${LIVE}
+       order by at desc limit 1`,
+    )
+    .pluck()
+    .get(input.coalesceKey) as string | undefined;
+  if (id === undefined) return undefined;
+  const { at: _, ...content } = contentOf(item, 0);
+  if (tx.conn.prepare(RESTATE).run({ ...content, id }).changes > 0) ctx.changed(tx, [id]);
+  return id;
 }

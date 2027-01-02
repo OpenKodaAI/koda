@@ -49,6 +49,12 @@ export function mediaPolicy(d: MediaPolicyDeps) {
     return !!connection && supportsModelMedia(connection.brand, kind);
   }
 
+  /** A model that its vendor ends soon is taken only when there is no other. */
+  function first(all: readonly ModelInfo[], kind: 'speech' | 'transcription') {
+    const found = all.filter((m) => specialist(m, kind));
+    return (found.find((m) => !m.profile.deprecated) ?? found[0])?.id;
+  }
+
   function paths(agentId?: string) {
     const id = agentId && d.activeModel(agentId);
     const model = id ? directory.model(id) : undefined;
@@ -56,9 +62,16 @@ export function mediaPolicy(d: MediaPolicyDeps) {
     const transcription =
       ready(model) && model.profile.kind === 'chat' && model.profile.input.includes('audio')
         ? model.id
-        : all.find((m) => specialist(m, 'transcription'))?.id;
-    const speech = all.find((m) => specialist(m, 'speech'))?.id;
+        : first(all, 'transcription');
+    const speech = first(all, 'speech');
     return { ...(transcription ? { transcription } : {}), ...(speech ? { speech } : {}) };
+  }
+
+  function transcribers() {
+    return directory
+      .models()
+      .filter((m) => specialist(m, 'transcription'))
+      .map((m) => m.id);
   }
 
   function denial(
@@ -112,7 +125,11 @@ export function mediaPolicy(d: MediaPolicyDeps) {
     purpose: 'transcription' | 'speech',
   ) {
     const { modelId, agentId, conversationId } = req;
-    if (paths(agentId)[purpose] !== modelId) throw new KodaError('voice.unavailable');
+    // The one of the agent, or the one that a person chose for dictation (L14 §5.5).
+    const may =
+      paths(agentId)[purpose] === modelId ||
+      (purpose === 'transcription' && transcribers().includes(modelId));
+    if (!may) throw new KodaError('voice.unavailable');
     const attribution = {
       ...(agentId ? { agentId: agent.parse(agentId) } : {}),
       ...(conversationId ? { conversationId } : {}),
@@ -141,6 +158,7 @@ export function mediaPolicy(d: MediaPolicyDeps) {
 
   const voice: VoiceProvider = {
     paths,
+    transcribers,
     isReachable: (from, to, id) => d.policy.isReachable(from, to, id),
     transcribe,
     async speak(input) {

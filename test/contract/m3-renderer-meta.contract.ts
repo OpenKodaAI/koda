@@ -172,15 +172,18 @@ describe('M3 shapes on the mock Core (L28 §5.4, L30 §5.2)', () => {
       decision: 'ask',
       approvalId: approval.id,
     });
+    // The requests of one agent in one conversation are one item (L25 §5.5).
     const item = (await client.inbox.list({ filter: 'needs-you' })).items.find(
-      (row) => row.approvalId === approval.id,
+      (row) => row.kind === 'decision' && row.href.startsWith(`/chat/${conversationId}`),
     );
     if (!item) throw new Error('the pending approval has an inbox item');
     const { count } = await client.needsYou.count({});
     const newest = async () => (await client.inbox.latest({}))[0];
     await client.inbox.markRead({ ids: [item.id], read: true });
     await client.inbox.markAllRead({ filter: 'all' });
-    expect((await client.inbox.counts({})).needsYou).toBe(count);
+    // The tab counts the rows that it lists (L25 §5.7).
+    const unread = (await client.inbox.list({ filter: 'needs-you', showRead: false })).items;
+    expect((await client.inbox.counts({})).needsYou).toBe(unread.length);
     const finished = (await client.inbox.list({ filter: 'finished' })).items;
     expect(finished.every((row) => row.read)).toBe(true);
     await client.inbox.snooze({ id: item.id });

@@ -342,6 +342,8 @@ describe('run driver (L06 §5 with L05 §5.2)', () => {
       settled: async () => {},
       network: () => undefined,
       drain: async () => {},
+      holds: () => false,
+      alone: async (_tree, task) => task(),
       restore: async () => {
         throw new Error('unexpected restore');
       },

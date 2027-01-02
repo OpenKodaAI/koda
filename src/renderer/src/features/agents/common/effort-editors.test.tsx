@@ -108,7 +108,7 @@ describe('ModelSection (agent editor) effort control', () => {
   it("shows exactly the model's levels and none for a model without reasoning control", async () => {
     const store = show({ ...nova, modelId: 'claude-opus-5-5', effort: 'medium' });
     await flush();
-    expectLevels(6, 'medium');
+    expectLevels(5, 'medium');
     act(() => store.getState().set('modelId', 'qwen3-coder:32b'));
     await flush();
     expect(slider()).toBeNull();
@@ -155,7 +155,7 @@ describe('MoreSettings (create agent) effort control', () => {
     wrap(<Harnessed initial={form('claude-opus-5-5', 'low')} />);
     await flush();
     await openModel();
-    expectLevels(6, 'low');
+    expectLevels(5, 'low');
     await pick('qwen3-coder:32b');
     expect(slider()).toBeNull();
     expect(screen.getByText('providers:no_reasoning_control')).toBeInTheDocument();
@@ -177,7 +177,7 @@ describe('HomeSettingsTab (agent home) effort control', () => {
       <HomeSettingsTab agent={{ ...nova, modelId: 'claude-opus-5-5', effort: 'high' }} />,
     );
     await flush();
-    expectLevels(6, 'high');
+    expectLevels(5, 'high');
     unmount();
     wrap(<HomeSettingsTab agent={{ ...nova, modelId: 'qwen3-coder:32b', effort: 'high' }} />);
     await flush();

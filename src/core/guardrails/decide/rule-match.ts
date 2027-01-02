@@ -1,4 +1,4 @@
-import { expandedCommands } from '../argv/types';
+import { expandedCommands, type CommandLine } from '../argv/types';
 import { inAny, insideGit, isDenylisted } from '../paths/scope';
 import {
   commandMatches,
@@ -35,7 +35,9 @@ function matchesAny(rule: CompiledRule, call: CallFacts, a: Analysis, ctx: Polic
       const line = a.line;
       if (!line) return false;
       if (line.opaque && opaqueLineMentions(m.program, line.words, line.target)) return true;
-      return expandedCommands(line).some((c) => commandMatches(m, c, line.target, rule.effect));
+      return [line, ...(a.outer ? [a.outer] : [])].some((one) =>
+        expandedCommands(one).some((c) => commandMatches(m, c, one.target, rule.effect)),
+      );
     }
     case 'literal_path':
     case 'path':
@@ -73,8 +75,8 @@ function lineAllowed(
   rules: readonly CompiledRule[],
   a: Analysis,
   ctx: PolicyContext,
+  line: CommandLine | null = a.line,
 ): CompiledRule | null {
-  const line = a.line;
   if (!line || line.commands.length === 0) return null;
   if (line.opaque) {
     // Only an exact full-argv rule matches a lone command-string wrapper (§5.7.1).
@@ -129,6 +131,11 @@ export function matchingAllowRule(
       !(r.ofAutomation && r.matcher.kind === 'recipient'),
   );
   if (rules.length === 0) return null;
+  // A rule may name the whole line with its shell, as "Always allow" stored it before R5843.
+  if (a.outer) {
+    const whole = lineAllowed(rules, a, ctx, a.outer);
+    if (whole) return whole;
+  }
   if (a.line) return lineAllowed(rules, a, ctx);
   const byTool = rules.find((r) => r.matcher.kind === 'tool' && r.toolName === call.toolName);
   if (byTool) return byTool;

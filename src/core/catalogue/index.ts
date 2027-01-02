@@ -3,6 +3,7 @@ export { createCatalogue, type CatalogueDeps, type CatalogueModule } from './ser
 export type { CatalogueApi, ProfileResult } from './facade';
 export { modelView, capabilitiesOf, type ModelViewInput } from './views';
 export { resolveEffort, providerOptionsOf } from './effort';
+export { statedEffort } from './stated';
 export { tierByPrice } from './merge';
 export { createPriceRuleStore, type PriceRuleStore } from './price-rules';
 export type { BundledPlan } from './plans';

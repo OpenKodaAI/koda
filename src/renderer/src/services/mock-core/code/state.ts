@@ -34,6 +34,8 @@ export type Review = {
   setup: string[];
   archive: string[];
   approved: Set<'setup' | 'archive'>;
+  /** The repositories directly in a folder without Git. */
+  contains: string[];
 };
 export type ProfileUndo = {
   token: string;

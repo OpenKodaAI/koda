@@ -40,9 +40,19 @@ export function createFrameWait(k: Kernel, deps: FrameWaitDeps, closing: AbortSi
     .prepare(
       `select r.status from runs r join conversations c
     on c.id=r.conversation_id and c.lead_agent_id=r.agent_id
-    where r.id=? and r.session_id=? and r.runtime='native' and r.host_id is null`,
+    where r.id=? and r.session_id=? and r.host_id is null`,
     )
     .pluck();
+  const external = k.db.conn.prepare("select runtime!='native' from runs where id=?").pluck();
+  /** Several calls of one CLI turn can wait at once, each for an answer of its own (R5859). */
+  const waits = (i: Input) => {
+    const now = status(i);
+    return (
+      now === 'waiting_input' ||
+      now === 'paused' ||
+      (now === 'waiting_approval' && external.get(i.runId) === 1)
+    );
+  };
   const remaining = k.db.conn.prepare(
     "select 1 from mcp_elicitations where run_id=? and state='pending' limit 1",
   );
@@ -111,7 +121,8 @@ export function createFrameWait(k: Kernel, deps: FrameWaitDeps, closing: AbortSi
       if (status(i) === 'running') {
         engine.transitions.apply(runId, 'input_requested', 'system', {}, tx);
         tx.afterCommit(() => limits.leaveRunning(runId));
-      } else if (status(i) !== 'waiting_input') throw new KodaError('mcp.elicitation_expired');
+      } else if (!waits(i) || status(i) === 'paused')
+        throw new KodaError('mcp.elicitation_expired');
       engine.log.append(tx, sessionId, {
         type: 'input.requested',
         principal: 'system',
@@ -153,7 +164,7 @@ export function createFrameWait(k: Kernel, deps: FrameWaitDeps, closing: AbortSi
       }
       if (!remaining.get(runId)) {
         const before = status(i);
-        if (before === 'waiting_input' || before === 'paused') {
+        if (waits(i)) {
           engine.transitions.apply(
             runId,
             expired && before === 'waiting_input' ? 'input_expired' : 'answered',
@@ -172,8 +183,7 @@ export function createFrameWait(k: Kernel, deps: FrameWaitDeps, closing: AbortSi
     const published = publish(i);
     const check = () =>
       k.db.whenIdle(() => {
-        if (!i.signal.aborted && status(i) !== 'waiting_input' && status(i) !== 'paused')
-          i.cancel();
+        if (!i.signal.aborted && !waits(i)) i.cancel();
       });
     const off = k.bus.on('feed.appended', check);
     const end = () => {

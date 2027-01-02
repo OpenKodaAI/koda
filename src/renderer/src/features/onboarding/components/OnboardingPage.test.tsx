@@ -251,6 +251,34 @@ describe('onboarding "Connect a model" outcomes (L26 §5.9)', () => {
     expect(screen.getByText('connect.ollama_not_running')).toBeInTheDocument();
   });
 
+  it('L26 AC 18: a vendor with a plan and a key shows its plan first, and the key after it', async () => {
+    start('live=off&seed=empty');
+    await toConnectStep();
+    await flush();
+    // What is here is offered by itself. A program that is not waits until it is asked for.
+    expect(screen.getByRole('button', { name: /^runtime\.name\.claude-cli/ })).toBeEnabled();
+    expect(screen.queryByText('runtime.name.kimi')).not.toBeInTheDocument();
+    await user().click(screen.getByRole('button', { name: 'Kimi' }));
+    await flush();
+    const plan = screen.getByRole('button', { name: /^runtime\.name\.kimi/ });
+    expect(plan).toHaveTextContent('subscription.state.missing');
+    expect(plan).toHaveTextContent('subscription.action.missing');
+    const key = screen.getByPlaceholderText('connect.keyPlaceholder');
+    expect(plan.compareDocumentPosition(key)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(key).toBeVisible();
+
+    // One that has no key for other programs asks for none.
+    await user().click(screen.getByRole('button', { name: 'Qwen' }));
+    await flush();
+    expect(screen.getByRole('button', { name: /^runtime\.name\.qwen/ })).toBeEnabled();
+    expect(screen.queryByText('runtime.name.kimi')).not.toBeInTheDocument();
+    expect(screen.getByPlaceholderText('connect.keyPlaceholder')).not.toBeVisible();
+
+    await user().click(screen.getByRole('button', { name: /\.qwen/ }));
+    await flush();
+    expect(harness.callsTo('runtimes.openInstaller')).toMatchObject([{ input: { kind: 'qwen' } }]);
+  });
+
   it('L26 AC 10: no answer (timeout) shows a connection error with Retry', async () => {
     const key = 'sk-ant-timeout-CANARY0123456789';
     await testKey(key);

@@ -34,7 +34,7 @@ export function enterBridgeTurn(
     signal,
     active,
     remember(id) {
-      if (ids.has(id) || ids.size >= 4096) throw blocked();
+      if (!ids.has(id) && ids.size >= 4096) throw blocked();
       ids.add(id);
     },
   };
@@ -86,10 +86,10 @@ export function enterBridgeTurn(
     callbacks,
     revoke,
     active: () => !signal.aborted && active(),
-    async finished(id: string, ok: boolean) {
+    async finished(id: string, ok: boolean, message?: string) {
       if (!active()) throw blocked();
-      if (ok) await mediation.finished(start, turn, id);
-      actions.finished(id, ok);
+      await mediation.finished(start, turn, id, ok);
+      actions.finished(id, ok, message);
     },
     async close() {
       off();

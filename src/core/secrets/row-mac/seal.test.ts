@@ -310,6 +310,30 @@ describe('sealing step (L03 §5.14)', () => {
     ]);
   });
 
+  it('R5840: on macOS a first start that ends after the Keychain write goes on at the next one', async () => {
+    const inner = fakeAnchor();
+    let ended = false;
+    const anchor: FakeAnchorLike = {
+      read: () => inner.read(),
+      async write(value) {
+        const written = await inner.write(value);
+        if (ended) return written;
+        ended = true;
+        throw new Error('the Core ended here');
+      },
+      delete: () => inner.delete(),
+    };
+    const bridge = anchorBridge(anchor);
+    s = await settle(boot(t, { platform: 'darwin', bridge }));
+    expect(count(`select count(*) from kernel_meta where key = '${SEAL_MARKER_KEY}'`)).toBe(0);
+    s.close();
+    s = await settle(boot(t, { platform: 'darwin', bridge }));
+    await settle(setUp(s));
+    expect(count(`select count(*) from kernel_meta where key = '${SEAL_MARKER_KEY}'`)).toBe(1);
+    expect(eventsNamed(t.db, 'row_mac.invalid')).toEqual([]);
+    expect(s.rowMac.reader.capAtAsk()).toBe(false);
+  });
+
   it('L03 §5.2: vault.reset seals the covered rows (allow rules gone, ask rules kept) and its first load reports nothing', async () => {
     s = await boot(t, { keyWrapper: testKeyWrapper() });
     await setUp(s);

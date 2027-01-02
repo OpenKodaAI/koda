@@ -47,7 +47,10 @@ for (const leg of LEGS) {
       if (!item || !approvalId) throw new Error('expected a decision');
       expect(item).toMatchObject({
         kind: 'decision',
-        title: { key: 'inbox.decision.tool', params: { agent: 'Inbox bot' } },
+        title: {
+          key: 'inbox.decision.change',
+          params: { agent: 'Inbox bot', title: 'notes.md' },
+        },
         agentId: work.agent.id,
         approvalId,
         read: false,
@@ -69,10 +72,8 @@ for (const leg of LEGS) {
       expect(await find()).toMatchObject({ read: false });
 
       await client().approvals.answer({ approvalId, answer: 'allow-once' });
-      await expect.poll(find, wait).toMatchObject({
-        read: true,
-        decision: { approvalId, resolvedOptionId: 'allow-once' },
-      });
+      // The decision is in the chat and the audit; the inbox has only what waits (ADR 0213).
+      await expect.poll(find, wait).toBeUndefined();
       expect((await list('needs-you')).map((row) => row.id)).not.toContain(item.id);
       // The next script is for the next run.
       await expect.poll(() => state(runId), wait).toBe('completed');
@@ -125,6 +126,17 @@ for (const leg of LEGS) {
       await expect(client().inbox.snooze({ id: UNKNOWN })).rejects.toMatchObject({
         code: 'rpc.not_found',
       });
+    });
+
+    it('L25 §3.2: Clear takes the read items away and leaves what is unread', async () => {
+      const rows = await list();
+      const [first] = rows.filter((row) => row.kind !== 'decision');
+      if (!first) throw new Error('expected an item to read');
+      await client().inbox.markRead({ ids: [first.id], read: true });
+      const unread = await client().inbox.counts({});
+      await client().inbox.clear({ filter: 'all' });
+      expect((await list()).every((row) => !row.read)).toBe(true);
+      expect(await client().inbox.counts({})).toEqual(unread);
     });
   });
 }

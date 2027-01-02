@@ -80,7 +80,7 @@ describe('mock providers.* (L04 §3)', () => {
     expect(openai?.credentials[0]).toMatchObject({ label: 'Work key', masked: 'sk-proj-…9c1e' });
     const models = await client.providers.models({ kind: 'chat' });
     const opus = models.find((m) => m.id === seededModelId('anthropic', 'claude-opus-5-5'));
-    expect(opus?.efforts).toEqual(['none', 'low', 'medium', 'high', 'xhigh', 'max']);
+    expect(opus?.efforts).toEqual(['low', 'medium', 'high', 'xhigh', 'max']);
     const routed = models.find((m) => m.slug === 'deepseek/deepseek-v4');
     expect([routed?.inputPricePerMTok, routed?.outputPricePerMTok]).toEqual([null, null]);
     const local = models.find((m) => m.slug === 'qwen3-coder:32b');
@@ -177,11 +177,11 @@ describe('mock providers.* (L04 §3)', () => {
     expect(again.value).toEqual({ added: 0, removed: 0, updated: 0 });
   });
 
-  it('L04 AC 25: Google refuses direct subscription credentials', async () => {
+  it('L04 AC 25: a brand without a program of its vendor refuses a subscription', async () => {
     const { client } = core();
     await expect(
       client.providers.addCredential({
-        connectionId: seededConnectionId('google'),
+        connectionId: seededConnectionId('deepseek'),
         kind: 'cli',
         label: 'Login',
       }),
@@ -212,6 +212,8 @@ describe('mock providers.* (L04 §3)', () => {
     expect(roundEffort('minimal', ['none', 'low'])).toBe('low');
     expect(roundEffort('medium', [])).toBeNull();
     expect(roundEffort('xhigh', ['high', 'max'])).toBe('high');
+    expect(roundEffort('max', ['low', 'ultra'])).toBe('low');
+    expect(roundEffort('ultra', ['low', 'max'])).toBe('max');
   });
 
   it('L04 AC 7: a model without max rounds the saved level and reports adjusted', async () => {

@@ -26,6 +26,7 @@ export function createInboxConsumers(deps: InboxConsumerDeps): InboxConsumers {
 
   function rebuild(tx: WriteTx): void {
     const had = countRows(tx);
+    producers.rebuild(tx);
     projection.rebuild(tx);
     if (had > 0 || countRows(tx) > 0) announce(tx);
   }

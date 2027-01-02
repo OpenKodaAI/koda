@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { createMockCore, fixtureId } from '..';
 import { fileUpload, installCrypto } from './test-files';
 installCrypto();
@@ -208,5 +208,53 @@ it('R501: media ingestion follows the same agent route and rechecks its availabi
   });
   await knowledge.setMediaReading({ id, transcribeMedia: false });
   expect((await knowledge.get({ id })).transcribeMedia).toBe(false);
+  core.dispose();
+});
+
+it('L14 §5.5.1: dictates on this computer once its model arrived, and keeps the choice of a person', async () => {
+  const core = fixture();
+  const { voice, settings } = core.client;
+  const { speech } = core.state.voice;
+  const local = async () => (await voice.setup({})).local;
+  expect(await local()).toMatchObject({ state: 'absent', received: 0 });
+  speech.fails = 'network';
+  await voice.downloadModel({});
+  await vi.waitFor(async () =>
+    expect(await local()).toMatchObject({ state: 'failed', problem: 'network' }),
+  );
+  await voice.removeModel({});
+  speech.state = 'ready';
+  expect(await voice.capabilities({})).toMatchObject({
+    dictation: true,
+    route: { kind: 'local' },
+    speech: false,
+  });
+  const template = core.state.providers.models.find(
+    (m) =>
+      m.enabled &&
+      m.available &&
+      m.profile.runtime === 'native' &&
+      core.state.providers.connections.some(
+        (c) => c.id === m.connectionId && core.state.providers.status(c) === 'connected',
+      ),
+  )!;
+  const id: typeof template.id = `${template.connectionId}:hears`;
+  core.state.providers.models.push({
+    ...template,
+    id,
+    profile: { ...template.profile, kind: 'transcription', slug: 'hears' },
+  });
+  expect(await voice.setup({})).toMatchObject({ route: { kind: 'local' }, models: [id] });
+  await settings.set({ key: 'voice.dictationWith', value: id });
+  expect((await voice.setup({})).route).toMatchObject({ kind: 'provider', model: 'hears' });
+  core.dispose();
+});
+it('L14 §5.5.2: answers for the microphone of the system', async () => {
+  const core = fixture();
+  const { voice } = core.client;
+  core.state.voice.speech.microphone = 'not-determined';
+  core.state.voice.speech.answer = 'denied';
+  expect((await voice.allowMicrophone({ action: 'ask' })).value.state).toBe('denied');
+  expect(await voice.microphone({})).toEqual({ state: 'denied' });
   core.dispose();
 });

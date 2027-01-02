@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { BrandIcon } from '@/design-system/brands';
 import { Field, SearchInput, Select } from '@/design-system/primitives';
 import { useIntegrationViews } from '@/services/integrations';
-import { useProjects } from '@/services/code';
+import { hasGit, useProjects } from '@/services/code';
 import { ForgeIssues } from './ForgeIssues';
 import { TrackerIssues } from './TrackerIssues';
 
@@ -27,7 +27,7 @@ function usePlaces(): Place[] {
   const { data: projects } = useProjects();
   const { data: integrations } = useIntegrationViews();
   return useMemo(() => {
-    const forges = (projects ?? []).map((project): Place => ({
+    const forges = (projects ?? []).filter(hasGit).map((project): Place => ({
       id: `project:${project.id}`,
       kind: 'project',
       repoId: project.id,

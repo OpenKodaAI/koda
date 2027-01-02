@@ -10,6 +10,11 @@ const providers: readonly ProviderBrand[] = [
   'ollama',
   'mistral',
   'deepseek',
+  'copilot',
+  'kimi',
+  'minimax',
+  'qwen',
+  'opencode',
   'custom',
 ];
 

@@ -36,13 +36,13 @@ function serves(capabilities: Capabilities, ...paths: string[]) {
 
 function available(
   method: ConnectMethod,
-  id: string,
+  { id, regions }: CatalogueItem,
   target: AccountView | undefined,
   capabilities: Capabilities,
 ) {
   if (!supported(method, id)) return false;
-  if (id === 'intercom' && method.type === 'oauth-mcp' && target?.region && target.region !== 'us')
-    return false;
+  const site = regions?.find((region) => region.id === target?.region);
+  if (method.type === 'oauth-mcp' && site?.mcp === false) return false;
   return (
     !method.fields?.some((field) => field.secret) ||
     serves(capabilities, 'secrets.createForm', 'secrets.submitRequested', 'secrets.cancelRequested')
@@ -98,7 +98,7 @@ function MethodList({ capabilities, ...props }: TargetProps & { capabilities: Ca
     return <ComingSoon errorKey={error?.code} onRetry={refetch} />;
   const methods: MethodChoice[] = data.map((option) => ({
     option,
-    enabled: available(option, integration.id, target, capabilities),
+    enabled: available(option, integration, target, capabilities),
   }));
   // A changed catalogue can bind the same radio index to a different set of credentials.
   return (

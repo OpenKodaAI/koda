@@ -2,7 +2,7 @@ import type { KeyPair } from '@koda/noise';
 import type { Principal } from '@koda/contracts/principal';
 import type { RemoteConfig } from '@koda/contracts/entities/remote';
 import { publishEvent } from '../db';
-import { KodaError, asKodaError, type IdGenerator } from '../kernel';
+import { KodaError, asKodaError, inBackground, type IdGenerator } from '../kernel';
 import { checkReach, standsAt } from './addresses';
 import { createConnections } from './connections';
 import { deviceView, type DeviceView } from './device-rows';
@@ -16,6 +16,7 @@ import { relayRoomKey, roomIdOf } from './relay/room';
 import { createServer } from './server';
 import { changesOf, sameServer, type RemoteSettings, type RemoteValues } from './settings';
 import { statusOf } from './status-view';
+import { waitsForPerson } from './tailscale-wait';
 import { createTrust, type TrustDeps } from './trust';
 
 /** Remote access as one thing: the server, its connections, the devices and the pairings. */
@@ -121,6 +122,7 @@ export function createRemote(deps: RemoteDeps) {
     closeAll: () => connections.closeAll(),
     stopPairing: () => pairing.stop(),
     daily: () => pairing.prune(),
+    opened: () => inBackground(deps.logger, 'the keys of remote access', () => oneByOne(prepare)),
     changed,
   });
 
@@ -138,6 +140,13 @@ export function createRemote(deps: RemoteDeps) {
     if (sameServer(server.config, wanted)) return;
     // The state says why it does not listen. Nobody waits here for an answer.
     await server.start(wanted, { patient: true }).catch(() => undefined);
+  }
+
+  /** What is missing in Tailscale keeps the switch on: the state says it, and the server waits (R5904). */
+  async function startOrWait(wanted: RemoteValues): Promise<void> {
+    await server.start(wanted).catch((error: unknown) => {
+      if (!waitsForPerson(asKodaError(error))) throw error;
+    });
   }
 
   let roomId: string | undefined;
@@ -208,6 +217,9 @@ export function createRemote(deps: RemoteDeps) {
         // A pairing that was open when the Core ended cannot go on: its code is on no screen.
         pairing.stop();
         pairing.prune();
+        const { enabled, reach } = settings.read();
+        // A Core that ended without a goodbye left its mapping, and nobody uses it now.
+        if (!enabled || reach !== 'tailscale') await deps.tailnet?.down().catch(() => undefined);
         await follow();
         await prepare();
       }),
@@ -224,6 +236,8 @@ export function createRemote(deps: RemoteDeps) {
       }),
     networkChanged: () => oneByOne(() => server.network()),
     resumed: () => connections.checkExpiry(),
+    /** What was asked of the server, and a look that was due, is over. */
+    settled: () => server.settled(),
     shutdown() {
       trust.stop();
       return oneByOne(() => server.stop('shutdown').finally(pairing.halt));
@@ -242,7 +256,7 @@ export function createRemote(deps: RemoteDeps) {
         const values = settings.read();
         if (listening() && values.enabled) return;
         try {
-          await server.start(values);
+          await startOrWait(values);
           await settings.write({ enabled: true }, by);
           await prepare();
         } catch (error) {
@@ -256,7 +270,10 @@ export function createRemote(deps: RemoteDeps) {
         await server.stop('disabled');
         await settings.write({ enabled: false }, by);
       }),
-    /** A change that fails keeps the old one, and the server that ran before runs again. */
+    /**
+     * A change that fails keeps the old one, and the server that ran before runs again. Only what the
+     * person has to do in Tailscale is no failure of the change.
+     */
     configure: (input: RemoteConfig, by: Principal) =>
       oneByOne(async () => {
         const old = settings.read();
@@ -265,7 +282,7 @@ export function createRemote(deps: RemoteDeps) {
         checkReach(next);
         const moves = old.enabled && !sameServer(old, next);
         try {
-          if (moves) await server.start(next);
+          if (moves) await startOrWait(next);
           await settings.write(change, by);
           await findRoom();
         } catch (error) {

@@ -10,6 +10,7 @@ async function setup() {
   const access = runtimeAccess({
     ...h,
     skillsSynced,
+    modes: { allowed: (_chat, _agent, own) => own },
     policy: { pin: h.pin },
     installations: () => ({ facts: h.facts }),
     enforcement: () => policy,

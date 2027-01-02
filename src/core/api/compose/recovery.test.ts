@@ -339,15 +339,12 @@ describe('kill and reboot (composed Core, L06 §6.1)', { timeout: 60_000 }, () =
     expect(pending[0]?.options).toEqual(['happened', 'run_again', 'skip']);
     // L06 AC 51 (attended half): an attended run's outcome_unknown approval never expires.
     expect(pending.map((a) => a.expiresAt)).toEqual([null, null]);
-    await expect
-      .poll(
-        () =>
-          row(
-            second.t,
-            "select count(*) as n from inbox_items where kind = 'decision' and approval_id in (select id from approvals where kind = 'outcome_unknown')",
-          )?.['n'],
-      )
-      .toBe(2);
+    // Both questions of the agent are one item in the inbox (L25 §5.5).
+    const asks = async () =>
+      (await second.client.inbox.list({ filter: 'needs-you' })).items
+        .filter((item) => item.kind === 'decision')
+        .map(({ count, href }) => ({ count, here: href.includes(conversationId) }));
+    await expect.poll(asks).toEqual([{ count: 2, here: true }]);
     await expect(second.client.runs.resume({ runId: runId as never })).rejects.toMatchObject({
       code: 'run.outcome_unknown',
     });
@@ -357,6 +354,7 @@ describe('kill and reboot (composed Core, L06 §6.1)', { timeout: 60_000 }, () =
     expect(row(second.t, 'select status from tool_calls where step_id = ?', sent)).toEqual({
       status: 'skipped',
     });
+    await expect.poll(asks).toEqual([]);
     // Neither call was started again by the Core on its own.
     expect(
       row(

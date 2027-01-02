@@ -50,7 +50,7 @@ import { sessionsRoutes, type SessionsFacade } from './routes/sessions';
 import { settingsRoutes, type SettingsFacade } from './routes/settings';
 import { createImplementer, createTestImplementer } from './routes/shared';
 import { storageRoutes, type StorageFacade } from './routes/storage';
-import { systemRoutes, type SystemFacade } from './routes/system';
+import { systemRoutes, type PermissionsFacade, type SystemFacade } from './routes/system';
 import { toolsRoutes, type ToolInputsFacade, type ToolsFacade } from './routes/tools';
 
 /** The module facades; a module that has not landed yet is `undefined` and its routes are stubs. */
@@ -111,6 +111,8 @@ export interface ModuleFacades {
   hosts?: HostServices | undefined;
   /** M11 (L27, L29): the same rule. */
   release?: ReleaseServices | undefined;
+  /** M12 (L26 §5.14): absent in routers built for tests. */
+  permissions?: PermissionsFacade | undefined;
 }
 
 /** What the router needs from the composed Core: one facade per routes file. */
@@ -128,7 +130,7 @@ export interface RouterDeps extends ModuleFacades {
  */
 export function createRouter(deps: RouterDeps) {
   const os = createImplementer();
-  const system = systemRoutes(os, deps.system);
+  const system = systemRoutes(os, deps.system, deps.permissions);
   const secrets = secretsRoutes(os, deps.secrets);
   const storage = storageRoutes(os, deps.storage);
   const agents = agentsRoutes(os, deps.agents);

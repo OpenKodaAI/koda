@@ -1,0 +1,72 @@
+{
+  "title": {
+    "accessibility": "Deixe o Koda clicar e digitar",
+    "screen": "Deixe o Koda ver a tela",
+    "microphone": "Deixe o Koda ouvir você",
+    "notifications": "Deixe o Koda avisar você",
+    "files": "Deixe o Koda abrir suas pastas",
+    "localNetwork": "Deixe o Koda usar sua rede",
+    "loginItem": "Deixe o Koda iniciar com o Mac"
+  },
+  "reason": {
+    "accessibility": "Assim, seus agentes podem usar os apps deste computador quando você pedir.",
+    "screen": "Assim, seus agentes veem onde estão clicando.",
+    "microphone": "O Koda só escuta enquanto você dita.",
+    "notifications": "Assim, você fica sabendo quando um agente precisa de você.",
+    "files": "Para projetos na Mesa, em Documentos ou em Downloads.",
+    "localNetwork": "Para seu celular, seus hosts e os modelos da sua rede.",
+    "loginItem": "Você ativou “Abrir ao iniciar a sessão” no Koda, mas o macOS não deixa."
+  },
+  "how": {
+    "drag": "Arraste o Koda para a lista “{pane}”. Se ele já estiver lá, ative o botão ao lado dele.",
+    "dragNoName": "Arraste o Koda para a lista que abriu. Se ele já estiver lá, ative o botão ao lado dele.",
+    "add": "Em Privacidade e Segurança, clique no primeiro + abaixo de “{pane}” e escolha {app}.",
+    "addOverride": "Em Privacidade e Segurança, clique em + abaixo de “{pane}” e escolha {app}. Depois escolha os apps que seus agentes podem usar.",
+    "switch": "Em “{pane}”, ative o botão ao lado de {app}."
+  },
+  "note": {
+    "drop": "Você também pode soltar o Koda na janela com seus apps.",
+    "stale": "O macOS ainda tem um Koda antigo na lista. Selecione-o, clique em − e adicione o Koda de novo.",
+    "development": "Versão de desenvolvimento: o macOS mostra “{app}”."
+  },
+  "pane": {
+    "accessibility": "Acessibilidade",
+    "deviceControl": null,
+    "override": "Ignorar a Proteção do Sistema e dos Apps",
+    "screenRecording": "Gravação de Tela",
+    "screenAndAudio": "Gravação do Áudio do Sistema e da Tela",
+    "microphone": "Microfone",
+    "notifications": "Notificações",
+    "files": "Arquivos e Pastas",
+    "localNetwork": "Rede Local",
+    "loginItems": "Itens de Início",
+    "loginItemsAndExtensions": "Itens de Início de Sessão e Extensões"
+  },
+  "given": {
+    "title": "Deu certo",
+    "last": "O Koda já tem o que precisa.",
+    "more": "Vamos para a próxima."
+  },
+  "restart": {
+    "title": "Agora reinicie o Koda",
+    "reason": "O macOS só deixa o Koda ver a tela depois de reiniciar. Suas conversas e tarefas continuam como estão."
+  },
+  "move": {
+    "title": "Primeiro, mova o Koda para Aplicativos",
+    "image": "O Koda está rodando da imagem de disco, e o macOS esquece uma permissão dada ali.",
+    "copy": "O macOS está rodando o Koda de uma cópia oculta e esquece as permissões dele. O Koda precisa estar em Aplicativos."
+  },
+  "step": "Etapa {at} de {of}",
+  "drag": "Me arraste",
+  "action": {
+    "finder": "Mostrar no Finder",
+    "settings": "Abrir Ajustes do Sistema",
+    "done": "Pronto",
+    "skip": "Pular",
+    "notNow": "Agora não",
+    "restart": "Reiniciar o Koda",
+    "later": "Depois",
+    "move": "Mover para Aplicativos",
+    "close": "Fechar"
+  }
+}

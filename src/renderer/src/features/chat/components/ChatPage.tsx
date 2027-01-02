@@ -17,7 +17,7 @@ import {
   useQuery,
   useResource,
 } from '@/services';
-import { treeInput, useProjects } from '@/services/code';
+import { hasGit, treeInput, useProjects } from '@/services/code';
 import { usePageTab } from '@/shared/layout';
 import { askTranscript, loadTranscript } from '../store/chat-load';
 import { ChatSkeleton } from './ChatSkeleton';
@@ -30,7 +30,8 @@ function defaultComposer(conversation: Conversation, agents: Agent[]): ComposerS
   return {
     modelId: conversation.modelId ?? lead?.modelId ?? '',
     effort: lead?.effort ?? 'medium',
-    permissionMode: conversation.kind === 'session' ? 'auto-edit' : 'ask',
+    // A chat in which nobody chose a mode has the one of its agent (L09 §5.1).
+    permissionMode: lead?.permissions.mode ?? 'ask',
   };
 }
 
@@ -113,8 +114,9 @@ export function ChatPage() {
   const id = conversation?.worktreeId;
   const ready =
     !!id &&
-    !!repos.data?.some((repo) =>
-      repo.worktrees.some((tree) => tree.id === id && tree.state === 'ready'),
+    !!repos.data?.some(
+      (repo) =>
+        hasGit(repo) && repo.worktrees.some((tree) => tree.id === id && tree.state === 'ready'),
     );
   const source = useQuery('code.sourceControl', treeInput(id ?? ''), { enabled: ready });
 

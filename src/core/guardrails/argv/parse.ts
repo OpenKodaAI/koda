@@ -80,6 +80,7 @@ function finish(
     opaque: state.opaque || state.commandString === true,
     commands,
     words: lineWords(line, target),
+    raw: line,
   };
   // The words after quote removal too (`r\m`, `"r"m`), so the opaque-line lookups of ask rules
   // and §5.7.4 see the program names bash sees.

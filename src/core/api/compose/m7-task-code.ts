@@ -97,13 +97,16 @@ export function taskProjects(
   const { conn } = k.db;
   const repo = conn.prepare(
     `select id, case owner when '' then name else owner || '/' || name end as name,
-        default_branch as defaultBranch from repos where id = ?`,
+        default_branch as defaultBranch, git from repos where id = ?`,
   );
   const TREE = 'select id, repo_id as repoId, branch, task_id as taskId from worktrees';
   const tree = conn.prepare(`${TREE} where id = ?`);
   const trees = conn.prepare(`${TREE} where task_id is not null order by created_at desc, id desc`);
   return {
-    get: (id) => repo.get(id) as Project | undefined,
+    get(id) {
+      const row = repo.get(id) as (Omit<Project, 'git'> & { git: number }) | undefined;
+      return row && { ...row, git: row.git === 1 };
+    },
     trusted: () =>
       code()
         .projects.trustedProjects()

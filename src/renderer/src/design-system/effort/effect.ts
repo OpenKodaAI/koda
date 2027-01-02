@@ -20,7 +20,9 @@ export type EffortPattern =
   | 'orbit'
   | 'streaks'
   | 'sparkler'
-  | 'aurora';
+  | 'aurora'
+  /** The level above `max`, which is not of Nocthly: one light and its helpers. */
+  | 'swarm';
 
 export interface EffortEffect {
   pattern: EffortPattern;
@@ -91,4 +93,9 @@ export function effortEffect(model?: EffortModel): EffortEffect {
   // `google` and `vertex` are what Koda calls the services that Nocthly calls `gemini`.
   if (servedBy('gemini', 'antigravity', 'google', 'vertex')) return gemini(has);
   return effect('ripple', '#101114', '#1C1E24', '#FFFFFF');
+}
+
+/** `ultra` hands parts of the work to helpers (L04 §5.6): the same colours, and another drawing. */
+export function ultraEffect({ ground, lights }: EffortEffect): EffortEffect {
+  return { pattern: 'swarm', ground, lights };
 }

@@ -1,9 +1,10 @@
 import type { WriteTx } from '../../db';
 import { deferredFacts } from '../producers/deferred';
+import { askWords } from '../producers/asks';
 import {
   approvalKey,
+  askKey,
   chatHref,
-  decisionKey,
   homeKey,
   isStandalone,
   pushKey,
@@ -71,7 +72,7 @@ export function createProjection(deps: Deps) {
       agentId: run.agentId,
       conversationId: run.conversationId,
       taskId: run.taskId,
-      inboxItemId: itemOfKey(tx, key),
+      inboxItemId: itemOfKey(tx, key, approval && askKey(approval)),
       titleKey: title.key,
       titleParams: title.params,
       href: chatHref(run.conversationId, approval?.messageId),
@@ -85,6 +86,7 @@ export function createProjection(deps: Deps) {
   function putStandalone(tx: WriteTx, approval: ApprovalSnapshot, at: number): boolean {
     const key = approvalKey(approval);
     const agent = approval.agentId ? (sources.agentName(approval.agentId) ?? '') : '';
+    const words = askWords(approval, agent);
     return put(tx, {
       key,
       reason: 'approval',
@@ -93,9 +95,9 @@ export function createProjection(deps: Deps) {
       agentId: approval.agentId,
       conversationId: approval.conversationId,
       taskId: null,
-      inboxItemId: itemOfKey(tx, key),
-      titleKey: decisionKey(approval),
-      titleParams: { agent, title: approval.title },
+      inboxItemId: itemOfKey(tx, key, askKey(approval)),
+      titleKey: words.key,
+      titleParams: words.params,
       href: chatHref(approval.conversationId, approval.messageId),
       pendingSince: getRow(tx, key)?.pendingSince ?? at,
       expiresAt: approval.expiresAt,

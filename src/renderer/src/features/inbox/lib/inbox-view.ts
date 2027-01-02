@@ -22,12 +22,14 @@ const text = (value: CoreInboxItem['title']) =>
 
 /** Decisions without options in the item: a form, and a sign-in that a run waits for (L25 §5.2). */
 const ASKS = new Set(['inbox.form', 'mcp.auth_required', 'integrations.account_expired']);
+/** Several requests of one agent in one conversation, which are answered there (L25 §5.5). */
+const MANY = 'inbox.decision.many';
 const WAITS = new Set<InboxAction['id']>(['send-all', 'apply', 'run-now']);
 
 function isWaiting(item: CoreInboxItem): boolean {
   if (item.kind !== 'decision' || item.read) return false;
   if (item.decision) return item.decision.resolvedOptionId === undefined;
-  if ('key' in item.title && ASKS.has(item.title.key)) return true;
+  if ('key' in item.title && (ASKS.has(item.title.key) || item.title.key === MANY)) return true;
   return (item.actions ?? []).some((action) => WAITS.has(action.id));
 }
 
@@ -40,6 +42,8 @@ export function toEntry(item: CoreInboxItem): InboxEntry {
     href: legacyRoute(item.href),
     ...(agentId ? { agentId: legacyEntityId(agentId) } : {}),
     waiting: isWaiting(item),
+    // That title says how many they are.
+    ...('key' in title && title.key === MANY ? { count: 1 } : {}),
   };
 }
 

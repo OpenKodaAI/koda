@@ -156,10 +156,11 @@ it('L25 §5.2: Koda tells about its own storage, and a backup that works ends th
   record('storage.backup_failed', { code: 'storage.disk_full' });
   record('storage.imported', { disabledCount: 0 });
   record('storage.imported', { disabledCount: 3 });
-  for (const row of ['a', 'b'])
+  // Two tables, and still one review.
+  for (const table of ['agents', 'settings'])
     record('row_mac.invalid', {
-      table: 'agents',
-      id: row,
+      table,
+      id: 'a',
       cause: 'mac_mismatch',
       action: 'reset_to_default',
       found: {},
@@ -169,7 +170,7 @@ it('L25 §5.2: Koda tells about its own storage, and a backup that works ends th
     'failed inbox.storage_integrity /settings/privacy',
     'failed inbox.backup_failed /settings/privacy',
     'notice inbox.import_report 3 /settings/privacy',
-    'failed inbox.integrity_failed /settings/safety (2)',
+    'failed inbox.integrity_failed /settings/safety?show=integrity (2)',
   ]);
   record('storage.backup_created', { kind: 'daily', bytes: 1 });
   expect(items()).not.toContain('failed inbox.backup_failed /settings/privacy');
@@ -257,6 +258,6 @@ it('L25 §5.2: pull requests that want the user, until the user answered or they
   event('pr.merged', 2, { state: 'merged', createdByKoda: true, agentId: ADA });
   expect(items()).toEqual([`finished inbox.pr_merged 2 /code/${REPO}/pulls/2 (2)`]);
   event('pr.closed', 2, { state: 'closed' });
-  expect(items()).toEqual([]);
-  expect(items(true)).toHaveLength(2);
+  // What is over leaves the inbox, also from "Earlier" (ADR 0213).
+  expect(items(true)).toEqual([]);
 });

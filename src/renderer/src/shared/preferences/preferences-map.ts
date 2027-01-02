@@ -5,6 +5,7 @@ import { defined, pickValue, type SettingValues } from './values';
 /** Preference fields stored under the same registry key (L26 §5.1). */
 const SAME_NAME = [
   'theme',
+  'translucentFrame',
   'density',
   'locale',
   'reduceMotion',
@@ -36,6 +37,7 @@ export function preferencesFromSettings(
   const { oneOf, bool, num, str } = pickValue;
   const read = defined<AppPreferences>({
     theme: oneOf(values['theme'], ['dark', 'light', 'system'] as const),
+    translucentFrame: bool(values['translucentFrame']),
     density: oneOf(values['density'], ['compact', 'comfortable'] as const),
     locale: oneOf(values['locale'], ['en', 'pt-BR'] as const),
     reduceMotion: bool(values['reduceMotion']),

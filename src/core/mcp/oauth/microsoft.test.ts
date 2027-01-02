@@ -61,7 +61,7 @@ it('L16 AC 27, L15 AC 10 signs in at Microsoft by its scopes, and keeps a Graph 
       .run(target.owner.accountId);
     return adopted;
   });
-  expect(grant.scope).toBe('Mail.Read User.Read');
+  expect(grant.scope).toBe('Mail.Read User.Read offline_access');
   f.t.clock.advance(3_600_000);
   expect((await f.auth.headers(target)).get('authorization')).toBe(held(2));
   expect(sent[1]?.get('grant_type')).toBe('refresh_token');

@@ -26,6 +26,7 @@ it('L14 AC 36 projects a fresh transcript exactly once in the matching derivativ
     ...u.deps,
     visibility: accessible,
     provider: f.provider,
+    dictation: f.dictation,
     truncate: (text: string) => ({ text, truncated: false }),
     appendAudio() {},
     appendTranscript,

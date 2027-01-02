@@ -6,11 +6,14 @@ Enable the API in Google Cloud. Configure the consent screen and test users, sel
 
 Review the connection methods in order. `oauth-pkce`, `byo-oauth`, `token` (X-Goog-Api-Key).
 
-Register the supported loopback callbacks exactly. Confirm vendor support before entering credentials.
+## Your own app
 
-- `http://127.0.0.1:47613/oauth/callback`
-- `http://127.0.0.1:47614/oauth/callback`
-- `http://127.0.0.1:47615/oauth/callback`
+The dialog has a shorter form of these steps, with the page to open and the values to copy.
+
+1. Open the YouTube Data API in Google Cloud, choose or create a project and select “Enable”. [console.cloud.google.com](https://console.cloud.google.com/apis/library/youtube.googleapis.com)
+2. Set up the consent screen for external users and add your own address as a test user. [console.cloud.google.com](https://console.cloud.google.com/auth/overview)
+3. Open “Clients”, select “Create client” and choose “Desktop app”. [console.cloud.google.com](https://console.cloud.google.com/auth/clients)
+4. Copy the client ID and the client secret into the fields below.
 
 ## Permissions to review
 

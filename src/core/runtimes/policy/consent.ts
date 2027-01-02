@@ -236,7 +236,8 @@ export function createRuntimePolicy(d: PolicyDeps) {
         sessionId ? { agentId, sessionId } : { agentId, ...(hostId ? { hostId } : {}) },
       );
       if (hostId !== undefined && targetKey(hostId) !== facts.targetKey) throw stale();
-      return view(facts);
+      const mode = { chosen: facts.mode, effective: dispatch(facts).decides, caps: [] };
+      return { ...view(facts), ...(sessionId ? { mode } : {}) };
     },
   };
 }

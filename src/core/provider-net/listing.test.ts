@@ -281,6 +281,52 @@ describe('model listings (L04 §5.4 step 1, §5.7)', () => {
       undefined,
     ]);
   });
+
+  it('L04 §5.4: reads the levels and the limits that Anthropic states for each model', async () => {
+    const { net } = testNet(server.url);
+    const effort = (levels: string[], supported = true) => ({
+      supported,
+      ...Object.fromEntries(
+        ['low', 'medium', 'high', 'xhigh', 'max'].map((level) => [
+          level,
+          { supported: levels.includes(level) },
+        ]),
+      ),
+    });
+    const model = (id: string, stated: unknown, more: object = {}) => ({
+      ...{ id, ...more },
+      capabilities: { server_tools: 'later', effort: stated },
+    });
+    server.script('GET', '/v1/models', {
+      status: 200,
+      json: {
+        data: [
+          model('a', effort(['low', 'medium', 'high', 'xhigh', 'max']), {
+            max_input_tokens: 1_000_000,
+            max_tokens: 128_000,
+          }),
+          model('b', { ...effort(['low', 'high', 'max']), xhigh: null }, { max_tokens: 0 }),
+          model('c', effort([], false), { max_input_tokens: null }),
+          model('d', 'yes'),
+          { id: 'e' },
+        ],
+      },
+    });
+    const models = await net.listModels(connection('anthropic'), KEYED);
+    const listed = (slug: string, more: object = {}) => ({ slug, kind: 'chat', ...more });
+    expect(models).toEqual([
+      listed('a', {
+        efforts: ['low', 'medium', 'high', 'xhigh', 'max'],
+        contextWindow: 1_000_000,
+        maxOutput: 128_000,
+      }),
+      listed('b', { efforts: ['low', 'high', 'max'] }),
+      listed('c', { efforts: [] }),
+      listed('d'),
+      listed('e'),
+    ]);
+  });
+
   it('pages Anthropic by after_id and stops at has_more = false', async () => {
     const { net } = testNet(server.url);
     const model = (id: string) => ({

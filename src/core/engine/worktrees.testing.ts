@@ -21,6 +21,7 @@ export function checkpointProject(h: EngineHarness, id: string) {
     timeoutEnd: false,
     conflict: false,
     locked: false,
+    git: true,
   };
   let index = 0;
   let onEnd = async () => {};
@@ -32,6 +33,7 @@ export function checkpointProject(h: EngineHarness, id: string) {
         repoId,
         root: '/local',
         mainRoot: '/local',
+        git: flags.git,
         hostId: target.hostId,
         format: 'sha256',
       };

@@ -14,8 +14,9 @@ const translations = {
     pick: /Upload file/,
     remove: 'Remove ',
     send: 'Send',
-    dictation: /Dictate|dictation/,
-    voice: 'Connect a model that can transcribe speech',
+    dictation: 'Dictate',
+    voice: 'Speak instead of typing',
+    local: /^Use on this computer \(/,
     plan: 'Plan the next message only',
     cancelPlan: 'Cancel plan mode',
     model: 'Model',
@@ -30,8 +31,9 @@ const translations = {
     pick: /Enviar arquivo/,
     remove: 'Remover ',
     send: 'Enviar',
-    dictation: /Ditar|ditado/,
-    voice: 'Conectar um modelo para transcrição de voz',
+    dictation: 'Ditar',
+    voice: 'Fale em vez de digitar',
+    local: /^Usar neste computador \(/,
     plan: 'Planejar só a próxima mensagem',
     cancelPlan: 'Cancelar modo de planejamento',
     model: 'Modelo',
@@ -137,11 +139,12 @@ for (const [locale, labels] of Object.entries(translations)) {
     await expect(root).toHaveAttribute('lang', locale);
     await expect(root).toHaveAttribute('data-theme', theme);
     await expect(root).toHaveAttribute('data-motion', reduced ? 'reduced' : 'full');
-    await expect(page.getByRole('button', { name: labels.dictation })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: labels.voice })).toHaveAttribute(
-      'href',
-      /#?\/?settings\/providers$/,
-    );
+    // Without a way to transcribe, the microphone says what is missing and opens no other page.
+    await page.getByRole('button', { name: labels.dictation }).click();
+    const voice = page.getByRole('dialog', { name: labels.voice });
+    await expect(voice.getByRole('button', { name: labels.local })).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await expect(voice).toHaveCount(0);
     await commands(app, page, composer, labels, chat);
     const counts = () => attachmentState(desktop.dataDir);
     expect(counts()).toEqual({ pending: 0, uploads: 0, attachments: 0 });

@@ -100,6 +100,7 @@ function project(state: MockCode, r: (typeof repos)[number]) {
     setup: ['pnpm install --offline'],
     archive: ['pnpm clean'],
     approved: new Set(),
+    contains: [],
   });
 }
 export function seedProjects(state: MockCode, demo: boolean) {

@@ -1,4 +1,4 @@
-import type { IntegrationAuthMethod } from './integration-catalogue';
+import type { IntegrationAuthMethod, IntegrationEntry } from './integration-catalogue';
 import { KODA_OAUTH_REDIRECTS } from './oauth';
 
 /**
@@ -15,9 +15,16 @@ export interface SetupStep {
   /** What the page asks for and Koda knows. */
   copy?: readonly string[];
 }
+export type SetupEntry = Pick<IntegrationEntry, 'id' | 'scopes'>;
 
-/** Koda listens on one of three ports, so an app whose service matches the address needs all three. */
-const redirects = { copy: KODA_OAUTH_REDIRECTS } as const;
+/**
+ * A step as it is written here. Koda listens on one of three ports, so an app whose service matches
+ * the address needs all three (`redirects`). `redirect` is for a form that takes one address.
+ * `scopes` is everything that the entry can ask for, also the access that a person turns on later.
+ */
+interface Draft extends Omit<SetupStep, 'copy'> {
+  copy?: readonly string[] | 'redirects' | 'redirect' | 'scopes';
+}
 
 /**
  * Google makes the project, switches the APIs on and hands out the ID and the secret on one page,
@@ -48,7 +55,7 @@ const gitlab = new URLSearchParams({ name: 'Koda', scopes: 'api,read_user' });
 
 type Method = `${string}:${IntegrationAuthMethod['type']}`;
 
-const steps: Readonly<Partial<Record<Method, readonly SetupStep[]>>> = {
+const steps: Readonly<Partial<Record<Method, readonly Draft[]>>> = {
   'github:token': [
     {
       text: 'githubToken',
@@ -59,6 +66,14 @@ const steps: Readonly<Partial<Record<Method, readonly SetupStep[]>>> = {
     {
       text: 'gitlabToken',
       page: `https://gitlab.com/-/user_settings/personal_access_tokens?${gitlab.toString()}`,
+    },
+  ],
+  'github:device': [{ text: 'githubApp', page: 'https://github.com/settings/applications/new' }],
+  'gitlab:device': [
+    {
+      text: 'gitlabApp',
+      page: 'https://gitlab.com/-/user_settings/applications',
+      copy: 'scopes',
     },
   ],
   'discord:token': [
@@ -95,6 +110,15 @@ const steps: Readonly<Partial<Record<Method, readonly SetupStep[]>>> = {
       page: 'https://id.atlassian.com/manage-profile/security/api-tokens',
     },
   ],
+  // The form of both is inside the workspace or the account, so no address leads to it.
+  'bitbucket:byo-oauth': [
+    { text: 'bitbucketApp', copy: 'redirect' },
+    { text: 'bitbucketPermissions' },
+  ],
+  'pagerduty:byo-oauth': [
+    { text: 'pagerdutyApp', copy: 'scopes' },
+    { text: 'pagerdutyRedirects', copy: 'redirects' },
+  ],
   'pagerduty:token': [{ text: 'pagerdutyToken', page: 'https://app.pagerduty.com/' }],
   'gmail:byo-oauth': google,
   'google-calendar:byo-oauth': google,
@@ -109,29 +133,21 @@ const steps: Readonly<Partial<Record<Method, readonly SetupStep[]>>> = {
       text: 'dropboxApp',
       page: 'https://www.dropbox.com/developers/apps/create',
     },
-    { text: 'dropboxRedirects', ...redirects },
-    {
-      text: 'dropboxScopes',
-      copy: ['account_info.read', 'files.metadata.read', 'files.content.read'],
-    },
+    { text: 'dropboxRedirects', copy: 'redirects' },
+    { text: 'dropboxScopes', copy: 'scopes' },
   ],
   'zoom:client-credentials': [
     { text: 'zoomApp', page: 'https://marketplace.zoom.us/develop/create' },
   ],
   'zoom:byo-oauth': [
-    { text: 'zoomOauth', page: 'https://marketplace.zoom.us/develop/create', ...redirects },
-    {
-      text: 'zoomScopes',
-      copy: [
-        'user:read:user',
-        'meeting:read:list_meetings',
-        'cloud_recording:read:list_user_recordings',
-      ],
-    },
+    { text: 'zoomOauth', page: 'https://marketplace.zoom.us/develop/create', copy: 'redirect' },
+    { text: 'zoomScopes', copy: 'scopes' },
   ],
-  'asana:byo-oauth': [{ text: 'asanaApp', page: 'https://app.asana.com/0/my-apps', ...redirects }],
+  'asana:byo-oauth': [
+    { text: 'asanaApp', page: 'https://app.asana.com/0/my-apps', copy: 'redirects' },
+  ],
   'hubspot:byo-oauth': [
-    { text: 'hubspotApp', page: 'https://app.hubspot.com/l/mcp-auth-apps/', ...redirects },
+    { text: 'hubspotApp', page: 'https://app.hubspot.com/l/mcp-auth-apps/', copy: 'redirects' },
   ],
   'trello:authorize-token': [
     { text: 'trelloKey', page: 'https://trello.com/apps/admin' },
@@ -174,7 +190,7 @@ const last: ReadonlySet<string> = new Set<Method>([
   'gitlab:device',
   'slack:byo-oauth',
   'bitbucket:byo-oauth',
-  'intercom:byo-oauth',
+  'pagerduty:byo-oauth',
   'zoom:byo-oauth',
 ]);
 
@@ -222,11 +238,32 @@ function slackSteps(auth: IntegrationAuthMethod): readonly SetupStep[] | undefin
   return [{ text: auth.type === 'token' ? 'slackToken' : 'slackApp', page }];
 }
 
-export function setupSteps(id: string, auth: IntegrationAuthMethod) {
-  if (id === 'slack') return slackSteps(auth);
-  // With a key of Koda's own there is none to make.
+/** The addresses the browser comes back to, in the spelling that the service accepts. */
+function redirectsOf(auth: IntegrationAuthMethod): readonly string[] {
+  const host = 'redirectHost' in auth ? auth.redirectHost : undefined;
+  return host
+    ? KODA_OAUTH_REDIRECTS.map((uri) => uri.replace('127.0.0.1', host))
+    : KODA_OAUTH_REDIRECTS;
+}
+function scopesOf({ scopes }: SetupEntry, auth: IntegrationAuthMethod) {
+  const signIn = 'scopes' in auth ? (auth.scopes ?? []) : [];
+  return [...new Set([...signIn, ...scopes.flatMap(({ oauthScopes }) => oauthScopes ?? [])])];
+}
+
+export function setupSteps(
+  row: SetupEntry,
+  auth: IntegrationAuthMethod,
+): readonly SetupStep[] | undefined {
+  // With an app or a key of Koda's own, or of whoever built it, there is none to make.
+  if ('clientId' in auth && auth.clientId) return;
   if (auth.type === 'authorize-token' && auth.keyOwner === 'koda') return;
-  return steps[`${id}:${auth.type}`];
+  if (row.id === 'slack') return slackSteps(auth);
+  return steps[`${row.id}:${auth.type}`]?.map(({ copy, ...step }) => {
+    if (!copy) return step;
+    if (typeof copy === 'object') return { ...step, copy };
+    if (copy === 'scopes') return { ...step, copy: scopesOf(row, auth) };
+    return { ...step, copy: redirectsOf(auth).slice(0, copy === 'redirect' ? 1 : undefined) };
+  });
 }
 export const moreWork = (id: string, type: IntegrationAuthMethod['type']) =>
   last.has(`${id}:${type}`);

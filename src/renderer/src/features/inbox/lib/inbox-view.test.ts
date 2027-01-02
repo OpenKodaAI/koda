@@ -37,6 +37,8 @@ describe('toEntry (L25 §9)', () => {
     expect(waiting({ decision: { ...decision, resolvedOptionId: 'deny' } })).toBe(false);
     expect(waiting({ title: { key: 'inbox.form', params: { agent: 'Nova' } } })).toBe(true);
     expect(waiting({ title: { key: 'mcp.auth_required', params: {} } })).toBe(true);
+    const many = { key: 'inbox.decision.many', params: { agent: 'Nova', count: 3 } };
+    expect(waiting({ title: many, count: 3 })).toBe(true);
     const sendAll = { id: 'send-all' as const, labelKey: 'inbox.action.send_all' };
     expect(waiting({ variant: 'task-push', actions: [sendAll] })).toBe(true);
     // A request that expired or was withdrawn only opens.

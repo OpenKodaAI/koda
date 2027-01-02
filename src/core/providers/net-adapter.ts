@@ -57,6 +57,7 @@ function listedOf(m: NetListedModel): ListedModel {
     ...(m.name !== undefined ? { name: m.name } : {}),
     ...(m.contextWindow !== undefined ? { contextWindow: m.contextWindow } : {}),
     ...(m.maxOutput !== undefined ? { maxOutput: m.maxOutput } : {}),
+    ...(m.efforts !== undefined ? { efforts: m.efforts } : {}),
     ...(m.tools !== undefined ? { tools: m.tools } : {}),
     ...(m.vision !== undefined ? { vision: m.vision } : {}),
     ...(m.webSearch !== undefined ? { webSearch: m.webSearch } : {}),

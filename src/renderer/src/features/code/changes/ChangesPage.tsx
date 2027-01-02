@@ -1,4 +1,4 @@
-import { FileDiff } from 'lucide-react';
+import { FileDiff, Folder } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
@@ -6,6 +6,7 @@ import { Mascot } from '@/design-system/mascots';
 import { EmptyState } from '@/design-system/primitives';
 import { useCommand, useConversationViews, useDataLayer, useProfile, useQuery } from '@/services';
 import {
+  hasGit,
   lastValue,
   treeInput,
   type Checkout,
@@ -39,7 +40,11 @@ export function ChangesPage() {
   const { repoId = '', worktreeId = '' } = useParams();
   const { t } = useTranslation('code');
   const { repo, worktree } = useRepo(repoId, worktreeId);
-  usePageTab({ title: worktree?.name ?? t('tabs.changes'), icon: <FileDiff strokeWidth={1.75} /> });
+  const folder = repo && !hasGit(repo);
+  usePageTab({
+    title: (folder ? repo.name : worktree?.name) ?? t('tabs.changes'),
+    icon: folder ? <Folder strokeWidth={1.75} /> : <FileDiff strokeWidth={1.75} />,
+  });
   return (
     <CodeFrame repoId={repoId} tab="changes" worktreeId={worktreeId}>
       {!repo ? (

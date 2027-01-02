@@ -1,7 +1,7 @@
 import * as z from 'zod';
 import { PROVIDER_BRANDS, TEST_PROVIDER_BRAND } from '../providers/brands';
 import { idSchema } from '../schemas/ids';
-import { EffortLevelSchema } from './common';
+import { EFFORT_LEVELS, EffortLevelSchema } from './common';
 import {
   ModelIdSchema,
   ModelKindSchema,
@@ -171,7 +171,7 @@ export const ModelViewSchema = z.strictObject({
   enabled: z.boolean(),
   tier: ModelTierSchema,
   description: z.string().max(2_000).optional(),
-  efforts: z.array(EffortLevelSchema).max(7),
+  efforts: z.array(EffortLevelSchema).max(EFFORT_LEVELS.length),
   available: z.boolean(),
   profileSource: ProfileSourceSchema,
   runtime: ModelRuntimeSchema.optional(),

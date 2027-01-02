@@ -87,7 +87,7 @@ const groups: [ProcedureKind, ProcedureAccess, string][] = [
   [
     'command',
     L,
-    `addProject trustProject confirmGitConfig removeProject approveScripts openInEditor createGitProfile updateGitProfile
+    `addProject startGit trustProject confirmGitConfig removeProject approveScripts openInEditor createGitProfile updateGitProfile
  setDefaultGitProfile removeGitProfile deleteMergedBranch restoreGitProfiles runtimes.detect runtimes.setPath runtimes.setFlag runtimes.addLogin
  runtimes.signIn runtimes.openInstaller runtimes.acknowledgeFullAccess runtimes.addAcpAgent runtimes.trustAcpAgent`,
   ],
@@ -127,18 +127,19 @@ describe('Code and external runtimes at the RPC boundary', () => {
       expect(parse?.safeParse(invalid).success).toBe(false);
     }
   });
-  it('keeps L20 §3 and L05 §3.3 access explicit on all 88 paths', () => {
+  it('keeps L20 §3 and L05 §3.3 access explicit on all 89 paths', () => {
     const seen = new Set<string>();
     for (const [kind, access, names] of groups)
       for (const name of names.split(/\s+/)) {
         const path = name.includes('.') ? name : 'code.' + name;
         seen.add(path);
-        expect(all[path], path).toMatchObject({ since: '0.7', kind, access });
+        const since = name === 'startGit' ? '0.12' : '0.7';
+        expect(all[path], path).toMatchObject({ since, kind, access });
         expect(all[path]?.desktopApprovalOnly === true, path).toBe(
           ['createTerminal', 'restartTerminal', 'writeTerminal'].includes(name),
         );
       }
-    expect(seen.size).toBe(88);
+    expect(seen.size).toBe(89);
     expect(rules('attachTerminal').scope).toBe('observe');
     for (const name of ['sendNotes', 'sendCommentsToAgent', 'explainFailure'])
       expect(rules(name).scope).toBe('chat');

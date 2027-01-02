@@ -21,10 +21,12 @@ export interface HostRuntimeRun {
 export function createHostRuntimeDispatch({ installs, policy }: HostRuntimeDispatchDeps) {
   return ({ hostId, credentialId, caps, ...run }: HostRuntimeRun): BundleLogin => {
     const { facts, configDir, disclosureVersion } = installs.hostFacts(credentialId, hostId);
-    const { mode, ackId, ackRows } = policy.dispatch({ ...facts, ...run, targetKey: hostId }, caps);
+    // The mode of the run. The host starts the program lower where it has to (`matrix.ts`).
+    const wanted = { ...facts, ...run, targetKey: hostId };
+    const { decides, ackId, ackRows } = policy.dispatch(wanted, caps);
     const login = BundleLoginSchema.safeParse({
       ...{ credentialId, kind: facts.runtime, installation: facts.installation, configDir },
-      ...{ disclosureVersion, ackVersion: facts.ackVersion, permissionMode: mode },
+      ...{ disclosureVersion, ackVersion: facts.ackVersion, permissionMode: decides },
       ...(ackId ? { fullAccessAckId: ackId, ackRows } : {}),
     });
     if (!login.success) throw new KodaError('runtime.blocked_by_policy');

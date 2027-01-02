@@ -191,7 +191,16 @@ export const IntegrationViewSchema = z.strictObject({
   delivery: z.enum(['M5', 'M6', 'M7']),
   verification: z.enum(['verified', 'failed', 'unverified']),
   available: z.boolean(),
-  regions: z.array(z.strictObject({ id: label, label })).optional(),
+  regions: z
+    .array(
+      z.strictObject({
+        id: label,
+        label,
+        /** The vendor runs no MCP server here, so only its API answers. */
+        mcp: z.literal(false).optional(),
+      }),
+    )
+    .optional(),
 });
 export const IntegrationGrantsViewSchema = IntegrationViewSchema.extend({
   grants: z.array(IntegrationGrantViewSchema),

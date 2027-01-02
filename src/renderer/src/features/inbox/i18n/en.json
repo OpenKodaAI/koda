@@ -2,6 +2,10 @@
   "title": "Inbox",
   "filtersLabel": "Filter inbox",
   "markAllRead": "Mark all as read",
+  "clear": {
+    "action": "Clear",
+    "label": "Clear earlier items"
+  },
   "system": "Koda",
   "filters": {
     "all": "All",
@@ -51,6 +55,7 @@
     "expires": "Expires",
     "noSandbox": "Runs without a sandbox",
     "elsewhere": "This device cannot answer this request. Answer it in Koda on your computer.",
+    "over": "This request is over.",
     "option": {
       "allow-once": "Allow once",
       "allow-session": "Allow for this session",
@@ -81,7 +86,8 @@
   },
   "commands": {
     "goTo": "Go to inbox",
-    "markAllRead": "Mark all inbox items as read"
+    "markAllRead": "Mark all inbox items as read",
+    "clear": "Clear earlier inbox items"
   },
   "loading": "Sorting your inbox…",
   "times_one": "Happened {{count}} time",

@@ -43,12 +43,29 @@ export async function authority(mcp?: (request: Request) => Promise<Response>) {
     resources: [] as string[],
     rejectRevoke: false,
     wrongAudience: false,
+    /** Fields that this vendor answers with in place of the usual ones, at the token endpoint. */
+    token: {} as Record<string, unknown>,
+    /** Answers of the token endpoint that come before the real one. */
+    outages: [] as { status: number; body: unknown }[],
+    /** What the metadata lists. Without `none`, a registration gets a secret that is asked for. */
+    methods: undefined as string[] | undefined,
+    grantTypes: undefined as string[] | undefined,
+    secretIn: [] as string[],
+    registered: {} as Record<string, unknown>,
     issuer: '',
     prm: '',
     registration: '',
     authorize: '',
     pause: undefined as Promise<void> | undefined,
   };
+  const confidential = () => !!data.methods && !data.methods.includes('none');
+  /** Where the secret of the last registration was, or nothing when it was not the right one. */
+  function shown(form: URLSearchParams, authorization: string | undefined) {
+    const secret = 'synthetic-secret-' + data.registers;
+    if (form.get('client_secret') === secret) return 'post';
+    const basic = Buffer.from('client-' + data.registers + ':' + secret).toString('base64');
+    return authorization === 'Basic ' + basic ? 'basic' : '';
+  }
   async function tokens(
     form: URLSearchParams,
     authorization: string | undefined,
@@ -56,6 +73,11 @@ export async function authority(mcp?: (request: Request) => Promise<Response>) {
   ) {
     data.authenticated = authorization?.startsWith('Basic ') ?? false;
     data.resources.push(form.get('resource') ?? '');
+    const outage = data.outages.shift();
+    if (outage) return json(outage.body, outage.status);
+    data.secretIn.push(shown(form, authorization));
+    if (confidential() && !data.methods?.includes('client_secret_' + data.secretIn.at(-1)))
+      return json({ error: 'invalid_client' }, 401);
     if (form.get('grant_type') === 'refresh_token') {
       data.refreshes++;
       await data.pause;
@@ -69,10 +91,13 @@ export async function authority(mcp?: (request: Request) => Promise<Response>) {
     }
     json({
       token_type: 'Bearer',
-      access_token: data.wrongAudience ? 'e30.e30.sig' : 'synthetic-access-' + data.refreshes,
+      access_token: data.wrongAudience
+        ? 'e30.' + Buffer.from('{"aud":"https://other.test"}').toString('base64url') + '.sig'
+        : 'synthetic-access-' + data.refreshes,
       refresh_token: 'synthetic-refresh-' + data.refreshes,
       scope: data.scope,
       expires_in: 3600,
+      ...data.token,
     });
   }
   function metadata(issuer: string) {
@@ -85,6 +110,8 @@ export async function authority(mcp?: (request: Request) => Promise<Response>) {
       authorization_response_iss_parameter_supported: true,
       client_id_metadata_document_supported: data.cimd,
       code_challenge_methods_supported: ['S256'],
+      token_endpoint_auth_methods_supported: data.methods,
+      grant_types_supported: data.grantTypes,
     };
   }
   function challenge(base: string) {
@@ -146,12 +173,16 @@ export async function authority(mcp?: (request: Request) => Promise<Response>) {
         break;
       case '/register': {
         data.registers++;
-        data.redirects = (JSON.parse(text) as { redirect_uris: string[] }).redirect_uris;
+        data.registered = JSON.parse(text) as Record<string, unknown>;
+        data.redirects = data.registered.redirect_uris as string[];
         json(
           {
             client_id: 'client-' + data.registers,
             registration_client_uri: issuer + '/client',
             registration_access_token: 'synthetic-management',
+            ...(confidential()
+              ? { client_secret: 'synthetic-secret-' + data.registers, client_secret_expires_at: 0 }
+              : {}),
           },
           201,
         );

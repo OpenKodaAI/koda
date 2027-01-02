@@ -1,0 +1,59 @@
+{
+  "button": {
+    "dictate": "Dictate",
+    "stop": "Stop dictation",
+    "unsupported": "Dictation is unavailable on this device",
+    "downloading": "Dictate: the speech model is at {{percent}}"
+  },
+  "bar": {
+    "recording": "Recording",
+    "discard": "Discard recording"
+  },
+  "status": {
+    "request": "Waiting for the microphone…",
+    "transcribe": "Writing down what you said…",
+    "retry": "Retry transcription",
+    "failed": "Could not transcribe the recording.",
+    "tooLong": "Recording exceeds 25 MB. Try a shorter recording.",
+    "nothing": "Koda heard no words. Try again closer to the microphone.",
+    "silent": "The recording holds no sound. Check that the right microphone is chosen and not muted.",
+    "none": "No microphone found. Connect one, then try again.",
+    "busy": "The microphone did not open. Another app may be using it: close it there, then try again.",
+    "managed": "Your organization does not allow the microphone on this computer.",
+    "unknown": "Could not record. Try again.",
+    "refused": {
+      "mac": "macOS does not let Koda use the microphone. Turn Koda on under Privacy & Security, Microphone, then open Koda again.",
+      "win": "Windows does not let desktop apps use the microphone. Turn it on, then try again.",
+      "linux": "The system does not let Koda use the microphone.",
+      "browser": "This browser does not let Koda use the microphone. Allow it for this site, then try again."
+    }
+  },
+  "openSettings": {
+    "mac": "Open System Settings",
+    "win": "Open Windows settings"
+  },
+  "setup": {
+    "title": "Speak instead of typing",
+    "intro": "Koda needs a model that turns speech into text. On this computer it is free, needs no account, and your recordings never leave it.",
+    "source": "Downloaded once, from {{host}}.",
+    "useComputer": "Use on this computer ({{size}})",
+    "useProvider": "Use a provider",
+    "downloading": "Recording starts as soon as it is here. You can close this and go on.",
+    "ready": "Dictation is ready.",
+    "start": "Start dictating",
+    "unsupported": "The speech model does not run on a Mac with an Intel processor. Connect a provider that has one.",
+    "atComputer": "Dictation is not set up yet. On your computer, open Settings, Providers, Voice.",
+    "providerAtComputer": "Dictation needs a provider with a model for speech. Connect one on your computer.",
+    "unknown": "Could not read how dictation is set up."
+  },
+  "model": {
+    "download": "Download of the speech model",
+    "progress": "{{received}} of {{total}}",
+    "commandFailed": "That did not work. Try again.",
+    "problem": {
+      "network": "The download broke off. What arrived is kept, and Koda tries again by itself.",
+      "damaged": "A file arrived damaged and was deleted. Try again.",
+      "no-space": "The disk is full. Free some space, then try again."
+    }
+  }
+}

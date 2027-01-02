@@ -122,7 +122,14 @@ describe.runIf(REAL_CORE_LEG)('compiled local runtime helper', () => {
       code: 0,
       out: hook('deny') + '\n',
     });
-    expect(await f.launch('mcp', ping(1)).result()).toMatchObject({ code: 1, out: '' });
+    // The CLI hears that this one call failed, and its other calls go on (R5851).
+    const { code, out } = await f.launch('mcp', ping(1)).result();
+    expect(code).toBe(0);
+    expect(JSON.parse(out)).toEqual({
+      jsonrpc: '2.0',
+      id: 1,
+      error: { code: -32603, message: 'runtime.hook_unreachable' },
+    });
     expect(f.handle).not.toHaveBeenCalled();
   });
 

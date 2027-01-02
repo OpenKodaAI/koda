@@ -13,14 +13,11 @@ import type { ExternalStart } from '../ports';
 it('L05 AC 18 preserves tested HTTP hooks and suppresses unsupported hooks across platforms', () => {
   const entry = registry['claude-cli'];
   const flag = '--permission-prompt-tool';
-  expect(mediationFor('claude-cli', entry, true, flag)).toBe('helper');
-  expect(mediationFor('claude-cli', { ...entry, bridgeTokenVia: 'env' }, true, flag)).toBe(
-    'http-hook',
-  );
-  expect(mediationFor('claude-cli', entry, false, flag)).toBe('none');
-  expect(mediationFor('claude-cli', entry, true, '--effort')).toBe('none');
-  expect(mediationFor('claude-cli', { ...entry, mediation: 'none' }, true, flag)).toBe('none');
-  expect(mediationFor('codex', registry.codex, true, '')).toBe('handler');
+  expect(mediationFor('claude-cli', entry, flag)).toBe('helper');
+  expect(mediationFor('claude-cli', { ...entry, bridgeTokenVia: 'env' }, flag)).toBe('http-hook');
+  expect(mediationFor('claude-cli', entry, '--effort')).toBe('none');
+  expect(mediationFor('claude-cli', { ...entry, mediation: 'none' }, flag)).toBe('none');
+  expect(mediationFor('codex', registry.codex, '')).toBe('handler');
 });
 async function setup() {
   const t = migratedTestDb(),

@@ -13,3 +13,9 @@ Public documentation reviewed 2026-12-16 for L16.
 **Published example, 2026-12-29.** The signing example in the test of the Go library in PagerDuty's organization reproduces. The documentation shows header values without key or body. See the [M7 check](verification.md#event-signatures-and-bridges-2026-12-29).
 
 **Unverified.** No authenticated session or webhook delivery was used. Client eligibility, MCP OAuth reuse, L18 `since` coverage for later status changes, `last_status_change_at` stability, retry timing, retention, and rate limits remain open.
+
+## Sign-in review, 2027-01-02
+
+**Own app.** An app with Scoped OAuth has a client ID and a secret, and takes redirects to this computer. It
+is the way through the browser until PagerDuty admits a published client of Koda. The European server uses the
+same issuer.

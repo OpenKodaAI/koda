@@ -3,13 +3,14 @@ import type { MainClock } from './crash-history';
 /** An installer that did not start ends nothing. */
 const INSTALLER_MS = 10_000;
 
-type LeaveReason = 'quit' | 'update' | 'os-shutdown';
+/** `restart` ends Koda as a quit does and starts it again. */
+type LeaveReason = 'quit' | 'restart' | 'update' | 'os-shutdown';
 
 interface LeaveDeps {
   clock: MainClock;
   /** `false`: the person stays. */
   flushAnswers(urgent: boolean): Promise<boolean>;
-  stopCore(reason: LeaveReason, deadlineMs: number): Promise<void>;
+  stopCore(reason: Exclude<LeaveReason, 'restart'>, deadlineMs: number): Promise<void>;
   stopReports(): Promise<void>;
   updates: {
     prepareInstall(): Promise<boolean>;
@@ -20,6 +21,8 @@ interface LeaveDeps {
   /** From here nothing holds the app. */
   leaving(): void;
   quit(): void;
+  /** Arranges that Koda starts once it is gone. */
+  startAgain(): void;
 }
 
 /** The end of the app after the quit gate (L01 §5.5): the Core drains, and an update goes in. */
@@ -43,7 +46,10 @@ export function createLeave(deps: LeaveDeps) {
       ? Math.max(1, deadlineMs - (deps.clock.monotonic() - started))
       : deadlineMs;
     try {
-      const ends = [deps.stopCore(reason, remaining), deps.stopReports()];
+      const ends = [
+        deps.stopCore(reason === 'restart' ? 'quit' : reason, remaining),
+        deps.stopReports(),
+      ];
       if (!install) ends.push(updates.stop().catch(() => undefined));
       await Promise.all(ends);
     } finally {
@@ -52,7 +58,11 @@ export function createLeave(deps: LeaveDeps) {
         deps.leaving();
         deps.clock.setTimer(INSTALLER_MS, deps.quit);
         await updates.launch(reason === 'update').catch(deps.quit);
-      } else deps.quit();
+      } else {
+        // A system that shuts down meanwhile wins.
+        if (reason === 'restart' && !osShutdown) deps.startAgain();
+        deps.quit();
+      }
     }
   }
 

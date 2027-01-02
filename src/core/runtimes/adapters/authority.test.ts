@@ -117,7 +117,13 @@ it('L05 AC 22, 25, 37 — remote launch conveys only the approved helper transpo
         params: expect.objectContaining({
           config: {
             mcp_servers: {
-              koda: { command: '/opt/koda-hook', args: ['mcp', '--socket', '/test/bridge.sock'] },
+              koda: {
+                command: '/opt/koda-hook',
+                args: ['mcp', '--socket', '/test/bridge.sock'],
+                default_tools_approval_mode: 'approve',
+                tool_timeout_sec: 86_500,
+                startup_timeout_sec: 60,
+              },
             },
           },
         }),
@@ -144,7 +150,7 @@ it('L05 AC 9, 10, 26 — every Codex permission pair is explicit', async () => {
     ['plan', 'on-request', 'read-only'],
     ['ask', 'untrusted', 'workspace-write'],
     ['auto-edit', 'on-request', 'workspace-write'],
-    ['full-access', 'never', 'workspace-write'],
+    ['full-access', 'on-request', 'workspace-write'],
   ] as const)
     expect(codexPolicy({ ...start, permissionMode }, false)).toEqual({ approvalPolicy, sandbox });
 });

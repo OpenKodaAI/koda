@@ -79,7 +79,7 @@ it('L25 §5.2: a host that is lost says so in the inbox until it is back', async
       return now;
     }, POLL)
     .toBe('online');
-  await expect.poll(told).toEqual([{ title, read: true }]);
+  await expect.poll(told).toEqual([]);
 });
 
 it.skipIf(process.platform === 'win32')(

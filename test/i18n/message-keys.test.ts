@@ -30,17 +30,14 @@ const CONFIRM_TEMPLATE = /confirm\(\s*`([^`]+)`,\s*`([^`]+)`/g;
 const HOST_CALL = /(?:bridge|host)\.call\('os\.(?:confirm|pick\w+)'|confirm\(/;
 
 const STORAGE_CONFIRMS = ['restore', 'delete_backup', 'export', 'import', 'wipe'];
-const APPROVAL_KINDS = [
-  'tool',
-  'instructions.write',
-  'egress',
-  'limit',
-  'budget',
-  'memory.write',
-  'memory.delete',
-  'skill.write',
-  'remote_call',
-  'outcome_unknown',
+/** What a request can ask: with the name of a thing, or without one (L25 §5.2.2). */
+const NAMED_ASKS = [
+  ...['run', 'change', 'delete', 'read', 'open', 'send', 'fill', 'tool'],
+  ...['egress', 'skill.write', 'instructions.write'],
+];
+const PLAIN_ASKS = [
+  ...['screen', 'agents', 'channel', 'invite', 'limit', 'budget'],
+  ...['memory.write', 'memory.delete', 'remote_call', 'outcome_unknown'],
 ];
 const HELD_ITEM_REASONS = [
   'credentials',
@@ -52,9 +49,9 @@ const HELD_ITEM_REASONS = [
 const TEAM_ROWS = ['agent', 'about', 'instructions', 'channel', 'members', 'lead', 'invite'];
 const TEMPLATES: Record<string, string[]> = {
   'approval.team.${labelKey}': TEAM_ROWS.map((row) => `approval.team.${row}`),
-  'inbox.decision.${about ?? kind}': [...APPROVAL_KINDS, 'fill', 'screen'].map(
-    (kind) => `inbox.decision.${kind}`,
-  ),
+  'inbox.decision.${asked}': [...NAMED_ASKS, ...PLAIN_ASKS].map((ask) => `inbox.decision.${ask}`),
+  // A device says it without the name, also for several requests.
+  'inbox.decision.${asked}_any': [...NAMED_ASKS, 'many'].map((ask) => `inbox.decision.${ask}_any`),
   'inbox.run_held.${reason}': HELD_ITEM_REASONS.map((reason) => `inbox.run_held.${reason}`),
   'inbox.budget_warned.${scope}': ['run', 'agent-day', 'workspace-month'].map(
     (scope) => `inbox.budget_warned.${scope}`,

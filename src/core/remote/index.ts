@@ -31,6 +31,7 @@ export { roomOrigin, webhookBase } from './relay/room';
 export { hashOf as tokenHashOf } from './pairing';
 export type { RoomDevice } from './device-rooms';
 export { createTailnet } from './tailscale';
+export { TAILSCALE_ENVIRONMENT } from './tailscale-cli';
 export type { DeviceCallsArea } from './device-calls';
 export type { CardDeps } from './call-card';
 export { SETTING_KEYS, type RemoteSettings, type RemoteValues } from './settings';

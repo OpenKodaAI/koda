@@ -5,6 +5,7 @@ import { translateMessage } from '@/shared/i18n/translate-message';
 import type { AccountView, ConnectMethod, CatalogueItem } from '@/services/integrations';
 import { httpsLink } from '../lib/connection';
 import { regionsFor } from '../lib/methods';
+import { GithubNotice } from './GithubNotice';
 import { SetupSteps } from './SetupSteps';
 
 interface Props {
@@ -21,6 +22,14 @@ interface FieldsProps extends Props {
   /** Koda takes what the person copies there. */
   takes: boolean;
 }
+/** One console of Google serves these four entries. */
+const atGoogle: ReadonlySet<string> = new Set([
+  'gmail',
+  'google-calendar',
+  'google-drive',
+  'youtube',
+]);
+
 function shopOf(site?: string) {
   const url = httpsLink(site);
   return url?.hostname.match(/^([a-zA-Z0-9-]+)\.myshopify\.com$/)?.[1];
@@ -91,7 +100,7 @@ function Region({ integration, method, previous }: Props) {
     <Field label={t('core.region')}>
       <Select
         name="region"
-        disabled={!!previous?.region || regions.length < (integration.regions?.length ?? 0)}
+        disabled={!!previous?.region || regions.length === 1}
         defaultValue={previous?.region ?? regions[0]?.id}
         options={regions.map(({ id, label }) => ({ value: id, label }))}
       />
@@ -148,6 +157,11 @@ export function ConnectionFields(props: FieldsProps) {
   const fields = method.fields ?? [];
   return (
     <div className="flex flex-col gap-4 pt-2 empty:hidden">
+      {method.setup && (method.type === 'byo-oauth' || method.type === 'device') ? (
+        <p className="text-sm text-fg-muted">
+          {t('setup.ownApp', { name: atGoogle.has(integration.id) ? 'Google' : integration.name })}
+        </p>
+      ) : null}
       {method.setup ? <SetupSteps steps={method.setup} onOpen={onOpen} /> : null}
       {method.detected ? <p>{method.detected}</p> : null}
       {/* The steps name the scopes where the person has to pick them. */}
@@ -175,6 +189,7 @@ export function ConnectionFields(props: FieldsProps) {
       {takes && !taken ? <p className="text-sm text-fg-muted">{t('setup.takes')}</p> : null}
       {needsCustomSite(integration.id, method) ? <OwnServer site={previous?.site} /> : null}
       <Region integration={integration} method={method} previous={previous} />
+      {integration.id === 'github' && method.type === 'device' ? <GithubNotice ahead /> : null}
       {guide ? (
         <Link href={guide.href} external variant="muted" className="self-start text-sm">
           {t('core.guide')}

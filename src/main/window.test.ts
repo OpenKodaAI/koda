@@ -20,6 +20,7 @@ vi.mock('electron', () => ({
     isDestroyed = () => false;
   },
   app: { isPackaged: false },
+  nativeTheme: Object.assign(new EventEmitter(), { shouldUseDarkColors: false }),
   shell: {},
   protocol: {},
   session: {},
@@ -98,11 +99,31 @@ describe('L03 §5.8: main-window navigation', () => {
     const startup = created.at(-1)?.webPreferences;
     expect(desktop?.sandbox).toBe(true);
     expect(desktop?.navigateOnDragDrop).toBe(false);
-    expect({ ...startup, preload: desktop?.preload }).toEqual(desktop);
+    // What the page is told of the window is not a permission.
+    const { preload, additionalArguments } = desktop ?? {};
+    expect({ ...startup, preload, additionalArguments }).toEqual(desktop);
     expect(startup?.preload).toBeUndefined();
     expect(
       contents.setWindowOpenHandler.mock.lastCall?.[0]({ url: 'https://blocked.frames.test/' }),
     ).toEqual({ action: 'deny' });
+  });
+
+  it('R5871: paints every window in the theme of the system before its page does', async () => {
+    const { supervisorUi } = await import('./dialogs');
+    const { mainStrings } = await import('./strings');
+    const { FRAME, frameOptions } = await import('./window-frame');
+    createMainWindow(undefined);
+    const main = created.at(-1);
+    // The material, and with it what the page is told, is that of the system this runs on.
+    expect(main).toMatchObject({ show: false, ...frameOptions() });
+    const ui = supervisorUi(mainStrings('en'), {
+      restart: vi.fn(),
+      retry: vi.fn(),
+      quit: vi.fn(),
+      ...{ dataDir: 'unused', recovery: vi.fn(), goBack: vi.fn() },
+    });
+    ui.updating(true);
+    expect(created.at(-1)?.backgroundColor).toBe(FRAME.light);
   });
 
   it('keeps the trusted development origin and base path when a route arrives', () => {

@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'electron-vite';
 import { testBuildMarker } from './scripts/release-bundle';
-import { rendererConfig, targetDefine, testHooksDefine } from './vite.shared';
+import { rendererConfig, rendererPages, targetDefine, testHooksDefine } from './vite.shared';
 
 const alias = { '@koda/contracts': resolve(import.meta.dirname, 'src/contracts') };
 
@@ -25,6 +25,8 @@ export default defineConfig(({ command, mode }) => ({
           // The Core, forked by main as a utilityProcess (L01 §9) and run headless by Node.
           core: resolve(import.meta.dirname, 'src/core/host/electron-entry.ts'),
           'embedder-worker': resolve(import.meta.dirname, 'src/core/memory/embedder-worker.ts'),
+          // The speech model of this computer (L14 §5.5.1).
+          'speech-worker': resolve(import.meta.dirname, 'src/core/speech/worker.ts'),
           'storage-recount': resolve(import.meta.dirname, 'src/core/storage/storage-recount.ts'),
           'upload-worker': resolve(import.meta.dirname, 'src/core/uploads/worker.ts'),
           'upload-reconcile': resolve(import.meta.dirname, 'src/core/uploads/reconcile-worker.ts'),
@@ -39,6 +41,8 @@ export default defineConfig(({ command, mode }) => ({
           'smoke-modules': resolve(import.meta.dirname, 'src/core/host/smoke-entry.ts'),
           // The process that moves the pointer (L23 §5.4, ADR 0192).
           'computer-driver': resolve(import.meta.dirname, 'src/driver/entry.ts'),
+          // Asks macOS anew for the permission to see the screen (L26 §5.14).
+          'screen-check': resolve(import.meta.dirname, 'src/main/permissions/screen-entry.ts'),
           'koda-hook': resolve(import.meta.dirname, 'src/core/host/runtime-helper-entry.ts'),
           'core-cli': resolve(import.meta.dirname, 'src/core/host/node-entry.ts'),
         },
@@ -58,6 +62,7 @@ export default defineConfig(({ command, mode }) => ({
           index: resolve(import.meta.dirname, 'src/preload/index.ts'),
           'computer-indicator': resolve(import.meta.dirname, 'src/preload/computer-indicator.ts'),
           'computer-panel': resolve(import.meta.dirname, 'src/preload/computer-panel.ts'),
+          'permission-guide': resolve(import.meta.dirname, 'src/preload/permission-guide.ts'),
         },
         output: { format: 'cjs', entryFileNames: '[name].cjs' },
       },
@@ -69,6 +74,10 @@ export default defineConfig(({ command, mode }) => ({
     plugins: [...(rendererConfig.plugins ?? []), testBuildMarker(mode)],
     define: { ...targetDefine('desktop'), ...testHooksDefine(mode) },
     // electron-vite leaves it off. Unminified code is twice as much to read at each start.
-    build: { ...rendererConfig.build, minify: true },
+    build: {
+      ...rendererConfig.build,
+      minify: true,
+      rollupOptions: { ...rendererConfig.build?.rollupOptions, input: rendererPages },
+    },
   },
 }));

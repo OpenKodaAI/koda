@@ -19,6 +19,7 @@ import { C_, D, M_, R_, W, bool, def, flag, nullableInt, v } from './def';
 export const GENERAL_SETTINGS = {
   // Presentation and general
   theme: def(D, 'R', ThemeSchema, v('system' as const), 'L26 §5.1', ['renderer', 'main']),
+  translucentFrame: def(D, 'R', bool, v(true), 'L26 §5.1', R_),
   density: def(D, 'R', DensitySchema, v('comfortable' as const), 'L26 §5.1', R_),
   locale: def(D, 'R', LocaleSchema, { derive: 'system-locale', fallback: 'en' }, 'L26 §5.5', [
     'renderer',

@@ -54,9 +54,23 @@ function refusal({ port, reach, relayUrl }: RemoteValues): KodaErrorCode | undef
   return relayUrl?.includes('closed') ? 'remote.room_not_allowed' : undefined;
 }
 
+/** What is missing in the Tailscale of the demo. The switch stays on, and another port ends it. */
+function tailscaleLacks({ port, reach }: RemoteValues): RemoteStatus['error'] {
+  const params: Record<string, string> | undefined =
+    port === 8_081
+      ? { reason: 'missing' }
+      : port === 8_082
+        ? { reason: 'https_disabled', url: 'https://login.tailscale.com/f/serve?node=demo' }
+        : undefined;
+  return reach === 'tailscale' && params
+    ? { key: 'remote.tailscale_unavailable', params }
+    : undefined;
+}
+
 async function start(ctx: MockContext, values: RemoteValues): Promise<void> {
   const { remote } = ctx.state;
   remote.endLive();
+  remote.error = undefined;
   remote.server = 'starting';
   remote.relay = values.reach === 'relay' ? 'connecting' : 'off';
   remote.changed();
@@ -65,6 +79,11 @@ async function start(ctx: MockContext, values: RemoteValues): Promise<void> {
   });
   const code = refusal(values);
   if (code) throw new KodaError(code);
+  remote.error = tailscaleLacks(values);
+  if (remote.error) {
+    remote.server = 'error';
+    return;
+  }
   remote.server = 'listening';
   remote.relay = values.reach === 'relay' ? 'attached' : 'off';
   remote.origin = addressOf(values);
@@ -74,6 +93,7 @@ function stop(remote: MockRemote): void {
   remote.server = 'off';
   remote.relay = 'off';
   remote.origin = null;
+  remote.error = undefined;
 }
 
 export async function configure(ctx: MockContext, change: Partial<RemoteValues>): Promise<void> {
@@ -127,6 +147,7 @@ export function statusView({ state, kernel }: MockContext): RemoteStatus {
     state: remote.server,
     ...values,
     urls: up && remote.origin ? [remote.origin] : [],
+    ...(remote.error ? { error: remote.error } : {}),
     ...(publicOrigin === null ? {} : { publicOrigin }),
     ...(tunnelClientHeader === null ? {} : { tunnelClientHeader }),
     ...(up && values.reach === 'lan'

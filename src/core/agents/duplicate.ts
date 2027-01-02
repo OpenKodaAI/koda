@@ -117,9 +117,9 @@ export async function duplicate(
     ctx.skills.copy(tx, source.id, id, call.principal);
     ctx.knowledge?.copyItems(tx, source.id, id);
     ctx.skills.setDisabled(tx, id, ctx.skills.disabledSkills(source.id));
-    return { id, outputDir, changeSeq: ctx.feed.head() };
+    return { id, outputDir };
   });
   await signNewAgents(ctx, [result.id]);
   ensureOutputDir(ctx, ctx.covered?.storage(result.id).outputDir ?? result.outputDir, result.id);
-  return { value: agentOf(requireAgent(ctx, result.id), ctx.views), changeSeq: result.changeSeq };
+  return { value: agentOf(requireAgent(ctx, result.id), ctx.views), changeSeq: ctx.feed.head() };
 }

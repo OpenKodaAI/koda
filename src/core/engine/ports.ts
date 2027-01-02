@@ -90,7 +90,7 @@ export interface ConversationsService extends Conversations {
   ): { items: Conversation[]; nextCursor: string | null };
   detail(id: string): ConversationDetail;
   createFromRpc(input: CreateInput, principal: Principal): CommandResult<Conversation>;
-  update(input: UpdateInput, principal: Principal): CommandResult<Conversation>;
+  update(input: UpdateInput, principal: Principal, tx?: WriteTx): CommandResult<Conversation>;
   markRead(input: MarkReadInput, principal: Principal): CommandResult<{ unread: number }>;
   markUnread(id: string, principal: Principal): CommandResult<{ unread: number }>;
   finish(input: StatusInput, principal: Principal): CommandResult<Conversation>;

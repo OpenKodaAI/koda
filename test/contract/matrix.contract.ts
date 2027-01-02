@@ -168,7 +168,7 @@ it('L28 AC 2 rejects an injected mock listServers reply missing its required ite
 });
 
 it('L28 §5.4 requires a validated response or domain refusal for each M6 entry', () => {
-  expect(m6.size).toBe(88);
+  expect(m6.size).toBe(89);
   const stubs: RunCase = {
     file: 'missing',
     state: 'passed',

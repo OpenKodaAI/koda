@@ -2,7 +2,6 @@ import {
   globalShortcut,
   MessageChannelMain,
   screen,
-  shell,
   systemPreferences,
   type MessagePortMain,
   type WebContents,
@@ -36,15 +35,6 @@ const located = !(
   (process.env['WAYLAND_DISPLAY'] || process.env['XDG_SESSION_TYPE'] === 'wayland')
 );
 
-const permissions: ComputerDeps<MessagePortMain>['permissions'] = {
-  platform: process.platform,
-  screen: () => systemPreferences.getMediaAccessStatus('screen'),
-  accessibility: () => systemPreferences.isTrustedAccessibilityClient(false),
-  askScreen: () => screens.shots({ widthPx: 1, heightPx: 1 }),
-  askAccessibility: () => void systemPreferences.isTrustedAccessibilityClient(true),
-  openSettings: (url) => shell.openExternal(url),
-};
-
 /** The desktop half of computer use over Electron (L23). Call it once the app is ready. */
 export function createDesktopComputer(options: {
   strings: MainStrings;
@@ -52,6 +42,7 @@ export function createDesktopComputer(options: {
   tellCore: ComputerDeps<MessagePortMain>['tellCore'];
   /** Hands the page of the panel a port as `local-desktop`. */
   requestPort(contents: WebContents): void;
+  requestPermission: ComputerDeps<MessagePortMain>['permissions']['request'];
   log(message: string): void;
 }): Computer {
   const { strings } = options;
@@ -114,7 +105,12 @@ export function createDesktopComputer(options: {
       surface.show();
       return () => surface.close();
     },
-    permissions,
+    permissions: {
+      platform: process.platform,
+      screen: () => systemPreferences.getMediaAccessStatus('screen'),
+      accessibility: () => systemPreferences.isTrustedAccessibilityClient(false),
+      request: options.requestPermission,
+    },
     killBrowser,
     log: options.log,
   });

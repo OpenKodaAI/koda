@@ -18,6 +18,7 @@ import { SettingRow } from '../components/SettingRow';
 import { SettingSwitch } from '../components/SettingSwitch';
 import { useSettingsStore, type SettingsValues } from '../lib/settings-store';
 import { useSave } from '../lib/use-save';
+import { ExistingAgentsMode } from './ExistingAgentsMode';
 import { LegacyReview } from './LegacyReview';
 
 const LANDING: SettingsValues['landingPage'][] = ['last', 'inbox', 'chat', 'tasks', 'agents'];
@@ -117,6 +118,7 @@ export function GeneralSection() {
               {t(`options.permission.${s.permissionMode}`)}
             </p>
           }
+          below={device ? null : <ExistingAgentsMode mode={s.permissionMode} />}
         >
           <Select<PermissionMode>
             variant="plain"

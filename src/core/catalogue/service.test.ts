@@ -85,7 +85,13 @@ function harness(t: MigratedTestDb = migratedTestDb()): Harness {
   const files: Record<string, Uint8Array> = {
     'catalogue.json.gz': gzipSync(body([['sonnet', 15]])),
     'models.overrides.json': new TextEncoder().encode(
-      '{"version":1,"providers":{},"models":{},"aliases":{}}',
+      JSON.stringify({
+        version: 1,
+        models: {
+          'openai/hears': { name: 'Hears', kind: 'transcription', input: ['audio'] },
+          'openai/corrected': { code: true },
+        },
+      }),
     ),
   };
   const module = createCatalogue({
@@ -177,6 +183,21 @@ describe('catalogue boot', () => {
     expect(first?.rule.base.output).toBe(15_000_000);
     expect(events.filter((e) => e.name === 'price_rule.added')).toHaveLength(1);
     expect(module.catalogue.lookup('anthropic', 'sonnet')).toBe('anthropic/sonnet');
+  });
+
+  it('L04 §5.4: knows a model that only the overrides file describes, and no model of a mere correction', () => {
+    const { module } = harness();
+    const { catalogue } = module;
+    expect(catalogue.lookup('openai', 'hears')).toBe('openai/hears');
+    expect(catalogue.lookup('openai', 'corrected')).toBeUndefined();
+    const request = { catalogueKey: 'openai/hears', brand: 'openai', slug: 'hears' } as const;
+    expect(catalogue.profile(request).profile).toMatchObject({
+      name: 'Hears',
+      kind: 'transcription',
+      input: ['audio'],
+      tools: false,
+    });
+    expect(module.priceRules.current('openai/hears')).toBeNull();
   });
 
   it('adds no new price version on a second boot with the same snapshot', () => {

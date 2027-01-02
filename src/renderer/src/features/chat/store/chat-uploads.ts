@@ -10,7 +10,7 @@ import {
   type DataLayer,
   type PendingUpload,
 } from '@/services';
-import { AUDIO_LIMIT, audioBytes } from '../lib/voice';
+import { AUDIO_LIMIT, audioBytes } from '@/features/voice';
 import { filesToAttachments } from '../lib/attachments';
 
 type Receipt = Awaited<ReturnType<PendingUpload['run']>>;

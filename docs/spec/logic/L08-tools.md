@@ -630,6 +630,9 @@ dev server) overrides the static `taints` (adv-m3 tools #16).
 | browser action                               | 30 s                             | 120 s                  |
 | ask_user / request_decision / request_secret | no tool timeout; expiry per §5.9 | —                      |
 
+The time in which the run waits for the person does not count, for example while an MCP server has a
+form open (L15 §4.5). A call then goes on with the time it had left (R5859).
+
 An aborted foreground shell has no successful tool exit code, even when a shell trap or
 a completed `wait` returns zero during termination. The process row keeps the OS exit code.
 The shell result uses a null exit code on abort and sets `timed_out` for timeout only.
@@ -1622,7 +1625,13 @@ untrusted repository `run_hooks = true` fails `code.untrusted` (L20).
 | `react`                                                                            | — (`view_kind = none`)  | —                                                | —                             | the reaction appears on the target message                         |
 
 Status mapping: `pending`/`running`/`awaiting_approval` → `running`; `done` → `done`; `failed`,
-`denied`, `cancelled`, `unknown`, `skipped` → `failed` with `output` = the translated reason.
+`denied`, `cancelled`, `unknown`, `skipped` → `failed` with `output` = the translated reason. For a
+tool of a CLI that failed (`runtime.tool_failed`) it is what the tool said, redacted and as plain
+text (L05 §3.2).
+
+The renderer writes the name of a tool for a person: `mcp__koda__agent_create` is
+`koda · agent create`, in a row, in the status line, in the feed, in an approval and in a rule
+(R5855). Koda's other tools keep their name.
 
 A `work` block groups the consecutive `think` and row-producing steps of one run between two
 non-work blocks of the same message (text or any block-producing tool closes the group). A block

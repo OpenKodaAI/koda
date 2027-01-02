@@ -8,7 +8,7 @@ import type { RunFacts } from './model-step';
 import type { LimitVerdict, RunDriver, RunnerPorts } from './ports';
 import { toolSessionLog } from './step-rows';
 import { createFailures } from './failure';
-import { createRunWatch } from './watch';
+import { createRunWatch, type RunWatch } from './watch';
 import { createWaits, type Driving } from './waits';
 import { loopSeedReader } from './seed';
 
@@ -61,6 +61,8 @@ export function createRunDriver(deps: DriverDeps): RunDriver & {
   catchUp(runId: string): void;
   /** L08's pipeline gate (adv-m3 r2 N1): waits until the run is `running`, terminal or aborted. */
   untilRunning(runId: string, signal: AbortSignal): Promise<'running' | 'ended' | 'aborted'>;
+  /** The gate of a tool call (see `RunWatch`). */
+  untilCallable: RunWatch['untilCallable'];
   untilEnded: ReturnType<typeof createRunWatch>['untilEnded'];
   close(): void;
 } {
@@ -418,6 +420,7 @@ export function createRunDriver(deps: DriverDeps): RunDriver & {
     toolLog,
     untilEnded: watch.untilEnded,
     untilRunning: (runId: string, signal: AbortSignal) => watch.untilRunning(runId, signal),
+    untilCallable: (runId: string, signal: AbortSignal) => watch.untilCallable(runId, signal),
     messageOf: (runId: string) => runs.get(runId)?.messageId ?? opened.get(runId) ?? null,
     /** The run's open agent message, opened now when there is none (a rehydrated call's block). */
     openMessage(runId: string, agentId: string): string {

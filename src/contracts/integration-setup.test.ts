@@ -7,17 +7,22 @@ import { KODA_OAUTH_REDIRECTS } from './oauth';
 import { isOpenableExternalUrl } from './security/external-url';
 
 const { entries } = IntegrationCatalogueSchema.parse(bundled);
-const methods = entries.flatMap(({ id, auth }) => auth.map((method) => ({ id, method })));
-const method = (id: string, type: string) => {
-  const found = methods.find((row) => row.id === id && row.method.type === type);
+const methods = entries.flatMap((row) => row.auth.map((method) => ({ id: row.id, row, method })));
+const find = (id: string, type: string) => {
+  const found = methods.find((item) => item.id === id && item.method.type === type);
   if (!found) throw new Error(`no ${type} at ${id}`);
-  return found.method;
+  return found;
+};
+const method = (id: string, type: string) => find(id, type).method;
+const stepsOf = (id: string, type: string) => {
+  const found = find(id, type);
+  return setupSteps(found.row, found.method) ?? [];
 };
 
 describe('L16 §5.1.1: setting an app up at its service', () => {
   it('opens only pages over HTTPS, and a placeholder names a field of the method', () => {
-    for (const { id, method } of methods)
-      for (const { page } of setupSteps(id, method) ?? []) {
+    for (const { id, row, method } of methods)
+      for (const { page } of setupSteps(row, method) ?? []) {
         if (!page) continue;
         const names = integrationFields(id, method).map(({ name }) => name);
         const link = page.replace(/\{(\w+)\}/g, (_, name: string) => {
@@ -30,26 +35,23 @@ describe('L16 §5.1.1: setting an app up at its service', () => {
 
   it('has a page for every way in that asks for a credential, but for the ones left out on purpose', () => {
     const without = methods
-      .filter(({ id, method }) => integrationFields(id, method).length && !setupSteps(id, method))
+      .filter(
+        ({ id, row, method }) => integrationFields(id, method).length && !setupSteps(row, method),
+      )
       .map(({ id, method }) => `${id}:${method.type}`);
     expect([...new Set(without)].sort()).toEqual([
-      'bitbucket:byo-oauth',
       'datadog:token',
-      'github:device',
-      'gitlab:device',
-      'intercom:byo-oauth',
       'intercom:token',
       'mongodb:connection-string',
       'postgres:connection-string',
       'redis:connection-string',
       'shopify:token',
-      'trello:authorize-token',
     ]);
   });
 
   it('fills the app of Slack in from the manifest of the catalogue', () => {
     for (const type of ['token', 'byo-oauth']) {
-      const [step] = setupSteps('slack', method('slack', type)) ?? [];
+      const [step] = stepsOf('slack', type);
       const manifest: unknown = JSON.parse(
         new URL(step?.page ?? '').searchParams.get('manifest_json') ?? '',
       );
@@ -70,26 +72,51 @@ describe('L16 §5.1.1: setting an app up at its service', () => {
       'clientSecret',
     ]);
     expect(copiedFields('trello', method('trello', 'authorize-token'))).toHaveLength(0);
-    expect(setupOf('whatsapp', method('whatsapp', 'token')).takesCopied).toBeUndefined();
+    expect(
+      setupOf(find('whatsapp', 'token').row, method('whatsapp', 'token')).takesCopied,
+    ).toBeUndefined();
   });
 
-  it('copies the addresses that Koda answers at, and localhost for Microsoft', () => {
+  it('copies the addresses that Koda answers at, in the spelling that the service takes', () => {
     const copied = (id: string) =>
-      (setupSteps(id, method(id, 'byo-oauth')) ?? [])
+      stepsOf(id, 'byo-oauth')
         .flatMap(({ copy }) => [...(copy ?? [])])
         .filter((value) => value.startsWith('http'));
-    for (const id of ['dropbox', 'asana', 'hubspot', 'zoom'])
-      expect(copied(id)).toEqual([...KODA_OAUTH_REDIRECTS]);
+    for (const id of ['dropbox', 'asana', 'pagerduty'])
+      expect(copied(id), id).toEqual([...KODA_OAUTH_REDIRECTS]);
+    // These forms take one address.
+    for (const id of ['zoom', 'bitbucket'])
+      expect(copied(id), id).toEqual([KODA_OAUTH_REDIRECTS[0]]);
+    expect(copied('hubspot')).toEqual(
+      KODA_OAUTH_REDIRECTS.map((uri) => uri.replace('127.0.0.1', 'localhost')),
+    );
     expect(copied('microsoft')).toEqual(['http://localhost/oauth/callback']);
-    expect(method('microsoft', 'byo-oauth')).toMatchObject({ redirectHost: 'localhost' });
+    for (const id of ['hubspot', 'microsoft', 'slack'])
+      expect(method(id, 'byo-oauth'), id).toMatchObject({ redirectHost: 'localhost' });
   });
 
-  it('names the scopes that the catalogue asks for, where the person picks them', () => {
-    for (const id of ['dropbox', 'zoom']) {
-      const auth = method(id, 'byo-oauth');
-      const last = setupSteps(id, auth)?.at(-1);
-      expect(last?.copy, id).toEqual('scopes' in auth && auth.scopes);
+  it('names every scope that the entry can ask for, where the person picks them', () => {
+    const copied = (id: string, type: string) =>
+      stepsOf(id, type)
+        .flatMap(({ copy }) => [...(copy ?? [])])
+        .filter((value) => !value.startsWith('http'));
+    for (const id of ['dropbox', 'zoom', 'pagerduty']) {
+      const { row, method: auth } = find(id, 'byo-oauth');
+      const all = [
+        ...('scopes' in auth ? (auth.scopes ?? []) : []),
+        ...row.scopes.flatMap(({ oauthScopes }) => oauthScopes ?? []),
+      ];
+      expect(copied(id, 'byo-oauth'), id).toEqual([...new Set(all)]);
     }
+    // The access to write is asked for later, and an app without it would refuse that.
+    expect(copied('dropbox', 'byo-oauth')).toContain('files.content.write');
+    expect(copied('gitlab', 'device')).toEqual(['api', 'read_user']);
+  });
+
+  it('leaves the steps out where somebody supplied an app', () => {
+    const { row, method: auth } = find('github', 'device');
+    expect(setupSteps(row, auth)).toHaveLength(1);
+    expect(setupSteps(row, { ...auth, clientId: 'supplied' } as typeof auth)).toBeUndefined();
   });
 
   it('asks for the secret of a Google app, which its token endpoint needs', () => {

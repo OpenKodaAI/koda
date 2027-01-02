@@ -4,6 +4,7 @@ import {
   COMPUTER_TO_CORE_CALLS,
   COMPUTER_TO_MAIN_CALLS,
 } from './computer-bridge';
+import { PERMISSIONS_MESSAGES, PERMISSIONS_TO_MAIN_CALLS } from './permissions-bridge';
 import { PathGrantSchema } from './schemas/path-grant';
 import { AbsolutePathSchema } from './entities/vault';
 import { READ_BYTES } from './entities/uploads';
@@ -11,6 +12,7 @@ import { BlobIdSchema } from './entities/storage';
 import { PresenceSchema } from './entities/inbox';
 import { CrashSenderSchema, UpdateRecoverySchema, UpdateStateSchema } from './entities/release';
 import { InAppRouteSchema } from './entities/search';
+import { MicrophoneActionSchema, MicrophoneAnswerSchema } from './entities/voice';
 import { KodaErrorSchema } from './schemas/error';
 
 /**
@@ -450,6 +452,15 @@ export const CORE_TO_MAIN_CALLS = {
     }),
     timeoutMs: BRIDGE_TIMEOUT_MS,
   },
+  /**
+   * The microphone of this computer (L14 §5.5). The question of the system waits for the person, so
+   * the call has no timeout.
+   */
+  'os.microphone': {
+    params: z.strictObject({ action: z.enum(['read', ...MicrophoneActionSchema.options]) }),
+    result: MicrophoneAnswerSchema,
+    timeoutMs: null,
+  },
   /** M3 (L01 §3.6, L26): global shortcuts of the catalogue (`kill-switch`, …). */
   'os.globalShortcut.register': {
     params: z.strictObject({
@@ -540,6 +551,7 @@ export const CORE_TO_MAIN_CALLS = {
   },
   /** M9 (L23 §5.3, §5.4, §5.7). */
   ...COMPUTER_TO_MAIN_CALLS,
+  ...PERMISSIONS_TO_MAIN_CALLS,
   /** M11 (L29 §3): main owns the updater. An answer can be an error of `update.*`. */
   'update.check': {
     params: z.strictObject({ installAnyway: z.boolean() }),
@@ -633,6 +645,7 @@ const CoreToMainCallSchema = z.discriminatedUnion('method', [
   callSchema('vault.anchorWrite', C['vault.anchorWrite'].params),
   callSchema('vault.anchorDelete', C['vault.anchorDelete'].params),
   callSchema('os.appMetrics', C['os.appMetrics'].params),
+  callSchema('os.microphone', C['os.microphone'].params),
   callSchema('os.globalShortcut.register', C['os.globalShortcut.register'].params),
   callSchema('os.globalShortcut.unregister', C['os.globalShortcut.unregister'].params),
   callSchema('tray.setState', C['tray.setState'].params),
@@ -656,6 +669,8 @@ const CoreToMainCallSchema = z.discriminatedUnion('method', [
   callSchema('computer.wasInjected', C['computer.wasInjected'].params),
   callSchema('computer.permissions', C['computer.permissions'].params),
   callSchema('computer.requestPermission', C['computer.requestPermission'].params),
+  callSchema('os.permissions.read', C['os.permissions.read'].params),
+  callSchema('os.permissions.request', C['os.permissions.request'].params),
   callSchema('update.check', C['update.check'].params),
   callSchema('update.download', C['update.download'].params),
   callSchema('update.install', C['update.install'].params),
@@ -695,6 +710,8 @@ export const MainToCoreMessageSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('ptyHost.port'), ptyEpoch: z.int().positive() }),
   /** M9 (L23 §5.3, §5.4). */
   ...COMPUTER_MESSAGES,
+  /** L26 §5.14. */
+  ...PERMISSIONS_MESSAGES,
   z.object({
     type: z.literal('prepareShutdown'),
     reason: ShutdownReasonSchema,

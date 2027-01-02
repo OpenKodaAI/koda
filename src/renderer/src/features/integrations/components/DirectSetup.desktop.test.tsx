@@ -154,6 +154,7 @@ it('L16 AC 44: a pasted token that Koda recognises connects, a typed one waits f
 it('L16 AC 43: an address that needs a value asks for it first', async () => {
   show('trello');
   const user = userEvent.setup();
+  await user.click(await screen.findByRole('radio', { name: 'API key and token' }));
   const pages = await screen.findAllByRole('button', { name: 'Open trello.com' });
   const allow = pages[1];
   if (!allow) throw new Error('missing step');

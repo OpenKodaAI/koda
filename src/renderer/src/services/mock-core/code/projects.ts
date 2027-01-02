@@ -1,4 +1,4 @@
-import type { RepoView, TrustPreview } from '@koda/contracts/entities/code';
+import type { PlainFolder, RepoView, TrustPreview } from '@koda/contracts/entities/code';
 import type { InputOf } from '../../procedures';
 import type { MockContext } from '../handlers/types';
 import { hashOf } from '../connections/config';
@@ -12,7 +12,8 @@ import { forget } from './worktrees';
 
 async function preview(ctx: MockContext, r: RepoView): Promise<TrustPreview> {
   const row = ctx.state.code.reviews.get(r.id) ?? fail('code.repo_not_found');
-  const gitConfigHash = await hashOf([r.id, r.remoteName]);
+  const plain = r.git === false;
+  const gitConfigHash = await hashOf(plain ? ['no repository'] : [r.id, r.remoteName]);
   const reviewHash = await hashOf([row.realpath, gitConfigHash, row.setup, row.archive]);
   async function script(kind: 'setup' | 'archive') {
     return { commands: row[kind], hash: await hashOf(row[kind]), approved: row.approved.has(kind) };
@@ -21,7 +22,7 @@ async function preview(ctx: MockContext, r: RepoView): Promise<TrustPreview> {
     realpath: row.realpath,
     gitConfigHash,
     reviewHash,
-    entries: [{ kind: 'config', name: 'remote', display: r.remoteName }],
+    entries: plain ? [] : [{ kind: 'config', name: 'remote', display: r.remoteName }],
     ...(r.trust === 'trusted' ? { changedKeys: [] } : {}),
     ...(row.setup.length ? { setup: await script('setup') } : {}),
     ...(row.archive.length ? { archive: await script('archive') } : {}),
@@ -61,12 +62,29 @@ function add(i: InputOf<'code.addProject'>, ctx: MockContext) {
   if (!('files' in pick) || !pick.name || pick.name.length > 256 || /[/\\\p{Cc}]/u.test(pick.name))
     fail('code.path_denied');
   safePath(pick.name);
-  const at = { realpath: '/mock/' + pick.name, folder: pick.name, files: pick.files };
+  const git = 'cloneUrl' in i || pick.files.some(({ name }) => name.startsWith('.git/'));
+  const at = { realpath: '/mock/' + pick.name, folder: pick.name, files: pick.files, git };
   const named =
     'cloneUrl' in i
       ? cloneInfo(i.cloneUrl)
       : { name: pick.name, host: 'local' as const, owner: 'local' };
   return enrol(ctx, named, { hostId: 'hst_local', ...at });
+}
+/** What is around a folder without Git. */
+function folder(ctx: MockContext, r: RepoView): PlainFolder | undefined {
+  if (r.git !== false) return undefined;
+  const { contains } = ctx.state.code.reviews.get(r.id) ?? fail('code.repo_not_found');
+  return { contains, canStartGit: contains.length === 0 };
+}
+function startGit({ repoId }: InputOf<'code.startGit'>, ctx: MockContext) {
+  const r = ctx.state.code.repo(repoId);
+  if (r.git === false) {
+    if (!folder(ctx, r)?.canStartGit) fail('code.path_denied');
+    delete r.git;
+    r.defaultBranch = 'main';
+    for (const tree of r.worktrees) tree.branch = tree.baseBranch = 'main';
+  }
+  return result(current(ctx, r), change(ctx, r.id, r.worktrees[0]?.id));
 }
 function update(i: InputOf<'code.updateProject'>, ctx: MockContext) {
   const r = ctx.state.code.repo(i.repoId);
@@ -96,13 +114,16 @@ export const projectHandlers = {
     ),
   'code.getRepo': async (i, ctx) => {
     const r = ctx.state.code.repo(i.repoId);
+    const around = folder(ctx, r);
     return {
       ...current(ctx, r),
       forgeStatus: forgeStatus(ctx, r),
+      ...(around ? { folder: around } : {}),
       ...(i.preview ? { preview: await preview(ctx, r) } : {}),
     };
   },
   'code.addProject': add,
+  'code.startGit': startGit,
   'code.updateProject': update,
   'code.trustProject': (i, ctx) => confirm(ctx, i),
   'code.confirmGitConfig': (i, ctx) => confirm(ctx, i),

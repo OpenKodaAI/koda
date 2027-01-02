@@ -395,7 +395,9 @@ export interface AgentCoveredWrites {
     extraDirs: { path: string; access: 'read' | 'write' }[];
   };
   defaultDir(agentId: string): string;
+  /** Holds the new row at what an unsigned row may hold until `signNew` (R5840). */
   inserted(tx: WriteTx, agentId: string): void;
+  /** Gives the row the values it was inserted with and signs them. */
   signNew(tx: WriteTx, agentId: string, ticket: unknown): void;
   assertVerified(agentId: string): void;
   /** The `COVERED_ROWS` columns of `agents`. */

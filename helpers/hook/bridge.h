@@ -8,6 +8,7 @@
 
 #include "../common/platform.h"
 #include "../common/sha256.h"
+#include "aside.h"
 
 enum { BRIDGE_REQUEST = 1048576, BRIDGE_ANSWER = 8388608, BRIDGE_PROCESS_ID = 128 };
 
@@ -21,8 +22,8 @@ struct bridge {
 
 /** Reads `<process id>.<key as base64url>`. */
 bool bridge_token(struct bridge *b, const char *text, size_t len);
-/** Sends one body to `/mcp` or `/pre-tool-use` and waits for its proved answer. */
+/** Sends one body to `/mcp` or `/pre-tool-use` and waits for its proved answer. `own` can cut it. */
 bool bridge_send(const struct bridge *b, const char *path, const struct bytes *body,
-                 struct bytes *answer);
+                 struct bytes *answer, struct line *own);
 
 #endif

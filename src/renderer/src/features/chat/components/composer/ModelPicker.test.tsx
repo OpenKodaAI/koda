@@ -54,6 +54,7 @@ const providers: Provider[] = [
       model('claude-sonnet', 'Sonnet', ['low', 'medium', 'high', 'max']),
       model('claude-opus', 'Opus', ['low', 'medium', 'high']),
       model('claude-plain', 'Plain', []),
+      model('gpt-6.2-sol', 'Sol', ['low', 'medium', 'high', 'xhigh', 'max', 'ultra']),
     ],
   },
 ];
@@ -72,14 +73,14 @@ const context: ChatContextValue = {
 
 const drawing = () => document.querySelector('[data-effort-drawing]');
 
-const renderPicker = (modelId = 'claude-sonnet') => {
+const renderPicker = (modelId = 'claude-sonnet', effort: Model['efforts'][number] = 'high') => {
   const onModelChange = vi.fn();
   const onEffortChange = vi.fn();
   render(
     <ChatContext value={context}>
       <ModelPicker
         modelId={modelId}
-        effort="high"
+        effort={effort}
         onModelChange={onModelChange}
         onEffortChange={onEffortChange}
       />
@@ -127,6 +128,17 @@ describe('ModelPicker', () => {
     fireEvent.click(screen.getByRole('combobox', { name: 'Model' }));
     expect(screen.queryByRole('slider')).toBeNull();
     expect(screen.getByText(/no_reasoning_control/)).toBeInTheDocument();
+  });
+
+  it('offers ultra where the model has it, says what it does and draws it on the button', () => {
+    renderPicker('gpt-6.2-sol', 'ultra');
+    const trigger = screen.getByRole('combobox', { name: 'Model' });
+    expect(trigger.querySelector('[data-effort="ultra"]')).toHaveTextContent('Ultra');
+    expect(drawing()).toHaveAttribute('data-effort-drawing', 'swarm');
+    fireEvent.click(trigger);
+    const slider = screen.getByRole('slider', { name: 'Effort' });
+    expect(slider).toHaveAttribute('aria-valuetext', 'Ultra');
+    expect(slider).toHaveAccessibleDescription(/helpers/);
   });
 
   it('changes the model and the effort from the popover', () => {

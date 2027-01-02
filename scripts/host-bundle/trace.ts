@@ -19,6 +19,7 @@ export const ENTRIES = [
   'koda-hook',
   'pty-host',
   'reader-entry',
+  'speech-worker',
   'status-worker',
   'storage-recount',
   'upload-reconcile',
@@ -34,6 +35,7 @@ export const DESKTOP_ENTRIES = [
   'core',
   'index',
   'legacy-settings',
+  'screen-check',
   'smoke-modules',
 ] as const;
 

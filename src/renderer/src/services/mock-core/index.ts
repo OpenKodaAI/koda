@@ -27,6 +27,7 @@ import { automationHandlers } from './handlers/automations';
 import { bridgeHandlers } from './handlers/bridge';
 import { channelHandlers } from './handlers/channels';
 import { browserHandlers, computerHandlers } from './handlers/computer';
+import { permissionHandlers } from './handlers/permissions';
 import { conversationHandlers } from './handlers/conversations';
 import { eventSubscriptionHandlers } from './handlers/event-subscriptions';
 import { reportHandlers } from './handlers/reports';
@@ -208,6 +209,7 @@ export function createMockCore(options: MockCoreOptions = {}): MockCore {
     ...taskHandlers,
     ...workflowHandlers,
     ...computerHandlers,
+    ...permissionHandlers,
     ...browserHandlers,
     ...hostHandlers,
     ...remoteHandlers,

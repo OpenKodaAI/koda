@@ -129,7 +129,9 @@ it('L05 AC 29 / L20 AC 38 keeps a reviewed host installer out of login callbacks
   await f.tick();
   expect(f.sessions.current(terminalId)).toMatchObject({ kind: 'signin', hostId: f.hostId });
   expect(f.spawn.mock.calls[0]?.[0]).toEqual(['/bin/sh', '-l']);
-  expect(f.write).toHaveBeenCalledExactlyOnceWith(Buffer.from('npm install -g @openai/codex'));
+  expect(f.write).toHaveBeenCalledExactlyOnceWith(
+    Buffer.from('curl -fsSL https://chatgpt.com/codex/install.sh | sh'),
+  );
   expect(f.sample).not.toHaveBeenCalled();
   expect(f.forward).not.toHaveBeenCalled();
   expect(f.changed).not.toHaveBeenCalled();

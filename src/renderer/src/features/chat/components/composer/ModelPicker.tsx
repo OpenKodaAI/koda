@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { EffortSlider, isMaximumEffort, ModelSelect } from '@/design-system/primitives';
 import type { ReasoningEffort } from '@/domain';
-import { useEffortLabels, useModelSelectLabels } from '@/shared/models';
+import { useEffortLabels, useEffortNotes, useModelSelectLabels } from '@/shared/models';
 import { cn } from '@/shared/lib/cn';
 import { useChat } from '../chat-context';
 
@@ -28,6 +28,7 @@ export function ModelPicker({
   const { providers, conversation } = useChat();
   const labels = useModelSelectLabels();
   const efforts = useEffortLabels();
+  const notes = useEffortNotes();
   const provider = providers.find(({ models }) => models.some(({ id }) => id === modelId));
   const model = provider?.models.find(({ id }) => id === modelId);
   // Unknown until the model is listed: nothing to choose then (L04 §5.6).
@@ -67,6 +68,7 @@ export function ModelPicker({
         )
       }
       atMaximumEffort={isMaximum}
+      atUltraEffort={effort === 'ultra' && levels?.includes('ultra')}
       footer={
         levels === undefined ? undefined : (
           <div className="flex flex-col gap-2">
@@ -80,6 +82,7 @@ export function ModelPicker({
               value={effort}
               onValueChange={onEffortChange}
               labels={efforts}
+              notes={notes}
               aria-label={t('composer.effort')}
             />
           </div>

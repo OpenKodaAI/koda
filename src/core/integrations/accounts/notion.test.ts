@@ -27,7 +27,7 @@ it('L16 AC 29: compares the workspace rather than an empty name or the connected
   expect(identity).toEqual({ externalId: normalized, name: 'Member', handle: 'Member' });
   const transport = fixture(current, { object: 'list', results: [page] }, page);
   expect(await probeNotion(transport, token, signal)).toEqual({
-    externalId: identity.externalId,
+    externalId: identity?.externalId,
     scopes: ['read_content'],
     allowedOrigins: ['https://api.notion.com'],
   });
@@ -44,7 +44,7 @@ it('L16 AC 29: never records an unprobed capability on an empty or inconsistent 
   await expect(probeNotion(mismatch, token, signal)).rejects.toMatchObject({
     code: 'integrations.api_credential_invalid',
   });
-  expect(() => notionIdentity({ workspace: { id: 'label' }, user: { id: user } })).toThrow();
+  expect(notionIdentity({ workspace: { id: 'label' }, user: { id: user } })).toBeUndefined();
   await expect(probeNotion(fixture({ type: 'person' }), token, signal)).rejects.toMatchObject({
     code: 'integrations.api_credential_invalid',
   });

@@ -145,6 +145,7 @@ export {
   type Transcript,
 } from './views/chat';
 export { activityLine, toolCallView } from './views/tools';
+export { toolTitle } from './views/tool-title';
 export {
   approvalAbout,
   detailRow,
@@ -265,10 +266,15 @@ export { coreModelId, legacyModelId } from './legacy/fixture-ids';
 export { roundEffort } from './effort';
 // The brand table (zod-free, L04 §5.1): names, seeded order, subscription rules, local probes.
 export {
+  AGENT_CLI_KINDS,
+  agentCli,
+  agentCliOf,
   BRANDS,
+  isAgentCli,
   LOCAL_DISCOVERY_TARGETS,
   SEEDED_BRANDS,
   supportsSubscription,
+  type AgentCliKind,
 } from '@koda/contracts/providers/brands';
 export {
   addEndpoint,

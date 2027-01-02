@@ -7,6 +7,7 @@ import { useDataLayer } from '@/services';
 import { useHotkey } from '@/shared/hooks/use-hotkey';
 import { usePageBar, usePageTab, useWayBack } from '@/shared/layout';
 import { cn } from '@/shared/lib/cn';
+import { hasFrameMaterial } from '@/shared/lib/platform';
 import { SettingsSearchContext } from '../lib/search-context';
 import {
   filterSettings,
@@ -50,7 +51,7 @@ export function SettingsPage() {
 
   const { shortcuts } = useShortcuts();
 
-  const absent = rowsAbsentOn(useDataLayer().target);
+  const absent = rowsAbsentOn(useDataLayer().target, hasFrameMaterial());
   const hits = useMemo(() => {
     if (!query.trim()) return null;
     const here = settingsIndex.filter((entry) => !absent.has(entry.id));
@@ -104,7 +105,8 @@ export function SettingsPage() {
         {listed && !hits ? (
           <SettingsIndex onSelect={open} />
         ) : (
-          <PageBody className="max-w-[720px] pb-16">
+          // Another page starts at its top, wherever this one was scrolled to.
+          <PageBody key={hits ? 'search' : pageOf(active).id} className="max-w-[720px] pb-16">
             <SettingsSearchContext value={{ query, matches: hits?.matches ?? null, absent }}>
               {hits ? (
                 <SettingsSearchResults

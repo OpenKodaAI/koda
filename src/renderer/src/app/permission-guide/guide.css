@@ -1,0 +1,158 @@
+/* The window is see-through: only the mascot and the card are there. */
+html[data-page='guide'],
+html[data-page='guide'] body {
+  background: transparent;
+}
+
+/* Everything below is drawn for settings on the left, and turned around for the other side. */
+.pg-hint {
+  --pg-to: -1;
+}
+.pg-hint[data-side='right'] {
+  --pg-to: 1;
+  flex-direction: row-reverse;
+}
+.pg-hint[data-side='right'] .pg-mark {
+  transform: scaleX(-1);
+}
+
+.pg-mark path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pg-mark {
+  opacity: 0.25;
+  animation: pg-run 1.8s var(--ease-in-out) infinite;
+}
+.pg-mark[data-mark='0'] {
+  animation-delay: 0.6s;
+}
+.pg-mark[data-mark='1'] {
+  animation-delay: 0.45s;
+}
+.pg-mark[data-mark='2'] {
+  animation-delay: 0.3s;
+}
+.pg-mark[data-mark='3'] {
+  animation-delay: 0.15s;
+}
+
+/* The app leaves for the list, again and again. The real one stays where a hand finds it. */
+.pg-ghost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: pg-go 2.4s var(--ease-in-out) infinite;
+}
+
+.pg-press {
+  animation: pg-press 1.8s var(--ease-in-out) infinite;
+}
+
+.pg-switch {
+  display: block;
+  width: 34px;
+  height: 20px;
+  padding: 2px;
+  border-radius: var(--radius-full);
+  background: var(--track);
+  animation: pg-on 2.4s var(--ease-in-out) infinite;
+}
+.pg-switch > span {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--on-solid);
+  animation: pg-slide 2.4s var(--ease-in-out) infinite;
+}
+
+@keyframes pg-run {
+  0%,
+  70%,
+  100% {
+    opacity: 0.25;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+@keyframes pg-go {
+  0%,
+  15% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  75%,
+  100% {
+    opacity: 0;
+    transform: translateX(calc(var(--pg-to) * 128px)) scale(0.8);
+  }
+}
+@keyframes pg-press {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  20% {
+    transform: scale(0.9);
+  }
+}
+@keyframes pg-on {
+  0%,
+  30% {
+    background: var(--track);
+  }
+  45%,
+  100% {
+    background: var(--success-solid);
+  }
+}
+@keyframes pg-slide {
+  0%,
+  30% {
+    transform: translateX(0);
+  }
+  45%,
+  100% {
+    transform: translateX(14px);
+  }
+}
+
+/* Still: the same picture at its end. */
+html[data-motion='reduced'] {
+  .pg-mark,
+  .pg-press,
+  .pg-switch,
+  .pg-switch > span {
+    animation: none;
+  }
+  .pg-ghost {
+    display: none;
+  }
+  .pg-mark[data-mark='0'] {
+    opacity: 1;
+  }
+  .pg-mark[data-mark='1'] {
+    opacity: 0.8;
+  }
+  .pg-mark[data-mark='2'] {
+    opacity: 0.6;
+  }
+  .pg-mark[data-mark='3'] {
+    opacity: 0.4;
+  }
+  .pg-switch {
+    background: var(--success-solid);
+  }
+  .pg-switch > span {
+    transform: translateX(14px);
+  }
+}

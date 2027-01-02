@@ -202,6 +202,53 @@
     "changed": "The provider or indexing job changed. Review the current settings before trying again.",
     "rejected": "This change failed. Check your settings and try again."
   },
+  "voice": {
+    "about": "Press the microphone of a message and speak. The words come into the message, and you send it.",
+    "auto": "Automatic",
+    "autoHint": "This computer when its model is here, else a connected provider",
+    "local": "This computer",
+    "localHint": "Free, and recordings never leave it",
+    "gone": "A model that is no longer connected",
+    "now": "Used now: {{way}}",
+    "nothing": "Nothing yet, so the microphone cannot write down what you say",
+    "noProvider": "No connected provider has a model for speech. These have one: {{brands}}.",
+    "connect": "Connect a provider",
+    "notSaved": "This was not saved. Try again.",
+    "model": "{{name}}, {{size}}, from {{host}}. Your recordings never leave this computer.",
+    "modelUnsupported": "The model does not run on a Mac with an Intel processor.",
+    "modelReady": "Ready",
+    "modelDownload": "Download ({{size}})",
+    "removeTitle": "Remove the speech model?",
+    "removeText": "Frees {{size}}. To dictate on this computer again, you download it again.",
+    "languageAuto": "Automatic",
+    "microphone": {
+      "granted": "Allowed",
+      "not-determined": "The system asks when you dictate for the first time.",
+      "ask": "Ask now",
+      "denied": {
+        "mac": "Not allowed. Turn Koda on under Privacy & Security, Microphone, then open Koda again.",
+        "win": "Not allowed. Turn on microphone access for desktop apps.",
+        "linux": "Not allowed by the system."
+      },
+      "restricted": "Your organization does not allow the microphone on this computer.",
+      "unknown": "Koda cannot read this from the system. Try dictation below to find out.",
+      "unsupported": "This system does not ask. Try dictation below to find out.",
+      "browser": "The browser asks when you dictate for the first time.",
+      "open": {
+        "mac": "Open System Settings",
+        "win": "Open Windows settings"
+      },
+      "failed": "That did not work. Try again."
+    },
+    "tryHint": "Press the microphone and say something",
+    "readBySystem": "{{voice}}, a voice of this system. It reads on this device.",
+    "readByNothing": "Nothing yet",
+    "readBetter": "For a more natural voice, connect a provider that has one: {{brands}}.",
+    "readMissing": "This system has no voice that works offline. These providers have voices: {{brands}}.",
+    "sample": "This is how Koda reads your messages aloud.",
+    "playSample": "Listen",
+    "stopSample": "Stop"
+  },
   "legacy": {
     "apply": "Apply",
     "applyKey": "Apply {{label}}",
@@ -242,6 +289,7 @@
     "notifications": "Notifications",
     "shortcuts": "Shortcuts",
     "providers": "Providers",
+    "voice": "Voice",
     "integrations": "Integrations",
     "git": "Git",
     "privacy": "Privacy & data",
@@ -253,7 +301,8 @@
     "agents": "Agents",
     "remote": "Remote access",
     "hosts": "Hosts",
-    "computer": "Computer use"
+    "computer": "Computer use",
+    "permissions": "System permissions"
   },
   "groups": {
     "memorySearch": "Memory",
@@ -299,7 +348,7 @@
     "channelLimits": "Channel limits",
     "archivedAgents": "Archived agents",
     "computerBrowser": "Browser",
-    "computerScreen": "This computer",
+    "computerScreen": "Control of this computer",
     "browserProfiles": "Browser profiles",
     "signIns": "Saved sign-ins",
     "remoteAccess": "Remote access",
@@ -311,13 +360,16 @@
     "securityLog": "Security log",
     "trustedFolders": "Trusted folders",
     "providerNetwork": "Requests to providers",
+    "dictation": "Dictation",
+    "readAloud": "Reading aloud",
     "hostTimes": "Time limits of hosts",
     "browserLimits": "Browser limits",
     "screenLimits": "Limits on this computer",
     "runtimeLimits": "Process limits",
     "maintenance": "Maintenance",
     "folders": "Folders, worktrees and terminal",
-    "mcpRuntimes": "Programs for MCP servers"
+    "mcpRuntimes": "Programs for MCP servers",
+    "systemPermissions": "System permissions"
   },
   "rows": {
     "addAgents": {
@@ -401,6 +453,10 @@
     "theme": {
       "label": "Theme"
     },
+    "translucentFrame": {
+      "label": "Translucent frame",
+      "description": "The sidebar and the edge of the window softly show what is behind them."
+    },
     "activityDetail": {
       "label": "Agent activity",
       "description": "How much of an agent’s steps the chat shows."
@@ -458,6 +514,30 @@
     },
     "providersList": {
       "label": "Connected providers"
+    },
+    "dictationWith": {
+      "label": "Turn speech into text with",
+      "description": "What listens when you press the microphone of a message. Recordings that you attach go to a provider."
+    },
+    "speechModel": {
+      "label": "Speech model of this computer",
+      "description": "Understands speech on this computer, without an account and without internet."
+    },
+    "dictationLanguage": {
+      "label": "Language you speak",
+      "description": "Automatic finds the language of each recording. Choose one when it gets short sentences wrong."
+    },
+    "microphone": {
+      "label": "Microphone",
+      "description": "Whether the system lets Koda use the microphone."
+    },
+    "tryDictation": {
+      "label": "Try dictation",
+      "description": "Speak and see what Koda understood. Nothing is sent to an agent."
+    },
+    "readAloudWith": {
+      "label": "Read messages aloud with",
+      "description": "The voice of “Read aloud” in the menu of a message."
     },
     "mcpApps": {
       "label": "MCP Apps (Labs)",
@@ -785,10 +865,12 @@
       "description": "It can use every app. It asks before each session."
     },
     "permissionScreen": {
-      "label": "Screen recording permission"
+      "label": "Screen recording",
+      "description": "So agents see the apps that they use on this computer."
     },
     "permissionAccessibility": {
-      "label": "Accessibility permission"
+      "label": "Accessibility",
+      "description": "So agents can click and type in your apps."
     },
     "uinputOptIn": {
       "label": "Use a virtual mouse and keyboard",
@@ -941,6 +1023,26 @@
     },
     "mcpRuntimes": {
       "label": "Node.js and uv"
+    },
+    "permissionMicrophone": {
+      "label": "Microphone",
+      "description": "To dictate messages. Koda listens only while you do."
+    },
+    "permissionNotifications": {
+      "label": "Notifications",
+      "description": "To tell you when an agent needs you or is done."
+    },
+    "permissionFiles": {
+      "label": "Desktop, Documents and Downloads",
+      "description": "Only for projects that you keep there."
+    },
+    "permissionLocalNetwork": {
+      "label": "Local network",
+      "description": "For your phone, your hosts and the models on your network."
+    },
+    "permissionLoginItem": {
+      "label": "Login item",
+      "description": "Only if you turn on “Launch at login” under General."
     }
   },
   "options": {
@@ -1004,6 +1106,17 @@
     "dndAllDay": "The same time twice means all day.",
     "noLimit": "No limit",
     "hour": "{{hour}}h"
+  },
+  "permissionDefault": {
+    "others_one": "Agents that you make from now on start with it. {{count}} agent has another mode.",
+    "others_other": "Agents that you make from now on start with it. {{count}} agents have another mode.",
+    "apply": "Use it for them too",
+    "title_one": "Use {{mode}} for {{count}} agent?",
+    "title_other": "Use {{mode}} for {{count}} agents?",
+    "confirm": "A mode that you chose in a chat stays there.",
+    "full": "They edit, run commands and publish without asking. A mode that you chose in a chat stays there.",
+    "applied_one": "{{count}} agent uses {{mode}} now",
+    "applied_other": "{{count}} agents use {{mode}} now"
   },
   "preview": {
     "sent": "Sent to your system. If nothing appears, allow notifications of Koda in the settings of your system.",
@@ -1168,7 +1281,10 @@
       "safety": "Settings: Permissions & safety",
       "agents": "Settings: Agents",
       "remote": "Settings: Remote access",
-      "hosts": "Settings: Hosts"
+      "hosts": "Settings: Hosts",
+      "voice": "Settings: Voice",
+      "permissions": "Settings: System permissions",
+      "computer": "Settings: Computer use"
     },
     "themeDark": "Switch to dark theme",
     "themeLight": "Switch to light theme",
@@ -1731,15 +1847,11 @@
         "unsupported": "Not needed here"
       },
       "hint": {
-        "stale": "The system says allowed, but Koda cannot use it. Remove Koda from the list, add it again, and open Koda again.",
+        "stale": "The desktop says allowed, but Koda cannot use it. Check again, or start Koda again.",
         "restricted": "A rule of this computer blocks it. Ask the person who manages it."
       },
-      "relaunch": "Quit Koda and open it again after you allow it.",
-      "open": "Open system settings",
-      "openOf": "Open system settings: {{label}}",
       "check": "Check again",
-      "checkOf": "Check again: {{label}}",
-      "unavailable": "Not available"
+      "checkOf": "Check again: {{label}}"
     },
     "uinput": {
       "rule": "Your account needs access to /dev/uinput. Koda does not change this for you. Save this rule as {{file}}, then restart the computer:",
@@ -1808,7 +1920,18 @@
     "relayInvalid": "Enter an address that starts with https://.",
     "certificateUntil": "Valid until {{date}}",
     "certificateLater": "Koda makes the certificate when remote access is on.",
-    "pairNeedsOn": "Turn on remote access to pair a device."
+    "pairNeedsOn": "Turn on remote access to pair a device.",
+    "tailscale": {
+      "open": {
+        "missing": "Get Tailscale",
+        "outdated": "Get the new version",
+        "needs_approval": "Open the list of computers",
+        "https_disabled": "Turn on HTTPS"
+      },
+      "waits": "Koda looks again by itself and goes on when it is done.",
+      "https": "The certificate puts the name of this computer in a public list.",
+      "first": "The device needs Tailscale too, in the same network. The first connection can take a minute."
+    }
   },
   "log": {
     "export": "Export as CSV",
@@ -2018,11 +2141,45 @@
     "shortcuts": "Shortcuts",
     "agents": "Agents",
     "safety": "Safety",
-    "computer": "Computer use",
+    "computer": "This computer",
     "providers": "Providers",
     "integrations": "Integrations",
     "devices": "Devices",
     "privacy": "Privacy & data",
     "about": "About"
+  },
+  "permissions": {
+    "about": "What the system of this computer lets Koda do. Koda asks when you use a feature, and never before.",
+    "notNeeded": "Koda needs neither Full Disk Access nor Input Monitoring.",
+    "state": {
+      "granted": "Allowed",
+      "denied": "Not allowed",
+      "not-determined": "Not asked yet",
+      "restricted": "Blocked on this computer",
+      "stale": "Not working",
+      "needs-restart": "Ready after a restart",
+      "unknown": "Unknown",
+      "off": "Not needed now"
+    },
+    "action": {
+      "allow": "Allow",
+      "repair": "Repair",
+      "restart": "Restart Koda",
+      "check": "Check",
+      "test": "Send a test"
+    },
+    "actionOf": "{{action}}: {{label}}",
+    "hint": {
+      "stale": "The system says allowed, but it does not work. An older Koda is still in the list.",
+      "restricted": "A rule of this computer blocks it. Ask the person who manages it."
+    },
+    "said": {
+      "asked": "Your computer asks you now. Choose Allow.",
+      "network": "If your computer asks, choose Allow. If it does not, press the button again to see the switch.",
+      "guided": "Koda waits beside System Settings and shows you what to do.",
+      "opened": "The settings of Windows are open.",
+      "restarting": "Koda restarts now.",
+      "unavailable": "The settings of your system did not open. Open them yourself and look for Koda."
+    }
   }
 }

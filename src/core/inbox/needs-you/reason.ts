@@ -1,5 +1,5 @@
 import type { InboxVariant, NeedsYouReason } from '@koda/contracts/entities/inbox';
-import { decisionKey } from '../producers/keys';
+import { askWords } from '../producers/asks';
 import type { ApprovalSnapshot, RunSnapshot } from '../producers/ports';
 
 /**
@@ -66,10 +66,7 @@ export function runTitle(
 ): { key: string; params: Record<string, string | number> } {
   switch (found.reason) {
     case 'approval':
-      return {
-        key: decisionKey(found.approval ?? { kind: 'tool' }),
-        params: { agent, title: found.approval?.title ?? '' },
-      };
+      return askWords(found.approval ?? { kind: 'tool', title: '' }, agent);
     case 'input':
       return { key: run.takeover?.reasonKey ?? 'inbox.form', params: { agent } };
     case 'expired':

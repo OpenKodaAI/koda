@@ -31,7 +31,11 @@ export interface InstallFacts {
 }
 export interface RuntimeModel {
   slug: string;
-  efforts: EffortLevel[];
+  /** How the program names the model, where that is not the slug. */
+  name?: string;
+  /** The levels that the program states for the model; `null` = it does not say (L04 §5.6). */
+  efforts: EffortLevel[] | null;
+  /** `null` = no level to choose, or the program does not say. */
   defaultEffort: EffortLevel | null;
 }
 export interface ProbeResult extends RuntimeProbe {
@@ -42,6 +46,8 @@ export interface ProbeResult extends RuntimeProbe {
 export interface Command {
   timeoutMs?: number;
   runtimeEnvKeys?: readonly string[];
+  /** The one program whose sign-in with Google its terms allow here (L05 §5.11). */
+  googleSignIn?: true;
   argv: [string, ...string[]];
   env: Record<string, string>;
   cwd: string;

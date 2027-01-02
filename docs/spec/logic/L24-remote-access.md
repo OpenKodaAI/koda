@@ -254,6 +254,9 @@ relay disconnects go `listening → error → starting` with the backoff of §6.
 enable/disable — `local-desktop`; the rest — `system`. On Core boot, `remote.enabled` true →
 `starting`.
 
+In `tailscale` mode `error` with a reason of §5.1.1 looks again with the Core clock. It stays `error`
+without a change of the state until nothing is in the way, and goes to `starting` then (R5904).
+
 ### 4.2 Pairing
 
 | State \ Event         | claim (valid token)                                                   | SAS approved | rejected   | 5 min elapse | claim with bad token      | reconnect with claimed key        |
@@ -301,25 +304,23 @@ device that lost its access hears why inside the encrypted channel, never in the
 - The server runs in the Core (`core/remote`), using `node:https`/`node:http` and `ws`. It never
   runs in main or the renderer. Off by default.
 
-| `remote.reach` | Listener                                                   | Origin the device uses               | TLS terminated by                     | Installable PWA, push, biometrics                    |
-| -------------- | ---------------------------------------------------------- | ------------------------------------ | ------------------------------------- | ---------------------------------------------------- |
-| `local`        | `127.0.0.1` and `::1`, plain HTTP                          | `http://localhost:<port>`            | none (same machine only, development) | no                                                   |
-| `tailscale`    | loopback; `tailscale serve` proxies the tailnet name to it | `https://<machine>.<tailnet>.ts.net` | Tailscale (public CA certificate)     | yes                                                  |
-| `tunnel`       | loopback; the user's tunnel client connects to it          | `remote.publicOrigin`                | the tunnel provider (§7)              | yes                                                  |
-| `lan`          | `0.0.0.0`/`::`, HTTPS with a self-signed certificate       | `https://<hostname>.local:<port>`    | the Core                              | no (browsers refuse service workers on such origins) |
-| `relay`        | none: the Core connects outbound to the relay              | `<remote.relay.url>/r/<roomId>/`     | the relay's TLS front (§5.8)          | yes                                                  |
+| `remote.reach` | Listener                                                   | Origin the device uses                                              | TLS terminated by                     | Installable PWA, push, biometrics                    |
+| -------------- | ---------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------- |
+| `local`        | `127.0.0.1` and `::1`, plain HTTP                          | `http://localhost:<port>`                                           | none (same machine only, development) | no                                                   |
+| `tailscale`    | loopback; `tailscale serve` proxies the tailnet name to it | `https://<machine>.<tailnet>.ts.net`, with a port when 443 is taken | Tailscale (public CA certificate)     | yes                                                  |
+| `tunnel`       | loopback; the user's tunnel client connects to it          | `remote.publicOrigin`                                               | the tunnel provider (§7)              | yes                                                  |
+| `lan`          | `0.0.0.0`/`::`, HTTPS with a self-signed certificate       | `https://<hostname>.local:<port>`                                   | the Core                              | no (browsers refuse service workers on such origins) |
+| `relay`        | none: the Core connects outbound to the relay              | `<remote.relay.url>/r/<roomId>/`                                    | the relay's TLS front (§5.8)          | yes                                                  |
 
 - **Refusal rule:** the server never listens on a non-loopback address without TLS. Only `lan`
   binds a non-loopback address and it always uses TLS. No setting, flag or environment variable
   overrides this; `remote.configure` returns `remote.tls_required` for any input that would.
 - `tailscale`: Koda adds a `tailscale serve` mapping from the machine's tailnet HTTPS name to the
-  loopback listener when the server starts and removes only that mapping when it stops. A missing,
-  signed-out or HTTPS-disabled Tailscale client gives `remote.tailscale_unavailable` with one of the
-  reasons `missing`, `signed_out`, `https_disabled`, `in_use`, `funnel` and `failed`, never with the
-  text of the CLI (R4623). `in_use`: the user already serves something at that name. `funnel`: the
-  name is open to the internet, which nobody asked for. A Funnel can also come later (R5313): a
-  request that Tailscale marks with `Tailscale-Funnel-Request` gets `403` at once, and each day and
-  each time the network changes Koda looks again and goes to `error` with that reason.
+  loopback listener when the server starts and removes only that mapping when it stops. §5.1.1 says
+  how. What is in the way gives `remote.tailscale_unavailable` with a reason and never with the text
+  of the CLI (R4623). A Funnel can also come later (R5313): a request that Tailscale marks with
+  `Tailscale-Funnel-Request` gets `403` at once, and each day and each time the network changes Koda
+  looks again and goes to `error` with that reason.
 - `lan`: the origin and the only certificate SAN are `<hostname>.local`, never an IP address, so
   a DHCP change or a network move does not change the origin, the certificate or the device's
   stored keys. `network.changed` rebinds the listener. Renaming the computer changes the origin:
@@ -328,11 +329,56 @@ device that lost its access hears why inside the encrypted channel, never in the
   hashed names) and the WebSocket endpoint `/rpc`. Nothing else is served: no directory listing,
   no source maps in production, `404` for everything else.
 
+#### 5.1.1 The user's Tailscale (ADR 0214)
+
+- **The program.** `tailscale` on the `PATH`, then the places of the installers: on macOS
+  `/usr/local/bin`, `/opt/homebrew/bin` and the program inside `Tailscale.app`, on Windows
+  `C:\Program Files\Tailscale`. A place that is there and fails does not end the search, and one that
+  says `Running` wins (R5900).
+- **Its environment** is `PATH`, `LC_ALL`, `HOME`, `USER`, `LOGNAME` and `TMPDIR`, plus
+  `TAILSCALE_BE_CLI=true` and `TERM=dumb`. The program of the Mac app is the window and the command line
+  in one and reads these to choose. Each command has a limit (5 s for the status, 10 s for the rest), and
+  a program that passes it is killed.
+- **The address** is the tailnet name with the first of the ports 443, 8443, 9443, 10443 and 11443 at
+  which the user serves nothing, on no path and in no terminal. A port other than 443 is a part of the
+  origin, the pairing link and the QR code. Koda keeps the port for the next start (R5902).
+- **What Koda made** is the key `remote.tailnet` in `kernel_meta`: the name, the port and the target. It
+  is written before the mapping is made. A mapping that is exactly this one, or that leads to the
+  listener of now, is Koda's and is replaced or removed. Every other one stays (R5903). After each
+  `serve` Koda reads the configuration again, because the program also ends well when it did nothing.
+- **Certificates.** Without HTTPS in the tailnet, `serve` names a page that turns it on. Its address goes
+  into `params.url` when it is one of `login.tailscale.com` or `console.tailscale.com` (R5901). Once the
+  mapping exists Koda asks for the certificate with `tailscale cert --cert-file=-`, which writes no key
+  anywhere, so that the phone does not wait for it (R5905).
+
+| Reason           | What it means                                         | Looked at again                           |
+| ---------------- | ----------------------------------------------------- | ----------------------------------------- |
+| `missing`        | no program at any place                               | every 5 s for ten minutes, then each 60 s |
+| `not_running`    | a program, and nothing answers it                     | the same                                  |
+| `stopped`        | the person turned it off                              | the same                                  |
+| `starting`       | it is not ready yet                                   | the same                                  |
+| `signed_out`     | no account                                            | the same                                  |
+| `needs_approval` | an admin of the tailnet has to approve this computer  | the same                                  |
+| `outdated`       | older than 1.52, which brought `serve --bg`           | the same                                  |
+| `https_disabled` | the tailnet has no certificates, or the name has none | the same                                  |
+| `no_answer`      | the program passed its limit                          | the same                                  |
+| `in_use`         | something of the user is at all five ports            | each 60 s                                 |
+| `not_allowed`    | this account of the computer may not change Tailscale | each 60 s                                 |
+| `failed`         | anything else                                         | each 60 s                                 |
+| `funnel`         | the address of Koda is open to the internet           | not by time: the person has to see it     |
+
+- **The switch stays on** for these reasons, also when `remote.enable` or `remote.configure` meets one:
+  the state is `error`, and what is missing happens outside of Koda. A look reads the status and changes
+  nothing. When nothing is in the way any more Koda opens the address (R5904). "Retry", a change of the
+  network and a start try at once, for every reason, and look for a Funnel each time.
+- At a start with remote access off or with another way in, Koda removes a mapping that an earlier Core
+  left.
+
 ### 5.2 Certificates
 
 | Mode        | Certificate                                                                                       | Notes                                                                                                                                                                                         |
 | ----------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tailscale` | managed by Tailscale for `tailscale serve`                                                        | Koda stores no key                                                                                                                                                                            |
+| `tailscale` | managed by Tailscale for `tailscale serve`, asked for when the address opens (§5.1.1)             | Koda stores no key                                                                                                                                                                            |
 | `tunnel`    | the tunnel provider's                                                                             | `publicOrigin` required; the provider serves the shell (§7)                                                                                                                                   |
 | `lan`       | ECDSA P-256 leaf generated by the Core, 397 days, SAN `<hostname>.local`; key in the vault (§2.5) | the user compares the SHA-256 fingerprint shown on the QR page and the desktop with the one the browser shows; renewed 30 days before expiry and when its time did not begin yet, hot-swapped |
 | `relay`     | the relay operator's (public CA, required, §5.8)                                                  | the relay serves its own bundled shell, never the Core's (§5.8, R51)                                                                                                                          |
@@ -347,7 +393,7 @@ there by its relay, and the desktop names to the host only those of the relay of
 ### 5.3 Request checks (every HTTP request and WebSocket upgrade)
 
 1. `Host` must equal one of the **allowed hosts** for the current mode: `local` —
-   `localhost:<port>`, `127.0.0.1:<port>`, `[::1]:<port>`; `tailscale` — the tailnet name;
+   `localhost:<port>`, `127.0.0.1:<port>`, `[::1]:<port>`; `tailscale` — the tailnet name, with its port when that is not 443;
    `tunnel` — the `publicOrigin` host; `lan` — `<hostname>.local:<port>`. Otherwise `421` and the
    connection is closed (DNS-rebinding defence).
 2. On upgrade, `Origin` must be present and equal the mode's origin. Otherwise `403`.
@@ -851,8 +897,24 @@ allow-scripts`, `default-src 'none'`, inline scripts and styles, images and medi
   constructors and DNS hints, as on the desktop; the PWA's own DNS resolution is the residual of §7
   and L03 T4.
 
-The app of the phone has its icon as SVG and as PNG of 180 (`apple-touch-icon`), 192 and 512 px, because
-iOS shows no SVG on the home screen (R5410).
+**The home screen.** What a phone shows there is the logo of Koda, the bot on a dark ground that is also
+the icon of the desktop app (`scripts/icon.ts`, R5776). All its pictures are opaque PNG, because iOS draws
+what is transparent black.
+
+- `apple-touch-icon` of 180 px is a link of the page, relative like every address, so it is right at the
+  address of the Core and inside the room of a relay. iOS takes it first.
+- The manifest lists 192 and 512 px twice: as `any`, and as `maskable` with a smaller bot, which every
+  shape of a launcher leaves whole. No entry has both purposes, because Safari passes over an icon that is
+  also maskable, and a list with an SVG gives Safari no icon at all
+  ([WebKit 256429](https://bugs.webkit.org/show_bug.cgi?id=256429),
+  [notes on iOS 15.4](https://firt.dev/ios-15.4b), both read on 2 January 2027). The SVG is a link of the
+  page only, for the tab (R5875, R5876).
+- The manifest is asked for with the cookies of the person (`crossorigin`), or a tunnel with a sign-in
+  would answer with its own page. The Core and the relay need none: they serve every file of the shell to
+  anyone who knows the address.
+- A phone keeps the icon from the day it was added. After a change the person removes the app from the
+  home screen and adds it again. It may have to be paired again then, because on some phones an app on
+  the home screen has a storage of its own.
 
 ### 5.13 Backup restore and devices (round 8)
 
@@ -880,28 +942,29 @@ paired.
 
 ## 6. Failure and recovery
 
-| Failure                                         | User sees                                                                                                                                                                                         | Recovery                                                                                           |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Vault locked at the start of the Core           | Settings error `vault.locked`                                                                                                                                                                     | the server starts by itself when the vault is unlocked (R4625)                                     |
-| Port in use                                     | Settings error `remote.port_in_use`                                                                                                                                                               | pick another port                                                                                  |
-| Tailscale missing, signed out or HTTPS disabled | `remote.tailscale_unavailable` with the CLI's reason                                                                                                                                              | retry on change                                                                                    |
-| `lan` certificate expired                       | server `error`; devices show "certificate expired"                                                                                                                                                | renewal is automatic 30 days before; "Retry" beside the error in Settings starts it with a new one |
-| Certificate made while the clock was ahead      | devices refuse it until it is renewed                                                                                                                                                             | the next start or daily check makes another one (R4791)                                            |
-| Network changes (`lan`)                         | nothing (origin is `<hostname>.local`)                                                                                                                                                            | listener rebinds                                                                                   |
-| Relay unreachable or room lost                  | server `error`, status bar remote item amber; PWA "Can't reach your computer"                                                                                                                     | reconnect with backoff 1 s → 60 s, ±20 % jitter                                                    |
-| Device expired                                  | PWA "Access to this computer expired. Renew it on your computer."; keys kept                                                                                                                      | `remote.devices.renew` on the desktop                                                              |
-| Device revoked                                  | PWA "This device was removed. Pair again." and wipes its keys and every `koda.*` key (L30)                                                                                                        | re-pair                                                                                            |
-| Phone loses the socket during pairing           | PWA reconnects and resumes `remote.pairing.result` with its key                                                                                                                                   | automatic                                                                                          |
-| Computer asleep, Koda quit or unreachable       | PWA shows the last-seen time and its read-only cache; it queues no commands and answers no approvals offline                                                                                      | reconnect when the computer is back                                                                |
-| PWA shell older or newer than the Core          | handshake payload `coreBuildId` differs from the shell's: the PWA activates the new service worker and reloads before any call; if the contract still differs, "Update Koda on this device" (L01) | automatic                                                                                          |
-| Relay shell and Core contract majors differ     | the shell refuses to connect and shows "Update the relay" or "Update Koda on your computer" (§5.8)                                                                                                | update the older side                                                                              |
-| Core restarts                                   | PWA reconnects, resubscribes with `after: changeSeq` (L01); `resync` → refetch                                                                                                                    | automatic                                                                                          |
-| Push endpoint returns 404/410                   | subscription deleted                                                                                                                                                                              | PWA resubscribes on next open                                                                      |
-| Opt-in device idle 15 min or Core restarted     | `remote.verification_required` with a challenge; PWA lock screen                                                                                                                                  | biometric `remote.verify`                                                                          |
-| Relay ingress while the Core is detached        | vendor gets `503` with `Retry-After: 60` (§5.8.1)                                                                                                                                                 | vendor retries                                                                                     |
-| Device registers an invalid push endpoint       | `remote.push_invalid`; no subscription stored                                                                                                                                                     | PWA shows "Notifications unavailable"                                                              |
-| WebAuthn assertion fails or credential lost     | `remote.verification_failed`; approval stays pending for the desktop                                                                                                                              | answer on the desktop; re-register the credential                                                  |
-| Clock skew on the device                        | not relevant: no timestamps are trusted from devices                                                                                                                                              | —                                                                                                  |
+| Failure                                     | User sees                                                                                                                                                                                         | Recovery                                                                                           |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Vault locked at the start of the Core       | Settings error `vault.locked`                                                                                                                                                                     | the server starts by itself when the vault is unlocked (R4625)                                     |
+| Port in use                                 | Settings error `remote.port_in_use`                                                                                                                                                               | pick another port                                                                                  |
+| Something missing in Tailscale              | `remote.tailscale_unavailable` with a reason of §5.1.1: its own sentence and, where a page of Tailscale solves it, the button to that page                                                        | Koda looks again by itself (§5.1.1); "Retry" looks at once                                         |
+| The tailnet name or the mapping is gone     | the new address in Settings; devices of the old one must pair again                                                                                                                               | the daily look and each network change open it again                                               |
+| `lan` certificate expired                   | server `error`; devices show "certificate expired"                                                                                                                                                | renewal is automatic 30 days before; "Retry" beside the error in Settings starts it with a new one |
+| Certificate made while the clock was ahead  | devices refuse it until it is renewed                                                                                                                                                             | the next start or daily check makes another one (R4791)                                            |
+| Network changes (`lan`)                     | nothing (origin is `<hostname>.local`)                                                                                                                                                            | listener rebinds                                                                                   |
+| Relay unreachable or room lost              | server `error`, status bar remote item amber; PWA "Can't reach your computer"                                                                                                                     | reconnect with backoff 1 s → 60 s, ±20 % jitter                                                    |
+| Device expired                              | PWA "Access to this computer expired. Renew it on your computer."; keys kept                                                                                                                      | `remote.devices.renew` on the desktop                                                              |
+| Device revoked                              | PWA "This device was removed. Pair again." and wipes its keys and every `koda.*` key (L30)                                                                                                        | re-pair                                                                                            |
+| Phone loses the socket during pairing       | PWA reconnects and resumes `remote.pairing.result` with its key                                                                                                                                   | automatic                                                                                          |
+| Computer asleep, Koda quit or unreachable   | PWA shows the last-seen time and its read-only cache; it queues no commands and answers no approvals offline                                                                                      | reconnect when the computer is back                                                                |
+| PWA shell older or newer than the Core      | handshake payload `coreBuildId` differs from the shell's: the PWA activates the new service worker and reloads before any call; if the contract still differs, "Update Koda on this device" (L01) | automatic                                                                                          |
+| Relay shell and Core contract majors differ | the shell refuses to connect and shows "Update the relay" or "Update Koda on your computer" (§5.8)                                                                                                | update the older side                                                                              |
+| Core restarts                               | PWA reconnects, resubscribes with `after: changeSeq` (L01); `resync` → refetch                                                                                                                    | automatic                                                                                          |
+| Push endpoint returns 404/410               | subscription deleted                                                                                                                                                                              | PWA resubscribes on next open                                                                      |
+| Opt-in device idle 15 min or Core restarted | `remote.verification_required` with a challenge; PWA lock screen                                                                                                                                  | biometric `remote.verify`                                                                          |
+| Relay ingress while the Core is detached    | vendor gets `503` with `Retry-After: 60` (§5.8.1)                                                                                                                                                 | vendor retries                                                                                     |
+| Device registers an invalid push endpoint   | `remote.push_invalid`; no subscription stored                                                                                                                                                     | PWA shows "Notifications unavailable"                                                              |
+| WebAuthn assertion fails or credential lost | `remote.verification_failed`; approval stays pending for the desktop                                                                                                                              | answer on the desktop; re-register the credential                                                  |
+| Clock skew on the device                    | not relevant: no timestamps are trusted from devices                                                                                                                                              | —                                                                                                  |
 
 ## 7. Security — threat model
 
@@ -1090,6 +1153,13 @@ What a person or an agent wrote is not changed.
     `revoked` and its key is refused (4401); a device paired after the backup does not exist after
     the restore; `remote_pairings` is empty; the confirmation shows the count; with an unreadable
     current database every restored device is `revoked`.
+41. Tailscale, what is missing: a fake `tailscale` for each reason of §5.1.1, one that is the window
+    without `TAILSCALE_BE_CLI`, and one that never ends. Each reason has its own sentence in both
+    languages, the switch stays on, and once the reason is gone the address is there without a press.
+    `linux-ci`
+42. Tailscale, the address: with something of the user at 443 Koda opens 8443 and leaves the rest as it
+    was. A phone opens the app, pairs and connects through a proxy that does what the one of Tailscale
+    does. A Core that crashed and starts with another `remote.port` replaces its own mapping. `linux-ci`
 
 Not verifiable on Linux CI (manual checklist, L28): `tailscale serve` against a real tailnet, iOS
 Safari PWA install and push, WebAuthn with a real platform authenticator.

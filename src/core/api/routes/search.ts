@@ -25,10 +25,11 @@ export interface SearchFacade {
       input: InboxListInput,
       viewer: Principal,
     ): MaybePromise<{ items: InboxItem[]; nextCursor: string | null }>;
-    counts(): MaybePromise<InboxCounts>;
+    counts(viewer: Principal): MaybePromise<InboxCounts>;
     latest(count: number | undefined, viewer: Principal): MaybePromise<InboxItem[]>;
     markRead(ids: readonly string[], read: boolean): MaybePromise<Out['inbox']['markRead']>;
     markAllRead(filter: InboxFilter): MaybePromise<Out['inbox']['markAllRead']>;
+    clear(filter: InboxFilter): MaybePromise<Out['inbox']['clear']>;
     snooze(id: string, until: string | undefined): MaybePromise<Out['inbox']['snooze']>;
     unsnooze(id: string): MaybePromise<Out['inbox']['unsnooze']>;
   };
@@ -54,7 +55,9 @@ export function searchRoutes(os: Implementer, search: SearchFacade | undefined) 
       list: os.inbox.list.handler(
         i ? ({ input, context }) => i.list(input, context.principal) : notImplemented('inbox.list'),
       ),
-      counts: os.inbox.counts.handler(i ? () => i.counts() : notImplemented('inbox.counts')),
+      counts: os.inbox.counts.handler(
+        i ? ({ context }) => i.counts(context.principal) : notImplemented('inbox.counts'),
+      ),
       latest: os.inbox.latest.handler(
         i
           ? ({ input, context }) => i.latest(input.count, context.principal)
@@ -65,6 +68,9 @@ export function searchRoutes(os: Implementer, search: SearchFacade | undefined) 
       ),
       markAllRead: os.inbox.markAllRead.handler(
         i ? ({ input }) => i.markAllRead(input.filter) : notImplemented('inbox.markAllRead'),
+      ),
+      clear: os.inbox.clear.handler(
+        i ? ({ input }) => i.clear(input.filter) : notImplemented('inbox.clear'),
       ),
       snooze: os.inbox.snooze.handler(
         i ? ({ input }) => i.snooze(input.id, input.until) : notImplemented('inbox.snooze'),

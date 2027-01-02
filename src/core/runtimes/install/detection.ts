@@ -15,9 +15,10 @@ import type { Executable, InstallDeps, Machine } from './ports';
 import { isolatedEnv } from './local';
 
 export const canonicalHost = (id?: string | null) => (!id || id === 'hst_local' ? null : id);
-export function mediationFor(kind: InstallKind, entry: Entry, tested: boolean, help: string) {
+/** What the program itself says it can do decides, never how new it is (L05 §5.3, R5910). */
+export function mediationFor(kind: InstallKind, entry: Entry, help: string) {
   if (kind !== 'claude-cli') return entry.mediation;
-  if (!tested || !help.includes('--permission-prompt-tool')) return 'none';
+  if (!help.includes('--permission-prompt-tool')) return 'none';
   if (entry.mediation === 'http-hook' && entry.bridgeTokenVia === 'file') return 'helper';
   return entry.mediation;
 }
@@ -77,7 +78,7 @@ export function discovery(
       disclosureAccepted: accepted,
       disclosureVersion: entry.disclosureVersion,
       ...(platform ? { installable: !blocked && !!entry.installCommand[platform] } : {}),
-      ...(!kind.startsWith('acp:') ? { loginAvailable: !blocked && entry.login.length > 0 } : {}),
+      ...(!kind.startsWith('acp:') ? { loginAvailable: !blocked && entry.login !== null } : {}),
       oneShot:
         !blocked && entry.oneShot && !!cache.get(key(kind, host))?.tested && row?.supported === 1,
       credentials: loginViews(d, kind, host, hostId),
@@ -114,10 +115,10 @@ export function discovery(
           env: isolatedEnv(m, runtime(kind), scratch.dir),
           cwd: scratch.dir,
         });
-      const versionResult = e.binary ? await run(kind === 'grok' ? 'version' : '--version') : null;
+      const versionResult = e.binary ? await run('--version') : null;
       const version =
         versionResult?.code === 0
-          ? (/(?:^|\s)(\d+\.\d+\.\d+)(?=\s|$)/m.exec(versionResult.stdout)?.[1] ?? null)
+          ? (/(?:^|\s)v?(\d+\.\d+\.\d+)(?=\s|$)/m.exec(versionResult.stdout)?.[1] ?? null)
           : null;
       let supported =
         !e.blocked &&
@@ -129,7 +130,7 @@ export function discovery(
       }
       if (supported && kind === 'codex') supported = (await run('app-server', '--help')).code === 0;
       const tested = !!version && !!e.maxTestedVersion && compare(version, e.maxTestedVersion) <= 0;
-      const mediation = mediationFor(kind, e, tested, help);
+      const mediation = mediationFor(kind, e, help);
       const effort = kind === 'claude-cli' ? help.includes('--effort') : true;
       return { executable, version, supported, mediation, effort, tested };
     } finally {

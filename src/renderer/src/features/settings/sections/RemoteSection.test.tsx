@@ -113,6 +113,33 @@ it('pairs a device: code, digits, scopes and lifetime, then Allow', async () => 
   });
 }, 60_000);
 
+it('L24 AC 41: says what is missing in Tailscale with its page, and follows when it is done', async () => {
+  const h = await show();
+  const port = (value: number) => act(() => h.client.remote.configure({ port: value }));
+  await port(8_082);
+  via(/^Tailscale/);
+  await waitFor(() => expect(h.callsTo('remote.configure')).not.toHaveLength(0));
+  allow();
+  expect(await screen.findByText(/has no HTTPS certificates yet/)).toBeVisible();
+  // The switch stays on, because the rest happens outside of Koda.
+  expect(screen.getByRole('switch', { name: 'Allow remote access' })).toBeChecked();
+  expect(screen.getByText(/looks again by itself/)).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Turn on HTTPS' })).toHaveAttribute(
+    'href',
+    'https://login.tailscale.com/f/serve?node=demo',
+  );
+  await port(8_081);
+  expect(await screen.findByText(/is not installed on this computer/)).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Get Tailscale' })).toHaveAttribute(
+    'href',
+    'https://tailscale.com/download',
+  );
+  await port(7_319);
+  expect(await screen.findByText('https://this-mac.tail-demo.ts.net')).toBeVisible();
+  expect(screen.queryByText(/is not installed/)).toBeNull();
+  expect(screen.getByText(/first connection can take a minute/)).toBeVisible();
+});
+
 it('ends the code when the dialog closes', async () => {
   const h = await show();
   allow();

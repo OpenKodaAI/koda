@@ -230,7 +230,7 @@ it('an expired approval is over once Retry asked the question again (L25 §4.1)'
   record('run.waiting', runPayload(RUN, { wait: 'approval', waitSeq: 2 }));
   expect(ny.list({}).items).toMatchObject([{ key: `run:${RUN}`, reason: 'approval' }]);
   expect(failed()).toEqual([]);
-  expect(actionsOf(expired?.id)).toEqual(['open']);
+  expect(actionsOf(expired?.id)).toBeUndefined();
   expect(inbox.counts()).toMatchObject({ all: 1, needsYou: 1 });
 });
 
@@ -269,7 +269,7 @@ it('a restore or an import leaves no question about the work that it cancelled',
   ny.start();
   expect(ny.count().count).toBe(0);
   expect(inbox.counts().all).toBe(0);
-  expect(actionsOf(item?.id)).toEqual(['open']);
+  expect(actionsOf(item?.id)).toBeUndefined();
 });
 
 it('items whose page is gone are over (L25 §5.6)', () => {

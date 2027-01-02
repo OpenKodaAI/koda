@@ -4,6 +4,7 @@ import { OWN_RUNS_SQL } from '../mirror/rows';
 import type { EngineCtx } from '../runs/context';
 import { NON_TERMINAL_SQL, type RunRow } from '../runs/rows';
 import { Lending, SlotUse } from './lending';
+import { sharedPlaces } from './places';
 
 /**
  * Slot accounting of L06 §5.4: only `running` holds a slot, plus an external runtime's run while
@@ -22,6 +23,8 @@ export interface Slots {
   lending: Lending;
   writeTarget: Map<string, string>;
   writers: Map<string, string>;
+  /** A checkout with the others that share files with it. */
+  places(tree: string): string[];
 }
 
 type Candidate = Pick<RunRow, 'id' | 'agent_id' | 'provider_connection_id' | 'host_id'>;
@@ -71,6 +74,7 @@ export function countSlots(tx: Pick<WriteTx, 'conn'>, excludeRunId?: string): Sl
     lending: new Lending(tx),
     writeTarget: new Map(),
     writers: new Map(),
+    places: sharedPlaces(tx),
   };
   for (const row of rows) {
     if (row.target) slots.writeTarget.set(row.id, row.target);
@@ -99,6 +103,14 @@ function takeConversation(slots: Slots, id: string) {
   if (conversation) slots.conversation.take(id, conversation, slots.lending.callersAtWork(id));
 }
 
+/** The run that writes in this checkout, or in one that shares files with it. */
+export function writerOf(slots: Slots, tree: string, except?: string): string | undefined {
+  return slots
+    .places(tree)
+    .map((id) => slots.writers.get(id))
+    .find((id) => id !== undefined && id !== except);
+}
+
 /** Return the blocking limit before admitting a new run or resuming a waiting one. */
 export function limitFull(
   ctx: Pick<EngineCtx, 'agents' | 'settings' | 'limits' | 'git' | 'limitsOfChannels'>,
@@ -106,8 +118,8 @@ export function limitFull(
   row: Candidate,
 ): HoldReason | null {
   const tree = slots.writeTarget.get(row.id);
-  const writer = tree ? slots.writers.get(tree) : undefined;
-  if ((tree && ctx.git?.busy(tree)) || (writer && writer !== row.id)) return 'worktree-busy';
+  if (tree && (slots.places(tree).some((id) => ctx.git?.busy(id)) || writerOf(slots, tree, row.id)))
+    return 'worktree-busy';
   const taskLimit = ctx.agents.get(row.agent_id)?.taskLimit ?? 2;
   const { lending } = slots;
   if (slots.agent.full(row.id, row.agent_id, taskLimit, lending.callersOfAgent(row)))

@@ -1,4 +1,4 @@
-import type { Dictation } from './use-dictation';
+import { VoiceButton, type Dictation } from '@/features/voice';
 import { stopRun, updateComposer, useChatStore } from '../model';
 import { useChat } from '../chat-context';
 import { ContextUsageButton } from '../context/ContextUsageButton';
@@ -6,7 +6,6 @@ import { AddMenu } from './AddMenu';
 import { ModelPicker } from './ModelPicker';
 import { PermissionMenu } from './PermissionMenu';
 import { SendButton } from './SendButton';
-import { VoiceButton } from './VoiceButton';
 
 export interface ComposerToolbarProps {
   voice: Dictation;
@@ -44,7 +43,7 @@ export function ComposerToolbar(props: ComposerToolbarProps) {
       <PermissionMenu
         switching={props.switching}
         value={settings.permissionMode}
-        onChange={(permissionMode) => void updateComposer(id, { permissionMode })}
+        onChange={(permissionMode) => updateComposer(id, { permissionMode })}
       />
       <div className="min-w-0 flex-1" />
       <ModelPicker

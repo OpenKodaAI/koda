@@ -18,5 +18,8 @@ export const platform: Platform = typeof window === 'undefined' ? 'linux' : dete
 /** True when running inside Electron rather than a browser tab. */
 export const isDesktopApp = typeof window !== 'undefined' && window.koda !== undefined;
 
+/** The system draws a material behind this window, which the frame can let through (ADR 0211). */
+export const hasFrameMaterial = (): boolean => window.koda?.frameMaterial === true;
+
 /** The platform's primary modifier, for labels. */
 export const modKey = platform === 'mac' ? '⌘' : 'Ctrl';

@@ -279,7 +279,7 @@ describe('questions and pauses of the run', () => {
 describe('what the screen showed', () => {
   it('L23 AC 34: taints the run for its other tools, and not its own next click', async () => {
     const t = await sessionCore();
-    const [actor] = await t.runs(1, 'full-access');
+    const [actor] = await t.runs(1, 'auto-edit');
     if (!actor) throw new Error('no run');
     // The first count of the files of an agent comes with a timer. This test has nothing to count.
     t.core.db.write((tx) => tx.conn.exec('UPDATE agents SET storage_limit_bytes = NULL'));
@@ -301,6 +301,15 @@ describe('what the screen showed', () => {
     );
     expect(await send()).toMatchObject({ decision: 'ask' });
     expect((await send()).reasons).toContain('tainted_sensitive');
+    // Full access and a person there: the words of the menu hold for a send too (L09 R5841). On a
+    // computer without a sandbox for the Core of a test the person accepted that first (L09 §5.10).
+    await t.client.guardrails.setAllowUnsandboxed({ value: true, acknowledge: true });
+    const conversationId = t.core.db.conn
+      .prepare('SELECT conversation_id FROM runs WHERE id = ?')
+      .pluck()
+      .get(actor.runId) as `cnv_${string}`;
+    await t.client.conversations.update({ id: conversationId, permissionMode: 'full-access' });
+    expect((await send()).reasons).not.toContain('tainted_sensitive');
     const facts = () =>
       t.computer.facts.facts({ runId: actor.runId, kind: 'desktop', class: 'pointer' });
     expect(facts()).toMatchObject({

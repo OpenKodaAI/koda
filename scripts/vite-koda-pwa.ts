@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { build, type Plugin, type UserConfig } from 'vite';
-import { ICON, picture } from './icon';
+import { GROUND, ICON, MASKABLE, picture } from './icon';
 
 /**
  * What the phone's app has besides the renderer (L24 §5.8, §5.12; L30 §5.12): the web manifest, an
@@ -10,8 +10,18 @@ import { ICON, picture } from './icon';
  * Every address is relative. Over a relay the app lives under `https://relay/r/<room>/`.
  */
 
-/** Pictures of it: iOS takes no SVG for the home screen, and Android wants these two sizes. */
-const PICTURES = { 'apple-touch-icon.png': 180, 'icon-192.png': 192, 'icon-512.png': 512 };
+const TOUCH = { src: 'apple-touch-icon.png', size: 180, drawing: ICON };
+/**
+ * The icons of the manifest: PNG only, and one purpose each. Safari passes over an icon that is also
+ * maskable, and takes none at all from a list with an SVG in it (L24 §5.12, R5875).
+ */
+const LISTED = (['any', 'maskable'] as const).flatMap((purpose) =>
+  [192, 512].map((size) => ({
+    ...{ purpose, size, drawing: purpose === 'any' ? ICON : MASKABLE },
+    src: purpose === 'any' ? `icon-${size}.png` : `icon-maskable-${size}.png`,
+  })),
+);
+const PICTURES = [TOUCH, ...LISTED];
 
 /** Without an `id` a browser takes `start_url`, so each room of a relay is an app of its own. */
 const MANIFEST = {
@@ -20,17 +30,15 @@ const MANIFEST = {
   start_url: './',
   scope: './',
   display: 'standalone',
-  background_color: '#000000',
+  // Around the icon while Android starts the app, so the ground of the icon has no edge there.
+  background_color: GROUND,
   theme_color: '#000000',
-  icons: [
-    { src: './icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },
-    ...[192, 512].map((size) => ({
-      src: `./icon-${size}.png`,
-      sizes: `${size}x${size}`,
-      type: 'image/png',
-      purpose: 'any maskable',
-    })),
-  ],
+  icons: LISTED.map(({ src, size, purpose }) => ({
+    src: `./${src}`,
+    sizes: `${size}x${size}`,
+    type: 'image/png',
+    purpose,
+  })),
 };
 
 /** What the server sends without a file name of its own (`packages/relay/src/shell.ts`). */
@@ -89,8 +97,10 @@ export function kodaPwa(options: PwaOptions): Plugin {
           .replace(
             /<link\s+rel="icon"[^>]*>/,
             '<link rel="icon" href="./icon.svg" type="image/svg+xml" />\n' +
-              '    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />\n' +
-              '    <link rel="manifest" href="./manifest.webmanifest" />\n' +
+              `    <link rel="apple-touch-icon" sizes="${TOUCH.size}x${TOUCH.size}" href="./${TOUCH.src}" />\n` +
+              // With the cookies of the person: a tunnel may ask for a sign-in before the Core.
+              '    <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials" />\n' +
+              '    <meta name="apple-mobile-web-app-title" content="Koda" />\n' +
               '    <meta name="theme-color" content="#000000" />',
           )
           .replace(
@@ -107,9 +117,10 @@ export function kodaPwa(options: PwaOptions): Plugin {
         emit('manifest.webmanifest', `${JSON.stringify(MANIFEST, null, 2)}\n`);
         // As it is written: the same bytes for every build and every room (R4920).
         emit('frame.html', readFileSync(join(options.root, 'pwa/frame.html'), 'utf8'));
-        for (const [name, size] of Object.entries(PICTURES))
-          emit(name, await picture(ICON, size).removeAlpha().toBuffer());
-        const own = ['icon.svg', ...Object.keys(PICTURES), 'manifest.webmanifest', 'frame.html'];
+        for (const { src, size, drawing } of PICTURES)
+          emit(src, await picture(drawing, size).removeAlpha().toBuffer());
+        const pictures = PICTURES.map(({ src }) => src);
+        const own = ['icon.svg', ...pictures, 'manifest.webmanifest', 'frame.html'];
         // Vite copies these after the bundle, so they are not in it.
         own.push(...readdirSync(join(options.root, 'public')));
         const files = [...new Set([...Object.keys(bundle), ...own])];

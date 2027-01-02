@@ -101,35 +101,38 @@ match ranges, like every other snippet (§3).
 
 ### 2.2 `inbox_items`
 
-| Column                                                                | Type    | Null | Default | Notes                                                                |
-| --------------------------------------------------------------------- | ------- | ---- | ------- | -------------------------------------------------------------------- |
-| `id`                                                                  | TEXT    | no   |         | PK, `inb_`                                                           |
-| `kind`                                                                | TEXT    | no   |         | `decision·mention·finished·failed·automation·review·notice`          |
-| `variant`                                                             | TEXT    | yes  |         | selects the item's actions (§5.2.1)                                  |
-| `title_key`                                                           | TEXT    | no   |         | message key (L00 §4.5)                                               |
-| `title_params`                                                        | TEXT    | no   | `'{}'`  | JSON                                                                 |
-| `body_key`                                                            | TEXT    | yes  |         | key, or null when `body_text` is used                                |
-| `body_params`                                                         | TEXT    | no   | `'{}'`  |                                                                      |
-| `body_text`                                                           | TEXT    | yes  |         | model output, ≤ 280 chars                                            |
-| `detail`                                                              | TEXT    | yes  |         | ≤ 4,000 chars: decision details, summary, error log                  |
-| `agent_id`                                                            | TEXT    | yes  |         | FK ON DELETE SET NULL                                                |
-| `href`                                                                | TEXT    | no   |         | in-app route (§5.6)                                                  |
-| `source`                                                              | TEXT    | yes  |         | `#launch`, `acme/web #412`, `KODA-41`, automation name               |
-| `approval_id`                                                         | TEXT    | yes  |         | for approval-backed `decision` items                                 |
-| `resolved_option_id`                                                  | TEXT    | yes  |         | set when answered anywhere                                           |
-| `needs_you_key`                                                       | TEXT    | yes  |         | the `needs_you.key` this item represents while it is pending (§5.13) |
-| `coalesce_key`                                                        | TEXT    | yes  |         | §5.5                                                                 |
-| `count`                                                               | INTEGER | no   | 1       | occurrences coalesced                                                |
-| `event_seq`                                                           | INTEGER | no   |         | latest `events.seq` (L18)                                            |
-| `conversation_id`, `message_id`, `task_id`, `automation_id`, `run_id` | TEXT    | yes  |         | refs (`message_id` is the run's last agent message, for Retry)       |
-| `at`                                                                  | INTEGER | no   |         | latest occurrence                                                    |
-| `read_at`                                                             | INTEGER | yes  |         | null = unread                                                        |
-| `snoozed_until`                                                       | INTEGER | yes  |         |                                                                      |
-| `created_at`                                                          | INTEGER | no   |         |                                                                      |
+| Column                                                                | Type    | Null | Default | Notes                                                                               |
+| --------------------------------------------------------------------- | ------- | ---- | ------- | ----------------------------------------------------------------------------------- |
+| `id`                                                                  | TEXT    | no   |         | PK, `inb_`                                                                          |
+| `kind`                                                                | TEXT    | no   |         | `decision·mention·finished·failed·automation·review·notice`                         |
+| `variant`                                                             | TEXT    | yes  |         | selects the item's actions (§5.2.1)                                                 |
+| `title_key`                                                           | TEXT    | no   |         | message key (L00 §4.5)                                                              |
+| `title_params`                                                        | TEXT    | no   | `'{}'`  | JSON                                                                                |
+| `body_key`                                                            | TEXT    | yes  |         | key, or null when `body_text` is used                                               |
+| `body_params`                                                         | TEXT    | no   | `'{}'`  |                                                                                     |
+| `body_text`                                                           | TEXT    | yes  |         | model output, ≤ 280 chars                                                           |
+| `detail`                                                              | TEXT    | yes  |         | ≤ 4,000 chars: decision details, summary, error log                                 |
+| `agent_id`                                                            | TEXT    | yes  |         | FK ON DELETE SET NULL                                                               |
+| `href`                                                                | TEXT    | no   |         | in-app route (§5.6)                                                                 |
+| `source`                                                              | TEXT    | yes  |         | `#launch`, `acme/web #412`, `KODA-41`, automation name                              |
+| `approval_id`                                                         | TEXT    | yes  |         | for approval-backed `decision` items                                                |
+| `resolved_option_id`                                                  | TEXT    | yes  |         | set when answered anywhere                                                          |
+| `needs_you_key`                                                       | TEXT    | yes  |         | the `needs_you.key` this item represents while it is pending (§5.13)                |
+| `coalesce_key`                                                        | TEXT    | yes  |         | §5.5                                                                                |
+| `count`                                                               | INTEGER | no   | 1       | occurrences coalesced                                                               |
+| `event_seq`                                                           | INTEGER | no   |         | latest `events.seq` (L18)                                                           |
+| `conversation_id`, `message_id`, `task_id`, `automation_id`, `run_id` | TEXT    | yes  |         | refs (`message_id` is the run's last agent message, for Retry)                      |
+| `at`                                                                  | INTEGER | no   |         | latest occurrence                                                                   |
+| `read_at`                                                             | INTEGER | yes  |         | null = unread                                                                       |
+| `snoozed_until`                                                       | INTEGER | yes  |         |                                                                                     |
+| `created_at`                                                          | INTEGER | no   |         |                                                                                     |
+| `settled_at`                                                          | INTEGER | yes  |         | its subject is over, or the person cleared it: it is in no list and no count (§4.1) |
 
 Indexes: `(read_at, at DESC)`, `(kind, read_at)`, partial UNIQUE `(coalesce_key)` where
-`read_at IS NULL AND snoozed_until IS NULL`, `(approval_id)`, `(needs_you_key)`. Retention: read
-items 30 days after they were read, unread 90 days, at most 5,000 rows (oldest read first); an item
+`read_at IS NULL AND snoozed_until IS NULL`, `(approval_id)`, `(needs_you_key)`, partial
+`(settled_at)` where it is set. Retention (ADR 0213): settled items one day, so their notification can
+still be withdrawn; read items 7 days after they were read, and the newest 50 of them; unread 90 days;
+at most 5,000 rows (oldest read first); an item
 whose `needs_you_key` is still pending, or that is still snoozed, is never pruned (R4742). A key
 without a row (§4.1) is pending while its item is unread. The daily
 `storage.retention` job (L02 §5.7) applies it.
@@ -207,6 +210,7 @@ inboxItemId?, title: Text, href, pendingSince, expiresAt? }`.
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------- |
 | `inbox.markRead`            | `{ ids (1–500), read: boolean }` → `{ ok: true }`                                                                                                                                                                                                                         | R    |                                       |
 | `inbox.markAllRead`         | `{ filter }` → `{ ok: true }`                                                                                                                                                                                                                                             | R    |                                       |
+| `inbox.clear`               | `{ filter }` → `{ ok: true }`. The read items of the filter leave the inbox; one whose needs-you row is still there stays (R5895)                                                                                                                                         | R    |                                       |
 | `inbox.snooze`              | `{ id, until? }` (default now + 3 h; 15 min–7 days) → `{ until }`                                                                                                                                                                                                         | R    | `inbox.snooze_range`, `rpc.not_found` |
 | `inbox.unsnooze`            | `{ id }` → `{ ok: true }`                                                                                                                                                                                                                                                 | R    | `rpc.not_found`                       |
 | `notifications.test`        | `{ kind }` (the Settings "Preview")                                                                                                                                                                                                                                       | L    |                                       |
@@ -214,10 +218,10 @@ inboxItemId?, title: Text, href, pendingSince, expiresAt? }`.
 | `notifications.setPresence` | `{ windowId, focused, visibleRoute, lastInputAt }` → `{ ok: true }`. On the desktop main sends the bridge message `presence` (L01 §3.6) to the same handler. The procedure serves dev attach and tests, where main is absent. A `windowId` is bound to its client (R4102) | L    |                                       |
 | `search.rebuild`            | `{}`                                                                                                                                                                                                                                                                      | L    |                                       |
 
-The inbox read and snooze commands change only the user's own read state and need device scope
-`read` (L24 §5.6), like the queries. `InboxItem.decision` is there while the approval waits and after it
-was answered (`resolvedOptionId`), never for a form or an approval that expired or was withdrawn. The ids
-of §9 are what the commands of `actions` (§5.2.1) take (R4512).
+The inbox read, clear and snooze commands change only the user's own read state and need device scope
+`read` (L24 §5.6), like the queries. `InboxItem.decision` is there while the approval waits, never for a
+form or for an item of several requests (§5.5). An answered approval has no item (§4.1), so
+`resolvedOptionId` is not set any more. The ids of §9 are what the commands of `actions` (§5.2.1) take (R4512).
 
 There is no inbox-specific answer command. A `decision` item backed by an approval is answered with
 `approvals.answer` (L09 §3.2) using its `approval_id`; one backed by an agent input (form, choice)
@@ -253,33 +257,41 @@ catching up, so the rows match the stores whatever an earlier process passed ove
 
 ### 4.1 Inbox item
 
-| State                                    | Event                                                                                                | Next                                                                                              | Who               |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------- |
-| —                                        | mapped event (§5.2), no unread unsnoozed item with the same `coalesce_key`                           | unread                                                                                            | system            |
-| unread                                   | mapped event with the same `coalesce_key`                                                            | unread, `count + 1`, `at`/body updated                                                            | system            |
-| unread                                   | mark read, open the item, open its target conversation                                               | read                                                                                              | user (any device) |
-| read                                     | mark unread                                                                                          | unread                                                                                            | user              |
-| unread·read                              | snooze                                                                                               | snoozed (hidden from lists and inbox counts)                                                      | user              |
-| snoozed                                  | `snoozed_until` passes, or unsnooze                                                                  | unread (no new notification)                                                                      | system, user      |
-| unread (`decision`)                      | approval resolved anywhere, or the input answered (`run.resumed`)                                    | read, `resolved_option_id` set when known                                                         | user, system      |
-| unread (`decision`, form)                | the run ends (`run.completed`·`failed`·`cancelled`)                                                  | read, resolved as closed                                                                          | system            |
-| unread (`decision`)                      | approval expired (L09)                                                                               | read, resolved as expired; a `failed` item variant `approval-expired` is created for the held run | system            |
-| unread (`failed`, held)                  | the run leaves the hold                                                                              | read                                                                                              | system            |
-| unread (`decision` with `needs_you_key`) | its needs-you row is removed (§5.13; for example "Send all", "Discard", "Run it now")                | read, resolved                                                                                    | system            |
-| unread (`decision`, `rule_pending`)      | the rule is confirmed or rejected (`rule.updated` leaving `pending_confirmation`, or `rule.deleted`) | read, resolved                                                                                    | system            |
-| unread (`failed`, `interrupted`)         | the run leaves `interrupted` (resumed) or ends                                                       | read                                                                                              | system            |
-| any                                      | retention passes                                                                                     | deleted                                                                                           | system            |
+| State                                                                                             | Event                                                                                                | Next                                                                                            | Who               |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------- |
+| —                                                                                                 | mapped event (§5.2), no unread unsnoozed item with the same `coalesce_key`                           | unread                                                                                          | system            |
+| unread                                                                                            | mapped event with the same `coalesce_key`                                                            | unread, `count + 1`, `at`/body updated                                                          | system            |
+| unread. The target conversation counts as opened when it is on screen in a focused window (R5894) | mark read, open the item, open its target conversation                                               | read. The target conversation counts as opened when it is on screen in a focused window (R5894) | user (any device) |
+| read                                                                                              | mark unread                                                                                          | unread                                                                                          | user              |
+| unread·read                                                                                       | snooze                                                                                               | snoozed (hidden from lists and inbox counts)                                                    | user              |
+| snoozed                                                                                           | `snoozed_until` passes, or unsnooze                                                                  | unread (no new notification)                                                                    | system, user      |
+| unread (`decision`)                                                                               | approval resolved anywhere, or the input answered (`run.resumed`)                                    | settled, `resolved_option_id` set when known                                                    | user, system      |
+| unread (`decision`, form)                                                                         | the run ends (`run.completed`·`failed`·`cancelled`)                                                  | settled                                                                                         | system            |
+| unread (`decision`)                                                                               | approval expired (L09)                                                                               | settled; a `failed` item variant `approval-expired` is created for the held run                 | system            |
+| unread (`failed`, held)                                                                           | the run leaves the hold                                                                              | settled                                                                                         | system            |
+| unread (`decision` with `needs_you_key`)                                                          | its needs-you row is removed (§5.13; for example "Send all", "Discard", "Run it now")                | settled                                                                                         | system            |
+| unread (`decision`, `rule_pending`)                                                               | the rule is confirmed or rejected (`rule.updated` leaving `pending_confirmation`, or `rule.deleted`) | settled                                                                                         | system            |
+| unread (`failed`, `interrupted`)                                                                  | the run leaves `interrupted` (resumed) or ends                                                       | settled                                                                                         | system            |
+| read                                                                                              | `inbox.clear`                                                                                        | settled                                                                                         | user              |
+| read                                                                                              | a new item with the same `coalesce_key`                                                              | settled: the new item says what there is to say                                                 | system            |
+| any                                                                                               | retention passes                                                                                     | deleted                                                                                         | system            |
+
+**Settled** (ADR 0213) is the end of an item whose subject is over, read or not. It leaves every list,
+count and filter at once, and does not become history: "Earlier" has the news that the person read, and
+nothing that they decided. What was decided stays where it belongs: the card in the chat, the run and the
+audit log (L09 §5.17). The rows of §5.2 that say an item "ends", is "closed" or is "marked read" by
+something other than the person settle it.
 
 A pending `decision` cannot be marked read: `markRead` keeps it unread while its `needs_you_key` is
 pending (reason: "needs you" must stay visible until answered). Snoozing a pending `decision` is
 clamped to its approval's `expires_at` (the command returns the clamped `until`), and the item stays
 in the needs-you projection and count while snoozed.
 
-The needs-you consumer marks the item of a removed row read in the transaction that removes the row
+The needs-you consumer settles the item of a removed row in the transaction that removes the row
 (it holds `inbox_item_id`), so a `decision` never outlives the thing it asks about (tasks-usage
 #16). A run can go from one block to the next at once: the unread `failed` items of its key that say
-something else than its present state are marked read as well (R4717). `needs-you.rebuild` ends with
-the unread items whose row is gone, because a restore and an import end work without an event (R4718).
+something else than its present state are settled as well (R4717). `needs-you.rebuild` ends with
+the live items whose row is gone, because a restore and an import end work without an event (R4718).
 Only keys of the families that have rows count (`run:`, `apr:`, `push:`, `home:`): the review of changed MCP
 tools carries a key without a row, and only its owner settles it (R4741).
 `run.held` and `run.interrupted` create an item only while the run is still in that state when the
@@ -386,7 +398,7 @@ including when the consumer catches up after that decision is answered. See ADR 
 
 | Event (L18 §2.6)                                                                                                                                                                                       | Kind / variant                 | Title key                                                                                                                     | Coalesce key                                                    | Deep link                                               |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------- |
-| `approval.requested` (every L09 kind)                                                                                                                                                                  | `decision`                     | `inbox.decision.<approvalKind>` `{ agent, title }`                                                                            | none (one per approval)                                         | `/chat/<cnv>?message=<msg>`                             |
+| `approval.requested` (every L09 kind)                                                                                                                                                                  | `decision`                     | §5.2.2; `inbox.decision.many` `{ agent, count }` for several                                                                  | `ask:<cnv>:<agt>`, or `ask:<apr>` without a conversation        | `/chat/<cnv>?message=<msg>` of the first one that waits |
 | `run.waiting` with `wait = input` (form, choice, sign-in, elicitation)                                                                                                                                 | `decision`                     | `inbox.form` `{ agent, title }`                                                                                               | `input:<run>:<waitSeq>`                                         | `/chat/<cnv>?message=<msg>`                             |
 | `rule.pending_confirmation` (an "Always allow" from a device, L09 §5.8.3)                                                                                                                              | `decision`                     | `inbox.rule_pending` `{ agent }`                                                                                              | `rule:<rul>`                                                    | `/settings/safety`                                      |
 | `run.completed` of a run whose agent named the user in a message (R5678)                                                                                                                               | `mention`                      | `inbox.mention` `{ agent, place }`                                                                                            | `mention:<cnv>`                                                 | `/chat/<cnv>?message=<msg>`                             |
@@ -406,7 +418,7 @@ including when the consumer catches up after that decision is answered. See ADR 
 | `automation.run_failed`, `automation.paused` with reason `failures`, `integration`, `secret` or `agent-missing` (another reason creates no item, and enabling the automation again resolves it, R4114) | `failed`                       | `inbox.automation_failed` / `inbox.automation_paused` `{ automation }`                                                        | `automation:<aut>`                                              | `/automations/<aut>`                                    |
 | `automation.listener_failed`                                                                                                                                                                           | `failed`                       | `inbox.listener_failed` `{ port }`                                                                                            | `automation-listener`                                           | `/automations`                                          |
 | `bridge.message_dropped` or `automation.run_skipped` with reason `audience` and `runtime` set (an external event not run for want of an external-runtime acknowledgement, L09 §5.6.1, L10 §5.5.1)      | `failed` / `external-runtime`  | `inbox.external_runtime_unacknowledged` `{ agent, runtime, target }`                                                          | `external-runtime:<agt>:<runtime>:<target>`                     | `/agents/<id>?dialog=audience`                          |
-| `automation.run_finished` with destination inbox                                                                                                                                                       | `automation`                   | `inbox.automation_result` `{ automation }`                                                                                    | `automation-result:<aut>`                                       | `/automations/<aut>?run=<arn>`                          |
+| `automation.run_finished` of a workspace automation with destination inbox (a routine of an agent that succeeded makes none, R5896)                                                                    | `automation`                   | `inbox.automation_result` `{ automation }`                                                                                    | `automation-result:<aut>`                                       | `/automations/<aut>?run=<arn>`                          |
 | `integration.account_expired`, `integration.account_error`                                                                                                                                             | `failed`                       | `inbox.account_expired` / `inbox.account_error` `{ integration, account }`                                                    | `account:<acc>`                                                 | `/integrations`                                         |
 | `mcp.server_failed`                                                                                                                                                                                    | `failed`                       | `inbox.mcp_failed` `{ server }`                                                                                               | `mcp:<srv>`                                                     | `/integrations`                                         |
 | `mcp.tools_changed` with pending review (L15 §4.3)                                                                                                                                                     | `review`                       | `mcp.review_tools` `{ name }`                                                                                                 | `mcp-review:<integration>:<day>` (managed)                      | `/integrations`                                         |
@@ -423,7 +435,7 @@ including when the consumer catches up after that decision is answered. See ADR 
 | `storage.integrity_failed`                                                                                                                                                                             | `failed`                       | `inbox.storage_integrity`                                                                                                     | `storage:db`                                                    | `/settings/privacy`                                     |
 | `storage.backup_failed` (`storage.backup_created` marks it read)                                                                                                                                       | `failed`                       | `inbox.backup_failed`                                                                                                         | `storage:backup`                                                | `/settings/privacy`                                     |
 | `storage.imported` with `disabledCount > 0`                                                                                                                                                            | `notice`                       | `inbox.import_report` `{ count }`                                                                                             | `storage:import`                                                | `/settings/privacy`                                     |
-| `row_mac.invalid` (L03)                                                                                                                                                                                | `failed`                       | `inbox.integrity_failed`                                                                                                      | `integrity:<table>`                                             | `/settings/safety`                                      |
+| `row_mac.invalid` (L03)                                                                                                                                                                                | `failed`                       | `inbox.integrity_failed`, body `inbox.integrity_review`                                                                       | `integrity`                                                     | `/settings/safety?show=integrity`                       |
 | `skill.external_edit_detected`                                                                                                                                                                         | `notice`                       | `inbox.skill_external_edit` `{ skill, agent? }`                                                                               | `skill:<skl>`                                                   | `/agents/skills?skill=<skl>` (R5598)                    |
 | `task.routing_failed`                                                                                                                                                                                  | `failed`                       | `inbox.routing_failed` `{ key }`                                                                                              | `routing:<tsk>`                                                 | `/tasks/<tsk>`                                          |
 | `task.assigned` by an agent or by `system` (import, link default assignee, assignee map; L17 §5.10.2) with `startsRun = false`                                                                         | `notice`                       | `inbox.task_handoff` `{ agent, key }` (`inbox.task_assigned_on_import` `{ agent, key, source }` for `system`)                 | `handoff:<tsk>`                                                 | `/tasks/<tsk>`                                          |
@@ -491,8 +503,6 @@ Details of the notices (R4664):
 
 Details of what Koda keeps in order (R4721–R4724):
 
-- A question about a saved sign-in or about the screen says so (`inbox.decision.fill`,
-  `inbox.decision.screen`), because the name of its tool says nothing to a person (R5404).
 - `storage.disk_recovered` closes the notice of `storage.disk_low`, read or not (R5401).
 - A budget of one agent, or of one run, has its own item, so two agents near the same limit do not
   share one. `budget.exceeded` of a run creates no item: that run is on hold and has its own.
@@ -502,6 +512,10 @@ Details of what Koda keeps in order (R4721–R4724):
   paused when the event is read. `provider.credential_failed` creates none while the Providers page is
   on screen, where the test shows its own result.
 - `guardrails.integrity_failed` creates no item of its own. The same reset writes `row_mac.invalid`.
+- All that was changed outside Koda is one item, whatever its tables, because it is one review. It opens
+  the group "Changes made outside Koda" of the safety settings, which lists each of them, and it is
+  settled by that review (`guardrails.reviewIntegrity`, L09 §5.19), or at boot when nothing is left to
+  review (R5897).
 - An agent works on the forge with the account of the user, so no forge can say that a reviewer is an
   agent. Changes requested by any other login on a pull request of that account create the item. A
   review by the account itself, a merge and a close mark the unread item of that pull request read;
@@ -558,6 +572,34 @@ run, so it offers only Open budgets.
 | `deferred-worker`  | Run it now (`hosts.resolveDeferred { hostId, callId, action: 'apply' }`, L24b, which starts the worker per L19 §5.4), Discard                                                                                  |
 | none               | Open                                                                                                                                                                                                           |
 
+#### 5.2.2 What a request says
+
+The title of a request says in words what the agent wants to do, and never the name that a tool or a CLI
+has for the call (R5404, R5891). The Core reads it from the approval, whose `details` were redacted when
+they were stored (L09 §5.8). The first that holds decides:
+
+| The approval has                                                         | Title key, and `title`                                                                                                                                           |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| a saved sign-in to fill in                                               | `fill`, the site or the entry, never the value                                                                                                                   |
+| a session of the screen                                                  | `screen`                                                                                                                                                         |
+| an agent, a channel or members to add (L19 §3.5)                         | `agents`, `channel`, `invite`                                                                                                                                    |
+| a command                                                                | `run`, its first line, at most 120 characters, without a shell that only hands it on (L09 §5.7.2, as Codex writes it). The body names the folder (`decision_in`) |
+| an address                                                               | `open`, its host                                                                                                                                                 |
+| a recipient                                                              | `send`, the recipient                                                                                                                                            |
+| files, and one class: write, delete or read                              | `change`, `delete`, `read`, the name of the only file. The body names its folder                                                                                 |
+| a tool with a name of its own (`linear_create_issue`, `mcp__linear__…`)  | `tool`, the name in words ("linear · create issue", as in the conversation, L08 §9.2)                                                                            |
+| only the kind that a CLI gives its calls (`commandExecution`, `Bash`, …) | `run`, `change`, `delete`, `read`, `open` or `send` after its class, else `tool`                                                                                 |
+
+The other kinds of L09 §5.8.1 have the key of their kind: `egress` with the host, `skill.write` and
+`instructions.write` with the name of the skill or the file, and `limit`, `budget`, `memory.write`,
+`memory.delete`, `remote_call` and `outcome_unknown` without a name. The text of a memory and the call of a
+device are for the card, not for a title that a lock screen shows.
+
+Each key is `inbox.decision.<what>`. Without a name to give it is `inbox.decision.<what>_any` ("Iris wants
+to run a command"). A push to a phone carries the agent alone (L24 §5.10), so its worker takes the `_any`
+text of the same key. The list of what needs the person, the tray, the notifications and the phone all
+read this title.
+
 ### 5.3 Commands and settings in search
 
 Palette commands and settings sections are code in the renderer bundle (feature manifests); the
@@ -590,11 +632,26 @@ A new item whose `coalesce_key` matches an unread, unsnoozed item updates that i
 `event_seq`) instead of inserting. The item is then about the newest occurrence: kind, variant,
 title, body, detail, link and references are all replaced (R4714), so an automation that failed five
 times and was then paused reads "paused", and a result item opens the newest run. A read or snoozed
-match does not block a new item (the partial UNIQUE index excludes both). An item whose `needs_you_key` is still pending coalesces
+match does not block a new item (the partial UNIQUE index excludes both), and a new item settles the
+read ones of its key, so a subject has one row under "Earlier". An item whose `needs_you_key` is still pending coalesces
 while snoozed as well (it stays snoozed; `count`, `at`, body and `event_seq` update), so one needs-you
 row never has two items; the partial UNIQUE index is therefore checked in code for these items, and
 the snoozed match is found through the `(needs_you_key)` index. Coalescing produces at most one new
 notification per item per 10 minutes.
+
+**Requests** of one agent in one conversation are one item (R5892). It is written from the approvals that
+are pending at that moment, never by counting events:
+
+- one request: its words (§5.2.2), its `decision` with the buttons, and its approval, run and message;
+- several: "Iris has 3 requests for you", `count`, the words of the first as the body, and no `decision`.
+  It opens the message of the first one, where all of them are answered;
+- an answer, an expiry or the end of a run writes the item again with what is left. That is no news: its
+  time stays and nothing is announced. With none left the item is settled.
+
+`needs_you_key` is the key of the first one. Every other row of the projection keeps its own
+(§5.13), and finds this item by its coalesce key. At boot the producers write the item of each group
+once more, so a request that an earlier Koda worded otherwise, or that ended without an event, is right
+before the first screen.
 
 ### 5.6 Deep links
 
@@ -602,21 +659,22 @@ notification per item per 10 minutes.
 `/code/<rep>/pulls/<n>`, `/code/<rep>/pipelines/<id>`, `/automations/<aut>[?run=<arn>]`,
 `/agents/<id>[?dialog=audience]` (the `audience = anyone` dialog, L10 §5.5.1),
 `/agents/skills[?skill=<skl>]`,
-`/integrations[?integration=<key>&account=<acc>]`, `/providers`, `/reports`, `/settings/<section>`
+`/integrations[?integration=<key>&account=<acc>]`, `/providers`, `/reports`, `/settings/<section>`, `/settings/safety?show=integrity`
 (`/settings/tasks` ships in M7, and no row links to `/settings/hosts` before M10). A test checks
 every href the inbox can write against the route table (R4103). OS notification clicks reach main,
 which focuses or opens a window and navigates to the route (L01 deep links); devices open the same
 route in the PWA. Opening an item marks it read (except pending decisions).
 
 An item is about the page it opens. When the page is deleted (`conversation.deleted`,
-`agent.deleted`, `automation.deleted`, `repo.removed`), the unread items that open it, or something on
-it, are marked read; for an automation also its failures, results and written-routine items, which can
+`agent.deleted`, `automation.deleted`, `repo.removed`), the items that open it, or something on
+it, are settled; for an automation also its failures, results and written-routine items, which can
 open the agent. An item whose needs-you row is still there stays (R4719).
 
 ### 5.7 Counts
 
-- `inbox.counts.all`, `.mentions`, `.finished`, `.failed`: unread, not snoozed items of those
-  filters. `inbox.counts.needsYou` = `needsYou.count.count` plus unread `review` items.
+- `inbox.counts`: for each filter, the unread rows that `inbox.list` shows under it, and nothing else
+  (R5893). A question that was put off, that is in front of the person (§5.10) or that shares its row
+  with others counts in `needsYou.count`, which is about work that waits and not about rows.
 - Sidebar Inbox badge shows `all`; the status bar bell shows a dot when `all > 0`; the status bar
   needs-you item (L22) and the app badge use `needsYou.count`.
 - Conversations: `Conversation.unread` is L06's `unread_count`; read position is reported with L06
@@ -656,6 +714,16 @@ view and any item while the inbox is open get no toast, nor does an item that wa
 window opened (R4368). An item whose `href` route is visible in a focused window is
 suppressed and, for non-decision kinds, created read.
 
+What the person has in front of them does not also wait in the inbox (R5894). While a focused window
+shows the page of an item, or its conversation:
+
+- a `decision` is left out of `inbox.list`, `inbox.counts` and `inbox.latest` of the desktop, and is back
+  the moment the window shows something else. It stays in `needsYou.count`, in the badge and for the
+  paired devices, which are not at that screen;
+- every other unread item is marked read.
+
+The Core looks at this when the presence changes, so nothing is asked from the renderer.
+
 Main also reports at every focus, blur, show, hide and change of route, and when a window closes. A
 minimized or hidden window has no visible route.
 
@@ -671,7 +739,7 @@ agent name, L24 §5.10), when all hold:
 - the user is not active (§5.10) on the desktop;
 - `notifications.doNotDisturb` is not in its window (§5.8);
 - the row's inbox item is unread and not answered (every row has one, §5.2: a held run's item is
-  the `run.held` row).
+  the `run.held` row). Rows that share an item (§5.5) escalate once, as old as the oldest of them.
 
 An `escalated` row says that a push service took the message for that device; one that did not is
 logged `failed`. Without a device that can be told no row is written, because a row for a push
@@ -793,15 +861,15 @@ the title. Message hits preserve the message anchor. Artifact hits open the owni
 Artifacts section with the exact artifact selected. The artifacts feed also invalidates
 search results. An indexed query failure offers Retry while local commands remain available.
 
-| UI                                                              | Fed by                                                          | Change required                                                                                                                                                                                                   |
-| --------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `features/search` (`use-search-data`, `build-index`, `results`) | `search.query`, `search.home`; commands/settings ranked locally | stop loading every list; call `search.query`; add the Artifacts group; conversation rows can show a message snippet and link with `?message=`                                                                     |
-| `features/search/lib/fuzzy.ts`                                  | moved to `contracts/lib/fuzzy.ts`                               | import path only                                                                                                                                                                                                  |
-| `useInboxStore`, `inbox-logic.ts`                               | `inbox.list/counts`, commands, topic `inbox`                    | `snoozed` and `read` live in the Core; `decide` calls `approvals.answer`; the answer is held for the undo window of L06 §5.11.1 and Undo cancels it only while it is held (R4363)                                 |
-| `InboxRow`, `InboxPreview`                                      | `InboxItem`                                                     | translate `title`/`body` from keys; decision preview renders the approval's real options; action buttons from §5.2.1 (Retry calls `runs.retry`); a `notice` row style                                             |
-| Status bar bell and needs-you item                              | `inbox.latest`, `inbox.counts`, `needsYou.list/count`           | needs-you popover lists `needsYou.list`                                                                                                                                                                           |
-| Conversation unread (sidebar, rail)                             | L06 `unread_count`, `conversations.markRead`                    | renderer reports read position to L06                                                                                                                                                                             |
-| Settings → Notifications                                        | L26 keys of §5.8                                                | DnD and badge rows bind to `notifications.doNotDisturb` and `notifications.badge`; "Escalate to devices after" binds to `notifications.escalateAfterMinutes` (`null` = never); Preview calls `notifications.test` |
+| UI                                                              | Fed by                                                          | Change required                                                                                                                                                                                                                                 |
+| --------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `features/search` (`use-search-data`, `build-index`, `results`) | `search.query`, `search.home`; commands/settings ranked locally | stop loading every list; call `search.query`; add the Artifacts group; conversation rows can show a message snippet and link with `?message=`                                                                                                   |
+| `features/search/lib/fuzzy.ts`                                  | moved to `contracts/lib/fuzzy.ts`                               | import path only                                                                                                                                                                                                                                |
+| `useInboxStore`, `inbox-logic.ts`                               | `inbox.list/counts`, commands, topic `inbox`                    | `snoozed` and `read` live in the Core; `decide` calls `approvals.answer`; the answer is held for the undo window of L06 §5.11.1 and Undo cancels it only while it is held (R4363)                                                               |
+| `InboxRow`, `InboxPreview`                                      | `InboxItem`                                                     | translate `title`/`body` from keys; decision preview renders the approval's real options; action buttons from §5.2.1 (Retry calls `runs.retry`); a `notice` row style. An entry that left the list stays in the preview until another is picked |
+| Status bar bell and needs-you item                              | `inbox.latest`, `inbox.counts`, `needsYou.list/count`           | needs-you popover lists `needsYou.list`                                                                                                                                                                                                         |
+| Conversation unread (sidebar, rail)                             | L06 `unread_count`, `conversations.markRead`                    | renderer reports read position to L06                                                                                                                                                                                                           |
+| Settings → Notifications                                        | L26 keys of §5.8                                                | DnD and badge rows bind to `notifications.doNotDisturb` and `notifications.badge`; "Escalate to devices after" binds to `notifications.escalateAfterMinutes` (`null` = never); Preview calls `notifications.test`                               |
 
 Domain changes: `InboxItem.title` and `body` become `Text` (`{ key, params } | { raw }`);
 `InboxItem.kind` adds `'notice'`; `InboxItem` gains `count`, `snoozedUntil?`,
@@ -819,13 +887,13 @@ Domain changes: `InboxItem.title` and `body` become `Text` (`{ key, params } | {
 5. With 100k fixture messages, `search.query` p95 ≤ 50 ms in the benchmark test.
 6. FTS special characters (`"`, `*`, `NEAR(`) in the query do not throw and are matched literally.
 7. `approval.requested` creates one unread `decision` item and one needs-you row;
-   `approval.resolved` from a device marks the item read with `resolved_option_id`, removes the row
-   and withdraws the OS notification.
+   `approval.resolved` from a device settles the item with `resolved_option_id`, removes the row
+   and withdraws the OS notification. No filter lists it any more.
 8. Three `run.failed` events for one conversation produce one unread item with `count = 3`.
 9. Snoozing a `failed` item hides it from `inbox.list` and `inbox.counts` until `until`, then it
    returns unread without a notification; a new event with the same `coalesce_key` while it is
    snoozed creates a second item instead of failing the insert.
-10. `inbox.counts` equals the per-filter unread counts computed by `unreadCounts` on the same data.
+10. `inbox.counts` equals the number of unread rows that `inbox.list` returns for each filter.
 11. While the user is active, no OS notification is shown; a toast event is emitted instead.
 12. During a DnD window crossing midnight (22:00–08:00), no OS notification occurs at 23:30 and
     07:59; notifications resume at 08:00.
@@ -843,7 +911,7 @@ Domain changes: `InboxItem.title` and `body` become `Text` (`{ key, params } | {
     fixture workspace.
 19. After deleting a conversation, a term that appeared only in its messages returns nothing; the
     same for a deleted message, artifact and automation.
-20. A form item (`run.waiting`, `wait = input`) becomes read when the run resumes or ends.
+20. A form item (`run.waiting`, `wait = input`) leaves the inbox when the run resumes or ends.
 21. Each event row of §5.2 produces an item of the listed kind and key in a table-driven test,
     including `notice` items for `skill.external_edit_detected`, `budget.warned`,
     `usage_alert.triggered`, `provider.defaults_changed` and an agent hand-off, and a `failed` /
@@ -883,24 +951,42 @@ Domain changes: `InboxItem.title` and `body` become `Text` (`{ key, params } | {
     give two rows and two `held` items, plus one `budget` summary item without a `needs_you_key`.
 33. A held description whose upstream text changes (L17 §4.6 → `conflict`) emits
     `task.push_resolved`; the consumer finds no held row through `HeldPushSource.forTask` and removes
-    `push:<tsk_id>`; the `task-push` item becomes read and resolved.
+    `push:<tsk_id>`; the `task-push` item is settled.
 34. Item resolution (tasks-usage #16): "Send all" on a `task-push` item, "Discard" on a
-    `deferred-write` item, "Run it now" on a `deferred-worker` item each leave the item read and
-    resolved; confirming or rejecting a pending rule marks its `rule_pending` item read; resuming an
-    `interrupted` run marks its item read.
+    `deferred-write` item, "Run it now" on a `deferred-worker` item each settle the item; so do
+    confirming or rejecting a pending rule for its `rule_pending` item and resuming an
+    `interrupted` run.
 35. A `task-push` decision snoozed for 3 h, then a second `task.push_pending` for the same task:
     still one item (`count = 2`, still snoozed) for the one `push:<tsk_id>` row.
 36. A depth-1 worker that fails emits `run.failed` and `worker.failed`: exactly one `failed` item,
     keyed `failed:<parent cnv>` and linking the parent conversation.
 37. A run held `usage-limit` with `hold_until` null (fake provider answering `provider.billing`, no
     fallback) has one `run:<run_id>` row with reason `usage` and one `held` item
-    `inbox.run_held.usage-limit` with Retry; Retry (`runs.resume`) removes the row and marks the
-    item read. The same hold with a known `hold_until` creates neither.
+    `inbox.run_held.usage-limit` with Retry; Retry (`runs.resume`) removes the row and settles the
+    item. The same hold with a known `hold_until` creates neither.
 38. Unacknowledged external runtime (L18 AC 81): three `audience` drops of one `anyone` agent on a
     fake `codex` adapter at target `local` (two bridge messages, one webhook automation run) create
     one unread `external-runtime` item `inbox.external_runtime_unacknowledged` with `count = 3`;
     "Review" opens the agent at the audience dialog; an `audience` drop without `runtime` (an only-me
     agent) creates no item.
+39. The life of a request in a composed Core: it is one unread item that says the command; answered in
+    the chat, expired, or ended with its run, it is in no list and no count, and the approval is still
+    in `approvals.list`. After a restart of Koda the open one is the same item.
+40. Three pending requests of one agent in one conversation are one item with `count = 3` that has no
+    buttons and opens the conversation; each answer lowers the count without a notification, and the
+    last one left has its own words and buttons again.
+41. No title or body of a request contains `commandExecution`, `mcpToolCall`, `runtime.tool` or the like,
+    for any kind of approval; without a name the `_any` text stands.
+42. A question whose conversation is on screen in a focused window is in no list and no count of the
+    desktop, and in both for a paired device. It is back when the window shows something else.
+43. A run that ended while its conversation was on screen makes no item. Two that ended unseen are one
+    with `count = 2`, and opening the conversation reads it. The next one replaces the read item.
+44. A routine that succeeded makes no item, and one that failed does.
+45. `inbox.clear` takes the read items of its filter away, and leaves the unread ones and a read one whose
+    needs-you row is still there.
+46. A database of an earlier Koda with answered requests, one integrity item for each table and read twins
+    has none of them after the update, without a step of the person.
+47. Changes outside Koda to several tables are one item that opens the review. The review settles it.
 
 ## 11. Open contract additions
 

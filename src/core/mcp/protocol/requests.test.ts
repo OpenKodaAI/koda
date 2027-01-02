@@ -126,6 +126,33 @@ describe('MCP request lifetimes', () => {
       ),
     ).rejects.toMatchObject({ code: 'mcp.tool_changed' });
   });
+  it('L15 §4.5 R5859: the time in which the person has the question is not the time of the server', async () => {
+    const { client, clock, elicit, authorize } = setup();
+    const since = clock.now();
+    let answered: number | null = null;
+    const waitedMs = (runId: string) =>
+      runId === first.runId ? (answered ?? clock.now()) - since : 0;
+    const calls = createRequests(clock, { elicit, authorize, waitedMs });
+    let done!: (value: string) => void;
+    const reply = new Promise<string>((resolve) => {
+      done = resolve;
+    });
+    const asked = calls.request(client, () => reply, { operation: first, timeout });
+    const other = calls.request(client, () => new Promise(() => {}), {
+      operation: second,
+      timeout,
+    });
+    clock.advance(timeout);
+    await expect(other).rejects.toMatchObject({ code: 'mcp.tool_timeout' });
+    clock.advance(9 * 60_000);
+    answered = clock.now();
+    clock.advance(timeout - 1);
+    done('booked');
+    await expect(asked).resolves.toBe('booked');
+    const slow = calls.request(client, () => new Promise(() => {}), { operation: first, timeout });
+    clock.advance(timeout);
+    await expect(slow).rejects.toMatchObject({ code: 'mcp.tool_timeout' });
+  });
   it('fails immediately on cancellation and drops the matching peer context', async () => {
     const { client, calls, elicit } = setup();
     const ctrl = new AbortController();

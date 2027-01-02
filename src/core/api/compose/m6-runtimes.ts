@@ -20,6 +20,7 @@ import {
 import type { Secrets } from '../../secrets';
 import type { Storage } from '../../storage';
 import type { UsageLedger } from '../../usage';
+import type { ChatModes } from './chat-modes';
 import type { CoveredSigning } from './covered';
 import { late } from './late';
 import type { buildLibraries } from './libraries';
@@ -49,6 +50,7 @@ interface Deps {
   libraries: ReturnType<typeof buildLibraries>;
   runner: RunnerArea;
   signing: CoveredSigning;
+  modes: Pick<ChatModes, 'allowed'>;
   secrets: Secrets;
   inbox: InboxService;
   /** The SSH hosts of the user, which have CLIs and logins of their own. */
@@ -69,6 +71,9 @@ function runtimeLimit(
   if ('value' in def.default) return def.default.value;
   throw new KodaError('core.internal');
 }
+
+/** A run that stands still for an answer of the person (L06 §5.2). */
+const WAITING: ReadonlySet<string> = new Set(['waiting_approval', 'waiting_input']);
 
 function workspaceFolder(k: Kernel) {
   const selected = k.settings.get('workspaceFolder');
@@ -95,6 +100,7 @@ function accounts(k: Kernel, d: Deps, engine: () => Pick<CliEngine, 'revoked' | 
     providers,
     policy: modelPolicy,
     signing,
+    modes: d.modes,
     installations: installed.get,
     enforcement: consent.get,
     ...(k.config.hostNamespace === undefined ? {} : { capOf: loginModes(k.db) }),
@@ -173,6 +179,7 @@ export function buildRuntimes(k: Kernel, d: Deps) {
     kill: m3.safety.killSwitch,
     budgets: m3.safety.budgets,
   });
+  const runStatus = k.db.conn.prepare('select status from runs where id=?').pluck();
   const adapters: M6BridgeDeps['adapters'] = {
     clock: k.clock,
     uuid: randomUUID,
@@ -201,6 +208,7 @@ export function buildRuntimes(k: Kernel, d: Deps) {
       if (!hostId) throw new KodaError('runtime.bridge_forward_refused');
       return d.machines.lend(hostId, port);
     },
+    waiting: ({ runId }) => WAITING.has(String(runStatus.get(runId))),
     lifecycle: (start, event) => engine.get().lifecycle(start, event),
     established: (...args) => engine.get().established(...args),
   };
@@ -260,6 +268,7 @@ export function buildRuntimes(k: Kernel, d: Deps) {
     enforcement: (agentId: string, hostId?: string, sessionId?: string) =>
       access.nativeView(agentId, hostId, sessionId) ??
       policy.enforcement(agentId, hostId, sessionId),
+    acknowledged: access.acknowledged,
     recover: cli.recover,
     start() {
       installs.start();

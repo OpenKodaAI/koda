@@ -1,7 +1,7 @@
-import { probeIdentity } from './postgres';
 import { expiring, same, transition, rejected } from './expiry';
 import { schedule } from './schedule';
 import type { AccountLifetime } from './lifetime';
+import { announce, complete, see, type Seen } from './complete';
 import { isMcp } from './destination';
 import * as z from 'zod';
 import type { Principal } from '@koda/contracts/principal';
@@ -11,19 +11,19 @@ import { reviewRegistration } from '../catalogue';
 import { load, type Account } from './views';
 import type { IntegrationAccountDeps as Deps } from './ports';
 import { changed, activity, type ActivityInput } from './activity';
-import { context, stored, connected } from './credentials';
-import { bounded } from './adoption';
+import { stored, connected } from './credentials';
+import { answerWithin, bounded, unverified } from './identify';
 
-async function probe(d: Deps, row: Account, signal: AbortSignal, unlocked: () => boolean) {
-  const { entry, method, target } = stored(d, row);
-  const ctx = await context(d, row, signal);
-  signal.throwIfAborted();
-  if (!unlocked()) throw new KodaError('vault.locked');
-  const identity = isMcp(entry, method)
-    ? await d.mcp.test(ctx, target.resource, signal)
-    : await probeIdentity(d, ctx);
-  if (!identity) return;
-  if (identity.externalId !== row.external_id) throw new KodaError('integrations.account_mismatch');
+/** The person at the vendor may not change behind the same account. */
+function confirm(row: Account, { identity }: Seen) {
+  if (!identity) {
+    // The vendor told once who this is. An account that is out of use needs to hear it again.
+    const known = !unverified(row) && row.external_id !== 'local';
+    if (known && row.status !== 'connected') throw new KodaError('net.unreachable');
+    return;
+  }
+  if (identity.externalId !== row.external_id && !unverified(row))
+    throw new KodaError('integrations.account_mismatch');
   if (!row.grant_id && 'expiresAt' in identity)
     return z.int().nonnegative().safeParse(identity.expiresAt).data;
 }
@@ -65,8 +65,10 @@ export function health(
     const connection = lifetime.signal(row.id);
     const attempts = (failures.get(connection) ?? 0) + 1;
     failures.set(connection, attempts);
-    if (attempts >= 3 && row.status !== 'expired') transition(d, row, 'unreachable', actor);
-    else
+    if (attempts >= 3 && row.status !== 'expired') {
+      transition(d, row, 'unreachable', actor);
+      background.checked(row.id);
+    } else
       d.db.write((tx) => {
         tx.conn
           .prepare('UPDATE integration_accounts SET checked_at=? WHERE id=?')
@@ -87,18 +89,27 @@ export function health(
     if (lifetime.blocked(row.id)) return;
     if (row.status === 'expired' && row.status_reason === 'secrets_unreadable') return;
     const parent = lifetime.signal(row.id, signal);
-    let expiry: number | undefined;
+    const gone = () => parent.aborted || lifetime.blocked(row.id);
+    let seen: Seen | undefined;
     try {
-      expiry = await bounded(d.clock, parent, 15000, (s) => probe(d, row, s, background.unlocked));
+      const details = stored(d, row);
+      const limit = answerWithin(details.entry, details.method);
+      seen = await bounded(d.clock, parent, limit, (s) =>
+        see(d, row, details, s, background.unlocked),
+      );
+      const expiry = confirm(row, seen);
+      if (gone() || !same(row, load(d.db, row.id))) return;
+      const completed = complete(d, row, seen);
+      const current = load(d.db, row.id);
+      success(current, actor, expiry);
+      if (completed) announce(d, current, actor);
+      if (current.grant_id) lifetime.markValidated(current.id, current.grant_id);
     } catch (error) {
-      if (!parent.aborted && !lifetime.blocked(row.id)) failed(load(d.db, row.id), error, actor);
-      return;
+      if (!gone()) failed(load(d.db, row.id), error, actor);
+    } finally {
+      await seen?.preview?.close();
     }
-    if (parent.aborted || lifetime.blocked(row.id)) return;
-    const current = load(d.db, row.id);
-    if (!same(row, current)) return;
-    success(current, actor, expiry);
-    if (current.grant_id) lifetime.markValidated(current.id, current.grant_id);
+    if (seen?.preview) await d.reindex?.(row.integration_id);
   }
   function once(row: Account, actor: Principal, signal?: AbortSignal) {
     const current = running.get(row.id);

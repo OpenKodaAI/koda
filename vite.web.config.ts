@@ -2,7 +2,7 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import { kodaAttach } from './scripts/vite-koda-attach';
 import { buildIdOf, kodaPwa, pwaDefine } from './scripts/vite-koda-pwa';
-import { rendererConfig, rendererRoot } from './vite.shared';
+import { rendererConfig, rendererPages, rendererRoot } from './vite.shared';
 
 /**
  * Runs the renderer as a plain web app — used for UI development, e2e and screenshots. The target
@@ -38,6 +38,8 @@ export default defineConfig(
         server: { port: 5173, strictPort: true },
         build: {
           ...rendererConfig.build,
+          // The guide is there for its tests and its pictures: only the desktop opens it.
+          rollupOptions: { ...rendererConfig.build?.rollupOptions, input: rendererPages },
           outDir: resolve(import.meta.dirname, 'dist-web'),
           emptyOutDir: true,
         },

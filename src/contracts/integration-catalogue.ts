@@ -30,10 +30,21 @@ const oauth = {
   revokeUrl: publicUrl.optional(),
 };
 const clientId = label.optional();
+/**
+ * The vendor takes no `127.0.0.1` for an app of a person, so the browser comes back by this name.
+ * Microsoft ignores the port of `localhost` alone.
+ */
+const redirectHost = z.literal('localhost').optional();
 const secretField = z.string().regex(/^[A-Za-z_][A-Za-z_0-9]{0,127}$/);
 const header = z.string().regex(/^[A-Za-z0-9-]{1,128}$/);
 const standardAuth = z.discriminatedUnion('type', [
-  z.strictObject({ type: z.literal('oauth-mcp'), ...oauth, clientId }),
+  z.strictObject({
+    type: z.literal('oauth-mcp'),
+    ...oauth,
+    clientId,
+    /** The vendor admits only a client that publishes its metadata, or one that it reviewed. */
+    registration: z.literal('cimd').optional(),
+  }),
   z.strictObject({
     type: z.literal('device'),
     ...oauth,
@@ -45,6 +56,7 @@ const standardAuth = z.discriminatedUnion('type', [
     type: z.literal('oauth-pkce'),
     ...oauth,
     clientId,
+    redirectHost,
     authorizeUrl: publicUrl,
     tokenUrl: publicUrl,
   }),
@@ -56,8 +68,7 @@ const standardAuth = z.discriminatedUnion('type', [
     authorizeUrl: publicUrl.optional(),
     tokenUrl: publicUrl.optional(),
     confidential: z.boolean().optional(),
-    /** Microsoft's form refuses `127.0.0.1` and ignores the port of `localhost` alone. */
-    redirectHost: z.literal('localhost').optional(),
+    redirectHost,
   }),
   z.strictObject({
     type: z.literal('token'),

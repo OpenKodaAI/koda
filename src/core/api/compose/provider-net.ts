@@ -14,7 +14,9 @@ import type { Late } from './late';
 import type { Kernel } from './types';
 
 /** Catalogue's `Effort` as provider-net's mapper: an empty fragment sends nothing (`null`). */
-export function effortMapperOf(catalogue: Pick<CatalogueModule, 'effort'>): EffortMapper {
+export function effortMapperOf(catalogue: {
+  effort: Pick<CatalogueModule['effort'], 'resolve' | 'native'>;
+}): EffortMapper {
   return {
     resolve: (saved, efforts) => catalogue.effort.resolve(saved, efforts),
     native(profile, level) {

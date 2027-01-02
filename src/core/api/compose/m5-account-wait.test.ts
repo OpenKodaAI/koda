@@ -216,7 +216,13 @@ it.each([
   if (reason === 'pause') await t.client.runs.pause({ runId });
   if (reason === 'close') f.wait.close();
   if (reason === 'stop') await t.client.runs.stop({ runId });
-  if (reason === 'deadline') t.clock.advance(30000);
+  if (reason === 'deadline') {
+    // The 30 seconds of the tool are not the time of the person (R5859). The sign-in has its own.
+    t.clock.advance(9 * 60_000);
+    await new Promise(setImmediate);
+    expect(f.events().at(-1)).toMatchObject({ type: 'input.requested' });
+    t.clock.advance(60_000);
+  }
   if (reason === 'grant') await f.members([]);
   if (reason === 'changed grant') await f.changeAccess();
   if (reason === 'removed') await f.accounts.disconnectAccount({ id, accountId }, local);

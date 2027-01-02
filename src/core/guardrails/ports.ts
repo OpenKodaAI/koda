@@ -201,7 +201,7 @@ export interface RunPolicyFacts {
 export interface RunFactsSource {
   forRun(runId: string): RunPolicyFacts | null;
   /** The facts a dry run (`explain`) of the session's next run would use. */
-  forSession(sessionId: string): RunPolicyFacts | null;
+  forSession(sessionId: string, agentId?: string): RunPolicyFacts | null;
   /** The agent's runtime (`native` when none); undefined for an unknown agent. */
   agentRuntime(agentId: string): string | undefined;
 }

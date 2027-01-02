@@ -110,19 +110,17 @@ export function PromptField({ value, onChange, agents, skills }: PromptFieldProp
 
   return (
     <>
-      <div className="relative rounded-2xl bg-control">
+      <div className="relative rounded-2xl border border-transparent bg-control transition-colors duration-(--duration-fast) focus-within:border-ring">
         <PromptHighlight
           ref={mirror}
           segments={segments}
           agents={byId}
           markerAt={menu.open ? menu.start : null}
           markerRef={markerRef}
-          className={cn(
-            metrics,
-            'pointer-events-none absolute inset-0 overflow-hidden border border-transparent text-fg',
-          )}
+          className={cn(metrics, 'pointer-events-none absolute inset-0 overflow-hidden text-fg')}
         />
         <Textarea
+          variant="plain"
           id={id}
           aria-label={t('form.prompt')}
           ref={area}
@@ -162,10 +160,7 @@ export function PromptField({ value, onChange, agents, skills }: PromptFieldProp
           autoGrow
           minRows={4}
           maxRows={12}
-          className={cn(
-            metrics,
-            'relative bg-transparent text-transparent caret-fg selection:bg-info/30',
-          )}
+          className={cn(metrics, 'relative text-transparent caret-fg selection:bg-info/30')}
         />
         <PromptToolbar className="absolute bottom-1.5 left-1.5" onInsert={insert} />
         {menu.open ? (

@@ -1,3 +1,4 @@
+import { EFFORT_LADDER } from '@/design-system/primitives';
 import type { ReasoningEffort } from '@/domain';
 import type { InputOf, OutputOf } from '@/services';
 import { formatAmount, parseAmount } from '@/shared/lib/format';
@@ -12,15 +13,9 @@ type Rule = NonNullable<InputOf<'providers.setPriceOverride'>['rule']>;
 
 export const READS = ['image', 'pdf', 'audio'] as const;
 export type Read = (typeof READS)[number];
-export const LEVELS: readonly ReasoningEffort[] = [
-  'none',
-  'minimal',
-  'low',
-  'medium',
-  'high',
-  'xhigh',
-  'max',
-];
+/** The levels that a person can state for a model. Only a model of Codex has `ultra` (L04 §5.6). */
+export const levelsOf = (facts: ModelFacts): ReasoningEffort[] =>
+  EFFORT_LADDER.filter((level) => level !== 'ultra' || facts.runtime === 'codex');
 export const PRICES = ['input', 'output', 'cacheRead'] as const;
 export type PriceField = (typeof PRICES)[number];
 
@@ -102,7 +97,7 @@ export function patchOf(facts: ModelFacts, draft: FactsDraft, locale: string): P
     input: [...reads, ...READS.filter((kind) => draft.reads.includes(kind))],
     tools: draft.tools,
     structuredOutput: draft.structured,
-    efforts: LEVELS.filter((level) => draft.efforts.includes(level)),
+    efforts: EFFORT_LADDER.filter((level) => draft.efforts.includes(level)),
   };
   const sorted = (value: unknown) => (Array.isArray(value) ? [...value].map(String).sort() : value);
   const changed = Object.entries(wanted).filter(

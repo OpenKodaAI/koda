@@ -2,6 +2,7 @@ import type {
   EffortLevel,
   FieldSource,
   ModelProfile,
+  ModelRuntime,
   ProfileSource,
 } from '@koda/contracts/entities/model';
 import type { PriceRule, PriceRuleSource } from '@koda/contracts/entities/price';
@@ -111,6 +112,17 @@ export interface NativeEffortCall {
   cli?: string;
 }
 
+/** What a program or a vendor's list says about the levels of one model (L04 §5.4, §5.6). */
+export interface StatedEffort {
+  brand: ProviderBrand;
+  runtime: ModelRuntime;
+  slug: string;
+  /** `null` = it does not say. */
+  levels: readonly EffortLevel[] | null;
+  preferred?: EffortLevel | null;
+  maxOutput: number;
+}
+
 export interface Effort {
   /** L04 §5.6 rounding. */
   resolve(
@@ -119,6 +131,8 @@ export interface Effort {
   ): { effective: EffortLevel | null; adjusted: boolean };
   /** Rounds `level` for `profile` and returns what to send (AI SDK 7 `providerOptions`). */
   native(profile: ModelProfile, level: EffortLevel): NativeEffortCall;
+  /** The effort fields of a model from the levels that were stated for it. */
+  stated(input: StatedEffort): Pick<ModelProfile, 'efforts' | 'defaultEffort' | 'effortMap'>;
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -59,6 +59,20 @@ for (const leg of LEGS) {
       else expect((await install).value).toEqual({ ok: true });
     });
 
+    it('L26 §5.14: lists what the system allows, and asks it through the app', async () => {
+      const { permissions } = client().system;
+      const { items } = await permissions.list({});
+      const asked = permissions.request({ kind: 'microphone' });
+      // A Core without an app beside it has nobody to ask.
+      if (leg.name === 'real') {
+        expect(items).toEqual([]);
+        await refuses(asked, 'core.no_host');
+      } else {
+        expect(items.map(({ kind }) => kind)).toContain('microphone');
+        expect((await asked).value).toHaveProperty('outcome');
+      }
+    });
+
     it('L23 §4.1: refuses a session that never was, and stopping without one counts zero', async () => {
       const { computer } = client();
       const id = { computerSessionId: NEVER };

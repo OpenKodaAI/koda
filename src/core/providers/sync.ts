@@ -157,6 +157,10 @@ export async function syncModels(
     capped.map((l) => plan(ctx, row, local, l)),
   );
 }
+/** The levels of the catalogue for a program that states none. It has no way to turn thinking off. */
+const knownLevels = (p: Planned) =>
+  p.found ? p.profile.efforts.filter((level) => level !== 'none') : null;
+
 export function syncCli(
   ctx: ProvidersContext,
   row: ConnectionRow,
@@ -177,13 +181,19 @@ export function syncCli(
   const planned = [...new Map(listing.map((l) => [l.slug, l])).values()]
     .slice(0, PROVIDER_LIMITS.listedModelsPerConnection)
     .map((l) => {
-      const p = plan(ctx, row, false, { slug: l.slug, tools: true });
+      const named = l.name === undefined ? {} : { name: l.name };
+      const p = plan(ctx, row, false, { slug: l.slug, tools: true, ...named });
       const profile = {
         ...p.profile,
+        ...ctx.catalogue.stated({
+          brand: row.brand,
+          runtime,
+          slug: l.slug,
+          levels: l.efforts ?? knownLevels(p),
+          preferred: l.defaultEffort,
+          maxOutput: p.profile.maxOutput,
+        }),
         runtime,
-        efforts: l.efforts,
-        defaultEffort: l.defaultEffort,
-        effortMap: {},
         webSearch: false,
       } satisfies ModelProfile;
       return {

@@ -26,6 +26,20 @@
     }
   },
   "models": {
+    "anthropic/claude-opus-4-5": {
+      "effortMap": {
+        "low": { "kind": "budget", "param": "anthropic.thinking.budgetTokens", "tokens": 4096 },
+        "medium": { "kind": "budget", "param": "anthropic.thinking.budgetTokens", "tokens": 10000 },
+        "high": { "kind": "budget", "param": "anthropic.thinking.budgetTokens", "tokens": 24000 }
+      }
+    },
+    "anthropic/claude-opus-4-5-20251101": {
+      "effortMap": {
+        "low": { "kind": "budget", "param": "anthropic.thinking.budgetTokens", "tokens": 4096 },
+        "medium": { "kind": "budget", "param": "anthropic.thinking.budgetTokens", "tokens": 10000 },
+        "high": { "kind": "budget", "param": "anthropic.thinking.budgetTokens", "tokens": 24000 }
+      }
+    },
     "anthropic/claude-opus-5-5": { "webSearch": true },
     "openai/gpt-5.3-codex": {
       "code": true
@@ -38,6 +52,33 @@
     },
     "mistral/codestral-2508": {
       "code": true
+    },
+    "openai/gpt-transcribe": {
+      "name": "GPT Transcribe",
+      "kind": "transcription",
+      "input": ["audio"],
+      "output": ["text"]
+    },
+    "openai/gpt-4o-transcribe": {
+      "name": "GPT-4o Transcribe",
+      "kind": "transcription",
+      "input": ["audio"],
+      "output": ["text"],
+      "deprecated": true
+    },
+    "openai/gpt-4o-mini-transcribe": {
+      "name": "GPT-4o mini Transcribe",
+      "kind": "transcription",
+      "input": ["audio"],
+      "output": ["text"],
+      "deprecated": true
+    },
+    "openai/whisper-1": {
+      "name": "Whisper",
+      "kind": "transcription",
+      "input": ["audio"],
+      "output": ["text"],
+      "deprecated": true
     },
     "openai/text-embedding-3-small": {
       "embedding": {

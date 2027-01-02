@@ -89,15 +89,19 @@ const mixed: ConnectMethod[] = [
   { type: 'byo-oauth', available: true, fields: [field('clientId', false), field('clientSecret')] },
   { type: 'token', available: true, fields: [field('token')] },
 ];
-const regions = ['us', 'eu', 'au'].map((id) => ({ id, label: id.toUpperCase() }));
+const regions = ['us', 'eu', 'au'].map((id) => ({
+  id,
+  label: id.toUpperCase(),
+  ...(id === 'us' ? {} : { mcp: false as const }),
+}));
 
-it('L16 AC 27: Intercom MCP stays in the US, REST sends the explicitly selected region', async () => {
+it('L16 AC 27: an MCP sign-in stays at the only site with a server, REST sends the explicitly selected region', async () => {
   const entry = harness.core.state.connections.entry('intercom');
   entry.view.regions = regions;
   const start = show('intercom', mixed);
   const user = userEvent.setup();
   const region = () => screen.getByRole('combobox', { name: 'Region' });
-  expect(await screen.findByRole('radio', { name: 'MCP sign-in' })).toBeChecked();
+  expect(await screen.findByRole('radio', { name: 'Browser sign-in' })).toBeChecked();
   expect(region()).toHaveTextContent('US');
   expect(region()).toBeDisabled();
   await user.click(screen.getByRole('radio', { name: 'API token' }));
@@ -129,7 +133,7 @@ it('L16 AC 4, 27: reconnect binds the Intercom account and region, and shows the
   const mode = { kind: 'reconnect', accountId } as const;
   const start = show('intercom', mixed, mode);
   expect(await screen.findByRole('radio', { name: 'API token' })).toBeChecked();
-  expect(screen.queryByRole('radio', { name: 'MCP sign-in' })).toBeNull();
+  expect(screen.queryByRole('radio', { name: 'Browser sign-in' })).toBeNull();
   expect(screen.getByRole('combobox')).toBeDisabled();
   expect(screen.getByRole('combobox')).toHaveTextContent('EU');
   expect(screen.getByText('The provider could not be reached.')).toBeVisible();
@@ -220,20 +224,14 @@ it('L16 AC 4: Shopify keeps the approved shop and does not send its URL as an ac
   });
 });
 
-it('L16 AC 14, 41: says what the release knows of the way in that is left', async () => {
+it('L16 AC 14, 41, 56: a way in that the vendor closed takes no place, and nothing warns about the one that is left', async () => {
   show('vercel', [
     { type: 'oauth-mcp', available: false, reason: { key: 'integrations.vendor_auth_changed' } },
-    {
-      type: 'token',
-      available: true,
-      fields: [field('token')],
-      reason: { key: 'integrations.unverified_notice' },
-    },
+    { type: 'token', available: true, fields: [field('token')] },
   ]);
-  expect(await screen.findByText(/has not been verified/)).toBeVisible();
-  expect(screen.queryByText(/provider has changed/)).toBeNull();
+  expect(await screen.findByLabelText('Access token')).toHaveAttribute('type', 'password');
+  expect(screen.queryByText(/has not been verified|provider has changed/)).toBeNull();
   expect(screen.queryByRole('radio')).toBeNull();
-  expect(screen.getByLabelText('Access token')).toHaveAttribute('type', 'password');
   expect(screen.queryByText(/later update/i)).toBeNull();
 });
 
@@ -252,7 +250,9 @@ it.each(['intercom', 'bitbucket'])(
   'L16 AC 23, 27: %s uses the protected client form for confidential OAuth',
   async (id) => {
     const start = show(id, mixed);
-    await userEvent.click(await screen.findByRole('radio', { name: 'Your OAuth app' }));
+    await userEvent.click(
+      await screen.findByRole('radio', { name: 'Browser sign-in with your own app' }),
+    );
     fireEvent.input(screen.getByLabelText('App client ID'), { target: { value: 'public-app' } });
     const secret = screen.getByLabelText('Client secret');
     expect(secret).toHaveAttribute('type', 'password');

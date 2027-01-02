@@ -116,6 +116,7 @@ describe('loop limits', () => {
     limits.loop.enterRunning(RUN);
     expect(limits.loop.step(RUN)).toEqual({ kind: 'ok' });
     expect(limits.loop.runningMs(RUN)).toBe(6 * MIN);
+    expect(limits.loop.waitedMs(RUN)).toBe(60 * MIN);
     t.clock.advance(4 * MIN);
     expect(limits.loop.step(RUN)).toEqual({ kind: 'approval', limit: 'wall_time' });
     limits.loop.continued(RUN, 'wall_time');

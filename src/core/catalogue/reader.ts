@@ -101,7 +101,9 @@ export function createCatalogueReader(deps: {
     lookup(catalogueProvider, slug) {
       const state = deps.state();
       const key = `${catalogueProvider}/${slug}`;
-      if (effectiveEntry(state, key)) return key;
+      // models.dev lacks some models that only hear or speak. An entry of the overrides file that
+      // states the kind describes one of them as a whole (L04 §5.3, R5939).
+      if (effectiveEntry(state, key) || state.koda.models[key]?.kind) return key;
       const alias = state.koda.aliases[key];
       return alias !== undefined && effectiveEntry(state, alias) ? alias : undefined;
     },

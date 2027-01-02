@@ -76,6 +76,8 @@ const SINCE_M7: Record<string, 'kept' | 'emptied'> = {
   link_runs: 'emptied',
   link_sessions: 'emptied',
   mirror_blobs: 'kept',
+  // Signed: the other computer counts a row only after its owner looked (L03 §5.14, ADR 0208).
+  chat_mode_grants: 'kept',
 };
 
 it('L02 §5.10: every table since M7 says whether an export keeps or empties it', () => {

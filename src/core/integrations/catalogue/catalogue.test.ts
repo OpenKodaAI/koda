@@ -86,6 +86,7 @@ it('L16 AC 1 keeps token and BYO alternatives without public registrations and p
   expect((await c.methods('pagerduty', fresh, local)).map((m) => m.available)).toEqual([
     false,
     true,
+    true,
   ]);
   expect((await c.methods('gmail', fresh, local)).map((m) => m.available)).toEqual([false, false]);
   expect(
@@ -93,7 +94,7 @@ it('L16 AC 1 keeps token and BYO alternatives without public registrations and p
       (m) => m.available,
     ),
   ).toEqual([false, true]);
-  expect((await c.methods('vercel', fresh, local)).map((m) => m.available)).toEqual([true, false]);
+  expect((await c.methods('linear', fresh, local)).map((m) => m.available)).toEqual([true, true]);
   expect(() => c.get('__proto__')).toThrow();
 });
 it('L16 AC 2 preserves default priority, oldest date, agent union and unhealthy account in list summaries', () => {
@@ -194,7 +195,7 @@ it('L16 AC 1 keeps local credentials isolated, method fields distinct and region
   expect((await c.methods('docker', { kind: 'add' }, local))[0]?.available).toBe(false);
   expect(
     (await c.methods('trello', fresh, local)).map((m) => m.fields?.map((f) => f.name)),
-  ).toEqual([['token'], ['apiKey', 'token']]);
+  ).toEqual([[], ['apiKey', 'token']]);
   expect(
     (await c.methods('datadog', fresh, local)).map((m) => m.fields?.map((f) => f.name)),
   ).toEqual([[], ['token'], ['token', 'applicationKey']]);
@@ -212,7 +213,7 @@ it('L16 AC 1 keeps local credentials isolated, method fields distinct and region
       .get('intercom')
       .regions?.filter((r) => !!r.mcpUrl)
       .map((r) => r.id),
-  ).toEqual(['us']);
+  ).toEqual(['us', 'eu']);
   const wa = (await c.methods('whatsapp', fresh, local))[0];
   expect(wa?.fields?.filter((f) => f.secret).map((f) => f.name)).toEqual([
     'token',
@@ -248,5 +249,6 @@ it('L16 AC 14 rejects stale method indexes and never recommends an unavailable m
   Object.assign(github, { verifiedMethod: 0 });
   const methods = await createIntegrationCatalogue({ source }).methods('github', fresh, local);
   expect(methods.some((m) => 'preferred' in m && m.preferred)).toBe(false);
-  expect(methods[2]?.reason?.key).toBe('integrations.unverified_notice');
+  expect(methods[2]).toMatchObject({ type: 'token', available: true });
+  expect(methods[2]).not.toHaveProperty('reason');
 });

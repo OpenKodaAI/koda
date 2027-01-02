@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { setLocale } from '@/shared/i18n';
-import { platform } from '@/shared/lib/platform';
+import { hasFrameMaterial, platform } from '@/shared/lib/platform';
 import { fontScaleVarNames, fontScaleVars, PHONE_TEXT } from './font-scale';
 import { resolveTheme, usePreferences } from './preferences-store';
 
@@ -10,6 +10,7 @@ import { resolveTheme, usePreferences } from './preferences-store';
  */
 export function PreferencesEffects(): null {
   const theme = usePreferences((state) => state.theme);
+  const translucent = usePreferences((state) => state.translucentFrame);
   const density = usePreferences((state) => state.density);
   const locale = usePreferences((state) => state.locale);
   const reduceMotion = usePreferences((state) => state.reduceMotion);
@@ -30,6 +31,13 @@ export function PreferencesEffects(): null {
     media.addEventListener('change', apply);
     return () => media.removeEventListener('change', apply);
   }, [theme]);
+
+  // Main keeps what the system draws of the window in the same look: the material and the buttons.
+  useLayoutEffect(() => {
+    const shown = translucent && hasFrameMaterial();
+    document.documentElement.dataset['frame'] = shown ? 'translucent' : 'solid';
+    window.koda?.setLook?.({ theme, translucent });
+  }, [theme, translucent]);
 
   useLayoutEffect(() => {
     const root = document.documentElement;

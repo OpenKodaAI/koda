@@ -23,6 +23,7 @@ function rig(at: { ready?: boolean; broken?: boolean; stays?: boolean; asks?: bo
     },
     leaving: () => say('leaving'),
     quit: () => say('quit'),
+    startAgain: () => say('start again'),
   });
   return { leave, did, clock, finishCore: () => finishCore() };
 }
@@ -71,5 +72,22 @@ describe('the end of the app', () => {
     await quit;
     expect(late.did).not.toContain('install');
     expect(late.did).toContain('quit');
+  });
+
+  it('L01 §5.5: a restart ends the Core as a quit does, installs nothing, and starts Koda', async () => {
+    const { leave, did } = rig({ ready: true });
+    await leave('restart', 15_000);
+    expect(did).toEqual(['core quit', 'stop looking', 'start again', 'quit']);
+    const stays = rig({ stays: true });
+    await stays.leave('restart', 15_000);
+    expect(stays.did).toEqual([]);
+    // A system that shuts down meanwhile gets no new Koda.
+    const late = rig({ asks: true });
+    const restart = late.leave('restart', 15_000);
+    await vi.waitFor(() => expect(late.did).toContain('core quit'));
+    void late.leave('os-shutdown', 5_000);
+    late.finishCore();
+    await restart;
+    expect(late.did).not.toContain('start again');
   });
 });

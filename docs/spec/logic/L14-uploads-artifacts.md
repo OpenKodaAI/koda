@@ -178,11 +178,16 @@ cap of 64 MB), `blobs.getStream(blobId)`, `derivatives.get(blobId, kind, params)
 
 ### 3.2 Voice
 
-| Name                 | Kind    | Input                                        | Output                                                                                                                      | Principal      | Errors                                              |
-| -------------------- | ------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------------------------------------------- |
-| `voice.capabilities` | query   | `{ agentId? }`                               | `{ dictation: boolean, speech: boolean, via?: { providerId, model }, needs?: ('transcription-model' \| 'speech-model')[] }` | remote-allowed | —                                                   |
-| `voice.transcribe`   | command | `{ upload: UploadRef, agentId?, language? }` | `{ text, durationMs }`                                                                                                      | remote-allowed | `voice.unavailable`, `voice.too_long`, `provider.*` |
-| `voice.speak`        | command | `{ messageId, blockIndex?, voice? }`         | `{ audioBlock }` (appended to the message)                                                                                  | remote-allowed | `voice.unavailable`, `voice.too_long`               |
+| Name                    | Kind    | Input                                        | Output                                                                                                                                                                                                                                                                             | Principal      | Errors                                              |
+| ----------------------- | ------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------------------------------------------- |
+| `voice.capabilities`    | query   | `{ agentId? }`                               | `{ dictation: boolean, speech: boolean, route?: { kind: 'local' } \| { kind: 'provider', providerId, model }, via?: { providerId, model }, needs?: ('transcription-model' \| 'speech-model')[] }`. `route` is the way of the microphone, `via` the model for an attached recording | remote-allowed | —                                                   |
+| `voice.transcribe`      | command | `{ upload: UploadRef, agentId?, language? }` | `{ text, durationMs }`                                                                                                                                                                                                                                                             | remote-allowed | `voice.unavailable`, `voice.too_long`, `provider.*` |
+| `voice.speak`           | command | `{ messageId, blockIndex?, voice? }`         | `{ audioBlock }` (appended to the message)                                                                                                                                                                                                                                         | remote-allowed | `voice.unavailable`, `voice.too_long`               |
+| `voice.setup`           | query   | `{}`                                         | `{ with, language, route, models, local: LocalSpeech, speech }` (§5.5.1)                                                                                                                                                                                                           | remote-allowed | —                                                   |
+| `voice.downloadModel`   | command | `{}`                                         | `{ ok }`; the yes of a person to the download, and "Try again"                                                                                                                                                                                                                     | local-only     | `voice.unavailable`                                 |
+| `voice.removeModel`     | command | `{}`                                         | `{ ok }`; ends a download, or deletes the model and takes the yes back                                                                                                                                                                                                             | local-only     | —                                                   |
+| `voice.microphone`      | query   | `{}`                                         | `{ state }` of the permission of the system (§5.5.2)                                                                                                                                                                                                                               | local-only     | —                                                   |
+| `voice.allowMicrophone` | command | `{ action: 'ask' \| 'settings' }`            | `{ state, openedSettings }`                                                                                                                                                                                                                                                        | local-only     | —                                                   |
 
 ### 3.3 Artifacts
 
@@ -492,17 +497,18 @@ Blob reads recheck the live owner after RPC scope checks. An agent can use only 
 scope, including its conversations and applicable skills. A deleted conversation confers no read.
 
 Prefer the active agent's connected native chat model when it accepts audio input. Otherwise
-select the first connected, enabled and available specialist with an installed adapter in
-directory order. Apply the same filters to speech. Recheck selection at dispatch, including
+select the first connected and available specialist with an installed adapter in directory order,
+and one that its vendor ends soon only when there is no other. A specialist has no switch (L04 §2.6). Apply the same filters to speech. Recheck selection at dispatch, including
 the kill switch and applicable period budgets, and cancel in-flight calls on engagement.
 The simulator uses the active agent's model for both dictation and knowledge intake,
 including files claimed during agent creation. Synthetic specialist profiles stand in
 for installed adapters. Recheck connection status and model availability on each use.
 Audio input alone cannot enable speech (R501).
 
-- **Dictation** (composer mic): available when `voice.capabilities.dictation` is true, i.e. a
-  connected provider offers a transcription model (L04 profile kind `transcription`: e.g.
-  OpenAI `gpt-4o-transcribe`, Groq Whisper, Mistral Voxtral) or the active agent's model accepts
+- **Dictation** (composer mic): available when `voice.capabilities.dictation` is true, i.e. the
+  speech model of this computer is there (§5.5.1), or a
+  connected provider offers a transcription model (L04 profile kind `transcription`; with the
+  catalogue of 2 January 2027 Mistral's Voxtral and OpenAI's `gpt-transcribe`, R5937, R5939) or the active agent's model accepts
   audio input (then a one-shot transcription call is made to that model). The Core identifies
   audio-only WebM by its track types after checking the EBML header. The renderer records with
   `MediaRecorder` (Opus/WebM, mono), shows the recording bar, uploads on stop, and
@@ -518,8 +524,12 @@ Audio input alone cannot enable speech (R501).
   When an agent is selected, attribute dictation to that agent, without assigning it to a
   conversation. When the provider reports no usage, preserve an unknown cost. Reusing a
   consumed receipt must never start another provider call (R509).
-- **No transcription path yet:** the composer's voice button stays in its place as a link to Settings → Providers, with
-  the tooltip "Connect a model that can transcribe speech"
+- **No transcription path yet:** the microphone stays a button, and never sends a person to another
+  page without a word. Its first press opens a small window at the button: what dictation needs,
+  "Use on this computer" with the size of the download as the main action, and "Use a provider",
+  which opens Settings → Providers → Voice. The window shows the progress. When the model is there
+  and the window is still open, the recording starts by itself; a page that was left never starts
+  one. On a phone and where the model cannot run, the window says so and has only what works
   (`voice.capabilities.dictation = false`, `needs: 'transcription-model'`). The renderer never
   records audio it cannot send.
 - **Speech:** `voice.speak` (from a message's `⋯` "Read aloud", and the agent tool `render` with an
@@ -528,8 +538,10 @@ Audio input alone cannot enable speech (R501).
 durationSeconds, waveform, transcript: <spoken text>, blobId }`. Text per call ≤ 4 000 chars.
   `purpose = 'speech'`. If the message changes before speech completes, the Core refuses to
   append stale audio. Audio ownership and the conversation feed change commit alongside the new
-  block. With no speech model connected, "Read aloud" stays in the menu, disabled,
-  with the same connect link (`needs: 'speech-model'`).
+  block. With no speech model connected, "Read aloud" uses a voice of the system through
+  `speechSynthesis` (R5936): only voices that the browser reports as `localService`, because a
+  remote one sends the message to its vendor. It makes no `audio` block and costs nothing. The
+  same entry stops it. Without such a voice the entry opens Settings → Providers → Voice.
   Attribute speech to the message's conversation and its lead agent. Preserve the original
   author. The system appends the audio block through the session log. Rebuilding the projection
   reuses the committed bytes without another request or charge (R509).
@@ -560,6 +572,60 @@ durationSeconds, waveform, transcript: <spoken text>, blobId }`. Text per call �
   each block by this position and its blob id. Recordings retain their attachment reference.
   Generated speech alone needs an additional `audio_block` owner.
 - Microphone permission is granted only for the app's own origin (L03 permission handler).
+
+#### 5.5.1 Dictation on this computer
+
+A person with the plan of a CLI has no transcription model, so dictation needs a way without a key
+(ADR 0217). `core/speech` runs **Whisper small** of OpenAI (Apache 2.0) with the library that
+already runs the search model of the memory (L11 §5.11), in a worker of its own. The recording
+never leaves the computer, and the screens say so.
+
+- **Model.** `onnx-community/whisper-small`, revision
+  `36050c46d777d46dc4b5f43f6d90574fc38f8732`, weights in 8 bit, seven files, 251.8 MB. Names, sizes
+  and SHA-256 are pinned in `speech/model.ts` (read from the repository on 2 January 2027). Word
+  errors in Portuguese on FLEURS, from `models.handy.computer/languages/pt` on the same day: small
+  7.7 %, base 13.9 %, large-v3-turbo 4.2 % with more than twice the download. Parakeet TDT is
+  better (5.0 %, 690 MB) and the library cannot run it.
+- **Consent.** Nothing is asked from the network before `voice.downloadModel`, which only the
+  computer itself may call. The yes is `voice.modelAccepted` in the kernel meta, so an import or a
+  setting cannot give it. `voice.removeModel` takes it back, ends a download and deletes the files.
+- **Download.** `model-download` of L03 §5.11, in parts of 8 MiB (`range`, answered with 206 and the
+  matching `content-range`). The parts stay in `cache/models/speech-<hash>.part`, so a broken
+  download goes on where it stopped: by itself after a minute, doubling to an hour, after the next
+  start of Koda, or at once with "Try again". A file whose SHA-256 is wrong is deleted
+  (`damaged`), and a full disk says so (`no-space`). The folder gets its name only when every file
+  is right. At the start of Koda only the sizes are read; the worker reads every byte before the
+  runtime gets it, and files that changed are fetched again. Safe mode fetches nothing.
+- **Work.** One recording at a time, at most eight waiting. The time limit is a minute plus three
+  times the length of the recording. The worker ends after five minutes without a recording,
+  because the model keeps about a gigabyte of memory. It uses half of the processor, at most four
+  threads. It has no environment and opens no connection.
+- **Sound.** The page decodes its own recording with Web Audio and sends WAV: 16 kHz, mono, 16 bit.
+  The Core has no decoder for what a browser records and refuses anything else. A recording of
+  nothing gives an empty text, because the model makes words out of silence.
+- **Language.** `voice.dictationLanguage`. With `auto` the model finds it, among the 28 languages
+  that the settings offer.
+- **Which way.** `voice.dictationWith`. A model that a person chose comes first; when it is gone,
+  this computer takes over, and never another paid model. `local` never leaves this computer.
+  `auto` is this computer once the model is there, and until then the connected model of before.
+  Attached recordings, voice notes and knowledge keep the way of §5.4, because the Core cannot
+  decode them for the local model.
+- **Where it runs.** Wherever `onnxruntime-node` has a build: not on a Mac with an Intel processor
+  (`supported: false`).
+
+#### 5.5.2 The microphone of the system
+
+- **macOS** asks once. Electron refuses a recording after a no, but asks nothing while nobody
+  answered: the recording starts and holds silence (`web_contents_permission_helper.cc` and
+  `system-preferences.md` of Electron, read on 2 January 2027). So the desktop calls
+  `voice.allowMicrophone { action: 'ask' }` before it opens the microphone, and main asks with
+  `askForMediaAccess`. Koda comes into the list of the system only with that question, and that
+  list takes no app by hand: nobody is sent there before Koda asked.
+- **Windows** has one switch for all desktop apps and no question.
+- The sentence says what happened, each with its next step: refused (the button opens the page of
+  the system; macOS wants Koda opened again after the switch), managed by an organisation, no
+  microphone, a microphone that another app holds, and a recording that held only silence. In a
+  browser or on a phone the permission is the browser's, and the sentence names it.
 
 ### 5.6 Artifact tracking
 
@@ -965,6 +1031,8 @@ settings and credentials at the call boundary, never in message metadata.
 | Hash mismatch on commit               | upload discarded                                         | `upload.hash_mismatch`; Retry                          |
 | Image too large / undecodable         | refused at upload                                        | chip error with the code's message                     |
 | Transcription fails                   | `voice.transcribe` error; audio blob kept 24 h for retry | inline error under the recording bar with Retry        |
+| No microphone, refused or in use      | nothing is recorded (§5.5.2)                             | its own sentence, and the next step                    |
+| The speech model does not arrive      | the parts stay, and it is tried again (§5.5.1)           | the reason, with "Try again"                           |
 | Converter timeout or crash            | `null` content; worker restarted                         | "Can't preview" with Download                          |
 | Watcher error or overflow             | full scan scheduled within 1 min                         | nothing                                                |
 | Watcher cannot start (`ENOSPC`)       | scans every 10 min instead                               | "Live updates off" note in the Artifacts section       |
@@ -990,8 +1058,9 @@ settings and credentials at the call boundary, never in message metadata.
 - **Executables** are never run or auto-opened, and "Open" never hands a script or any file the OS
   may execute by association to the OS handler: only the document types and extensions listed in
   §5.10 are opened, the rest are revealed.
-- **Privacy:** EXIF (including GPS) is stripped from images sent to models; dictation audio goes
-  only to the provider the user connected and is deleted after transcription.
+- **Privacy:** EXIF (including GPS) is stripped from images sent to models; dictation audio stays on
+  this computer, or goes only to the provider the user connected, and is deleted after
+  transcription. The download of the speech model tells its host nothing but the name of the file.
 - Blobs and artifacts are plaintext at rest (declared in L03).
 
 ## 8. Performance
@@ -1009,21 +1078,21 @@ settings and credentials at the call boundary, never in message metadata.
 
 The viewer queries the current record on every surface, including links opened outside a loaded page. It shows missing files explicitly, offers earlier snapshots for download or restoration and sends deletion undo to the Core. New file requests open an editable message in the agent conversation (R363).
 
-| Screen / type                                                                               | Fed by                                                                | UI change required                                                                                                                                                                                                                                                                                                                                                                               |
-| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Composer attachments (`filesToAttachments`, object URLs)                                    | `uploads.fromPaths` (desktop), `uploads.begin/append/commit` (remote) | chips show upload progress and errors; `MessageAttachment.url` becomes a `koda-blob://` URL; warning "This model can't see images/PDFs; they will be sent as text" when §5.4 degrades, and "This model can't hear audio; it gets the file name only" with "Transcribe with {provider}" when an audio attachment falls to the placeholder because the transcription model is not reachable (§5.4) |
-| Voice button and recording bar                                                              | `voice.capabilities`, `voice.transcribe`                              | button shown disabled with the connect link when `dictation` is false; the simulated envelope is replaced by real input levels                                                                                                                                                                                                                                                                   |
-| `AudioBlock`                                                                                | `audio` block with `blobId`                                           | plays the blob instead of a timer                                                                                                                                                                                                                                                                                                                                                                |
-| "Read aloud" (new, message `⋯`)                                                             | `voice.speak`                                                         | shown disabled with the connect link when `speech` is false                                                                                                                                                                                                                                                                                                                                      |
-| "Made here" in the panel of a conversation, and the count on the button of the closed panel | `artifacts.ofConversation`                                            | miniatures newest first, four until "View all"; a press opens the viewer, which browses the list; the section is not there while it is empty                                                                                                                                                                                                                                                     |
-| Artifacts section, toolbar, bulk delete                                                     | `artifacts.list`, `delete`, `restore`, `track`                        | list paged; `queryArtifacts` refines the loaded page; Undo calls `restore`; "Live updates off" note when the watcher fell back to scans                                                                                                                                                                                                                                                          |
-| Remote client (PWA) images, attachments, downloads                                          | `blobs.read` (L24) through the L30 resolver                           | `koda-blob://` sources resolved to object URLs; a `page` artifact renders in L30's opaque-origin frame (L24 §5.12, L30 §5.13) from the single inlined document of §5.9 (entry file plus the snapshot files it references, within the limits; the rest listed as "open on your computer")                                                                                                         |
-| Thumbnails (`ArtifactThumbnail`) and viewer                                                 | `artifacts.content { purpose }`                                       | `image` content gains `src`; `ImageView`/`ImageArt` draw the real image and use `hue` only as a placeholder tint                                                                                                                                                                                                                                                                                 |
-| `WebPageView`                                                                               | `artifacts.frameUrl`                                                  | renders the sandboxed iframe inside the browser frame; blocks remain the fallback                                                                                                                                                                                                                                                                                                                |
-| `PdfView`                                                                                   | `pdf` content                                                         | — (page images via pdf.js are a later improvement, not required)                                                                                                                                                                                                                                                                                                                                 |
-| Viewer actions: open, reveal, download, rename, delete, open in conversation/task           | commands in §3.3; `originPath`                                        | —                                                                                                                                                                                                                                                                                                                                                                                                |
-| `artifact` chat block                                                                       | `artifacts.get`                                                       | —                                                                                                                                                                                                                                                                                                                                                                                                |
-| Storage section artifacts number                                                            | L10 §5.7                                                              | —                                                                                                                                                                                                                                                                                                                                                                                                |
+| Screen / type                                                                               | Fed by                                                                           | UI change required                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Composer attachments (`filesToAttachments`, object URLs)                                    | `uploads.fromPaths` (desktop), `uploads.begin/append/commit` (remote)            | chips show upload progress and errors; `MessageAttachment.url` becomes a `koda-blob://` URL; warning "This model can't see images/PDFs; they will be sent as text" when §5.4 degrades, and "This model can't hear audio; it gets the file name only" with "Transcribe with {provider}" when an audio attachment falls to the placeholder because the transcription model is not reachable (§5.4) |
+| Voice button and recording bar                                                              | `voice.capabilities`, `voice.transcribe`, `voice.setup`, `voice.allowMicrophone` | a press opens the window of §5.5 while `dictation` is false; the simulated envelope is replaced by real input levels                                                                                                                                                                                                                                                                             |
+| `AudioBlock`                                                                                | `audio` block with `blobId`                                                      | plays the blob instead of a timer                                                                                                                                                                                                                                                                                                                                                                |
+| "Read aloud" (new, message `⋯`)                                                             | `voice.speak`                                                                    | a voice of the system when `speech` is false                                                                                                                                                                                                                                                                                                                                                     |
+| "Made here" in the panel of a conversation, and the count on the button of the closed panel | `artifacts.ofConversation`                                                       | miniatures newest first, four until "View all"; a press opens the viewer, which browses the list; the section is not there while it is empty                                                                                                                                                                                                                                                     |
+| Artifacts section, toolbar, bulk delete                                                     | `artifacts.list`, `delete`, `restore`, `track`                                   | list paged; `queryArtifacts` refines the loaded page; Undo calls `restore`; "Live updates off" note when the watcher fell back to scans                                                                                                                                                                                                                                                          |
+| Remote client (PWA) images, attachments, downloads                                          | `blobs.read` (L24) through the L30 resolver                                      | `koda-blob://` sources resolved to object URLs; a `page` artifact renders in L30's opaque-origin frame (L24 §5.12, L30 §5.13) from the single inlined document of §5.9 (entry file plus the snapshot files it references, within the limits; the rest listed as "open on your computer")                                                                                                         |
+| Thumbnails (`ArtifactThumbnail`) and viewer                                                 | `artifacts.content { purpose }`                                                  | `image` content gains `src`; `ImageView`/`ImageArt` draw the real image and use `hue` only as a placeholder tint                                                                                                                                                                                                                                                                                 |
+| `WebPageView`                                                                               | `artifacts.frameUrl`                                                             | renders the sandboxed iframe inside the browser frame; blocks remain the fallback                                                                                                                                                                                                                                                                                                                |
+| `PdfView`                                                                                   | `pdf` content                                                                    | — (page images via pdf.js are a later improvement, not required)                                                                                                                                                                                                                                                                                                                                 |
+| Viewer actions: open, reveal, download, rename, delete, open in conversation/task           | commands in §3.3; `originPath`                                                   | —                                                                                                                                                                                                                                                                                                                                                                                                |
+| `artifact` chat block                                                                       | `artifacts.get`                                                                  | —                                                                                                                                                                                                                                                                                                                                                                                                |
+| Storage section artifacts number                                                            | L10 §5.7                                                                         | —                                                                                                                                                                                                                                                                                                                                                                                                |
 
 `Artifact` keeps its fields; the view adds `currentVersion` and `versions` count.
 
@@ -1050,8 +1119,8 @@ All criteria run in the `node` Vitest project on `linux-ci` unless tagged otherw
    placeholder; with vision, as a JPEG ≤ 2 048 px with no EXIF.
 7. A 300-page PDF is sent as extracted text (not natively) to a model whose profile allows 100
    pages; `read_attachment { pages }` returns later pages.
-8. With no transcription model and no audio-input model, `voice.capabilities.dictation` is false
-   and `needs` contains `transcription-model`;
+8. With no transcription model, no audio-input model and no speech model on this computer,
+   `voice.capabilities.dictation` is false and `needs` contains `transcription-model`;
    with a fake transcription provider, `voice.transcribe` returns its text and records a ledger row
    with `purpose = 'transcription'`.
 9. `voice.speak` produces an `audio` block with 64 waveform peaks and the right duration from a fake

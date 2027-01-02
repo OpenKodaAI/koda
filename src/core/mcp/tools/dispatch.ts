@@ -1,4 +1,4 @@
-import type { Client, CallToolResult } from '@modelcontextprotocol/client';
+import { ProtocolError, type Client, type CallToolResult } from '@modelcontextprotocol/client';
 import { AjvJsonSchemaValidator } from '@modelcontextprotocol/client/validators/ajv';
 import { createConcurrencyLimiter } from '../../provider-net';
 import { KodaError, type Clock } from '../../kernel';
@@ -75,6 +75,14 @@ function validate(row: Observed, args: Args) {
   }
   throw new KodaError('tool.invalid_input');
 }
+/** The deadline of `request` ends a call. The timer of the SDK would run while the person answers. */
+const NO_LIMIT = 24 * 60 * 60_000;
+
+/** A server may refuse a call with an error of the protocol. It did answer, so the model reads it. */
+function refused(error: unknown): CallToolResult {
+  if (!(error instanceof ProtocolError)) throw error;
+  return { isError: true, content: [{ type: 'text', text: error.message }] };
+}
 function refuse(): never {
   throw new KodaError('mcp.internal_call_refused');
 }
@@ -117,10 +125,9 @@ export function createDispatch(d: DispatchDeps) {
       const value = await d.request(
         client,
         (peer, signal) =>
-          peer.callTool(
-            { name: call.name, arguments: call.args },
-            { signal, timeout: policy.callTimeoutMs },
-          ),
+          peer
+            .callTool({ name: call.name, arguments: call.args }, { signal, timeout: NO_LIMIT })
+            .catch(refused),
         { signal: call.signal, timeout: policy.callTimeoutMs, operation: call.actor },
       );
       const result = d.redactor.redactValue(value);

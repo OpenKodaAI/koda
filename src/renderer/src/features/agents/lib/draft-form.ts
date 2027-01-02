@@ -1,12 +1,11 @@
-import type { KnowledgeItem, MascotSpec, ReasoningEffort } from '@/domain';
+import type { KnowledgeItem, MascotSpec } from '@/domain';
+import { EFFORT_LADDER } from '@/design-system/primitives';
 import { mascotAccessories, mascotHues, mascotShapes } from '@/design-system/mascots';
 import { legacyEntityId, type CoreAgentDraft } from '@/services';
 import type { CreationForm } from './creation';
 import { knowledgeSources } from './knowledge';
 
 type DraftForm = CoreAgentDraft['form'];
-
-const EFFORTS: readonly ReasoningEffort[] = ['low', 'medium', 'high', 'max'];
 
 const oneOf = <T extends string>(list: readonly T[], value: string): value is T =>
   (list as readonly string[]).includes(value);
@@ -52,7 +51,7 @@ export function formFromDraft(draft: DraftForm, fallback: CreationForm, now: str
     mascot: mascotOf(draft.mascot, fallback.mascot),
     providerId: draft.providerId ? legacyEntityId(draft.providerId) : '',
     modelId: draft.modelId,
-    effort: oneOf(EFFORTS, draft.effort) ? draft.effort : fallback.effort,
+    effort: oneOf(EFFORT_LADDER, draft.effort) ? draft.effort : fallback.effort,
     instructions: draft.instructions,
     tools: draft.tools.map((tool) => ({ ...tool })),
     skills: draft.skills.map((skill) => ({

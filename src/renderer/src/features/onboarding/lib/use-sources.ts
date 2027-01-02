@@ -6,6 +6,7 @@ import {
   connectAddress,
   connectKey,
   connectServer,
+  useAccountDetail,
   useComputerAccounts,
   useLocalServers,
   type LocalServer,
@@ -21,6 +22,8 @@ export interface Source {
   name: string;
   detail: string;
   state: 'found' | 'busy' | 'connected';
+  /** What a press does first, when the program of a plan is not here or is too old. */
+  install?: string;
   use?: () => void;
 }
 
@@ -33,6 +36,7 @@ export function useSources(state: OnboardingState, dispatch: (action: Onboarding
   const providers = useQuery('providers.list', {});
   const { servers, look } = useLocalServers();
   const [using, setUsing] = useState<LocalServer>();
+  const accountDetail = useAccountDetail();
   const accounts = useComputerAccounts(({ brand, models }) => {
     dispatch({ type: 'testStart', provider: brand });
     dispatch({ type: 'testDone', provider: brand, outcome: { status: 'ok', models } });
@@ -86,15 +90,23 @@ export function useSources(state: OnboardingState, dispatch: (action: Onboarding
       state: 'connected' as const,
     })),
     ...accounts.accounts
-      .filter(({ brand }) => !has(brand))
-      .map(({ kind, brand, name }) => ({
-        id: kind,
-        brand,
-        name,
-        detail: t('connect.account'),
-        state: accounts.pending === kind ? ('busy' as const) : ('found' as const),
-        use: () => accounts.use(kind),
-      })),
+      // A program that is not here waits until the person says whose plan they have.
+      .filter(
+        ({ brand, state: at }) => !has(brand) && (at !== 'missing' || brand === state.provider),
+      )
+      .map((account) => {
+        const { kind, brand, name, state: at } = account;
+        const ready = at === 'found' || at === 'signed-in';
+        return {
+          id: kind,
+          brand,
+          name,
+          detail: ready ? t('connect.account') : accountDetail(account),
+          state: accounts.pending === kind ? ('busy' as const) : ('found' as const),
+          ...(ready ? {} : { install: t(`providers:subscription.action.${at}`) }),
+          use: () => accounts.use(kind),
+        };
+      }),
     ...local.map((server) => ({
       id: server.baseUrl,
       brand: server.brand,

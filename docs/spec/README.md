@@ -26,6 +26,7 @@ browser preview (`pnpm dev:web`) and the UI tests run on a mock of it with sampl
 | 13  | Settings                                               | [13-settings.md](./13-settings.md)                 |
 | 14  | Inbox, onboarding, feedback                            | [14-inbox-onboarding.md](./14-inbox-onboarding.md) |
 | 15  | Home: the start screen                                 | [15-home.md](./15-home.md)                         |
+| 16  | Permissions of the system and their guide              | [16-permissions.md](./16-permissions.md)           |
 
 Visual language, tokens, components and mascots: [../design-system.md](../design-system.md).
 

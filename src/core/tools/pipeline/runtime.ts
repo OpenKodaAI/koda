@@ -1,3 +1,4 @@
+import type { RuntimeToolView } from '@koda/contracts/entities/runtime';
 import type { Decision, DecisionInput } from '../../guardrails';
 import { KodaError } from '../../kernel';
 import type { ToolCallRequest, ToolCallOutcome } from '../ports';
@@ -7,6 +8,7 @@ import { markUnknown } from './conclude';
 import type { PipelineDeps } from './pipeline';
 import type { PreparedCall } from './prepare';
 import { recordDecision, recordDenied } from './record';
+import { stripAnsi } from '../truncate/truncate';
 import { unknownSetOf } from './unknown';
 
 export interface RuntimeAuthority {
@@ -66,6 +68,7 @@ export function runtimeCalls(deps: PipelineDeps, run: Run) {
     input: DecisionInput,
     decision: Decision,
     callId: string,
+    view: RuntimeToolView = { kind: 'tool', name: input.toolName, target: null },
   ) {
     const call: ToolCallRequest = {
       runId: input.runId,
@@ -90,8 +93,8 @@ export function runtimeCalls(deps: PipelineDeps, run: Run) {
           unknownSet: unknownSetOf(input.classes, { processSet: false }),
           argsJson: '{}',
           argsDigest: input.argsDigest,
-          viewKind: 'tool',
-          target: null,
+          viewKind: view.kind,
+          target: view.target && deps.redactor.redact(view.target).text.slice(0, 512),
         },
         effective,
         deps.clock.now(),
@@ -108,7 +111,8 @@ export function runtimeCalls(deps: PipelineDeps, run: Run) {
   const answered = deps.db.conn.prepare(`select 1 from approvals
     where id=? and step_id=? and run_id=? and blocking=1 and state='answered'
     and answer in ('allow-once','always-allow')`);
-  function transition(call: ToolCallRequest, status: RuntimeStatus, reason = 'not_exposed') {
+  /** `said`: the reason of a refusal, or the words of a tool that failed, which nobody may trust. */
+  function transition(call: ToolCallRequest, status: RuntimeStatus, said?: string) {
     const row = readCall(deps.db, call.stepId);
     if (
       !row ||
@@ -139,15 +143,27 @@ export function runtimeCalls(deps: PipelineDeps, run: Run) {
     const now = deps.clock.now();
     const common = { stepId: call.stepId, runId: call.runId };
     deps.db.writeDurable((tx) => {
-      if (status === 'denied') return recordDenied(log, tx, call, [reason], now);
-      const errorCode = 'runtime.protocol_error';
+      if (status === 'denied') return recordDenied(log, tx, call, [said ?? 'not_exposed'], now);
+      const errorCode = 'runtime.tool_failed';
+      const preview = said && deps.redactor.redact(stripAnsi(said)).text.slice(0, 2000);
       setStatus(
         log,
         tx,
         call.stepId,
         status,
         now,
-        status === 'failed' ? { error_code: errorCode } : {},
+        status === 'failed'
+          ? {
+              error_code: errorCode,
+              ...(preview
+                ? {
+                    result_preview: preview,
+                    result_bytes: Buffer.byteLength(preview),
+                    untrusted: 1,
+                  }
+                : {}),
+            }
+          : {},
       );
       switch (status) {
         case 'running':

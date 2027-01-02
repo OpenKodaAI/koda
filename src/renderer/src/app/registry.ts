@@ -18,6 +18,7 @@ import { sidebarFeature } from '@/features/sidebar';
 import { statusbarFeature } from '@/features/statusbar';
 import { tasksFeature } from '@/features/tasks';
 import { updatesFeature } from '@/features/updates';
+import { voiceFeature } from '@/features/voice';
 import type { Command, FeatureManifest } from '@/shared/feature';
 import type { LocaleBundle } from '@/shared/i18n';
 
@@ -43,6 +44,7 @@ export const features: FeatureManifest[] = [
   hostsFeature,
   remoteFeature,
   updatesFeature,
+  voiceFeature,
 ];
 
 export const shellRoutes = features.flatMap((feature) => feature.routes ?? []);

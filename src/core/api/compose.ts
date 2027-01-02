@@ -58,6 +58,7 @@ import { buildConversations, buildSearch } from './compose/engine';
 import { buildEngineRuns } from './compose/engine-runs';
 import { buildChannels, channelDeps } from './compose/m7-channels';
 import { listeningOf } from './compose/channel-listening';
+import { createChatModes } from './compose/chat-modes';
 import { consentHolds, createCoveredSigning, verifiedModelRefs } from './compose/covered';
 import { killJobsOnArchive } from './compose/tools';
 import { buildLive } from './compose/live';
@@ -92,10 +93,12 @@ import {
 import { buildIdentity, buildKernel } from './compose/kernel';
 import { buildDiagnostics } from './compose/m11-diagnostics';
 import { buildUpdates } from './compose/m11-updates';
+import { buildPermissions } from './compose/m12-permissions';
 import { buildPerf } from './compose/m11-perf';
 import { buildProviderNet } from './compose/provider-net';
 import { buildProviders } from './compose/providers';
 import { bootRestore } from './compose/restore';
+import { integrityNews } from './compose/integrity-news';
 import { buildRowMac } from './compose/row-mac';
 import { buildSecrets } from './compose/secrets';
 import { buildComputerMemory, buildComputerTools } from './compose/m9-tools';
@@ -354,6 +357,7 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
     registry: secrets.coveredRows,
     vault: secrets.vault,
   });
+  const chatModes = createChatModes({ ...k, signing });
   const engineRunsLate = late<EngineRuns>('engine-runs');
   const agentLiveLate = late<AgentLive>('agent-live');
   const contentLate = late<ReturnType<typeof buildContent>>('content');
@@ -496,6 +500,7 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
     sessionTarget,
     hosts: () => hostRunsLate.get().ground,
     hostSandboxes: hostSandboxes(() => hostLinksLate.get().rows),
+    modes: { ...chatModes, acknowledged: (...args) => cliLate.get().acknowledged(...args) },
     dynamic: ofDesktop(served?.given(dynamic) ?? dynamic),
     ...(served ? { offered: served.offered, shellEnv: served.shellEnv } : {}),
     ...(asks ? { divert: asks.divert } : {}),
@@ -562,6 +567,7 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
     models,
     runs: engineRunsLate,
     signing,
+    guarded: () => runner.guarded,
   });
   contentLate.set(content);
   const connections = buildConnections(k, {
@@ -883,6 +889,7 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
   const pageMemory = buildComputerMemory(k, {
     ...{ redactor, store: secrets.store, vault: ofHost?.vault },
   });
+  const ownScreen = screenHost && watchPermissions(k, screenHost, inboxLate);
   const computer = buildSessions(k, {
     m3,
     engine: engineRuns.runs,
@@ -890,7 +897,7 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
     storage,
     directory: providers.directory,
     browser,
-    desktop: screenHost && watchPermissions(k, screenHost, inboxLate),
+    desktop: ownScreen,
     maskOf: pageMemory.maskOf,
     addressOf: pageMemory.addressOf,
     ...{ there, desks },
@@ -937,6 +944,7 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
     libraries,
     runner,
     signing,
+    modes: chatModes,
     secrets,
   });
   cliLate.set(cli);
@@ -945,7 +953,6 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
   const remote = buildRemote(k, {
     secrets,
     settings,
-    processes: m3.procs.processes,
     buildId: identity.buildId,
     participants: [],
     calls: callApprovals(k, m3.safety.approvals, m3.safety.limits),
@@ -1014,6 +1021,8 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
     hadStopped: autonomyLate.value?.module.standing.hadStopped,
     forgeLogin: (repoId) => code.forgeTarget(repoId)?.handle,
   });
+  const reviewed = integrityNews(k, { integrity, view: secrets.rowMac.integrity.view, inbox });
+  reviewed.follow();
   // M7 (L17): the board and its rules. They only move rows, so safe mode keeps them too.
   const tasks = buildTasks(k, {
     policy: m3.guardrails.policy,
@@ -1180,6 +1189,10 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
     activeRuns: () => runActivity().runningRuns,
   });
   const updates = buildUpdates(k, runActivity);
+  const permissions = buildPermissions(k, {
+    desktop: ownScreen,
+    notificationsBlocked: notifications.blocked,
+  });
   const api = buildApi(k, {
     facades: {
       automations:
@@ -1223,7 +1236,9 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
         ...f.contextServices,
       },
       // Archiving kills the sessions' background jobs (L08 §5.6, adv-m3 tools #14).
-      conversations: f.conversations ?? killJobsOnArchive(k, engine.service, m3.tools.jobs),
+      conversations:
+        f.conversations ??
+        killJobsOnArchive(k, chatModes.conversations(engine.service), m3.tools.jobs),
       search: f.search ?? { search, inbox },
       catalogue: f.catalogue ?? catalogue.api,
       providers: f.providers ?? consentingProviders(k, signing, cli.providers),
@@ -1234,8 +1249,8 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
       safety: f.safety ?? m3.safety.facade,
       toolInputs: f.toolInputs ?? m3.toolInputs.facade,
       tools: f.tools ?? m3.tools.facade,
-      sessions: f.sessions ?? engineRuns.facade,
-      integrity: f.integrity ?? integrity,
+      sessions: f.sessions ?? chatModes.sessions(engineRuns.facade),
+      integrity: f.integrity ?? reviewed.facade,
       live: f.live ?? live.facade,
       needsYou: f.needsYou ?? needsYou,
       work: f.work ?? withTaskSync(tasks.services, taskSync),
@@ -1256,6 +1271,7 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
       },
       media: f.media ?? mediaFacade(k, runner.media, redactor),
       release: f.release ?? { ...diagnostics.services, updates: updates.services },
+      permissions: f.permissions ?? permissions.services,
     },
     activity: runActivity,
     settings,
@@ -1344,7 +1360,8 @@ function compose(config: CoreConfig, ports: CorePorts, overrides: CoreOverrides,
       m3.hostMessage(message) ||
       notifications.handle(message) ||
       diagnostics.hostMessage(message) ||
-      updates.hostMessage(message),
+      updates.hostMessage(message) ||
+      permissions.hostMessage(message),
     clientChanged(change, client) {
       content.host.recordClient(change, client);
       if (change === 'disconnected') notifications.release(client.clientId);

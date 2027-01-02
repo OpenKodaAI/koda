@@ -234,9 +234,11 @@ export function createHostChannel(deps: HostChannelDeps): HostChannel {
       case 'presence':
       case 'notify.clicked':
       case 'update.state':
+      case 'os.permissionsChanged':
         // L09 §5.16: the kill switch from the global shortcut or the tray, vault locked or not.
         // L25 §5.9, §5.10: what is on screen, and a notification the user opened.
         // L29 §3: what the updater of main does.
+        // L26 §5.14: a permission of the system was given or refused.
         if (!opened.hostMessage(message)) {
           opened.ports.logger.debug('host message not handled', { type: message.type });
         }

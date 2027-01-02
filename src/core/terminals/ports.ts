@@ -36,6 +36,8 @@ export interface SignInCommand {
   cwd: string;
   /** L03 child environment, without credentials or the parent's environment. */
   env: Readonly<Record<string, string>>;
+  /** The search path that found the program, on this computer (L05 §5.4). */
+  path?: string;
   hostId?: string;
   prefill?: string;
   callbacks?: SignInCallbacks;

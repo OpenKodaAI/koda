@@ -90,3 +90,49 @@ describe('L20 AC 19 worktree writers', () => {
     expect(ids.map((id) => h.status(id)).sort()).toEqual(['completed', 'running']);
   });
 });
+
+describe('L20 AC 48: writers in folders without Git', () => {
+  function at(path: string, git: 0 | 1, hostId: string | null = null) {
+    const tree = projectFixture(h);
+    h.db.write(({ conn }) => {
+      conn.prepare('update worktrees set path=? where id=?').run(path, tree);
+      conn
+        .prepare(
+          'update repos set path=?,git=?,host_id=? where id=(select repo_id from worktrees where id=?)',
+        )
+        .run(path, git, hostId, tree);
+    });
+    return tree;
+  }
+  const writes = (tree: string, name: string) => h.send(session(tree, name), name).runId;
+
+  it('has one writer at a time, as a checkout has', () => {
+    h.setGlobalLimit(9);
+    const notes = at('/home/ada/notes', 0);
+    const first = writes(notes, 'first');
+    const second = writes(notes, 'second');
+    expect(h.status(first)).toBe('running');
+    expect(h.run(second)).toMatchObject(blocked);
+    complete(first);
+    h.core.scheduler.pass();
+    expect(h.status(second)).toBe('running');
+  });
+  it('shares it with a project inside of it or around it, and with no other', () => {
+    h.setGlobalLimit(9);
+    const around = writes(at('/home/ada/work', 0), 'around');
+    const inside = writes(at('/home/ada/work/app', 1), 'inside');
+    const beside = writes(at('/home/ada/workshop', 0), 'beside');
+    const away = writes(at('/home/ada/work/app', 0, 'hst_01ARZ3NDEKTSV4RRFFQ69G5FAV'), 'away');
+    expect([around, beside, away].map((id) => h.status(id))).toEqual(Array(3).fill('running'));
+    expect(h.run(inside)).toMatchObject(blocked);
+    complete(around);
+    h.core.scheduler.pass();
+    expect(h.status(inside)).toBe('running');
+  });
+  it('lets a repository and one inside of it work side by side, as before', () => {
+    h.setGlobalLimit(9);
+    const outer = writes(at('/home/ada/mono', 1), 'outer');
+    const inner = writes(at('/home/ada/mono/sub', 1), 'inner');
+    expect([outer, inner].map((id) => h.status(id))).toEqual(['running', 'running']);
+  });
+});

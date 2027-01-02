@@ -1,11 +1,11 @@
 import * as z from 'zod';
-import { runtimeKindOf, type MediationDeps } from '../../runtimes';
+import { runtimeKindOf, type MediationDeps, type RuntimeAnswer } from '../../runtimes';
 import { canonicalJson, toolDigest, type ToolCallRequest } from '../../tools';
 import type { Kernel } from './types';
 import type { M6BridgeDeps } from './m6-bridge';
 import { blocked } from './m6-bridge-access';
 import type { TurnScope } from './m6-bridge-actions';
-import { acpInput, codexInput, copilotInput } from './m6-bridge-input';
+import { claudeInput, codexInput, copilotInput, formInput } from './m6-bridge-input';
 import { runtimeTerminals } from './m6-bridge-terminal';
 
 const path = z.string().min(1).max(4096);
@@ -19,16 +19,16 @@ export function runtimeClient(
   k: Kernel,
   d: M6BridgeDeps,
   scope: TurnScope,
-  run: (call: ToolCallRequest, signal: AbortSignal) => Promise<string>,
+  run: (call: ToolCallRequest, signal: AbortSignal) => Promise<RuntimeAnswer>,
 ) {
   const { start, turn } = scope;
-  function execute(
+  async function execute(
     toolName: string,
     args: object,
     signal: AbortSignal,
     stepId: string = k.ids.next('stp'),
   ) {
-    return run(
+    const { ok, text } = await run(
       {
         toolName,
         args,
@@ -40,6 +40,8 @@ export function runtimeClient(
       },
       signal,
     );
+    if (!ok) throw blocked();
+    return text;
   }
   const terminals = runtimeTerminals(k, d, scope, execute);
   async function readText(input: unknown, signal: AbortSignal) {
@@ -66,6 +68,9 @@ export function runtimeClient(
       return execute('ask_user', params, signal);
     };
     if (kind === 'codex' && tool === 'item/tool/requestUserInput') return codexInput(input, ask);
+    if (kind === 'codex' && tool === 'mcpServer/elicitation/request')
+      return formInput(k, input, ask);
+    if (kind === 'claude-cli' && tool === 'AskUserQuestion') return claudeInput(input, ask);
     if (kind === 'copilot' && tool === 'userInput') return copilotInput(input, ask);
     if (
       kind !== 'acp' ||
@@ -79,7 +84,7 @@ export function runtimeClient(
         await execute('write_file', write.parse(input), signal);
         return {};
       case 'elicitation/create':
-        return acpInput(k, input, ask);
+        return formInput(k, input, ask);
       default:
         return terminals.invoke(tool, input, signal);
     }

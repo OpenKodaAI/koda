@@ -147,6 +147,7 @@ const ROWS: Record<string, string> = {
   mcp_runtime_failures: `insert into mcp_runtime_failures values ('uv',printf('%064x',1),0)`,
   runtime_installs: `insert into runtime_installs(host_id,kind,platform,detected_at) values('hst_local','codex','linux-x64',0)`,
   acp_agents: `insert into acp_agents(id,connection_id,name,command,created_at) values('acp_1','prv_1','Local','/test',0)`,
+  chat_mode_grants: `insert into chat_mode_grants(id,conversation_id,agent_id,mode,own_mode,set_at) values('cnv_1/agt_1','cnv_1','agt_1','full-access','ask',0)`,
   runtime_authorizations: `insert into runtime_authorizations(id,digest) values ('flag:codex',printf('%064x',1))`,
   runtime_disclosures: `insert into runtime_disclosures values('codex',1,0)`,
   runtime_full_access_acks: `insert into runtime_full_access_acks(id,runtime,target_key,rows_json,ack_version,accepted_at,accepted_by) values('fac_1','codex','local','[]',1,0,'local-desktop')`,

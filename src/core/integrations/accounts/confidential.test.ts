@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest';
+import { KODA_OAUTH_REDIRECTS } from '@koda/contracts/oauth';
+import { listenOAuth } from '../../provider-net';
 import { caller, count, f, redirectFixture } from '../../../../test/fixtures/mcp-oauth/harness';
 import { createIntegrationCatalogue } from '../catalogue';
 import { fixture, run, who } from './fixture';
@@ -71,4 +73,32 @@ it('L16 AC 3 and L16 AC 4: fresh confidential forms reuse only the same bound re
       .prepare("select id from secrets where owner_kind='mcp' and owner_id glob 'oac_*'")
       .all(),
   ).toHaveLength(1);
+});
+
+it('L16 AC 55: a vendor that takes only the name gets a redirect to localhost, without a secret', async () => {
+  const { accounts, deps } = fixture();
+  const issuer = 'https://issuer.test';
+  const entry = deps.catalogue.get('github');
+  entry.auth = [
+    {
+      type: 'byo-oauth',
+      redirectHost: 'localhost',
+      authorizeUrl: issuer + '/authorize',
+      tokenUrl: issuer + '/token',
+      issuer,
+      guideUrl: issuer,
+    },
+  ];
+  deps.catalogue = createIntegrationCatalogue({ source: { version: 1, entries: [entry] } });
+  redirectFixture(issuer);
+  f.deps.listen = listenOAuth;
+  const event = await run(accounts, {
+    id: 'github',
+    method: 'byo-oauth',
+    mode: { kind: 'add' },
+    input: { clientId: 'fixture-app' },
+  });
+  expect(event?.state).toBe('completed');
+  const sent = new URL(f.browser.mock.calls[0]?.[0] ?? '').searchParams;
+  expect(sent.get('redirect_uri')).toBe(KODA_OAUTH_REDIRECTS[0].replace('127.0.0.1', 'localhost'));
 });

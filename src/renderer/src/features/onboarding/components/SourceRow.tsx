@@ -12,12 +12,14 @@ export interface SourceRowProps {
   detail: string;
   /** `found`: a press puts it to work. `connected`: it works. */
   state: 'found' | 'busy' | 'connected';
+  /** What a press does, when it is more than to use it. */
+  action?: string;
   disabled?: boolean;
   onUse?: () => void;
 }
 
 /** Something the team can think with: its mark, its name and a tick once it works. */
-export function SourceRow({ brand, name, detail, state, disabled, onUse }: SourceRowProps) {
+export function SourceRow({ brand, name, detail, state, action, disabled, onUse }: SourceRowProps) {
   const { t } = useTranslation('onboarding');
   const variants = useVariants(listItem);
   const body = (trailing: ReactNode) => (
@@ -48,8 +50,8 @@ export function SourceRow({ brand, name, detail, state, disabled, onUse }: Sourc
             state === 'busy' ? (
               <Spinner />
             ) : (
-              <span className="rounded-full bg-control px-3 py-1 text-sm font-medium text-fg transition-colors duration-(--duration-fast) group-hover:bg-control-hover">
-                {t('connect.use')}
+              <span className="shrink-0 rounded-full bg-control px-3 py-1 text-sm font-medium text-fg transition-colors duration-(--duration-fast) group-hover:bg-control-hover">
+                {action ?? t('connect.use')}
               </span>
             ),
           )}

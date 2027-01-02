@@ -107,8 +107,7 @@ describe('what a host kept and a person has to decide about', () => {
     sources.deferred.length = 0;
     record('host.deferred_resolved', { outcome: 'discarded' });
     expect(rows()).toEqual([]);
-    expect(items()).toMatchObject([{ read: true, actions: [{ id: 'open' }] }]);
-    expect(items()[0]).not.toHaveProperty('deferred');
+    expect(items()).toEqual([]);
   });
 
   it('L25 AC 31: a worker that is too old asks "Run it now", also after a rebuild', () => {
@@ -166,6 +165,6 @@ describe('what a host kept and a person has to decide about', () => {
     consumers = follow();
     consumers.start();
     expect(rows()).toEqual([]);
-    expect(items()).toMatchObject([{ read: true }]);
+    expect(items()).toEqual([]);
   });
 });

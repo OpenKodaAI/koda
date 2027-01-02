@@ -60,11 +60,21 @@ Modes: new, add account, reconnect account.
    step 2, where "Connect another way" leads to step 1.
 1. What Koda will be able to do (scope list), the ways that work with the easiest one selected, and what
    that one needs: short steps, each with a button that opens the right page of the service, filled in
-   where the service allows it, and the addresses that the page asks for, ready to copy. Koda picks up
-   the token that was copied there when the person comes back, and connects by itself. A pasted token
-   connects too. "Continue with GitHub" is there for everything else.
-2. Connecting state (logo, Koda mascot link animation, "Waiting for GitHub…", Cancel).
-3. Success: the new account's handle, "Choose which agents can use it" quick picker, Done.
+   where the service allows it, and the addresses and permissions that the page asks for, ready to copy.
+   Koda picks up the token that was copied there when the person comes back, and connects by itself. A
+   pasted token connects too. "Continue with GitHub" is there for everything else. Where the vendor
+   wants an app of one's own, a sentence says so and that this happens once (L16 §5.1.1, §5.2.1).
+   After a failed attempt the dialog says why, and offers to report it while nobody has confirmed the
+   connection with a real account.
+2. Connecting state (logo, Koda mascot link animation, "Waiting for GitHub…", Cancel). The person is in
+   the browser now, and the way back is often a click beside the dialog: that does not close it. Only
+   the buttons, the cross and Escape end the sign-in.
+3. Success: the new account's handle, "Choose which agents can use it" quick picker, Done. When the
+   vendor gave access but did not answer Koda's first questions, the step says so: the account is
+   connected, and Koda checks it again by itself (L16 §5.8).
+
+A sign-in that fails says at which step (registration, the sign-in page, the exchange, or too late)
+and, when the vendor gave a reason that Koda knows, what it means (L15 §5.8).
 
 ## MCP servers
 

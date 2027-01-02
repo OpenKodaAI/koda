@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { join } from 'node:path';
 import type { IntegrationsService, McpService } from '@koda/contracts/rpc/connection-service';
 import {
   accountBinding,
@@ -10,6 +11,8 @@ import {
   createNativeConnectors,
   createPostgres,
   READY_CONNECTORS,
+  readClients,
+  suppliedSecret,
   type IntegrationHostLink,
 } from '../../integrations';
 import {
@@ -99,13 +102,18 @@ export function buildConnections(
   const wait = late<ReturnType<typeof createAccountWait>>('account-wait');
   const active = late<Bound>('mcp-runner');
   const cli = buildForgeCli(k, m3.procs);
+  const clients = readClients(join(k.config.dataDir, 'oauth-clients.json'), (error) =>
+    k.logger.warn('integrations.clients_ignored', { code: error.code }),
+  );
   const catalogue = createIntegrationCatalogue({
     delivery: 'm6',
     ready: READY_CONNECTORS,
+    clients,
     cliAvailable: cli.cliAvailable,
   });
   const authorization = buildMcpAuth(k, {
     secrets,
+    suppliedSecret: (clientId) => suppliedSecret(clients, clientId),
     catalogue,
     launcher: launcher.get,
     accountDraft: (input, caller) => accounts.get().accountDraft(input, caller),
@@ -173,6 +181,7 @@ export function buildConnections(
       challenged.add(operation);
       return sign.get().authorize(operation, target, signal);
     },
+    waitedMs: m3.safety.limits.loop.waitedMs,
     elicit: (...a) => frames.get().elicit(...a),
     respondElicitation: (...a) => frames.get().respondElicitation(...a),
     appAvailable: (...a) => frames.get().appAvailable(...a),

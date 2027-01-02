@@ -3,12 +3,18 @@ import type { WriteTx } from '../../db';
 import type { AuthOwner, McpAuthTarget } from '../ports';
 import type { WipeOutcome } from '../../storage';
 import { grantRequests } from './grant-requests';
+import { KodaError } from '../../kernel';
+import { temporary } from './failure';
 import { required } from './flow';
 import { custody, match, type Binding } from './custody';
-import { indicator } from './microsoft';
+import { audience } from './granted';
+import { isGraph } from './microsoft';
 import { readTokens } from './protocol';
 import type { McpAuthorizationDeps } from './ports';
 import type { Client, clients } from './clients';
+
+/** What a grant that was stored without its indicator sends. Graph never took one (L16 §5.2). */
+const earlier = (resource: string) => (isGraph(resource) ? undefined : resource);
 
 export function grants(deps: McpAuthorizationDeps, registry: ReturnType<typeof clients>) {
   const { db, clock } = deps;
@@ -35,7 +41,7 @@ export function grants(deps: McpAuthorizationDeps, registry: ReturnType<typeof c
       .all())
       store.erase(tx, z.string().parse(id));
   });
-  function status(b: Binding, state: 'refreshing' | 'expired' | 'revoked') {
+  function status(b: Binding, state: 'valid' | 'refreshing' | 'expired' | 'revoked') {
     return db.write((tx) => {
       const result = tx.conn
         .prepare(
@@ -54,13 +60,14 @@ export function grants(deps: McpAuthorizationDeps, registry: ReturnType<typeof c
     try {
       if (!b.refresh) throw required();
       const refresh_token = store.resolve(b.refresh, b.token);
+      const resource = b.indicator === undefined ? earlier(b.resource) : b.indicator;
       const response = await request(
         b,
         b.token,
-        { grant_type: 'refresh_token', ...indicator(b.resource), refresh_token },
+        { grant_type: 'refresh_token', refresh_token, ...(resource ? { resource } : {}) },
         stopping.signal,
       );
-      const tokens = await readTokens(response, b.resource, b.issuer);
+      const tokens = await readTokens(response, audience(b));
       const next = await store.stage(b, {
         ...tokens,
         refresh_token: tokens.refresh_token ?? refresh_token,
@@ -75,8 +82,15 @@ export function grants(deps: McpAuthorizationDeps, registry: ReturnType<typeof c
         db.write((tx) => store.erase(tx, next.id));
         throw error;
       }
-    } catch {
-      if (!stopping.signal.aborted) status(b, 'expired');
+    } catch (error) {
+      if (stopping.signal.aborted) throw required();
+      if (temporary(error)) {
+        // A laptop that wakes up without a network keeps its accounts. The next call tries again.
+        status(b, 'valid');
+        retry.add(b.id);
+        throw new KodaError('net.unreachable');
+      }
+      status(b, 'expired');
       throw required();
     }
   }

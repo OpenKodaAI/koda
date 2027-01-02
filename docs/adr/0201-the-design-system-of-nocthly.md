@@ -16,7 +16,7 @@ Koda follows the design of Nocthly. Its rules are the principles of
 
 | From Nocthly                                           | In Koda                                                                                 |
 | ------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| One black page, content without boxes                  | The same, inside a frame with a still violet light; the light theme has a white page    |
+| One black page, content without boxes                  | The same, inside a frame (its violet light left with ADR 0211); light has a white page  |
 | Geist, large regular titles, opacity instead of weight | The same, with the size of text that the person chooses                                 |
 | Capsules, a line for text, one white button            | The same, on the four heights that Koda already had                                     |
 | Springs, each for one kind of movement                 | The same values, for `motion/react` and as curves for CSS                               |

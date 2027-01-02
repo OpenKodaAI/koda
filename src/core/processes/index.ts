@@ -18,7 +18,7 @@ export { batchArguments, isBatchInvocation } from './windows-batch';
 export { DISCLAIM_RUN } from './disclaim';
 export { commandHash } from './rows';
 export type { HostProcesses } from './hosts';
-export { createProbeRunner } from './probe';
+export { createProbeRunner, type ProbeEnvironment } from './probe';
 export { createProcInfo } from './proc-info';
 export { createProcessProbe } from './tree';
 

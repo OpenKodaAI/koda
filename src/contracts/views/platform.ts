@@ -13,6 +13,11 @@ export type ProviderBrand =
   | 'deepseek'
   /** GitHub Copilot through its CLI SDK (L04 §5.1; `cli` only, from M6). */
   | 'copilot'
+  /** Vendors with a plan for coding: a program of their own, and for two also a plan key. */
+  | 'kimi'
+  | 'minimax'
+  | 'qwen'
+  | 'opencode'
   /** A hand-added endpoint (OpenAI-compatible API or a local server such as LM Studio). */
   | 'custom'
   /** A custom ACP agent connection (L04 §9.1 item 1; from M6). */

@@ -10,7 +10,6 @@ import { recognised } from '../lib/setup';
 import { useCopied } from '../lib/use-copied';
 import { ConnectionFields } from './ConnectionFields';
 import { ConnectScopesStep } from './ConnectScopesStep';
-import { GithubNotice } from './GithubNotice';
 import type { MethodFormProps } from './MethodForm';
 import { MethodOption } from './MethodOption';
 import { PostgresFields } from './PostgresFields';
@@ -111,7 +110,6 @@ export function ConnectionForm(props: Props) {
           {t('core.failed')}
         </p>
       ) : null}
-      {integration.id === 'github' ? <GithubNotice /> : null}
       <ConnectScopesStep integration={integration} account={target} />
       {closed ? (
         <p role="status" className="text-sm text-fg-muted">
@@ -150,9 +148,6 @@ export function ConnectionForm(props: Props) {
             takes={copied.takes}
           />
           {draft ? <PostgresFields draft={draft} onChange={setDraft} /> : null}
-          {method.reason ? (
-            <p className="pt-2 text-sm text-fg-muted">{translateMessage(method.reason)}</p>
-          ) : null}
         </fieldset>
       ) : null}
       {method ? (

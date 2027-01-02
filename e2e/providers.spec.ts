@@ -57,3 +57,24 @@ test('R5811: a logo in Settings opens that provider, and the page lists what eac
   await page.getByRole('tab', { name: 'Models', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Model for Coding' })).toBeVisible();
 });
+
+for (const [lang, words] of [
+  ['en', { skip: 'Skip', plan: 'Use your subscription', key: 'Or use an API key' }],
+  ['pt-BR', { skip: 'Pular', plan: 'Use sua assinatura', key: 'Ou use uma chave de API' }],
+] as const) {
+  test(`L04 §9.5: a vendor with a plan and a key shows the plan first in ${lang}`, async ({
+    page,
+  }) => {
+    await page.goto(`/?seed=empty&lang=${lang}#/providers`);
+    await page.getByRole('button', { name: words.skip, exact: true }).click();
+    await expect(page).not.toHaveURL(/#\/welcome$/);
+    await page.goto(`/?seed=empty&lang=${lang}#/providers`);
+    await page.getByRole('button', { name: /Kimi$/ }).press('Enter');
+    const plan = page.getByRole('region', { name: words.plan });
+    await expect(plan.getByRole('button', { name: /Kimi Code$/ })).toBeEnabled();
+    const key = page.getByRole('heading', { name: words.key });
+    const [above, below] = [await plan.boundingBox(), await key.boundingBox()];
+    expect(above?.y).toBeLessThan(below?.y ?? 0);
+    expect(await blockingViolations(page)).toEqual([]);
+  });
+}

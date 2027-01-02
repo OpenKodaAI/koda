@@ -4,6 +4,11 @@ import { KodaError, type Clock } from '../../kernel';
 import type { Command } from './ports';
 
 const maxBytes = 65536;
+/** An agent that knows many models lists them all in one answer. */
+const maxExchange = 2_097_152;
+/** A sign-in with Google, which its terms allow in its own program only (L05 §5.11). */
+export const isGoogle = ({ id, name = '' }: { id: string; name?: string | undefined }) =>
+  /google|oauth-personal/i.test(id + ' ' + name);
 export class ProbeProcesses {
   private closed = false;
   private readonly active = new Set<() => void>();
@@ -67,7 +72,7 @@ export class ProbeProcesses {
       output.setEncoding('utf8');
       output.on('data', (chunk: string) => {
         bytes += Buffer.byteLength(chunk);
-        if (bytes > maxBytes) return fail();
+        if (bytes > (exchange ? maxExchange : maxBytes)) return fail();
         if (connecting) return;
         stdout += chunk;
         if (!exchange) return;
@@ -144,9 +149,8 @@ export class ProbeProcesses {
             .parse(reply.result);
           if (
             !command.env.GEMINI_API_KEY &&
-            parsed.authMethods.some((a) =>
-              /google|oauth-personal/i.test(a.id + ' ' + (a.name ?? '')),
-            )
+            !command.googleSignIn &&
+            parsed.authMethods.some(isGoogle)
           )
             throw new KodaError('runtime.blocked_by_policy');
         }

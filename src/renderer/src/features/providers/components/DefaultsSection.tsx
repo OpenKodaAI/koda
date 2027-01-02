@@ -13,7 +13,7 @@ import { useProvidersData } from '../lib/data';
 import { allModels, pickFallback } from '../store';
 import { defaultRoles } from '../lib/role-icons';
 import { DefaultRoleRow } from './DefaultRoleRow';
-import { useEffortLabels, useModelSelectLabels } from '@/shared/models';
+import { useEffortLabels, useEffortNotes, useModelSelectLabels } from '@/shared/models';
 
 const row = 'flex min-h-13 flex-wrap items-center justify-between gap-x-6 gap-y-2';
 
@@ -23,6 +23,7 @@ export function DefaultsSection() {
   const { providers, defaults } = useProvidersData();
   const fallback = defaults.fallback;
   const effortLabels = useEffortLabels();
+  const effortNotes = useEffortNotes();
   const labels = useModelSelectLabels();
   // Unset: a suggestion only, saved when the user picks it (the Core owns the fallback).
   const shownFallback = fallback.modelId ?? pickFallback(providers, defaults);
@@ -105,6 +106,7 @@ export function DefaultsSection() {
               value={defaults.effort}
               onValueChange={(effort) => void setDefaultEffort(effort)}
               labels={effortLabels}
+              notes={effortNotes}
               aria-label={t('defaults.effort')}
               className="w-56"
             />

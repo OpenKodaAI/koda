@@ -94,6 +94,31 @@ it('L15 AC 6 preserves a policy refusal without retrying the spawn', async ({ on
   expect((await h.m.getServer({ id }, desktop)).status).toBe('error');
 });
 
+it('L15 §4.2 R5859: missed pings end a server that is idle, never one that works on a call', async ({
+  onTestFinished,
+}) => {
+  const h = await harness();
+  onTestFinished(h.cleanup);
+  const { value } = await h.m.createServer({ ...h.draft, idleStopMs: 0 }, desktop);
+  const { id, configHash } = value;
+  await h.m.consent({ id, configHash }, desktop);
+  h.enabled(id);
+  const lease = await h.m.acquire(id, 'use');
+  const ping = vi.mocked(lease.peer.client.ping).mockRejectedValue(new Error('busy'));
+  async function miss(times: number) {
+    for (let i = 0; i < times; i++) {
+      h.clock.advance(30_000);
+      await setImmediate();
+    }
+  }
+  await miss(12);
+  expect(ping).toHaveBeenCalledTimes(12);
+  expect(h.onInvalidate).not.toHaveBeenCalled();
+  lease.release();
+  await miss(3);
+  await vi.waitFor(() => expect(h.onInvalidate).toHaveBeenCalledOnce());
+});
+
 it('L15 AC 6 joins a pending drain when retry expires in the same turn as transport loss', async ({
   onTestFinished,
 }) => {

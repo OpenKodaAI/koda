@@ -5,6 +5,7 @@ import type { FaultPoints } from '../../kernel/faults';
 import type { CoveredRows } from '../covered-rows';
 import { anchorUnavailable, type AnchorStore } from './anchor';
 import { rowMacKey, signRow } from './mac';
+import { spoilUnconfirmed, unconfirmedState, writeMeta } from './report';
 import { nextState, readState, signState, stateHash, stateMacValid, writeState } from './state';
 import type { Trusted } from './trusted';
 import type { Anchor, CoveredChangeInput, CoveredValue, StateRow } from './types';
@@ -20,6 +21,8 @@ import type { Anchor, CoveredChangeInput, CoveredValue, StateRow } from './types
  */
 
 export const UNUSED_TICKET_MS = 5_000;
+/** The epoch that is surely on the disk. A durable transaction that changes nothing syncs nothing. */
+const SYNCED_META_KEY = 'guardrail.syncedEpoch';
 
 export interface ProtocolKeys {
   keyFor(keyId: string): Buffer | undefined;
@@ -149,6 +152,9 @@ export function createProtocol(deps: ProtocolDeps) {
       );
       const nextHash = stateHash(next);
       if (store.kind === 'bridge') {
+        if (unconfirmedState(deps.db.conn) !== undefined) {
+          deps.db.write((tx) => spoilUnconfirmed(tx.conn, deps.clock.now()));
+        }
         await store.writeAsync(
           pendingAnchor(state, { epoch: next.epoch, stateHash: nextHash }, options),
         );
@@ -181,6 +187,21 @@ export function createProtocol(deps: ProtocolDeps) {
     }
   }
 
+  /**
+   * WAL with `synchronous = NORMAL` may lose the last commits with the power (L02 §5.3), and the
+   * Keychain keeps what it was told. So the commit reaches the disk before the anchor names it alone
+   * (R5840): until then the anchor still names the state before, and both verify at the next load.
+   */
+  function onDisk(epoch: number): boolean {
+    try {
+      deps.db.writeDurable((tx) => writeMeta(tx.conn, SYNCED_META_KEY, epoch, deps.clock.now()));
+      return true;
+    } catch (error) {
+      deps.logger.warn('anchor step 3 left for the next load', { error });
+      return false;
+    }
+  }
+
   function finish(ts: TicketState, committed: boolean) {
     ts.status = 'done';
     if (!committed || ts.store.kind === 'meta') {
@@ -189,6 +210,7 @@ export function createProtocol(deps: ProtocolDeps) {
       return;
     }
     hitAfterStep2();
+    if (!onDisk(ts.next.epoch)) return ts.release();
     ts.store
       .writeAsync({ v: 1, epoch: ts.next.epoch, stateHash: ts.nextHash })
       .catch((error: unknown) => deps.logger.warn('anchor step 3 failed', { error }))

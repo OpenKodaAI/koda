@@ -15,7 +15,7 @@ import {
   RuntimeGuarantee,
   usePermissionGate,
 } from '@/features/providers';
-import { useEffortLabels } from '@/shared/models';
+import { useEffortLabels, useEffortNotes } from '@/shared/models';
 
 export interface HomeSettingsTabProps {
   agent: AgentView;
@@ -25,6 +25,7 @@ export interface HomeSettingsTabProps {
 export function HomeSettingsTab({ agent }: HomeSettingsTabProps) {
   const { t } = useTranslation('agents');
   const effortLabels = useEffortLabels();
+  const effortNotes = useEffortNotes();
   const { levels, drawing } = useModelEfforts(agent.modelId);
   // Each switch saves at once (`agents.update`); a refusal is toasted by the data layer.
   const patch = (next: Partial<AgentView>) =>
@@ -65,6 +66,7 @@ export function HomeSettingsTab({ agent }: HomeSettingsTabProps) {
           value={agent.effort}
           onValueChange={(effort) => patch({ effort })}
           labels={effortLabels}
+          notes={effortNotes}
           aria-label={t('model.effort')}
         />
       </div>

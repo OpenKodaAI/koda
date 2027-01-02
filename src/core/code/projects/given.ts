@@ -2,10 +2,12 @@ import type { GitProfileView, RepoView } from '@koda/contracts/entities/code';
 import type { WriteTx } from '../../db';
 import { KodaError } from '../../kernel';
 import { grant, type Catalog } from './catalog';
-import { listed } from './discovery';
+import { facts } from './discovery';
 import type { ProjectsDeps } from './ports';
 import { identity } from './profiles';
-import { enrol, reconcile } from './registry';
+import { adopt } from './recognise';
+import { reconcile } from './reconcile';
+import { enrol } from './registry';
 
 /** A checkout that a person trusts, as one computer tells another about it (L24b §5.15, R4907). */
 export interface TrustedCheckout {
@@ -103,10 +105,11 @@ export function givenProjects(d: ProjectsDeps, c: Catalog) {
       // Two runs of one project may come at the same time.
       c.projects.run(project, async () => {
         const repoId = await projectAt(project);
+        const actual = await facts(d, project);
+        adopt(d, c, repoId, actual);
         await approve(repoId, gitConfigHash);
-        const actual = await listed(d, project);
         d.db.write((tx) => {
-          reconcile(d, c, tx, repoId, actual);
+          reconcile(d, c, tx, repoId, actual.trees);
           const now = d.clock.now();
           if (profile) saveProfile(tx, now, profile);
           tx.conn

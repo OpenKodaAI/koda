@@ -5,7 +5,7 @@ import { startConnectProxy, type ConnectProxy } from '../../../../test/fake-prov
 import { FakeClock, KodaError } from '../../kernel';
 import { createTransport, type RawRequest, type Transport } from '../transport';
 import { pinRepository } from './address';
-import { modelDownloader } from './model-download';
+import { modelDownloader, modelPart } from './model-download';
 import { until } from '../testing';
 import type { GuardedConsumer } from './consumers';
 import { createGuardedFetch, type GuardedFetch } from './guarded-fetch';
@@ -417,6 +417,32 @@ describe('M4 local model transport', () => {
     await expect(get(ocr, 2, AbortSignal.abort())).rejects.toMatchObject({ name: 'AbortError' });
     handler = (_, res) => res.writeHead(206).end('ok');
     expect((await failure(get(ocr, 2, signal))).code).toBe('embedding.download_failed');
+  });
+  it('L14 §5.5.1: takes one part of a file, and only the part it asked for', async () => {
+    const h = harness();
+    const get = modelPart(h.guard);
+    handler = (req, res) => {
+      if (req.url === '/model') return void res.writeHead(302, { location: cdn }).end();
+      res.writeHead(206, { 'content-range': 'bytes 4-7/20' }).end('part');
+    };
+    expect(Buffer.from(await get(start, { from: 4, to: 8 }, signal)).toString()).toBe('part');
+    expect(seen.map((one) => one.headers.range)).toEqual(['bytes=4-7', 'bytes=4-7']);
+    expect(seen.at(-1)?.headers['accept-encoding']).toBe('identity');
+    // Another part, a shorter one, and the whole file in place of a part.
+    for (const range of [
+      { from: 0, to: 4 },
+      { from: 4, to: 9 },
+    ])
+      expect((await failure(get(start, range, signal))).code).toBe('embedding.download_failed');
+    handler = (_, res) => res.end('part');
+    expect((await failure(get(start, { from: 4, to: 8 }, signal))).code).toBe(
+      'embedding.download_failed',
+    );
+    // A host may answer a part that is the whole file with the file.
+    expect(Buffer.from(await get(start, { from: 0, to: 4 }, signal)).toString()).toBe('part');
+    await expect(get(start, { from: 0, to: 4 }, AbortSignal.abort())).rejects.toMatchObject({
+      name: 'AbortError',
+    });
   });
 });
 

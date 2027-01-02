@@ -4,6 +4,13 @@ import type { ExternalStart } from '../ports';
 import type { AdapterLaunch, AdapterDeps } from './ports';
 type Scratch = Awaited<ReturnType<AdapterDeps['scratch']>>;
 
+/**
+ * How long a CLI may wait for a tool of Koda, just over a day. The person can be away when the call
+ * needs them, and Koda ends its own calls (L08 §5.7). Every CLI has a shorter limit of its own, and
+ * after it gives a call up the answer of the person reaches nobody (R5853).
+ */
+export const PATIENCE_SECONDS = 86_500;
+
 export function helper(start: ExternalStart, launch: AdapterLaunch) {
   if (!start.bridge) return null;
   if (launch.helper)
@@ -16,11 +23,14 @@ export function helper(start: ExternalStart, launch: AdapterLaunch) {
   return null;
 }
 
+/**
+ * `never` would not mean that Codex does everything. It means that Codex never asks, so it refuses
+ * what its sandbox stops and every tool that needs a yes. Koda answers that yes in `full-access`.
+ */
 export function codexPolicy(start: ExternalStart, shot: boolean) {
   const mode = start.permissionMode;
   return {
-    approvalPolicy:
-      shot || mode === 'ask' ? 'untrusted' : mode === 'full-access' ? 'never' : 'on-request',
+    approvalPolicy: shot || mode === 'ask' ? 'untrusted' : 'on-request',
     sandbox: shot || mode === 'plan' ? 'read-only' : 'workspace-write',
   };
 }
@@ -41,7 +51,7 @@ function claudeMode(start: ExternalStart, launch: AdapterLaunch) {
 function settings(start: ExternalStart, launch: AdapterLaunch) {
   if (launch.mediation === 'none') return {};
   if (!start.bridge) throw new KodaError('runtime.hook_unreachable');
-  const common = { timeout: 86500, onFailure: 'block' };
+  const common = { timeout: PATIENCE_SECONDS, onFailure: 'block' };
   if (launch.mediation === 'helper' && !launch.helper)
     throw new KodaError('runtime.helper_unavailable');
   if (launch.helper) {
@@ -89,10 +99,13 @@ async function claude(
   const servers =
     !shot && start.bridge
       ? {
-          koda: local ?? {
-            type: 'http',
-            url: start.bridge.url,
-            headers: { Authorization: 'Bearer ${KODA_BRIDGE_TOKEN}' },
+          koda: {
+            ...(local ?? {
+              type: 'http',
+              url: start.bridge.url,
+              headers: { Authorization: 'Bearer ${KODA_BRIDGE_TOKEN}' },
+            }),
+            timeout: PATIENCE_SECONDS * 1000,
           },
         }
       : {};
@@ -165,9 +178,16 @@ export function thread(start: ExternalStart, launch: AdapterLaunch, shot: boolea
     shot || !start.bridge
       ? {}
       : {
-          koda: helper(start, launch) ?? {
-            url: start.bridge.url,
-            bearer_token_env_var: 'KODA_BRIDGE_TOKEN',
+          koda: {
+            ...(helper(start, launch) ?? {
+              url: start.bridge.url,
+              bearer_token_env_var: 'KODA_BRIDGE_TOKEN',
+            }),
+            // Koda decides about each call when it arrives. Without this Codex asks as well, and
+            // where it may not ask it refuses the call by itself (ADR 0209, R5850).
+            default_tools_approval_mode: 'approve',
+            tool_timeout_sec: PATIENCE_SECONDS,
+            startup_timeout_sec: 60,
           },
         };
   return {

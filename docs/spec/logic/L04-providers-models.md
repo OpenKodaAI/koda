@@ -188,7 +188,7 @@ the same key and time.
 ### 2.6 `ModelProfile` (stored in `models.profile_json`; contract type in `src/contracts`)
 
 ```ts
-type EffortLevel = 'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max';
+type EffortLevel = 'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max' | 'ultra';
 type NativeEffort =
   | { kind: 'effort'; param: string; value: string } // OpenAI reasoning.effort, Anthropic effort, xAI reasoning_effort
   | { kind: 'budget'; param: string; tokens: number } // Anthropic budget_tokens, Gemini thinkingBudget
@@ -245,6 +245,8 @@ them; the Koda overrides file (§2.4) is where verified values for `nativeCompac
 `contextEditing`, `nativeToolSearch`, `tokenCountEndpoint`, `webSearch` and the computer-use fields
 are maintained. A model whose `kind` is not `chat` never appears in `ModelSelect`; L11/L13 list
 `embedding` models and L14 lists `transcription`/`speech` models through `providers.models({ kind })`.
+Such a model has no switch on any screen, so it reads as `enabled` while its connection lists it: L11 and
+L14 ask for it in their own place, with the consent and the estimate that are theirs (R5939).
 There is no separate `nativeComputerTool` flag (L08 §11): `computerUse` plus `computerUseTool` carry
 it.
 
@@ -334,7 +336,7 @@ re-resolution must run in the connection's transaction).
 | `fallback_model_id`       | TEXT    | yes  | §5.9                                                                     |
 | `fallback_enabled`        | INTEGER | no   | 0/1, default 1                                                           |
 | `fallback_allow_crossing` | INTEGER | no   | 0/1, default 0; a consent (§5.9), written `unsigned` until L03's row MAC |
-| `effort`                  | TEXT    | no   | `CHECK` in the §5.6 ladder; default `medium`                             |
+| `effort`                  | TEXT    | no   | `CHECK` in the §5.6 ladder, with `ultra` since R5864; default `medium`   |
 | `rev`                     | INTEGER | no   | +1 per change                                                            |
 | `updated_at`              | INTEGER | no   | ms                                                                       |
 
@@ -504,20 +506,25 @@ credential and window, including after recovery (R3266).
 
 ### 5.1 Connection kinds
 
-| Kind      | Brands                                                                                                 | Calls go through                                                 | Auth                                          | Model list from                    |
-| --------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- | --------------------------------------------- | ---------------------------------- |
-| `api-key` | anthropic, openai, google, xai, openrouter, mistral, deepseek                                          | native runtime, AI SDK 7 provider package                        | key from vault, in the provider's header      | provider `GET /models` ∩ catalogue |
-| `cli`     | anthropic (`claude`), openai (`codex`), copilot (`copilot` SDK), xai (Grok Build), acp (any ACP agent) | external runtime (L05)                                           | the CLI's own login; Koda never reads it      | the CLI (L05 §5.6) ∩ catalogue     |
-| `local`   | ollama, custom (LM Studio preset)                                                                      | native runtime, `ollama` provider or `@ai-sdk/openai-compatible` | none                                          | server API (§5.7)                  |
-| `custom`  | custom                                                                                                 | native runtime, `@ai-sdk/openai-compatible`                      | optional key (`api-key` credential) or `none` | `GET {baseUrl}/models`             |
+| Kind      | Brands                                                                                                                                                     | Calls go through                                                 | Auth                                          | Model list from                    |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------- | ---------------------------------- |
+| `api-key` | anthropic, openai, google, xai, openrouter, mistral, deepseek, kimi and minimax (the key of a plan, R5915)                                                 | native runtime, AI SDK 7 provider package                        | key from vault, in the provider's header      | provider `GET /models` ∩ catalogue |
+| `cli`     | the brand of each program in `AGENT_CLIS` (L05 §5.3): anthropic, openai, copilot, google, xai, mistral, kimi, qwen, minimax, opencode; acp (any ACP agent) | external runtime (L05)                                           | the CLI's own login; Koda never reads it      | the CLI (L05 §5.6) ∩ catalogue     |
+| `local`   | ollama, custom (LM Studio preset)                                                                                                                          | native runtime, `ollama` provider or `@ai-sdk/openai-compatible` | none                                          | server API (§5.7)                  |
+| `custom`  | custom                                                                                                                                                     | native runtime, `@ai-sdk/openai-compatible`                      | optional key (`api-key` credential) or `none` | `GET {baseUrl}/models`             |
 
-Google is `api-key` only; there is no `cli` credential for `google` (Gemini CLI and Antigravity
-terms forbid third-party use of their login; ADR 0003). This is a vendor-terms limit, not a design
-cut (R68): where the subscription option would appear for Google, its connection shows the
-key `providers.subscription_not_allowed` `{ brand }` saying the vendor's terms do not allow it and
-offering the API key path. Koda never handles a vendor's subscription tokens (ADR 0003).
-`supportsSubscription(brand)` becomes `anthropic | openai | xai | copilot`, and the `cli` option
-appears only when the runtime's feature flag is on (L05 §5.10).
+`BRANDS[brand].credentialKinds` says which kinds a brand takes, and `supportsSubscription` is true when a program
+of the vendor is in the table of L05 §5.3. Copilot, Qwen and OpenCode have only the program. DeepSeek and OpenRouter
+have only the key: no subscription is offered for them, and `cli` is refused with
+`provider.subscription_unsupported`. Google's plan works through the Antigravity CLI and never through the Gemini CLI
+(vendor terms, ADR 0003, ADR 0215). Koda never handles a vendor's subscription tokens (ADR 0003). The program runs
+only when the runtime's feature flag is on, and the page of the provider can turn it on (L05 §5.10, §9).
+
+**Keys of a plan (R5915).** Kimi Code and the M Plan of MiniMax give a key that other programs may use. Each is a brand
+with the address of the plan filled in (`https://api.kimi.ai/coding/v1`, `https://api.minimax.io/v1`) and speaks the wire
+format of OpenAI. People in China change the address of Kimi to `https://api.kimi.com/coding/v1`. The catalogue lists the
+price 0 for the models of a plan. The person pays by the month, so Koda stores no price and shows "Price unknown", never
+"Free". Plans whose vendor names the tools that may use them (Z.ai, Alibaba) get no preset.
 
 ### 5.2 Several credentials per connection
 
@@ -571,7 +578,8 @@ profile is supplied. See [verification evidence](../../testing/verify-log.md#emb
   `open_weights`; package A's Zod schema follows the verified shape.
 - **Brand → models.dev provider:** anthropic→`anthropic`, openai→`openai`, google→`google`,
   xai→`xai`, openrouter→`openrouter`, mistral→`mistral`, deepseek→`deepseek`, copilot→
-  `github-copilot`, ollama→`ollama` (when present; otherwise local-server data only).
+  `github-copilot`, kimi→`kimi-code-plan-global`, minimax→`minimax-coding-plan`, ollama→`ollama` (when present;
+  otherwise local-server data only). Qwen and OpenCode have none: their programs name the models.
 - **Background refresh:** on boot + 60 s, then every 24 h (range 6–168 h, setting
   `catalogue.refreshHours`), `GET https://models.dev/api.json` with `If-None-Match`, timeout 15 s,
   body cap 25 MB, gzip accepted. The body is validated (entries whose `type` is a kind Koda does
@@ -590,7 +598,9 @@ profile is supplied. See [verification evidence](../../testing/verify-log.md#emb
   connections (§5.4) is not a sync job (it is user-visible on the Providers page instead).
 - **Merge order** (later wins, field by field): bundled snapshot < remote snapshot < Koda overrides
   file < runtime/local-server reported data < user overrides. Each field keeps its winning source
-  for display in the drawer ("From the CLI", "Edited by you"). Inside the overrides file the layers
+  for display in the drawer ("From the CLI", "Edited by you"). The levels that a program reported
+  are stored on the row and are this layer until the next sync, also for a model that the vendor's
+  API has too: what a screen reads and what a run reads are the same levels (R5861). Inside the overrides file the layers
   are per provider, then per models.dev `family` (on any provider that serves it), then per
   catalogue key.
 - **Prompt caching.** A models.dev cache-read price maps to `promptCaching: 'automatic'` with no
@@ -607,7 +617,7 @@ Apply user overrides by catalogue key even when the first sync occurs after the
 override. Context limits and the model profile must agree on both transports (R381).
 
 For connection C (on connect, on "Refresh models", on catalogue refresh, every 24 h for connected
-connections):
+connections, and once at the first start after an update that reads more from a list, R5868):
 
 1. List models from C's source (§5.1). Timeout 15 s, max 2,000 models (OpenRouter is the largest).
    The 15 s covers the whole listing: Ollama's per-model `/api/show` calls run at most 4 at a time
@@ -615,9 +625,13 @@ connections):
    Background syncs (catalogue refresh, every 24 h) run per connection, so one slow server holds
    back no other.
 2. For each listed slug, find the catalogue entry by `catalogue_provider/slug`, then by known alias
-   (overrides file). Found → `profile_source = catalogue`; not found → `inferred` profile: text in
-   and out, `tools = true` only if the listing says so, `contextWindow` from the listing or 8,192,
-   `maxOutput` 4,096, `efforts = []`, price unknown.
+   (overrides file). An entry of the overrides file that states its `kind` counts as one too, for the
+   models that models.dev lacks (OpenAI's `gpt-transcribe`, R5939). Found → `profile_source = catalogue`; not found → `inferred` profile: text in
+   and out, `tools = true` only if the listing says so, `contextWindow` and `maxOutput` from the
+   listing or 8,192 and 4,096, the levels of §5.6 that the listing states, price unknown. Anthropic's
+   list states the limits and the levels of every model (`max_input_tokens`, `max_tokens`,
+   `capabilities.effort`). A Claude model whose list says nothing about levels follows the rule of
+   its version (§5.6). Every other unknown model has `efforts = []` (R5862).
 3. Upsert rows; rows not listed get `available = 0` (never deleted while an agent, default or
    conversation references them).
 4. On first connect only, enable: models the catalogue marks with `tier ∈ {flagship, balanced,
@@ -658,31 +672,66 @@ carries the number of models listed. Errors map to §6 codes; the raw provider m
 
 ### 5.6 Effort levels and the UI
 
-**Canonical ladder:** `none < minimal < low < medium < high < xhigh < max`. The UI type
-`ReasoningEffort` widens from `low | medium | high | max` to this ladder (§9).
+**Canonical ladder:** `none < minimal < low < medium < high < xhigh < max < ultra`. The UI type
+`ReasoningEffort` is this ladder (§9).
+
+`ultra` is what Codex lists above `max` ([ADR 0210](../../adr/0210-ultra-is-a-level.md)): the
+thinking of `max`, and the program hands parts of the work to helpers by itself. It is chosen in
+the same control, and it exists where Codex lists it. No vendor API takes it, so no API family
+below maps it and a list that names it for an API loses it there.
 
 **Per-model list:** `profile.efforts` is an ascending subset, taken from (in order) user override,
-runtime report (CLI `model/list`, ACP `thought_level` options), Koda overrides file, models.dev
-`reasoning_options`. A model with no reasoning control has `efforts = []`.
+runtime report (Claude Code `initialize`, Codex `model/list`, ACP `thought_level` options; L05
+§5.6), Koda overrides file, models.dev `reasoning_options`. A model with no reasoning control has
+`efforts = []`. A program that lists a model and says nothing about its levels is not one that says
+"none": the levels are then those of the catalogue without `none`, or those of the rule for Claude.
+
+**The rule for Claude**, for a model that no list describes: a name that always means the newest
+model of its line (`opus`, `sonnet`, `haiku`, `fable`) and version 4.7 and later take `low` to
+`max`; version 4.6 takes the same without `xhigh`; older ones have no control. The vendor's
+documentation gives the same rule by version.
+
+**The models on sale** (read at the vendors on 2027-01-02; `effort-levels.test.ts` has this table
+with the native call of each level):
+
+| Model                                                              | API                                        | Claude Code, Codex      |
+| ------------------------------------------------------------------ | ------------------------------------------ | ----------------------- |
+| Claude Fable 5 and later, Opus 5.5 and later, Sonnet 5.5 and later | low … max                                  | low … max               |
+| Claude Opus 4.7, 4.8 and 5, Sonnet 5, Haiku 5.5                    | none, low … max                            | low … max               |
+| Claude Opus 4.6, Sonnet 4.6                                        | none, low, medium, high, max               | low, medium, high, max  |
+| Claude Opus 4.5                                                    | none, low, medium, high (as a budget)      | as Claude Code lists it |
+| Claude Haiku 4.5                                                   | none, low, medium, high, max (as a budget) | as Claude Code lists it |
+| GPT-6.3 Astra, GPT-6.2 Astra and Sol, GPT-6.1 Sol, GPT-6 Astra     | low … max                                  | low … ultra             |
+| GPT-6.1 Terra, GPT-6 Sol, GPT-5.6 Sol and Terra                    | none, low … max                            | low … ultra             |
+| GPT-6 Luna, GPT-5.6 Luna                                           | none, low … max                            | low … max               |
+| GPT-5.5                                                            | none, low … xhigh                          | low … xhigh             |
+
+Sources: [effort in the Claude API](https://platform.claude.com/docs/en/build-with-claude/effort.md),
+[its model list](https://platform.claude.com/docs/en/api/models/list.md),
+[levels in Claude Code](https://code.claude.com/docs/en/model-config.md),
+[reasoning in the OpenAI API](https://developers.openai.com/api/docs/guides/reasoning.md),
+[the models of Codex](https://developers.openai.com/codex/models.md),
+[the levels in the code of Codex](https://raw.githubusercontent.com/openai/codex/rust-v0.180.0/codex-rs/protocol/src/openai_models.rs)
+and [models.dev](https://models.dev/api.json). `docs/testing/verify-log.md` has what each one says.
 
 **Native mapping** (native runtime; the CLI mapping is L05 §5.6). Koda sends the exact native
 parameter through `providerOptions` rather than the AI SDK `reasoning` shorthand, because
 `providerOptions` is exact and the shorthand rounds silently. The exact keys per family under AI
 SDK 7 are `m2-verify` (AC 9 asserts them against the fake provider).
 
-| Family                                 | Levels (typical)                                                | Native parameter                                                                                                          |
-| -------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Anthropic, effort-capable (Claude 5.x) | none, low, medium, high, xhigh, max                             | `none` → thinking disabled; others → `effort: <level>` with adaptive thinking                                             |
-| Anthropic, budget-only                 | none, low, medium, high, max                                    | `thinking.budget_tokens`: low 4,096 · medium 10,000 · high 24,000 · max min(64,000, maxOutput − 4,096)                    |
-| OpenAI reasoning models                | per model: none, minimal, low, medium, high, xhigh              | `reasoning.effort: <level>`                                                                                               |
-| Google Gemini 3                        | low, high (flash adds minimal, medium)                          | `thinkingConfig.thinkingLevel`                                                                                            |
-| Google Gemini 2.5                      | none, low, medium, high                                         | `thinkingBudget`: 0 · 2,048 · 8,192 · 24,576                                                                              |
-| xAI                                    | per model (`low`, `high`) or none                               | `reasoning_effort`                                                                                                        |
-| DeepSeek                               | toggle-only: none, high; V4: none, low, high, max               | `none` → `thinking: { type: disabled }`; a toggle-only `high` → `thinking: { type: enabled }`; levels → `reasoningEffort` |
-| Mistral                                | per model: none, low, medium, high, max                         | `reasoningEffort`                                                                                                         |
-| OpenRouter                             | the routed model's list                                         | `reasoning.effort`                                                                                                        |
-| Ollama                                 | `thinking` capability → none, high; gpt-oss → low, medium, high | `think: false \| true \| <level>`                                                                                         |
-| Custom endpoint                        | [] unless the user sets a list in overrides                     | `reasoning_effort`                                                                                                        |
+| Family                                                                                      | Levels (typical)                                                | Native parameter                                                                                                          |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Anthropic, effort-capable (4.6 and later)                                                   | per model: none, low, medium, high, xhigh, max                  | `none` → thinking disabled; others → `effort: <level>` with adaptive thinking                                             |
+| Anthropic, budget-only (also Opus 4.5, by the overrides file: it refuses adaptive thinking) | none, low, medium, high, max                                    | `thinking.budget_tokens`: low 4,096 · medium 10,000 · high 24,000 · max min(64,000, maxOutput − 4,096)                    |
+| OpenAI reasoning models                                                                     | per model: none, minimal, low, medium, high, xhigh, max         | `reasoning.effort: <level>`                                                                                               |
+| Google Gemini 3                                                                             | low, high (flash adds minimal, medium)                          | `thinkingConfig.thinkingLevel`                                                                                            |
+| Google Gemini 2.5                                                                           | none, low, medium, high                                         | `thinkingBudget`: 0 · 2,048 · 8,192 · 24,576                                                                              |
+| xAI                                                                                         | per model (`low`, `high`) or none                               | `reasoning_effort`                                                                                                        |
+| DeepSeek                                                                                    | toggle-only: none, high; V4: none, low, high, max               | `none` → `thinking: { type: disabled }`; a toggle-only `high` → `thinking: { type: enabled }`; levels → `reasoningEffort` |
+| Mistral                                                                                     | per model: none, low, medium, high, max                         | `reasoningEffort`                                                                                                         |
+| OpenRouter                                                                                  | the routed model's list                                         | `reasoning.effort`                                                                                                        |
+| Ollama                                                                                      | `thinking` capability → none, high; gpt-oss → low, medium, high | `think: false \| true \| <level>`                                                                                         |
+| Custom endpoint                                                                             | [] unless the user sets a list in overrides                     | `reasoning_effort`                                                                                                        |
 
 **`providerOptions` per family** (verified against the pinned SDK packages by AC 9's payload
 test, `docs/testing/verify-log.md` item 3): Anthropic effort `{ anthropic: { effort, thinking: {
@@ -704,8 +753,9 @@ openrouter: { reasoning: { effort } } }` → `reasoning.effort`; Ollama `{ ollam
 1. `efforts = []` → `null` (nothing is sent; the stored value is kept untouched).
 2. `saved ∈ efforts` → `saved`.
 3. Else the level with the smallest ladder distance; ties go to the **lower** level (cheaper, and
-   matches the AI SDK convention). A non-`none` value never rounds to `none` while another level
-   exists.
+   matches the AI SDK convention). While another level exists, no value rounds to `none`, which
+   turns thinking off, or to `ultra`, which starts helpers that nobody asked for. `ultra` itself
+   becomes the highest level of a model without it.
 
 Where it applies:
 
@@ -1097,7 +1147,7 @@ Rules:
 | `provider.pull_failed`                             | pull error                                                                                                                                                                                                                                                                                                                                                   | no         | inline error                                                                                                               | retry button                                                                             |
 | `provider.insecure_url`                            | public `http://` base URL with a key (§7)                                                                                                                                                                                                                                                                                                                    | no         | field error                                                                                                                | use `https`                                                                              |
 | `provider.key_origin_changed`                      | `updateConnection` moving the base URL to another origin while an `api-key` credential is stored (§7)                                                                                                                                                                                                                                                        | no         | field error: remove the key, change the address, enter the key again                                                       | re-enter the key                                                                         |
-| `provider.subscription_unsupported`                | `cli` credential for a brand without one (§5.1)                                                                                                                                                                                                                                                                                                              | no         | subscription option shown with the vendor-terms note `providers.subscription_not_allowed` and the API key path (§5.1, R68) | —                                                                                        |
+| `provider.subscription_unsupported`                | `cli` credential for a brand without one (§5.1), such as DeepSeek                                                                                                                                                                                                                                                                                            | no         | subscription option shown with the vendor-terms note `providers.subscription_not_allowed` and the API key path (§5.1, R68) | —                                                                                        |
 | `provider.plan_invalid`                            | plan price outside §5.12 or not a number                                                                                                                                                                                                                                                                                                                     | no         | field error                                                                                                                | —                                                                                        |
 | `provider.model_not_found`                         | a command or query names a model id that has no `models` row (`providers.profile`, `modelUsage`, `setModelEnabled`)                                                                                                                                                                                                                                          | no         | "Model not found"                                                                                                          | refresh the list                                                                         |
 | `provider.limit_reached`                           | a §5.12 cap (connections, credentials per connection, enabled models); `params.limit` names it (R99)                                                                                                                                                                                                                                                         | no         | dialog error naming the limit                                                                                              | remove one first                                                                         |
@@ -1246,8 +1296,8 @@ for local, and `null` when unknown (§9.1); `capabilities`: `vision` ⇐ `image 
 
 **UI changes required:**
 
-1. `ReasoningEffort` becomes the 7-level ladder; `useEffortLabels` adds `none`, `minimal`, `xhigh`
-   (en, pt-BR), and `agents:model.efforts.<level>.description` adds the three.
+1. `ReasoningEffort` becomes the ladder of §5.6; `useEffortLabels` adds `none`, `minimal`, `xhigh`
+   and `ultra` (en, pt-BR), and `agents:model.efforts.<level>.description` adds the four.
 2. `EffortSlider` takes `levels: readonly ReasoningEffort[]` (from `profile.efforts`); steps and
    keyboard use that list; the drawing of the maximum (R5785) is there at the last level of the model only, and there is none for one level. With `levels = []`, or while they are unknown, the slider
    and `EffortPill` are not rendered and the composer shows "No reasoning control". No screen has
@@ -1259,8 +1309,10 @@ for local, and `null` when unknown (§9.1); `capabilities`: `vision` ⇐ `image 
 4. `ModelSelect` keeps unavailable or disabled selections visible, names the executor of CLI
    models when reported and shows "Price unknown" when prices are null.
 5. Connection: the auth segmented control (Subscription / API key) shows for brands where
-   `supportsSubscription(brand)`; "Subscription" is selectable only once the runtime flag is on
-   with an accepted disclosure. The web and desktop controls both use the offered procedures.
+   `supportsSubscription(brand)`. A provider that is not connected shows "Use your subscription" first: the
+   vendor's program, what was found on this computer and one button for the next step (L05 §9, R5917), and then "Or
+   use an API key". A connected one with a key and no login shows the same row under "Subscription", so nobody has
+   to visit Labs first. The web and desktop controls both use the offered procedures.
    Keep existing CLI accounts accessible to manage sign-in or remove a login. A CLI-only brand
    offers no key form. The API key field keeps **Reveal** and calls
    `secrets.reveal` for the credential's vault entry (`secrets.list({ ownerKind: 'provider',
@@ -1300,14 +1352,14 @@ ownerId: credentialId })`), the Core asks main for the native confirm (L03 §5.3
 11. Credential dialog (`cli`): plan picker pre-fills name and price from the bundled list; the
     price field is labelled "Monthly price you pay" and may be cleared (unknown). Nothing shows a
     plan price the user has not saved.
-12. Onboarding "Use my subscription" lists `providers.subscriptionOptions` (L26).
+12. The first start offers subscriptions as L26 §4 and L05 §9 say.
 
 ### 9.1 Contract and view type changes (R18; applied by the coordinator at M2)
 
-1. `ProviderBrand` (`domain/platform.ts`): add `copilot` and `acp` (custom ACP agent connection);
+1. `ProviderBrand` (`domain/platform.ts`): add `copilot`, `kimi`, `minimax`, `qwen`, `opencode` and `acp` (custom ACP
+   agent connection);
    `fake` exists only in the test build's schema (L28).
-2. `ReasoningEffort` (`domain/agent.ts`): widen to `'none' | 'minimal' | 'low' | 'medium' | 'high' |
-'xhigh' | 'max'`; contract type alias `EffortLevel`.
+2. `ReasoningEffort` (`domain/agent.ts`): the contract's `EffortLevel`.
 3. `Model` view: `inputPricePerMTok` and `outputPricePerMTok` become `number | null`; add
    `efforts: ReasoningEffort[]`, `available: boolean`, `profileSource`, `kind`.
 4. `Provider` view: add `credentials: { id; kind; label; masked?; status; isDefault;
@@ -1339,13 +1391,15 @@ ISODate` and `stale: boolean`.
    `inferred` profile with `efforts = []` and price `null`; a second identical sync emits no change.
 5. A slug removed from the listing keeps its row with `available = 0` while an agent references it.
 6. `resolveEffort('max', ['low','medium','high'])` = `high` adjusted; `('minimal', ['none','low'])`
-   = `low`; `('medium', [])` = `null`; `('xhigh', ['high','max'])` = `high` (tie goes lower).
+   = `low`; `('medium', [])` = `null`; `('xhigh', ['high','max'])` = `high` (tie goes lower);
+   `('max', ['low','ultra'])` = `low`; `('ultra', ['low','max'])` = `max`.
 7. Switching an agent's model in the editor to one without `max` saves the rounded level and returns
    `adjusted: true`.
 8. A run whose fallback model lacks the stored effort uses the rounded level, records it on the
    step, appends exactly one `model.effort_adjusted` notice, and leaves `agent.effort` unchanged.
 9. Native mapping: for each family row in §5.6 a fake provider asserts the exact `providerOptions`
-   payload sent for every level in the model's list.
+   payload sent for every level in the model's list. Each model in the table of the models on sale
+   has the levels of that table, through the API and through its program, with the bundled catalogue.
 10. Retry: with a fake returning 429 + `retry-after: 2` then 200, the call succeeds after ≥ 2 s
     (fake clock) with 2 attempts; with `retry-after: 120`, no sleep occurs and fallback triggers.
 11. Backoff delays for attempts 1–4 are within `[0, 1s]`, `[0, 2s]`, `[0, 4s]`, `[0, 8s]` with a
@@ -1377,8 +1431,8 @@ ISODate` and `stale: boolean`.
 23. A public `http://` custom base URL with a key is refused with `provider.insecure_url`;
     `http://192.168.1.5:1234` is accepted.
 24. A redirect from the provider to another host is not followed with the key attached.
-25. `providers.addCredential` with kind `cli` for brand `google` is refused with
-    `provider.subscription_unsupported`.
+25. `providers.addCredential` with kind `cli` for a brand without a program of its vendor, such as `deepseek`, is
+    refused with `provider.subscription_unsupported`. For Google it starts the Antigravity CLI and nothing else.
 26. Crossing hops: a run on a `cli` credential hits `usage_limit`; its fallback is on an `api-key`
     connection with `allowCrossing = false` → no call is made to the fallback, a
     `model.fallback_blocked` notice is appended, and the run is held `usage-limit` with
@@ -1455,6 +1509,10 @@ provider-api`, polled every 15 min while connected; a key without a limit or wit
     `isReachable(ollamaModel, openAiModel, agentId)` is `false`; with the agent's fallback set to
     that OpenAI model and `allowCrossing` on it is `true`; a model of the same connection is always
     `true`. The compaction of a session on that Ollama model calls only that model (§5.8).
+45. Subscription first (§9 item 5, R5917): the page of a provider with a program and a key shows the program first, with
+    "Not on this computer yet", "Needs an update", "Installed" or "Signed in", and one button for what is missing. The
+    button installs, looks again, shows the disclosure, and only then signs in. A brand with only a program asks for no
+    key, and a brand without one offers no subscription.
 
 ## 11. Open contract additions
 

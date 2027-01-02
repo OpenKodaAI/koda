@@ -1,7 +1,14 @@
+import type { DictationLanguage, DictationWith } from '@koda/contracts/entities/voice';
 import { idSchema } from '@koda/contracts/schemas/ids';
 import { createDomainBus } from '../kernel';
 import { createUsageLedger } from '../usage';
-import type { VoicePaths, VoiceProvider, SpeechRequest, TranscriptionRequest } from './voice-ports';
+import type {
+  DictationPorts,
+  VoicePaths,
+  VoiceProvider,
+  SpeechRequest,
+  TranscriptionRequest,
+} from './voice-ports';
 import { pcm } from './media-fixtures';
 import type { testUpload } from './test-upload';
 
@@ -76,6 +83,7 @@ export function fakeVoice(u: Fixture, logger: Parameters<typeof createUsageLedge
   }
   const provider: VoiceProvider = {
     paths: () => paths,
+    transcribers: () => [remote, nearby],
     isReachable: (from, to) => from.split(':')[0] === to.split(':')[0],
     async transcribe(call) {
       charge(call);
@@ -86,5 +94,50 @@ export function fakeVoice(u: Fixture, logger: Parameters<typeof createUsageLedge
       return pcm(2);
     },
   };
-  return { paths, local, speech, remote, nearby, calls, provider, close: () => ledger.close() };
+  // What a person chose, and the model of this computer.
+  const choice: { with: DictationWith; language: DictationLanguage; ready: boolean } = {
+    with: 'auto',
+    language: 'auto',
+    ready: false,
+  };
+  const heard: (string | undefined)[] = [];
+  const done = async () => ({ value: { ok: true as const }, changeSeq: 1 });
+  const dictation: DictationPorts = {
+    speech: {
+      status: () => ({
+        supported: true,
+        state: choice.ready ? 'ready' : 'absent',
+        name: 'Fixture',
+        host: 'example.test',
+        bytes: 10,
+        received: 0,
+      }),
+      ready: () => choice.ready,
+      async transcribe(_wav, language) {
+        heard.push(language);
+        return 'Heard here';
+      },
+      download: () => ({ value: { ok: true }, changeSeq: 1 }),
+      remove: done,
+    },
+    choice: () => choice.with,
+    language: () => choice.language,
+    microphone: async (action) => ({
+      state: action === 'ask' ? 'granted' : 'not-determined',
+      openedSettings: action === 'settings',
+    }),
+  };
+  return {
+    paths,
+    local,
+    speech,
+    remote,
+    nearby,
+    calls,
+    provider,
+    choice,
+    heard,
+    dictation,
+    close: () => ledger.close(),
+  };
 }

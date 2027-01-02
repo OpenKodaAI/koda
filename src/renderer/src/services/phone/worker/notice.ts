@@ -27,30 +27,36 @@ function lookUp(words: NoticeWords, key: string): string | undefined {
   return typeof node === 'string' ? node : undefined;
 }
 
-/**
- * The push has at most the name of the agent, and a text of the inbox may have more in it: the
- * title of the item stands at its end, behind a colon.
- */
-function fill(text: string, params: Record<string, unknown>): string | undefined {
+/** The text, or nothing when the push does not have all that it names. */
+function fill(text: string | undefined, params: Record<string, unknown>): string | undefined {
   const known = text
-    .replace(/:\s*\{\{\w+\}\}$/, (end) => (hasAll(end, params) ? end : ''))
+    // The name of a thing at the end of a text, behind a colon, can be left out.
+    ?.replace(/:\s*\{\{(\w+)\}\}$/, (end, name: string) => (name in params ? end : ''))
     .replace(/\{\{(\w+)\}\}/g, (whole, name: string) => {
       const value = params[name];
       return typeof value === 'string' || typeof value === 'number' ? String(value) : whole;
     });
-  return known.includes('{{') ? undefined : known;
+  return known?.includes('{{') ? undefined : known;
 }
-const hasAll = (text: string, params: Record<string, unknown>) =>
-  [...text.matchAll(/\{\{(\w+)\}\}/g)].every(([, name = '']) => params[name] !== undefined);
+
+/**
+ * The push has at most the name of the agent, so a request says what kind of thing is asked
+ * (`inbox.decision.run_any`, L25 §5.2.2) and never which.
+ */
+const wordsOf = (words: NoticeWords, key: string, params: Record<string, unknown>) =>
+  fill(lookUp(words, key), params) ?? fill(lookUp(words, `${key}_any`), params);
 
 export function noticeOf(data: unknown, words: NoticeWords): Notice {
   const { itemId, titleKey, titleParams, href } = (
     typeof data === 'object' && data !== null ? data : {}
   ) as Record<string, unknown>;
-  const text = typeof titleKey === 'string' ? lookUp(words, titleKey) : undefined;
   const params = typeof titleParams === 'object' && titleParams !== null ? titleParams : {};
+  const title =
+    typeof titleKey === 'string'
+      ? wordsOf(words, titleKey, params as Record<string, unknown>)
+      : undefined;
   return {
-    title: (text && fill(text, params as Record<string, unknown>)) ?? words.pwa.needs_you,
+    title: title ?? words.pwa.needs_you,
     tag: typeof itemId === 'string' ? itemId : 'koda',
     href: safeRoute(href),
   };

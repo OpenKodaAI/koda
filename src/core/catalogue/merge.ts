@@ -8,8 +8,9 @@ import {
 } from '@koda/contracts/entities/model';
 import type { ModelProfilePatch } from '@koda/contracts/rpc/providers';
 import type { ProviderBrand } from '@koda/contracts/entities/provider';
+import { BRANDS } from '@koda/contracts/providers/brands';
 import { resolveEffort } from './effort';
-import { completeEffortMap, familyOf } from './families';
+import { completeEffortMap, familyFor } from './families';
 import type { CatalogueEntry } from './map-entry';
 import { applyPatch } from './overrides';
 import type { ListingFacts, ProfileSources, ReportedProfile } from './ports';
@@ -49,8 +50,7 @@ export function tierByPrice(outputMicro: number | null): ModelTier {
 
 function runtimeOf(brand: ProviderBrand): ModelProfile['runtime'] {
   if (brand === 'copilot') return 'copilot';
-  if (brand === 'acp') return 'acp';
-  return 'native';
+  return BRANDS[brand].credentialKinds.every((kind) => kind === 'cli') ? 'acp' : 'native';
 }
 
 /** §2.6 "absent" values, and §5.4 step 2's inferred profile (8,192 context, 4,096 output). */
@@ -125,7 +125,7 @@ export function mergeProfile(layers: MergeLayers): MergeOutcome {
   const efforts = [...(draft.efforts ?? [])];
   const maxOutput = draft.maxOutput ?? 4_096;
   const { effortMap, unmapped } = completeEffortMap(
-    familyOf(layers.brand),
+    familyFor(layers.brand, draft.runtime ?? 'native'),
     efforts,
     draft.effortMap ?? {},
     maxOutput,

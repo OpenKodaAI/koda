@@ -1,6 +1,6 @@
 import { setImmediate as tick } from 'node:timers/promises';
 import type { CoreToMainMethod } from '@koda/contracts/host-bridge';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { testKeyWrapper } from '../../api/testing';
 import { migratedTestDb, type MigratedTestDb } from '../../db/testing';
 import { KodaError, isKodaError } from '../../kernel';
@@ -272,6 +272,43 @@ describe('anchor unreadable (L03 §5.14)', () => {
     await settle(setUp(s));
     expect(s.rowMac.integrity.status()).toBe('anchor_unconfirmed');
     expect(s.rowMac.reader.capAtAsk()).toBe(true);
+  });
+
+  it('R5840: an anchor that came late confirms what it named before; one written since does not', async () => {
+    const inner = fakeAnchor();
+    let late = false;
+    const anchor: FakeAnchorLike = {
+      read: () => (late ? Promise.reject(new KodaError('vault.unavailable')) : inner.read()),
+      write: (value) => inner.write(value),
+      delete: () => inner.delete(),
+    };
+    const options = { platform: 'darwin', bridge: anchorBridge(anchor) };
+    const again = async (isLate: boolean) => {
+      late = isLate;
+      s = await restart(options);
+      await unlock(s);
+      await settle(Promise.resolve());
+    };
+    s = await restart(options);
+    await settle(setUp(s));
+    await signedRule(s, 'rul_allow', 'allow');
+    await again(true);
+    expect(s.rowMac.reader.capAtAsk()).toBe(true);
+    late = false;
+    const { reader } = s.rowMac;
+    await vi.waitFor(() => {
+      t.clock.advance(30_000);
+      expect(reader.capAtAsk()).toBe(false);
+    });
+    expect(s.rowMac.integrity.view().anchorUnconfirmed).toBeNull();
+    expect(ruleIds()).toEqual(['rul_allow']);
+
+    await again(true);
+    late = false;
+    await signedRule(s, 'rul_second', 'allow');
+    await again(false);
+    expect(s.rowMac.reader.capAtAsk()).toBe(true);
+    expect(s.rowMac.integrity.view().anchorUnconfirmed).not.toBeNull();
   });
 
   it('L03 AC 29 [macos-ci fake]: a keychain that denies access after an update gives the unreadable vault, the anchor unconfirmed and the cap; it never resets rows', async () => {

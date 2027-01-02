@@ -34,6 +34,7 @@ import * as feed from './feed';
 import { conversationSearch, searchContract } from './search';
 import { settingsContract } from './settings';
 import { storageContract } from './storage';
+import { permissions } from './permissions';
 import * as system from './system';
 import { vaultContract } from './vault';
 import { automationsContract } from './automations';
@@ -67,6 +68,7 @@ export const applicationContract = {
     health: system.health,
     activity: system.activity,
     leaveSafeMode: system.leaveSafeMode,
+    permissions,
     v1: system.v1,
   },
   feed: { changes: feed.changes },

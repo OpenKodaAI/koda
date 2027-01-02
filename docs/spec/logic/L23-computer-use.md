@@ -581,13 +581,13 @@ thumbnailSize: physical size })` over the main bridge (L01), because the Core do
   pixel and back through the driver and check the cursor read-back. A move by nothing would show
   nothing (R4543). A bare black screen is one colour as well, so a frame of one colour that is not
   empty gets a second look with a small bright mark of Koda on the screen (R4545). A failing self-test with the
-  flag granted sets the permission to `stale`; the permissions card then shows the reset steps
-  ("Remove Koda from Screen Recording and Accessibility, then add it again", or
-  `tccutil reset ScreenCapture dev.koda.app` and `tccutil reset Accessibility dev.koda.app`) and a
+  flag granted sets the permission to `stale`; the list of permissions then offers "Repair", whose
+  guide says that the older Koda has to leave the list first (`docs/spec/16-permissions.md` §3), and a
   needs-you item (event `computer.permission_missing` with `{ permission, state: 'stale' }`), and desktop
   sessions refuse to start with tool error `computer.permission_stale` until a self-test passes.
   While a session has the screen no test runs, because it would move the pointer of the agent:
-  "Check" answers from the flags and the last test (R5208). The signed track keeps its grants across
+  "Check" answers from the flags and the last test (R5208). When main says that a permission came
+  (`os.permissionsChanged`, L26 §5.14) the same test runs, so a grant that does not work is seen at once. The signed track keeps its grants across
   updates; the self-test still runs.
 
 ### 5.5 Approvals per action class
@@ -1080,8 +1080,8 @@ permissions }`).
 | Browser crashes                                                                       | tool error `browser.crashed` to the model; chat notice                                                                                                                         | next browser tool relaunches the context once per run; second crash fails the session                                                                                       |
 | Profile locked by a stray Chromium                                                    | `browser.profile_locked`, only while a browser runs here with the number of the lock and names this profile folder in its command, or does not show its command (R4526, R5227) | boot reaper kills pid-table orphans; a lock without such a browser is removed before the start, whatever host name it holds; otherwise ask the user to close it             |
 | Page redirects to a private or loopback address                                       | tool error `browser.url_blocked` with the blocked host                                                                                                                         | the user adds an egress rule (L09) if intended                                                                                                                              |
-| macOS permission missing                                                              | permissions card with "Open System Settings"; needs-you item                                                                                                                   | `computer.permissions.request`; after Screen Recording is granted the card says "Relaunch Koda" (macOS applies it only after relaunch)                                      |
-| macOS grant stale after an update (unsigned track)                                    | permissions card "Koda's permission needs to be renewed" with the reset steps; needs-you item; desktop start refused `computer.permission_stale`                               | user removes and re-adds Koda; the next self-test clears it (§5.4)                                                                                                          |
+| macOS permission missing                                                              | the list of permissions in Settings shows it; needs-you item                                                                                                                   | its button opens the guide beside System Settings (L26 §5.14); Screen Recording counts only after a restart, which the guide offers                                         |
+| macOS grant stale after an update (unsigned track)                                    | the list of permissions says "Not working" and offers "Repair"; needs-you item; desktop start refused `computer.permission_stale`                                              | user removes and re-adds Koda, as the guide shows; the next self-test clears it (§5.4)                                                                                      |
 | Answering an approval during a desktop session                                        | the card appears in the non-activating panel; answering it does not activate Koda                                                                                              | the session continues on the controlled app (§5.7, R54)                                                                                                                     |
 | Nobody is at the screen of a host, or it is locked (R5384)                            | tool error `computer.unattended_denied`, before the first picture or in the middle of a session; no picture is taken and nothing is typed                                      | the person logs in or unlocks at the host; the next session works                                                                                                           |
 | macOS on a host has not given a permission to Koda Desk                               | tool error `computer.permission_missing` with its name; macOS asks at the screen of the host (R5385)                                                                           | the person allows it there; the next session starts the program again and finds it                                                                                          |
@@ -1141,20 +1141,20 @@ permissions }`).
 
 ## 9. UI mapping
 
-| UI                         | Change                                                                                                                                                                                                     |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chat `work` block          | browser/computer tool calls appear as `ToolCall`s with action class and a frame thumbnail                                                                                                                  |
-| Chat, a session on a host  | the card names the host in its title. It has the last picture and no Watch, because a host sends pictures only while the person has the page (R5064). The take-over names the host before the address      |
-| Chat                       | **new** block `computer` `{ computerSessionId, kind, state, agentId, pausedBy?, takeover?, endReason?, lastFrame? }` with Watch, Stop, I'm done (take-over), Resume (paused)                               |
-| Chat `decision` block      | used for session-start, per-class and credential approvals; options Allow once / Allow for this session / Deny; buttons take pointer clicks only while a desktop session is live (§5.5)                    |
-| Agent editor → Permissions | **new** "Browser profile" select (Own — default / Shared / named profiles) with the shared-sign-ins note (§5.2)                                                                                            |
-| Settings → Computer use    | **new** group "Computer use": rows for the L26 `computer.*` keys, desktop use (Experimental badge), permission status rows with "Open System Settings", browser profiles list (rename, clear data, delete) |
-| Settings → Computer use    | **new** group "Saved sign-ins" (M10, R5066): each `login` entry with its sites and the switch "Allow on hosts", with the text of `computer.vault_on_host_risk` beside it                                   |
-| Settings → Hosts → host    | the fact "Screen", and one sentence when agents cannot use it: no screen, Wayland, macOS or Windows without its program yet, another processor, or desktop use is off (R5067)                              |
-| Fill approval              | title "Fill in a saved sign-in?", rows with the host, the site and the entry for each field. The pinned card above the composer shows these rows too, and so does the inbox (R5040)                        |
-| Settings → Shortcuts       | row "Stop computer use" (global, `stop-computer-use`)                                                                                                                                                      |
-| Status bar Agents popover  | running agent line shows "controlling the screen" / "using the browser"                                                                                                                                    |
-| Inbox                      | needs-you items for take-over and missing permissions                                                                                                                                                      |
+| UI                         | Change                                                                                                                                                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chat `work` block          | browser/computer tool calls appear as `ToolCall`s with action class and a frame thumbnail                                                                                                                                 |
+| Chat, a session on a host  | the card names the host in its title. It has the last picture and no Watch, because a host sends pictures only while the person has the page (R5064). The take-over names the host before the address                     |
+| Chat                       | **new** block `computer` `{ computerSessionId, kind, state, agentId, pausedBy?, takeover?, endReason?, lastFrame? }` with Watch, Stop, I'm done (take-over), Resume (paused)                                              |
+| Chat `decision` block      | used for session-start, per-class and credential approvals; options Allow once / Allow for this session / Deny; buttons take pointer clicks only while a desktop session is live (§5.5)                                   |
+| Agent editor → Permissions | **new** "Browser profile" select (Own — default / Shared / named profiles) with the shared-sign-ins note (§5.2)                                                                                                           |
+| Settings → This computer   | **new** group "Computer use": rows for the L26 `computer.*` keys, desktop use (Experimental badge), the permissions of the system in a group above (L26 §5.14, R5920), browser profiles list (rename, clear data, delete) |
+| Settings → This computer   | **new** group "Saved sign-ins" (M10, R5066): each `login` entry with its sites and the switch "Allow on hosts", with the text of `computer.vault_on_host_risk` beside it                                                  |
+| Settings → Hosts → host    | the fact "Screen", and one sentence when agents cannot use it: no screen, Wayland, macOS or Windows without its program yet, another processor, or desktop use is off (R5067)                                             |
+| Fill approval              | title "Fill in a saved sign-in?", rows with the host, the site and the entry for each field. The pinned card above the composer shows these rows too, and so does the inbox (R5040)                                       |
+| Settings → Shortcuts       | row "Stop computer use" (global, `stop-computer-use`)                                                                                                                                                                     |
+| Status bar Agents popover  | running agent line shows "controlling the screen" / "using the browser"                                                                                                                                                   |
+| Inbox                      | needs-you items for take-over and missing permissions                                                                                                                                                                     |
 
 View type changes (R18): `MessageBlock` gains the `computer` variant above, the 28th block type,
 added at M9 (R39; `mcp-app` of L15 is the 27th); new
@@ -1297,7 +1297,8 @@ Criteria without a tag run on `linux-ci` (L28 §1).
     `own` that passes `profile: 'shared'` gets a schema validation error and its session uses its
     own profile; the shared profile's cookie is absent from its pages.
 34. Desktop screenshots taint: after a desktop `screenshot`, a `send`-class integration call of the
-    same run in `full-access` asks with reason `tainted_sensitive`; the session's next `pointer`
+    same run asks with reason `tainted_sensitive`, except with Full access and a person there (L09
+    R5841); the session's next `pointer`
     action is still decided by §5.5 (first-use grant), not asked on every action.
 35. Downloads: a file saved by `browser_download` lands in the calling run's root, has an artifact
     and a `tainted_files` row, and a later clean session that reads it with `read_file` becomes

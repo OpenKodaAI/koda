@@ -50,8 +50,8 @@ describe('L01 context data boundary', () => {
 
   it('distinguishes local-only, input-sensitive and ordinary calls', () => {
     const rows = Object.values(contextDataMeta).map(resolveMeta);
-    expect(rows.filter((m) => m.kind === 'query')).toHaveLength(29);
-    expect(rows.filter((m) => m.access === 'local-only')).toHaveLength(28);
+    expect(rows.filter((m) => m.kind === 'query')).toHaveLength(31);
+    expect(rows.filter((m) => m.access === 'local-only')).toHaveLength(32);
     expect(rows.filter((m) => m.accessFor !== null)).toHaveLength(6);
     const tag = contextDataMeta['knowledge.addRepo'].accessFor;
     expect(tag({ source: { grant: '0'.repeat(22) } }, undefined, 'local-desktop')).toBe(

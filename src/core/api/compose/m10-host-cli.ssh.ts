@@ -240,7 +240,7 @@ describeSsh('the agent CLIs of a host behind OpenSSH', () => {
       await s.keeps('dev', 'relay', RELAY, `18455 ${port} /tmp/heard`);
       await expect.poll(() => s.root('ss -ltn')).toContain(':18455');
       expect(await helper('18455')).toContain('"id":2');
-      expect(await s.as('cat /tmp/heard')).toContain('CANARY-OF-A-CALL');
+      await expect.poll(() => s.as('cat /tmp/heard')).toContain('CANARY-OF-A-CALL');
       const replayed = await s.says('dev', 'replay', REPLAY, `${port} /tmp/heard`);
       expect(replayed).toMatch(/ 401 /);
       expect(replayed).not.toContain('"id":2');

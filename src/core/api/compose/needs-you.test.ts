@@ -168,7 +168,7 @@ describe('inboxSourcesOf over the real tables', () => {
         approvalId: APR,
         agentId: AGENT,
         conversationId: CONVERSATION,
-        title: { key: 'inbox.decision.tool', params: { agent: 'Ada', title: 'send_email' } },
+        title: { key: 'inbox.decision.tool', params: { agent: 'Ada', title: 'send email' } },
       },
     ]);
     expect(inbox.counts().needsYou).toBe(1);
@@ -181,7 +181,7 @@ describe('inboxSourcesOf over the real tables', () => {
     ],
     [
       { tool_name: 'computer', target: null, subject_ref: 'computer:csn_1' },
-      { key: 'inbox.decision.screen', params: { agent: 'Ada', title: 'computer' } },
+      { key: 'inbox.decision.screen', params: { agent: 'Ada' } },
     ],
     [
       { tool_name: 'computer', target: null, subject_ref: null },
@@ -226,7 +226,9 @@ describe('inboxSourcesOf over the real tables', () => {
     set('delete from needs_you');
     ny.rebuild();
     expect(ny.list({}).items).toEqual(before);
-    expect(inbox.counts()).toMatchObject({ all: 0, needsYou: 1 });
+    // Put off: the tab lists nothing, while the run still waits (§5.7).
+    expect(inbox.counts()).toMatchObject({ all: 0, needsYou: 0 });
+    expect(ny.count().count).toBe(1);
     set("update runs set status='waiting_approval',resume_to=null where id=?", RUN);
     record('run.waiting', runPayload(RUN, { wait: 'approval', waitSeq: 1 }));
     inbox.unsnooze(id);
