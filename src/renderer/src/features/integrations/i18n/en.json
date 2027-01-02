@@ -5,7 +5,7 @@
     "webhooks": "New automation",
     "method": "Connection method",
     "guide": "Open setup guide",
-    "manifest": "Copy Slack manifest",
+    "manifest": "Copy the manifest",
     "copy": "Copy code",
     "open": "Open {{host}}",
     "expires": "Expires",
@@ -48,21 +48,30 @@
       "revoked": "Revoked"
     },
     "applicationKey": "with application key",
-    "ownApiKey": "with your own API key",
     "methods": {
-      "oauth-mcp": "MCP sign-in",
-      "device": "Device code",
+      "oauth-mcp": "Browser sign-in",
+      "device": "Browser sign-in with a code",
       "oauth-pkce": "Browser sign-in",
-      "byo-oauth": "Your OAuth app",
+      "byo-oauth": "Browser sign-in with your own app",
       "token": "API token",
       "secret-url": "Private URL",
       "connection-string": "Connection string",
       "cli": "Local CLI",
       "none": "Local connection",
-      "authorize-token": "Authorize token",
+      "authorize-token": "API key and token",
       "client-credentials": "Client credentials"
     },
-    "accountAttention": "{{account}} needs attention"
+    "accountAttention": "{{account}} needs attention",
+    "closed": "Not available right now",
+    "copyValue": "Copy {{value}}",
+    "nextBrowser": "Your browser opens next, and you allow the access there.",
+    "unconfirmed": "Nobody has confirmed this connection with a real account yet. If it fails again, tell the project.",
+    "report": "Report it",
+    "own": {
+      "title": "Create your app at {{name}}",
+      "intro": "Koda has no app of its own at {{name}} yet, so you sign in through one that you create. You do this only once.",
+      "optional": "You sign in through an app that you create at {{name}}. You do this only once."
+    }
   },
   "credentials": {
     "shop": "Store subdomain",
@@ -1093,5 +1102,77 @@
     "changes": "Accept changed tool descriptions",
     "changesHint": "Koda asks you anyway when a changed tool can do more than before.",
     "originsHint": "What the pages that this server shows in a chat may reach."
+  },
+  "setup": {
+    "google": {
+      "project": "Open Google’s setup page for personal use, signed in with the account that you want to connect. Choose or create a project.",
+      "client": "Keep “Desktop app” as the application type, name the client “Koda” and continue.",
+      "copy": "Copy the client ID and the client secret into the fields below."
+    },
+    "youtube": {
+      "api": "Open the YouTube Data API in Google Cloud, choose or create a project and select “Enable”.",
+      "consent": "Set up the consent screen for external users and add your own address as a test user.",
+      "client": "Open “Clients”, select “Create client” and choose “Desktop app”."
+    },
+    "slack": {
+      "create": "Open your Slack apps, select “Create New App”, then “From a manifest”, and choose your workspace.",
+      "manifest": "Paste this manifest and create the app.",
+      "copy": "Open “Basic Information” and copy the client ID into the field below."
+    },
+    "dropbox": {
+      "create": "Open the Dropbox App Console and create an app with “Scoped access” and “Full Dropbox”.",
+      "permissions": "On the “Permissions” tab, select these and submit.",
+      "redirects": "On the “Settings” tab, add these redirect URIs and allow public clients.",
+      "copy": "Copy the app key into the field below."
+    },
+    "microsoft": {
+      "create": "Open Microsoft Entra, go to “App registrations” and select “New registration”.",
+      "accounts": "For the account types, choose “Any Entra ID Tenant + Personal Microsoft accounts”.",
+      "redirect": "For the redirect URI, choose “Public client/native” and enter this address.",
+      "copy": "Register the app and copy the application (client) ID into the field below."
+    },
+    "zoom": {
+      "create": "Open the Zoom App Marketplace, build a “General app” and let users manage it.",
+      "public": "Turn on “Use Public Client OAuth” and enter this redirect URL for the public client.",
+      "scopes": "Under “Scopes”, add these permissions.",
+      "copy": "Copy the public client ID, not the normal one, into the field below."
+    },
+    "asana": {
+      "create": "Open your Asana apps, select “Create new app” and choose “MCP app”.",
+      "redirects": "Under “OAuth”, add these redirect URLs.",
+      "workspaces": "Under “Manage distribution”, choose the workspaces that may use it and save.",
+      "copy": "Copy the client ID and the client secret into the fields below."
+    },
+    "hubspot": {
+      "create": "Open the MCP connectors of HubSpot and select “Create MCP connector”.",
+      "redirects": "Name it “Koda” and add these redirect URLs.",
+      "copy": "Create it, then copy the client ID and the client secret into the fields below."
+    },
+    "pagerduty": {
+      "create": "In PagerDuty, open “Integrations”, “Developer Tools”, “App Registration” and select “New App”. This needs a manager, an admin or the owner of the account.",
+      "scopes": "Add “OAuth” to the app, choose “Scoped OAuth” and select these permissions.",
+      "redirects": "Add these redirect URLs and save.",
+      "copy": "Copy the client ID and the client secret into the fields below."
+    },
+    "bitbucket": {
+      "create": "In Bitbucket, open the settings of your workspace, then “OAuth consumers”, and select “Add consumer”.",
+      "callback": "Name it “Koda” and enter this callback URL.",
+      "permissions": "Allow reading the account, repositories, pull requests and pipelines. Add writing for what your agents may change.",
+      "copy": "Save, open the consumer and copy the key and the secret into the fields below."
+    },
+    "github": {
+      "create": "Open the form for a new OAuth app on GitHub. Koda does not use the homepage and callback addresses, so any address works.",
+      "device": "Select “Enable Device Flow” and register the app.",
+      "copy": "Copy the client ID into the field below."
+    },
+    "gitlab": {
+      "create": "Open your GitLab applications and add a new one. Koda does not use the redirect URI, so any address works.",
+      "scopes": "Clear “Confidential” and select these permissions.",
+      "copy": "Save and copy the application ID into the field below."
+    },
+    "trello": {
+      "key": "Open your Trello apps, create one, open “Trello Auth” and generate an API key.",
+      "token": "Copy the key into the field below. Then select “Token” next to it, allow the access and copy the token too."
+    }
   }
 }

@@ -7,28 +7,30 @@ import { cn } from '@/shared/lib/cn';
 interface Props {
   option: ConnectMethod;
   index: number;
-  enabled: boolean;
   checked: boolean;
   onSelect: () => void;
 }
 
-function methodReason(option: ConnectMethod, enabled: boolean) {
-  if (option.reason && (enabled || !option.available)) return option.reason;
-  if (!enabled) return { key: 'integrations.core.unavailableMethod' };
+export function useMethodLabel() {
+  const { t } = useTranslation('integrations');
+  return ({ type, fields }: ConnectMethod) => {
+    const label = t(`core.methods.${type}`);
+    return fields?.some(({ name }) => name === 'applicationKey')
+      ? label + ' ' + t('core.applicationKey')
+      : label;
+  };
 }
 
-export function MethodOption({ option, index, enabled, checked, onSelect }: Props) {
-  const { t } = useTranslation('integrations');
+/** One way in that works. The ones that do not are in `ClosedMethods`. */
+export function MethodOption({ option, index, checked, onSelect }: Props) {
+  const label = useMethodLabel();
   const description = useId();
-  const reason = methodReason(option, enabled);
-  const fields = option.fields?.map((field) => field.name) ?? [];
   return (
     <div className="flex flex-col gap-1">
       <label
         className={cn(
-          'flex min-h-11 items-center gap-2.5 rounded-xl px-3.5 text-base transition-colors duration-(--duration-fast)',
+          'flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl px-3.5 text-base transition-colors duration-(--duration-fast) hover:bg-hover',
           checked ? 'bg-control text-fg' : 'text-fg-secondary',
-          enabled ? 'cursor-pointer hover:bg-hover' : 'opacity-50',
         )}
       >
         <input
@@ -36,9 +38,8 @@ export function MethodOption({ option, index, enabled, checked, onSelect }: Prop
           name="method"
           value={index}
           checked={checked}
-          disabled={!enabled}
           onChange={onSelect}
-          aria-describedby={reason ? description : undefined}
+          aria-describedby={option.reason ? description : undefined}
           className="peer sr-only"
         />
         <span
@@ -47,15 +48,11 @@ export function MethodOption({ option, index, enabled, checked, onSelect }: Prop
         >
           {checked ? <span className="size-1.5 rounded-full bg-accent-fg" /> : null}
         </span>
-        <span>{t(`core.methods.${option.type}`)}</span>
-        {fields.includes('applicationKey') ? <span>{t('core.applicationKey')}</span> : null}
-        {option.type === 'authorize-token' && fields.includes('apiKey') ? (
-          <span>{t('core.ownApiKey')}</span>
-        ) : null}
+        <span>{label(option)}</span>
       </label>
-      {reason ? (
+      {option.reason ? (
         <p id={description} className="px-3.5 text-sm text-fg-muted">
-          {translateMessage(reason)}
+          {translateMessage(option.reason)}
         </p>
       ) : null}
     </div>

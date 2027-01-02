@@ -9,7 +9,7 @@ test('L16 AC 4: sign in again from the Git profile account and keep the drawer',
   await expect(drawer).toContainText('@maya-costa');
   await drawer.getByRole('button', { name: 'Reconnect', exact: true }).first().press('Enter');
   const flow = page.getByRole('dialog', { name: 'Reconnect GitHub' });
-  await flow.getByRole('radio', { name: /Device code/ }).check();
+  await flow.getByRole('radio', { name: /Browser sign-in with a code/ }).check();
   const appId = flow.getByRole('textbox', { name: 'App client ID' });
   const reconnect = flow.getByRole('button', { name: 'Reconnect', exact: true });
   await expect(appId).toHaveAttribute('required', '');

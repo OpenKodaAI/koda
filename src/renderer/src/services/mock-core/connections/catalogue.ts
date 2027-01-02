@@ -43,7 +43,7 @@ export function seedCatalogue(demo: boolean) {
   ];
   for (const row of rows) {
     const { id, name, brand, category, description } = row;
-    const { kind, auth, regions, multiAccount, delivery: stage } = metadata(id);
+    const { kind, auth, sites, multiAccount, delivery: stage } = metadata(id);
     const delivery = stage === 'm5' ? 'M5' : stage === 'm6' ? 'M6' : 'M7';
     const available = delivery !== 'M7' || READY.has(id);
     const accounts: IntegrationAccountView[] = !demo
@@ -75,7 +75,7 @@ export function seedCatalogue(demo: boolean) {
       available,
       verification: 'unverified',
       multiAccount,
-      ...(regions ? { regions: regions.map(({ id, label }) => ({ id, label })) } : {}),
+      ...(sites ? { regions: structuredClone(sites) } : {}),
       scopes: structuredClone(row.scopes),
       recommended: row.recommended,
     };
@@ -100,7 +100,7 @@ export function seedCatalogue(demo: boolean) {
         ...(!available
           ? { reason: { key: 'integrations.delivery_pending' } }
           : missingClient
-            ? { reason: { key: 'integrations.registration_missing' } }
+            ? { reason: { key: 'integrations.registration_missing', params: { name } } }
             : {}),
       })),
       grants: view.agentIds.map((agentId) => ({

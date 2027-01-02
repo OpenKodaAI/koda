@@ -1,13 +1,16 @@
 import { useTranslation } from 'react-i18next';
-import { Field, Input, Button, Link, toast, Select } from '@/design-system/primitives';
+import { Field, Input, Link, Select } from '@/design-system/primitives';
 import { translateMessage } from '@/shared/i18n/translate-message';
 import type { AccountView, ConnectMethod, CatalogueItem } from '@/services/integrations';
 import { httpsLink } from '../lib/connection';
+import { AppSetup } from './AppSetup';
 
 interface Props {
   method: ConnectMethod;
   integration: CatalogueItem;
   previous?: AccountView;
+  /** A browser sign-in that needs no app of one's own is open too. */
+  optional?: boolean;
 }
 function shopOf(site?: string) {
   const url = httpsLink(site);
@@ -73,14 +76,15 @@ function CredentialField({
 
 function Region({ integration, method, previous }: Props) {
   const { t } = useTranslation('integrations');
-  const usOnly = integration.id === 'intercom' && method.type === 'oauth-mcp';
-  const regions = integration.regions?.filter(({ id }) => !usOnly || id === 'us');
+  const regions = integration.regions?.filter(
+    ({ mcp }) => method.type !== 'oauth-mcp' || mcp !== false,
+  );
   if (!regions?.length) return null;
   return (
     <Field label={t('core.region')}>
       <Select
         name="region"
-        disabled={!!previous?.region || usOnly}
+        disabled={!!previous?.region || regions.length === 1}
         defaultValue={previous?.region ?? regions[0]?.id}
         options={regions.map(({ id, label }) => ({ value: id, label }))}
       />
@@ -96,16 +100,17 @@ function needsCustomSite(id: string, method: ConnectMethod) {
   );
 }
 
-export function ConnectionFields({ method, integration, previous }: Props) {
+const inBrowser: ReadonlySet<string> = new Set(['oauth-mcp', 'oauth-pkce', 'byo-oauth']);
+
+export function ConnectionFields({ method, integration, previous, optional = false }: Props) {
   const { t } = useTranslation('integrations');
   const guide = httpsLink(method.guideUrl);
   const fields = method.fields ?? [];
+  const steps = !!method.setup?.length;
   return (
     <div className="flex flex-col gap-4 pt-2 empty:hidden">
       {method.detected ? <p>{method.detected}</p> : null}
-      {method.scopes?.length ? (
-        <p className="text-sm text-fg-muted">{method.scopes.join(', ')}</p>
-      ) : null}
+      {steps ? <AppSetup name={integration.name} method={method} optional={optional} /> : null}
       {fields
         .filter((field) => !(field.name === 'region' && integration.regions?.length))
         .map((field) => (
@@ -117,26 +122,13 @@ export function ConnectionFields({ method, integration, previous }: Props) {
         </Field>
       ) : null}
       <Region integration={integration} method={method} previous={previous} />
-      {guide ? (
+      {inBrowser.has(method.type) ? (
+        <p className="text-sm text-fg-muted">{t('core.nextBrowser')}</p>
+      ) : null}
+      {guide && (steps || fields.length) ? (
         <Link href={guide.href} external variant="muted" className="self-start text-sm">
           {t('core.guide')}
         </Link>
-      ) : null}
-      {method.manifest ? (
-        <Button
-          size="sm"
-          variant="secondary"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(method.manifest ?? '');
-              toast({ title: t('core.copied') });
-            } catch {
-              toast({ title: t('core.copyFailed'), tone: 'danger' });
-            }
-          }}
-        >
-          {t('core.manifest')}
-        </Button>
       ) : null}
     </div>
   );
