@@ -45,6 +45,11 @@ function fakeHost() {
     setThemeSource: () => undefined,
     environment: () => ({ systemLanguages: ['pt-BR', 'en'], reducedMotion: true }),
     appMetrics: () => ({ processes: [], online: false }),
+    microphone: {
+      state: () => 'not-determined',
+      ask: () => Promise.resolve('denied'),
+      openSettings: () => Promise.resolve(true),
+    },
   };
   const clock = new FakeMainClock();
   const call = createBridgeHandlers({ host, clock, strings: mainStrings('en') });
@@ -170,6 +175,22 @@ describe('main bridge handlers', () => {
     const call = createBridgeHandlers({ host, clock, strings: mainStrings('en'), release });
     expect(await call('crash.uploadStatus', {})).toEqual({ queued: 3 });
     await expect(call('update.goBack', {})).rejects.toMatchObject({ code: 'core.internal' });
+  });
+
+  it('L14 §5.5: reads the microphone, asks for it, and opens its page', async () => {
+    const { call } = fakeHost();
+    expect(await call('os.microphone', { action: 'read' })).toEqual({
+      state: 'not-determined',
+      openedSettings: false,
+    });
+    expect(await call('os.microphone', { action: 'ask' })).toEqual({
+      state: 'denied',
+      openedSettings: false,
+    });
+    expect(await call('os.microphone', { action: 'settings' })).toEqual({
+      state: 'not-determined',
+      openedSettings: true,
+    });
   });
 
   it('answers os.environment, legacy.readUiSettings (absent) and power.cancelAllWakes', async () => {

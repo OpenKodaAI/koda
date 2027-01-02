@@ -11,6 +11,7 @@ import { BlobIdSchema } from './entities/storage';
 import { PresenceSchema } from './entities/inbox';
 import { CrashSenderSchema, UpdateRecoverySchema, UpdateStateSchema } from './entities/release';
 import { InAppRouteSchema } from './entities/search';
+import { MicrophoneActionSchema, MicrophoneAnswerSchema } from './entities/voice';
 import { KodaErrorSchema } from './schemas/error';
 
 /**
@@ -441,6 +442,15 @@ export const CORE_TO_MAIN_CALLS = {
     }),
     timeoutMs: BRIDGE_TIMEOUT_MS,
   },
+  /**
+   * The microphone of this computer (L14 §5.5). The question of the system waits for the person, so
+   * the call has no timeout.
+   */
+  'os.microphone': {
+    params: z.strictObject({ action: z.enum(['read', ...MicrophoneActionSchema.options]) }),
+    result: MicrophoneAnswerSchema,
+    timeoutMs: null,
+  },
   /** M3 (L01 §3.6, L26): global shortcuts of the catalogue (`kill-switch`, …). */
   'os.globalShortcut.register': {
     params: z.strictObject({
@@ -623,6 +633,7 @@ const CoreToMainCallSchema = z.discriminatedUnion('method', [
   callSchema('vault.anchorWrite', C['vault.anchorWrite'].params),
   callSchema('vault.anchorDelete', C['vault.anchorDelete'].params),
   callSchema('os.appMetrics', C['os.appMetrics'].params),
+  callSchema('os.microphone', C['os.microphone'].params),
   callSchema('os.globalShortcut.register', C['os.globalShortcut.register'].params),
   callSchema('os.globalShortcut.unregister', C['os.globalShortcut.unregister'].params),
   callSchema('tray.setState', C['tray.setState'].params),

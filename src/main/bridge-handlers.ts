@@ -7,6 +7,7 @@ import { NO_COMPUTER, type ComputerHandlers } from './computer/handlers';
 import type { MainClock } from './crash-history';
 import type { DeskHandlers } from './desk-handlers';
 import type { ReleaseHandlers } from './release-handlers';
+import type { MicrophoneAccess } from './microphone';
 import type { MainStrings } from './strings';
 import type { Tray } from './tray/tray';
 
@@ -43,6 +44,7 @@ export interface HostApi {
   setThemeSource(source: 'system' | 'light' | 'dark'): void;
   environment(): { systemLanguages: string[]; reducedMotion: boolean };
   appMetrics(): BridgeResult<'os.appMetrics'>;
+  microphone: MicrophoneAccess;
 }
 
 type Handlers = {
@@ -164,6 +166,12 @@ export function createBridgeHandlers(deps: {
     // Without a Keychain the answer is `unsupported`, and the Core keeps the anchor (L03 §5.14).
     ...createVaultAnchorHandlers(deps.anchorKeychain),
     'os.appMetrics': () => Promise.resolve(host.appMetrics()),
+    async 'os.microphone'({ action }) {
+      const { microphone } = host;
+      const openedSettings = action === 'settings' && (await microphone.openSettings());
+      const state = action === 'ask' ? await microphone.ask() : microphone.state();
+      return { state, openedSettings };
+    },
     'tray.setState': (state) =>
       deps.tray?.()?.handlers['tray.setState'](state) ?? notYet('tray.setState'),
     ...(deps.desk ?? NO_DESK),

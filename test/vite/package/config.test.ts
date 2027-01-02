@@ -16,7 +16,7 @@ import configuration from '../../../electron-builder.config';
 import { PICTURES, picture } from '../../../scripts/icon';
 import { folderOf } from '../../../scripts/package/layout';
 import { LEFT_OUT, RENDERER_ONLY } from '../../../scripts/package/left-out';
-import { windowsSigning } from '../../../scripts/package/signing';
+import { macSigning, windowsSigning } from '../../../scripts/package/signing';
 import { leftBehind } from '../../../scripts/package/smoke';
 import { SIGNING_VARIABLES } from '../../../scripts/package/track';
 import { confinedProblems, failedSteps, EXPECTED } from '../../../scripts/package/verdict';
@@ -75,6 +75,21 @@ it('L29 §5.5: a package has the settings of its updater, and no service and no 
     azureSignOptions: { publisherName: 'the AZURE_SIGNING_PUBLISHER' },
   });
   expect(windowsSigning(env)).not.toHaveProperty('verifyUpdateCodeSignature');
+});
+
+it('L14 §5.5: macOS has its words for the microphone, and each helper may open it', () => {
+  const { mac } = configuration();
+  expect(mac?.extendInfo).toMatchObject({
+    NSMicrophoneUsageDescription: expect.stringMatching(/microphone/),
+  });
+  // Without the entitlement the hardened runtime refuses in silence, and Koda is in no list. The
+  // audio runs in a helper, which has the entitlements of `entitlementsInherit`.
+  const env = Object.fromEntries(SIGNING_VARIABLES.darwin.map((one) => [one, `the ${one}`]));
+  const signed = macSigning(env);
+  expect(signed.entitlementsInherit).toBe(signed.entitlements);
+  expect(readFileSync(join(root, String(signed.entitlements)), 'utf8')).toMatch(
+    /<key>com\.apple\.security\.device\.audio-input<\/key>\s*<true\/>/,
+  );
 });
 
 it('L29 §5.2: signs the app of a Mac, and leaves the programs whose bytes are pinned', () => {
