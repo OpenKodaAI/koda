@@ -16,13 +16,15 @@ type Deadline = z.infer<typeof deadline>;
 
 // SQLite integer division rounds down. Round the four-fifths boundary up
 // so a partial millisecond never triggers an early rotation.
-const query = `SELECT a.id, CASE WHEN a.grant_id IS NULL THEN 'idle' ELSE 'grant' END AS kind,
- CASE WHEN a.auth_method='device' THEN g.updated_at + ((g.expires_at-g.updated_at)*4+4)/5
+const query = `SELECT a.id, CASE WHEN a.grant_id IS NULL OR a.status='error' THEN 'idle' ELSE 'grant' END AS kind,
+ CASE WHEN a.grant_id IS NOT NULL AND a.status='error' THEN max(a.connected_at,coalesce(a.checked_at,0))+600000
+ WHEN a.auth_method='device' THEN g.updated_at + ((g.expires_at-g.updated_at)*4+4)/5
  WHEN g.expires_at-g.updated_at <= 300000 THEN g.updated_at + (g.expires_at-g.updated_at)/2
  WHEN g.expires_at IS NOT NULL THEN g.expires_at - 300000
  ELSE max(a.connected_at,coalesce(a.checked_at,0),coalesce(a.last_used_at,0))+? END AS at
  FROM integration_accounts a LEFT JOIN mcp_oauth_grants g ON g.id=a.grant_id
  WHERE ((a.auth_method IN ('token','secret-url','cli') AND a.status<>'expired')
+ OR (a.grant_id IS NOT NULL AND a.status='error' AND a.status_reason='unreachable')
  OR (((a.integration_id='gitlab' AND a.auth_method='device')
  OR a.auth_method IN ('oauth-pkce','oauth-mcp','byo-oauth')) AND a.status='connected'
  AND g.status IN ('valid','refreshing') AND g.refresh_token_ref IS NOT NULL AND g.expires_at IS NOT NULL))`;

@@ -14,7 +14,7 @@ import { KodaError } from '../../kernel';
 interface Deps {
   catalogue: IntegrationCataloguePort;
   policy: Pick<ReturnType<typeof createIntegrationPolicy>, 'classify' | 'scopeEnabled'>;
-  launcher: Pick<LaunchManager, 'stageAccount' | 'stopAccount'>;
+  launcher: Pick<LaunchManager, 'stageAccount' | 'stopAccount' | 'hasAccount'>;
   tools: Pick<ReturnType<typeof createMcpTools>, 'prepareAccountTools'>;
 }
 export function includeTool(entry: IntegrationEntry, name: string) {
@@ -78,5 +78,6 @@ export function accountServers(d: Deps): IntegrationAccountDeps['mcp'] {
       }
     },
     stop: (id) => d.launcher.stopAccount(id),
+    ready: (id) => d.launcher.hasAccount(id),
   };
 }

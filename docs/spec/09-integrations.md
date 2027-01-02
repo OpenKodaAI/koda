@@ -56,8 +56,15 @@ working. Sample data: GitHub 2 accounts, Slack 2, Gmail 3 (default one expired),
 Modes: new, add account, reconnect account.
 
 1. What Koda will be able to do (scope list) + "Continue with GitHub" (OAuth) or API key field.
-2. Connecting state (logo, Koda mascot link animation, "Waiting for GitHub…", Cancel).
-3. Success: the new account's handle, "Choose which agents can use it" quick picker, Done.
+2. Connecting state (logo, Koda mascot link animation, "Waiting for GitHub…", Cancel). The person is in
+   the browser now, and the way back is often a click beside the dialog: that does not close it. Only
+   Cancel, the cross and Escape end the sign-in.
+3. Success: the new account's handle, "Choose which agents can use it" quick picker, Done. When the
+   vendor gave access but did not answer Koda's first questions, the step says so: the account is
+   connected, and Koda checks it again by itself (L16 §5.8).
+
+A sign-in that fails says at which step (registration, the sign-in page, the exchange, or too late)
+and, when the vendor gave a reason that Koda knows, what it means (L15 §5.8).
 
 ## MCP servers
 

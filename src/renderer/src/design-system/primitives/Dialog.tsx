@@ -31,6 +31,11 @@ export interface DialogProps {
   footer?: ReactNode;
   /** The command of a dialog that closes on success is on its way: the body takes no input. */
   busy?: boolean;
+  /**
+   * Something runs that closing would end, such as a sign-in in the browser. A click beside the
+   * dialog then does nothing: it is often the click that brings the window back to the front.
+   */
+  stay?: boolean;
   children?: ReactNode;
   /** Accessible label of the close button. */
   closeLabel?: string;
@@ -60,6 +65,7 @@ export function Dialog({
   size = 'md',
   footer,
   busy = false,
+  stay = false,
   children,
   closeLabel = 'Close',
   hideClose = false,
@@ -99,6 +105,7 @@ export function Dialog({
               forceMount
               onOpenAutoFocus={(event) => handleOpenAutoFocus(event, initialFocus, onOpenAutoFocus)}
               {...(onCloseAutoFocus ? { onCloseAutoFocus } : {})}
+              {...(stay ? { onInteractOutside: (event) => event.preventDefault() } : {})}
               {...(description ? {} : { 'aria-describedby': undefined })}
             >
               <motion.div

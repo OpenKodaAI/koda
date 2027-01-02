@@ -10,7 +10,7 @@ import type { IntegrationAccountDeps as Deps } from './ports';
 import { changed, activity } from './activity';
 import { context, stored, revokeMcpToken } from './credentials';
 import { load, type Account } from './views';
-import { bounded } from './adoption';
+import { bounded } from './identify';
 
 export function setDefault(d: Deps, tx: WriteTx, id: string, accountId: string, actor: Principal) {
   const row = load(d.db, accountId, id);

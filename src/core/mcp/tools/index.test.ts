@@ -110,13 +110,13 @@ it('L15 §4.1 uses the live preview exactly once and denies replacement of an en
         { type: 'text', text: '{}' },
       ],
     });
-    await expect(tools.prepareAccountTools(peer, signal, account)).rejects.toMatchObject({
-      code: 'integrations.account_mismatch',
-    });
+    // An answer that says nothing is not the answer of somebody else. The tools are still there.
+    const silent = await tools.prepareAccountTools(peer, signal, account);
+    expect(silent).toMatchObject({ identity: undefined, tools: [{ name: 'self' }] });
     call.mockResolvedValueOnce({ content: [], isError: true, structuredContent: { user: 'one' } });
-    await expect(tools.prepareAccountTools(peer, signal, account)).rejects.toMatchObject({
-      code: 'integrations.account_mismatch',
-    });
+    expect((await tools.prepareAccountTools(peer, signal, account)).identity).toBeUndefined();
+    call.mockResolvedValueOnce({ content: [{ type: 'text', text: 'You are user one.' }] });
+    expect((await tools.prepareAccountTools(peer, signal, account)).identity).toBeUndefined();
     const [current] = tools.approved();
     expect(current).toMatchObject({
       server: { id, scope_kind: 'workspace' },

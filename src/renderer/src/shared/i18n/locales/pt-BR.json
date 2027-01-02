@@ -841,6 +841,7 @@
   "integrations": {
     "revoke_manually": "Revogue ou substitua a credencial nas configurações do provedor.",
     "account_exists": "Esta conta já estava conectada. A autorização foi atualizada.",
+    "connected_unchecked": "O acesso foi permitido, mas o Koda ainda não conseguiu verificar a conta. Use “Verificar conexão” no menu da conta.",
     "unverified_notice": "Este método de conexão ainda não foi verificado. Confira as orientações do provedor antes de continuar.",
     "postgres_tls_risk": "Esta opção pode expor credenciais e consultas do banco. Use apenas em uma rede confiável.",
     "host_token_risk": "O host pode receber uma cópia desta credencial. Se o host for comprometido, essa cópia poderá ser usada até que você troque ou revogue a credencial. O Koda não pode revogar um token de app OAuth do GitHub. Revogue o token nas configurações do GitHub.",
@@ -917,6 +918,45 @@
       "unsupported": {
         "uinput_missing": "Este sistema não tem /dev/uinput. Carregue antes o módulo uinput do kernel.",
         "uinput_no_access": "Sua conta não tem acesso a /dev/uinput. Configurações → Geral mostra a regra que dá esse acesso."
+      }
+    },
+    "mcp": {
+      "oauth_refused": {
+        "invalid_scope": "O app no provedor não pode pedir uma permissão de que o Koda precisa. Confira as permissões e tente de novo.",
+        "unauthorized_client": "O app no provedor não permite este tipo de acesso. Confira o tipo e as configurações dele.",
+        "invalid_client": "O provedor não aceitou o ID do cliente ou o segredo. Confira os dois no seu app no provedor e tente de novo.",
+        "invalid_redirect_uri": "O endereço de retorno não está registrado. Adicione os endereços do guia ao seu app no provedor e tente de novo.",
+        "consent_required": "Um administrador precisa permitir este app primeiro.",
+        "device_flow_disabled": "O app no provedor não permite entrar com um código. Ative o fluxo de dispositivo nas configurações dele.",
+        "server_error": "O provedor teve um problema durante o acesso. Tente de novo em instantes.",
+        "temporarily_unavailable": "O provedor teve um problema durante o acesso. Tente de novo em instantes."
+      },
+      "oauth_registration_failed": {
+        "server_error": "O provedor teve um problema durante o acesso. Tente de novo em instantes.",
+        "temporarily_unavailable": "O provedor teve um problema durante o acesso. Tente de novo em instantes.",
+        "timeout": "O provedor teve um problema durante o acesso. Tente de novo em instantes.",
+        "unreachable": "O provedor teve um problema durante o acesso. Tente de novo em instantes."
+      },
+      "oauth_exchange_failed": {
+        "invalid_client": "O provedor não aceitou o ID do cliente ou o segredo. Confira os dois no seu app no provedor e tente de novo.",
+        "invalid_grant": "O provedor não aceitou mais a aprovação. Inicie o acesso novamente.",
+        "invalid_redirect_uri": "O endereço de retorno não está registrado. Adicione os endereços do guia ao seu app no provedor e tente de novo.",
+        "unauthorized_client": "O app no provedor não permite este tipo de acesso. Confira o tipo e as configurações dele.",
+        "unreadable": "Você permitiu o acesso, mas o Koda não conseguiu ler a resposta do provedor. Tente de novo.",
+        "timeout": "Você permitiu o acesso, mas o provedor não respondeu depois disso. Tente de novo em instantes.",
+        "unreachable": "Você permitiu o acesso, mas o provedor não respondeu depois disso. Tente de novo em instantes.",
+        "server_error": "Você permitiu o acesso, mas o provedor não respondeu depois disso. Tente de novo em instantes.",
+        "temporarily_unavailable": "Você permitiu o acesso, mas o provedor não respondeu depois disso. Tente de novo em instantes."
+      }
+    },
+    "integrations": {
+      "connected_unchecked": {
+        "scope_missing": "O acesso foi permitido, mas o provedor recusou o primeiro pedido. Confira se a API está ativada e se todas as permissões foram concedidas. Depois use “Verificar conexão” no menu da conta.",
+        "timeout": "O acesso foi permitido, mas o provedor ainda não respondeu. O Koda tenta de novo sozinho.",
+        "unreachable": "O acesso foi permitido, mas o provedor ainda não respondeu. O Koda tenta de novo sozinho.",
+        "initialize_timeout": "O acesso foi permitido, mas o provedor ainda não respondeu. O Koda tenta de novo sozinho.",
+        "transport_unsupported": "O acesso foi permitido, mas o Koda ainda não é compatível com esta versão do servidor do provedor.",
+        "protocol_version_unsupported": "O acesso foi permitido, mas o Koda ainda não é compatível com esta versão do servidor do provedor."
       }
     }
   },

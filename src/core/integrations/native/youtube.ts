@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import { KodaError } from '../../kernel';
+import { invalid } from './auth';
 import { label, parse } from './validation';
 import { slug, operation } from './operation';
 import { post, type Client } from './request';
@@ -31,12 +32,16 @@ function list(type: string, params: Record<string, string>, pageToken?: string) 
     })
   );
 }
-export async function ownChannel(c: Client) {
+/** The channel of the account. A person who only watches has none, and `items` is then left out. */
+export async function findChannel(c: Client) {
   const data = parse(
-    z.object({ items: z.array(item).length(1) }),
+    z.object({ items: z.array(item).max(1).optional() }),
     (await c.json(base + 'channels?part=snippet&mine=true')).data,
   );
-  return data.items[0]!;
+  return data.items?.[0];
+}
+async function ownChannel(c: Client) {
+  return (await findChannel(c)) ?? invalid();
 }
 async function ownedVideo(c: Client, id: string) {
   if (c.key) throw new KodaError('integrations.scope_missing');

@@ -157,6 +157,7 @@ function ConnectionDialog({ integration, mode, hostFlowId, close }: Props) {
         done ? t('connect.successTitle', { name }) : t(`connect.titles.${mode.kind}`, { name })
       }
       size="md"
+      stay={!!flowId}
       closeLabel={t('common:actions.close')}
       footer={
         done ? (
