@@ -70,5 +70,6 @@ export function integrationViews(
   return result.data;
 }
 export { readClients } from './clients';
+export { suppliedSecret } from '@koda/contracts/integration-clients';
 export { READY_CONNECTORS } from './ready';
 export { reviewRegistration } from './registration';

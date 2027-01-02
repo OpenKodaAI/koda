@@ -8,6 +8,7 @@ import { endpoint, invalid, sameSite, type Discovery, type AuthorizationIO } fro
 import type { Flow } from './flow';
 import { register } from './protocol';
 import type { McpAuthorizationDeps } from './ports';
+import { suppliedSecrets } from './supplied-secret';
 
 const clientSchema = z.object({
   id: z.string(),
@@ -216,8 +217,16 @@ export function clients(deps: McpAuthorizationDeps) {
       ),
     );
   }
+  const supplied = suppliedSecrets(deps, {
+    ...{ find, hold, release },
+    save: (client) => save(client, KODA_OAUTH_REDIRECTS),
+  });
   return {
-    select,
+    async select(...input: Parameters<typeof select>) {
+      const [, d, , , , { bound, byo, clientId }] = input;
+      const own = bound && !byo && clientId ? await supplied(d, clientId) : undefined;
+      return own ?? select(...input);
+    },
     retain(id: string) {
       const client = find('id=?', id);
       if (!client) throw invalid();

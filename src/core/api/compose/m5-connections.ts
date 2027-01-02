@@ -12,6 +12,7 @@ import {
   createPostgres,
   READY_CONNECTORS,
   readClients,
+  suppliedSecret,
   type IntegrationHostLink,
 } from '../../integrations';
 import {
@@ -99,16 +100,18 @@ export function buildConnections(
   const wait = late<ReturnType<typeof createAccountWait>>('account-wait');
   const active = late<Bound>('mcp-runner');
   const cli = buildForgeCli(k, m3.procs);
+  const clients = readClients(join(k.config.dataDir, 'oauth-clients.json'), (error) =>
+    k.logger.warn('integrations.clients_ignored', { code: error.code }),
+  );
   const catalogue = createIntegrationCatalogue({
     delivery: 'm6',
     ready: READY_CONNECTORS,
-    clients: readClients(join(k.config.dataDir, 'oauth-clients.json'), (error) =>
-      k.logger.warn('integrations.clients_ignored', { code: error.code }),
-    ),
+    clients,
     cliAvailable: cli.cliAvailable,
   });
   const authorization = buildMcpAuth(k, {
     secrets,
+    suppliedSecret: (clientId) => suppliedSecret(clients, clientId),
     catalogue,
     launcher: launcher.get,
     accountDraft: (input, caller) => accounts.get().accountDraft(input, caller),

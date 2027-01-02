@@ -36,6 +36,8 @@ export interface McpAuthorizationDeps {
     caller: ConnectionCaller,
   ): Promise<McpAuthTarget>;
   testCimdUrl?: string | undefined;
+  /** The secret that came with the public id of an app of this build (L16 §5.3.1). */
+  suppliedSecret?(clientId: string): string | undefined;
 }
 export interface AdoptedGrant {
   grantId: string;

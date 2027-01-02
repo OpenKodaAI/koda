@@ -42,3 +42,8 @@ export function suppliedClient(clients: OAuthClients['clients'], integrationId: 
   const vendor = vendors.get(integrationId);
   return vendor && clients[vendor];
 }
+
+/** The secret that belongs to a supplied id, for the one vendor that gives a desktop app one. */
+export function suppliedSecret({ google }: OAuthClients['clients'], clientId: string) {
+  return google?.clientId === clientId ? google.clientSecret : undefined;
+}
