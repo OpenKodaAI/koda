@@ -226,6 +226,17 @@ export const call = (name: string, args: object = {}) => ({
   id: 2,
   params: { name, arguments: args },
 });
+/** An action that the person has to allow, with a sandbox or without one. */
+export const hire = (name: string) =>
+  call('agent_create', {
+    agents: [
+      {
+        name,
+        role: 'Writer',
+        instructions: 'You write short launch texts. Ask when the audience is not clear.',
+      },
+    ],
+  });
 
 export function config(out: unknown[]) {
   const msg = out

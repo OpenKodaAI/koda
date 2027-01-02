@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
 import * as z from 'zod';
-import { liveFixture, config, list, call } from '../../../../test/fixtures/m6-bridge';
+import { liveFixture, config, hire, list, call } from '../../../../test/fixtures/m6-bridge';
 
 const inspect = 'mcp__widget__inspect';
 const save = 'mcp__widget__save';
@@ -104,14 +104,14 @@ it('R5859 the form of an MCP server reaches the person when a CLI called the too
 });
 
 it('R5859 a form and an approval of two calls of a CLI wait side by side', async () => {
-  const { invoke, args, answer, run, form, fill, start, pending } = await booking();
+  const { invoke, args, answer, run, form, fill, pending } = await booking();
   const first = invoke(args, call('mcp__booking__ask'));
   await answer();
   const id = await form();
-  const second = invoke(args, call('shell', { command: 'printf beside', cwd: start.cwd }));
+  const second = invoke(args, hire('Lia'));
   await vi.waitFor(async () => expect(await pending()).toBeDefined(), { timeout: 5000 });
   await answer();
-  expect((await second).data).toContain('beside');
+  expect((await second).data).toContain('Lia');
   expect(await run()).toBe('waiting_input');
   await fill(id);
   expect((await first).data).toContain('Booking acknowledged');
@@ -123,12 +123,12 @@ it('R5851 a call that waits for the person holds no other call of the CLI back',
   const h = await f.rt.start(f.start);
   const args = config(f.peers[0].out);
   await f.rt.send(h, f.turn);
-  const shell = f.invoke(args, call('shell', { command: 'printf beside', cwd: f.start.cwd }));
+  const action = f.invoke(args, hire('Lia'));
   await vi.waitFor(async () => expect(await f.pending()).toBeDefined(), { timeout: 5000 });
   expect((await f.invoke(args, call('list_dir', { path: '.' }))).data).toContain('"result"');
   expect(await f.pending()).toBeDefined();
   await f.answer();
-  expect((await shell).data).toContain('beside');
+  expect((await action).data).toContain('Lia');
 });
 
 it('R5859 a question that came after an approval does not leave the run waiting', async () => {
@@ -138,14 +138,14 @@ it('R5859 a question that came after an approval does not leave the run waiting'
   await f.rt.send(h, f.turn);
   const { client, db } = f.t;
   const run = async () => (await client.runs.get({ id: f.turn.runId })).state;
-  const shell = f.invoke(args, call('shell', { command: 'printf beside', cwd: f.start.cwd }));
+  const action = f.invoke(args, hire('Lia'));
   await vi.waitFor(async () => expect(await f.pending()).toBeDefined(), { timeout: 5000 });
   const fields = [{ id: 'when', label: 'When?', kind: 'text' }];
   const question = f.invoke(args, call('ask_user', { title: 'Ferry', fields }));
   const open = db.prepare("select id from agent_inputs where state='pending'").pluck();
   await vi.waitFor(() => expect(open.get()).toBeTruthy(), { timeout: 5000 });
   await f.answer();
-  expect((await shell).data).toContain('beside');
+  expect((await action).data).toContain('Lia');
   expect(await run()).toBe('waiting_approval');
   await f.answerForm({ when: 'Noon' });
   expect((await question).data).toContain('Noon');

@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { call, config, liveFixture } from '../../../../test/fixtures/m6-bridge';
+import { call, config, hire, liveFixture } from '../../../../test/fixtures/m6-bridge';
 import { turn as modelTurn } from './m4-fixture';
 
 /** An agent on a CLI works with the team over the bridge, as an agent of Koda's own runtime does. */
@@ -12,16 +12,11 @@ async function codex() {
 }
 const names = (f: Awaited<ReturnType<typeof codex>>) =>
   f.t.db.prepare('select name from agents order by rowid').pluck().all();
-const lia = {
-  name: 'Lia',
-  role: 'Writer',
-  instructions: 'You write short launch texts. Ask when the audience is not clear.',
-};
 
 it('R5850 an agent on a CLI creates another agent after one yes of the person', async () => {
   const f = await codex();
   const before = names(f);
-  const action = f.invoke(f.args, call('agent_create', { agents: [lia] }));
+  const action = f.invoke(f.args, hire('Lia'));
   const approval = await f.answer();
   expect(approval).toMatchObject({ toolName: 'agent_create', kind: 'instructions.write' });
   const { data } = await action;
