@@ -30,6 +30,14 @@ export const controlFrame = cva(
 );
 
 /**
+ * A box that is the field itself, with a plain `Textarea` and its buttons inside (the composer, a
+ * comment). It answers the keyboard as a whole. White on white has no edge in the light theme, so
+ * there the shadow draws it.
+ */
+export const fieldBox =
+  'bg-surface transition-colors duration-(--duration-fast) focus-within:bg-raised light:focus-within:shadow-float';
+
+/**
  * One metric set for every control that looks like a button with a value in it. Heights come from
  * the control tokens (sm 28 · md 32 · lg 36); text stays 13px so a field never reads smaller than
  * its label. Icons: 14px at sm, 16px above.

@@ -45,29 +45,92 @@ it('L30 §5.12: has every file of the shell under a name that the Core and the r
   for (const name of files.keys()) if (name !== 'sw.js') expect(names, name).toContain(name);
 });
 
-it('L24 §5.12: has its icon as pictures, for the home screens that take no SVG', async () => {
-  const html = files.get('index.html') ?? '';
-  const { icons } = JSON.parse(files.get('manifest.webmanifest') ?? '{}') as {
-    icons: { src: string; sizes: string; type: string }[];
+interface Icon {
+  src: string;
+  sizes: string;
+  type: string;
+  purpose: string;
+}
+const iconsOf = () =>
+  (JSON.parse(files.get('manifest.webmanifest') ?? '{}') as { icons: Icon[] }).icons;
+/** The link of the page with this `rel`, as a browser reads it. */
+const linkOf = (rel: string) => {
+  const [link = ''] =
+    (files.get('index.html') ?? '').match(new RegExp(`<link rel="${rel}"[^>]*>`)) ?? [];
+  return (name: string) => new RegExp(`${name}="([^"]*)"`).exec(link)?.[1];
+};
+async function drawn(name: string) {
+  const image = sharp(Buffer.from(files.get(name.replace('./', '')) ?? '', 'latin1'));
+  const { format, width, height, hasAlpha } = await image.metadata();
+  const { data, info } = await image.raw().toBuffer({ resolveWithObject: true });
+  /** The colour at this part of the width and of the height. */
+  const at = (x: number, y: number) => {
+    const first = (Math.floor(y * height) * width + Math.floor(x * width)) * info.channels;
+    return [...data.subarray(first, first + 3)];
   };
-  const touch = /rel="apple-touch-icon" href="\.\/([^"]+)"/.exec(html)?.[1] ?? '';
-  const pictures = icons.filter(({ type }) => type === 'image/png');
-  expect(pictures.map(({ sizes }) => sizes)).toEqual(['192x192', '512x512']);
+  return { facts: [format, `${width}x${height}`, hasAlpha], width, at };
+}
+
+it('R5875: offers pictures that iOS and Android both take, each for one purpose', () => {
+  // Safari takes no icon at all from a list that has an SVG in it, and passes over every one that is
+  // also maskable. So the picture for every place comes first and has that purpose only.
+  expect(iconsOf().map(({ type, purpose, sizes }) => [type, purpose, sizes])).toEqual([
+    ['image/png', 'any', '192x192'],
+    ['image/png', 'any', '512x512'],
+    ['image/png', 'maskable', '192x192'],
+    ['image/png', 'maskable', '512x512'],
+  ]);
+  expect(linkOf('apple-touch-icon')('sizes')).toBe('180x180');
+  expect(files.get('index.html')).toContain(
+    '<meta name="apple-mobile-web-app-title" content="Koda" />',
+  );
+});
+
+it('R5875: gets its manifest also through a tunnel that asks for a sign-in', () => {
+  // Without this a browser asks for the manifest without the cookies of the person.
+  expect(linkOf('manifest')('crossorigin')).toBe('use-credentials');
+});
+
+it('L24 §5.12: each picture is the logo of Koda, opaque to its edge', async () => {
+  const touch = linkOf('apple-touch-icon');
   for (const [name, sizes] of [
-    [touch, '180x180'],
-    ...pictures.map((icon) => [icon.src.slice(2), icon.sizes] as const),
+    [touch('href') ?? '', touch('sizes')],
+    ...iconsOf().map((icon) => [icon.src, icon.sizes] as const),
   ] as const) {
-    const image = sharp(Buffer.from(files.get(name) ?? '', 'latin1'));
-    const { format, width, height, hasAlpha } = await image.metadata();
-    expect([format, `${width}x${height}`, hasAlpha]).toEqual(['png', sizes, false]);
-    // The eyes are light on a violet bot and the ground is dark, so it is the drawing and not an empty picture.
-    const { data, info } = await image.raw().toBuffer({ resolveWithObject: true });
-    const at = (x: number, y: number) =>
-      data[(Math.round(y * height) * width + Math.round(x * width)) * info.channels] ?? 0;
-    const [left, right] = [at(11.5 / 32, 13 / 32), at(20.5 / 32, 13 / 32)];
-    expect(Math.min(left, right)).toBeGreaterThan(200);
-    expect([at(0.5, 0.6) < 180, at(0.05, 0.5)]).toEqual([true, 22]);
+    const { facts, at } = await drawn(name);
+    expect(facts, name).toEqual(['png', sizes, false]);
+    // The ground of the logo, which the start of the app on Android has around it too.
+    for (const [x, y] of [
+      [0, 0],
+      [0.99, 0],
+      [0, 0.99],
+      [0.99, 0.99],
+    ] as const)
+      expect(at(x, y), name).toEqual([22, 22, 22]);
+    // Violet between two light eyes.
+    const [red = 0, green = 0, blue = 0] = at(0.5, 0.6);
+    expect([blue > red, red > green, green < 180], name).toEqual([true, true, true]);
+    for (const x of [0.38, 0.62]) expect(Math.min(...at(x, 0.42)), name).toBeGreaterThan(180);
   }
+  const manifest = JSON.parse(files.get('manifest.webmanifest') ?? '{}') as Record<string, unknown>;
+  expect(manifest['background_color']).toBe('#161616');
+});
+
+it('R5876: a launcher cuts nothing off the bot, whatever its shape', async () => {
+  const reach = async (purpose: string) => {
+    const icon = iconsOf().find((one) => one.purpose === purpose && one.sizes === '512x512');
+    const { at } = await drawn(icon?.src ?? '');
+    let far = 0;
+    for (let x = 0; x < 1; x += 1 / 256)
+      for (let y = 0; y < 1; y += 1 / 256)
+        if (Math.max(...at(x, y)) > 40) far = Math.max(far, Math.hypot(x - 0.5, y - 0.5));
+    return far;
+  };
+  const [any, maskable] = [await reach('any'), await reach('maskable')];
+  // The safe zone is a circle with 0.4 of the width as its radius, and launchers add a border to it.
+  expect(maskable).toBeLessThan(0.33);
+  expect(maskable).toBeGreaterThan(0.28);
+  expect(any).toBeGreaterThan(maskable);
 });
 
 it('L24 §5.12: has the frame page as it is written, with no address and nothing of the build', () => {

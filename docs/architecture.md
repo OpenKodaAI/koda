@@ -8,7 +8,7 @@
 | Core     | `src/core`                   | All data and work, in an Electron `utilityProcess` (`out/main/core.js`) or headless under Node (`out/main/core-cli.js`).       |
 | PTY host | `src/core/host/pty-entry.ts` | Holds the terminals, so their output is never parsed in the Core.                                                              |
 | Driver   | `src/driver`                 | Types and clicks for an agent that may use the screen. It ends with its pipe.                                                  |
-| Preload  | `src/preload`                | Exposes the platform, a Core port request, quit and the pending-answer flush callback on `window.koda`.                        |
+| Preload  | `src/preload`                | Exposes the platform, a Core port request, quit, the look of the window and the answer flush: `window.koda`.                   |
 | Renderer | `src/renderer`               | The whole UI. Also runs as a plain web app (`pnpm dev:web`) on mock data.                                                      |
 
 The renderer never touches Node APIs. It reaches the Core over a `MessagePort` that main hands it

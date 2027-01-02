@@ -11,6 +11,11 @@ import { useField } from './Field';
 import { controlFrame } from './Input';
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  /**
+   * `filled` (default): a box of its own. `plain`: only the text, for a box that is the field
+   * already (the composer, a comment). That box shows the focus.
+   */
+  variant?: 'filled' | 'plain';
   /** Grow with the content between `minRows` and `maxRows`. On by default. */
   autoGrow?: boolean;
   /** Height floor in rows (default 3). */
@@ -21,8 +26,14 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   ref?: Ref<HTMLTextAreaElement>;
 }
 
+const variants = {
+  filled: 'rounded-md px-3 py-2 text-sm',
+  plain: 'w-full bg-transparent text-sm text-fg outline-none',
+} as const;
+
 /** Multi-line text input that can grow with its content. */
 export function Textarea({
+  variant = 'filled',
   autoGrow = true,
   minRows = 3,
   maxRows = autoGrow ? 12 : undefined,
@@ -76,8 +87,9 @@ export function Textarea({
         resize();
       }}
       className={cn(
-        controlFrame({ invalid: isInvalid, focus: 'self' }),
-        'block rounded-md px-3 py-2 text-sm placeholder:text-fg-muted disabled:pointer-events-none disabled:opacity-40',
+        variant === 'filled' && controlFrame({ invalid: isInvalid, focus: 'self' }),
+        variants[variant],
+        'block placeholder:text-fg-muted disabled:pointer-events-none disabled:opacity-40',
         autoGrow ? 'resize-none' : 'resize-y',
         className,
       )}

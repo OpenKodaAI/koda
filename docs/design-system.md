@@ -36,7 +36,7 @@ design system.
 
 | Utility suffix                                  | Role                                                                     |
 | ----------------------------------------------- | ------------------------------------------------------------------------ |
-| `frame`                                         | window around the page; `ambient` puts a still violet light on it        |
+| `frame`                                         | window around the page, without decoration; see [the frame](#the-frame)  |
 | `canvas`                                        | page background                                                          |
 | `control` / `-hover` / `-press`                 | what can be pressed or typed in, and a thing on the page                 |
 | `thumb`                                         | the chosen part of a segmented control or of the navigation              |
@@ -61,6 +61,19 @@ every token colour keeps 4.5:1 on the row and on the changed-word highlight stac
 replaced with its darker `#4b535d` (Shiki `colorReplacements`).
 
 `fg-faint` is for chevrons, line numbers and disabled text only — in a filled field it does not pass AA.
+
+### The frame
+
+On macOS and on Windows 11 from 22H2 the system draws a soft blur of what is behind the window, and
+the frame lets it through (ADR 0211). Everywhere else, and for a person who asks the system for less
+transparency or more contrast or turns "Translucent frame" off, it is the solid `frame`.
+
+- `<html data-frame="translucent|solid">` says which. The variant `translucent:` is for the rare style
+  that needs to know, and is never true where the frame is solid.
+- Put `on-frame` on what lies straight on the frame: the bar, the sidebar, the strip. Inside it `fg-secondary`, `fg-muted`, `fg-faint` and the words in state colours are a
+  little stronger while the frame is translucent, so that they pass AA over every desktop. An `Avatar`
+  has the solid frame as its ground there, because its letters have a colour of their own.
+- The page, the side panel, the first use, menus and dialogs stay opaque and need nothing.
 
 Per-agent and categorical colors are **hues**, not tokens: build them with
 `oklch(L C <hue>)` via helpers in `design-system/mascots/color.ts` and `tokens/index.ts`
@@ -111,7 +124,9 @@ than 44 px, and the variants `touch:` and `phone:` only for what no token covers
 there; hide the words around it with `touch:hidden` too.
 
 All of them are capsules. A text field is a line on the page that lights up from the left with the
-keyboard; search is a filled capsule; a `Textarea` is a filled box.
+keyboard; search is a filled capsule; a `Textarea` is a filled box. Where the box around the text is
+the field (the composer of a chat, a comment, the instructions of an automation), the `Textarea` is
+`plain` and the box has `fieldBox`: one box answers the pointer and the keyboard, never two (R5870).
 
 - Fields: label above in `text-xs text-fg-muted`, 6px to the control, hint or error
   6px below in `text-xs`. Placeholders are always `text-fg-muted`.
@@ -165,7 +180,7 @@ translated strings for `label`, `closeLabel`, `clearLabel`, `removeLabel`…
 **Inputs** — controlled with `value` + `onValueChange` unless noted.
 
 - `Input` — native input props plus `size` (`sm | md | lg`; `lg` is for the one question of a page), `variant` (`line` default, `pill` for search and toolbars), `leading`, `trailing`, `invalid`, `containerClassName`. Give it a label (`Field`) or `aria-label`. Number fields are `type="number"` with the unit in `trailing`. `controlFrame` / `controlSize` give the same metrics to custom fields.
-- `Textarea` (`autoGrow` default **on**, `minRows` 3, `maxRows` 12, `invalid`), `SearchInput` (`value`, `onValueChange`, `clearLabel`, `kbd`; Esc clears).
+- `Textarea` (`variant` `filled | plain`, `autoGrow` default **on**, `minRows` 3, `maxRows` 12, `invalid`), `SearchInput` (`value`, `onValueChange`, `clearLabel`, `kbd`; Esc clears).
 - `Select` and `Combobox` — `options: { value, label, description?, icon?, triggerIcon?, disabled? }[]`, `placeholder`, `size`, `invalid`, `variant` (`fill` default; `plain` is the value and its chevrons without a fill, for the right end of a `ControlRow`); Combobox adds `searchPlaceholder`, `emptyText`. Option icons sit centred against the label and description. `triggerIcon` is what the closed control shows instead of `icon` when the list's visual would not fit the control height (agent pickers: `md` avatar in the list, `sm` in the trigger).
 - `Checkbox` and `Switch` — Radix props (`checked`, `onCheckedChange`) plus `label`, `description` (Checkbox) / `size` `sm | md` (Switch). On and checked are the neutral accent, off is the grey `track`.
 - `RadioGroup` (`options`, `variant` `default | card`, `orientation`), `SegmentedControl` (`options` — each may be `disabled` with a `disabledHint` such as "Coming soon", shown as a tooltip and read with the option —, `size` `sm | md | lg`, `fullWidth`), `Slider` (`min`, `max`, `step`, `marks`, `getValueText`, `onValueCommit`).

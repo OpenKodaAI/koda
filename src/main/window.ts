@@ -4,9 +4,9 @@ import type { FrameAccess } from './frame-access';
 import { openWindowLink } from './external-links';
 import { hardenNavigation, isolatedPreferences } from './hardening';
 import { APP_ORIGIN } from './protocol';
+import { frameOptions, keepFrame } from './window-frame';
 
 let initial = true;
-const isMac = process.platform === 'darwin';
 
 /** Creates the main window: sandboxed renderer, no navigation away, external links in the OS. */
 export function createMainWindow(
@@ -14,23 +14,24 @@ export function createMainWindow(
   route?: string,
   frames?: FrameAccess,
 ): BrowserWindow {
+  const frame = frameOptions();
   const window = new BrowserWindow({
+    ...frame,
     width: 1440,
     height: 900,
     minWidth: 960,
     minHeight: 600,
+    // Shown with its first frame, so nobody sees the material or a colour alone.
     show: false,
-    backgroundColor: '#0f0f14',
-    // The renderer draws its own title bar; the OS only contributes window controls.
-    titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
     trafficLightPosition: { x: 18, y: 16 },
-    titleBarOverlay: isMac ? false : { color: '#00000000', symbolColor: '#b4b4b8', height: 44 },
     webPreferences: {
+      ...frame.webPreferences,
       preload: join(import.meta.dirname, '../preload/index.cjs'),
       ...isolatedPreferences(),
     },
   });
 
+  keepFrame(window);
   window.once('ready-to-show', () => window.show());
 
   window.webContents.setWindowOpenHandler(({ url }) =>

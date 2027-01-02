@@ -6,7 +6,7 @@ export const BOOT_KEY = 'koda.boot';
 
 export type BootValues = Pick<
   AppPreferences,
-  'theme' | 'locale' | 'density' | 'fontSize' | 'reduceMotion'
+  'theme' | 'locale' | 'density' | 'fontSize' | 'reduceMotion' | 'translucentFrame'
 >;
 
 function storage(): Storage | undefined {
@@ -37,12 +37,13 @@ export function readBoot(): Partial<BootValues> {
     density: oneOf(value['density'], ['compact', 'comfortable'] as const),
     fontSize: num(value['fontSize']),
     reduceMotion: bool(value['reduceMotion']),
+    translucentFrame: bool(value['translucentFrame']),
   });
 }
 
 let last = '';
 
-/** Rewrites `koda.boot` when one of its five values changed. */
+/** Rewrites `koda.boot` when one of its six values changed. */
 export function writeBoot(values: BootValues): void {
   const next = JSON.stringify({
     theme: values.theme,
@@ -50,6 +51,7 @@ export function writeBoot(values: BootValues): void {
     density: values.density,
     fontSize: values.fontSize,
     reduceMotion: values.reduceMotion,
+    translucentFrame: values.translucentFrame,
     v: 1,
   });
   if (next === last) return;

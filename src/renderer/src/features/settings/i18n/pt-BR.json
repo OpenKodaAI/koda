@@ -401,6 +401,10 @@
     "theme": {
       "label": "Tema"
     },
+    "translucentFrame": {
+      "label": "Moldura translúcida",
+      "description": "A barra lateral e a borda da janela mostram, com suavidade, o que está atrás delas."
+    },
     "activityDetail": {
       "label": "Atividade do agente",
       "description": "Quanto dos passos do agente o chat mostra."

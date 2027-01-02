@@ -9,6 +9,7 @@ import { QUIT_BUTTONS, type QuitAnswer } from './quit-gate';
 import type { MainStringKey, MainStrings } from './strings';
 import { writeRestoreRequest } from './restore-request';
 import { failedChoices, type FailedChoice } from './supervisor-ports';
+import { frameColor } from './window-frame';
 
 const FAILED_LABELS: Record<FailedChoice, MainStringKey> = {
   restart: 'shell.coreFailed.restart',
@@ -68,6 +69,7 @@ export function supervisorUi(
         maximizable: false,
         frame: false,
         show: true,
+        backgroundColor: frameColor(),
         webPreferences: isolatedPreferences(),
       });
       updating.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -77,8 +79,9 @@ export function supervisorUi(
       const html =
         `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" ` +
         `content="default-src 'none'; style-src 'unsafe-inline'">` +
-        `<body style="margin:0;display:grid;place-items:center;height:100vh;font:14px system-ui;` +
-        `background:#0f0f14;color:#e4e4e7">${text}</body>`;
+        `<html style="color-scheme:light dark"><body style="margin:0;display:grid;` +
+        `place-items:center;height:100vh;font:14px system-ui;background:${frameColor()};` +
+        `color:CanvasText">${text}</body></html>`;
       void updating.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
     },
     failed(error: KodaErrorData | undefined): void {

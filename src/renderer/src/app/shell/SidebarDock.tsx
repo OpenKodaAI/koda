@@ -21,7 +21,7 @@ export function SidebarDock() {
 
   return (
     <motion.div
-      className="relative h-full shrink-0"
+      className="relative h-full shrink-0 on-frame"
       initial={false}
       animate={{ width: collapsed ? RAIL_WIDTH : width }}
       transition={reduced || resizing ? { duration: 0 } : spring.page}

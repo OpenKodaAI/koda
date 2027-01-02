@@ -24,6 +24,15 @@ export function AppearanceSection() {
     <>
       <SettingGroup id="theme">
         <SettingRow bare id="theme" below={<ThemeCards />} />
+        <SettingRow id="translucentFrame">
+          <SettingSwitch
+            rowId="translucentFrame"
+            checked={prefs.translucentFrame}
+            onCheckedChange={(translucentFrame) =>
+              save.preferences('translucentFrame', { translucentFrame })
+            }
+          />
+        </SettingRow>
       </SettingGroup>
 
       <SettingGroup id="layout">

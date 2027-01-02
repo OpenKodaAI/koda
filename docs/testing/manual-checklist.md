@@ -133,6 +133,30 @@ xdg-desktop-portal` and with a changed scale. The next start works.
   again and start. `libinput list-devices` shows "Koda virtual input" only during the session. Repeat
   the steps for the stop and for the input, with the layout of the first and of the second place.
 
+## The frame of the window
+
+These steps are for ADR 0211. No test sees what the system draws behind a window. Do each step in the
+dark and in the light theme of Koda, and once with the theme of the system set to the other one.
+
+- **macOS, look.** Put the window over a white page, a black terminal and a colourful picture. The bar,
+  the sidebar and the strip take a soft colour from what is behind, every word is easy to read, and the
+  page stays opaque. Move the window: the colour follows. There is no violet light.
+- **macOS, window.** The corners are round and the window has its shadow. At the start, at a reload and
+  while you resize it fast nothing flashes white, black or see-through. Full screen, a second space and
+  Stage Manager look right. Click another app: the frame becomes quiet and still readable.
+- **macOS, less.** Turn "Reduce transparency" on while Koda runs: the frame is solid at once. Turn it
+  off: the blur is back. Repeat with "Increase contrast".
+- **Windows 11, look.** The same look over a white, a black and a colourful window. Maximise, restore,
+  snap to a half, drag to a screen with another scale: no black or white edge, no frame of the system,
+  and the three buttons stay visible and answer in both themes.
+- **Windows 11, less.** Turn "Transparency effects" off and on while Koda runs, use the battery saver, and
+  turn a contrast theme on. The frame is solid and readable in each.
+- **Windows 10, Linux.** The frame is solid, and the appearance settings do not offer "Translucent frame".
+- **The setting.** Turn "Translucent frame" off and on. It changes at once, without a flash, and stays
+  after a restart.
+- **Other windows.** The note of a data update has the theme of the system. The sign and the panel of
+  desktop use look as before.
+
 ## Phones and hosts
 
 These steps extend M13, M14, M15, M23 and M24. The spikes on [ssh2](../research/spikes/ssh2.md), the
@@ -156,6 +180,12 @@ and [hosts in a container](../research/spikes/container-host.md) say what the ho
 - **M13, phone.** Install the PWA on iOS and on Android, close it and open it again without a network.
   It shows its last state and says that the desktop is away. Receive a push while it is closed, on
   iOS with the installed app. Turn the biometric check on, lock the phone and open the app.
+- **M13, home screen.** Remove an older Koda from the home screen first, because a phone keeps the icon
+  that it was added with. Add Koda on an iPhone with Safari and on an Android phone with Chrome, from the
+  address of the code, once directly and once over a relay, and once right after the page opened. Each
+  shows the logo, the violet bot on a dark ground, with the name "Koda", and no letter, no picture of the
+  page and no white edge. On Android try a round and a square shape of the icons: the bot is whole. On iOS
+  look at the dark and the tinted icons too.
 - **M13, hand.** On an iPhone with the installed app and on an Android phone, open a conversation and press
   the field: the keyboard comes up under the composer, the bar stays on top, and the page does not zoom.
   Open More, pull the sheet down, rotate the phone. Nothing lies under the line at the foot or under

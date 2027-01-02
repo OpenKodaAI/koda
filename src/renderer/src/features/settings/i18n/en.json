@@ -401,6 +401,10 @@
     "theme": {
       "label": "Theme"
     },
+    "translucentFrame": {
+      "label": "Translucent frame",
+      "description": "The sidebar and the edge of the window softly show what is behind them."
+    },
     "activityDetail": {
       "label": "Agent activity",
       "description": "How much of an agent’s steps the chat shows."

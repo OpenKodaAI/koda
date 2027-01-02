@@ -5,7 +5,16 @@ import { useCommand, useQuery } from '@/services';
 import { lastValue, pullInput } from '@/services/code';
 import { CommandError } from '../shared/CommandError';
 import { CodeQueryState } from '../shared/CodeQueryState';
-import { Avatar, Button, Checkbox, SplitButton, Textarea, toast } from '@/design-system/primitives';
+import {
+  Avatar,
+  Button,
+  Checkbox,
+  fieldBox,
+  SplitButton,
+  Textarea,
+  toast,
+} from '@/design-system/primitives';
+import { cn } from '@/shared/lib/cn';
 import { NEW_REVIEW, prKey, useReviewStore, type ReviewAction } from '../store/review-store';
 
 export interface CommentBoxProps {
@@ -77,7 +86,7 @@ export function CommentBox({ repoId, number, userName, disabled, headSha }: Comm
   return (
     <div className="flex gap-3">
       <Avatar name={userName || ' '} size="lg" className="mt-1" />
-      <div className="flex min-w-0 flex-1 flex-col gap-2 rounded-lg bg-surface p-3">
+      <div className={cn('flex min-w-0 flex-1 flex-col gap-2 rounded-lg p-3', fieldBox)}>
         <CodeQueryState query={notes} />
         {all.length > 0 && (
           <fieldset disabled={busy || notes.refetching || !!notes.error} className="space-y-2">
@@ -115,6 +124,7 @@ export function CommentBox({ repoId, number, userName, disabled, headSha }: Comm
           </p>
         )}
         <Textarea
+          variant="plain"
           autoGrow
           minRows={3}
           maxRows={12}

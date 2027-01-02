@@ -128,6 +128,38 @@ test.describe('a chat and its records', () => {
     ).toBeChecked();
   });
 
+  for (const theme of ['dark', 'light']) {
+    test(`R5870: the field of the composer stays one box under the pointer (${theme})`, async ({
+      page,
+    }) => {
+      const fields = [
+        ['/chat/dm-nova', () => page.getByRole('main').locator('textarea').last()],
+        ['/tasks/task-1', () => page.getByRole('combobox', { name: /Comment or tell/ })],
+        ['/automations/auto-1', () => page.getByRole('combobox', { name: 'Instructions' })],
+      ] as const;
+      for (const [path, find] of fields) {
+        await page.goto(`/?theme=${theme}#${path}`);
+        const field = find();
+        const painted = () =>
+          field.evaluate((element) => {
+            const style = getComputedStyle(element);
+            return [
+              style.backgroundColor,
+              style.borderTopWidth,
+              style.boxShadow,
+              style.outlineStyle,
+            ];
+          });
+        const nothing = ['rgba(0, 0, 0, 0)', '0px', 'none', 'none'];
+        await expect(field).toBeVisible();
+        await field.hover();
+        await expect.poll(painted, `${path} under the pointer`).toEqual(nothing);
+        await field.focus();
+        await expect.poll(painted, `${path} with the keyboard`).toEqual(nothing);
+      }
+    });
+  }
+
   test('R5580: opens a file that an agent shows', async ({ page }) => {
     await page.goto('/#/chat/dm-sage');
     await page

@@ -25,7 +25,7 @@ export function TitleBar() {
   const { canBack, canForward, back, forward } = useHistoryNav();
 
   return (
-    <header className="flex h-titlebar shrink-0 items-center select-none drag-region">
+    <header className="flex h-titlebar shrink-0 items-center on-frame select-none drag-region">
       <motion.div
         className="flex h-full shrink-0 items-center"
         initial={false}
