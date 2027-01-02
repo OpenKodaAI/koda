@@ -13,3 +13,10 @@ Public documentation reviewed 2026-12-16 for L16.
 **Published example, 2026-12-29.** The documentation shows code and no value. Vercel has no vector and polls (R4111). See the [M7 check](verification.md#event-signatures-and-bridges-2026-12-29).
 
 **Unverified.** No authenticated session or webhook delivery was used. MCP token reuse at REST, loopback acceptance, event history retention, polling completeness, rate limits, vendor signature vector and receiver count remain open.
+
+## Sign-in review, 2027-01-02
+
+**Admission.** The metadata lists a registration endpoint. The
+[documentation](https://vercel.com/docs/agent-resources/vercel-mcp) limits the server to clients with a
+published document and to reviewed ones. So Koda closes the browser sign-in until it has a document, and
+offers the token.

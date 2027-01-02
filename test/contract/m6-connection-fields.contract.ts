@@ -67,44 +67,53 @@ for (const leg of LEGS)
             ['email', true],
           ],
         ]);
-        expect(await fields('gmail', 'byo-oauth')).toEqual([[['clientId', false]]]);
-        expect(await fields('intercom', 'byo-oauth')).toEqual([
-          [
-            ['clientId', false],
-            ['clientSecret', true],
-          ],
-        ]);
+        expect(await fields('dropbox', 'byo-oauth')).toEqual([[['clientId', false]]]);
+        for (const id of ['gmail', 'pagerduty'])
+          expect(await fields(id, 'byo-oauth')).toEqual([
+            [
+              ['clientId', false],
+              ['clientSecret', true],
+            ],
+          ]);
+        const own = (await api.connectMethods({ id: 'dropbox', mode })).find(({ setup }) => setup);
+        expect(own?.setup?.map(({ text }) => text.key)).toEqual(
+          ['create', 'permissions', 'redirects', 'copy'].map(
+            (s) => 'integrations.setup.dropbox.' + s,
+          ),
+        );
         expect(await api.connectMethods({ id: 'zoom', mode })).toContainEqual(
           expect.objectContaining({
             type: 'oauth-pkce',
             available: false,
-            reason: { key: 'integrations.registration_missing' },
+            reason: { key: 'integrations.registration_missing', params: { name: 'Zoom' } },
           }),
         );
         expect(await api.connectMethods({ id: 'trello', mode })).toMatchObject([
-          { type: 'authorize-token', available: false },
+          { type: 'oauth-mcp', available: true },
           { type: 'authorize-token', available: true },
         ]);
         const id = 'intercom';
-        expect((await api.get({ id })).regions?.map((r) => r.id)).toEqual(['us', 'eu', 'au']);
-        for (const region of ['eu', 'au']) {
-          const { value } = await api.startConnect({
-            id,
-            mode,
-            method: 'oauth-mcp',
-            input: { region },
-          });
-          const states = [];
-          for await (const frame of await api.connectFlow(value))
-            if (frame.type === 'items') states.push(...frame.items);
-          expect(states).toContainEqual(
-            expect.objectContaining({
-              state: 'failed',
-              error: expect.objectContaining({ code: 'integrations.method_unavailable' }),
-            }),
-          );
-          expect(states.map((e) => e.state)).not.toContain('opening-browser');
-        }
+        expect((await api.get({ id })).regions).toMatchObject([
+          { id: 'us' },
+          { id: 'eu' },
+          { id: 'au', mcp: false },
+        ]);
+        const { value } = await api.startConnect({
+          id,
+          mode,
+          method: 'oauth-mcp',
+          input: { region: 'au' },
+        });
+        const states = [];
+        for await (const frame of await api.connectFlow(value))
+          if (frame.type === 'items') states.push(...frame.items);
+        expect(states).toContainEqual(
+          expect.objectContaining({
+            state: 'failed',
+            error: expect.objectContaining({ code: 'integrations.method_unavailable' }),
+          }),
+        );
+        expect(states.map((e) => e.state)).not.toContain('opening-browser');
       } finally {
         await backend.close();
       }

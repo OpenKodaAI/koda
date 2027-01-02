@@ -9,3 +9,8 @@ Public documentation reviewed 2026-12-16 for L16.
 **Host access (L16 §5.11).** Keep OAuth host revocation manual until concurrent grants and revocation of only the rotated host family via its original token are proven. Rotate copied keys at the issuer.
 
 **Unverified.** No authenticated session or webhook delivery was used. No database or function was modified. Read-only coverage, dynamic signing, replay protection, retries, retention, rate limits and per-table receiver capacity remain open.
+
+## Sign-in review, 2027-01-02
+
+**Registration.** The issuer registers a client only with a secret. Koda keeps it in the vault, so the
+browser sign-in needs nothing from the person.

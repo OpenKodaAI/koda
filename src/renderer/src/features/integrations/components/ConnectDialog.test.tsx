@@ -170,7 +170,7 @@ it('L16 AC 14: a reviewed fallback is selected and the user can still choose ano
   render(<ConnectDialog />);
   const token = screen.getByRole<HTMLInputElement>('radio', { name: 'API token' });
   expect(token.checked).toBe(true);
-  await user.click(screen.getByRole('radio', { name: 'Device code' }));
+  await user.click(screen.getByRole('radio', { name: 'Browser sign-in with a code' }));
   expect(token.checked).toBe(false);
 });
 

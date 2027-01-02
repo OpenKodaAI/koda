@@ -17,6 +17,7 @@ interface AuthDeps {
   launcher(): Pick<LaunchManager, 'oauthServer' | 'confirmOAuthOrigin'>;
   catalogue: IntegrationCataloguePort;
   signIn?: McpAuthorizationDeps['signIn'];
+  suppliedSecret?: McpAuthorizationDeps['suppliedSecret'];
   accountDraft: NonNullable<McpAuthorizationDeps['accountDraft']>;
 }
 
@@ -103,6 +104,7 @@ export function buildMcpAuth(k: AuthKernel, deps: AuthDeps) {
       return fixture.openExternal(url, 'server');
     },
     ...(deps.signIn ? { signIn: deps.signIn } : {}),
+    ...(deps.suppliedSecret ? { suppliedSecret: deps.suppliedSecret } : {}),
     ...authority(k, deps),
   });
   return {

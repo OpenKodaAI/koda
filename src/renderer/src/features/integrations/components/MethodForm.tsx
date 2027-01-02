@@ -11,7 +11,7 @@ import { KODA_TARGET } from '@/services/target';
 import { Button, ComingSoon, Skeleton } from '@/design-system/primitives';
 import { supported } from '../lib/connection';
 import { initialPostgres, postgresOptions, type PostgresDraft } from '../lib/postgres';
-import { GithubNotice } from './GithubNotice';
+import { ClosedMethods } from './ClosedMethods';
 import { ConnectionFields } from './ConnectionFields';
 import { ConnectScopesStep } from './ConnectScopesStep';
 import { MethodOption } from './MethodOption';
@@ -31,13 +31,13 @@ function serves(capabilities: Capabilities, ...paths: string[]) {
 
 function available(
   method: ConnectMethod,
-  id: string,
+  { id, regions }: CatalogueItem,
   target: AccountView | undefined,
   capabilities: Capabilities,
 ) {
+  const site = regions?.find((region) => region.id === target?.region);
   if (!supported(method, id)) return false;
-  if (id === 'intercom' && method.type === 'oauth-mcp' && target?.region && target.region !== 'us')
-    return false;
+  if (method.type === 'oauth-mcp' && site?.mcp === false) return false;
   return (
     !method.fields?.some((field) => field.secret) ||
     serves(capabilities, 'secrets.createForm', 'secrets.submitRequested', 'secrets.cancelRequested')
@@ -93,7 +93,7 @@ function MethodList({ capabilities, ...props }: TargetProps & { capabilities: Ca
     return <ComingSoon errorKey={error?.code} onRetry={refetch} />;
   const methods = data.map((option) => ({
     option,
-    enabled: available(option, integration.id, target, capabilities),
+    enabled: available(option, integration, target, capabilities),
   }));
   // A changed catalogue can bind the same radio index to a different set of credentials.
   return <ConnectionForm {...props} methods={methods} key={JSON.stringify(methods)} />;
@@ -109,8 +109,9 @@ function ConnectionForm({ integration, mode, start, pending, methods, target }: 
   const [draft, setDraft] = useState(() =>
     integration.id === 'postgres' ? initialPostgres(target?.postgres?.timeoutSeconds) : undefined,
   );
-  const { selection, method } = selectedMethod(methods, target, choice);
-  const single = methods.length === 1 && method && !method.reason;
+  const { open, closed } = sortMethods(methods);
+  const selection = open.includes(choice ?? -1) ? choice : defaultMethod(methods, target);
+  const method = selection === undefined ? undefined : methods[selection]?.option;
   const ready = method && !pending && (!draft || postgresOptions(draft));
   function clearConsent() {
     if (draft?.confirmed) setDraft({ ...draft, confirmed: false });
@@ -134,34 +135,36 @@ function ConnectionForm({ integration, mode, start, pending, methods, target }: 
           {t('core.failed')}
         </p>
       ) : null}
-      {integration.id === 'github' ? <GithubNotice /> : null}
       <ConnectScopesStep integration={integration} account={target} />
       <fieldset className="flex min-w-0 flex-col gap-2" disabled={pending}>
         {/* One way in that works needs no choice. */}
-        <legend className={single ? 'sr-only' : 'mb-2 text-sm text-fg-muted'}>
+        <legend className={open.length > 1 ? 'mb-2 text-sm text-fg-muted' : 'sr-only'}>
           {t('core.method')}
         </legend>
-        {single
-          ? null
-          : methods.map(({ option, enabled }, index) => (
-              <MethodOption
-                key={index}
-                option={option}
-                index={index}
-                enabled={enabled}
-                checked={method === option}
-                onSelect={() => {
-                  setChoice(index);
-                  clearConsent();
-                }}
-              />
-            ))}
+        {open.length > 1
+          ? open.map((index) => {
+              const option = methods[index]?.option;
+              return option ? (
+                <MethodOption
+                  key={index}
+                  option={option}
+                  index={index}
+                  checked={selection === index}
+                  onSelect={() => {
+                    setChoice(index);
+                    clearConsent();
+                  }}
+                />
+              ) : null;
+            })
+          : null}
         {method ? (
           <ConnectionFields
             key={selection}
             integration={integration}
             method={method}
             previous={target}
+            optional={methods.some(({ option, enabled }) => enabled && hasApp(option))}
           />
         ) : null}
         {method && draft ? <PostgresFields draft={draft} onChange={setDraft} /> : null}
@@ -171,21 +174,44 @@ function ConnectionForm({ integration, mode, start, pending, methods, target }: 
           ? t('attention.reconnect')
           : t('connect.continueWith', { name: integration.name })}
       </Button>
+      <ClosedMethods methods={closed} />
     </form>
   );
 }
 
-function selectedMethod(methods: FormProps['methods'], target?: AccountView, choice?: number) {
-  const selection = choice ?? defaultMethod(methods, target);
-  const selected = methods[selection];
-  return { selection, method: selected?.enabled ? selected.option : undefined };
+/** A way in that goes through an app that the person creates at the vendor. */
+function needsApp({ type, setup }: ConnectMethod) {
+  return type === 'byo-oauth' || !!setup?.length;
+}
+
+/** A browser sign-in that the vendor takes from Koda itself. */
+function hasApp({ type }: ConnectMethod) {
+  return type === 'oauth-mcp' || type === 'oauth-pkce';
+}
+
+/** What a person can choose, and what they cannot with the reason. */
+function sortMethods(methods: FormProps['methods']) {
+  const open = methods.flatMap(({ enabled }, index) => (enabled ? [index] : []));
+  const own = open.some((index) => {
+    const option = methods[index]?.option;
+    return option && needsApp(option);
+  });
+  // The steps to an app of one's own already say that Koda has none.
+  const closed = methods.filter(
+    ({ option, enabled }) =>
+      !enabled && !(own && option.reason?.key === 'integrations.registration_missing'),
+  );
+  return { open, closed: closed.map(({ option }) => option) };
 }
 
 function defaultMethod(methods: FormProps['methods'], target?: AccountView) {
-  const previous = methods.findIndex(
-    ({ option, enabled }) => enabled && option.type === target?.method,
+  const find = (test: (option: ConnectMethod) => boolean) => {
+    const index = methods.findIndex(({ option, enabled }) => enabled && test(option));
+    return index < 0 ? undefined : index;
+  };
+  return (
+    find(({ type }) => type === target?.method) ??
+    find(({ preferred }) => !!preferred) ??
+    find(() => true)
   );
-  if (previous >= 0) return previous;
-  const preferred = methods.findIndex(({ option, enabled }) => enabled && option.preferred);
-  return preferred >= 0 ? preferred : methods.findIndex(({ enabled }) => enabled);
 }

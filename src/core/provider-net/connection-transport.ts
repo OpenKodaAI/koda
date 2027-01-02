@@ -40,4 +40,6 @@ export type OAuthListener = (input: {
   state: string;
   ephemeral: boolean;
   signal: AbortSignal;
+  /** The name in the redirect, for a vendor that refuses `127.0.0.1`. The socket stays on that address. */
+  host?: 'localhost' | undefined;
 }) => Promise<OAuthCallback>;

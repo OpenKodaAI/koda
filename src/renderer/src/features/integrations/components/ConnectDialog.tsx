@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toKodaError } from '@/services/integrations';
 import type { ConnectMethod, ConnectMode, MessageRef } from '@/services/integrations';
-import { Button, Dialog, Skeleton, ComingSoon } from '@/design-system/primitives';
+import { Button, Dialog, Link, Skeleton, ComingSoon } from '@/design-system/primitives';
 import { useIntegrationViews, type CatalogueItem } from '@/services/integrations';
 import { runCommand, useDataLayer } from '@/services/data/hooks';
 import { translateMessage } from '@/shared/i18n/translate-message';
@@ -10,6 +10,7 @@ import { useIntegrations } from '../store';
 import type { PostgresDraft } from '../lib/postgres';
 import { openConnection } from '../lib/connection';
 import { receiveFlow, terminal, type FlowEvent } from '../lib/flow';
+import { REPORT_URL } from '../lib/report';
 import { refreshIntegrations, setMembers } from '../lib/commands';
 import { ConnectionProgress } from './ConnectionProgress';
 import { MethodForm } from './MethodForm';
@@ -40,6 +41,12 @@ export function ConnectDialog() {
       close={() => openConnect(null)}
     />
   );
+}
+
+interface Failure {
+  text: string;
+  /** The attempt itself failed, so a person may want to tell somebody. */
+  report?: boolean;
 }
 
 interface Props {
@@ -73,7 +80,7 @@ function ConnectionDialog({ integration, mode, hostFlowId, close }: Props) {
   const [pending, setPending] = useState(false);
   const [flowId, setFlowId] = useState<string | undefined>(hostFlowId);
   const [event, setEvent] = useState<FlowEvent>();
-  const [failure, setFailure] = useState<string>();
+  const [failure, setFailure] = useState<Failure>();
   const [picked, setPicked] = useState<string[]>();
   const query = useIntegrationViews();
   const { refetch, error } = query;
@@ -109,8 +116,8 @@ function ConnectionDialog({ integration, mode, hostFlowId, close }: Props) {
         if (next.state === 'interrupted') cancel(flowId);
         setFailure(
           next.state === 'failed'
-            ? failureText(integration.id, next.error.message)
-            : t(next.state === 'cancelled' ? 'core.cancelled' : 'core.failedFlow'),
+            ? { text: failureText(integration.id, next.error.message), report: true }
+            : { text: t(next.state === 'cancelled' ? 'core.cancelled' : 'core.failedFlow') },
         );
         setFlowId(undefined);
       }),
@@ -130,7 +137,8 @@ function ConnectionDialog({ integration, mode, hostFlowId, close }: Props) {
       live.current = result.flowId;
       setFlowId(result.flowId);
     } catch (caught) {
-      setFailure(failureText(integration.id, toKodaError(caught).messageRef));
+      const { messageRef } = toKodaError(caught);
+      setFailure({ text: failureText(integration.id, messageRef), report: true });
     } finally {
       setPending(false);
     }
@@ -172,9 +180,12 @@ function ConnectionDialog({ integration, mode, hostFlowId, close }: Props) {
       }
     >
       {failure ? (
-        <p role="alert" className="text-sm text-danger">
-          {failure}
-        </p>
+        <div className="flex flex-col gap-1 text-sm">
+          <p role="alert" className="text-danger">
+            {failure.text}
+          </p>
+          {failure.report && integration.verification === 'unverified' ? <ReportHint /> : null}
+        </div>
       ) : null}
       {done ? (
         <div className="flex flex-col gap-3">
@@ -197,6 +208,19 @@ function ConnectionDialog({ integration, mode, hostFlowId, close }: Props) {
         <MethodForm integration={integration} mode={mode} start={start} pending={pending} />
       )}
     </Dialog>
+  );
+}
+
+/** Nobody has confirmed the entry with a real account: that matters only once it fails (L16 §5.2). */
+function ReportHint() {
+  const { t } = useTranslation('integrations');
+  return (
+    <p className="text-fg-muted">
+      {t('core.unconfirmed')}{' '}
+      <Link href={REPORT_URL} external>
+        {t('core.report')}
+      </Link>
+    </p>
   );
 }
 

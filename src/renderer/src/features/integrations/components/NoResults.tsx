@@ -2,6 +2,7 @@ import { Plus, Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Mascot } from '@/design-system/mascots';
 import { Button, EmptyState } from '@/design-system/primitives';
+import { REPORT_URL } from '../lib/report';
 import { useIntegrations } from '../store';
 
 export interface NoResultsProps {
@@ -33,11 +34,7 @@ export function NoResults({ query }: NoResultsProps) {
       action={
         <div className="flex items-center gap-2">
           <Button variant="secondary" icon={<Send strokeWidth={1.75} />} asChild>
-            <a
-              href="https://github.com/OpenKodaAI/koda/issues/new"
-              target="_blank"
-              rel="noreferrer"
-            >
+            <a href={REPORT_URL} target="_blank" rel="noreferrer">
               {t('noResults.request')}
             </a>
           </Button>

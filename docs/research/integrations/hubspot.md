@@ -13,3 +13,8 @@ Public documentation reviewed 2026-12-16 for L16.
 **Published example, 2026-12-29.** The documented v3 example reproduces with `node:crypto`. See the [M7 check](verification.md#event-signatures-and-bridges-2026-12-29).
 
 **Unverified.** No authenticated session or webhook delivery was used. App subscription version, MCP token reuse for CRM, retention, per-account hook quota, and loopback acceptance remain open.
+
+## Sign-in review, 2027-01-02
+
+**Redirects.** HubSpot takes `http:` only on `localhost`, so the redirects that Koda shows and sends use that
+name.

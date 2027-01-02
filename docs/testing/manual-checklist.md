@@ -49,6 +49,13 @@ an authorized agent and that an agent without access remains blocked. Check
 the vendor's active grants, including a refresh in progress, and record whether
 manual revocation was necessary. Keep scopes that were unavailable visibly untested.
 
+The sign-ins that changed on 2 January 2027 come first, because nobody has used them with an account:
+Trello, Hugging Face, Supabase, Intercom in the EU and one Datadog site outside US1. Then follow the
+steps of the dialog to an app of one's own at Google, Slack, HubSpot, Microsoft and PagerDuty. Note every
+button that has another name than the step, in both languages. The
+[review](../research/integrations/sign-in-review.md) says what each vendor publishes. A registered app of
+the project is tested as its [guide](../research/integrations/client-registration.md) says.
+
 For a project OAuth client, verify domain control, registration and the exact published
 callbacks before testing it with an issuer. Record the public document revision and the
 successful method. A dynamic registration cannot certify a project metadata client.

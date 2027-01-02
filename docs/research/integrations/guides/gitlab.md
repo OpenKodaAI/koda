@@ -6,6 +6,17 @@ Choose GitLab.com or your own instance. Check glab for that host. For device sig
 
 Review the connection methods in order. `cli`, `device`, `token` (PRIVATE-TOKEN).
 
+## Your own app
+
+The dialog leads through these steps and fills in the values.
+
+1. Open your GitLab applications and add a new one. Koda does not use the redirect URI, so any address works. [gitlab.com](https://gitlab.com/-/user_settings/applications)
+2. Clear “Confidential” and select these permissions.
+
+   `api read_user`
+
+3. Save and copy the application ID into the field below.
+
 ## Permissions to review
 
 - Read repositories (read). `list_repositories`, `list_merge_requests`, `list_issues`, `get_diff`, `list_pipelines`, `get_file`

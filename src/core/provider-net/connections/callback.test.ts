@@ -77,3 +77,28 @@ it('L15 AC 7: catalogue-bound CIMD completes PKCE on the first registered callba
   expect(f.as.data.registers).toBe(0);
   await f.auth.discard(flowId, caller);
 });
+
+it('L15 AC 7: a vendor that takes no address gets the name, and only that name is answered', async () => {
+  const ctl = new AbortController();
+  try {
+    const named = await listenOAuth({
+      state: 'test-state',
+      ephemeral: false,
+      host: 'localhost',
+      signal: ctl.signal,
+    });
+    const port = new URL(named.uri).port;
+    expect(named.uri).toBe('http://localhost:' + port + '/oauth/callback');
+    const byAddress = await fetch(
+      'http://127.0.0.1:' + port + '/oauth/callback?state=test-state&code=wrong',
+    );
+    expect(byAddress.status).toBe(400);
+    await byAddress.text();
+    const valid = await fetch(named.uri + '?state=test-state&code=sample');
+    expect(valid.status).toBe(200);
+    await valid.text();
+    expect((await named.callback)?.get('code')).toBe('sample');
+  } finally {
+    ctl.abort();
+  }
+});

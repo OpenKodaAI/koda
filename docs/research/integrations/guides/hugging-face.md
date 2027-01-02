@@ -1,10 +1,10 @@
 # Hugging Face setup
 
-Create a fine-grained access token with only required repository reads. Keep inference billing disabled unless approved.
+Sign in through the browser. Koda asks for the profile, the MCP server and repository reads, and for inference only when that permission is on. A fine-grained access token is the second way. Keep inference billing disabled unless approved.
 
 [Vendor instructions](https://huggingface.co/docs/hub/agents-mcp) · [Evidence and open checks](../hugging-face.md)
 
-Review the connection methods in order. `token` (Authorization).
+Review the connection methods in order. `oauth-mcp`, `token` (Authorization).
 
 ## Permissions to review
 

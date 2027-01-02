@@ -5,7 +5,7 @@
     "webhooks": "Nova automação",
     "method": "Método de conexão",
     "guide": "Abrir guia de configuração",
-    "manifest": "Copiar manifesto do Slack",
+    "manifest": "Copiar o manifesto",
     "copy": "Copiar código",
     "open": "Abrir {{host}}",
     "expires": "Expira em",
@@ -48,21 +48,32 @@
       "revoked": "Revogado"
     },
     "applicationKey": "com chave de aplicativo",
-    "ownApiKey": "com sua própria chave de API",
     "methods": {
-      "oauth-mcp": "Login MCP",
-      "device": "Código de dispositivo",
+      "oauth-mcp": "Login no navegador",
+      "device": "Login no navegador com um código",
       "oauth-pkce": "Login no navegador",
-      "byo-oauth": "Seu aplicativo OAuth",
+      "byo-oauth": "Login no navegador com seu próprio app",
       "token": "Token de API",
       "secret-url": "URL privada",
       "connection-string": "String de conexão",
       "cli": "CLI local",
       "none": "Conexão local",
-      "authorize-token": "Autorizar token",
+      "authorize-token": "Chave de API e token",
       "client-credentials": "Credenciais de cliente"
     },
-    "accountAttention": "{{account}} precisa de atenção"
+    "accountAttention": "{{account}} precisa de atenção",
+    "closed": "Indisponível no momento",
+    "copyValue": "Copiar {{value}}",
+    "nextBrowser": "Em seguida, seu navegador abre e você permite o acesso por lá.",
+    "unconfirmed": "Ninguém confirmou esta conexão com uma conta real ainda. Se falhar de novo, avise o projeto.",
+    "report": "Relatar",
+    "own": {
+      "title": "Crie seu app em {{name}}",
+      "intro": "O Koda ainda não tem um app próprio em {{name}}, então você entra por um que você mesmo cria. Isso é feito só uma vez.",
+      "optional": "Você entra por um app que você mesmo cria em {{name}}. Isso é feito só uma vez."
+    },
+    "githubAhead": "Se você desconectar depois, retire o acesso no GitHub também. O Koda não pode fazer isso por você.",
+    "baseUrlHint": "Só para um servidor próprio do {{name}}. Caso contrário, deixe em branco."
   },
   "credentials": {
     "shop": "Subdomínio da loja",
@@ -1093,5 +1104,77 @@
     "changes": "Aceitar descrições de ferramentas alteradas",
     "changesHint": "O Koda pergunta mesmo assim quando uma ferramenta alterada pode fazer mais do que antes.",
     "originsHint": "O que as páginas que este servidor mostra em um chat podem acessar."
+  },
+  "setup": {
+    "google": {
+      "project": "Abra a página de configuração do Google para uso pessoal com a conta que você quer conectar. Escolha ou crie um projeto.",
+      "client": "Mantenha “App para computador” como tipo de aplicativo, dê ao cliente o nome “Koda” e continue.",
+      "copy": "Copie o ID do cliente e a chave secreta para os campos abaixo."
+    },
+    "youtube": {
+      "api": "Abra a YouTube Data API no Google Cloud, escolha ou crie um projeto e selecione “Ativar”.",
+      "consent": "Configure a tela de consentimento para usuários externos e adicione seu próprio endereço como usuário de teste.",
+      "client": "Abra “Clientes”, selecione “Criar cliente” e escolha “App para computador”."
+    },
+    "slack": {
+      "create": "Abra seus apps do Slack, selecione “Create New App”, depois “From a manifest”, e escolha seu workspace.",
+      "manifest": "Cole este manifesto e crie o app.",
+      "copy": "Abra “Basic Information” e copie o ID do cliente para o campo abaixo."
+    },
+    "dropbox": {
+      "create": "Abra o App Console do Dropbox e crie um app com “Scoped access” e “Full Dropbox”.",
+      "permissions": "Na aba “Permissions”, selecione estas permissões e envie.",
+      "redirects": "Na aba “Settings”, adicione estes URIs de redirecionamento e permita clientes públicos.",
+      "copy": "Copie a chave do app (“App key”) para o campo abaixo."
+    },
+    "microsoft": {
+      "create": "Abra o Microsoft Entra, vá em “Registros de aplicativo” e selecione “Novo registro”.",
+      "accounts": "Nos tipos de conta, escolha qualquer locatário do Entra ID e contas pessoais da Microsoft.",
+      "redirect": "No URI de redirecionamento, escolha “Cliente público/nativo” e insira este endereço.",
+      "copy": "Registre o aplicativo e copie o ID do aplicativo (cliente) para o campo abaixo."
+    },
+    "zoom": {
+      "create": "Abra o Zoom App Marketplace, crie um “General app” e deixe que os usuários o gerenciem.",
+      "public": "Ative “Use Public Client OAuth” e insira esta URL de redirecionamento no cliente público.",
+      "scopes": "Em “Scopes”, adicione estas permissões.",
+      "copy": "Copie o ID do cliente público, não o normal, para o campo abaixo."
+    },
+    "asana": {
+      "create": "Abra seus apps do Asana, selecione “Create new app” e escolha “MCP app”.",
+      "redirects": "Em “OAuth”, adicione estas URLs de redirecionamento.",
+      "workspaces": "Em “Manage distribution”, escolha os workspaces que podem usá-lo e salve.",
+      "copy": "Copie o ID do cliente e o segredo do cliente para os campos abaixo."
+    },
+    "hubspot": {
+      "create": "Abra os conectores MCP do HubSpot e selecione “Create MCP connector”.",
+      "redirects": "Dê o nome “Koda” e adicione estas URLs de redirecionamento.",
+      "copy": "Crie o conector e copie o ID do cliente e o segredo do cliente para os campos abaixo."
+    },
+    "pagerduty": {
+      "create": "No PagerDuty, abra “Integrations”, “Developer Tools”, “App Registration” e selecione “New App”. É preciso ser gerente, administrador ou dono da conta.",
+      "scopes": "Adicione “OAuth” ao app, escolha “Scoped OAuth” e selecione estas permissões.",
+      "redirects": "Adicione estas URLs de redirecionamento e salve.",
+      "copy": "Copie o ID do cliente e o segredo do cliente para os campos abaixo."
+    },
+    "bitbucket": {
+      "create": "No Bitbucket, abra as configurações do seu workspace, depois “OAuth consumers”, e selecione “Add consumer”.",
+      "callback": "Dê o nome “Koda” e insira esta URL de retorno.",
+      "permissions": "Permita a leitura da conta, dos repositórios, dos pull requests e dos pipelines. Adicione a escrita para o que seus agentes podem mudar.",
+      "copy": "Salve, abra o consumidor e copie a chave e o segredo para os campos abaixo."
+    },
+    "github": {
+      "create": "Abra o formulário de um novo app OAuth no GitHub. O Koda não usa os endereços da página inicial e de retorno, então qualquer endereço serve.",
+      "device": "Selecione “Enable Device Flow” e registre o app.",
+      "copy": "Copie o ID do cliente para o campo abaixo."
+    },
+    "gitlab": {
+      "create": "Abra seus aplicativos do GitLab e adicione um novo. O Koda não usa o URI de redirecionamento, então qualquer endereço serve.",
+      "scopes": "Desmarque “Confidential” e selecione estas permissões.",
+      "copy": "Salve e copie o ID do aplicativo para o campo abaixo."
+    },
+    "trello": {
+      "key": "Abra seus apps do Trello, crie um, abra “Trello Auth” e gere uma chave de API.",
+      "token": "Copie a chave para o campo abaixo. Depois selecione “Token” ao lado dela, permita o acesso e copie o token também."
+    }
   }
 }

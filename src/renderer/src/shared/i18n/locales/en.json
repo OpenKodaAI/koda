@@ -801,6 +801,10 @@
         "replying": "Replying in {{conversation}}",
         "thinking": "Thinking in {{conversation}}"
       }
+    },
+    "integrations": {
+      "registration_missing": "Koda has no app of its own at {{name}} yet. Use another way to connect.",
+      "cli_missing": "Install {{tool}} and run “{{tool}} auth login”. Then open this window again."
     }
   },
   "partial": {
@@ -842,11 +846,10 @@
     "revoke_manually": "Revoke or rotate the credential in the provider’s settings.",
     "account_exists": "This account was already connected. Its authorization has been updated.",
     "connected_unchecked": "Access was given, but Koda could not check the account yet. Use “Check connection” in the account’s menu.",
-    "unverified_notice": "This connection method has not been verified. Check the provider’s instructions before continuing.",
     "postgres_tls_risk": "This setting can expose database credentials and queries. Use it only on a trusted network.",
     "host_token_risk": "The host may receive a copy of this credential. A compromised host could keep using it until you rotate or revoke it. Koda can’t revoke a GitHub OAuth App token. Revoke it in GitHub settings.",
-    "registration_missing": "This sign-in method needs an app registration.",
-    "cli_missing": "Install the required command-line tool to use this method.",
+    "registration_missing": "Koda has no app of its own at this service yet. Use another way to connect.",
+    "cli_missing": "Install the command-line tool of this service and sign in with it. Then open this window again.",
     "delivery_pending": "This connection is coming soon.",
     "vendor_auth_changed": "The provider has changed its sign-in requirements. Check the updated guide.",
     "field": "{{name}}",

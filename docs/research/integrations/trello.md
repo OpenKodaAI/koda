@@ -34,3 +34,12 @@ and polls (R4111). See the [M7 check](verification.md#event-signatures-and-bridg
 **Not verified.** Exact hook count, action retention, permissions and signed delivery remain
 untested. The synthetic URL was never contacted. No account, installation or callback was exercised.
 This record alone cannot pass L16 AC 14.
+
+## Sign-in review, 2027-01-02
+
+**MCP server.** Atlassian runs [one for Trello](https://github.com/atlassian/trello-mcp-server) at
+`https://mcp.trello.com/v1`, on every plan. Its
+[metadata](https://mcp.trello.com/.well-known/oauth-protected-resource/v1) names the Atlassian issuer, which
+registers public clients. So the browser is the first way now, and the key of one's own stays as the second
+one. Koda had no key, so the way with a shared key is gone. The tool names come from the documentation of the
+server, and nobody has listed them under a grant.
