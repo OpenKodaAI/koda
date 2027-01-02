@@ -1,5 +1,6 @@
 import { expect, vi } from 'vitest';
 import { tableForm } from '../../../../test/fixtures/agent-validation-table';
+import { PATIENCE } from '../../../../test/setup/patience';
 import { createInProcessClient } from '../testing';
 import type { DesktopOptions } from './m4-fixture';
 import { twoCores, type HostCoreOptions } from './m10-two-cores-fixture';
@@ -45,7 +46,7 @@ interface RunRow {
 }
 
 /** Less than the time of a test, so that what did not happen has a name. */
-const PATIENCE = { timeout: process.env['CI'] ? 15_000 : 8_000 };
+const SOON = { timeout: PATIENCE ?? 8_000 };
 
 export const said = (text: string, more: object = {}) => ({
   stream: [{ text }],
@@ -118,7 +119,7 @@ export const mirrorPair = (start: Parameters<typeof twoCores>[0]) => {
         t.clock.advance(10);
         if (p.starts().length) p.host.clock.advance(10);
         return ask();
-      }, PATIENCE);
+      }, SOON);
     const folders = t.db
       .prepare("select capabilities ->> '$.folders.home' is not null from hosts where id = ?")
       .pluck();

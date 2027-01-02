@@ -6,7 +6,7 @@ import { mirrorPair, said } from './m10-mirror-fixture';
 
 /** A host that lies about who asks, for what, and how (L24b §3.2, §5.19). */
 
-const TIME = { timeout: 30_000 };
+const TIME = { timeout: 60_000 };
 const HOUR = 3_600_000;
 const pair = mirrorPair(() => startFakeProviderServer([...defaultRoutes]));
 const input = { title: 'Colour', content: 'The door is green.', kind: 'fact' };

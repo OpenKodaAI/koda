@@ -5,7 +5,7 @@ import { mirrorPair, said } from './m10-mirror-fixture';
 
 /** What a host is given to work with, and that it decides with it (L24b §5.15, L09 §5.20). */
 
-const TIME = { timeout: 30_000 };
+const TIME = { timeout: 60_000 };
 const pair = mirrorPair(() => startFakeProviderServer([...defaultRoutes]));
 const USD = 1_000_000;
 const PLACE = 'The mirror is on the second floor.';

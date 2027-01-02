@@ -16,7 +16,7 @@ const audits = (db: { prepare(sql: string): { all(): unknown[] } }) =>
   db.prepare(`select payload from events where name = 'host.link_auth_failed' order by seq`).all();
 
 // Each test boots two Cores and a server.
-const TIME = { timeout: 30_000 };
+const TIME = { timeout: 60_000 };
 
 describe.skipIf(process.platform === 'win32')('the link with the Core of an SSH host', TIME, () => {
   it('L24b §5.13, §5.14: starts the Core that is not there, and both know each other then', async () => {

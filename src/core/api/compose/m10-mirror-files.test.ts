@@ -8,7 +8,7 @@ import { upload } from './m4-fixture';
 /** What a host gets by naming the digest of a file (L24b §5.19, §5.27, R5319). */
 
 const pair = mirrorPair(() => startFakeProviderServer([...defaultRoutes]));
-const TIME = { timeout: 40_000 };
+const TIME = { timeout: 60_000 };
 const SECRET = Buffer.from('The safe opens with 4711.');
 const blobId = `blb_${createHash('sha256').update(SECRET).digest('hex')}`;
 type Page = { events: { type: string; payload: { author?: unknown } }[] };

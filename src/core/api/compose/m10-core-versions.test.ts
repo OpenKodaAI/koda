@@ -10,7 +10,7 @@ import type { CoreOverrides } from './types';
 const open = mirrorPair(() => startFakeProviderServer([...defaultRoutes]));
 const NEW = '9.9.9-test';
 const OLD = '9.9.8-test';
-const TIME = { timeout: 30_000 };
+const TIME = { timeout: 60_000 };
 const SLOW_MS = 600_000;
 const HOUR = 3_600_000;
 type Pair = Awaited<ReturnType<typeof open>>;

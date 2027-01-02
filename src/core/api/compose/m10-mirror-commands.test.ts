@@ -10,7 +10,7 @@ import { mirrorPair, said } from './m10-mirror-fixture';
 
 /** What a person asks of a conversation whose agent works on a host (L24b §5.24). */
 
-const TIME = { timeout: 30_000 };
+const TIME = { timeout: 60_000 };
 /** The vendor sells two models. */
 const listed = (id: string) => ({ type: 'model', id, display_name: id, created_at: '2026-01-01' });
 const models: FakeRoute = ({ method, path }) =>

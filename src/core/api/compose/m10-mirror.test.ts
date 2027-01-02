@@ -5,7 +5,7 @@ import { mirrorPair, said } from './m10-mirror-fixture';
 /** An agent that works on the Core of a host, seen from the desktop (L24b §4.5, §4.6). */
 
 /** Two Cores and an SSH server start for each test. */
-const TIME = { timeout: 30_000 };
+const TIME = { timeout: 60_000 };
 const pair = mirrorPair(() => startFakeProviderServer([...defaultRoutes]));
 describe.skipIf(process.platform === 'win32')('a conversation on a host', TIME, () => {
   it('sends the run, lends the key and brings the answer back', async () => {

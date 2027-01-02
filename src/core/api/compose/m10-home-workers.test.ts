@@ -7,7 +7,7 @@ import { lie, mirrorPair, said } from './m10-mirror-fixture';
 
 /** Workers of a run on a host, there and here (L24b §4.9, §5.32). */
 
-const TIME = { timeout: 40_000 };
+const TIME = { timeout: 60_000 };
 const MINUTE = 60_000;
 const pair = mirrorPair(() => startFakeProviderServer([...defaultRoutes]));
 

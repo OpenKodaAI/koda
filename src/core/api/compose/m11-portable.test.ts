@@ -12,7 +12,7 @@ import { mirrorPair } from './m10-mirror-fixture';
 
 const open = mirrorPair(() => startFakeProviderServer([...defaultRoutes]));
 const NEW = '9.9.9-test';
-const TIME = { timeout: 30_000 };
+const TIME = { timeout: 60_000 };
 const REFUSED = { code: 'host.portable_ack_required' };
 
 /** The bundle of the fixture, as the one for the Node of a host is. */

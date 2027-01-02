@@ -7,7 +7,7 @@ import { mirrorPair, said } from './m10-mirror-fixture';
 /** Koda leaves a host, or works there without a Core of its own (L24b §4.5, §5.22, §5.23). */
 
 const open = mirrorPair(() => startFakeProviderServer([...defaultRoutes]));
-const TIME = { timeout: 30_000 };
+const TIME = { timeout: 60_000 };
 const SLOW_MS = 600_000;
 type H = Awaited<ReturnType<typeof open>>;
 

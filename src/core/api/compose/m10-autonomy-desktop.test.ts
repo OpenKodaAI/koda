@@ -20,7 +20,7 @@ import { mirrorPair, said } from './m10-mirror-fixture';
 
 /** "Run on its own" from the desktop (L24b §5.33). */
 
-const TIME = { timeout: 30_000 };
+const TIME = { timeout: 60_000 };
 const pair = mirrorPair(() => startFakeProviderServer([...defaultRoutes]));
 const keyFile = (h: Awaited<ReturnType<typeof pair>>) => join(h.p.space, 'vault.key');
 

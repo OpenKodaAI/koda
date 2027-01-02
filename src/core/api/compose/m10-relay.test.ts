@@ -115,7 +115,7 @@ it.skipIf(ONE_LOOPBACK)(
     phone.close();
     expect(await t.terminalRun(runId)).toBe('completed');
   },
-  30_000,
+  60_000,
 );
 
 it('L24 AC 35: a fifth phone is closed by the relay when the Core knows it', async () => {

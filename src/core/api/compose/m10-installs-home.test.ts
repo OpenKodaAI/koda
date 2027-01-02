@@ -293,7 +293,9 @@ describe.skipIf(process.platform === 'win32')('an automation that asks from a ho
     await h.until(rows).toEqual([`${runId!} 1`]);
     await h.until(() => home.results(runId!).length).toBe(2);
     const [wrote, found] = home.results(runId!);
-    expect(JSON.parse(wrote!.text)).toMatchObject({ status: 'deferred' });
+    // The answer of the desktop comes after it, and may be there already.
+    const [first] = wrote!.text.split('\n');
+    expect(JSON.parse(first!)).toMatchObject({ status: 'deferred' });
     // Only this desktop has the note of all agents.
     expect(found!.text).toContain('Of all');
     expect(home.approvals()).toMatchObject([{ kind: 'memory.write', run_id: runId }]);

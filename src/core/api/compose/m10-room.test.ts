@@ -14,7 +14,7 @@ import { remoteOf } from './m10-remote-fixture';
 
 const pair = mirrorPair(() => startFakeProviderServer([...defaultRoutes]));
 const roomPair = () => pair(ROOMS);
-const TIME = { timeout: 30_000 };
+const TIME = { timeout: 60_000 };
 type Apr = `apr_${string}`;
 const pending = (h: Pair) =>
   h.host

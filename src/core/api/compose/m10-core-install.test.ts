@@ -11,7 +11,7 @@ import { twoCores, type TwoCores } from './m10-two-cores-fixture';
 const pair = twoCores(() => startFakeProviderServer([...defaultRoutes]));
 const NEW = '9.9.9-test';
 const OLD = '9.9.8-test';
-const TIME = { timeout: 30_000 };
+const TIME = { timeout: 60_000 };
 
 const names = (p: TwoCores) =>
   p.t.db

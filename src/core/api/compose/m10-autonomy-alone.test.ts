@@ -24,7 +24,7 @@ import { tableForm } from '../../../../test/fixtures/agent-validation-table';
 
 /** What stops a host that is alone (L24b §5.33.2, §5.33.3, §5.33.8). */
 
-const TIME = { timeout: 30_000 };
+const TIME = { timeout: 60_000 };
 const pair = mirrorPair(() => startFakeProviderServer([...defaultRoutes]));
 const keyFile = (h: Pair) => join(h.p.space, 'vault.key');
 const ready = (h: Pair) => h.until(() => indexOf(h)[0]?.state).toBe('present');

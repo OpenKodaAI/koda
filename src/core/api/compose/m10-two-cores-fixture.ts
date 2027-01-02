@@ -196,8 +196,11 @@ export const twoCores =
       writeFileSync(join(at, 'run/core.pid'), `${String(alive.pid)} ${String(began)}\n`);
       running.set(at, { listener, alive, core: made });
     }
+    /** Only whole ones: who writes a file makes it first, and it is empty then. */
     const lines = (name: string) =>
-      existsSync(join(home, name)) ? readFileSync(join(home, name), 'utf8').trim().split('\n') : [];
+      existsSync(join(home, name))
+        ? readFileSync(join(home, name), 'utf8').split('\n').slice(0, -1)
+        : [];
     const starts = () => lines('started');
     const versions = () => lines('versions');
     /** The folder of the copy of Koda that a program was started for. */

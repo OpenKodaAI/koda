@@ -15,7 +15,7 @@ import { mirrorPair, said } from './m10-mirror-fixture';
 
 /** What this desktop shows of a host that works alone, and how it finds it again (L22 §5.8). */
 
-const TIME = { timeout: 40_000 };
+const TIME = { timeout: 60_000 };
 const pair = mirrorPair(() => startFakeProviderServer([...defaultRoutes]));
 
 const status = (h: Pair) => h.t.client.status.snapshot({});

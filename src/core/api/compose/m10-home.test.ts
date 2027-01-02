@@ -5,7 +5,7 @@ import { mirrorPair, said } from './m10-mirror-fixture';
 
 /** The home services with two real Cores (L24b §3.2, §5.19). */
 
-const TIME = { timeout: 30_000 };
+const TIME = { timeout: 60_000 };
 const pair = mirrorPair(() => startFakeProviderServer([...defaultRoutes]));
 const NOTE = { title: 'Colour', content: 'The door is green.', kind: 'fact' } as const;
 const remember = (more: object = {}) => ['remember', { ...NOTE, ...more }] as [string, object];

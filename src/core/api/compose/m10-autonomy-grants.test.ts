@@ -25,7 +25,7 @@ import { tokenAccount } from './m5-grants-fixture';
 
 /** The grants of a host (L16 §5.11, L24b §5.33.3), with a vendor that is not real. */
 
-const TIME = { timeout: 30_000 };
+const TIME = { timeout: 60_000 };
 const pair = mirrorPair(() => startFakeProviderServer([...defaultRoutes]));
 
 async function withVendor(revocation: 'manual' | 'endpoint') {

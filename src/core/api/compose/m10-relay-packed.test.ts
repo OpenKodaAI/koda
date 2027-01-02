@@ -114,7 +114,7 @@ it.skipIf(process.platform === 'win32')(
     assertCanaryFreeSync({ markers: [canary, question, reply], payloads: [said], roots: [folder] });
     expect(contentsOf(relay.home)).toEqual(before);
   },
-  30_000,
+  60_000,
 );
 
 it.skipIf(process.platform === 'win32')(

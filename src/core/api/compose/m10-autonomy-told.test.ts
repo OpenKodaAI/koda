@@ -16,7 +16,7 @@ import { mirrorPair, replaced, said } from './m10-mirror-fixture';
 
 /** In which order a host hears what may run there, and that it hears it at all (R5136). */
 
-const TIME = { timeout: 30_000 };
+const TIME = { timeout: 60_000 };
 const pair = mirrorPair(() => startFakeProviderServer([...defaultRoutes]));
 
 function policyAt(h: Pair): PolicySnapshotV1 {

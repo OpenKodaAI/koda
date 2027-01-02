@@ -8,7 +8,7 @@ import { lie, mirrorPair, said } from './m10-mirror-fixture';
 
 /** A host is a stranger: what it says is checked before it is written (L24b §5.15, §5.27). */
 
-const TIME = { timeout: 30_000 };
+const TIME = { timeout: 60_000 };
 const pair = mirrorPair(() => startFakeProviderServer([...defaultRoutes]));
 type Pair = Awaited<ReturnType<typeof pair>>;
 

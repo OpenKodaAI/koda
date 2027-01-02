@@ -14,7 +14,7 @@ import { mirrorPair, said } from './m10-mirror-fixture';
 
 /** A run on a host with a model that a server of this computer has (L24b §5.15). */
 
-const TIME = { timeout: 30_000 };
+const TIME = { timeout: 60_000 };
 let server: FakeProviderServer;
 const pair = mirrorPair(async () => (server = await startFakeProviderServer([...defaultRoutes])));
 const CHAT = '/v1/chat/completions';

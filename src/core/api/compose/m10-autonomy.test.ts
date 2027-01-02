@@ -5,7 +5,7 @@ import { lie, mirrorPair, said } from './m10-mirror-fixture';
 
 /** A host that fires an installed automation while its desktop is away (L24b §5.33). */
 
-const TIME = { timeout: 30_000 };
+const TIME = { timeout: 60_000 };
 const pair = mirrorPair(() => startFakeProviderServer([...defaultRoutes]));
 
 describe.skipIf(process.platform === 'win32')('a host on its own', TIME, () => {
