@@ -130,8 +130,15 @@ it('L05 AC 10, L05 AC 26, L05 AC 31, L05 AC 32, L09 AC 51 signs only current sco
       .prepare('select target_key,ack_source,allow_unsandboxed from unsandboxed_targets')
       .all(),
   ).toEqual([{ target_key: 'local', ack_source: ackId, allow_unsandboxed: 0 }]);
-  for (const cap of [{ tainted: true }, { unattended: true }])
-    expect(policy.dispatch(facts, cap).mode).toBe('ask');
+  // R5844: a person who is there accepted that taint is not enforced with Full access.
+  expect(policy.dispatch(facts, { tainted: true })).toMatchObject({ mode: 'full-access', ackId });
+  for (const cap of [{ unattended: true }, { tainted: true, unattended: true }])
+    expect(policy.dispatch(facts, cap)).toMatchObject({ mode: 'ask', decides: 'auto-edit' });
+  // It starts Codex so that it asks for everything. Koda still answers with Auto-edit.
+  expect(policy.dispatch({ ...facts, mode: 'auto-edit' }, { tainted: true })).toMatchObject({
+    mode: 'ask',
+    decides: 'auto-edit',
+  });
   expect(policy.dispatch({ ...facts, targetKey: t.ids.next('hst') }).mode).toBe('auto-edit');
   expect(policy.dispatch({ ...facts, ackVersion: 2 }).mode).toBe('auto-edit');
   await policy.service.revokeFullAccess({ runtime: facts.runtime }, device);

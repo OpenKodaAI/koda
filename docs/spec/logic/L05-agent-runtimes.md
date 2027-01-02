@@ -454,12 +454,13 @@ and choosing it opens the acknowledgement; until then L09 caps the session (L09 
 **One rule for every cap on a running CLI session** (core4#8): the session gets **the highest mode
 it offers that is not above the cap**. Where the session offers that mode with a hook or handler
 (mediation not `none`), the new mode applies at the next step boundary through the mediation
-answers. Where it does not — mediation `none`, which offers only `plan` and `full-access`, so any
+answers. The process goes on with its turn, and each request is decided with the lower mode; its next
+turn starts a process with that mode. Where it does not — mediation `none`, which offers only `plan` and `full-access`, so any
 cap below `full-access` means `plan` — Koda applies it by `interrupt('hold')` (§4.1 timings, §5.12)
 and restarts the CLI in `plan` with its own resume (`--resume`), before the next turn. The rule
-covers revocation, a raised `fullAccessAckVersion`, device-started and unattended runs, a run
-tainted at start, and a session that becomes tainted mid-run (restarted in `plan` before its next
-turn; the mode chip says why, and returning to `full-access` is an explicit attended choice).
+covers revocation, a raised `fullAccessAckVersion`, and device-started and unattended runs. With
+mediation `none` it also covers a run tainted at start and a session that becomes tainted mid-run
+(restarted in `plan` before its next turn; the mode chip says why).
 
 ## 5. Rules and limits
 
@@ -934,13 +935,20 @@ Additional rules, applied in this order:
    popover and need no acknowledgement (§5.9 letters table). This is the only
    case Koda passes a bypass mode. Caps on such a session follow §4.4's single rule (`plan`, applied
    by interrupt and restart with resume); R72 replaces the earlier "plan only" wording.
-3. Unattended runs (L09 §5.14) and runs that start tainted (L09 §4.3) are capped at `auto-edit` on
-   `claude-cli` and `copilot`, and at `ask` on `codex` and `acp` runtimes (core3#9): Codex's
-   `auto-edit` (`on-request · workspace-write`) runs in-sandbox commands with no callback (§5.9
-   "Per-tool approval" N), which L09 §5.14 and §5.2 step 14 forbid for these runs. A `codex`
-   session that becomes tainted mid-run is restarted on the `untrusted` policy at the next turn
-   (`thread/resume` with the new `approvalPolicy`, or a new thread with a handoff when resume is
-   not supported). L09 applies this cap and does not define a different one. A session with
+3. Unattended runs (L09 §5.14) are capped at `auto-edit` on `claude-cli` and `copilot`, and at
+   `ask` on `codex` and `acp` runtimes (core3#9): Codex's `auto-edit` (`on-request ·
+workspace-write`) runs in-sandbox commands with no callback (§5.9 "Per-tool approval" N), which
+   L09 §5.14 and §5.2 step 14 forbid for these runs. **With a person there, taint caps less
+   (R5844).** An acknowledged `full-access` stays what it is in a tainted session, as on the native
+   runtime (L09 §5.2 step 14): the person accepted that taint is not enforced there. `auto-edit` on
+   `codex` and `acp` is still started as `ask` once the session is tainted, so that each command
+   reaches Koda. Only the process is started lower. The mode of the run stays `auto-edit`
+   (`CliTarget.decides`), and Koda answers with it, so an edit in scope is allowed without a question.
+   The same holds for an unattended run. A session that becomes tainted in the middle of a turn keeps its process and its
+   callbacks for that turn, and each request is decided with what was read. A `codex` session is
+   restarted on the `untrusted` policy at the next turn (`thread/resume` with the new
+   `approvalPolicy`, or a new thread with a handoff when resume is not supported). L09 applies this
+   cap and does not define a different one. A session with
    mediation `none` has no mode between `plan` and `full-access`, so by §4.4's rule an unattended,
    device-started or tainted-at-start run on it runs in `plan`, a session that becomes tainted
    mid-run is restarted in `plan` before its next turn, and the automation editor says so when such
@@ -1089,12 +1097,16 @@ uses the normal Koda policy path. See L09 §§5.7.3, 5.10.
 How each runtime's tool kinds become L00 §4.9 classes for L09's decision. Names are confirmed against
 each pinned CLI version in the M6 spike; an unmapped kind is `[execute, write, network]`.
 
-| Runtime      | Kind → classes                                                                                                                                                                                             |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `claude-cli` | `Read`, `Glob`, `Grep`, `LS` → `read`; `Write`, `Edit`, `MultiEdit`, `NotebookEdit` → `write`; `Bash` → `execute`; `WebFetch`, `WebSearch` → `network`; `mcp__koda__*` → the Koda tool's own classes (L08) |
-| `codex`      | command execution → `execute`; file change → `write`                                                                                                                                                       |
-| `copilot`    | `shell` → `execute`; `write` → `write`; `read` → `read`; `url` → `network`; `mcp` → the bridged tool's classes (L15)                                                                                       |
-| `acp`        | ACP tool kinds `read`, `search` → `read`; `edit`, `move` → `write`; `delete` → `delete`; `execute` → `execute`; `fetch` → `network`; `think` → none; others → unmapped                                     |
+The tools of Claude Code without a class change only its own session, so no mode asks for them. `Agent`
+starts a subagent in the same session, and each call of the subagent runs the same `PreToolUse` hook
+(code.claude.com/docs/en/hooks.md, read 2027-01-02), so Koda decides about what it really does.
+
+| Runtime      | Kind → classes                                                                                                                                                                                                                                                                                                                                     |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `claude-cli` | `Read`, `Glob`, `Grep`, `LS` → `read`; `Write`, `Edit`, `MultiEdit`, `NotebookEdit` → `write`; `Bash` → `execute`; `WebFetch`, `WebSearch` → `network`; `TodoWrite`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskUpdate`, `TaskOutput`, `TaskStop`, `ToolSearch`, `Agent`, `Task` → none (R5848); `mcp__koda__*` → the Koda tool's own classes (L08) |
+| `codex`      | command execution → `execute`; file change → `write`                                                                                                                                                                                                                                                                                               |
+| `copilot`    | `shell` → `execute`; `write` → `write`; `read` → `read`; `url` → `network`; `mcp` → the bridged tool's classes (L15)                                                                                                                                                                                                                               |
+| `acp`        | ACP tool kinds `read`, `search` → `read`; `edit`, `move` → `write`; `delete` → `delete`; `execute` → `execute`; `fetch` → `network`; `think` → none; others → unmapped                                                                                                                                                                             |
 
 #### 5.9.3 Budgets and kill switch as a hard kill
 
@@ -1500,9 +1512,10 @@ private interfaces with controlled peers. M10 supplies SSH.
    no current marker. Both conversation and worktree session rows read `notEnforced` from
    that projection and clear the icon when the keys disappear. Rendering a row issues no
    additional session query (R4040).
-4. **Caps that do not change.** Unattended runs and tainted-at-start runs keep §5.7 rule 3's cap and
-   never use `full-access` (L09 §5.14); device-started runs stay at `auto-edit` (L09 §5.1); the
-   acknowledgement changes none of these.
+4. **Caps that do not change.** Unattended runs keep §5.7 rule 3's cap and never use `full-access`
+   (L09 §5.14); device-started runs stay at `auto-edit` (L09 §5.1); the acknowledgement changes
+   neither. It does cover a tainted session with a person there (§5.7 rule 3, R5844), except with
+   mediation `none`, where `plan` stays the rule (§4.4).
 5. **Revocation and drift.** `runtimes.revokeFullAccess { runtime, hostId? }` revokes every row of
    the runtime on that target; a new `fullAccessAckVersion` in `runtimes.json` makes existing rows
    stale (§4.4); running sessions are capped by §4.4's single rule (mediation `none`: interrupt and
@@ -1717,7 +1730,8 @@ Finish an account check before allowing sign-in or removal in that row.
   runtime profile (L04 §5.6).
 - Agent **Permissions** section and chat header: guarantee badge and popover fed by
   `guardrails.enforcement` (§5.9); disabled modes with reason (§5.7). The composer's permission
-  menu uses `runtimes.capabilities`.
+  menu uses `runtimes.capabilities`, and says why the mode of the chat does not hold with the `mode` of
+  `guardrails.enforcement` (L09 §3.1).
 - Execution target picker (L20, L24b): CLI-runtime agents are offered on every host; a host
   without a signed-in login of the agent's runtime shows "Sign in to {CLI} on {host}" (§5.1) and
   "Install {CLI} on {host}" when it is missing (§5.3).
@@ -1823,8 +1837,10 @@ adapters are tested against recorded fixtures and fake binaries. §10.1 is the m
 25. `runtime.process_started` and `runtime.process_exited` are emitted once per process with the
     agent id and `cwd`. Readers accept earlier exit notices with no working directory (R2397).
 26. A webhook-triggered (unattended, tainted from the start) run on a fake `codex` agent whose mode
-    is `auto-edit` spawns with `approvalPolicy = untrusted`; an attended codex run that becomes
-    tainted mid-run uses `untrusted` from its next turn (fixture params spy). (core3#9)
+    is `auto-edit` spawns with `approvalPolicy = untrusted`; an attended codex run in `auto-edit`
+    that becomes tainted mid-run keeps its callbacks for that turn and uses `untrusted` from its
+    next turn (fixture params spy), and one in an acknowledged `full-access` keeps its mode
+    (R5844). (core3#9)
 27. External runtime interrupts (fake ACP agent): an approval that expires while the agent waits on
     `request_permission` produces `interrupt('approval-expired')` and a `turn.completed` with
     `stopReason = 'interrupted'`; the next `send` carries the denial notice in `TurnInput.preamble`;

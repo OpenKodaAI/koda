@@ -91,18 +91,26 @@ export function enforcement(f: PolicyFacts, accepted: FullAccessRow[]): Enforcem
     external: { unenforced: externalRows, ackRequired: externalRows.length > 0 && !covered },
   };
 }
+/** Above `ask` these run commands without a word to Koda. */
+const ownJudge = (f: MachineFacts) => f.runtime === 'codex' || f.runtime === 'acp';
+/**
+ * `decides` is the mode of the run, with which Koda answers each request. `mode` is the one that the
+ * peer starts with. It is lower where the peer would not ask at all, and then Koda has to (R5844).
+ */
 function effective(f: PolicyFacts, caps: RunCaps, view: EnforcementView, integrityCap: boolean) {
   if (caps.external && view.external.ackRequired) throw new KodaError('runtime.blocked_by_policy');
-  let mode = f.mode;
+  let decides = f.mode;
   function cap(limit: PermissionMode) {
-    if (permissionModeRank(mode) > permissionModeRank(limit)) mode = limit;
+    if (permissionModeRank(decides) > permissionModeRank(limit)) decides = limit;
   }
-  if (view.fullAccess.ackRequired || caps.device) cap('auto-edit');
+  if (view.fullAccess.ackRequired || caps.device || caps.unattended) cap('auto-edit');
   if (caps.external || integrityCap) cap('ask');
-  if (caps.tainted || caps.unattended)
-    cap(f.runtime === 'codex' || f.runtime === 'acp' ? 'ask' : 'auto-edit');
-  if (f.mediation === 'none' && mode !== 'full-access') return 'plan';
-  return mode;
+  // Nobody asks there and nobody sees what it does, so untrusted content ends its powers.
+  if (f.mediation === 'none' && (decides !== 'full-access' || caps.tainted))
+    return { mode: 'plan', decides: 'plan' } as const;
+  // With Full access a person is there, and accepted that taint is not enforced.
+  const each = ownJudge(f) && decides === 'auto-edit' && (caps.unattended || caps.tainted);
+  return { mode: each ? 'ask' : decides, decides };
 }
 
 export function disposition(
@@ -113,11 +121,12 @@ export function disposition(
   integrityCap: boolean,
 ) {
   const v = enforcement(f, accepted);
-  const mode = effective(f, caps, v, integrityCap);
+  const { mode, decides } = effective(f, caps, v, integrityCap);
   const notEnforced =
     mode === 'full-access' ? v.fullAccess.unenforced.map((row) => row.guardrail) : [];
   return {
     mode,
+    decides,
     ackId: notEnforced.length ? id : null,
     notEnforced,
     view: mode === f.mode ? v : enforcement({ ...f, mode }, accepted),
