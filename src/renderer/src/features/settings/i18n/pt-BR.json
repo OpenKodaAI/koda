@@ -253,7 +253,8 @@
     "agents": "Agentes",
     "remote": "Acesso remoto",
     "hosts": "Hosts",
-    "computer": "Uso do computador"
+    "computer": "Uso do computador",
+    "permissions": "Permissões do sistema"
   },
   "groups": {
     "memorySearch": "Memória",
@@ -299,7 +300,7 @@
     "channelLimits": "Limites dos canais",
     "archivedAgents": "Agentes arquivados",
     "computerBrowser": "Navegador",
-    "computerScreen": "Este computador",
+    "computerScreen": "Controle deste computador",
     "browserProfiles": "Perfis do navegador",
     "signIns": "Acessos salvos",
     "remoteAccess": "Acesso remoto",
@@ -317,7 +318,8 @@
     "runtimeLimits": "Limites de processos",
     "maintenance": "Manutenção",
     "folders": "Pastas, worktrees e terminal",
-    "mcpRuntimes": "Programas para servidores MCP"
+    "mcpRuntimes": "Programas para servidores MCP",
+    "systemPermissions": "Permissões do sistema"
   },
   "rows": {
     "addAgents": {
@@ -785,10 +787,12 @@
       "description": "Ele pode usar todos os apps. Pergunta antes de cada sessão."
     },
     "permissionScreen": {
-      "label": "Permissão de gravação da tela"
+      "label": "Gravação da tela",
+      "description": "Para os agentes verem os apps que usam neste computador."
     },
     "permissionAccessibility": {
-      "label": "Permissão de acessibilidade"
+      "label": "Acessibilidade",
+      "description": "Para os agentes clicarem e digitarem nos seus apps. A partir do macOS 27.3, o nome é Ignorar a Proteção do Sistema e dos Apps."
     },
     "uinputOptIn": {
       "label": "Usar mouse e teclado virtuais",
@@ -941,6 +945,26 @@
     },
     "mcpRuntimes": {
       "label": "Node.js e uv"
+    },
+    "permissionMicrophone": {
+      "label": "Microfone",
+      "description": "Para ditar mensagens. O Koda só escuta enquanto você dita."
+    },
+    "permissionNotifications": {
+      "label": "Notificações",
+      "description": "Para avisar quando um agente precisa de você ou termina."
+    },
+    "permissionFiles": {
+      "label": "Mesa, Documentos e Downloads",
+      "description": "Só para projetos que você guarda ali."
+    },
+    "permissionLocalNetwork": {
+      "label": "Rede local",
+      "description": "Para seu celular, seus hosts e os modelos da sua rede."
+    },
+    "permissionLoginItem": {
+      "label": "Item de início",
+      "description": "Só se você ativar “Abrir ao iniciar a sessão” em Geral."
     }
   },
   "options": {
@@ -1168,7 +1192,9 @@
       "safety": "Configurações: Permissões e segurança",
       "agents": "Configurações: Agentes",
       "remote": "Configurações: Acesso remoto",
-      "hosts": "Configurações: Hosts"
+      "hosts": "Configurações: Hosts",
+      "permissions": "Configurações: Permissões do sistema",
+      "computer": "Configurações: Uso do computador"
     },
     "themeDark": "Mudar para o tema escuro",
     "themeLight": "Mudar para o tema claro",
@@ -1731,15 +1757,11 @@
         "unsupported": "Não é preciso aqui"
       },
       "hint": {
-        "stale": "O sistema diz permitido, mas o Koda não consegue usar. Remova o Koda da lista, adicione de novo e reabra o Koda.",
+        "stale": "O ambiente diz permitido, mas o Koda não consegue usar. Verifique de novo ou reabra o Koda.",
         "restricted": "Uma regra deste computador bloqueia. Fale com quem o administra."
       },
-      "relaunch": "Depois de permitir, feche o Koda e abra de novo.",
-      "open": "Abrir ajustes do sistema",
-      "openOf": "Abrir ajustes do sistema: {{label}}",
       "check": "Verificar de novo",
-      "checkOf": "Verificar de novo: {{label}}",
-      "unavailable": "Não disponível"
+      "checkOf": "Verificar de novo: {{label}}"
     },
     "uinput": {
       "rule": "Sua conta precisa de acesso a /dev/uinput. O Koda não muda isso por você. Salve esta regra como {{file}} e reinicie o computador:",
@@ -2018,11 +2040,45 @@
     "shortcuts": "Atalhos",
     "agents": "Agentes",
     "safety": "Segurança",
-    "computer": "Uso do computador",
+    "computer": "Este computador",
     "providers": "Provedores",
     "integrations": "Integrações",
     "devices": "Dispositivos",
     "privacy": "Privacidade e dados",
     "about": "Sobre"
+  },
+  "permissions": {
+    "about": "O que o sistema deste computador deixa o Koda fazer. O Koda pede quando você usa um recurso, nunca antes.",
+    "notNeeded": "O Koda não precisa de Acesso Total ao Disco nem de Monitoramento de Entrada.",
+    "state": {
+      "granted": "Permitido",
+      "denied": "Não permitido",
+      "not-determined": "Ainda não pedido",
+      "restricted": "Bloqueado neste computador",
+      "stale": "Não funciona",
+      "needs-restart": "Pronto depois de reiniciar",
+      "unknown": "Desconhecido",
+      "off": "Não é preciso agora"
+    },
+    "action": {
+      "allow": "Permitir",
+      "repair": "Corrigir",
+      "restart": "Reiniciar o Koda",
+      "check": "Verificar",
+      "test": "Enviar um teste"
+    },
+    "actionOf": "{{action}}: {{label}}",
+    "hint": {
+      "stale": "O sistema diz permitido, mas não funciona. Um Koda antigo ainda está na lista.",
+      "restricted": "Uma regra deste computador bloqueia. Fale com quem o administra."
+    },
+    "said": {
+      "asked": "Seu computador está perguntando agora. Escolha Permitir.",
+      "network": "Se o computador perguntar, escolha Permitir. Se não perguntar, clique de novo para ver o botão.",
+      "guided": "O Koda espera ao lado dos Ajustes do Sistema e mostra o que fazer.",
+      "opened": "As configurações do Windows estão abertas.",
+      "restarting": "O Koda está reiniciando.",
+      "unavailable": "As configurações do sistema não abriram. Abra você e procure o Koda."
+    }
   }
 }

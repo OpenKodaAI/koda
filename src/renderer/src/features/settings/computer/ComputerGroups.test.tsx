@@ -6,6 +6,7 @@ import { startComputer } from '@/services/data/test-harness';
 import { i18n } from '@/shared/i18n';
 import { ShortcutsSection } from '../sections/ShortcutsSection';
 import { setupSection, unfold } from '../sections/settings-test';
+import { PermissionsSection } from '../permissions/PermissionsSection';
 import { ComputerGroups } from './ComputerGroups';
 import { UINPUT_RULE } from './UinputRow';
 
@@ -28,29 +29,6 @@ it('L23 §9: control of this computer is experimental and off, and only the pers
   fireEvent.click(control);
   await waitFor(() => expect(control).toBeChecked());
   expect(saved(h)).toEqual([['computer.desktop.enabled', true]]);
-});
-
-it('L23 §9: each permission shows its state and opens the place of the system for it', async () => {
-  const h = await setupSection();
-  const view = h.show(<ComputerGroups />);
-  await screen.findByText('Not asked yet');
-  expect(rowOf(view, 'permissionScreen').getByText('Allowed')).toBeVisible();
-  expect(rowOf(view, 'permissionScreen').queryByRole('button')).toBeNull();
-  const access = rowOf(view, 'permissionAccessibility');
-  act(() => platformOf(h).permit('accessibility', 'stale'));
-  await access.findByText('Not working');
-  expect(access.getByText(/Remove Koda from the list/)).toBeVisible();
-  act(() => platformOf(h).permit('accessibility', 'restricted'));
-  await access.findByText('Blocked on this computer');
-  expect(access.queryByRole('button')).toBeNull();
-  act(() => platformOf(h).permit('accessibility', 'denied'));
-  fireEvent.click(
-    await access.findByRole('button', { name: 'Open system settings: Accessibility permission' }),
-  );
-  await access.findByText('Allowed');
-  expect(h.callsTo('computer.permissions.request').map(({ input }) => input)).toMatchObject([
-    { kind: 'accessibility' },
-  ]);
 });
 
 it('L23 §5.4: the virtual input shows its rule, asks the system first and stores nothing on "no"', async () => {
@@ -88,14 +66,18 @@ it('L23 §5.4: says when Koda does not know yet whether the desktop asks, and as
   const h = await setupSection();
   platformOf(h).support = 'wayland-portal';
   act(() => platformOf(h).permit('accessibility', 'not-determined'));
-  const view = h.show(<ComputerGroups />);
+  const view = h.show(
+    <>
+      <PermissionsSection />
+      <ComputerGroups />
+    </>,
+  );
   expect(await screen.findByText(/Koda does not know yet/)).toBeVisible();
   expect(screen.queryByText(/Your desktop asks for permission/)).toBeNull();
   expect(screen.queryByRole('switch', { name: 'Use a virtual mouse and keyboard' })).toBeNull();
   // Wayland has no page for it in the settings of the system.
-  const [check, ...others] = rowOf(view, 'permissionAccessibility').getAllByRole('button');
-  expect(others).toEqual([]);
-  if (check) fireEvent.click(check);
+  fireEvent.click(await screen.findByRole('button', { name: 'Check again: Accessibility' }));
+  expect(rowOf(view, 'permissionAccessibility').getAllByRole('button')).toHaveLength(1);
   await waitFor(() => expect(h.callsTo('computer.permissions.check')).toHaveLength(1));
   act(() => platformOf(h).permit('accessibility', 'unsupported'));
   expect(await screen.findByText(/Your desktop asks for permission/)).toBeVisible();
@@ -105,9 +87,15 @@ it('L23 §5.4: another desktop does not offer the virtual input, and one without
   const h = await setupSection();
   platformOf(h).support = 'unavailable';
   act(() => platformOf(h).permit('screen', 'unsupported'));
-  const view = h.show(<ComputerGroups />);
+  const view = h.show(
+    <>
+      <PermissionsSection />
+      <ComputerGroups />
+    </>,
+  );
   expect(await screen.findByText(/It needs a desktop session/)).toBeVisible();
-  expect(rowOf(view, 'permissionScreen').getByText('Not available')).toBeVisible();
+  // No permission helps there, so none is shown.
+  expect(view.container.querySelector('[data-setting^="permission"]')).toBeNull();
   expect(screen.queryByRole('switch', { name: 'Use a virtual mouse and keyboard' })).toBeNull();
 });
 

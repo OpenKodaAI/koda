@@ -11,20 +11,20 @@ list and its own name in the bar. The app of the phone leaves out what only the 
 (`rowsAbsentOn`): Shortcuts, the start with the system, the key that sends, the question before
 closing, the workspace folder and the review of earlier settings.
 
-| Page              | Sections, one under another |
-| ----------------- | --------------------------- |
-| **General**       | Profile, General, Language  |
-| **Appearance**    | Appearance                  |
-| **Notifications** | Notifications               |
-| **Shortcuts**     | Shortcuts                   |
-| **Agents**        | Agents, Memory, Automations |
-| **Safety**        | Permissions & safety        |
-| **Computer use**  | Computer use                |
-| **Providers**     | Providers, Labs             |
-| **Integrations**  | Integrations, Git, Tasks    |
-| **Devices**       | Hosts, Remote access        |
-| **Privacy**       | Privacy & data              |
-| **About**         | About                       |
+| Page              | Sections, one under another      |
+| ----------------- | -------------------------------- |
+| **General**       | Profile, General, Language       |
+| **Appearance**    | Appearance                       |
+| **Notifications** | Notifications                    |
+| **Shortcuts**     | Shortcuts                        |
+| **Agents**        | Agents, Memory, Automations      |
+| **Safety**        | Permissions & safety             |
+| **This computer** | System permissions, Computer use |
+| **Providers**     | Providers, Labs                  |
+| **Integrations**  | Integrations, Git, Tasks         |
+| **Devices**       | Hosts, Remote access             |
+| **Privacy**       | Privacy & data                   |
+| **About**         | About                            |
 
 `/settings/:section` takes the name of a section: it opens the page that has it and scrolls to it, so a
 link stays right when a section moves (`lib/settings-index.ts`).
@@ -145,18 +145,22 @@ profile says projects will have none. After removing, a toast offers Undo; "Make
 agent commits, draft pull requests. The former global "Commit author" and "Sign commits" rows are
 gone; they live in profiles.
 
+## System permissions
+
+Every permission of macOS or Windows that a feature of Koda needs, in one place: what it is for, its
+state and one button. On macOS the button leads to the question of the system or to the guide beside
+System Settings. See [16-permissions.md](./16-permissions.md).
+
 ## Computer use
 
-A section of its own (L23 §9). A paired device sees them and changes nothing.
+A section of its own (L23 §9), on the page "This computer" under the system permissions. A paired device sees them and changes nothing.
 
 - **Browser** — whether agents may use one, which one, and whether it is there. A download shows its
   progress and, when it failed, why. Then the hidden window, the times, and how long Koda keeps the
   pictures of actions.
-- **This computer** — off at start, with the badge Experimental. Each permission of the system has
-  its state (Allowed, Not working, Not allowed, Not asked yet, Blocked, Not needed) and, where the
-  person can change it, "Open system settings" and "Check again". On a Wayland desktop without a
-  portal a switch for the virtual mouse and keyboard comes with its udev rule and "Copy rule". The
-  system asks before it is stored.
+- **Control of this computer** — off at start, with the badge Experimental. On a Wayland desktop
+  without a portal a switch for the virtual mouse and keyboard comes with its udev rule and "Copy
+  rule". The system asks before it is stored.
 - **Browser profiles** — each with its browser, its size and its last use. An unknown size says so.
   Rename and Delete are for named ones, "Clear data" is for all, and both delete steps ask. While a
   session has a profile open the row says which agent, and it cannot be cleared or deleted.
