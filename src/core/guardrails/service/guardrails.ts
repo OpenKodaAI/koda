@@ -237,10 +237,17 @@ export function createGuardrailsService(deps: GuardrailsServiceDeps): Guardrails
       const runtime = deps.runs.agentRuntime(agentId);
       if (runtime === undefined)
         throw new KodaError(sessionId ? 'runtime.blocked_by_policy' : 'agent.not_found');
-      return (
+      const view =
         deps.env.runtimeEnforcement?.(agentId, hostId, sessionId) ??
-        enforcementView(agentId as Id<'agt'>, runtime, hostId ?? 'local')
-      );
+        enforcementView(agentId as Id<'agt'>, runtime, hostId ?? 'local');
+      const facts = sessionId ? deps.runs.forSession(sessionId, agentId) : null;
+      if (!facts) return view;
+      // A CLI says itself how far it goes with its login, its version and what was accepted of it.
+      const runtimeMax = view.mode?.effective ?? facts.runtimeMax ?? 'full-access';
+      // The last run may have been of another runtime, or there was none yet.
+      const { runtime: now } = view;
+      const { mode: effective, caps } = modeOf({ ...facts, runtime: now, runtimeMax }, deps);
+      return { ...view, mode: { chosen: facts.conversationMode, effective, caps } };
     },
 
     recordDecision(tx, input, decision, approvalId) {

@@ -102,19 +102,20 @@ export function control(host: CliHost, pool: Processes) {
       // An unconfirmed grant falls back to the read-only marker.
     }
     const mode = current && current.mode !== 'full-access' ? current.mode : 'plan';
+    const decides = current?.decides ?? mode;
     if (
       current &&
       s.live?.turn &&
       current.mode !== 'full-access' &&
       s.target.mediation !== 'none' &&
-      sameTarget({ ...s.target, mode, ackId: null }, current)
+      sameTarget({ ...s.target, mode, decides, ackId: null }, { ...current, decides })
     ) {
       // All callbacks re-enter the bridge. Narrow its bound run before accepting another request.
       const runId = s.live.runId;
       ctx.db.write((tx) =>
-        tx.conn.prepare('update runs set permission_mode=? where id=?').run(mode, runId),
+        tx.conn.prepare('update runs set permission_mode=? where id=?').run(decides, runId),
       );
-      s.input = { ...s.input, mode };
+      s.input = { ...s.input, mode: decides };
       s.target = current;
     } else hold(s);
     return mode;

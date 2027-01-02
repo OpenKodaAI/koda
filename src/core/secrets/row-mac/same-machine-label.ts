@@ -64,6 +64,14 @@ export function describeGrant(
     return { group: row.effect === 'allow' ? 'rules' : 'other', label: oneLine(label) };
   }
   if (table === 'agents') return { group: 'other', label: oneLine(agentName(conn, key) ?? key) };
+  if (table === 'chat_mode_grants') {
+    const chat = conn
+      .prepare('select title from conversations where id = ?')
+      .pluck()
+      .get(row.conversation_id) as string | undefined;
+    const names = [agentName(conn, row.agent_id) ?? key, chat ?? ''].filter((name) => name !== '');
+    return { group: 'other', label: oneLine(names.join(', ')) };
+  }
   if (table === 'egress_hosts') return { group: 'other', label: oneLine(String(row.host)) };
   return { group: 'other', label: oneLine(table === 'settings' ? key : `${table} ${key}`) };
 }

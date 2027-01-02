@@ -88,7 +88,9 @@ export function pin(ctx: EngineCtx, b: Binding, runId: string, resume: boolean) 
         now,
         now,
       );
-    tx.conn.prepare('update runs set permission_mode=? where id=?').run(target.mode, runId);
+    tx.conn
+      .prepare('update runs set permission_mode=? where id=?')
+      .run(target.decides ?? target.mode, runId);
     cappedAccess(ctx, tx, { ...input, runId }, target);
     ctx.touch(tx, input.conversationId, input.agentId);
   });

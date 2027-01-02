@@ -19,13 +19,16 @@ import {
   type ToolClassesSource,
 } from '../../guardrails';
 import type { Secrets } from '../../secrets';
+import { chosenMode } from '../../engine';
 import { extractUrls } from '../../tools';
 import type { GuardrailsPolicyFacade } from '../routes/guardrails';
 import { agentStorage } from './agent-scope';
+import type { ChatModes } from './chat-modes';
 import { runtimeParticipant } from './m6-runtime-member';
 import type { CoveredSigning } from './covered';
 import type { HostGroundService } from './m10-host-ground';
 import { nextRunRow } from './m10-next-run';
+import { modeOfRun } from './run-mode';
 import type { Kernel } from './types';
 
 /**
@@ -38,8 +41,6 @@ import type { Kernel } from './types';
 const MODES: readonly EffectiveMode[] = ['plan', 'ask', 'auto-edit', 'full-access'];
 const asMode = (value: unknown, fallback: EffectiveMode): EffectiveMode =>
   MODES.includes(value as EffectiveMode) ? (value as EffectiveMode) : fallback;
-const narrowerMode = (a: EffectiveMode, b: EffectiveMode): EffectiveMode =>
-  MODES.indexOf(a) <= MODES.indexOf(b) ? a : b;
 
 /**
  * M's protocol (L03 §5.14). Any throw from the vault is a refusal: nothing unsigned applies. G
@@ -90,7 +91,6 @@ export interface FactsRow {
   run_mode: string | null;
   mode_cap: string | null;
   mode_cap_from: string | null;
-  conversation_mode: string | null;
   perm_mode: string;
   perm_send: number;
   perm_spend: number;
@@ -100,6 +100,11 @@ export interface FactsRow {
   restrict_to_output_dir: number;
   runtime: string | null;
   host_id: string | null;
+}
+
+/** What a person chose for a chat, and what they accepted of its CLI (`chat-modes.ts`). */
+export interface RunModes extends Pick<ChatModes, 'allowed'> {
+  acknowledged(agentId: string, sessionId: string): boolean;
 }
 
 /** Everything a trigger, a precheck or an earlier run brought is inside such an envelope. */
@@ -133,6 +138,7 @@ export function runFactsOverDb(
   agentCovered?: (agentId: string) => Record<string, string | number | null> | null | undefined,
   sessionTarget?: ProjectAccess['sessionTarget'],
   hosts?: () => Pick<HostGroundService, 'folders'>,
+  modes: RunModes = { allowed: (_chat, _agent, own) => own, acknowledged: () => false },
 ) {
   const extraDirs = (agentId: string) =>
     k.db.conn
@@ -163,6 +169,8 @@ export function runFactsOverDb(
       !agentCovered ? row[column] : (covered?.[column] ?? null);
     const flag = (column: keyof FactsRow) => valid && value(column) === 1;
     const agentMode = asMode(value('perm_mode'), 'ask');
+    const chosen = chosenMode(k.db.conn, row.conversation_id, row.agent_id)?.mode ?? agentMode;
+    const started = row.run_mode === null ? null : asMode(row.run_mode, 'ask');
     const storage = agentCovered
       ? agentStorage(k, row.agent_id, covered)
       : {
@@ -184,13 +192,9 @@ export function runFactsOverDb(
         row.instruction_source === 'owner' || row.instruction_source === 'agent'
           ? row.instruction_source
           : 'external',
-      // The run's mode and the conversation's current mode, whichever is narrower: a tightening
-      // applies at the next step, a widening only to the next run (L06 §5.8; guardrails #15).
-      conversationMode: narrowerMode(
-        asMode(row.run_mode ?? row.conversation_mode ?? agentMode, 'ask'),
-        asMode(row.conversation_mode ?? row.run_mode ?? agentMode, 'ask'),
-      ),
-      agentMode,
+      conversationMode: modeOfRun(row, started, chosen, modes.acknowledged),
+      // Its own, or what the person allowed it in this chat and signed (ADR 0208).
+      agentMode: valid ? modes.allowed(row.conversation_id, row.agent_id, agentMode) : agentMode,
       agentMacValid: valid,
       delegationCap: row.mode_cap_from === 'delegation' ? asMode(row.mode_cap, 'ask') : null,
       originModeCap: row.mode_cap_from === 'origin' ? asMode(row.mode_cap, 'ask') : null,
@@ -221,7 +225,7 @@ export function runFactsOverDb(
              r.instruction_source, r.permission_mode AS run_mode, r.mode_cap, r.mode_cap_from,
              r.runtime, r.host_id, t.id AS automation_id,
              m.text AS instruction,
-             c.permission_mode AS conversation_mode,c.worktree_id, ${AGENT_COLUMNS}
+             c.worktree_id, ${AGENT_COLUMNS}
            FROM runs r JOIN agents a ON a.id = r.agent_id JOIN conversations c ON c.id = r.conversation_id
              LEFT JOIN automation_runs o ON o.id = r.automation_run_id
              LEFT JOIN automations t ON t.id = o.automation_id
@@ -240,7 +244,7 @@ export function runFactsOverDb(
              'local-desktop' AS initiating_principal, 'owner' AS instruction_source, NULL AS run_mode,
              NULL AS mode_cap, NULL AS mode_cap_from,
              (SELECT runtime FROM runs WHERE session_id = s.id AND agent_id = a.id
-               ORDER BY rowid DESC LIMIT 1) AS runtime, s.host_id, c.permission_mode AS conversation_mode,c.worktree_id, ${AGENT_COLUMNS}
+               ORDER BY rowid DESC LIMIT 1) AS runtime, s.host_id, c.worktree_id, ${AGENT_COLUMNS}
            FROM sessions s JOIN conversations c ON c.id = s.conversation_id
              JOIN agents a ON a.id = coalesce(?,c.lead_agent_id)
            WHERE s.id = ? AND (? IS NULL OR
@@ -336,6 +340,7 @@ export interface GuardrailsDeps {
   denylist: () => string[];
   /** Kill switch (A), sandbox (P) and integrity (M), each read late. */
   env: PolicyEnvironment;
+  modes: RunModes;
   /** T's registry (`explain`, dynamic shell classes). */
   tools: ToolClassesSource;
 }
@@ -360,6 +365,7 @@ export function buildGuardrails(k: Kernel, deps: GuardrailsDeps) {
     readAgent,
     deps.sessionTarget,
     deps.hosts,
+    deps.modes,
   );
   const policy: GuardrailsPolicy = createGuardrailsPolicy({
     redactor: deps.secrets.redactor,

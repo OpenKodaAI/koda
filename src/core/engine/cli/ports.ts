@@ -49,7 +49,10 @@ export interface CliTarget {
   installation: InstallKind;
   revision: string;
   mediation: 'http-hook' | 'helper' | 'none' | 'handler' | 'acp';
+  /** What the peer is started with. */
   mode: PermissionMode;
+  /** The mode of the run, where it is more than that: Koda answers what the peer asks with it. */
+  decides?: PermissionMode;
   ackId: string | null;
   /** Why it works without the bridge, on a host that has no way back (L05 §5.14.2 items 4, 6). */
   unbridged?: 'runtime.bridge_forward_refused' | 'runtime.helper_unavailable' | null;

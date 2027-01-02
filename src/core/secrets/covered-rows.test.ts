@@ -42,7 +42,7 @@ describe('COVERED_ROWS registry (L03 §5.14)', () => {
     expect(missing).toEqual([]);
   });
 
-  it('L03 AC 38: production registers M3, integration grants, database transport decisions and runtime acknowledgements', () => {
+  it('L03 AC 38: production registers M3, integration grants, database transport decisions, runtime acknowledgements and the modes of a chat', () => {
     const live = liveCoveredEntries('linux').map((e) => e.table);
     const all = m3CoveredEntries('linux').map((e) => e.table);
     expect(live).toEqual([
@@ -51,6 +51,7 @@ describe('COVERED_ROWS registry (L03 §5.14)', () => {
       'runtime_full_access_acks',
       'runtime_authorizations',
       'integration_postgres',
+      'chat_mode_grants',
     ]);
     expect([...AWAITING_OWNER_SIGNING]).toEqual([]);
     expect(all).toEqual(

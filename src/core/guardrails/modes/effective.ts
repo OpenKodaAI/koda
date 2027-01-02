@@ -1,4 +1,4 @@
-import type { EffectiveMode } from '@koda/contracts/entities/guardrails';
+import type { EffectiveMode, ModeCap } from '@koda/contracts/entities/guardrails';
 
 /**
  * Permission modes and the effective mode (L09 §5.1): `plan` < `ask` < `auto-edit` <
@@ -42,18 +42,7 @@ export interface ModeFacts {
   vaultUnlocked: boolean;
 }
 
-export type ModeCap =
-  | 'unattended'
-  | 'device'
-  | 'external'
-  | 'delegation'
-  | 'origin'
-  | 'agent_verified'
-  | 'runtime'
-  | 'unsandboxed'
-  | 'review_pending'
-  | 'anchor_unconfirmed'
-  | 'vault_locked';
+export type { ModeCap };
 
 /** The effective mode and the caps that lowered it (for explain and the composer's chip). */
 export function effectiveMode(f: ModeFacts): { mode: EffectiveMode; caps: ModeCap[] } {
@@ -64,11 +53,12 @@ export function effectiveMode(f: ModeFacts): { mode: EffectiveMode; caps: ModeCa
   if (f.delegationCap) caps.push(['delegation', f.delegationCap]);
   if (f.originModeCap) caps.push(['origin', f.originModeCap]);
   caps.push(['agent_verified', f.agentMacValid ? f.agentMode : 'ask']);
-  caps.push(['runtime', f.runtimeMax]);
   if (f.unacknowledgedUnsandboxed) caps.push(['unsandboxed', 'auto-edit']);
   if (f.reviewPending) caps.push(['review_pending', 'ask']);
   if (f.anchorUnconfirmed) caps.push(['anchor_unconfirmed', 'ask']);
   if (!f.vaultUnlocked) caps.push(['vault_locked', 'ask']);
+  // Last: what else lowers the mode also lowers what a CLI may have, and is the reason.
+  caps.push(['runtime', f.runtimeMax]);
   let mode = f.conversationMode;
   const applied: ModeCap[] = [];
   for (const [cap, value] of caps) {

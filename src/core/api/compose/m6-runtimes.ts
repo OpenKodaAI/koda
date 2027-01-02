@@ -20,6 +20,7 @@ import {
 import type { Secrets } from '../../secrets';
 import type { Storage } from '../../storage';
 import type { UsageLedger } from '../../usage';
+import type { ChatModes } from './chat-modes';
 import type { CoveredSigning } from './covered';
 import { late } from './late';
 import type { buildLibraries } from './libraries';
@@ -49,6 +50,7 @@ interface Deps {
   libraries: ReturnType<typeof buildLibraries>;
   runner: RunnerArea;
   signing: CoveredSigning;
+  modes: Pick<ChatModes, 'allowed'>;
   secrets: Secrets;
   inbox: InboxService;
   /** The SSH hosts of the user, which have CLIs and logins of their own. */
@@ -95,6 +97,7 @@ function accounts(k: Kernel, d: Deps, engine: () => Pick<CliEngine, 'revoked' | 
     providers,
     policy: modelPolicy,
     signing,
+    modes: d.modes,
     installations: installed.get,
     enforcement: consent.get,
     ...(k.config.hostNamespace === undefined ? {} : { capOf: loginModes(k.db) }),
@@ -260,6 +263,7 @@ export function buildRuntimes(k: Kernel, d: Deps) {
     enforcement: (agentId: string, hostId?: string, sessionId?: string) =>
       access.nativeView(agentId, hostId, sessionId) ??
       policy.enforcement(agentId, hostId, sessionId),
+    acknowledged: access.acknowledged,
     recover: cli.recover,
     start() {
       installs.start();

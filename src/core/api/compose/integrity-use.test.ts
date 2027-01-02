@@ -18,7 +18,8 @@ import { POLL, desktopFixture, type Desktop } from './m4-fixture';
 async function keychainDesktop(keychain = { answers: true }) {
   const items = new Map<string, string>();
   const later = () => new Promise((resolve) => setImmediate(resolve));
-  let rest: HostBridge | undefined;
+  // The desktop makes its own bridge, after this one is handed to it.
+  const own: { bridge?: HostBridge } = {};
   const anchors = fakeHostBridge({
     'vault.anchorRead': async ({ instanceId }) => {
       await later();
@@ -33,13 +34,13 @@ async function keychainDesktop(keychain = { answers: true }) {
   });
   const hostBridge: HostBridge = {
     call: (method, params) =>
-      (method.startsWith('vault.anchor') ? anchors : (rest ?? anchors)).call(method, params),
+      (method.startsWith('vault.anchor') ? anchors : (own.bridge ?? anchors)).call(method, params),
   };
   const runtime = { platform: 'darwin' as const, node: process.versions.node };
   const t = await desktopFixture(start, undefined, undefined, undefined, () => ({
     outside: () => ({ hostBridge, runtime }),
   }))();
-  rest = t.hostBridge;
+  own.bridge = t.hostBridge;
   return t;
 }
 

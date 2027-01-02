@@ -66,7 +66,7 @@ export function createConversations(deps: ConversationsDeps): ConversationsModul
       );
       return { value, changeSeq: deps.feed.head() };
     },
-    update: (input) => updateConversation(ctx, input),
+    update: (input, _principal, tx) => updateConversation(ctx, input, tx),
     markRead: (input) => markRead(ctx, input),
     markUnread: (id) => markUnread(ctx, id),
     finish: (input, principal) => finish(ctx, input, principal),

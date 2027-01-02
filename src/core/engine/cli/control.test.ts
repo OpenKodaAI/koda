@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { KodaError } from '../../kernel';
 import { migratedTestDb } from '../../db/testing';
-import { fixture } from './testing';
+import { fixture, grantFullAccess } from './testing';
 
 let h: ReturnType<typeof fixture>;
 beforeEach(() => {
@@ -140,6 +140,56 @@ it('L05 AC 26: mid-turn taint lowers privileges before the next turn', async () 
   expect(h.starts.map((start) => start.permissionMode)).toEqual(['auto-edit', 'ask']);
   expect(h.turns[1]?.message).toContain('untrusted_content');
 });
+
+it.each(['auto-edit', 'full-access'] as const)(
+  'L05 AC 26 (R5844): what a %s turn reads does not cut it off from Koda',
+  async (mode) => {
+    if (mode === 'full-access') grantFullAccess(h);
+    else {
+      h.agents.get(h.agentId)!.permissionMode = mode;
+      const authorize = h.deps.authorize;
+      h.deps.authorize = (i) => ({ ...authorize(i), mode: i.tainted ? 'ask' : i.mode });
+    }
+    const answered: boolean[] = [];
+    h.script.events = async function* (turn) {
+      const { start, pid } = [...h.held.values()][0]!;
+      const reaches = () => h.cli.active(start, turn, pid);
+      yield { type: 'turn.started', turnId: turn.turnId, model: 'model-a', effort: null };
+      answered.push(reaches());
+      h.state.tainted = true;
+      answered.push(reaches());
+      yield { type: 'turn.completed', turnId: turn.turnId, stopReason: 'end' };
+    };
+    const { runId } = h.send(h.conversationId, 'first');
+    await h.driver.start(runId);
+    expect(answered).toEqual([true, true]);
+    expect(h.status(runId)).toBe('completed');
+  },
+);
+
+it.each([
+  ['handler', true],
+  ['none', false],
+] as const)(
+  'L05 §4.4: a lower mode chosen in the middle of a turn, with mediation %s, keeps its callbacks: %s',
+  async (mediation, keeps) => {
+    grantFullAccess(h);
+    const authorize = h.deps.authorize;
+    h.deps.authorize = (i) => ({ ...authorize(i), mediation });
+    const answered: boolean[] = [];
+    h.script.events = async function* (turn) {
+      const { start, pid } = [...h.held.values()][0]!;
+      const reaches = () => h.cli.active(start, turn, pid);
+      yield { type: 'turn.started', turnId: turn.turnId, model: 'model-a', effort: null };
+      answered.push(reaches());
+      h.conversations.update({ id: h.conversationId, permissionMode: 'ask' }, 'local-desktop');
+      answered.push(reaches());
+      yield { type: 'turn.completed', turnId: turn.turnId, stopReason: 'end' };
+    };
+    await h.driver.start(h.send(h.conversationId, 'first').runId);
+    expect(answered).toEqual([true, keeps]);
+  },
+);
 
 it.each(['before', 'dispatch', 'lease', 'ready'])(
   'L07 §5.10: an invoked skill requires verified sync at %s',

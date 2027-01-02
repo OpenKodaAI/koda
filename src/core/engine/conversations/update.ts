@@ -106,8 +106,9 @@ function assertModelServable(
 export function updateConversation(
   ctx: ConversationsContext,
   input: UpdateInput,
+  tx?: WriteTx,
 ): CommandResult<Conversation> {
-  return ctx.db.write((tx) => {
+  return ctx.inTx(tx, (tx) => {
     const row = ctx.require(input.id);
     const { set, changed } = plan(row, input);
     if (set.size === 0) return { value: toConversation(row), changeSeq: ctx.feed.head() };
