@@ -1297,7 +1297,8 @@ Criteria without a tag run on `linux-ci` (L28 §1).
     `own` that passes `profile: 'shared'` gets a schema validation error and its session uses its
     own profile; the shared profile's cookie is absent from its pages.
 34. Desktop screenshots taint: after a desktop `screenshot`, a `send`-class integration call of the
-    same run in `full-access` asks with reason `tainted_sensitive`; the session's next `pointer`
+    same run asks with reason `tainted_sensitive`, except with Full access and a person there (L09
+    R5841); the session's next `pointer`
     action is still decided by §5.5 (first-use grant), not asked on every action.
 35. Downloads: a file saved by `browser_download` lands in the calling run's root, has an artifact
     and a `tainted_files` row, and a later clean session that reads it with `read_file` becomes

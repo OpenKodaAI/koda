@@ -309,9 +309,9 @@ when an edit replaces it. A replay with the same run, call, input and policy use
    | `agent`     | yes                     | ask → `pending` (approval kind `memory.write`) |
    | `workspace` | any                     | ask → `pending` (always, finding 15)           |
 
-   An allow here still needs the base decision in L09 §5.3. An agent capped at `ask` gets
-   a pending proposal even for a clean run, including when its conversation requests a higher
-   mode. A clean agent-scope write in effective `auto-edit` can be saved directly (R410).
+   An allow here still needs the base decision in L09 §5.3. In effective
+   `ask` even a clean run gets a pending proposal. A mode that the person chose in the chat counts
+   there, also above the agent's own (ADR 0208). A clean agent-scope write in effective `auto-edit` can be saved directly (R410).
 
    Unattended runs (routines, automations, webhooks) follow the same table; their approvals
    expire per L09 §5.14 and expiry means `rejected`.

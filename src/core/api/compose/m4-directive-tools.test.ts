@@ -48,7 +48,9 @@ it('L12 §5.3: a slash skill is a single recorded load before the first request 
 
 it.each([
   { mode: 'ask', permissionMode: 'ask', approval: true },
-  { mode: 'ask', permissionMode: 'auto-edit', approval: true },
+  // What the person chose in the chat holds there (ADR 0208).
+  { mode: 'ask', permissionMode: 'auto-edit', approval: false },
+  { mode: 'auto-edit', permissionMode: 'ask', approval: true },
   { mode: 'auto-edit', permissionMode: 'auto-edit', approval: false },
 ] as const)(
   'L11 §5.2: slash remember observes agent $mode and conversation $permissionMode before saving a fact',
