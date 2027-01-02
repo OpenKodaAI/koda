@@ -46,7 +46,7 @@ async function session(app: Desktop, worktreeId: `wtr_${string}`, name = 'Writer
 it('ADR 0212: a folder without Git is a project that a person can trust', async () => {
   const app = await desktop();
   const { code } = app.client;
-  const { root, added, repoId, worktreeId } = await plain(app);
+  const { added, repoId, worktreeId } = await plain(app);
   expect(added).toMatchObject({ name: 'notes', owner: 'local', host: 'local', git: false });
   expect(added.trust).toBe('untrusted');
   expect((await code.listRepos({})).items).toEqual([added]);
