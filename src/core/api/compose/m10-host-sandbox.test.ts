@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { networkInterfaces } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, onTestFinished } from 'vitest';
+import { makeCanary } from '../../../../test/canaries';
 import { defaultRoutes, startFakeProviderServer } from '../../../../test/fake-provider-http';
 import { POLL } from './m4-fixture';
 import { done, shell, withHostAgent } from './m10-host-agent-fixture';
@@ -84,7 +85,9 @@ describe.skipIf(!able || !address)('the sandbox of a host', () => {
   it('L09 AC 48: a command works in its folder, and nowhere else', async () => {
     const s = await agentWithHost({ sandbox: 'real', accepted: false });
     const { t, home, folder, session, send, calls, results } = s;
-    writeFileSync(join(home, 'secret'), 'of the user');
+    // Of its own, as the instructions and the tools that go to the model are in the results too.
+    const secret = makeCanary();
+    writeFileSync(join(home, 'secret'), secret);
     expect(await targetOf(s)).toMatchObject({ status: 'active', reasonKey: null });
     scripts(folder, {
       'out.cjs': `require('fs').writeFileSync(process.argv[2], 'outside')`,
@@ -108,7 +111,7 @@ describe.skipIf(!able || !address)('the sandbox of a host', () => {
     expect(await results()).toMatch(/inside\n/);
     expect(await results()).toMatch(/refused\n/);
     expect(await results()).toMatch(/hidden\n/);
-    expect(await results()).not.toContain('of the user');
+    expect(await results()).not.toContain(secret);
     // It had no network and read only what it may read, so nothing of the outside is in the session.
     expect(taintOf(s, runId) ?? 'trusted').toBe('trusted');
     expect(approvals(s)).toEqual([]);
