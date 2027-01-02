@@ -94,7 +94,7 @@ it('L14 AC 13: converts markdown, bounded code, charts and inert page fallback t
   expect(page).toMatchObject({ type: 'page', title: 'Agenda', url: 'index.html' });
   expect(JSON.stringify(page)).toContain('Tour guide');
   expect(JSON.stringify(page)).not.toContain('ignored');
-}, 15000);
+}, 60_000);
 
 it('L14 AC 13: keeps spreadsheet numbers and formats and limits thumbnails to the first 30 by 12 cells', async () => {
   const book = new ExcelJS.Workbook();
@@ -122,7 +122,7 @@ it('L14 AC 13: keeps spreadsheet numbers and formats and limits thumbnails to th
   );
   expect(table?.type === 'sheet' && table.sheets[0]?.rows.length).toBe(30);
   expect(table?.type === 'sheet' && table.sheets[0]?.rows[0]?.length).toBe(12);
-}, 15000);
+}, 60_000);
 
 it('L14 AC 13: reads Word heading and explicit page breaks, PowerPoint placeholders and bullet runs', async () => {
   const doc = join(temp.path, 'notes.docx');
@@ -150,7 +150,7 @@ it('L14 AC 13: reads Word heading and explicit page breaks, PowerPoint placehold
       { name: 'ppt/slides/slide1.xml', bytes: slide },
     ]),
   ).toEqual({ type: 'slides', slides: [{ title: 'Schedule', bullets: ['Review'] }] });
-}, 15000);
+}, 60_000);
 
 it('L14 AC 13: generates an image tint and a private URL and rejects external SVG assets', async () => {
   const svg = (image: string) =>
@@ -163,7 +163,7 @@ it('L14 AC 13: generates an image tint and a private URL and rejects external SV
     transparent: true,
   });
   expect(await preview('image', 'art.svg', svg('<image href="file:///ignored"/>'))).toBeNull();
-}, 15000);
+}, 60_000);
 
 it('L14 AC 13: rejects oversized, corrupt and unsupported previews and terminates a timed-out conversion', async () => {
   expect(await preview('chart', 'x.chart.json', '{"labels":"bad"}')).toBeNull();
@@ -185,7 +185,7 @@ it('L14 AC 13: rejects oversized, corrupt and unsupported previews and terminate
   } finally {
     await slow.close();
   }
-}, 15000);
+}, 60_000);
 
 it('L14 AC 13: extracts PDF text as paragraph blocks', async () => {
   const stream = 'BT /F1 12 Tf 5 40 Td (Morning) Tj ET\n';
@@ -207,4 +207,4 @@ it('L14 AC 13: extracts PDF text as paragraph blocks', async () => {
     type: 'pdf',
     pages: [[{ kind: 'p', text: 'Morning' }]],
   });
-}, 15000);
+}, 60_000);

@@ -251,7 +251,7 @@ it('L14 AC 19: prunes 10000 ignored leaves before stat and limits discovery to t
   expect(tracked.value).toMatchObject({ type: 'markdown' });
   await t.artifacts.scan(t.agentId);
   expect((await t.list()).items).toHaveLength(2);
-}, 30000);
+}, 60_000);
 
 it('L14 §5.6 accepts the configured spelling of a canonical output directory only', async () => {
   const alias = join(t.dir, 'selected');
@@ -515,7 +515,7 @@ it('L14 §8: measures cold and cached thumbnails and real watcher to list latenc
   );
   const watchedMs = performance.now() - start;
   await annotate(JSON.stringify({ coldMs: thumbnail[0], cachedMs: thumbnail.slice(1), watchedMs }));
-}, 30_000);
+}, 60_000);
 
 it('L14 §8: pages 2000 artifacts in order and measures the per-page latency budget', async ({
   annotate,
@@ -693,7 +693,7 @@ it('L14 AC 32: coalesces 600 one-second rewrites, finalizes the last digest and 
   });
   await t.artifacts.scan(t.agentId);
   expect((await t.get(file.id)).versions[0]?.blobId).toBeNull();
-}, 45000);
+}, 60_000);
 
 it('L14 AC 16, L02 AC 29: moves the file into private trash, restores it and retains it for exactly 30 days', async () => {
   const first = await t.create('today.md', 'daily');
@@ -732,7 +732,7 @@ it('L14 AC 30: restores a 60 MB file without a version copy and never overwrites
   await unlink(path);
   await t.service.restore(input, local);
   expect((await stat(path)).size).toBe(60_000_000);
-}, 15000);
+}, 60_000);
 
 it('L25 §2.1 indexes an artifact body once and retains its distinct summary', async () => {
   const paragraph = 'The lighthouse is a useful landmark.';
@@ -1036,7 +1036,7 @@ it('L14 AC 11: a recursive watcher records a real outside edit within two second
     },
     { timeout: 2000, interval: 40 },
   );
-}, 8000);
+}, 60_000);
 
 it('L14 AC 24: exposes degraded freshness and discovers a file at the ten-minute fallback scan', async () => {
   t.deps.watch = () => {

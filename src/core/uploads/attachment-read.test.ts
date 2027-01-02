@@ -142,7 +142,7 @@ it('L14 AC 4 enforces 200 MB before claiming any of ten distinct receipts for th
   expect(send).toThrowError(expect.objectContaining({ code: 'upload.too_large' }));
   expect(t.db.conn.prepare('SELECT count(*) FROM uploads_pending').pluck().get()).toBe(10);
   expect(u.deps.blobs.info(value[0]!.blobId)?.refs).toBe(10);
-}, 20000);
+}, 60_000);
 
 it('checks the declared workbook part before offering an external spreadsheet action', () => {
   const mime = 'application/vnd.ms-excel.sheet.macroEnabled.12';

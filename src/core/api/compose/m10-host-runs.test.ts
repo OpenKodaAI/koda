@@ -269,7 +269,7 @@ describe.skipIf(process.platform === 'win32')('a run on an SSH host', () => {
   // Its commands and looks at the host take four to five seconds on a busy computer.
   it(
     'L24b §5.9: the server that an agent leaves running there is in the list of ports',
-    { timeout: 20_000 },
+    { timeout: 60_000 },
     async () => {
       const { t, folder, id, session, send, calls } = await agentWithHost();
       const bar = await statusWindow(t);

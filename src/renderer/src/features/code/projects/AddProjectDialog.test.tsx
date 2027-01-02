@@ -117,6 +117,6 @@ it('L24b §3.1: a host that is away takes a typed path, and Koda connects to it 
   type(/Folder on the host/, '/srv/app');
   fireEvent.click(button('Add project'));
   await waitFor(() => expect(sent('code.addProject')[0]).toMatchObject({ hostId: CLOUD }));
-  await waitFor(() => expect(close).toHaveBeenCalledOnce(), { timeout: 5_000 });
+  await waitFor(() => expect(close).toHaveBeenCalledOnce(), { timeout: 30_000 });
   expect(h.core.state.hosts.get(CLOUD).link.state).toBe('online');
 });

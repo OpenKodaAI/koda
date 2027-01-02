@@ -5,7 +5,7 @@ import { timed } from '../../../../test/fixtures/m5-workload';
 
 it.runIf(process.env['KODA_RUNTIME_BENCH'] === 'local')(
   'L05 §8: pre-tool-use helper round trips to the active policy in 20 ms p95',
-  { timeout: 30000 },
+  { timeout: 60_000 },
   async ({ annotate }) => {
     const { m3, rt, start, turn, invoke } = await liveFixture('claude-cli');
     const opened = vi.spyOn(runtimeApi, 'openRuntimeBridge');

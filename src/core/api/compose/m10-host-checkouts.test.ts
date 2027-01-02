@@ -48,7 +48,7 @@ async function open(options: Parameters<typeof hostProject>[0] = {}) {
 
 describe.skipIf(process.platform === 'win32')(
   'a checkout on an SSH host',
-  { timeout: 30_000 },
+  { timeout: 60_000 },
   () => {
     it('L07 §5.1: the agent is told its branch and the instructions of the project', async () => {
       const { run, root, id, t } = await open();

@@ -24,7 +24,7 @@ const MISMATCH = { status: 'denied', code: 'browser.credential_origin_mismatch' 
 
 describe.skipIf(process.platform === 'win32')(
   'the fill of a secret on a host, at the desktop',
-  { timeout: 40_000 },
+  { timeout: 60_000 },
   () => {
     it('L03 AC 41, AC 33: only an entry with "Allow on hosts" leaves, and only for its own site', async () => {
       const h = await pair();

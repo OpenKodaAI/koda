@@ -25,7 +25,7 @@ async function send(t: Desktop, conversationId: string, uploadId: string, text =
 
 describe(
   'L06 §3.2 and L14 §5.4 desktop attachment ownership and runner context',
-  { timeout: 45_000 },
+  { timeout: 60_000 },
   () => {
     it.each(['', 'Summarize these notes'])(
       'sends the file to the model once with composer text "%s"',

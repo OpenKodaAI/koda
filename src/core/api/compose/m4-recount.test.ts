@@ -69,7 +69,7 @@ async function recount(t: Desktop, agentId: string) {
 
 it(
   'L10 §5.7 recount sees current output bytes without double charging or mixing agent folders',
-  { timeout: 45_000 },
+  { timeout: 60_000 },
   async () => {
     const t = await desktop();
     const { agent: a } = await t.chat('North');
@@ -101,7 +101,7 @@ it(
 
 it(
   'L10 §8 allows reads while an output walk crosses the 500-entry worker batch',
-  { timeout: 45_000 },
+  { timeout: 60_000 },
   async ({ annotate }) => {
     const t = await desktop();
     const { agent } = await t.chat();

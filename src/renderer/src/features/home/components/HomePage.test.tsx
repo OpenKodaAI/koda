@@ -33,13 +33,13 @@ const taskLinks = () =>
 describe('HomePage on the Core (15-home)', () => {
   it('lists the tasks in motion under their real ids', async () => {
     open();
-    expect(await screen.findByText('tasks.title', undefined, { timeout: 5_000 })).toBeVisible();
+    expect(await screen.findByText('tasks.title', undefined, { timeout: 30_000 })).toBeVisible();
     expect(taskLinks().length).toBeGreaterThan(0);
   });
 
   it('follows a task that is closed elsewhere, without a reload', async () => {
     const core = open();
-    await screen.findByText('tasks.title', undefined, { timeout: 5_000 });
+    await screen.findByText('tasks.title', undefined, { timeout: 30_000 });
     const href = taskLinks()[0]?.getAttribute('href') ?? '';
     const id = href.slice('/tasks/'.length) as Parameters<typeof core.client.tasks.move>[0]['id'];
     await core.client.tasks.move({ id, stateId: 'done', beforeId: null });
@@ -50,6 +50,6 @@ describe('HomePage on the Core (15-home)', () => {
 
   it('says what will appear in a workspace without tasks', async () => {
     open('seed=empty');
-    expect(await screen.findByText('tasks.empty', undefined, { timeout: 5_000 })).toBeVisible();
+    expect(await screen.findByText('tasks.empty', undefined, { timeout: 30_000 })).toBeVisible();
   });
 });

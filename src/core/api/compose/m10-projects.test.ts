@@ -19,7 +19,7 @@ const coded = (code: string, params?: object) => ({ code, ...(params ? { params 
 
 describe.skipIf(process.platform === 'win32')(
   'a project on an SSH host',
-  { timeout: 30_000 },
+  { timeout: 60_000 },
   () => {
     it('L24b AC 23: code.cloneOnHost refuses an address and a folder before anything starts there', async () => {
       const { code, id, commands, home, fake } = await hostProject();

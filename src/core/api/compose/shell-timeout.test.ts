@@ -196,7 +196,7 @@ describe.skipIf(!posix)('shell timeout with the real spawner (L08 AC 11)', () =>
         if (pid > 1 && !isGone(pid)) process.kill(pid, 'SIGKILL');
       }
     },
-    10_000,
+    60_000,
   );
 
   it('L08 AC 11: a foreground command exceeding its timeout is killed with its whole group, grandchild included', async () => {

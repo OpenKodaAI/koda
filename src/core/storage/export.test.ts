@@ -30,7 +30,7 @@ const grant = (path: string) => {
  * milliseconds on Linux, seconds on a Windows runner (file I/O and the scanner), so these suites
  * get an explicit timeout instead of the 5 s default.
  */
-const SLOW = { timeout: 30_000 };
+const SLOW = { timeout: 60_000 };
 
 /** Cores a case opened, closed before the temp dirs go: Windows cannot delete an open database. */
 const opened: { close(): void }[] = [];

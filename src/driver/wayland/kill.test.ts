@@ -48,7 +48,7 @@ describe.runIf(process.platform === 'linux')('a driver that main kills', () => {
       expect(desk.portal?.asked).toHaveLength(before ?? 0);
       expect(desk.said).toEqual([]);
     },
-    40_000,
+    60_000,
   );
 
   it('lets go by itself when the session ends', async () => {

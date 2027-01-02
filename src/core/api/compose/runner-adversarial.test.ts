@@ -305,7 +305,7 @@ describe('L09 transactional checks on the composed runner', () => {
 describe(
   'adv-m3 engine #1: Retry and Continue without on a composed Core (L06 rows 13, 14)',
   {
-    timeout: 30_000,
+    timeout: 60_000,
   },
   () => {
     it('L09 AC 33 / L06 row 14: continue-without on an expired tool approval queues the run with the denial', async () => {
@@ -351,7 +351,7 @@ describe(
 describe(
   'adv-m3 engine #2, #6: limit approvals, pause, steer (L06 rows 7, 9, 16, 18, 20)',
   {
-    timeout: 30_000,
+    timeout: 60_000,
   },
   () => {
     /** Five model calls with a tool call each reach `max_steps_per_run = 5`; the sixth asks. */
@@ -623,7 +623,7 @@ describe('adv-m3 engine #4: waiting_input (L06 rows 8, 9, 12b; §5.4)', { timeou
 describe(
   'adv-m3 engine #5: a held(budget) run returns on budget.changed (L06 row 29)',
   {
-    timeout: 30_000,
+    timeout: 60_000,
   },
   () => {
     it('a budget raised (budget.changed) returns the held run to the queue, where it runs', async () => {
@@ -686,7 +686,7 @@ describe(
 describe(
   'adv-m3 engine #5: an unreachable provider holds the run offline, retried after 60 s (row 31, §4.2)',
   {
-    timeout: 30_000,
+    timeout: 60_000,
   },
   () => {
     it('adv-m3 r2 N13: an unavailable ledger cannot turn a network failure into a terminal run', async () => {
@@ -776,7 +776,7 @@ async function committedToolApproval(h: Harness, runId: string, signal: AbortSig
 describe(
   'adv-m3 engine #7: no tool runs while its run is paused (L06 rows 18, 23, 21)',
   {
-    timeout: 30_000,
+    timeout: 60_000,
   },
   () => {
     it('an approval answered while the run is paused leaves the call waiting; resume runs it once', async ({
@@ -839,7 +839,7 @@ async function until(h: Harness, runId: string, want: string) {
 
 describe(
   'adv-m3 r2 N1: an approved call is never skipped; later approvals stay answerable (rows 10, 23)',
-  { timeout: 30_000 },
+  { timeout: 60_000 },
   () => {
     const pairScript = (done: string): FakeScriptInput => ({
       turns: [

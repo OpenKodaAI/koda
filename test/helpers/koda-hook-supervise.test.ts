@@ -210,7 +210,7 @@ describe.skipIf(windows)('koda-hook supervise', () => {
     expect(await Promise.all([full.exited, busy.exited])).toEqual([143, 143]);
     expect(realClock.now() - began).toBeGreaterThan(9000);
     expect(realClock.now() - began).toBeLessThan(15000);
-  }, 20000);
+  }, 60_000);
 
   it('stays while the heart beats and holds no more than 16 MiB', async () => {
     const run = start('sleep 60');
@@ -222,7 +222,7 @@ describe.skipIf(windows)('koda-hook supervise', () => {
     const block = data(Buffer.alloc(3072)).repeat(256);
     for (let i = 0; i < 24; i++) run.send(block);
     expect(await run.exited).toBe(125);
-  }, 25000);
+  }, 60_000);
 
   it('takes the folder of the call with it and follows no link', async () => {
     const call = join(dir.path, 'call');
@@ -300,7 +300,7 @@ describe.skipIf(windows)('koda-hook supervise on a terminal', () => {
     await run.exited;
     expect(realClock.now() - began).toBeGreaterThan(9000);
     expect(realClock.now() - began).toBeLessThan(15000);
-  }, 25000);
+  }, 60_000);
 
   it('L24b §5.6: ends a program that ignores every request once its stamp is gone', async () => {
     const run = terminal(STUBBORN);

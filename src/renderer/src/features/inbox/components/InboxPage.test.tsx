@@ -17,7 +17,7 @@ import { InboxPage } from './InboxPage';
 import { InboxToasts } from './InboxToasts';
 
 initI18n({ inbox: { en, 'pt-BR': ptBR } }, 'en');
-const slow = { timeout: 5_000 };
+const slow = { timeout: 30_000 };
 
 beforeEach(() => {
   resetInboxStore();
@@ -137,7 +137,7 @@ describe('the toast of a new item (L25 §5.10)', () => {
     await harness.client.settings.all({});
     expect(titles()).toEqual([]);
     await ask(harness);
-    await waitFor(() => expect(titles()).toHaveLength(1), { timeout: 10_000 });
+    await waitFor(() => expect(titles()).toHaveLength(1), { timeout: 30_000 });
     expect(titles()[0]).toMatch(/asks to use a tool/);
   }, 60_000);
 });

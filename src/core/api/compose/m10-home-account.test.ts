@@ -61,7 +61,7 @@ async function accounts() {
 
 it.skipIf(process.platform === 'win32')(
   'L24b AC 55: a tool of an account runs at the desktop, and its token never reaches the host',
-  { timeout: 40_000 },
+  { timeout: 60_000 },
   async () => {
     const { h, home, token, seen } = await accounts();
     await h.load([calls([tool, { teamId: 'team' }]), said('Done')]);
@@ -91,7 +91,7 @@ it.skipIf(process.platform === 'win32')(
 
 it.skipIf(process.platform === 'win32')(
   'L24b AC 55: an account that the bundle did not name is not used, whatever the desktop would choose',
-  { timeout: 40_000 },
+  { timeout: 60_000 },
   async () => {
     const { h, home, seen, other, offer, entry } = await accounts();
     offer.tools = [entry(other)];
@@ -106,7 +106,7 @@ it.skipIf(process.platform === 'win32')(
 
 it.skipIf(process.platform === 'win32')(
   'L09 AC 64: a message for a host shows no preview, though the host calls itself clean',
-  { timeout: 40_000 },
+  { timeout: 60_000 },
   async () => {
     const sent: unknown[] = [];
     vendor(async (request) => {

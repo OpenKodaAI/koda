@@ -26,7 +26,7 @@ it('R5428: a phone shows a port that is open on the computer without a link to i
   const ports = within(
     await screen.findByRole('heading', { name: 'Open ports' }).then((h4) => h4.parentElement!),
   );
-  await ports.findByText('mac-mini:3000', {}, { timeout: 5_000 });
+  await ports.findByText('mac-mini:3000', {}, { timeout: 30_000 });
   expect(ports.getByText(/^on port \d+ of your computer, and reached only there$/)).toBeVisible();
   expect(ports.queryByRole('link')).toBeNull();
   expect(ports.queryByRole('textbox')).toBeNull();

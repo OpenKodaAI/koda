@@ -38,7 +38,7 @@ function open(path: string, params = '') {
   return core;
 }
 
-const dialog = () => screen.findByRole('dialog', undefined, { timeout: 5_000 });
+const dialog = () => screen.findByRole('dialog', undefined, { timeout: 30_000 });
 
 describe('TasksPage on the Core (L17 §9)', () => {
   it('stops the run of a task and offers to start it again', async () => {

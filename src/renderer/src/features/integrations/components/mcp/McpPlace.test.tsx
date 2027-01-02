@@ -88,11 +88,11 @@ it('L15 §5.15: Node that is missing on the host is installed there, and then th
     kind: 'node',
   });
   await waitFor(() => expect(harness.core.state.hosts.get(MAC).managedRuntimes).toHaveLength(1), {
-    timeout: 5000,
+    timeout: 30_000,
   });
   await userEvent.click(button('Add server'));
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
-}, 20_000);
+}, 60_000);
 
 it('L15 §5.15: Docker that is missing on the host has no button of Koda', async () => {
   setup();

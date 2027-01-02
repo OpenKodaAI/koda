@@ -194,7 +194,7 @@ describe.skipIf(process.platform === 'win32')(
       const elapsed = realClock.now() - lastBeat;
       expect(elapsed).toBeGreaterThanOrEqual(10000);
       expect(elapsed).toBeLessThanOrEqual(15000);
-    }, 25000);
+    }, 60_000);
 
     it.each(['K0001\n', 'D4097:', 'D0004:W=AA\n', 'H0000\0\n', 'C0000\nD0004:AA==\n'])(
       'L05 AC 22: an invalid frame fails closed without waiting for timeout (%#)',

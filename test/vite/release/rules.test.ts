@@ -137,4 +137,4 @@ it('L29 §5.7: the program of the steps starts as the workflows start it, and na
       { encoding: 'utf8', stdio: 'pipe', env: { PATH: process.env['PATH'] } },
     );
   expect(start).toThrow(/Say one of begin, tracks, keychain/);
-}, 30_000);
+}, 60_000);

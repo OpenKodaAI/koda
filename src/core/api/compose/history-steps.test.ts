@@ -283,7 +283,7 @@ function textOf(m: PromptMessage | undefined) {
 
 describe(
   'L07 §5.1: cards belong to the tool phase and never become assistant prose',
-  { timeout: 30_000 },
+  { timeout: 60_000 },
   () => {
     const scenarios = [
       { tool: 'fixture_write', block: 'decision', args: { note: 'write this' } },
@@ -485,7 +485,7 @@ function resultOf(m: PromptMessage | undefined, index: number) {
 
 describe(
   'L07 §2, L08 §5.3: persist each finished result before the next call (N14)',
-  { timeout: 30_000 },
+  { timeout: 60_000 },
   () => {
     const longText = 'opening words '.repeat(200) + 'the end beyond the preview';
     const answer = turn([{ text: 'Finished.' }]);
@@ -732,7 +732,7 @@ describe(
 
 it(
   'L09 AC 58: a second fork still wraps both imported speakers after purge and leaves the new user turn trusted',
-  { timeout: 30_000 },
+  { timeout: 60_000 },
   async () => {
     const owner = (await client.agents.create({ form: form('Archive editor', 'ask') })).value.id;
     const { db } = t.core,

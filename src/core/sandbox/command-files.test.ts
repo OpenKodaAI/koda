@@ -406,5 +406,5 @@ describe.skipIf(process.platform === 'win32')('L09 AC 45: confined instruction r
     await expect(workspace.readFile(join(root, 'skills/helper/SKILL.md'))).rejects.toMatchObject({
       code: 'guardrail.denied',
     });
-  }, 30000);
+  }, 60_000);
 });

@@ -38,7 +38,7 @@ it('L14 AC 2 scans 100,000 blobs off the writer and rechecks differences before 
     await u.close();
     t.close();
   }
-}, 20000);
+}, 60_000);
 
 it('L27 B23, R5687: a scan that is told to stop asks no further query and leaves the references', async () => {
   const t = migratedTestDb();

@@ -5,7 +5,7 @@ import { fixtureId } from '@/services/data/test-harness';
 import { HostsSection } from './HostsSection';
 import { setupSection } from './settings-test';
 
-const SLOW = { timeout: 5_000 };
+const SLOW = { timeout: 30_000 };
 const id = fixtureId('hst', 'mac-mini') as `hst_${string}`;
 
 /** The edit dialog of a host in this window, and `other`, which saves the same host elsewhere. */

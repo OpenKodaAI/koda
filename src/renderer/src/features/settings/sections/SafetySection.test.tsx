@@ -119,7 +119,7 @@ describe('Settings → Permissions & safety: rules (L09 §5.7)', () => {
           path === 'guardrails.rules' ? () => Promise.reject(new KodaError('core.internal')) : call,
         ),
     });
-    expect(await screen.findByRole('alert', {}, { timeout: 5_000 })).toHaveTextContent(
+    expect(await screen.findByRole('alert', {}, { timeout: 30_000 })).toHaveTextContent(
       'Couldn’t load this setting.',
     );
   });

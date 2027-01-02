@@ -34,7 +34,7 @@ it.each(['sha1', 'sha256'] as const)(
       await rm(root, { recursive: true, force: true });
     }
   },
-  15000,
+  30_000,
 );
 
 it('L28 §5.4 rejects absent Core routes in a headless refusal case', async () => {

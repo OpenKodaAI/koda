@@ -5,7 +5,7 @@ import { HostQuestions } from '@/features/hosts';
 import { HostsSection } from './HostsSection';
 import { setupSection } from './settings-test';
 
-const SLOW = { timeout: 5_000 };
+const SLOW = { timeout: 30_000 };
 
 /**
  * The dialog follows the host. Somebody in the middle can answer the next look, which a test from

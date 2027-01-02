@@ -120,7 +120,7 @@ function open(path: string) {
 }
 
 /** The first page of the file also loads its modules, which takes long on a busy machine. */
-const COLD = { timeout: 15_000 };
+const COLD = { timeout: 30_000 };
 const failure = () => screen.queryByText('This item is unavailable to the selected account.');
 /** The reads of `procedure` fail after a feed item, until the user presses the Retry beside it. */
 async function failRefresh(procedure: string, topic: string, entityId: string | null = null) {

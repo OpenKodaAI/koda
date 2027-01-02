@@ -117,7 +117,7 @@ it('L23 §5.1: a browser that is not there is installed from here', async () => 
   expect(await screen.findByText(/Not installed yet/)).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Install' }));
   expect(await screen.findByRole('progressbar', { name: 'Installing…' })).toBeVisible();
-  expect(await screen.findByText('Ready', {}, { timeout: 4_000 })).toBeVisible();
+  expect(await screen.findByText('Ready', {}, { timeout: 30_000 })).toBeVisible();
 });
 
 it('L23 AC 40: the row says who uses a profile, and it cannot be cleared or deleted then', async () => {

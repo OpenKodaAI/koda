@@ -45,6 +45,6 @@ describe('the mark of a script', () => {
       // It is the output of the command, and nothing of it is missing.
       expect(err).toBe([...forged, 'said', ''].join('\n'));
     },
-    30_000,
+    60_000,
   );
 });

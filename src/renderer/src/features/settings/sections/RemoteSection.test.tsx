@@ -5,7 +5,7 @@ import { useSettingsStore } from '../lib/settings-store';
 import { RemoteSection } from './RemoteSection';
 import { setupSection } from './settings-test';
 
-const SLOW = { timeout: 7_000 };
+const SLOW = { timeout: 30_000 };
 
 async function show(locale: 'en' | 'pt-BR' = 'en') {
   Element.prototype.scrollIntoView ??= vi.fn();

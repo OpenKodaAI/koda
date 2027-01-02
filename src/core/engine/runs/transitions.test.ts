@@ -27,7 +27,7 @@ const STATES: RunState[] = [
 ];
 const EVENTS = [...new Set(TRANSITIONS.map((r) => r.event))] as RunEventName[];
 // The allowed matrix creates independent runs because each case can mutate its source.
-const EXHAUSTIVE = { timeout: 30_000 };
+const EXHAUSTIVE = { timeout: 60_000 };
 
 /** A run of the harness put directly into `state` (the row under test's source). */
 function runIn(state: RunState, snapshot: Partial<RunSnapshot> = {}, hold?: string): string {

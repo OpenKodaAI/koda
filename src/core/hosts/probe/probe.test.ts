@@ -180,7 +180,7 @@ describe('the probe of a host', () => {
       // The folder of the socket test is gone again.
       expect(await readdir(join(at.home, 'tmp'))).toEqual([]);
     },
-    20_000,
+    60_000,
   );
 
   it.skipIf(process.platform === 'win32')(

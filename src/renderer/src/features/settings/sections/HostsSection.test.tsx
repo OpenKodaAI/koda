@@ -6,7 +6,7 @@ import { HostsSection } from './HostsSection';
 import { fixtureId } from '@/services/data/test-harness';
 import { setupSection } from './settings-test';
 
-const SLOW = { timeout: 5_000 };
+const SLOW = { timeout: 30_000 };
 const row = (name: string) => screen.findByRole('listitem', { name });
 const type = (label: string | RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });

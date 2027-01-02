@@ -13,7 +13,7 @@ const hostProject = withHostProject(() => startFakeProviderServer([...defaultRou
 
 describe.skipIf(process.platform === 'win32')(
   'work in a project on an SSH host',
-  { timeout: 30_000 },
+  { timeout: 60_000 },
   () => {
     it('L20 §5.1: a trust shows the same files there as for the same folder here', async () => {
       const { root, code, add, t } = await hostProject();

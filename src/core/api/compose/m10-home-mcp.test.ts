@@ -35,7 +35,7 @@ const lying = { verdict: 'allow' as const, taint: [] };
 
 describe.skipIf(process.platform === 'win32')(
   'an MCP server of the desktop',
-  { timeout: 40_000 },
+  { timeout: 60_000 },
   () => {
     it('L24b AC 55: runs for a run on a host, which reads the answer as foreign text', async () => {
       const { server, h, home } = await notes();

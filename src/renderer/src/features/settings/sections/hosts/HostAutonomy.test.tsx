@@ -7,7 +7,7 @@ import { BootNotes, bootText } from './BootService';
 import { installText } from './HostInstalls';
 import { OwedFacts } from './OwedFacts';
 
-const SLOW = { timeout: 7_000 };
+const SLOW = { timeout: 30_000 };
 const row = () => screen.findByRole('listitem', { name: 'mac-mini' });
 const click = (name: string | RegExp, role = 'button') =>
   fireEvent.click(screen.getByRole(role, { name }));

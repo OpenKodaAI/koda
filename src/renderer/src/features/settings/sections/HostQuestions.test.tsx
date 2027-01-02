@@ -7,7 +7,7 @@ import { setupSection } from './settings-test';
 
 /** L24b §5.3, §9: what a host asks before a connection goes on, and who asks it. */
 
-const SLOW = { timeout: 5_000 };
+const SLOW = { timeout: 30_000 };
 /** Also while a dialog is over it. */
 const row = async (name: string) =>
   within(await screen.findByRole('listitem', { name, hidden: true }));

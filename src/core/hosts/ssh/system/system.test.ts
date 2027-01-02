@@ -265,7 +265,7 @@ describe.skipIf(!hasOpenSsh || process.platform === 'win32')("the user's own ssh
       expect(unhandled).not.toHaveBeenCalled();
       expect(fake.log.auth.filter(({ method }) => method === 'password')).toEqual([]);
     },
-    15_000,
+    60_000,
   );
 
   it('L24b AC 61: refuses a file that sends variables or starts a command, by its name', async () => {

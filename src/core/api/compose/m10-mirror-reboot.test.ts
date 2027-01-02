@@ -12,7 +12,7 @@ const asked = () => server.requests.filter(({ path }) => path === '/v1/messages'
 
 describe.skipIf(process.platform === 'win32')(
   'a host that starts again',
-  { timeout: 30_000 },
+  { timeout: 60_000 },
   () => {
     it('L24b AC 39: its Core comes back, waits for the keys, and goes on with the run', async () => {
       const h = await pair();
