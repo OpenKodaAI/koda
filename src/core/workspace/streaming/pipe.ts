@@ -126,8 +126,9 @@ export function superviseRuntime(channel: RuntimeChannel, clock: Clock, signal: 
     }
 
     function send(frame: string) {
-      if (ended) return false;
-      if (!stdin.writable || stdin.writableLength + frame.length > MAX_QUEUED) {
+      // A channel that takes no more has closed, and how the program ended is on its way.
+      if (ended || !stdin.writable) return false;
+      if (stdin.writableLength + frame.length > MAX_QUEUED) {
         fail();
         return false;
       }

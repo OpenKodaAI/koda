@@ -168,6 +168,30 @@ it('L05 AC 22: a rejected channel cannot disclose diagnostics or retain a timer'
   expect(channel.stdin.destroyed).toBe(true);
 });
 
+it.each([
+  ['a heartbeat', (_: ProcessHandle, clock: FakeClock) => clock.advance(5000)],
+  ['a request to end', (proc: ProcessHandle) => proc.kill('SIGTERM')],
+  ['a kill', (proc: ProcessHandle) => proc.kill()],
+])(
+  'L05 AC 22: a program that has ended keeps its exit code when %s comes before the code',
+  async (_, late) => {
+    const p = peer();
+    const ready = p.open();
+    p.stderr.write('201 987654\n');
+    const proc = await ready;
+    // The channel has closed. Its code comes when the output was read to its end.
+    p.stdin.end();
+    late(proc, p.clock);
+    expect(() => proc.write(Buffer.of(1))).toThrow(
+      expect.objectContaining({ code: 'runtime.protocol_error' }),
+    );
+    p.end({ exitCode: 3, signal: null });
+    expect(await proc.exited).toEqual({ exitCode: 3, signal: null });
+    expect(p.frames).toEqual([]);
+    expect(p.clock.pendingTimers()).toBe(0);
+  },
+);
+
 it('L05 AC 22: stalled control input fails closed before an unbounded queue can build', async () => {
   const p = peer();
   p.stdin.pause();

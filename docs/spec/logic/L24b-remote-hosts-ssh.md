@@ -1437,7 +1437,8 @@ is the decimal group id, one space, the decimal start time and LF. The desktop r
 an invalid or missing identity within 5 s, buffers at most 32 identity bytes and drains
 subsequent diagnostics separately. A transport error ends the handle and releases
 pending reads even if the host never supplies an exit status. Only a valid exit code or
-signal may cross that boundary.
+signal may cross that boundary. A program that ends closes its channel before its code is here, as the
+output comes first. A frame that finds the channel closed is dropped and changes nothing about that code.
 The first heartbeat is due 5 s after opening the channel. Receiving the identity does
 not restart that interval. The identity is for accounting. No frame can select a command
 or a signal target.
