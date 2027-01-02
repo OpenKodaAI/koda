@@ -69,9 +69,9 @@
   --thumb: rgb(255 255 255 / 0.17);
 
   /* How much of the frame is its own colour where the system draws a material behind the window, and
-     the words that lie on it then. They pass AA over every wallpaper, even without the blur and the
-     dimming of the system (main/window-frame-tokens.test.ts). */
-  --frame-tint: 84%;
+     the words that lie on it then. They pass AA over every wallpaper as the material shows it, and
+     what is behind can be seen (main/window-frame-tokens.test.ts, ADR 0211). */
+  --frame-tint: 72%;
   --on-frame-secondary: #d0d0d0;
   --on-frame-muted: #bababa;
   --on-frame-faint: #9a9a9a;
@@ -163,7 +163,7 @@
   --control-press: rgb(0 0 0 / 0.14);
   --thumb: #ffffff;
 
-  --frame-tint: 86%;
+  --frame-tint: 60%;
   --on-frame-secondary: #37373c;
   --on-frame-muted: #494950;
   --on-frame-faint: #5b5b61;

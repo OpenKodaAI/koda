@@ -141,6 +141,12 @@ dark and in the light theme of Koda, and once with the theme of the system set t
 - **macOS, look.** Put the window over a white page, a black terminal and a colourful picture. The bar,
   the sidebar and the strip take a soft colour from what is behind, every word is easy to read, and the
   page stays opaque. Move the window: the colour follows. There is no violet light.
+- **macOS, words and glass.** The cover of the material is assumed there, so judge both. Put the frame
+  over an all white window and then over an all black one. Can you still read the quiet words: the
+  times, the last messages, the row that is chosen, the keys in the search field? And can you SEE that
+  what is behind changed? If a word is hard to read, `--frame-tint` is too low; if you see no
+  difference, it is too high. Keep a screenshot of
+  each: ADR 0211 has no measurement yet.
 - **macOS, window.** The corners are round and the window has its shadow. At the start, at a reload and
   while you resize it fast nothing flashes white, black or see-through. Full screen, a second space and
   Stage Manager look right. Click another app: the frame becomes quiet and still readable.
@@ -149,6 +155,8 @@ dark and in the light theme of Koda, and once with the theme of the system set t
 - **Windows 11, look.** The same look over a white, a black and a colourful window. Maximise, restore,
   snap to a half, drag to a screen with another scale: no black or white edge, no frame of the system,
   and the three buttons stay visible and answer in both themes.
+- **Windows 11, words and glass.** The same two questions over white and over black, and over a red and a
+  blue window. Acrylic evens out light and dark, so the difference is in the colours.
 - **Windows 11, less.** Turn "Transparency effects" off and on while Koda runs, use the battery saver, and
   turn a contrast theme on. The frame is solid and readable in each.
 - **Windows 10, Linux.** The frame is solid, and the appearance settings do not offer "Translucent frame".
