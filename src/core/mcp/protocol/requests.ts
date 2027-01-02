@@ -34,6 +34,8 @@ export interface RequestHooks {
     },
   ): Promise<ElicitResult>;
   authorize(operation: Operation, target: McpAuthTarget, signal: AbortSignal): Promise<void>;
+  /** How long a run has waited for the person, for a form or a sign-in of this server too. */
+  waitedMs?(runId: string): number;
 }
 
 interface Active {
@@ -56,7 +58,7 @@ function translate(error: unknown) {
   return new KodaError('mcp.not_running');
 }
 
-function deadline(clock: Clock, options: RequestOptions) {
+function deadline(clock: Clock, options: RequestOptions, waited: () => number) {
   const ctrl = new AbortController();
   let reject!: (reason: KodaError) => void;
   const promise = new Promise<never>((_, fail) => {
@@ -70,7 +72,18 @@ function deadline(clock: Clock, options: RequestOptions) {
     ctrl.abort();
   };
   const cancel = () => interrupt(new KodaError('rpc.cancelled'));
-  const stop = clock.setTimer(options.timeout, () => interrupt(new KodaError('mcp.tool_timeout')));
+  const started = clock.now();
+  const waitedBefore = waited();
+  let stop: CancelTimer = () => {};
+  // The time in which the person has the question is not the server's (L15 §4.5).
+  const limit = (ms: number) => {
+    stop = clock.setTimer(ms, () => {
+      const worked = clock.now() - started - (waited() - waitedBefore);
+      if (worked < options.timeout) limit(options.timeout - worked);
+      else interrupt(new KodaError('mcp.tool_timeout'));
+    });
+  };
+  limit(options.timeout);
   options.signal?.addEventListener('abort', cancel, { once: true });
   return {
     signal: ctrl.signal,
@@ -97,7 +110,8 @@ export function createRequests(clock: Clock, hooks: RequestHooks) {
   const peers = new WeakMap<Client, Set<Active>>();
   const request: Request = async (client, fn, options) => {
     if (options.signal?.aborted) throw new KodaError('rpc.cancelled');
-    const timer = deadline(clock, options);
+    const runId = options.operation?.runId;
+    const timer = deadline(clock, options, () => (runId && hooks.waitedMs?.(runId)) || 0);
     const group = peers.get(client) ?? new Set<Active>();
     peers.set(client, group);
     const slot: Active = {

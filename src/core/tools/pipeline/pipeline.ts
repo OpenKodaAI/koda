@@ -79,6 +79,8 @@ export interface PipelineDeps {
       runId: string,
       call: { toolName: string; argsDigest: string },
     ): { kind: 'ok' | 'repeated_call' | 'loop_detected' | 'approval' };
+    /** How long the run has waited for the person, which no time limit of a call counts. */
+    waitedMs?(runId: string): number;
   };
 }
 

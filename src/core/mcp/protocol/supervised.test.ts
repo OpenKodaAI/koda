@@ -86,6 +86,34 @@ describe('MCP supervisor', () => {
       expect(stdout.listenerCount('data')).toBe(0);
     },
   );
+  it('L15 §5.1 R5859: a log line on stdout or a large picture does not end the server', async () => {
+    const { child, stdin, stdout } = pipes();
+    const fixture = server();
+    const data = 'A'.repeat(12 * 1024 * 1024);
+    fixture.registerTool('draw', { inputSchema: z.object({}) }, async () => {
+      stdout.write('{"level":"info","msg":"drawing"}\nplain text\n[1]\n');
+      return { content: [{ type: 'image', data, mimeType: 'image/png' }] };
+    });
+    await fixture.connect(new StdioServerTransport(stdin, stdout));
+    onTestFinished(() => fixture.close());
+    const closed = vi.fn();
+    const peer = await createMcpDialer({
+      clock: realClock,
+      version: 'test',
+      transport: { send: vi.fn() },
+      headers: vi.fn(),
+      refresh: vi.fn(),
+      checkChallenge: vi.fn(() => true),
+      stepUp: vi.fn(),
+      closed,
+    }).connect(policy, { transport: 'stdio', child }, new AbortController().signal);
+    onTestFinished(() => peer.close());
+    const drawn = await peer.client.callTool({ name: 'draw', arguments: {} });
+    expect(drawn.content).toMatchObject([{ type: 'image', mimeType: 'image/png' }]);
+    const next = await peer.client.callTool({ name: 'echo', arguments: { text: 'still here' } });
+    expect(next.content).toEqual([{ type: 'text', text: 'still here' }]);
+    expect(closed).not.toHaveBeenCalled();
+  });
   it('L15 AC 30: shares only active session roots over stdio and notifies when a session ends', async () => {
     const { child, stdin, stdout } = pipes();
     const fixture = server();

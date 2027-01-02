@@ -128,6 +128,22 @@ describe('unknown sets by cause (L08 §4.1, R52)', () => {
     expect(h.row(call.stepId)).toMatchObject({ status: 'unknown', unknown_class: 1 });
   });
 
+  it('L08 §5.6 R5859: a call that asks the person keeps its time limit for its own work', async () => {
+    let waited = 0;
+    const { s, h } = setup({ waitedMs: () => waited });
+    const run = h.pipeline.run(h.call('slow_fetch', { id: 'u' }), new AbortController().signal);
+    await vi.waitFor(() => expect(s.spy.calls).toHaveLength(1));
+    const ended = vi.fn();
+    void run.then(ended);
+    waited = 600_000;
+    t.clock.advance(600_000);
+    t.clock.advance(29_999);
+    await ticks();
+    expect(ended).not.toHaveBeenCalled();
+    t.clock.advance(1);
+    expect(await run).toMatchObject({ status: 'failed', errorCode: 'tool.timeout' });
+  });
+
   it('L08 AC 28: a network read that times out fails with tool.timeout', async () => {
     const { s, h } = setup();
     const run = h.pipeline.run(h.call('slow_fetch', { id: 'u' }), new AbortController().signal);

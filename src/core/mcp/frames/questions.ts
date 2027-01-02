@@ -15,7 +15,6 @@ const titled = z
 const spec = z.object({
   type: z.enum(['string', 'boolean', 'integer', 'number', 'array']),
   title: label.optional(),
-  description: z.string().max(500).optional(),
   minimum: z.number().optional(),
   maximum: z.number().optional(),
   minLength: z.int().nonnegative().optional(),
