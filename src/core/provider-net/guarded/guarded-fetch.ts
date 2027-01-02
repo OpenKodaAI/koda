@@ -33,6 +33,8 @@ export interface GuardedFetchOptions {
   sessionId?: string | undefined;
   /** The run executes on this machine (default false); the loopback exception needs it. */
   local?: boolean | undefined;
+  /** A part of a pinned model file, from `from` up to but not including `to`. */
+  range?: { from: number; to: number } | undefined;
   /** A smaller cap than the consumer's (`web_fetch.max_bytes`). */
   maxBytes?: number | undefined;
   /**
@@ -180,6 +182,11 @@ export function createGuardedFetch(deps: GuardedFetchDeps): GuardedFetch {
       'accept-encoding': 'gzip, deflate, br',
       'user-agent': policy.userAgent,
     };
+    if (options.range) {
+      headers['range'] = `bytes=${options.range.from}-${options.range.to - 1}`;
+      // A part of compressed bytes cannot be read by itself.
+      headers['accept-encoding'] = 'identity';
+    }
     if (options.etag !== undefined) headers['if-none-match'] = options.etag;
     if (options.lastModified !== undefined) headers['if-modified-since'] = options.lastModified;
     return headers;

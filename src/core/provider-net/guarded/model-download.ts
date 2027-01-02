@@ -29,3 +29,32 @@ export function modelDownloader(guard: GuardedFetch) {
     }
   };
 }
+
+/**
+ * The same for a part of a file that is too large for one answer: a broken download goes on where
+ * it stopped. The caller verifies the whole file.
+ */
+export function modelPart(guard: GuardedFetch) {
+  return async (url: string, range: { from: number; to: number }, signal: AbortSignal) => {
+    const { from, to } = range;
+    const bytes = to - from;
+    try {
+      const { status, headers, body } = await guard.fetch('model-download', url, {
+        maxBytes: bytes,
+        range,
+        signal,
+      });
+      // A host may answer a part that is the whole file with the file.
+      const whole = status === 200 && from === 0;
+      const part =
+        status === 206 && headers.get('content-range')?.startsWith(`bytes ${from}-${to - 1}/`);
+      if ((!whole && !part) || body.byteLength !== bytes)
+        throw new KodaError('embedding.download_failed');
+      return body;
+    } catch {
+      if (signal.aborted) throw new DOMException('Operation aborted', 'AbortError');
+      // Redirect URLs can contain temporary signatures. Never propagate underlying diagnostics.
+      throw new KodaError('embedding.download_failed');
+    }
+  };
+}
