@@ -30,13 +30,14 @@ for (const leg of LEGS) {
         });
         expect(Object.keys(meta)).toHaveLength(644);
         expect(expected).toHaveLength(SERVED[leg.name] ?? 0);
-        expect(m6.size).toBe(88);
+        expect(m6.size).toBe(89);
+        // `code.startGit` came later than the rest of the module (R5887).
         expect(
           Object.entries(meta)
             .filter(([, m]) => m.since === '0.7')
             .map(([name]) => name)
             .sort(),
-        ).toEqual([...m6].sort());
+        ).toEqual([...m6].filter((path) => path !== 'code.startGit').sort());
         expect(connections.size).toBe(55);
         expect(
           Object.entries(meta)

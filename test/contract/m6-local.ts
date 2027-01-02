@@ -41,12 +41,15 @@ async function profiles({ code }: KodaClient, repoId: string) {
   await code.restoreGitProfiles({ snapshotToken });
   expect((await code.getRepo({ repoId })).gitProfileId).toBe(id);
 }
-export async function registerProject({ client, files }: ContractBackend) {
+export async function registerProject(
+  { client, files }: ContractBackend,
+  names = ['.git/HEAD', 'note.txt', 'discard.txt'],
+) {
   const { app, code } = client;
   const encoded = new TextEncoder();
   files?.offer({
     name: 'contract-repo',
-    files: ['.git/HEAD', 'note.txt', 'discard.txt'].map((name) => ({
+    files: names.map((name) => ({
       name,
       bytes: encoded.encode('updated\n'),
     })),
@@ -106,6 +109,31 @@ export async function setupProject(backend: ContractBackend) {
   await refusal(code.runWorktreeScript({ worktreeId, kind: 'setup' }), 'code.script_not_approved');
   await refusal(code.approveScripts({ repoId, setupHash: '0'.repeat(64) }), 'code.hash_stale');
   return { repoId, worktreeId };
+}
+/** L20 §5.3.1: the picked folder holds `note.txt` and no Git repository. */
+export async function plainFolder(backend: ContractBackend) {
+  const { code } = backend.client;
+  const repo = await registerProject(backend, ['note.txt']);
+  const repoId = repo.id;
+  const worktreeId = repo.worktrees[0]?.id;
+  if (!worktreeId) throw new Error('Missing primary checkout');
+  expect(repo).toMatchObject({ git: false, trust: 'untrusted' });
+  await refusal(code.sourceControl({ worktreeId }), 'git.not_a_repository');
+  await refusal(code.fetch({ repoId }), 'git.not_a_repository');
+  await refusal(code.createWorktree({ repoId, from: { ref: 'main' } }), 'git.not_a_repository');
+  const { folder, preview } = await code.getRepo({ repoId, preview: true });
+  expect(folder).toEqual({ contains: [], canStartGit: true });
+  if (!preview) throw new Error('Missing review');
+  await code.trustProject({ repoId, reviewHash: preview.reviewHash });
+  const { value: started } = await code.startGit({ repoId });
+  expect(started).toMatchObject({ id: repoId, trust: 'trusted' });
+  expect(started.git).toBeUndefined();
+  expect((await code.getRepo({ repoId })).folder).toBeUndefined();
+  expect((await code.sourceControl({ worktreeId })).changes.map((c) => c.path)).toEqual([
+    'note.txt',
+  ]);
+  // A second click finds the repository and makes nothing.
+  expect((await code.startGit({ repoId })).value.id).toBe(repoId);
 }
 export async function changes({ client, name }: ContractBackend, worktreeId: string) {
   const { code } = client;

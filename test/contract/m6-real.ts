@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 import { expect } from 'vitest';
 import type { KodaClient } from '@koda/contracts/rpc';
 import { headlessScenario } from './headless-scenario';
-import { changes, refusal, setupProject, terminal, unknown } from './m6-local';
+import { changes, plainFolder, refusal, setupProject, terminal, unknown } from './m6-local';
 import type { ContractBackend } from './transport';
 
 const execute = promisify(execFile);
@@ -205,6 +205,20 @@ async function reviewedSetup(
     });
     await code.closeTerminal({ id: terminalId });
     previous = current.hash;
+  }
+}
+
+export async function realFolder() {
+  const scenario = await headlessScenario();
+  try {
+    const root = join(await realpath(scenario.dirs.home), 'contract-repo');
+    await mkdir(root);
+    await writeFile(join(root, 'note.txt'), 'updated\n');
+    const { client, calls } = await scenario.start(undefined, true);
+    await client.vault.setup({ method: 'passphrase', passphrase: 'contract fixture only' });
+    await plainFolder({ name: 'real', client, calls, close: scenario.close });
+  } finally {
+    await scenario.close();
   }
 }
 
