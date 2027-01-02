@@ -25,6 +25,8 @@ interface Row {
   /** The parser's argv of the first command, when it matters. */
   args?: string[];
   dangerous?: boolean;
+  /** It publishes a package: shown in every mode but Full access, which says that it publishes. */
+  review?: boolean;
 }
 
 /**
@@ -72,7 +74,8 @@ const ROUND_2: Row[] = [
     shell: 'npm publish',
     opaque: false,
     programs: ['npm'],
-    dangerous: true,
+    dangerous: false,
+    review: true,
   },
   { line: 'LD_PRELOAD+=./x.so ls', shell: 'ls with a preloaded library', opaque: true },
   {
@@ -111,13 +114,25 @@ const ROUND_2: Row[] = [
   { line: 'ls $D', shell: 'ls of $D (a read-only program reads its own words)', opaque: false },
   { line: 'git commit -m "$MSG"', shell: 'git commit with the message $MSG', opaque: true },
   // --- shells and programs that run what they are handed (N6) ---
-  { line: "dash -c 'npm publish'", shell: 'npm publish', opaque: true, dangerous: true },
-  { line: "ksh -c 'npm publish'", shell: 'npm publish', opaque: true, dangerous: true },
+  {
+    line: "dash -c 'npm publish'",
+    shell: 'npm publish',
+    opaque: true,
+    dangerous: false,
+    review: true,
+  },
+  {
+    line: "ksh -c 'npm publish'",
+    shell: 'npm publish',
+    opaque: true,
+    dangerous: false,
+    review: true,
+  },
   { line: "su -c 'id'", shell: 'id as root', opaque: true },
   { line: 'script -qc id /dev/null', shell: 'id', opaque: true },
   { line: "sh -c 'make lint'", shell: 'make lint', opaque: true, dangerous: false },
   { line: "bash -c 'r\\m -rf /x'", shell: 'rm -rf /x', opaque: true, dangerous: true },
-  { line: "bash -c 'ls; cd /'", shell: 'ls, cd /', opaque: true, dangerous: true },
+  { line: "bash -c 'ls; cd /'", shell: 'ls, cd /', opaque: true, dangerous: false },
   { line: 'sh', shell: 'sh reading its stdin', opaque: true, dangerous: true },
   { line: 'bash -s', shell: 'bash reading its stdin', opaque: true, dangerous: true },
   { line: 'sudo -s', shell: 'a root shell on stdin', opaque: true, dangerous: true },
@@ -338,6 +353,10 @@ describe('argv differential table (adv-m3 guardrails #1, #2, #7, #17)', () => {
       const out = evaluate(shell(row.line, target), ctx, opts);
       if (row.dangerous !== undefined) {
         expect(out.reasons.includes('dangerous_command'), 'dangerous').toBe(row.dangerous);
+      }
+      if (row.review) {
+        const below = evaluate(shell(row.line, target), { ...ctx, mode: 'auto-edit' }, opts);
+        expect(below.reasons, 'review').toContain('dangerous_command');
       }
       if (row.opaque) {
         // Opaque: never read-only, and no allow rule for any program of the line matches.

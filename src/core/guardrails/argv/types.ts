@@ -65,6 +65,8 @@ export interface CommandLine {
   commands: SimpleCommand[];
   /** Every name-like token of the line, normalised like `name` (for opaque-line lookups). */
   words: string[];
+  /** The line as written, when the parser read it. Absent: too long, or with a NUL. */
+  raw?: string;
   /**
    * Set when the line is opaque only because it is one top-level command-string wrapper whose
    * words are all literal (`cmd /c dir`): its full argv, which an allow rule with

@@ -25,7 +25,7 @@ const rule = (id: string, effect: 'allow' | 'ask', matcher: RuleMatcher): Compil
 });
 
 const opts = { agentId: null, dynamicClasses: true };
-const win32Ctx = (rules: CompiledRule[], mode: 'ask' | 'full-access' = 'ask') =>
+const win32Ctx = (rules: CompiledRule[], mode: 'ask' | 'auto-edit' | 'full-access' = 'ask') =>
   policyContext({
     mode,
     rules,
@@ -72,7 +72,7 @@ describe('command rules (L09 §5.7.2)', () => {
       'cargo.exe run --bin util',
       'go.exe run main.go',
     ]) {
-      const out = evaluate(shell(line, 'win32'), win32Ctx([], 'full-access'), opts);
+      const out = evaluate(shell(line, 'win32'), win32Ctx([], 'auto-edit'), opts);
       expect(out.decision, line).toBe('ask');
       expect(out.proposedRule?.matcher, line).toMatchObject({ kind: 'command', rest: 'none' });
     }
@@ -94,7 +94,7 @@ describe('command rules (L09 §5.7.2)', () => {
     'yarn run lint',
     'python3 -c "print(1)"',
   ])('N11: an executable target or a leading option stays exact in %s', (line) => {
-    const out = evaluate(shell(line), policyContext({ mode: 'full-access' }), opts);
+    const out = evaluate(shell(line), policyContext({ mode: 'auto-edit' }), opts);
     expect(out.decision).toBe('ask');
     const matcher = out.proposedRule?.matcher;
     expect(matcher).toMatchObject({ kind: 'command', rest: 'none' });
