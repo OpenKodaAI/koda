@@ -16,7 +16,7 @@ import {setTimeout as sleep} from 'node:timers/promises';
 const emit=(frame)=>console.log(JSON.stringify(frame));
 const part=(type,text)=>emit({type:'stream_event',event:{type:'content_block_delta',index:0,
   delta:type==='thinking'?{type:'thinking_delta',thinking:text}:{type:'text_delta',text}}});
-const use=(id,name)=>emit({type:'assistant',message:{content:[{type:'tool_use',id,name,input:{command:'private-argument'}}]}});
+const use=(id,name)=>emit({type:'assistant',message:{content:[{type:'tool_use',id,name,input:{command:'ls notes',stdin:'private-argument'}}]}});
 const result=(id,is_error)=>emit({type:'user',message:{content:[{type:'tool_result',tool_use_id:id,is_error}]}});
 for await (const line of createInterface({input:process.stdin})) {
  if(JSON.parse(line).type!=='user')continue;
@@ -49,21 +49,21 @@ it.skipIf(process.platform === 'win32')(
         message.author.kind === 'agent' ? message.blocks : [],
       );
     await vi.waitFor(async () => {
-      expect(outline(await blocks())).toEqual([['think:done'], 'text', ['tool:running']]);
+      expect(outline(await blocks())).toEqual([['think:done'], 'text', ['run:running']]);
     }, 60_000);
     writeFileSync(join(app.home, 'go'), '');
     await app.waitForRun(value.runId);
     const all = await blocks();
-    expect(outline(all)).toEqual([['think:done'], 'text', ['tool:done', 'tool:failed'], 'text']);
+    expect(outline(all)).toEqual([['think:done'], 'text', ['run:done', 'run:failed'], 'text']);
     const [, group] = all.filter(isWork);
     expect(group).toMatchObject({
       status: 'done',
       calls: [
-        { label: 'Bash', labelKey: 'tool.label.used', status: 'done' },
-        { status: 'failed', output: 'run.interrupted' },
+        { label: 'Bash', labelKey: 'tool.label.ran', target: 'ls notes', status: 'done' },
+        { status: 'failed', output: 'runtime.tool_failed' },
       ],
     });
-    // The rows are the calls of the log, and an argument of the CLI is in neither.
+    // The rows are the calls of the log. They name the command, and no other argument of the CLI.
     expect(group?.calls.map(({ id }) => id)).toEqual(
       app.db.prepare('SELECT step_id FROM tool_calls ORDER BY rowid').pluck().all(),
     );

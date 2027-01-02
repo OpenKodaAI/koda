@@ -35,6 +35,7 @@ export const DESKTOP_ENTRIES = [
   'core',
   'index',
   'legacy-settings',
+  'screen-check',
   'smoke-modules',
 ] as const;
 
